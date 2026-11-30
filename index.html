@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-76a06687.js";
+            window.path_to_searchindex_js = "searchindex-6b974fe0.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-29c75c59.js"></script>
@@ -177,20 +177,17 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="post-quantum-zcash"><a class="header" href="#post-quantum-zcash">Post-Quantum Zcash</a></h1>
-<p>This repository holds design work towards post-quantum security for Zcash: the candidate
-proof systems and commitment schemes, and the analyses that compare them. It will
-eventually include formal verification of the claims made about them. The book is the
-primary document. The models, data and notes that it draws on live beside it in this
-repository: the study of commitment schemes for Ragu is under <code>ragu-pcs/</code>, and the book’s
-Proof Systems section presents it.</p>
-<h2 id="building-the-lean-package"><a class="header" href="#building-the-lean-package">Building the Lean package</a></h2>
-<p>The Lean package <code>PQZcash</code> is where the formal verification will live; it is empty so far.
-Building a Lean development re-elaborates every proof, so a successful build is the
-verification. Install <a href="https://github.com/leanprover/elan"><code>elan</code></a>, the Lean toolchain
-manager, which reads <a href="https://github.com/zcash/pqzcash/blob/main/lean-toolchain"><code>lean-toolchain</code></a> and installs the pinned toolchain
-automatically. Then, from the repository root:</p>
-<pre><code class="language-sh">lake build --wfail   # verify every proof; --wfail makes warnings fail, as CI does
-</code></pre>
+<p>This repository holds work towards a proposed design for post-quantum security of Zcash.
+It is one of several complementary efforts, and no decision has been taken on whether
+to adopt this design. Doing so would require community consensus.</p>
+<p>Several candidate proof systems and commitment schemes are described here, with
+comparative analyses. Not all of them are practically deployable. This repo will
+eventually include formal verification of the claims made about candidate designs.
+It is a strength of Zcash that almost all of its cryptographic design has been carried
+out in public.</p>
+<p>The book is the primary document. The models, data and notes that it draws on live
+beside it in this repository: the study of commitment schemes for Ragu is under
+<code>ragu-pcs/</code>, and the book’s Proof Systems section presents it.</p>
 <h2 id="documentation"><a class="header" href="#documentation">Documentation</a></h2>
 <ul>
 <li><a href="https://zcash.github.io/pqzcash/">The Post-Quantum Zcash Book</a>, built from <code>book/</code> and
