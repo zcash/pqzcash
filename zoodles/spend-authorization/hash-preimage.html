@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-ecced156.js";
+            window.path_to_searchindex_js = "../../searchindex-ff1c81a4.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-dee5673f.js"></script>
+        <script src="../../toc-29c75c59.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -242,8 +242,8 @@ real prover, and extracts a preimage from the forgery. A zero-knowledge proof is
 indistinguishable <a href="#ref-fs90">[FS90]</a>. So when a second preimage exists, the forger’s view is the
 same whichever preimage the reduction holds, and the extracted one differs from the reduction’s with
 probability about a half. Then the reduction holds a
-collision. <!--claim:sok_loss_small:10a6c1-->The loss is a factor of
-about <!--fig:sok_loss_factor-->3.2<!--/fig-->.<!--/claim--> This is the two-witness form that
+collision. <!--guard:sok_loss_small:10a6c1-->The loss is a factor of
+about <!--fig:sok_loss_factor-->3.2<!--/fig-->.<!--/guard--> This is the two-witness form that
 <a href="#ref-kw03">[KW03]</a> used for tight signature reductions, with the hash’s own non-injectivity
 standing in for the second key, so the circuit does not change. It needs zero knowledge and
 knowledge soundness with auxiliary input, the honest signatures on other messages being that input.

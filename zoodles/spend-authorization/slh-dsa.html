@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-ecced156.js";
+            window.path_to_searchindex_js = "../../searchindex-ff1c81a4.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-dee5673f.js"></script>
+        <script src="../../toc-29c75c59.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -193,7 +193,7 @@ SHAKE256, so its verifier in the circuit is Keccak permutations.</p>
 proof does not benefit from, and costs its verifier more. A verifier recomputes one WOTS+ public key
 for each layer of the hypertree: <!--fig:slhdsa_192_chains-->51<!--/fig--> chains, at half of
 their <!--fig:slhdsa_192_chain_steps-->15<!--/fig--> steps expected, and the key’s
-compression. <!--claim:slhdsa_192s_cheaper_to_verify:cd2bff-->SLH-DSA-SHAKE-192f
+compression. <!--guard:slhdsa_192s_cheaper_to_verify:cd2bff-->SLH-DSA-SHAKE-192f
 has <!--fig:slhdsa_192f_layers-->22<!--/fig--> layers where SLH-DSA-SHAKE-192s
 has <!--fig:slhdsa_192s_layers-->7<!--/fig-->. So 192s takes an
 expected <!--fig:slhdsa_192s_perms-->3,070<!--/fig--> Keccak permutations to verify, for a signature
@@ -201,7 +201,7 @@ of <!--fig:slhdsa_192s_sig_bytes-->16,224<!--/fig--> bytes. 192f
 takes <!--fig:slhdsa_192f_perms-->9,006<!--/fig-->
 permutations, <!--fig:slhdsa_192f_over_s_perms-->2.9<!--/fig--> times as many, for a signature
 of <!--fig:slhdsa_192f_sig_bytes-->35,664<!--/fig--> bytes. Either is far more than leanSPHINCS:
-192s takes <!--fig:slhdsa_192s_over_leansphincs-->12<!--/fig--> times its permutations.<!--/claim-->
+192s takes <!--fig:slhdsa_192s_over_leansphincs-->12<!--/fig--> times its permutations.<!--/guard-->
 So 192s is the set considered.</p>
 <p>The counts follow from the standard’s parameters. Each call of the hash absorbs the public seed, a
 32-byte address, and its input, which is one permutation for a chain step or a tree node. The
@@ -230,14 +230,14 @@ leanSPHINCS over BLAKE3, with Kishu at 147 bits and a BLAKE3 transcript.</p>
 </thead>
 <tbody>
 <tr><td>147 bits, BLAKE3 transcript</td><td><!--fig:sigtx_leansphincs_147_s-->0.110<!--/fig--> s (×<!--fig:sigtx_leansphincs_147_x-->1.0<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_147_s-->8.20<!--/fig--> s (×<!--fig:sigtx_slhdsa_147_x-->74<!--/fig-->)</td></tr>
-<tr><td>Level 3, BLAKE3 transcript</td><td><!--fig:sigtx_leansphincs_level3_blake3_s-->0.128<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.2<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake3_s-->11.2<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->100<!--/fig-->)</td></tr>
+<tr><td>Level 3, BLAKE3 transcript</td><td><!--fig:sigtx_leansphincs_level3_blake3_s-->0.127<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.2<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake3_s-->11.2<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->100<!--/fig-->)</td></tr>
 <tr><td>Level 3, SHA3-384 transcript</td><td><!--fig:sigtx_leansphincs_level3_sha3_384_s-->0.276<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_sha3_384_x-->2.5<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_sha3_384_s-->13.5<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_sha3_384_x-->120<!--/fig-->)</td></tr>
 </tbody>
 </table>
 </div>
-<p>In the table, <!--claim:sigtx_each_change_dearer:a49e80-->each change makes the transaction dearer
+<p>In the table, <!--guard:sigtx_each_change_dearer:a49e80-->each change makes the transaction dearer
 whatever the other two are: down a column the proof system’s level and then its transcript hash, and
-across a row the signature.<!--/claim--> The signature is by far the largest of the three, since the
+across a row the signature.<!--/guard--> The signature is by far the largest of the three, since the
 transaction’s digits are almost all the two verifiers’.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>

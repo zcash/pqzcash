@@ -1,17 +1,17 @@
 (function (DATA) {
 if (!DATA) { document.getElementById('selfcheck').textContent = 'The page\'s data, pareto-data.js, did not load.'; return; }
-const COLORS = { pedersen: 'var(--c-pedersen)', fp128: 'var(--c-fp128)', goldilocks: 'var(--c-gold)', pasta_q64: 'var(--c-q64)', pasta_sis: 'var(--c-sis)', pasta: 'var(--c-pasta)', whir: 'var(--c-whir)', whir_gold: 'var(--c-whirgold)', whir_hybrid: 'var(--c-whirhybrid)', plonky3: 'var(--c-plonky3)', flock: 'var(--c-flock)',
-  whir_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_hybrid_rec: 'var(--c-whirhybridrec)', plonky3_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', bits_q64: 'var(--c-bitsq64)', bits_q64_poseidon: 'var(--c-bitsq64pos)', bits_akita: 'var(--c-bitsakita)' };
+const COLORS = { ragu_pedersen: 'var(--c-pedersen)', akita_fp128: 'var(--c-fp128)', akita_fp64: 'var(--c-gold)', akita_pasta_q64: 'var(--c-q64)', akita_pasta_sis: 'var(--c-sis)', akita_pasta: 'var(--c-pasta)', whir_pasta_arc: 'var(--c-whir)', whir_gold_arc: 'var(--c-whirgold)', whir_pasta_gold_arc: 'var(--c-whirhybrid)', plonky3_gold_arc: 'var(--c-plonky3)', flock_arc: 'var(--c-flock)',
+  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_blake3: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)' };
 const css = getComputedStyle(document.querySelector('#pareto .top'));  // the plot's theme, live; in the book the plot and controls keep the dark one
 const color = f => css.getPropertyValue(COLORS[f].slice(4, -1)).trim();
 let plotResizer = null;
-const OFF_BY_DEFAULT = ['whir', 'whir_gold', 'whir_hybrid', 'plonky3', 'whir_rec', 'whir_gold_rec', 'whir_hybrid_rec', 'plonky3_rec'];
+const OFF_BY_DEFAULT = ['whir_pasta_arc', 'whir_gold_arc', 'whir_pasta_gold_arc', 'plonky3_gold_arc', 'whir_pasta_rec', 'whir_gold_rec', 'whir_pasta_gold_rec', 'plonky3_gold_rec'];
 // The family list's sections, each under its heading: the pre-quantum scheme; the lattice-based
 // schemes; the hash-based ones.
 const GROUPS = [  // heading, the section it links to, families
-  ['Pre-quantum', '#pedersen-ipa', ['pedersen']],
-  ['Lattice-based', '#lattice-based-families', ['fp128', 'goldilocks', 'pasta_q64', 'pasta_sis', 'pasta', 'bits_q64', 'bits_q64_poseidon', 'bits_akita']],
-  ['Hash-based', '#hash-based-families', ['bitz', 'bitz_rec', 'flock', 'flock_rec', 'whir', 'whir_rec', 'whir_gold', 'whir_gold_rec', 'whir_hybrid', 'whir_hybrid_rec', 'plonky3', 'plonky3_rec']],
+  ['Pre-quantum', '#pedersen-ipa', ['ragu_pedersen']],
+  ['Lattice-based', '#lattice-based-families', ['akita_fp128', 'akita_fp64', 'akita_pasta_q64', 'akita_pasta_sis', 'akita_pasta', 'kishu_fp64_blake3', 'kishu_fp64_poseidon', 'flock_akita_q128']],
+  ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec']],
 ];
 const order = GROUPS.flatMap(([, , fams]) => fams);
 const famBox = document.getElementById('families');
@@ -33,7 +33,7 @@ GROUPS.forEach(([heading, href, group], i) => {
     // The WHIR-type families and Plonky3 start unticked: Akita beats them on every measure,
     // and their many rows crowd the picture; the families list turns them on.
     const on = OFF_BY_DEFAULT.includes(f) ? '' : 'checked';
-    l.innerHTML = `<input type="checkbox" class="fam" value="${f}" id="fam-${f}" ${on}><span class="swatches">${swatches}</span>${DATA.labels[f]}`;
+    l.innerHTML = `<input type="checkbox" class="fam" value="${f}" id="fam-${f}" ${on}><span class="swatches">${swatches}</span><span>${DATA.labels[f]}</span>`;
     famBox.appendChild(l);
   }
 });
@@ -80,9 +80,9 @@ function selected() {
     && (p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === transcript || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced rows to the BLAKE3 ones; the 165-bit level's rows are under its transcript hash alone
     && (p.grind === undefined || p.grind === null || String(p.grind) === grind));
 }
-const ASSUMPTION = { pedersen: 'discrete log on Pasta', fp128: 'Module-SIS, random oracle', goldilocks: 'Module-SIS, random oracle', pasta_q64: 'Module-SIS, random oracle', pasta_sis: 'Module-SIS, random oracle', pasta: 'Module-SIS, random oracle', bits_q64: 'Module-SIS, random oracle', bits_q64_poseidon: 'Module-SIS, random oracle', bits_akita: 'Module-SIS, random oracle; security ledger open',
-  whir: 'random oracle', whir_gold: 'random oracle', whir_hybrid: 'random oracle', plonky3: 'random oracle', flock: 'random oracle', bitz: 'random oracle',
-  whir_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_hybrid_rec: 'random oracle', plonky3_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
+const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_blake3: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
+  whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
+  whir_pasta_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_pasta_gold_rec: 'random oracle', plonky3_gold_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
 const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
 const CHANGE = { none: 'parameters only', code: 'code changes', design: 'design changes' };
 // Pareto dominance on six axes: bytes, the chosen second and third measures, native support for
@@ -256,6 +256,67 @@ function padded(basis, key, logAxis) {
 }
 // The held view: the scale and view it was captured in, and the axis ranges.
 let held = null;
+// A click on a point pins its hover text: the text stays, tied to the point, while the pointer
+// moves and the plot is turned or zoomed. A click on the same point unpins it, and a click on
+// another moves the pin. The pin is a Plotly annotation, which follows its point.
+let pinned = null;         // the pinned row, one of DATA.points
+let plotted = [];          // each family's plotted rows, by trace number
+let pinAnnotation = null;  // a row's annotation under the options last rendered
+let pinKey = null;         // where the layout keeps annotations in the view last rendered
+let pinListening = false;
+// Which way the pin's box lies from its point, chosen when the point is pinned.
+let pinSide = { right: true, up: true };
+// The box's colours as Plotly's own hover box has them: the family's colour, a little
+// transparent, with the text light or dark to contrast.
+function pinColours(c) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+  if (!m) return { bg: c, ink: '#444' };
+  const [r, g, b] = m.slice(1).map(h => parseInt(h, 16));
+  return { bg: `rgba(${r},${g},${b},0.9)`, ink: 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#444' : '#fff' };
+}
+// Pins a row, or with no row removes the pin. While a pin is up the plot shows no hover text
+// (the stylesheet hides it), so the pinned text is the only one on the plot.
+function setPin(row, at) {
+  pinned = row || null;
+  if (pinned && at) {
+    const r = document.getElementById('plot').getBoundingClientRect();
+    // The box may run past the plot's right edge, over the controls, as far as the window's; on
+    // the left it has the plot's own edge. It goes to the side with more room.
+    pinSide = { right: document.documentElement.clientWidth - at.x > at.x - r.left, up: at.y > r.top + r.height / 2 };
+  }
+  document.getElementById('plot').classList.toggle('pinned', !!pinned);
+  const update = { [pinKey]: pinned ? [pinAnnotation(pinned)] : [] };
+  // The 3D camera as it stands goes with the update, which would otherwise put the view back
+  // to the camera of the last render.
+  const scene = document.getElementById('plot')._fullLayout.scene;
+  if (pinKey === 'scene.annotations' && scene && scene._scene) update['scene.camera'] = scene._scene.getCamera();
+  Plotly.relayout('plot', update);
+}
+// A click is a press and release without the pointer moving (a press that turns or pans the plot
+// is not one). On a point other than the pinned one it pins that point; on the pinned point, or
+// where there is no point, it removes the pin. The point is the one Plotly reports for the
+// press, or failing that the one under the pointer: in the 3D view Plotly raises its click event
+// from inside its drawing loop, on every frame while the button is down, so the event only notes
+// the row, and the pin changes once, after the release and outside that loop.
+let press = null, clickedRow = null, hoveredRow = null;
+const eventRow = ev => { const pt = ev.points && ev.points[0]; return (pt && plotted[pt.curveNumber] && plotted[pt.curveNumber][pt.pointNumber]) || null; };
+function listenForPins(gd) {
+  gd.on('plotly_hover', ev => { hoveredRow = eventRow(ev); });
+  gd.on('plotly_unhover', () => { hoveredRow = null; });
+  gd.on('plotly_click', ev => { clickedRow = eventRow(ev) || clickedRow; });
+  gd.addEventListener('mousedown', e => { press = e.target.closest('.modebar') ? null : { x: e.clientX, y: e.clientY }; clickedRow = null; }, true);
+  window.addEventListener('mouseup', e => {
+    const at = press;
+    press = null;
+    if (!at || Math.hypot(e.clientX - at.x, e.clientY - at.y) >= 5) return;
+    setTimeout(() => {
+      const row = clickedRow || hoveredRow;
+      clickedRow = null;
+      if (row && row !== pinned) setPin(row, at);
+      else if (pinned) setPin(null);
+    }, 0);
+  }, true);
+}
 // Ticking the hold box freezes the view as it is, from the ranges the plot is
 // showing, without re-rendering; unticking it rescales the axes to the plotted
 // points at once, keeping the camera for that render.
@@ -272,20 +333,51 @@ document.getElementById('holdcamera').addEventListener('change', e => {
     ? { scale, view, second: s, third: t, unit: u, x: r(fl.xaxis), y: r(fl.yaxis), z: padded(selected(), t, t !== 'accumulation' && scale === 'log') }
     : { scale, view, second: s, third: t, unit: u, x: r(sc.xaxis), y: r(sc.yaxis), z: r(sc.zaxis) };
 });
+// The unit a family's merge is counted in, padded with no-break spaces to the longest unit's
+// length, so that the counts line up in the table's right-aligned column.
+const MERGE_UNIT_WIDTH = Math.max(...Object.values(DATA.merge_units).map(u => u.length));
+const mergeUnitPadded = f => DATA.merge_units[f] + '\u00a0'.repeat(MERGE_UNIT_WIDTH - DATA.merge_units[f].length);
+// A row's label writes a power with a caret, which stays in the data so that labels compare as
+// plain text. Where a label is shown, the exponent is a superscript.
+const powers = s => s.replace(/\^(-?[\d.]*\d)/g, '<sup>$1</sup>');
+// A row's label over several lines of the hover text. The label's parts are of three kinds: a
+// setting (the hashes, zero knowledge, the floor, grinding), a design choice (the Booleanity
+// argument, the soundness regime), and the rest, which are sizes. A line ends where the kind
+// changes, so that neighbouring points, which differ in their numbers, break at the same places.
+// A line of sizes holds three of them at most, so its breaks do not depend on the numbers' lengths;
+// the others, whose text does not vary with a number, are broken at the width.
+const LABEL_SETTING = /checking field|transcript$|^(BLAKE3|Poseidon|SHA3-384|ZK|derived|packed|experimental|batched mask|Zook-style)$|^\d+[‑-]bit$|grinding$/;
+const LABEL_DESIGN = /^Booleanity|^multiplication by|extension$|^Johnson bound|^unique decoding|[‑-]bit field$|root$|binders?$/;
+const labelKind = part => LABEL_SETTING.test(part) ? 'setting' : LABEL_DESIGN.test(part) ? 'design' : 'size';
 function wrapLabel(label, width = 60) {
   const lines = [];
-  let line = '';
+  let line = '', kind = null, count = 0;
   for (const part of label.split(', ')) {
-    if (line && line.length + part.length + 2 > width) { lines.push(line); line = part; }
-    else line = line ? `${line}, ${part}` : part;
+    const k = labelKind(part);
+    if (line && (k !== kind || (k === 'size' ? count === 3 : line.length + part.length + 2 > width))) { lines.push(line); line = part; count = 1; }
+    else { line = line ? `${line}, ${part}` : part; count++; }
+    kind = k;
   }
   if (line) lines.push(line);
   return lines.join('<br>');
 }
 // The steps a row takes for a side's selected transaction, as text after its prover time.
-const stepsText = (p, side) => { const n = p[`steps_${side}`]; return n == null ? '' : `${n} step${n === 1 ? '' : 's'}`; };
-function hover(p) {
-  return `${DATA.labels[p.family]}<br>${wrapLabel(p.label)}<br>bytes ${fmt(p.bytes)}<br>prover commitments ${fmtWork(val(p, 'prover'))} ${unitName()}<br>accumulation prover ${fmtWork(val(p, 'accumulation_prover'))} ${unitName()}<br>decider ${fmtWork(val(p, 'verify'))} ${unitName()}<br>accumulation atoms ${p.accumulation}<br>merge gates ${fmt(p.gates)}<br>accumulator bytes ${fmt(p.memory)}<br>peak fuse bytes ${fmt(p.peak_memory)}${txSides().map(side => p[`transaction_${side}`] === null ? '' : `<br>transaction prover, ${side} measure (${txName(side)}): ${fmtWork(val(p, `transaction_${side}`))} ${unitName()} in ${stepsText(p, side)}`).join('')}<br>${CHANGE[p.change]}`;
+const stepsText = (p, side) => { const n = p[`steps_${side}`]; return n == null ? '' : `${fmt(n)} step${n === 1 ? '' : 's'}`; };
+// The hover text's first line, at 125% and raised a little to leave a gap above the second.
+// Plotly spaces lines by a fixed amount whatever is on them, so the gap is made by a
+// superscript: it is drawn at 70% and raised by 0.6 em of the size around it, here 50%, which
+// is 0.3 em of the text's size. The inner size brings the line back to 125%.
+const hoverTitle = s => `<span style="font-size:50%"><sup><span style="font-size:${(125 / 0.5 / 0.7).toFixed(1)}%">${s}</span></sup></span>`;
+function hover(p, pinned = false) {
+  const text = `${hoverTitle(DATA.labels[p.family])}<br>${powers(wrapLabel(p.label))}<br>bytes ${fmt(p.bytes)}<br>prover commitments ${fmtWork(val(p, 'prover'))} ${unitName()}<br>accumulation prover ${fmtWork(val(p, 'accumulation_prover'))} ${unitName()}<br>decider ${fmtWork(val(p, 'verify'))} ${unitName()}<br>accumulation atoms ${p.accumulation}<br>merge circuit ${fmt(p.gates)} ${DATA.merge_units[p.family]}<br>accumulator bytes ${fmt(p.memory)}<br>peak fuse bytes ${fmt(p.peak_memory)}${txSides().map(side => p[`transaction_${side}`] === null ? '' : `<br>transaction prover, ${side} measure (${txName(side)}):<br>\u00a0\u00a0${fmtWork(val(p, `transaction_${side}`))} ${unitName()} in ${stepsText(p, side)}`).join('')}<br>${CHANGE[p.change]}`;
+  // Margins, which Plotly's boxes do not give. At each end of every line, two characters for
+  // the hover box and one for the pinned box, which has some padding of its own. Below the
+  // hover box's last line, a little space: an invisible space set large and lowered, as a
+  // subscript, which Plotly counts in the text's height.
+  const pad = '\u00a0'.repeat(pinned ? 1 : 2);
+  const lines = text.split('<br>').map(line => `${pad}${line}${pad}`);
+  if (!pinned) lines[lines.length - 1] += '<span style="font-size:200%"><sub>\u00a0</sub></span>';
+  return lines.join('<br>');
 }
 function render() {
   // The transcript's hash is a choice at the 165-bit level alone.
@@ -388,9 +480,11 @@ function render() {
     const px = Math.min(18, Math.round(sizes[Math.floor(sizes.length / 2)] || 10));
     document.querySelectorAll(`#fam-${f} ~ .swatches .swatch`).forEach(s => { s.style.width = px + 'px'; s.style.height = px + 'px'; });
   }
+  plotted = [];
   for (const f of order) {
     const sub = pts.filter(p => p.family === f);
-    const base = { name: DATA.labels[f], text: sub.map(hover), hoverinfo: 'text', marker: { color: color(f), opacity: f === 'pedersen' ? 0.55 : 0.9 } };
+    plotted.push(sub);
+    const base = { name: DATA.labels[f], text: sub.map(p => hover(p)), hoverinfo: 'text', marker: { color: color(f), opacity: f === 'ragu_pedersen' ? 0.55 : 0.9 } };
     if (view === '2d') {
       traces.push({ ...base, type: 'scatter', mode: 'markers', x: sub.map(p => p.bytes), y: sub.map(p => val(p, s)),
         marker: { ...base.marker, symbol: sub.map(p => SYMBOL[p.change]), size: sub.map(markerSize), line: { width: sub.map(p => front.has(p) ? 2 : 0), color: css.getPropertyValue('--accent').trim() } } });
@@ -405,7 +499,7 @@ function render() {
   if (view === '2d') {
     const big = pts.filter(p => markerSize(p) > 16);
     if (big.length) {
-      const crossColor = big.map(p => p.family === 'plonky3' ? surface : '#000');
+      const crossColor = big.map(p => p.family === 'plonky3_gold_arc' ? surface : '#000');
       traces.push({ type: 'scatter', mode: 'markers', x: big.map(p => p.bytes), y: big.map(p => val(p, s)), hoverinfo: 'skip', showlegend: false,
         marker: { symbol: 'cross-thin', size: 5, color: crossColor, line: { width: 0.8, color: crossColor } } });
     }
@@ -415,7 +509,7 @@ function render() {
     // No in-plot legend: the families list beside the plot carries the colour
     // swatches, and a legend inside the plot changes the plot area whenever it
     // reflows.
-    margin: { l: 70, r: 20, t: 20, b: 90 }, showlegend: false, hoverlabel: { font: { family: 'IBM Plex Mono, monospace', size: 12 } } };
+    margin: { l: 70, r: 20, t: 20, b: 90 }, showlegend: false, hoverlabel: { align: 'left', font: { family: 'IBM Plex Mono, monospace', size: 12 } } };
   // Holding the view freezes the axis ranges, so that a selection only adds
   // or removes points, and a constant uirevision keeps the camera and any
   // zoom across re-renders. The ranges are captured when the box is ticked
@@ -469,7 +563,22 @@ function render() {
     layout.margin = { l: 0, r: 0, t: 0, b: 0 };
   }
   keepCameraOnce = false;
-  Plotly.react('plot', traces, layout, { responsive: true, displaylogo: false });
+  // The pin, if its row is still plotted. A position on a logarithmic axis is given as its logarithm.
+  if (pinned && !pts.includes(pinned)) pinned = null;
+  document.getElementById('plot').classList.toggle('pinned', !!pinned);
+  const at = (v, isLog) => isLog ? Math.log10(v) : v;
+  pinAnnotation = row => {
+    const { bg, ink } = pinColours(color(row.family));
+    const a = { text: hover(row, true), x: at(row.bytes, log), y: at(val(row, s), ylog), align: 'left', xanchor: pinSide.right ? 'left' : 'right', yanchor: pinSide.up ? 'bottom' : 'top', showarrow: true, arrowhead: 0, arrowwidth: 1, arrowcolor: ink === '#fff' ? bg : muted, ax: pinSide.right ? 30 : -30, ay: pinSide.up ? -30 : 30,
+      bgcolor: bg, bordercolor: bg, borderpad: 5, font: { family: 'IBM Plex Mono, monospace', size: 12, color: ink } };
+    if (view !== '2d') a.z = at(val(row, t), zlog);
+    return a;
+  };
+  pinKey = view === '2d' ? 'annotations' : 'scene.annotations';
+  (view === '2d' ? layout : layout.scene).annotations = pinned ? [pinAnnotation(pinned)] : [];
+  Plotly.react('plot', traces, layout, { responsive: true, displaylogo: false }).then(gd => {
+    if (!pinListening) { listenForPins(gd); pinListening = true; }
+  });
   plotWidthRendered = plotWidth();
   // The plot's box changes width without a window resize when the book's sidebar opens or
   // closes; the responsive option watches the window only, so watch the box itself, and move
@@ -496,7 +605,7 @@ function render() {
   const rows = [...front, ...familyOnly].sort((a, b) => a.bytes - b.bytes);
   for (const p of rows) {
     const tr = document.createElement('tr'); tr.className = 'frontier';
-    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${DATA.labels[p.family]}</td><td>${p.label}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'accumulation_prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${fmt(p.memory)} bytes</td><td class="num">${fmt(p.peak_memory)} bytes</td><td class="num">${p.accumulation} atoms</td><td class="num">${fmt(p.gates)} gates</td><td class="num">${p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
+    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${DATA.labels[p.family]}</td><td>${powers(p.label)}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'accumulation_prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${fmt(p.memory)} bytes</td><td class="num">${fmt(p.peak_memory)} bytes</td><td class="num">${p.accumulation} atoms</td><td class="num">${fmt(p.gates)} ${mergeUnitPadded(p.family)}</td><td class="num">${p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
     tbody.appendChild(tr);
   }
   if (!rows.length) tbody.innerHTML = '<tr><td colspan="16">No family selected.</td></tr>';

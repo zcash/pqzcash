@@ -1,0 +1,622 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Writing Kishu Circuits - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../custom-1a339123.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../../searchindex-ff1c81a4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-29c75c59.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="writing-kishu-circuits"><a class="header" href="#writing-kishu-circuits">Writing Kishu circuits</a></h1>
+<p><a href="arithmetization.html">Kishu’s Arithmetization</a> defines what a node’s circuit is written over: a
+witness of bits and tribits, and constraints of degree two over them. This page is about
+expressing a computation in that arithmetization, and what it costs.</p>
+<p>Nothing on this page is part of Kishu as a proof system. How a value is held in digits, how a hash
+is laid out, and how arithmetic in a field larger than Kishu’s own is checked are techniques, and a
+circuit’s writer may use others. The page describes the ones that the study’s circuits use and that
+its model prices. Every figure is the model’s
+(<a href="../regenerating.html">Regenerating the Study’s Numbers</a>).</p>
+<h2 id="what-the-writer-pays"><a class="header" href="#what-the-writer-pays">What the writer pays</a></h2>
+<p>As a rule of thumb, <!--guard:digit_cost_rule:858eec-->costs are counted in doodads, a unit of about
+ten word multiplications on the prover. A digit costs one doodad for each of its bits, plus one for
+the digit: 2 for a bit and 4 for a tribit. With zero knowledge the digit’s part is six in place of
+one: 7 and 9. A product term of a constraint costs 5/3 of a doodad, which covers its
+coefficients.<!--/guard--> Where a constraint’s linear combinations are very large, its terms are
+counted at one doodad and its nonzero coefficients at a fifth of a doodad each. <a href="made-of.html#a-rough-cost-model">A rough cost
+model</a> has the costs that the rule approximates, with those of
+a step and of the merge.</p>
+<p>At the frontier page’s rate of <!--fig:word_mults_per_s_billions-->3<!--/fig--> billion word
+multiplications a second on one core, a doodad is about <!--fig:doodad_ns-->3.5<!--/fig--> ns, so a
+million doodads are about <!--fig:million_doodads_ms-->3.5<!--/fig--> ms of single-core work for the
+prover. Proving should scale very well across multiple cores, but Kishu is not yet implemented and
+so this has not been demonstrated.</p>
+<p>A nonzero coefficient costs less when it is small, as are the powers of two that assemble a word
+from its digits. A sum-check could take higher degrees at a cost per degree, but the model charges
+degree two. Fusing Keccak’s steps into cubic constraints was found not to pay; a term of higher
+degree costs an intermediate witness value instead.</p>
+<h2 id="choosing-a-digits-width"><a class="header" href="#choosing-a-digits-width">Choosing a digit’s width</a></h2>
+<p>A digit’s width is the writer’s choice, position by position. A value that is a factor of a product
+needs the width the product needs: a bit, in the hashes. A value that enters constraints only
+through linear combinations is written in tribits. That is any integer word: a limb, a quotient, a
+carry, an amount, or an element of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>. Bits take the remainder if the width is not a
+multiple of three. The commitment, the fold, and the mask cost the same per digit at either width.</p>
+<p><a href="made-of.html#the-range-check">The range check</a> is what makes a wider digit cost more, and a
+wider digit is still the cheaper way to hold a value. By the rule of thumb, three bits cost 6
+doodads, and a tribit that holds them costs 4. With zero knowledge that is 21 against 9.</p>
+<h2 id="words-and-integer-arithmetic"><a class="header" href="#words-and-integer-arithmetic">Words and integer arithmetic</a></h2>
+<p>A word of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord">ℓ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> bits is a linear combination of its digits, which costs nothing to form. Bit
+vectors of any fixed length can be represented directly, as can elements of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>
+(non-canonically, in <!--fig:fp64_digits-->22<!--/fig--> digits). A range check is free: a value
+held in digits of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span> bits in all is below <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">ℓ</span></span></span></span></span></span></span></span></span></span></span> by construction.</p>
+<p>Since a word is a linear combination in certified digits, a relation holds over the integers
+whenever it holds in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>, provided that its two sides, as integers, both lie in a range
+no larger than <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>, so that they cannot differ by a multiple of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>. That is how integer arithmetic
+is written. Adding a value in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">u</span><span class="mclose">]</span></span></span></span> to one in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">]</span></span></span></span> is safe whenever <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>, for example.
+A 32-bit addition is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mord mathnormal">c</span></span></span></span> with the sum and the carry committed, and a comparison
+is a subtraction’s carry. A multiplication of two words costs one product term; a constant costs by
+its nonzeros.</p>
+<h2 id="bit-operations"><a class="header" href="#bit-operations">Bit operations</a></h2>
+<p>Bit operations are a term each: XOR is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> and AND is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span>; rotations and shifts
+are wiring and cost nothing. A result needs committing only where it is a factor of a later product.
+A result used linearly, as an addend or as a hash’s output, stays an expression inside the
+constraint that uses it. In a chain of XORs every other word is committed, each certified against
+both XORs’ inputs at once at two terms a bit. A third XOR in a chain would need degree three.
+Bitwise operations keep bits: tribits have no degree-two XOR.</p>
+<h2 id="costs"><a class="header" href="#costs">Costs</a></h2>
+<p>The costs of the operations above and of the higher-level ones built from them, by the rule of thumb
+of <a href="made-of.html#a-rough-cost-model">the arithmetization’s cost model</a>, each to a whole doodad.
+A digit is one committed bit or tribit. A term is one product term of a
+constraint. <!--guard:costs_table_order:1403db-->The rows are in increasing order of doodads without
+zero knowledge.<!--/guard--> The sections after the table say how the higher-level counts are
+obtained.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What</th><th style="text-align: center">Digits</th><th style="text-align: center">Terms</th><th style="text-align: right">Doodads</th><th style="text-align: right">With zero knowledge</th></tr>
+</thead>
+<tbody>
+<tr><td>an XOR of two 32-bit words, uncommitted</td><td style="text-align: center">0</td><td style="text-align: center">32, inside the constraint that consumes it</td><td style="text-align: right"><!--fig:xor32_uncommitted_doodads-->53<!--/fig--></td><td style="text-align: right"><!--fig:xor32_uncommitted_doodads_zk-->53<!--/fig--></td></tr>
+<tr><td>a 32-bit addition</td><td style="text-align: center">33</td><td style="text-align: center">1</td><td style="text-align: right"><!--fig:add32_doodads-->68<!--/fig--></td><td style="text-align: right"><!--fig:add32_doodads_zk-->233<!--/fig--></td></tr>
+<tr><td>a 32-bit addition of three addends</td><td style="text-align: center">34</td><td style="text-align: center">1</td><td style="text-align: right"><!--fig:add32_three_doodads-->70<!--/fig--></td><td style="text-align: right"><!--fig:add32_three_doodads_zk-->240<!--/fig--></td></tr>
+<tr><td>a multiplication in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>, its result committed</td><td style="text-align: center"><!--fig:fp64_digits-->22<!--/fig--></td><td style="text-align: center">1</td><td style="text-align: right"><!--fig:fp64_mult_doodads-->88<!--/fig--></td><td style="text-align: right"><!--fig:fp64_mult_doodads_zk-->198<!--/fig--></td></tr>
+<tr><td>an XOR of two 32-bit words, committed</td><td style="text-align: center">32</td><td style="text-align: center">32</td><td style="text-align: right"><!--fig:xor32_committed_doodads-->117<!--/fig--></td><td style="text-align: right"><!--fig:xor32_committed_doodads_zk-->277<!--/fig--></td></tr>
+<tr><td>the same, where the next XOR’s word is left uncommitted</td><td style="text-align: center">32</td><td style="text-align: center">64</td><td style="text-align: right"><!--fig:xor32_committed_chain_doodads-->171<!--/fig--></td><td style="text-align: right"><!--fig:xor32_committed_chain_doodads_zk-->331<!--/fig--></td></tr>
+<tr><td>a Pasta value, as tribits</td><td style="text-align: center"><!--fig:value_digits-->85<!--/fig--></td><td style="text-align: center"></td><td style="text-align: right"><!--fig:value_doodads-->340<!--/fig--></td><td style="text-align: right"><!--fig:value_doodads_zk-->765<!--/fig--></td></tr>
+<tr><td>a Pasta multiplication by the fingerprint route</td><td style="text-align: center"><!--fig:mult_fingerprint_digits-->170<!--/fig--></td><td style="text-align: center"><!--fig:fingerprint_instances-->3<!--/fig--></td><td style="text-align: right"><!--fig:mult_fingerprint_doodads-->685<!--/fig--></td><td style="text-align: right"><!--fig:mult_fingerprint_doodads_zk-->1,535<!--/fig--></td></tr>
+<tr><td>a Pasta multiplication by the limb route</td><td style="text-align: center"><!--fig:mult_limbs_digits-->374<!--/fig--></td><td style="text-align: center"><!--fig:mult_limbs_terms-->98<!--/fig--></td><td style="text-align: right"><!--fig:mult_limbs_doodads-->1,625<!--/fig--></td><td style="text-align: right"><!--fig:mult_limbs_doodads_zk-->3,495<!--/fig--></td></tr>
+<tr><td>a Sinsemilla chunk</td><td style="text-align: center"><!--fig:sinsemilla_chunk_digits-->222<!--/fig--></td><td style="text-align: center"><!--fig:sinsemilla_chunk_terms-->610<!--/fig--></td><td style="text-align: right"><!--fig:sinsemilla_chunk_doodads-->5,151<!--/fig--></td><td style="text-align: right"><!--fig:sinsemilla_chunk_doodads_zk-->6,261<!--/fig--></td></tr>
+<tr><td>a Poseidon permutation over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></td><td style="text-align: center"><!--fig:fp64_poseidon_mults-->276<!--/fig--> × <!--fig:fp64_digits-->22<!--/fig--></td><td style="text-align: center"><!--fig:fp64_poseidon_mults-->276<!--/fig--></td><td style="text-align: right"><!--fig:poseidon_fp64_doodads-->24,196<!--/fig--></td><td style="text-align: right"><!--fig:poseidon_fp64_doodads_zk-->54,556<!--/fig--></td></tr>
+<tr><td>a BLAKE3 compression</td><td style="text-align: center"><!--fig:blake3_bits-->11,344<!--/fig--></td><td style="text-align: center"><!--fig:blake3_piop_terms-->11,120<!--/fig--></td><td style="text-align: right"><!--fig:blake3_doodads-->41,221<!--/fig--></td><td style="text-align: right"><!--fig:blake3_doodads_zk-->97,941<!--/fig--></td></tr>
+<tr><td>a BLAKE2s compression</td><td style="text-align: center"><!--fig:blake2s_bits-->16,096<!--/fig--></td><td style="text-align: center"><!--fig:blake2s_piop_terms-->16,032<!--/fig--></td><td style="text-align: right"><!--fig:blake2s_doodads-->58,912<!--/fig--></td><td style="text-align: right"><!--fig:blake2s_doodads_zk-->139,392<!--/fig--></td></tr>
+<tr><td>a BLAKE2b compression</td><td style="text-align: center"><!--fig:blake2b_bits_kishu-->38,528<!--/fig--></td><td style="text-align: center"><!--fig:blake2b_piop_terms-->38,272<!--/fig--></td><td style="text-align: right"><!--fig:blake2b_doodads-->140,843<!--/fig--></td><td style="text-align: right"><!--fig:blake2b_doodads_zk-->333,483<!--/fig--></td></tr>
+<tr><td>the fingerprint route’s column sums, for a step of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> digits</td><td style="text-align: center"><!--fig:fingerprint_step_digits_21-->91,287<!--/fig--></td><td style="text-align: center"></td><td style="text-align: right"><!--fig:fingerprint_step_21_doodads-->356,454<!--/fig--></td><td style="text-align: right"><!--fig:fingerprint_step_21_doodads_zk-->812,889<!--/fig--></td></tr>
+<tr><td>a Keccak-f[1600] permutation, as in SHA-3</td><td style="text-align: center"><!--fig:keccak_bits-->92,160<!--/fig--></td><td style="text-align: center"><!--fig:keccak_piop_terms-->184,320<!--/fig--></td><td style="text-align: right"><!--fig:keccak_doodads-->491,520<!--/fig--></td><td style="text-align: right"><!--fig:keccak_doodads_zk-->952,320<!--/fig--></td></tr>
+<tr><td>the recovery circuit by the fingerprint route</td><td style="text-align: center"><!--fig:app_recovery_kishu_fingerprint-->2.2 million<!--/fig--></td><td style="text-align: center"></td><td style="text-align: right"><!--fig:app_recovery_kishu_fingerprint_doodads-->10.1 million<!--/fig--></td><td style="text-align: right"><!--fig:app_recovery_kishu_fingerprint_doodads_zk-->21.2 million<!--/fig--></td></tr>
+<tr><td>the recovery circuit by the limb route</td><td style="text-align: center"><!--fig:app_recovery_kishu_limbs-->4.2 million<!--/fig--></td><td style="text-align: center"></td><td style="text-align: right"><!--fig:app_recovery_kishu_limbs_doodads-->19.7 million<!--/fig--></td><td style="text-align: right"><!--fig:app_recovery_kishu_limbs_doodads_zk-->40.6 million<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>So the circuits that suit Kishu are the hash-heavy ones.</p>
+<h2 id="conventional-hashes"><a class="header" href="#conventional-hashes">Conventional hashes</a></h2>
+<p>A BLAKE3 compression is seven rounds of eight G functions. Every word of a G
+function is used once as a factor, in an XOR, and once linearly, in an addition, and only a factor
+needs committing:</p>
+<ul>
+<li>each 32-bit addition is one relation <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mord mathnormal">c</span></span></span></span> over word entries, with the 32 sum
+bits and the carry committed, two bits of carry where there are three addends;</li>
+<li>of each chain of two XORs in a G function, the first’s word is left uncommitted: its bits are the
+expressions <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> inside the addition that takes the word, 32 terms there;</li>
+<li>the second’s word is committed, each bit certified against both XORs’ inputs at two terms;</li>
+<li>rotations are free, being wiring; and</li>
+<li>the finalisation XORs two state words into each of the eight output words, and what is committed
+depends on what consumes them.</li>
+</ul>
+<p>Where the output is the next compression’s chaining value, within one message, four of its words are
+that compression’s factors in its first round and are committed at one term a bit. The other four
+enter its first additions as expressions. That
+is <!--fig:blake3_chained_bits-->11,216<!--/fig--> digits a compression,
+or <!--fig:blake3_chained_doodads-->40,965<!--/fig--> doodads.</p>
+<p>Where the output is data, all eight words are committed at one term a bit. A Merkle node’s output
+and a hash call’s are message words of the next compression, addends in each of its seven rounds,
+and a transcript’s last output is a challenge. That
+is <!--fig:blake3_data_more_digits-->128<!--/fig--> digits
+more, <!--fig:blake3_bits-->11,344<!--/fig-->, and <!--fig:blake3_doodads-->41,221<!--/fig-->
+doodads. <!--guard:blake3_output_same_constraints:80a8b3-->Either way a compression
+is <!--fig:blake3_piop_terms-->11,120<!--/fig--> constraints,<!--/guard-->
+with <!--fig:blake3_piop_nonzeros-->37,760<!--/fig--> nonzeros where the output is data.</p>
+<p>BLAKE2b has the same G function at 64 bits, each addition in two halves since a 64-bit sum can wrap
+modulo <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>. Its finalisation differs: it XORs the old chaining word in with the two state words, a
+chain of two XORs. So all eight output words are committed, each bit certified at two terms. That
+gives BLAKE2b <!--fig:blake2b_bits_kishu-->38,528<!--/fig--> digits
+and <!--fig:blake2b_piop_terms-->38,272<!--/fig-->
+constraints: <!--fig:blake2b_doodads-->140,843<!--/fig--> doodads,
+or <!--fig:blake2b_doodads_zk-->333,483<!--/fig--> with zero knowledge.</p>
+<p>SHA-3’s permutation, Keccak-f[1600], has no additions: it is XORs, rotations, and one AND a bit in
+each round. Each of its <!--fig:keccak_rounds-->24<!--/fig--> rounds
+commits <!--fig:keccak_round_lanes-->60<!--/fig--> lanes of 64 bits: in the step <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span>, two
+parity lanes for each of the five columns and then the 25 lanes of the state; and the 25 output
+lanes of the step <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span>. Each committed bit is certified against three inputs at two terms. The
+steps <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span></span></span></span> are wiring, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ι</span></span></span></span> is a constant. So a permutation
+is <!--fig:keccak_bits-->92,160<!--/fig--> digits and <!--fig:keccak_piop_terms-->184,320<!--/fig-->
+terms: <!--fig:keccak_doodads-->491,520<!--/fig--> doodads,
+or <!--fig:keccak_doodads_zk-->952,320<!--/fig--> with zero knowledge. SHA3-256 absorbs 136 bytes a
+permutation, where a BLAKE3 compression takes 64.</p>
+<h2 id="poseidon"><a class="header" href="#poseidon">Poseidon</a></h2>
+<p>A Poseidon permutation over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>, at width 12 and rate 8 with the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span> S-box,
+is <!--fig:fp64_poseidon_mults-->276<!--/fig--> multiplications, each a constraint of one term whose
+output is <!--fig:fp64_digits-->22<!--/fig--> digits. That
+is <!--fig:poseidon_fp64_doodads-->24,196<!--/fig--> doodads a permutation,
+or <!--fig:poseidon_fp64_doodads_zk-->54,556<!--/fig--> with zero knowledge. <a href="made-of.html#the-merge">The
+merge</a> compares it with BLAKE3 as the transcript’s hash.</p>
+<h2 id="arithmetic-in-a-larger-field"><a class="header" href="#arithmetic-in-a-larger-field">Arithmetic in a larger field</a></h2>
+<p>Arithmetic in a prime field other than <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>, such as Pasta’s base field, is a relation
+with a committed quotient. Each multiplication carries a quotient and carries, which Kishu commits
+as tribits. An R1CS emulation of the same arithmetic pays mostly for the boolean constraints on the
+bits of those values, which Kishu’s digits do not need, so in Kishu’s arithmetization it is
+expensive but not prohibitively so.</p>
+<p>The study prices two ways of checking such a relation, with Pasta’s field as its example. Both are
+techniques for a circuit’s writer. The limbs’ width and the primes’ size are choices that suit a
+255-bit field over Kishu’s 64-bit one, and another field or another writer could choose
+differently.</p>
+<h3 id="pasta-multiplication-by-two-routes"><a class="header" href="#pasta-multiplication-by-two-routes">Pasta multiplication by two routes</a></h3>
+<p>Akita’s claimed evaluations are in one fixed field, so a Pasta multiplication
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> over committed digits cannot be checked modulo that field alone: the
+prover could choose <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span>. Kishu’s rows therefore come in two routes, each a row. By the limb route
+the relation is checked coefficient by coefficient over 29-bit limbs, which are linear in the digits
+and cost nothing to commit. That is <!--fig:mult_coefficients-->17<!--/fig--> constraints of up to
+nine product terms each, bounded below half the modulus so that they hold over the integers, with a
+committed carry of <!--fig:mult_carry_bits-->34<!--/fig--> bits each. A multiplication is
+then <!--fig:mult_limbs_digits-->374<!--/fig--> digits and <!--fig:mult_limbs_terms-->98<!--/fig-->
+product terms, <!--fig:mult_limbs_doodads-->1,625<!--/fig--> doodads. By the fingerprint route the
+relation is one constraint in each of <!--fig:fingerprint_instances-->3<!--/fig--> PIOP instances
+over random 52-bit primes, as BitZ checks it,
+at <!--fig:mult_fingerprint_digits-->170<!--/fig--> digits, <!--fig:mult_fingerprint_doodads-->685<!--/fig-->
+doodads. The route has a further price for each step that has multiplications, so a step of hashes
+alone pays nothing and the routes tie on the path applications. Each instance’s evaluation claim
+becomes about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.0674em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9726em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7751em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">step rank</span></span></span></span></span></span></span></span></span></span></span></span><span style="top:-2.9326em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewbox="0 0 400000 1080" preserveaspectratio="xMinYMin slice"><path d="M95,702 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10 s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429 c69,-144,104.5,-217.7,106.5,-221 l0 -0 c5.3,-9.3,12,-14,20,-14 H400000v40H845.2724 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z M834 80h400000v40h-400000z" /></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0674em;"><span></span></span></span></span></span></span></span></span> integer column sums by BitZ’s tensor split, each exact
+as one linear claim in the 64-bit field and committed as a word
+of <!--fig:column_sum_bits-->61<!--/fig--> bits, <!--fig:column_sum_digits-->21<!--/fig--> digits.
+For a step of rank 21 that is <!--fig:fingerprint_step_digits_21-->91,287<!--/fig--> digits,
+or <!--fig:fingerprint_step_21_doodads-->356,454<!--/fig--> doodads, with three more transcripts for
+the merge above. So the recovery circuit
+is <!--fig:app_recovery_kishu_limbs-->4.2 million<!--/fig--> digits by the limb route
+and <!--fig:app_recovery_kishu_fingerprint-->2.2 million<!--/fig--> by the fingerprint
+route: <!--fig:app_recovery_kishu_limbs_doodads-->19.7 million<!--/fig-->
+and <!--fig:app_recovery_kishu_fingerprint_doodads-->10.1 million<!--/fig--> doodads,
+or <!--fig:app_recovery_kishu_limbs_doodads_zk-->40.6 million<!--/fig-->
+and <!--fig:app_recovery_kishu_fingerprint_doodads_zk-->21.2 million<!--/fig--> with zero knowledge.
+Its constraint PIOPs take <!--fig:piop_recovery_kishu_limbs_s-->0.0140<!--/fig-->
+and <!--fig:piop_recovery_kishu_fingerprint_s-->0.00693<!--/fig--> s on one core. The range checks
+of its tribits take <!--fig:range_recovery_kishu_limbs_s-->0.0261<!--/fig-->
+and <!--fig:range_recovery_kishu_fingerprint_s-->0.0129<!--/fig--> s more, beyond the one product a
+digit that every digit pays.</p>
+<h3 id="selecting-a-fixed-point"><a class="header" href="#selecting-a-fixed-point">Selecting a fixed point</a></h3>
+<p>Sinsemilla and fixed-base scalar multiplication both select one of a table of fixed curve points by
+some bits of the witness. For <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> bits the table has <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span></span></span></span></span></span></span></span> points.</p>
+<p>A coordinate of the selected point is a 255-bit value, which one constraint in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>
+cannot pin. So both coordinates are committed, as tribits, and each is checked limb by limb, in the
+nine limbs of the limb route. A limb of the selected coordinate is a fixed linear form in the subset
+products of the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> bits, with one small coefficient for each subset. It is an exact integer, since
+exactly one point is selected, so the limb’s constraint holds over the integers.</p>
+<p>Only a subset product that is a factor of another has to be committed. The bits are split into two
+halves, and the subset products within each half are committed as bits, at one term each. A subset
+that spans both halves is the product of one from each half, and is not committed. A limb’s
+constraint is then a sum of products: for each nonempty subset of the smaller half, that subset’s
+product times a linear form in the subsets of the other half. So it has
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9713em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">⌊</span><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span><span class="mord mtight">/2</span><span class="mclose mtight">⌋</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> terms, and a nonzero coefficient for every subset of the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> bits,
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span></span></span></span></span></span></span></span> in all.</p>
+<p>These linear forms are far larger than the few coefficients that the rule of thumb allows a term. So
+a selection’s terms and nonzeros are counted precisely, as <a href="made-of.html#a-rough-cost-model">A rough cost
+model</a> says. Its cost is close to linear in the table’s size:
+each further point of the table adds <!--fig:selection_doodads_per_point-->3.6<!--/fig--> doodads,
+the nonzeros of the <!--fig:selection_limb_constraints-->18<!--/fig--> limb constraints. The rest is
+the two committed coordinates, and the constraints’ terms and the committed subset products, which
+grow with the square root of the table size.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">Bits</th><th style="text-align: right">Points in the table</th><th style="text-align: right">Doodads</th><th style="text-align: right">With zk</th><th style="text-align: right">Doodads<br>per point</th><th style="text-align: right">With zk</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">3</td><td style="text-align: right"><!--fig:selection_3_points-->8<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads-->766<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads_zk-->1,621<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads_per_point-->96<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads_per_point_zk-->200<!--/fig--></td></tr>
+<tr><td style="text-align: right">6</td><td style="text-align: right"><!--fig:selection_6_points-->64<!--/fig--></td><td style="text-align: right"><!--fig:selection_6_doodads-->1,102<!--/fig--></td><td style="text-align: right"><!--fig:selection_6_doodads_zk-->1,992<!--/fig--></td><td style="text-align: right"><!--fig:selection_6_doodads_per_point-->17<!--/fig--></td><td style="text-align: right"><!--fig:selection_6_doodads_per_point_zk-->31<!--/fig--></td></tr>
+<tr><td style="text-align: right">9</td><td style="text-align: right"><!--fig:selection_9_points-->512<!--/fig--></td><td style="text-align: right"><!--fig:selection_9_doodads-->2,965<!--/fig--></td><td style="text-align: right"><!--fig:selection_9_doodads_zk-->4,000<!--/fig--></td><td style="text-align: right"><!--fig:selection_9_doodads_per_point-->5.8<!--/fig--></td><td style="text-align: right"><!--fig:selection_9_doodads_per_point_zk-->7.8<!--/fig--></td></tr>
+<tr><td style="text-align: right">10</td><td style="text-align: right"><!--fig:selection_10_points-->1,024<!--/fig--></td><td style="text-align: right"><!--fig:selection_10_doodads-->5,151<!--/fig--></td><td style="text-align: right"><!--fig:selection_10_doodads_zk-->6,261<!--/fig--></td><td style="text-align: right"><!--fig:selection_10_doodads_per_point-->5.0<!--/fig--></td><td style="text-align: right"><!--fig:selection_10_doodads_per_point_zk-->6.1<!--/fig--></td></tr>
+<tr><td style="text-align: right">11</td><td style="text-align: right"><!--fig:selection_11_points-->2,048<!--/fig--></td><td style="text-align: right"><!--fig:selection_11_doodads-->8,951<!--/fig--></td><td style="text-align: right"><!--fig:selection_11_doodads_zk-->10,216<!--/fig--></td><td style="text-align: right"><!--fig:selection_11_doodads_per_point-->4.4<!--/fig--></td><td style="text-align: right"><!--fig:selection_11_doodads_per_point_zk-->5.0<!--/fig--></td></tr>
+<tr><td style="text-align: right">12</td><td style="text-align: right"><!--fig:selection_12_points-->4,096<!--/fig--></td><td style="text-align: right"><!--fig:selection_12_doodads-->17,014<!--/fig--></td><td style="text-align: right"><!--fig:selection_12_doodads_zk-->18,434<!--/fig--></td><td style="text-align: right"><!--fig:selection_12_doodads_per_point-->4.2<!--/fig--></td><td style="text-align: right"><!--fig:selection_12_doodads_per_point_zk-->4.5<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Compared with a lookup in Halo 2.</strong> The Orchard circuit selects a Sinsemilla generator with Halo
+2’s <a href="https://zcash.github.io/halo2/design/proving-system/lookup.html">lookup argument</a>
+<a href="#ref-halo2">[Halo2]</a>. There a lookup costs about as much as a few of the circuit’s other
+constraints, whatever the table’s size, so long as the table fits in the circuit’s rows: the prover
+commits the cells that are looked up, and the argument adds a fixed number of committed columns. The
+looked-up coordinates are native to Halo 2’s field, and need no limbs. So in Halo 2 a selection from
+a large table is cheap relative to arithmetic, and a table’s size is limited only by the circuit’s.</p>
+<p>Kishu has no lookup argument, and a selection is built from the same constraints as everything else.
+Its cost grows in proportion to the table, so a table’s size is a trade: a wider window of a scalar
+multiplication saves complete additions and pays for a larger selection. A selection is still cheap
+beside a complete addition here, for a different reason than in Halo 2. Arithmetic in Pasta’s field
+is not cheaper in Kishu to the same extent as bit operations are, and a selection is made of bit
+operations and linear forms.</p>
+<h3 id="curve-operations"><a class="header" href="#curve-operations">Curve operations</a></h3>
+<p>The elliptic-curve operations of the Orchard and Ironwood circuits, as this page’s techniques would
+write them. These costs are provisional: the counts of field multiplications are from
+straightforward affine formulas, not optimized for this arithmetization, and not checked against an
+implementation. Each operation’s name links to its description in the Halo 2 book
+<a href="#ref-halo2">[Halo2]</a>, which says how the Orchard circuit implements it. A field multiplication is
+costed as a Pasta multiplication by either route above. The fingerprint route’s further price for
+each step that has multiplications, its column sums, is not in these figures. For a step
+of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, the length that is
+best for the Ironwood recovery transaction with zero knowledge, the column sums
+are <!--fig:fingerprint_step_recovery_digits-->111,762<!--/fig--> digits, which
+is <!--fig:fingerprint_step_recovery_doodads-->436,404<!--/fig--> doodads,
+or <!--fig:fingerprint_step_recovery_doodads_zk-->995,214<!--/fig--> with zero knowledge.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Addition</th><th style="text-align: right">Field muls</th><th style="text-align: right">Doodads,<br>fingerprint route</th><th style="text-align: right">With zk</th><th style="text-align: right">Doodads,<br>limb route</th><th style="text-align: right">With zk</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/addition.html#incomplete-addition">incomplete</a></td><td style="text-align: right"><!--fig:curve_incomplete_addition_mults_fingerprint-->3<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_fingerprint-->2,055<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_fingerprint_zk-->4,605<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_limbs-->4,876<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_limbs_zk-->10,486<!--/fig--></td></tr>
+<tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/addition.html#complete-addition">complete</a></td><td style="text-align: right"><!--fig:curve_complete_addition_mults_fingerprint-->15<!--/fig--></td><td style="text-align: right"><!--fig:curve_complete_addition_doodads_fingerprint-->10,275<!--/fig--></td><td style="text-align: right"><!--fig:curve_complete_addition_doodads_fingerprint_zk-->23,025<!--/fig--></td><td style="text-align: right"><!--fig:curve_complete_addition_doodads_limbs-->24,380<!--/fig--></td><td style="text-align: right"><!--fig:curve_complete_addition_doodads_limbs_zk-->52,430<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>The modelling assumptions:</p>
+<ul>
+<li>An incomplete addition takes one multiplication each for the slope, which is a witness, and for
+the sum’s two coordinates.</li>
+<li>A complete addition takes both slopes, with their inverses as multiplication checks; the selection
+between them; the sum’s coordinates; and the identity cases.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Scalar multiplication</th><th style="text-align: right">Field muls</th><th style="text-align: right">Doodads,<br>fingerprint route</th><th style="text-align: right">With zk</th><th style="text-align: right">Doodads,<br>limb route</th><th style="text-align: right">With zk</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/fixed-base-scalar-mul.html#short-signed-scalar">fixed-base, short</a></td><td style="text-align: right"><!--fig:curve_fixed_base_short_mults_fingerprint-->105<!--/fig--> or <!--fig:curve_fixed_base_short_mults_limbs-->90<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_fingerprint-->94,993<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_fingerprint_zk-->191,883<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_limbs-->192,515<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_limbs_zk-->368,415<!--/fig--></td></tr>
+<tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/fixed-base-scalar-mul.html#full-width-scalar">fixed-base, full-width</a></td><td style="text-align: right"><!--fig:curve_fixed_base_full_mults_fingerprint-->390<!--/fig--> or <!--fig:curve_fixed_base_full_mults_limbs-->345<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_full_doodads_fingerprint-->390,657<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_full_doodads_fingerprint_zk-->751,917<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_full_doodads_limbs-->783,251<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_full_doodads_limbs_zk-->1,459,081<!--/fig--></td></tr>
+<tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/var-base-scalar-mul.html">variable-base, full-width</a></td><td style="text-align: right"><!--fig:curve_variable_base_full_mults_fingerprint-->5,355<!--/fig--></td><td style="text-align: right"><!--fig:curve_variable_base_full_doodads_fingerprint-->3,668,685<!--/fig--></td><td style="text-align: right"><!--fig:curve_variable_base_full_doodads_fingerprint_zk-->8,221,710<!--/fig--></td><td style="text-align: right"><!--fig:curve_variable_base_full_doodads_limbs-->8,704,170<!--/fig--></td><td style="text-align: right"><!--fig:curve_variable_base_full_doodads_limbs_zk-->18,719,295<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>The modelling assumptions:</p>
+<ul>
+<li>Every addition inside a scalar multiplication is complete, as <a href="#ref-zip2005">[ZIP-2005]</a>
+requires of the recovery circuit.</li>
+<li>A fixed-base multiplication has a window for each few bits of the scalar. A window selects one of
+a table of fixed points by its bits and adds it. The selection is as <a href="#selecting-a-fixed-point">Selecting a fixed
+point</a> describes, and it is cheap beside a complete addition. The
+Orchard circuit uses windows of three bits, but for Kishu it pays to use wider windows. The
+scalar’s bits are divided among the windows as evenly as they go, so that the widths differ by at
+most a bit. That costs less than equal windows with a short last one, since a selection’s cost
+about doubles with each bit. The model takes the number of windows of least cost with zero
+knowledge. For a full-width scalar that
+is <!--fig:curve_fixed_base_full_windows_fingerprint-->26<!--/fig--> windows by the fingerprint
+route, <!--fig:curve_fixed_base_full_widths_fingerprint-->21 of 10 bits and 5 of 9 bits<!--/fig-->,
+and <!--fig:curve_fixed_base_full_windows_limbs-->23<!--/fig--> windows by the limb
+route, <!--fig:curve_fixed_base_full_widths_limbs-->2 of 12 bits and 21 of 11 bits<!--/fig-->. A
+short scalar is of 64 bits, and its windows are divided the same
+way: <!--fig:curve_fixed_base_short_windows_fingerprint-->7<!--/fig--> by the fingerprint route
+and <!--fig:curve_fixed_base_short_windows_limbs-->6<!--/fig--> by the limb route. Its sign is not
+counted.</li>
+<li>A variable-base multiplication takes <!--fig:curve_variable_base_mults_per_bit-->21<!--/fig-->
+field multiplications a bit: a doubling, a complete addition, and the selection between them. Its
+overflow check is not counted.</li>
+<li>The scalar’s bits are committed.</li>
+</ul>
+<p>The recovery circuit’s curve arithmetic is five full-width fixed-base multiplications, one
+variable-base multiplication, and 160 complete additions for its Sinsemilla chunks. Each window of a
+fixed-base multiplication costs it a complete
+addition. <!--guard:curve_operations_match_recovery:c495ee-->So its count of field multiplications
+falls with the number of windows, which differs by arithmetization.<!--/guard--></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Arithmetization</th><th>Windows for a full-width scalar</th><th style="text-align: right">Field muls in the recovery circuit</th></tr>
+</thead>
+<tbody>
+<tr><td>Boolean circuits, the Flock rows</td><td><!--fig:recovery_boolean_windows-->19<!--/fig-->: <!--fig:recovery_boolean_widths-->8 of 14 bits and 11 of 13 bits<!--/fig--></td><td style="text-align: right"><!--fig:recovery_boolean_mults-->9,550<!--/fig--></td></tr>
+<tr><td>Kishu, limb route</td><td><!--fig:curve_fixed_base_full_windows_limbs-->23<!--/fig-->: <!--fig:curve_fixed_base_full_widths_limbs-->2 of 12 bits and 21 of 11 bits<!--/fig--></td><td style="text-align: right"><!--fig:recovery_kishu_mults_limbs-->9,850<!--/fig--></td></tr>
+<tr><td>BitZ</td><td><!--fig:recovery_bitz_windows-->25<!--/fig-->: <!--fig:recovery_bitz_widths-->5 of 11 bits and 20 of 10 bits<!--/fig--></td><td style="text-align: right"><!--fig:recovery_bitz_mults-->10,000<!--/fig--></td></tr>
+<tr><td>Kishu, fingerprint route</td><td><!--fig:curve_fixed_base_full_windows_fingerprint-->26<!--/fig-->: <!--fig:curve_fixed_base_full_widths_fingerprint-->21 of 10 bits and 5 of 9 bits<!--/fig--></td><td style="text-align: right"><!--fig:recovery_kishu_mults_fingerprint-->10,075<!--/fig--></td></tr>
+<tr><td>over a prime field</td><td><!--fig:recovery_estimate_windows-->85<!--/fig--> of <!--fig:estimate_window_bits-->3<!--/fig--> bits</td><td style="text-align: right"><!--fig:recovery_estimate_mults-->14,500<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>In a Boolean circuit and in BitZ a selection costs only the subset products of a window’s bits, as
+AND gates. Their windows are capped at <!--fig:max_window_bits-->14<!--/fig--> bits, the widest that
+Kishu tries, because a count of AND gates does not see the cost of the XORs that assemble a
+coordinate from a large table. BitZ’s windows are narrower than a Boolean circuit’s because its
+multiplication is cheaper, so a selection’s cost matters sooner.</p>
+<p>The rows of the arithmetizations over prime fields have not had their scalar multiplications
+optimized to the same extent as Kishu; they keep the Orchard circuit’s windows of three bits, and
+their costs for selection have not been fully modelled.</p>
+<h2 id="sinsemilla"><a class="header" href="#sinsemilla">Sinsemilla</a></h2>
+<p>A Sinsemilla chunk selects one of 1,024 generators by ten bits, as <a href="#selecting-a-fixed-point">Selecting a fixed
+point</a> describes. The committed products are
+the <!--fig:sinsemilla_committed_products-->52<!--/fig--> subsets within the two halves of five
+bits, and each of the <!--fig:sinsemilla_limb_constraints-->18<!--/fig--> limb constraints
+has <!--fig:sinsemilla_limb_terms-->31<!--/fig--> terms. A chunk is
+then <!--fig:sinsemilla_chunk_digits-->222<!--/fig--> digits with its
+coordinates, <!--fig:sinsemilla_chunk_terms-->610<!--/fig--> terms,
+and <!--fig:sinsemilla_chunk_nonzeros-->18,612<!--/fig--> nonzeros, which
+is <!--fig:sinsemilla_chunk_doodads-->5,151<!--/fig--> doodads.</p>
+<p>The chunk’s point is then added to the running sum by a complete addition, as <a href="#curve-operations">Curve
+operations</a> costs it.</p>
+<p>Every chunk selects from the same table, and each pays for it again. The table’s part of a chunk,
+the nonzeros of its limb constraints, is <!--fig:sinsemilla_chunk_table_doodads-->3,686<!--/fig-->
+doodads, so the recovery circuit’s 160 chunks
+pay <!--fig:recovery_sinsemilla_table_doodads-->589,824<!--/fig--> doodads for one table, which a
+lookup argument would pay for once. <!--guard:sinsemilla_table_share_small:23540b-->That
+is <!--fig:recovery_sinsemilla_table_pct-->5.9<!--/fig--> percent of the recovery circuit by the
+fingerprint route, or <!--fig:recovery_sinsemilla_table_zk_pct-->2.8<!--/fig--> percent with zero
+knowledge.<!--/guard--> It is the only table in these circuits that is used many times. A window of
+a fixed-base multiplication uses its table once, or twice where two multiplications share a base,
+and the Zoodles circuits themselves have no curve arithmetic. So a lookup argument would gain little
+here, and the study does not model one.</p>
+<h2 id="the-recovery-circuit"><a class="header" href="#the-recovery-circuit">The recovery circuit</a></h2>
+<p>The Ironwood recovery circuit itself is hash-heavy: its expensive parts are seven BLAKE2b-512
+compressions (the cost section of <a href="#ref-zip2005">[ZIP-2005]</a>; beside two Sinsemilla commitments,
+two full-width Pallas scalar multiplications, a Merkle path, and a BLAKE3 compression in the
+quantum-key signature). In Kishu a bit-oriented hash is one bit per wire against many Pasta gates
+per round in the others, and the integer arithmetic simulates <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> without a bit
+decomposition per operation, with range checks free. Costed component by component in
+this arithmetization, with a committed bit at 2 doodads and a multiplication
+at <!--fig:mult_limbs_doodads-->1,625<!--/fig--> doodads by the limb route
+or <!--fig:mult_fingerprint_doodads-->685<!--/fig--> by the fingerprint route, the recovery circuit
+is <!--fig:app_recovery_kishu_limbs_doodads-->19.7 million<!--/fig-->
+or <!--fig:app_recovery_kishu_fingerprint_doodads-->10.1 million<!--/fig--> doodads,
+in <!--fig:app_recovery_kishu_limbs-->4.2 million<!--/fig-->
+or <!--fig:app_recovery_kishu_fingerprint-->2.2 million<!--/fig--> digits. In Pasta arithmetic it
+is <!--fig:app_recovery_pasta_poseidon-->560,000<!--/fig--> gates. The frontier page’s transaction
+measure uses those counts together with the constraint PIOP’s work.</p>
+<h2 id="filling-a-step"><a class="header" href="#filling-a-step">Filling a step</a></h2>
+<p>A step is one committed witness of a chosen length in digits, with one evaluation claim, since the
+constraints are a sum-check over the whole table. The frontier page’s rows are at lengths
+from <!--fig:kishu_fp64_blake3_min_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+to <!--fig:kishu_max_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. A transaction’s first step
+holds the application alone. In each later step the merge’s digits take the first part, and the
+application’s nodes fill the rest, as many as fit, as the <a href="../../zoodles.html">Zoodles</a> page’s packing
+shows. Zero knowledge asks nothing of the circuit’s writer: the scheme hides the witness, and no
+randomizer or blinding wire is needed.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a id="ref-halo2"></a>[Halo2] Zcash developers. The halo2 Book. <a href="https://zcash.github.io/halo2/">https://zcash.github.io/halo2/</a></li>
+<li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
+Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
+</ul>
+<script class="todo-data" type="application/json">["zoodles.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../proof-systems/kishu/made-of.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../proof-systems/kishu/made-of.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../mermaid-eefea253.min.js"></script>
+        <script src="../../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../../todo-e74d2c27.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -49,6 +49,8 @@
 #pareto .group hr.sep { width: 100%; border: 0; border-top: 1px solid var(--rule); margin: 3px 0; }
 #pareto .group label { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 1.35; }
 #pareto .group label input { margin-top: 3px; flex: none; }
+/* A subscript or superscript in a family's label does not make its line taller. */
+#pareto .group label sub, #pareto .group label sup, #pareto #table td sub, #pareto #table td sup { line-height: 0; }
 #pareto .group label .swatch { margin-top: 5px; flex: none; }
 #pareto .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 #pareto .swatch.square { border-radius: 0; }
@@ -62,8 +64,14 @@
 #pareto #swapmeasures svg { width: 1.1em; height: 1.1em; display: block; }
 #pareto .group label select { flex: 1 1 auto; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
 #pareto button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
-#pareto #plot { width: 100%; height: 720px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--rule); min-width: 0; overflow: hidden; }
+#pareto #plot { width: 100%; height: 720px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--rule); min-width: 0; overflow: visible; position: relative; z-index: 1; }
 /* the same box as the controls, so the two are the same height */
+/* A point's hover text, or its pinned text, may run past the plot's box, over the page. Plotly draws it in an SVG layer (in the 3D view, one inside the scene's own container), which clips at its own edge unless told otherwise. */
+#pareto #plot svg, #pareto #plot .svg-container, #pareto #plot .gl-container, #pareto #plot .gl-container > div { overflow: visible !important; }
+/* The hover text's box lets a little of what is under it show. Plotly makes the colour it is given opaque and sets the opacity inline, so this is done here. */
+#pareto #plot .hovertext > path { fill-opacity: 0.85 !important; }
+/* While a point's text is pinned, no other point's text shows. */
+#pareto #plot.pinned .hovertext { display: none; }
 /* A crosshair over the plot, in both views, so the pointer does not cover the hover box. */
 #pareto #plot .nsewdrag, #pareto #plot .gl-container canvas, #pareto #plot .drag { cursor: crosshair !important; }
 @container (max-width: 640px) {
@@ -82,9 +90,11 @@
 #pareto #table { width: auto; min-width: 100%; }
 #pareto #table td:nth-child(1) { min-width: 26ch; max-width: 30ch; }
 #pareto #table td:nth-child(2) { min-width: 40ch; max-width: 46ch; }
-#pareto #table td:nth-child(n+11) { white-space: nowrap; }
-#pareto #table td:nth-child(9) { max-width: 14ch; }
-#pareto #table td:nth-child(10) { max-width: 12ch; }
+/* The two text columns after the numbers, Pasta arithmetic and Assumption, are the thirteenth and
+   fourteenth; the limits on their widths must follow them if a column is added before them. */
+#pareto #table td:nth-child(n+15) { white-space: nowrap; }
+#pareto #table td:nth-child(13) { max-width: 14ch; }
+#pareto #table td:nth-child(14) { max-width: 12ch; }
 #pareto th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; user-select: none; }
 #pareto th .katex, #pareto th math { text-transform: none; }
 /* symbols keep their case: uppercasing turns α into Α, which reads as a Latin letter */

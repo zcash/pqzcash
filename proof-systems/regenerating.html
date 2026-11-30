@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-ecced156.js";
+            window.path_to_searchindex_js = "../searchindex-ff1c81a4.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-dee5673f.js"></script>
+        <script src="../toc-29c75c59.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,7 +182,7 @@ constant in <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/pareto-
 specification; a constant computed by a script in <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts"><code>scripts/</code></a> from an
 external checkout; or the model’s own arithmetic. This file says how to redo the first two kinds.
 Paths are relative to <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs"><code>ragu-pcs/</code></a>.</p>
-<h2 id="the-pages-figures-and-claims"><a class="header" href="#the-pages-figures-and-claims">The page’s figures and claims</a></h2>
+<h2 id="the-pages-figures-and-guards"><a class="header" href="#the-pages-figures-and-guards">The page’s figures and guards</a></h2>
 <p><code>python pareto-model.py</code> writes <code>pareto.html</code>, the standalone page, and the same page for the book
 in four files that the book’s chapter includes and serves: <code>pareto-book.html</code> (the text),
 <code>pareto.css</code> (scoped to the page and coloured from mdbook’s theme, with the plot and controls kept
@@ -192,26 +192,30 @@ dark), <code>pareto.js</code> and <code>pareto-data.js</code>. Every figure that
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/zk-fiat-shamir-with-aborts.md"><code>zk-fiat-shamir-with-aborts.md</code></a>, and in the
 hardware wallets page, <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hardware-wallets.md"><code>hardware-wallets.md</code></a>, as
 <code>&lt;!--fig:NAME--&gt;value&lt;!--/fig--&gt;</code>, and the model fills them when it writes the page. A qualitative
-statement that the model can check is a named <code>claim(name, text, holds)</code> in <code>define_figures()</code>, and
-the sentence it guards sits between <code>&lt;!--claim:NAME:HASH--&gt;</code> and <code>&lt;!--/claim--&gt;</code>, the hash the first
-six hex digits of SHA-256 over the claim’s text; a sentence that carries several claims names them
+statement that the model can check is a named <code>guard(name, text, holds)</code> in <code>define_figures()</code>, and
+the sentence it guards sits between <code>&lt;!--guard:NAME:HASH--&gt;</code> and <code>&lt;!--/guard--&gt;</code>, the hash the first
+six hex digits of SHA-256 over the guard’s text; a sentence that carries several guards names them
 with commas. The run fails, and so does the book build, which runs the model, when any of these
 holds:</p>
 <ul>
 <li>a figure’s value in a tracked file differs from the model’s;</li>
-<li>a claim no longer holds;</li>
-<li>a claim’s hash in a marker differs from its text’s, which means the claim was reworded and the
+<li>a guard no longer holds;</li>
+<li>a guard’s hash in a marker differs from its text’s, which means the guard was reworded and the
 sentence must be read again;</li>
-<li>a claim has no marker in any file, or a marker names no claim.</li>
+<li>a guard has no marker in any file, or a marker names no guard.</li>
 </ul>
 <p>Commands:</p>
-<pre><code>python pareto-model.py            # write pareto.html; fail on a stale figure or marker, or a failed claim
+<pre><code>python pareto-model.py            # write pareto.html; fail on a stale figure or marker, or a failed guard
 python pareto-model.py --fill     # also write the current values and hashes back into the tracked files
-python pareto-model.py --figures  # list every figure and every claim
+python pareto-model.py --figures  # list every figure and every guard
 </code></pre>
+<p><code>--figures</code> also lists the candidates behind two choices that the model makes: the mask’s width
+that minimises each of Kishu’s zero-knowledge transactions, and, for the hardware wallet’s vector at
+each floor, every base tried for its masking coefficients, with the vector’s digits, the bound on
+its randomness’s squared norm, its matrix’s rows, and its response’s size.</p>
 <p>A new number in the text gets a <code>fig()</code> in <code>define_figures()</code> and a marker where it is quoted; a
-qualitative statement that the model can check gets a <code>claim()</code> and a marker around its sentence.
-<code>--fill</code> prints each changed figure as old → new and each changed claim with its new text, which is
+qualitative statement that the model can check gets a <code>guard()</code> and a marker around its sentence.
+<code>--fill</code> prints each changed figure as old → new and each changed guard with its new text, which is
 the list of sentences to read before committing. A constant that a script computes goes in the model
 with a comment naming the script and its inputs, as <code>MODULE_RANK_SUMS_147</code>, <code>WIDTH_SHRINK_147</code> and
 <code>WHIR_147</code> do.</p>
@@ -464,7 +468,7 @@ or Apache-2.0.</p>
 the projection’s scan). <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/spike"><code>spike/</code></a> models the protocol and is not a source
 of page numbers.</p>
 <h2 id="akitas-binary-groups"><a class="header" href="#akitas-binary-groups">Akita’s binary groups</a></h2>
-<p><code>BINARY_MEASURED</code> is the Akita development branch’s measurement of a binary-claim opening
+<p><code>BINARY_MEASURED</code> is the Akita development branch’s measurement of an opening over a binary field
 (LayerZero-Labs/akita#285, <code>scripts/binary-full-size.sh</code> there at 8046b4cd2, the P128 root), typed.</p>
 <h2 id="the-applications"><a class="header" href="#the-applications">The applications</a></h2>
 <p>The recovery circuit’s and the Merkle path’s costs in each arithmetization (<code>RECOVERY_*</code>,
@@ -505,7 +509,7 @@ figures that the model also computes carry markers and refill with <code>--fill<
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../zoodles.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../proof-systems/naming-survey.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -519,7 +523,7 @@ figures that the model also computes carry markers and refill with <code>--fill<
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../zoodles.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../proof-systems/naming-survey.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

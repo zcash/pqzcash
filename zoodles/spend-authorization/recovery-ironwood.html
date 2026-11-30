@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-ecced156.js";
+            window.path_to_searchindex_js = "../../searchindex-ff1c81a4.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-dee5673f.js"></script>
+        <script src="../../toc-29c75c59.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -202,8 +202,8 @@ adversary who breaks discrete logarithms the recovery spend’s unforgeability i
 adversary corrupting up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> wallets is bounded by re-randomized FROST; <a href="hardware-wallets.html">Hardware
 wallets</a> sets out that model. The frontier page prices the recovery circuit as
 an application: in Kishu with zero knowledge it
-takes <!--fig:tx_recovery_kishu_zk_s-->0.119<!--/fig--> s on one core in a step
-of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.</p>
+takes <!--fig:tx_recovery_kishu_zk_s-->0.0918<!--/fig--> s on one core in a step
+of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.</p>
 <h2 id="the-signature-method-as-an-arm-of-the-recovery-statement"><a class="header" href="#the-signature-method-as-an-arm-of-the-recovery-statement">The signature method as an arm of the Recovery Statement</a></h2>
 <p>What a <a href="leansphincs.html">leanSPHINCS</a> route asks of ZIP 2005 is less than it first seems. Its
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">qk</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathsf">qsk</span></span><span class="mclose">)</span></span></span></span> hashes the secret, and a hash-based signature needs
@@ -222,7 +222,7 @@ funds.</p>
 deployment can leave time between that and turning the Recovery Statement on, for nodes and wallets
 to compute the static tree. The nodes at a chosen depth are then a fixed public table, the cap, and
 the circuit need not hash the levels above it. It selects the cap’s entry by the top bits of the
-note’s position, as a <a href="../../proof-systems/kishu/arithmetization.html#the-recovery-circuit">Sinsemilla chunk</a> selects a
+note’s position, as a <a href="../../proof-systems/kishu/circuits.html#sinsemilla">Sinsemilla chunk</a> selects a
 generator, and compares it with the node that the lower levels hash to. The position’s bits stay
 private. The circuit is written generically: the cap enters only as the coefficients of the
 selection’s constraints, filled in when the tree is frozen. The idea came from a discussion between
@@ -239,13 +239,13 @@ node’s hash by the node’s position in the tree, which costs nothing with BLA
 attacker no choice among many targets; the tree’s hash still has to be collision-resistant. It is
 taken to have <!--fig:recovery_tree_height-->27<!--/fig--> levels at the freeze. Each
 arithmetization’s rows on the frontier page take the cap at the depth that costs them least. For
-Kishu <!--claim:recovery_cap_saves:1dc118-->that is <!--fig:recovery_cap_levels-->14<!--/fig-->
-levels<!--/claim-->: <!--fig:recovery_cap_entries-->16,384<!--/fig--> nodes,
+Kishu <!--guard:recovery_cap_saves:1dc118-->that is <!--fig:recovery_cap_levels-->14<!--/fig-->
+levels<!--/guard-->: <!--fig:recovery_cap_entries-->16,384<!--/fig--> nodes,
 or <!--fig:recovery_cap_kb-->524 kbytes<!--/fig-->, for each node and wallet to hold, and a
 selection of <!--fig:recovery_cap_terms-->64,516<!--/fig--> terms. The path is then the leaf’s hash
 and the levels below the cap, <!--fig:recovery_cap_path_hashes-->14<!--/fig--> compressions. With
 zero knowledge the cap saves <!--fig:recovery_cap_path_pct-->43<!--/fig-->% of what a path hashed
-all the way would cost, which is <!--fig:recovery_cap_tx_pct-->1.5<!--/fig-->% of the recovery
+all the way would cost, which is <!--fig:recovery_cap_tx_pct-->1.9<!--/fig-->% of the recovery
 transaction. Over Pasta, where a selection is the subset products of the index bits, the best cap
 is <!--fig:recovery_cap_levels_pasta_poseidon-->9<!--/fig--> levels under a Poseidon path
 and <!--fig:recovery_cap_levels_pasta_blake3-->14<!--/fig--> under a BLAKE3 one.</p>

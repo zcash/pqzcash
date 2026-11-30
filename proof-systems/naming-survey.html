@@ -1,0 +1,599 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Names for the Structures of a Proof System - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../custom-1a339123.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../searchindex-ff1c81a4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-29c75c59.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="names-for-the-structures-of-a-proof-system"><a class="header" href="#names-for-the-structures-of-a-proof-system">Names for the structures of a proof system</a></h1>
+<p>A survey of what proof-system papers and libraries call the algebraic structures that play distinct
+roles in a proof, carried out to settle this study’s own terms. The study compares systems in which
+those roles are filled by different structures, so it needs a name for each role that does not
+depend on which system is being described. The survey follows the form of <a href="https://github.com/daira/CompElliptic/blob/main/design/naming-survey.md">CompElliptic’s naming
+survey</a> and agrees with it
+where the two overlap, on “native” and “non-native” in particular.</p>
+<h2 id="the-roles"><a class="header" href="#the-roles">The roles</a></h2>
+<p>The roles are those of the model that the study works to:</p>
+<ul>
+<li>
+<p>A <strong>statement</strong> makes claims over whatever structures express it most naturally: fields, rings,
+the integers and ranges of them, bits, and vectors over any of these.</p>
+</li>
+<li>
+<p>A proof system specifies one <strong>arithmetization</strong>, which implements a general relation. A
+<strong>circuit</strong> specializes that relation to express an intended statement. The expression is
+knowledge sound if and only if, for any instance, knowing a witness for the circuit implies
+knowing a witness for the statement.</p>
+</li>
+<li>
+<p>The arithmetization’s polynomial constraints are over a particular ring. The circuit is defined
+over that ring, which is the <strong>native ring</strong> of the arithmetization.</p>
+</li>
+<li>
+<p>The proof system commits the instance and the witness with a commitment scheme, which need not
+be based on the native ring. The scheme takes a message from its <strong>message space</strong> and gives a
+commitment in its <strong>commitment space</strong>, its output space: typically a ring, a curve group, or a
+code’s ambient space (the set of possible codewords).</p>
+</li>
+<li>
+<p>When a message is a vector over a ring, that ring is the <strong>commitment ring</strong>. Only a subset of the
+ring’s elements may appear in a message. That subset is the <strong>commitment alphabet</strong>, and a member
+of it is a <strong>digit</strong>. For a lattice-based scheme the message space and the commitment space are
+both over the commitment ring: a message is a vector of its elements, and so is a commitment.</p>
+</li>
+<li>
+<p>The polynomial identities that the proof system checks are checked in a field, the <strong>checking
+field</strong>. The native ring maps into it by a ring homomorphism. The checking field may be any
+field: prime or not, and of any characteristic. An argument by the Schwartz–Zippel lemma needs
+it to be large. Examples of the map are:</p>
+<ul>
+<li>the identity, where the native ring is already a large field;</li>
+<li>the inclusion of a small field into an extension of it, such as a 64-bit prime field into its
+quadratic extension, or the field of two elements into one of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span>;</li>
+<li>the reduction of the integers, or of a ring over them, modulo a random prime, as in Zinc,
+BitZ, and Kishu’s fingerprint route. Zinc calls this a projection. A proof system takes
+several primes, with a checking field for each. The reduction has an error of its own, the
+chance that every one of the primes divides a nonzero value, beside the Schwartz–Zippel error;</li>
+<li>a reduction followed by an inclusion, since ring homomorphisms are closed under composition.</li>
+</ul>
+<p>The checking field and the map are implementation details that a circuit’s writer does not see.</p>
+</li>
+</ul>
+<p>The survey asks what others call each of these, and whether any name is established for the
+last.</p>
+<h2 id="sources-surveyed"><a class="header" href="#sources-surveyed">Sources surveyed</a></h2>
+<ul>
+<li><strong>Small-field proof systems (code):</strong> Plonky3, Plonky2, Winterfell, stwo, RISC Zero, SP1, Binius,
+the WHIR reference implementation, Jolt.</li>
+<li><strong>Circuit frameworks (code and documentation):</strong> arkworks <code>ark-r1cs-std</code>, gnark, halo2 and its
+book, <code>halo2wrong</code>, <code>halo2-lib</code>, o1js, barretenberg, Noir, circom.</li>
+<li><strong>Lattice-based proof systems (papers):</strong> LaBRADOR, Greyhound, LatticeFold, LatticeFold+, Hachi,
+Akita, Neo and SuperNeo.</li>
+<li><strong>The two systems this study starts from (their books):</strong> Akita’s and Ragu’s.</li>
+<li><strong>Other papers:</strong> Diamond and Posen on binary towers; Bagad, Domb, and Thaler, and Dao and Thaler,
+on sum-check over small fields; WHIR; Zinc and Zinc+; BitZ; Dao, Kominers, and Thaler on
+proximity gaps.</li>
+</ul>
+<p>Not verified, and so not relied on: SP1’s prose documentation, Kimchi’s, binius.xyz, circomlib, the
+reference code of LaBRADOR, Greyhound, and Hachi, and what Jolt calls its challenge field.</p>
+<h2 id="consensus-vocabulary"><a class="header" href="#consensus-vocabulary">Consensus vocabulary</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Role</th><th>Dominant term or terms</th></tr>
+</thead>
+<tbody>
+<tr><td>Native ring</td><td><strong>native field</strong> in the circuit frameworks; <strong>base field</strong> in the small-field proof systems</td></tr>
+<tr><td>Arithmetic outside the native ring</td><td><strong>non-native</strong> (nearly universal); also <strong>emulated</strong>, <strong>foreign field</strong>, <strong>wrong field</strong></td></tr>
+<tr><td>Checking field</td><td><strong>extension field</strong>, as a description; no shared name for the role</td></tr>
+<tr><td>Commitment space</td><td><strong>commitment space</strong> in some definitions of a commitment scheme; no surveyed proof system names it in general; <strong>the ring</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> and its <strong>modulus</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> in the lattice papers, and <strong>commitment ring</strong> in Akita; a <strong>commitment curve</strong> in Ragu; a code’s <strong>ambient space</strong> in the hash-based systems</td></tr>
+<tr><td>Commitment alphabet</td><td><strong>short</strong> or <strong>low-norm</strong> vectors under a <strong>norm bound</strong>; <strong>digits</strong> from a <strong>gadget</strong> or base-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> <strong>decomposition</strong>; <strong>alphabet</strong> in Akita</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two cautions stand out:</p>
+<ol>
+<li><strong>No role name is established for the checking field(s).</strong> Every source whose native ring is a
+small field describes them as extension fields, which says how they are built and not what they
+are for. Four sources name the role, with four different names. The model’s own working name,
+“internal ring”, was a fifth.</li>
+<li><strong>“Base field”, “scalar field”, “alphabet”, and “challenge” each mean two or more of these
+roles</strong> in widely read sources (see the cautions below).</li>
+</ol>
+<h2 id="role-by-role"><a class="header" href="#role-by-role">Role by role</a></h2>
+<h3 id="the-native-ring"><a class="header" href="#the-native-ring">The native ring</a></h3>
+<ul>
+<li><strong>arkworks:</strong> the type parameter <code>ConstraintF</code>, and “native field” in prose.</li>
+<li><strong>gnark:</strong> “native field is defined by the scalar field of the underlying curve”.</li>
+<li><strong>halo2wrong:</strong> “native field”. <strong>halo2-lib:</strong> “scalar field used in the proving system”, and
+“native”.</li>
+<li><strong>halo2’s book:</strong> “a finite field <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord mathbb">F</span></span></span></span>”, with no word for the role.</li>
+<li><strong>o1js:</strong> “native <code>Field</code>”, and for its curves “pasta base field”. <strong>barretenberg:</strong> “modulus of
+the native field”. <strong>Noir:</strong> “native field type of the proving backend”.</li>
+<li><strong>Plonky2:</strong> <code>F</code>, the “main field”. <strong>Plonky3:</strong> <code>Val</code>. <strong>Winterfell, stwo, RISC Zero:</strong>
+<code>BaseField</code>, “the base field”. <strong>Jolt:</strong> “scalar field”.</li>
+<li><strong>Akita’s paper:</strong> “32-bit base field”, and “native field” for the field its inputs are sampled
+over. <strong>Akita’s book:</strong> “base field” throughout, defined as “the field that stores committed
+coefficients and supports the lattice relation”; also “commitment field” as a table’s heading.</li>
+<li><strong>Ragu’s book:</strong> “native field” and “circuit field” (<code>C::CircuitField</code>), with “nested field” for
+the other field of its curve cycle.</li>
+<li><strong>Diamond and Posen:</strong> “the scheme’s native field”.</li>
+</ul>
+<p>“Native field” is the one term that the circuit frameworks share, and it is CompElliptic’s too. The
+small-field systems say “base field”, because for them the field’s defining feature is that
+something is built over it.</p>
+<h3 id="arithmetic-outside-the-native-ring"><a class="header" href="#arithmetic-outside-the-native-ring">Arithmetic outside the native ring</a></h3>
+<ul>
+<li><strong>arkworks:</strong> “non-native field”, in the type <code>EmulatedFpVar</code> (formerly <code>NonNativeFieldVar</code>).</li>
+<li><strong>gnark:</strong> “non-native arithmetic”, in the package <code>emulated</code>.</li>
+<li><strong>halo2wrong:</strong> “wrong field”, with <code>wrong_modulus</code> in its source. <strong>halo2-lib:</strong> “emulate a
+‘non-native’ finite field”.</li>
+<li><strong>o1js:</strong> “foreign field”, and also “non-native field arithmetic”.</li>
+<li><strong>barretenberg:</strong> “non-native field”, in the type <code>bigfield</code>, with a “target modulus”.</li>
+<li><strong>Ragu’s book:</strong> “non-native field”, and “foreign field” for the same.</li>
+<li><strong>Zinc+:</strong> “non-native arithmetization”. <strong>BitZ:</strong> “foreign field statements”.</li>
+</ul>
+<p>“Non-native” is used by every source that names the idea. “Emulated”, “foreign”, “wrong”, and
+“target” are each one or two libraries’ words for the same thing.</p>
+<h3 id="the-checking-field"><a class="header" href="#the-checking-field">The checking field</a></h3>
+<ul>
+<li><strong>Plonky3:</strong> <code>type Challenge: ExtensionField&lt;Val&lt;Self&gt;&gt;</code>, documented as “the <code>ExtensionField</code>
+from which most random challenges are drawn”.</li>
+<li><strong>stwo:</strong> <code>SecureField</code>, “the secure field used for Fiat-Shamir challenges”.</li>
+<li><strong>Binius:</strong> <code>FExt</code>, “the cryptographic extension field that the constraint system protocol is
+defined over”.</li>
+<li><strong>WHIR’s implementation:</strong> the <code>Target</code> of an <code>Embedding</code>, with the base field as its <code>Source</code>.
+<strong>WHIR’s paper:</strong> “a sufficiently large extension of the base field”.</li>
+<li><strong>Plonky2:</strong> <code>FE</code>, “field extension of degree D of the main field”. <strong>RISC Zero:</strong> <code>ExtElem</code>, “an
+element of the extension field”. <strong>SP1, Jolt:</strong> “extension field”.</li>
+<li><strong>Winterfell:</strong> an option, <code>FieldExtension</code>, with the rationale that “security offered by the base
+field itself may be inadequate or insufficient, and an extension of the base field may need to be
+used”.</li>
+<li><strong>Akita:</strong> a field <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span> that “plays one of two roles: the coefficient field of a committed
+polynomial, or only the challenge and evaluation field of sum-check”; also “challenge field” and
+“opening field”.</li>
+<li><strong>Akita’s book:</strong> four names for the one field. Its glossary has “extension field”, “a larger
+field used for opening points, claimed evaluations, and transcript challenges”. Elsewhere it says
+“the challenge field contains the random evaluation points used by the protocol”, “an opening
+field for evaluation points and claimed values”, and, twice, “claim field”.</li>
+<li><strong>Neo:</strong> “sum-check challenge fields”. <strong>Dao, Kominers, and Thaler:</strong> “challenge field”.</li>
+<li><strong>LatticeFold+, Hachi:</strong> “sumchecks are running over an extension field”.</li>
+</ul>
+<p><strong>Where challenges are drawn from is a different thing from where the constraints are checked</strong>,
+and several sources keep the two apart:</p>
+<ul>
+<li><strong>LatticeFold+:</strong> “the folding challenge set is of size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8588em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span></span></span></span></span></span></span></span> …, and the sumchecks are running
+over an extension field <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9879em;vertical-align:-0.299em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5371em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7253em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.299em;"><span></span></span></span></span></span></span></span></span></span>. We can achieve the desired security by setting <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span>
+and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> appropriately”. Two structures and two parameters.</li>
+<li><strong>LaBRADOR, Greyhound, Hachi:</strong> the “challenge space” is a set of short ring elements whose
+differences are invertible, not a field.</li>
+<li><strong>Akita’s book:</strong> a “challenge field” for evaluation points, a “challenge subring”, and a “sparse
+challenge family” for the fold, of which “every accepted challenge set has at least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span>
+elements”.</li>
+<li><strong>Neo:</strong> “the relation and sum-check challenge fields may differ”.</li>
+<li><strong>Ragu’s book:</strong> challenges are bit strings, 143 bits of a squeezed value, each lifted to a scalar
+in the circuit field. One set of challenges drives the checks in both fields of the cycle.</li>
+<li><strong>Plonky3:</strong> its <code>Challenge</code> is the field “from which <em>most</em> random challenges are drawn”; its
+challenger also samples bit strings.</li>
+</ul>
+<p><strong>Where a commitment is opened is a third thing.</strong> In the field-based systems the evaluation points
+and the opened values are in the same extension as the checks (Plonky3, stwo, Binius, WHIR, and
+Akita at its interface). In the lattice systems an “opening” is the short ring preimage of a
+commitment, not an evaluation. LatticeFold has “an opening <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span></span></span> to an Ajtai commitment”, and
+Greyhound and Hachi have openings that are tuples of short vectors. Akita’s book has an “extension
+opening ring”, a ring over the extension and distinct from it. In the hash-based systems a Merkle
+opening reveals symbols of a code’s alphabet, which is another field again (Binius’s <code>FEncode</code>). So
+“opening field” does not name the checking field in general either.</p>
+<p>So a name built on “challenge” describes the set that challenges come from, which may be a proper
+subset of the ring in which the Schwartz–Zippel argument is made, or not a subset of it at all.</p>
+<p>The names that say what the field is for are “challenge field” (Plonky3, Akita, Neo, and Dao,
+Kominers, and Thaler), “secure field” (stwo), “cryptographic extension field” (Binius), and “opening
+field” and “claim field” (Akita). Akita’s book is the one source that uses several of them for one
+field within one document. “Challenge field” has the most support. It collides with the lattice
+papers’ “challenge space” and “challenge set”, which are a set of short ring elements for the fold’s
+challenges, and with Akita’s “challenge subring”.</p>
+<h3 id="the-commitment-schemes-spaces-its-ring-and-its-alphabet"><a class="header" href="#the-commitment-schemes-spaces-its-ring-and-its-alphabet">The commitment scheme’s spaces, its ring, and its alphabet</a></h3>
+<ul>
+<li><strong>LaBRADOR:</strong> an “arbitrary modulo <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>”, unrelated to the statement’s “R1CS mod <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>”;
+witnesses “decomposed into … parts” in a “small base”, with “centered representatives” and a
+“norm bound”.</li>
+<li><strong>Greyhound:</strong> a “PCS … over a ring <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span>”; “gadget matrices”, a “gadget vector”, “short vectors”,
+a “norm bound <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>”.</li>
+<li><strong>LatticeFold and LatticeFold+:</strong> “norm bound <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span>”, “low norm”, “writing every entry of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span> in
+base <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>”, “bit-decomposition”.</li>
+<li><strong>Hachi:</strong> “cyclotomic rings <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>”, “norm bound <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>”.</li>
+<li><strong>Akita’s paper:</strong> “commitment ring”, “gadget decomposition”, a “balanced <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>-element digit
+alphabet”, a “small-integer decomposition of the message”. <strong>Akita’s book:</strong> “commitment ring”,
+“cyclotomic ring”, “balanced signed digits”, and a “digit set” where the paper has an alphabet.
+It uses “native ring” for something else: a row’s own ring dimension.</li>
+<li><strong>Ragu’s book:</strong> a “host curve” for commitments, with table headings “Field of the Polynomials”,
+“Commitment Curve”, and “Field of the Coordinates”.</li>
+<li><strong>Neo:</strong> “the field underlying the Ajtai commitment”, and “pay-per-bit” for a cost that follows
+the committed values’ size.</li>
+<li><strong>Binius:</strong> <code>FEncode</code>, “the Reed–Solomon alphabet used for FRI encoding”. <strong>Diamond and Posen:</strong>
+“the alphabet of the Reed–Solomon code”, against “the coefficient field of the polynomials
+committed”. These are a code’s alphabet, the symbols of a codeword, which is on the side of the
+commitment space. It is not the commitment alphabet of the roles above, which restricts a message.</li>
+</ul>
+<p>No source has a term that covers a ring, a curve group, and a code’s field together. “Commitment
+ring” is Akita’s own term for the first, in the sense wanted here. For the set of committed values
+the lattice papers describe a property (short, low norm) or a construction (gadget decomposition,
+digits), and only Akita names the set, as an alphabet.</p>
+<h3 id="the-structure-that-a-statement-is-about"><a class="header" href="#the-structure-that-a-statement-is-about">The structure that a statement is about</a></h3>
+<p>No source has a general term. The nearest usages are:</p>
+<ul>
+<li><strong>BitZ:</strong> coefficients in a ring <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span>, and claims “over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span>” by “a ring homomorphism
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">ψ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span>”.</li>
+<li><strong>Neo:</strong> “the relation and sum-check challenge fields may differ and are embedded into a common
+ambient field”.</li>
+<li><strong>LaBRADOR:</strong> the statement’s modulus against the commitment’s.</li>
+<li><strong>barretenberg:</strong> “target modulus”, for the non-native field of a <code>bigfield</code>.</li>
+</ul>
+<h2 id="cautions"><a class="header" href="#cautions">Cautions</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Term</th><th>Meanings found</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>base field</strong></td><td>the small field under an extension (Winterfell, stwo, RISC Zero, Jolt, Akita); a curve’s field of definition, which is the native field in o1js and the non-native one in halo2-lib</td></tr>
+<tr><td><strong>scalar field</strong></td><td>the native field (gnark, halo2-lib); the non-native field of a cycle (Ragu’s <code>C::ScalarField</code>); any field of scalars (Jolt)</td></tr>
+<tr><td><strong>extension field</strong></td><td>the checking field (the small-field systems); also a field that the statement itself is over (Hachi, Akita, SuperNeo)</td></tr>
+<tr><td><strong>challenge</strong></td><td>the checking field (Plonky3, Neo); a set or subring of short elements (the lattice papers, Akita)</td></tr>
+<tr><td><strong>alphabet</strong></td><td>the set of committed digits (Akita); a code’s symbol field (Binius, Diamond and Posen); a transcript’s field (Plonky3); an oracle’s symbols (Zinc+)</td></tr>
+<tr><td><strong>native</strong></td><td>the circuit’s field (the circuit frameworks, Ragu); an out-of-circuit type (arkworks, barretenberg); a row’s own ring dimension, as “native ring” (Akita’s book)</td></tr>
+<tr><td><strong>host</strong></td><td>the field of whoever integrates the scheme, as “host field” (Akita’s book); the commitment curve, as “host curve” (Ragu)</td></tr>
+<tr><td><strong>target</strong></td><td>the checking field (WHIR’s implementation); the non-native modulus (barretenberg)</td></tr>
+<tr><td><strong>coefficient field</strong></td><td>the field of a committed polynomial’s coefficients (Akita, Diamond and Posen), which is the native ring only when the commitment is to native values</td></tr>
+<tr><td><strong>claim field</strong></td><td>Akita’s book uses “claim field” twice for the checking field, after the evaluation claims that a proof system makes internally. Previous revisions of this book also used it that way. In the model above, a claim is what a statement makes, over whatever structure suits it. The term misled the model’s own author for some time.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="implications-for-this-studys-names"><a class="header" href="#implications-for-this-studys-names">Implications for this study’s names</a></h2>
+<ul>
+<li><strong>Native ring</strong>, or <strong>native field</strong> where it is one, for the ring that an arithmetization
+specifies a circuit’s polynomial constraints to be defined over. It is the circuit frameworks’
+term, Ragu’s, and CompElliptic’s. Not “base field”, which is three things, nor “coefficient
+field”, which is about the commitment. One collision to watch: Akita’s book says “native ring” for
+a row’s own ring dimension, so a page that quotes Akita has to say which is meant.</li>
+<li><strong>Non-native</strong> for arithmetic outside the native ring, as CompElliptic has it. “Foreign field” is
+acceptable when quoting BitZ.</li>
+<li><strong>Commitment space</strong> for the output space of a commitment scheme: typically a ring, a curve group,
+or a code’s ambient space (set of possible codewords). Some recent papers and course notes define
+a commitment scheme by a message space, a randomness space, and a commitment space. The early
+papers, such as Brassard, Chaum, and Crépeau’s, do not have the term, and no surveyed proof system
+uses it. <strong>Commitment ring</strong>, with its <strong>modulus</strong>, for the ring that a lattice-based scheme’s
+messages and commitments are over. That is Akita’s term in this sense. Not “commitment group”: a
+code’s words are not group elements in any way that matters to the scheme.</li>
+<li><strong>Message space</strong> for what a commitment scheme commits to, as definitions of one have it.</li>
+<li><strong>Commitment alphabet</strong> for the set of ring elements that may appear in a message. Akita’s
+“alphabet” supports it, and the qualifier keeps it apart from a code’s alphabet in the hash-based
+families. A member of it is a <strong>digit</strong>.</li>
+<li><strong>Checking field</strong> for the field in which the proof system checks its polynomial identities,
+whatever field the native ring maps into. It says
+what happens there, and it sits beside prose that readers of Akita already know: Akita’s book has
+a chapter “Checking ring relations over a field”, and that field is the one meant. No surveyed
+source uses it as a name, so it carries no prior meaning, in the way of CompElliptic’s
+“depiction”. Every system in this study checks in a field, even where its native ring is not one,
+so the general form “checking ring” is not needed, and it is avoided: beside Akita’s “checking
+ring relations” it would not parse. The other candidates each fail:
+<ul>
+<li>“extension field” names no role, and is also used for a field that a statement is over;</li>
+<li>“challenge field” names where challenges are drawn from, a separate role (below);</li>
+<li>“opening field” and “evaluation field” name where a commitment is opened, which coincides with
+the checking field only in the field-based systems. Besides, “evaluation domain” already means
+the set of points that a polynomial is evaluated on;</li>
+<li>“claim field” clashes with a statement’s claims;</li>
+<li>“secure field” (stwo) claims more than it means, and “soundness field”, formed the same way,
+is free but says why the field exists and not what is done in it;</li>
+<li>“internal ring”, the model’s first working term, is a ring object in a category to a category
+theorist. Akita’s and Ragu’s books both use “internal” for other things. “Inner” and “outer”
+name the layers of a commitment in the lattice papers.</li>
+</ul>
+</li>
+<li><strong>Challenge space</strong> for what a challenge is drawn from, whatever its structure: a field, a
+subring, a set of short ring elements, or bit strings. It is the term of LaBRADOR, Greyhound, and
+Hachi. “Challenge set”, which LatticeFold+ and Akita use, can be confused with the set of
+challenges used in one run of the proof system, or with a set of bad challenges.</li>
+<li><strong>Statement</strong>, <strong>arithmetization</strong>, and <strong>circuit</strong> as in <a href="#the-roles">the model above</a>. The
+pages’ “claim field” becomes the checking field, and an evaluation claim inside the proof system
+is called that, in full.</li>
+</ul>
+<p>Akita’s own presets are named for the native field (<code>fp128</code>, <code>fp64</code>, <code>fp32</code>), and its tables for the
+commitment ring’s modulus (<code>q128</code>, <code>q64</code>, <code>q32</code>). The cost model’s keys follow the same two
+conventions.</p>
+<h2 id="sources"><a class="header" href="#sources">Sources</a></h2>
+<p>Small-field proof systems:</p>
+<ul>
+<li>Plonky3 — <a href="https://github.com/Plonky3/Plonky3">https://github.com/Plonky3/Plonky3</a> (<code>uni-stark/src/config.rs</code>)</li>
+<li>Plonky2 — <a href="https://github.com/0xPolygonZero/plonky2">https://github.com/0xPolygonZero/plonky2</a> (<code>plonky2/src/plonk/config.rs</code>)</li>
+<li>Winterfell — <a href="https://github.com/facebook/winterfell">https://github.com/facebook/winterfell</a> (<code>air/src/options.rs</code>,
+<code>math/src/field/traits.rs</code>)</li>
+<li>stwo — <a href="https://github.com/starkware-libs/stwo">https://github.com/starkware-libs/stwo</a> (<code>crates/stwo/src/core/fields/</code>, <code>README.md</code>)</li>
+<li>RISC Zero — <a href="https://github.com/risc0/risc0">https://github.com/risc0/risc0</a> (<code>risc0/core/src/field/mod.rs</code>)</li>
+<li>SP1 — <a href="https://github.com/succinctlabs/sp1">https://github.com/succinctlabs/sp1</a> (<code>crates/hypercube/src/verifier/config.rs</code>)</li>
+<li>Binius — <a href="https://github.com/IrreducibleOSS/binius">https://github.com/IrreducibleOSS/binius</a>
+(<code>crates/core/src/constraint_system/common.rs</code>)</li>
+<li>WHIR — <a href="https://github.com/WizardOfMenlo/whir">https://github.com/WizardOfMenlo/whir</a> (<code>README.md</code>, <code>src/algebra/embedding.rs</code>)</li>
+<li>Jolt — <a href="https://github.com/a16z/jolt">https://github.com/a16z/jolt</a> (<code>crates/jolt-algebra/src/</code>)</li>
+</ul>
+<p>Circuit frameworks:</p>
+<ul>
+<li>arkworks <code>ark-r1cs-std</code> — <a href="https://github.com/arkworks-rs/r1cs-std">https://github.com/arkworks-rs/r1cs-std</a>
+(<code>src/fields/emulated_fp/mod.rs</code>)</li>
+<li>gnark — <a href="https://github.com/Consensys/gnark">https://github.com/Consensys/gnark</a> (<code>std/math/emulated/doc.go</code>)</li>
+<li>halo2 book — <a href="https://github.com/zcash/halo2">https://github.com/zcash/halo2</a> (<code>book/src/concepts/arithmetization.md</code>)</li>
+<li>halo2wrong — <a href="https://github.com/privacy-scaling-explorations/halo2wrong">https://github.com/privacy-scaling-explorations/halo2wrong</a> (<code>README.md</code>,
+<code>integer/src/rns.rs</code>)</li>
+<li>halo2-lib — <a href="https://github.com/axiom-crypto/halo2-lib">https://github.com/axiom-crypto/halo2-lib</a> (<code>README.md</code>,
+<code>halo2-ecc/src/fields/mod.rs</code>)</li>
+<li>o1js — <a href="https://github.com/o1-labs/o1js">https://github.com/o1-labs/o1js</a> (<code>src/lib/provable/field.ts</code>, <code>foreign-field.ts</code>)</li>
+<li>barretenberg — <a href="https://github.com/AztecProtocol/aztec-packages">https://github.com/AztecProtocol/aztec-packages</a>
+(<code>barretenberg/cpp/src/barretenberg/stdlib/primitives/bigfield/</code>)</li>
+<li>Noir — <a href="https://github.com/noir-lang/noir">https://github.com/noir-lang/noir</a>
+(<code>docs/docs/language/data_types/fields.md</code>); <a href="https://github.com/noir-lang/noir-bignum">https://github.com/noir-lang/noir-bignum</a></li>
+<li>circom — <a href="https://github.com/iden3/circom">https://github.com/iden3/circom</a> (<code>mkdocs/docs/circom-language/basic-operators.md</code>)</li>
+</ul>
+<p>Papers:</p>
+<ul>
+<li>LaBRADOR — <a href="https://eprint.iacr.org/2022/1341">https://eprint.iacr.org/2022/1341</a></li>
+<li>Greyhound — <a href="https://eprint.iacr.org/2024/1293">https://eprint.iacr.org/2024/1293</a></li>
+<li>LatticeFold — <a href="https://eprint.iacr.org/2024/257">https://eprint.iacr.org/2024/257</a>; LatticeFold+
+— <a href="https://eprint.iacr.org/2025/247">https://eprint.iacr.org/2025/247</a></li>
+<li>Hachi — <a href="https://eprint.iacr.org/2026/156">https://eprint.iacr.org/2026/156</a></li>
+<li>Akita — <a href="https://eprint.iacr.org/2026/1983">https://eprint.iacr.org/2026/1983</a>; its book — <a href="https://github.com/LayerZero-Labs/akita">https://github.com/LayerZero-Labs/akita</a>
+(<code>book/src/</code>)</li>
+<li>Ragu’s book — <a href="https://tachyon.z.cash/ragu/">https://tachyon.z.cash/ragu/</a></li>
+<li>Neo and SuperNeo — <a href="https://eprint.iacr.org/2026/242">https://eprint.iacr.org/2026/242</a></li>
+<li>Diamond and Posen, Polylogarithmic Proofs for Multilinears over Binary Towers
+— <a href="https://eprint.iacr.org/2024/504">https://eprint.iacr.org/2024/504</a></li>
+<li>Bagad, Domb, and Thaler, The Sum-Check Protocol over Fields of Small Characteristic
+— <a href="https://eprint.iacr.org/2024/1046">https://eprint.iacr.org/2024/1046</a></li>
+<li>Dao and Thaler, Constraint-Packing and the Sum-Check Protocol over Binary Tower Fields
+— <a href="https://eprint.iacr.org/2024/1038">https://eprint.iacr.org/2024/1038</a></li>
+<li>WHIR — <a href="https://eprint.iacr.org/2024/1586">https://eprint.iacr.org/2024/1586</a></li>
+<li>Zinc — <a href="https://eprint.iacr.org/2025/316">https://eprint.iacr.org/2025/316</a>; Zinc+ — <a href="https://eprint.iacr.org/2026/855">https://eprint.iacr.org/2026/855</a></li>
+<li>BitZ — <a href="https://eprint.iacr.org/2026/2141">https://eprint.iacr.org/2026/2141</a></li>
+<li>Dao, Kominers, and Thaler, Reed–Solomon Codes Beyond Johnson — <a href="https://eprint.iacr.org/2026/2056">https://eprint.iacr.org/2026/2056</a></li>
+</ul>
+<p>A definition of a commitment scheme whose key “defines a message space, randomness space, and
+commitment space”:</p>
+<ul>
+<li>Masayuki Tezuka and Keisuke Tanaka, 1-out-of-n Oblivious Signatures: Security Revisited and a
+Generic Construction with an Efficient Communication Cost — <a href="https://arxiv.org/abs/2404.00602">https://arxiv.org/abs/2404.00602</a></li>
+</ul>
+<p>CompElliptic’s naming survey
+— <a href="https://github.com/daira/CompElliptic/blob/main/design/naming-survey.md">https://github.com/daira/CompElliptic/blob/main/design/naming-survey.md</a></p>
+<script class="todo-data" type="application/json">["zoodles.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../proof-systems/regenerating.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../zoodles.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../proof-systems/regenerating.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../zoodles.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../todo-e74d2c27.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
