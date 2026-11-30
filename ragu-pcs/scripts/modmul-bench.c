@@ -11,7 +11,13 @@
  *            a second fused multiply-add, which is exact because the remainder is an integer
  *            below 2^52. Scalar code, and two lanes a register with NEON;
  *   q32      2^32 - 99, by the 64-bit product and two folds of the high word by 99. Scalar
- *            code, which the compiler may vectorize, and four lanes a register with NEON.
+ *            code, and four lanes a register with NEON.
+ *
+ * What "scalar code" compiles to is the compiler's choice. Apple clang 17 at -O3 for an M4
+ * turns the q50 loop into the same two-lane NEON instructions as the hand-written one, and
+ * leaves the q32 loop scalar, unrolled four times; the assembly shows which
+ * (clang -O3 -mcpu=native -S). So the two q50 rates measure one loop, and the two q32 rates
+ * measure scalar code against vector code.
  *
  * Every case is checked against a reference computed with 128-bit integers. The rates are
  * throughput, not latency: a prover's loops are limited by throughput.
