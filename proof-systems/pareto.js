@@ -206,7 +206,8 @@ function txPacking(p, kind, count, policy) {
   const extra = leafExtra(p, kind);
   if (!Array.isArray(units)) {
     const packed = Math.max(1, Math.ceil((units * count - extra) / cap));
-    return [packed, packed];
+    // A transaction that takes in a wallet's leaf has a step more, for the merge that takes it in.
+    return [packed + (DATA.wallet_handoff.includes(kind) ? 1 : 0), packed];
   }
   return packNodes(units, cap, DATA.own_last_steps[kind] || 0, extra);
 }
@@ -233,7 +234,7 @@ const txWork = (p, kind, count, policy) => {
   const merges = DATA.leaf_handoff.includes(kind) ? steps : steps - 1;
   const inUse = packed === 1 ? total : stepCapacity(p, kind);
   const base = p.unit_cost != null ? total * p.unit_cost + merges * (p.accumulation_own + p.sumcheck_rate * inUse) : steps * (p.step_prover + p.accumulation_prover);
-  return base + (DATA.has_mults[kind] ? steps * (p.route_step || 0) : 0) + (DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + ((DATA.piop[kind] || {})[p.arith] || 0) * count;
+  return base + (DATA.has_mults[kind] ? (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0) : 0) + (DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + ((DATA.piop[kind] || {})[p.arith] || 0) * count;
 };
 // The text quotes transaction figures that the model computes with its own copy of this
 // measure; the two copies are checked against each other here, on the rows the text quotes.

@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-4141e9a9.js";
+            window.path_to_searchindex_js = "searchindex-76a06687.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-29c75c59.js"></script>
@@ -284,7 +284,7 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
   Akita is considered under five field and modulus choices, and with an experimental BitZ-style
   arithmetization over it, called Kishu. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/6ef9d80c155acedc85b6d65266c7a1bc6a4d3364"><code>6ef9d80</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/c9755c95342f61e922a9974f833653bb96a74514"><code>c9755c9</code></a> of the model.</p>
 
   
 <div class="top">
@@ -347,6 +347,7 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
         <option value="ironwood_zoodles4">a migration: 4 Ironwood recovery inputs under one key, 1 Zoodles output</option>
         <option value="qk">the hardware wallet's statement alone: H^qk, one BLAKE3 compression</option>
+        <option value="recovery_wallet">the Ironwood recovery circuit, taking in a hardware wallet's leaf</option>
         <option value="leansphincs_blake3">a leanSPHINCS verifier with BLAKE3 (pruned key, <!--fig:leansphincs_blake3_calls-->298<!--/fig--> compressions)</option>
         <option value="leansphincs_blake2s">a leanSPHINCS verifier with BLAKE2s (pruned key, <!--fig:leansphincs_blake2s_calls-->298<!--/fig--> compressions)</option>
         <option value="leansphincs_keccak">a leanSPHINCS verifier with Keccak-256 (pruned key, <!--fig:leansphincs_keccak_calls-->262<!--/fig--> permutations)</option>
@@ -7980,6 +7981,23 @@ sign with leanSPHINCS, as <a href="#ref-wam26-3">[Wam26]</a>’s benchmark on th
 route of <a href="#a-hash-based-signature">A hash-based signature</a>.</p>
 <p>So a Kishu signature of knowledge is within reach of a wallet with a few hundred kilobytes of
 memory, and there the transfer is by far the larger part of it.</p>
+<h4 id="the-hosts-work"><a class="header" href="#the-hosts-work">The host’s work</a></h4>
+<p>The transaction that a wallet’s user makes is the host’s Recovery Statement with the wallet’s leaf
+folded in. The wallet proves the quantum key’s BLAKE3 compression and the host proves the rest, so
+the circuit is the recovery circuit’s, whoever proves each part. What the handoff adds for the host
+is a step of its own, which holds only the merge that takes in the wallet’s leaf with the circuit’s
+accumulator, and the handoff’s fold beside the fold of the host’s own accumulator. A merge in the
+circuit’s first step instead would lengthen the step that the mask covers, and costs more.</p>
+<p>The frontier page has this as an application. With zero knowledge it
+takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.141<!--/fig--> s in Kishu,
+in <!--fig:tx_recovery_wallet_kishu_zk_steps-->2<!--/fig--> steps
+of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:caaaa9-->That
+is <!--fig:tx_recovery_wallet_over_alone_pct-->54<!--/fig--> percent more than the recovery
+transaction alone.<!--/guard--> Most of the difference is the merge, whose sum-checks run over the
+recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0468<!--/fig--> s of that,
+and the handoff’s fold <!--fig:tx_recovery_wallet_fold_leaf_s-->0.00253<!--/fig--> s. The handoff’s
+fold is taken over a whole step’s digits, as the device statement’s is, which is more than the
+wallet’s vector. So the figure is an upper estimate.</p>
 <h3 id="a-hash-based-signature"><a class="header" href="#a-hash-based-signature">A hash-based signature</a></h3>
 <p>leanSPHINCS fits the QR channel: a signature
 of <!--fig:leansphincs_sig_bytes-->4,276<!--/fig--> bytes with the pruned
