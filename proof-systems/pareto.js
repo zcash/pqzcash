@@ -140,11 +140,140 @@ const CAMERA_REF_WIDTH = 600;
 const plotWidth = () => document.getElementById('plot').clientWidth || CAMERA_REF_WIDTH;
 const cameraScale = w => Math.max(1, CAMERA_REF_WIDTH / w);
 const scaledEye = (eye, k) => ({ x: eye.x * k, y: eye.y * k, z: eye.z * k });
+// The eye's distance from the point it looks at, at the reference width. The orthographic
+// projection ignores the distance and shows a unit of height either side of that point. The
+// perspective projection, whose field of view is a quarter turn's half, shows the same there
+// from 1 / tan(pi / 8). The eye is a little farther than that, by EYE_BACK, since perspective
+// enlarges the near side of the scene and the whole then looks closer than it does under the
+// orthographic projection. So the two projections draw the scene at about one size, and the
+// zoom, which scales the scene, means the same under both. Nothing else moves the eye nearer
+// or farther, so every render puts it at this distance.
+const EYE_BACK = 1.05;
+const EYE_DISTANCE = EYE_BACK / Math.tan(Math.PI / 8);
+function eyeAtDistance(camera, k, upright) {
+  const c = camera.center || { x: 0, y: 0, z: 0 };
+  const d = { x: camera.eye.x - c.x, y: camera.eye.y - c.y, z: camera.eye.z - c.z };
+  const f = EYE_DISTANCE * k / Math.hypot(d.x, d.y, d.z);
+  return { ...camera, eye: { x: c.x + d.x * f, y: c.y + d.y * f, z: c.z + d.z * f }, ...(upright ? { up: { x: 0, y: 0, z: 1 } } : {}) };
+}
+// Every render asks for the drag by name: the orbit if the reader chose it from the mode bar,
+// and otherwise the turntable, with the view drawn upright. Left to its
+// default, Plotly picks the drag from the camera it is given: the turntable where the camera's
+// up is within about 2.6 degrees of the vertical axis, and otherwise the orbit, in which a
+// drag turns the view freely about any axis. And under the turntable it turns a camera that
+// is not upright back to upright over half a second, at every render, without correcting a
+// tilt below that threshold in the layout. So a view rolled by the wheel got the orbit at the
+// next render, or, rolled only a little, swayed at each one. Under the turntable a roll
+// lasts until the next render; under the orbit it is kept, and the wheel's rotation has no
+// notch, since upright is no special place there.
 let plotWidthRendered = 0;
-// Toggling the projection carries the live camera into the next render, so that only the
-// projection changes and not the view direction.
+// Toggling the projection carries the live camera and the zoom into the next render, so that
+// only the projection changes and not the view.
 let carryCamera = false;
 document.getElementById('ortho').addEventListener('change', () => { carryCamera = true; });
+// The 3D view's wheel handling, under either projection. Under the orthographic projection
+// Plotly zooms by a fixed step, a tenth, for every wheel event, whatever the event's size, and
+// a trackpad sends many events for one gesture. So the zoom is far too quick there, and
+// coarse. This takes the wheel events before Plotly's own listener, on the canvas below, sees
+// them, and rescales the scene itself, by a step in proportion to the event's size:
+// exp(-WHEEL_RATE) a pixel scrolled. Under the perspective projection, scaling the scene
+// about its centre gives the same picture as moving the camera toward it, so the one zoom
+// serves both, and its state is the same whichever is shown. A fast swipe sends
+// large events, and they count in full up to WHEEL_CAP pixels, so that the zoom
+// accelerates with the swipe. A mouse wheel that reports lines, as Firefox's does, has a line
+// counted as the pixels that make its three-line notch Plotly's step of a tenth. Then it saves the
+// zoom into the layout and reports it, as Plotly does after its own step. An event that is
+// more horizontal than vertical rotates the view about the axis through the screen, by the
+// camera's own formula. A gesture is one or the
+// other: its first WHEEL_LOCK pixels decide which, by the larger of the two directions,
+// and it stays that until the wheel has been still for WHEEL_PAUSE milliseconds.
+const WHEEL_RATE = 0.006;
+const WHEEL_CAP = 50;
+const WHEEL_LINE = Math.log(1.1) / 3 / WHEEL_RATE;
+const WHEEL_LOCK = 4;
+const WHEEL_PAUSE = 200;
+// The scene is first drawn at FIRST_SCALE of the size at which its cube fills the plot's
+// height, which leaves room for the axes' text. The zoom stays between these scales of the
+// scene, where 1 is the scale it is first drawn at.
+const FIRST_SCALE = 0.85;
+const ZOOM_OUT_LIMIT = 0.75;
+const ZOOM_IN_LIMIT = 6;
+// The rotation has a notch where the scene's vertical axis is upright on the screen. A rotation
+// that reaches upright stops there, and leaves only after ROLL_NOTCH more pixels of scroll.
+const ROLL_NOTCH = 30;
+const ROLL_HELD = 0.002;
+let wheelGesture = { kind: null, last: 0, x: 0, y: 0, notch: 0 };
+// The view's roll in radians: the angle on the screen between the camera's up and the scene's
+// vertical axis, zero when upright; null where the view looks straight along that axis.
+function viewRoll(c) {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = a => { const n = Math.hypot(...a); return n < 1e-9 ? null : a.map(v => v / n); };
+  const flat = (a, v) => unit(sub(a, v.map(k => k * dot(a, v))));
+  const v = unit(sub([c.eye.x, c.eye.y, c.eye.z], [c.center.x, c.center.y, c.center.z]));
+  if (!v) return null;
+  const upright = flat([0, 0, 1], v), up = flat([c.up.x, c.up.y, c.up.z], v);
+  if (!upright || !up) return null;
+  return Math.atan2(dot(v, cross(upright, up)), dot(upright, up));
+}
+function listenForWheel(gd) {
+  gd.addEventListener('wheel', ev => {
+    if (document.querySelector('input[name=view]:checked').value !== '3d') return;
+    const scene = gd._fullLayout.scene && gd._fullLayout.scene._scene;
+    if (!scene || !scene.glplot) return;
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+    const lines = ev.deltaMode === 1 ? WHEEL_LINE : 1;
+    let dx = ev.deltaX * lines, dy = ev.deltaY * lines;
+    const now = performance.now();
+    if (now - wheelGesture.last > WHEEL_PAUSE) wheelGesture = { kind: null, last: now, x: 0, y: 0, notch: 0 };
+    wheelGesture.last = now;
+    if (wheelGesture.kind === null) {
+      // Not yet decided: gather the gesture's first pixels, and apply them once it is.
+      dx = wheelGesture.x += dx;
+      dy = wheelGesture.y += dy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < WHEEL_LOCK) return;
+      wheelGesture.kind = Math.abs(dx) > Math.abs(dy) ? 'rotate' : 'zoom';
+    }
+    const update = {};
+    if (wheelGesture.kind === 'rotate') {
+      const camera = scene.camera;
+      const roll = gd._fullLayout.scene.dragmode === 'orbit' ? null : viewRoll(scene.getCamera());
+      if (roll !== null && Math.abs(roll) < ROLL_HELD) {
+        // In the notch: scroll is gathered, and nothing turns until there is enough of it.
+        wheelGesture.notch += dx;
+        if (Math.abs(wheelGesture.notch) < ROLL_NOTCH) return;
+        wheelGesture.notch = 0;
+      }
+      camera.view.rotate(now, 0, 0, -dx * (camera.flipX ? 1 : -1) * Math.PI * camera.rotateSpeed / window.innerWidth);
+      const after = viewRoll(scene.getCamera());
+      if (roll !== null && after !== null && Math.abs(roll) >= ROLL_HELD && Math.abs(roll) < Math.PI / 2 && roll * after <= 0) {
+        // The turn passed upright: stop exactly there.
+        const c = scene.getCamera();
+        camera.lookAt([c.eye.x, c.eye.y, c.eye.z], [c.center.x, c.center.y, c.center.z], [0, 0, 1]);
+        wheelGesture.notch = 0;
+      }
+      update['scene.camera'] = scene.getCamera();
+    } else {
+      const a = scene.glplot.getAspectratio();
+      const scale = Math.max(a.x, a.y, a.z) / FIRST_SCALE;
+      const wanted = Math.exp(-WHEEL_RATE * Math.max(-WHEEL_CAP, Math.min(WHEEL_CAP, dy)));
+      // A step that would cross a limit is shortened to land on it; one already past it does nothing.
+      const step = wanted < 1
+        ? Math.max(wanted, Math.min(1, ZOOM_OUT_LIMIT / scale))
+        : Math.min(wanted, Math.max(1, ZOOM_IN_LIMIT / scale));
+      scene.glplot.setAspectratio({ x: step * a.x, y: step * a.y, z: step * a.z });
+      update['scene.aspectratio'] = scene.glplot.getAspectratio();
+      if (gd.layout.scene.aspectmode !== 'manual') {
+        scene.fullSceneLayout.aspectmode = gd.layout.scene.aspectmode = update['scene.aspectmode'] = 'manual';
+      }
+    }
+    requestAxisText(gd);
+    scene.saveLayout(gd.layout);
+    gd.emit('plotly_relayout', update);
+  }, { capture: true, passive: false });
+}
 const third = () => measureOf('third');
 // The measures in work units, which the unit option converts.
 const WORK_MEASURES = ['prover', 'accumulation_prover', 'verify', 'transaction_second', 'transaction_third'];
@@ -157,7 +286,200 @@ const unitName = () => unit() === 'ms' ? 'ms' : '64‑bit muls';
 const fmtMs = v => v >= 1000 ? fmt(Math.round(v)) : v.toPrecision(3);  // keeps a trailing zero: 8.90
 const fmtWork = v => unit() === 'ms' ? fmtMs(v) : fmt(Math.round(v));
 const val = (p, key) => WORK_MEASURES.includes(key) ? p[key] * unitFactor() : p[key];
-const measureTitle = m => m.startsWith('transaction_') ? `transaction prover ${unitName()}<br>${txShort(m.slice('transaction_'.length))}` : ({ prover: `prover commitment work, ${unitName()} per step`, accumulation_prover: `accumulation prover ${unitName()} per step: the merge's commitments and the fold's sum-checks`, gates: 'merge gates', accumulation: 'accumulation atoms per merge', verify: `decider ${unitName()}`, memory: 'accumulator bytes', peak_memory: 'peak fuse memory, bytes' })[m];
+// An axis title, broken into lines of at most `width` characters at its spaces. A title in the
+// 3D view runs along an axis that may be short on the screen and near its edge, so the
+// accumulation prover's gloss is left to the measure's control there (`short`).
+const wrapTitle = (text, width) => text.split('<br>').map(part => {
+  const lines = [''];
+  for (const word of part.split(' ')) {
+    const last = lines.length - 1;
+    if (lines[last] && lines[last].length + 1 + word.length > width) lines.push(word);
+    else lines[last] += (lines[last] ? ' ' : '') + word;
+  }
+  return lines.join('<br>');
+}).join('<br>');
+const TITLE_WIDTH = 48;
+// The text of the 3D view's axes.
+//
+// Plotly places an axis's text in the scene, not on the screen: it moves the text off the
+// axis's middle along one or both of the other two axes, by a distance belonging to each,
+// converted to the scene's units at the depth of the scene's middle. So the gap seen shrinks
+// where such an axis points toward the viewer, grows where both are used, and may run along
+// the axis and not away from it; and the three distances are shared between the three axes'
+// texts. A title placed that way lands on the tick labels at many angles, and no choice of
+// distances prevents it.
+//
+// So the page draws the titles itself, as elements laid over the plot (placeAxisTitles), and
+// gives Plotly empty ones. A title sits at the middle of its axis as the screen shows it,
+// TITLE_GAP pixels beyond where the tick labels are, at right angles to the axis and away from
+// the scene's middle, and runs as a line along the axis would there, the right way up. Plotly's own image export
+// does not include them.
+//
+// The tick labels stay Plotly's. axisEdges projects each axis, and each move that Plotly
+// makes, with the scene's own matrices, and finds a factor for each of the three distances,
+// within GAP_FACTOR_LIMITS, such that no axis's tick labels are farther out than TICK_PAD.
+// The move projected is the whole one, since under the perspective projection a move toward
+// the viewer grows faster on the screen than its length. The factors in use follow the ones
+// found by GAP_EASE of the difference at each frame until they meet.
+//
+// Plotly draws the axes' text at one size on the screen whatever the zoom, so that it is
+// cramped against a scene zoomed out and small beside one zoomed in. Text that kept its size
+// relative to the scene would be too small to read zoomed out. So the titles, the tick labels,
+// and their distances from the axis grow with the scene's scale to the power
+// TEXT_ZOOM_EXPONENT, between the two. The tick labels' sizes are rounded to half a pixel, so
+// that a zoom does not rebuild them at every wheel event.
+//
+// The text is restyled after each render, which resets the sizes to the layout's, and after
+// each step of a zoom or a rotation, by the wheel or by a drag (requestAxisText). The work is
+// done once a frame however many steps the frame saw, at the frame's end, after Plotly has
+// drawn the scene with the edges and the scale that the placement reads; then on one frame
+// more, and on further frames while the factors ease, up to GAP_EASE_FRAMES.
+const TITLE_GAP = 35, TICK_PAD = 18, TEXT_ZOOM_EXPONENT = 0.5, TITLE_FLIP = 0.35;
+const GAP_FACTOR_LIMITS = [0.3, 2.5], GAP_EASE = 0.3, GAP_EASE_FRAMES = 30;
+let sceneTitles = ['', '', ''];  // the 3D axes' titles, set at each render
+function axisEdges(scene, distance) {
+  const glplot = scene.glplot, axes = glplot.axes, props = axes.lastCubeProps;
+  scene.getCamera();  // brings the view matrix up to the camera's latest step
+  const { model, view, projection } = glplot.cameraParams, canvas = glplot.canvas;
+  if (!props || !view || !canvas || !canvas.clientHeight) return null;
+  // Column-major 4 x 4 matrices, as WebGL has them. A point's place on the screen is in
+  // pixels from the canvas's middle, rightward and upward.
+  const apply = (m, v) => [0, 1, 2, 3].map(r => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r] * v[3]);
+  const screen = point => {
+    const v = apply(projection, apply(view, apply(model, [...point, 1])));
+    return [v[0] / v[3] * canvas.clientWidth / 2, v[1] / v[3] * canvas.clientHeight / 2];
+  };
+  // Plotly's conversion of a distance to the scene's units (gl-axes3d's pixelScaleF).
+  const depth = projection[3] * view[12] + projection[7] * view[13] + projection[11] * view[14] + projection[15] * view[15];
+  const unit = (scene.camera._ortho ? 2 : 1) * glplot.pixelRatio * depth / canvas.height;
+  const swapped = (i, j) => !!(props.cubeEdges[i] & (1 << j));
+  // For each axis: its middle, on the edge that Plotly draws it on; that middle and the
+  // axis's run as the screen shows them; and the other axes that its text moves along.
+  const edges = [0, 1, 2].map(i => {
+    const middle = [0, 1, 2].map(j => j === i ? (axes.bounds[0][j] + axes.bounds[1][j]) / 2 : axes.bounds[swapped(i, j) ? 1 : 0][j]);
+    const ends = [0, 1].map(e => screen(middle.map((v, j) => j === i ? axes.bounds[e][j] : v)));
+    return { middle, from: screen(middle), run: [ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]],
+      along: [0, 1, 2].filter(j => j !== i && ((props.axis[j] > 0) !== swapped(i, j))) };
+  });
+  // How far an axis's text is seen to move under the factors q, in pixels: in all, or
+  // (`clear`) only at right angles to the axis as it is seen.
+  const gap = (i, q, clear) => {
+    const { middle, from, run, along } = edges[i];
+    const to = screen(middle.map((v, j) => along.includes(j) ? v + (swapped(i, j) ? 1 : -1) * q[j] * distance * unit / model[5 * j] : v));
+    const d = [to[0] - from[0], to[1] - from[1]], length = Math.hypot(...run);
+    return !clear || length < 1 ? Math.hypot(...d) : Math.abs(d[0] * run[1] - d[1] * run[0]) / length;
+  };
+  const clamp = v => Math.max(GAP_FACTOR_LIMITS[0], Math.min(GAP_FACTOR_LIMITS[1], v));
+  let q = [1, 1, 1];
+  for (let round = 0; round < 16; round++) {
+    q = q.map((v, j) => {
+      const users = [0, 1, 2].filter(i => edges[i].along.includes(j));
+      if (!users.length) return v;
+      return clamp(v * Math.sqrt(distance / (Math.max(...users.map(i => gap(i, q))) || 1e-9)));
+    });
+  }
+  const centre = screen([0, 1, 2].map(j => (axes.bounds[0][j] + axes.bounds[1][j]) / 2));
+  // Where lines along each axis meet on the screen under the perspective projection: the
+  // axis's direction as a point at infinity, projected. None under the orthographic one.
+  const vanish = [0, 1, 2].map(i => {
+    const v = apply(projection, apply(view, apply(model, [0, 1, 2, 3].map(j => j === i ? 1 : 0))));
+    return Math.abs(v[3]) < 1e-6 ? null : [v[0] / v[3] * canvas.clientWidth / 2, v[1] / v[3] * canvas.clientHeight / 2];
+  });
+  return { factors: q, centre, edges: edges.map((e, i) => ({ from: e.from, run: e.run, vanish: vanish[i], clear: gap(i, q, true) })) };
+}
+function placeAxisTitles(gd, scene, f, found) {
+  let layer = gd.querySelector(':scope > .axis-titles');
+  if (!scene || !found) { if (layer) layer.style.display = 'none'; return; }
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'axis-titles';
+    Object.assign(layer.style, { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden' });
+    if (getComputedStyle(gd).position === 'static') gd.style.position = 'relative';
+    gd.appendChild(layer);
+  }
+  layer.style.display = '';
+  const fl = gd._fullLayout.scene, canvas = scene.glplot.canvas;
+  const box = canvas.getBoundingClientRect(), base = layer.getBoundingClientRect();
+  const place = p => [box.left - base.left + box.width / 2 + p[0], box.top - base.top + box.height / 2 - p[1]];
+  const centre = place(found.centre);
+  ['xaxis', 'yaxis', 'zaxis'].forEach((k, i) => {
+    const el = layer.children[i] || layer.appendChild(document.createElement('div'));
+    if (el.dataset.text !== sceneTitles[i]) {
+      el.dataset.text = sceneTitles[i];
+      el.replaceChildren(...sceneTitles[i].split('<br>').flatMap((line, n) => n ? [document.createElement('br'), line] : [line]));
+    }
+    const font = fl[k].title.font;
+    Object.assign(el.style, { position: 'absolute', left: '0', top: '0', willChange: 'transform', whiteSpace: 'nowrap', textAlign: 'center', lineHeight: '1.25',
+      fontFamily: font.family, fontSize: `${font.size * f}px`, color: font.color });
+    const { from, run, vanish, clear } = found.edges[i], at = place(from);
+    const along = [run[0], -run[1]], length = Math.hypot(...along);
+    let out = length >= 8 ? [-along[1] / length, along[0] / length] : [at[0] - centre[0], at[1] - centre[1]].map((v, _, a) => v / (Math.hypot(...a) || 1));
+    if (out[0] * (at[0] - centre[0]) + out[1] * (at[1] - centre[1]) < 0) out = [-out[0], -out[1]];
+    // The title's height is measured only when its text or size changes, since asking for it
+    // makes the browser lay the page out.
+    const sized = `${sceneTitles[i]}|${el.style.fontSize}|${el.style.fontFamily}`;
+    if (el._sized !== sized) { el._sized = sized; el._height = el.offsetHeight; }
+    const distance = clear * TICK_PAD / (TICK_PAD + TITLE_GAP) + TITLE_GAP * f + el._height / 2;
+    const centred = [at[0] + out[0] * distance, at[1] + out[1] * distance];
+    // The title runs as a line in the scene along the axis would at the title's place: toward
+    // the point where such lines meet, which is not the axis's own angle on the screen. An
+    // axis seen nearly end on has no direction to speak of, and the title keeps the angle it had.
+    const meet = vanish && place(vanish);
+    const lie = meet ? [meet[0] - centred[0], meet[1] - centred[1]] : along;
+    // A line has two readings, half a turn apart. A title keeps the one nearer the angle it
+    // had until that is well past upright, so that it does not flip back and forth about
+    // upright; one that starts near upright reads upward.
+    if (length >= 8 && Math.hypot(...lie) >= 8) {
+      let angle = Math.atan(lie[1] / (lie[0] || 1e-9));
+      if (el._angle === undefined) { if (angle > Math.PI / 2 - TITLE_FLIP) angle -= Math.PI; }
+      else {
+        angle += Math.PI * Math.round((el._angle - angle) / Math.PI);
+        if (Math.abs(angle) > Math.PI / 2 + TITLE_FLIP) angle -= Math.sign(angle) * Math.PI;
+      }
+      el._angle = angle;
+    }
+    const angle = el._angle || 0;
+    el.style.transform = `translate(${centred[0]}px, ${centred[1]}px) translate(-50%, -50%) rotate(${angle}rad)`;
+  });
+}
+function styleAxisText(gd) {
+  const fl = gd._fullLayout.scene, scene = fl && fl._scene;
+  if (!scene || !scene.glplot || !scene.axesOptions) { placeAxisTitles(gd, null); return false; }
+  const a = scene.glplot.getAspectratio();
+  const f = (Math.max(a.x, a.y, a.z) / FIRST_SCALE) ** TEXT_ZOOM_EXPONENT;
+  const half = v => Math.round(2 * v * f) / 2;
+  const opts = scene.axesOptions;
+  const found = axisEdges(scene, (TICK_PAD + TITLE_GAP) * f);
+  placeAxisTitles(gd, scene, f, found);
+  if (!found) return false;
+  const before = scene._gapFactors || found.factors;
+  const q = scene._gapFactors = found.factors.map((v, j) => Math.abs(v - before[j]) < 0.02 ? v : before[j] + GAP_EASE * (v - before[j]));
+  const easing = q.some((v, j) => v !== found.factors[j]);
+  const wanted = {
+    tickSize: ['xaxis', 'yaxis', 'zaxis'].map(k => half(fl[k].tickfont.size)),
+    tickPad: q.map(v => half(TICK_PAD * v)),
+  };
+  if (Object.keys(wanted).every(k => wanted[k].every((v, i) => opts[k][i] === v))) return easing;
+  Object.assign(opts, wanted);
+  scene.glplot.axes.update(opts);
+  scene.glplot.redraw();
+  return easing;
+}
+let axisText = { frames: 0, run: 0, queued: false };
+function requestAxisText(gd, frames = 2, fresh = true) {
+  axisText.frames = Math.max(axisText.frames, frames);
+  if (fresh) axisText.run = 0;
+  if (axisText.queued) return;
+  axisText.queued = true;
+  requestAnimationFrame(() => {
+    axisText.queued = false;
+    const easing = styleAxisText(gd);
+    axisText.frames--;
+    axisText.run++;
+    if (axisText.frames > 0 || (easing && axisText.run < GAP_EASE_FRAMES)) requestAxisText(gd, Math.max(axisText.frames, 1), false);
+  });
+}
+const measureTitle = (m, short = false) => wrapTitle(m.startsWith('transaction_') ? `transaction prover ${unitName()}<br>${txShort(m.slice('transaction_'.length))}` : ({ prover: `prover commitment work, ${unitName()} per step`, accumulation_prover: short ? `accumulation prover ${unitName()} per step` : `accumulation prover ${unitName()} per step: the merge's commitments and the fold's sum-checks`, gates: 'merge gates', accumulation: 'accumulation atoms per merge', verify: `decider ${unitName()}`, memory: 'accumulator bytes', peak_memory: 'peak fuse memory, bytes' })[m], TITLE_WIDTH);
 function fmt(n) { return n.toLocaleString('en-GB'); }
 // The transaction measure's steps: the application's units in the row's arithmetization,
 // hashed under the row's own policy, or under the selected one for a row priced under either,
@@ -525,7 +847,9 @@ function render() {
   // when the traces change under it.
   const live = document.getElementById('plot')._fullLayout || {};
   const camera = (hold || carryCamera) && live.scene && live.scene.camera ? JSON.parse(JSON.stringify(live.scene.camera)) : undefined;
+  const aspect = (hold || carryCamera) && live.scene && live.scene.aspectmode === 'manual' && live.scene.aspectratio ? { ...live.scene.aspectratio } : undefined;
   carryCamera = false;
+  const orbit = !!(live.scene && live.scene.dragmode === 'orbit');
   const log = scale === 'log';
   // Prover work, gates and decider work span orders of magnitude; atoms do not.
   const logFor = m => m !== 'accumulation' && log;
@@ -560,7 +884,8 @@ function render() {
     layout.xaxis = { ...axis('compressed proof bytes'), type: scale, range: rx, autorange: false };
     layout.yaxis = { ...axis(measureTitle(s)), type: ylog ? 'log' : 'linear', range: ry, autorange: false };
   } else {
-    layout.scene = { xaxis: { ...axis('proof bytes'), type: scale, range: rx }, yaxis: { ...axis(measureTitle(s)), type: ylog ? 'log' : 'linear', range: ry }, zaxis: { ...axis(measureTitle(t)), type: zlog ? 'log' : 'linear', range: rz }, aspectmode: 'cube', bgcolor: surface, camera: { ...(camera || { ...DEFAULT_CAMERA, eye: scaledEye(DEFAULT_CAMERA.eye, cameraScale(plotWidth())) }), projection: { type: document.getElementById('ortho').checked ? 'orthographic' : 'perspective' } } };
+    sceneTitles = ['proof bytes', measureTitle(s, true), measureTitle(t, true)];
+    layout.scene = { xaxis: { ...axis(''), type: scale, range: rx }, yaxis: { ...axis(''), type: ylog ? 'log' : 'linear', range: ry }, zaxis: { ...axis(''), type: zlog ? 'log' : 'linear', range: rz }, aspectmode: 'manual', aspectratio: aspect || { x: FIRST_SCALE, y: FIRST_SCALE, z: FIRST_SCALE }, bgcolor: surface, dragmode: orbit ? 'orbit' : 'turntable', camera: { ...eyeAtDistance(camera || DEFAULT_CAMERA, cameraScale(plotWidth()), !orbit), projection: { type: document.getElementById('ortho').checked ? 'orthographic' : 'perspective' } } };
     layout.margin = { l: 0, r: 0, t: 0, b: 0 };
   }
   keepCameraOnce = false;
@@ -578,7 +903,9 @@ function render() {
   pinKey = view === '2d' ? 'annotations' : 'scene.annotations';
   (view === '2d' ? layout : layout.scene).annotations = pinned ? [pinAnnotation(pinned)] : [];
   Plotly.react('plot', traces, layout, { responsive: true, displaylogo: false }).then(gd => {
-    if (!pinListening) { listenForPins(gd); pinListening = true; }
+    if (!pinListening) { listenForPins(gd); listenForWheel(gd); pinListening = true; }
+    requestAxisText(gd);
+    if (!gd._axisTextListening) { gd.on('plotly_relayouting', () => requestAxisText(gd)); gd.on('plotly_relayout', () => requestAxisText(gd)); gd._axisTextListening = true; }
   });
   plotWidthRendered = plotWidth();
   // The plot's box changes width without a window resize when the book's sidebar opens or
