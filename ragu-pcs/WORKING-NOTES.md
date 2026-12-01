@@ -6439,3 +6439,62 @@ the mask covers (1.125 x 2^22 digits) and comes to 0.166 s.
 The handoff's fold is `fold_leaf`, over a whole step's digits, as the device statement's is.
 The wallet's own vector is 19,504 digits, far shorter, so the figure is an upper estimate; a
 fold sized for the wallet's vector is not modelled.
+
+## 2026-11-30, 06:33 UTC: narrower commitment moduli, 2^32 - 99 and 2^50 - 27
+
+Branch `kishu-q32`, from main at the merge of PR #15. A write-up as a page under Kishu is
+wanted (the user) and NOT yet written; so far there are two scripts and this entry. The model
+has no figure for any of it yet: the estimates below are arithmetic on the model's breakdown.
+
+**2^32 - 99 cannot carry Kishu's mask.** The masked response's bound for a step of 2^21 digits
+at the page's α = 48 is 2^33.5, above the modulus. Akita's estimator certifies the 32-bit
+modulus at rank 1 or 2 (degree 2048) for bounds up to just under 2^31, half the modulus, and
+refuses the bound at or above it; that cutoff is the same at either floor. So the mask has to
+be narrowed (`scripts/narrow-modulus-scan.py`, `estimates/narrow-modulus-scan.tsv`; at the
+147-bit floor, rank 2 throughout):
+
+- a step of tribits: α = 8 at 2^20 and 2^21 digits, α = 4 at 2^22 and 2^23;
+- a step that is all bits (magnitude 1, two bits lower): α = 40 at 2^20, 32 at 2^21, 16 above.
+
+A step is all bits only if it has no merge, since the model commits a merge's field elements
+as tribits. So the 32-bit modulus is feasible only for the first step of a hash-only
+transaction of up to about 2^21 digits, and everything that fits is within half a bit of the
+cutoff. The estimator is being used far outside the bounds of Akita's catalog there; that
+wants confirming by someone who knows it. Moving the masked handoff to a larger modulus is
+the zk note's two-matrix design (its §5.9), which stalls on proving the switch; what the
+165-bit level does is different, a composition of maps to compress a commitment.
+
+**The saving at 32 bits is small.** Of the Zoodles preimage transaction with zero knowledge
+(0.0312 s) half is sampling the mask, 37% commitments, and 13% sum-checks. Only the
+commitments get cheaper; the sum-checks need a quartic extension (9 base multiplications a
+product, where a quadratic takes 3), and the narrower mask costs 14% more attempts. Between 1%
+and 8% faster at the measured multiplication rate. Not worth pursuing.
+
+**Multiplication rates, measured** (`scripts/modmul-bench.c`, one core of an Apple M4 Max on
+mains, three runs within 2%): 2^64 - 59 scalar 0.77 ns; 2^50 - 27 in doubles with fused
+multiply-add 0.37 ns (0.49 of it), which the compiler vectorizes as well as hand-written NEON
+does; 2^32 - 99 with NEON 0.35 ns (0.46). The 64-bit baseline is plain code. I had guessed
+that Apple silicon would gain nothing from the narrower moduli; it gains a factor of two.
+
+**About 50 bits is the interesting case.** The mask's bound is far below half the modulus, so
+α stays at 48. Of 2^52 - 47, 2^51 - 129, and 2^50 - 27, the last is the one to take: it is
+exact in doubles with room for four unreduced residues (the first is not exact, the second
+allows two); it is 5 modulo 8, as 2^64 - 59 and 2^32 - 99 are, so the ring's polynomial splits
+in two (NOT checked that Akita requires this; its 128-bit modulus is 1 modulo 8 by my
+arithmetic); and it is 1 modulo 3, so the cubic extension that 128 bits of soundness needs can
+be a binomial.
+
+Estimated effect, at a multiplication half the cost, a rank ASSUMED at 7.5 to 8 field
+multiplications a digit masked (interpolated; the estimator has no 50-bit family), and
+sum-checks at 1.5 to 2 times ρ for the cubic extension: about 20% faster for the Zoodles
+preimage transaction and 18% to 25% for the recovery transaction. A Pasta multiplication
+barely moves: by the limb route 12 limbs of 22 bits, 167 terms where there are 98, and 377
+digits where there are 374, about 5% to 10% more doodads; by the fingerprint route primes of
+about 38 bits and 5 instances where there are 3, the same 170 digits, and about 30% more in
+the step's column sums. A field element is 18 digits where it is 22, and an element of the
+checking field 54 where it is 44.
+
+**What a real 50-bit row needs.** A 50-bit family in Akita's estimator and a plan of its
+opening at that modulus, which is a pipeline run of hours; nothing is prepared. The
+single-instance tool answers in milliseconds, so the rank can be checked before a night is
+spent on the planner.
