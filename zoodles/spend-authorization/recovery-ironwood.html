@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-f76b77f3.js";
+            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -202,7 +202,7 @@ adversary who breaks discrete logarithms the recovery spend’s unforgeability i
 adversary corrupting up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> wallets is bounded by re-randomized FROST; <a href="hardware-wallets.html">Hardware
 wallets</a> sets out that model. The frontier page prices the recovery circuit as
 an application: in Kishu with zero knowledge it
-takes <!--fig:tx_recovery_kishu_zk_s-->0.0918<!--/fig--> s on one core in a step
+takes <!--fig:tx_recovery_kishu_zk_s-->0.0922<!--/fig--> s on one core in a step
 of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.</p>
 <h2 id="the-signature-method-as-an-arm-of-the-recovery-statement"><a class="header" href="#the-signature-method-as-an-arm-of-the-recovery-statement">The signature method as an arm of the Recovery Statement</a></h2>
 <p>What a <a href="leansphincs.html">leanSPHINCS</a> route asks of ZIP 2005 is less than it first seems. Its
@@ -239,13 +239,13 @@ node’s hash by the node’s position in the tree, which costs nothing with BLA
 attacker no choice among many targets; the tree’s hash still has to be collision-resistant. It is
 taken to have <!--fig:recovery_tree_height-->27<!--/fig--> levels at the freeze. Each
 arithmetization’s rows on the frontier page take the cap at the depth that costs them least. For
-Kishu <!--guard:recovery_cap_saves:1dc118-->that is <!--fig:recovery_cap_levels-->14<!--/fig-->
-levels<!--/guard-->: <!--fig:recovery_cap_entries-->16,384<!--/fig--> nodes,
-or <!--fig:recovery_cap_kb-->524 kbytes<!--/fig-->, for each node and wallet to hold, and a
-selection of <!--fig:recovery_cap_terms-->64,516<!--/fig--> terms. The path is then the leaf’s hash
-and the levels below the cap, <!--fig:recovery_cap_path_hashes-->14<!--/fig--> compressions. With
-zero knowledge the cap saves <!--fig:recovery_cap_path_pct-->43<!--/fig-->% of what a path hashed
-all the way would cost, which is <!--fig:recovery_cap_tx_pct-->1.9<!--/fig-->% of the recovery
+Kishu <!--guard:recovery_cap_saves:1dc118-->that is <!--fig:recovery_cap_levels-->13<!--/fig-->
+levels<!--/guard-->: <!--fig:recovery_cap_entries-->8,192<!--/fig--> nodes,
+or <!--fig:recovery_cap_kb-->262 kbytes<!--/fig-->, for each node and wallet to hold, and a
+selection of <!--fig:recovery_cap_terms-->32,004<!--/fig--> terms. The path is then the leaf’s hash
+and the levels below the cap, <!--fig:recovery_cap_path_hashes-->15<!--/fig--> compressions. With
+zero knowledge the cap saves <!--fig:recovery_cap_path_pct-->42<!--/fig-->% of what a path hashed
+all the way would cost, which is <!--fig:recovery_cap_tx_pct-->1.6<!--/fig-->% of the recovery
 transaction. Over Pasta, where a selection is the subset products of the index bits, the best cap
 is <!--fig:recovery_cap_levels_pasta_poseidon-->9<!--/fig--> levels under a Poseidon path
 and <!--fig:recovery_cap_levels_pasta_blake3-->14<!--/fig--> under a BLAKE3 one.</p>
@@ -266,15 +266,15 @@ circuit’s seven;</li>
 <p>Each note still has its own note commitment, its nullifier, the variable-base multiplication
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathsf">ivk</span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, and its Merkle path.</p>
 <p>In Kishu the key’s part
-is <!--fig:recovery_key_digits-->0.453 million<!--/fig--> digits, <!--fig:recovery_key_digits_pct-->20<!--/fig--> percent
+is <!--fig:recovery_key_digits-->0.464 million<!--/fig--> digits, <!--fig:recovery_key_digits_pct-->21<!--/fig--> percent
 of the circuit, and <!--fig:recovery_key_doodads_zk_pct-->21<!--/fig--> percent of its doodads with
 zero knowledge. <!--guard:recovery_shared_key_saves:b6e49d-->So a zero-knowledge recovery
 transaction of four notes under one key
-takes <!--fig:tx_recovery4_shared_kishu_zk_s-->0.272<!--/fig--> s, where four notes each with its
+takes <!--fig:tx_recovery4_shared_kishu_zk_s-->0.262<!--/fig--> s, where four notes each with its
 own authorization
-take <!--fig:tx_recovery4_separate_kishu_zk_s-->0.316<!--/fig--> s: <!--fig:tx_recovery4_shared_saving_pct-->14<!--/fig--> percent
-less. For two notes it is <!--fig:tx_recovery2_shared_kishu_zk_s-->0.153<!--/fig--> s
-against <!--fig:tx_recovery2_separate_kishu_zk_s-->0.169<!--/fig--> s, <!--fig:tx_recovery2_shared_saving_pct-->9<!--/fig--> percent
+take <!--fig:tx_recovery4_separate_kishu_zk_s-->0.307<!--/fig--> s: <!--fig:tx_recovery4_shared_saving_pct-->15<!--/fig--> percent
+less. For two notes it is <!--fig:tx_recovery2_shared_kishu_zk_s-->0.154<!--/fig--> s
+against <!--fig:tx_recovery2_separate_kishu_zk_s-->0.164<!--/fig--> s, <!--fig:tx_recovery2_shared_saving_pct-->6<!--/fig--> percent
 less.<!--/guard--> The saving approaches the key’s share as the notes grow in number.</p>
 <p>Notes that were sent to the same diversified address also share <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathsf">ivk</span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, the
 circuit’s one variable-base multiplication. That further saving is not counted here.</p>
@@ -288,7 +288,7 @@ under one key:</p>
 <tr><th>Scheme</th><th style="text-align: right">Each note with its own authorization</th><th style="text-align: right">The key’s part proved once</th><th style="text-align: right">Saving</th></tr>
 </thead>
 <tbody>
-<tr><td>Kishu, zero knowledge</td><td style="text-align: right"><!--fig:tx_recovery4_separate_kishu_zk_s-->0.316<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_kishu_zk_s-->0.272<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_saving_pct-->14<!--/fig-->%</td></tr>
+<tr><td>Kishu, zero knowledge</td><td style="text-align: right"><!--fig:tx_recovery4_separate_kishu_zk_s-->0.307<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_kishu_zk_s-->0.262<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_saving_pct-->15<!--/fig-->%</td></tr>
 <tr><td>Flock with ARC</td><td style="text-align: right"><!--fig:tx_recovery4_separate_flock_s-->351<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_flock_s-->314<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_flock_saving_pct-->11<!--/fig-->%</td></tr>
 <tr><td>BitZ with ARC, zero knowledge</td><td style="text-align: right"><!--fig:tx_recovery4_separate_bitz_s-->1.25<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_bitz_s-->1.25<!--/fig--> s</td><td style="text-align: right"><!--fig:tx_recovery4_shared_bitz_saving_pct-->0<!--/fig-->%</td></tr>
 </tbody>

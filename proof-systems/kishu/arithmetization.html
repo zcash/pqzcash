@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-f76b77f3.js";
+            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -234,6 +234,10 @@ to one, and a constant term in any other constraint is then a multiple of that d
 digit.</p>
 <p>That every digit of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf" style="margin-right:0.01597em;">w</span></span></span></span> lies in its alphabet is enforced for the whole witness at once by
 <a href="made-of.html#the-range-check">the range check</a>, not by a constraint per digit.</p>
+<p>The wider digit is three bits because that is the cheapest width at which to hold a bit of a
+value. A digit costs about the same to commit and to mask at any small width, which favours wide
+digits, but the range check’s cost for each digit grows quickly beyond eight values. <a href="made-of.html#why-tribits">Why
+tribits</a> has the measurements.</p>
 <h3 id="relation-to-r1cs"><a class="header" href="#relation-to-r1cs">Relation to R1CS</a></h3>
 <p>This is a generalization of R1CS over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> with several products allowed in one
 constraint. The digits’ range constraints are implicit.</p>
@@ -286,11 +290,11 @@ Schwartz–Zippel in the field. A step of step rank <span class="katex"><span cl
 Tachyon’s circuits fits. Kishu differs in these ways:</p>
 <ul>
 <li><strong>A value’s digits cost less than a coefficient.</strong> Ragu’s gate costs about one Pallas
-multiplication of Pedersen work per wire, about <!--fig:pedersen_per_coeff_13-->5,600<!--/fig-->
+multiplication of Pedersen work per wire, about <!--fig:pedersen_per_coeff_13-->4,100<!--/fig-->
 word multiplications a coefficient at step rank 13. Kishu’s digit
-costs <!--fig:kishu_digit_mults-->11.0<!--/fig--> 64-bit word multiplications to commit, so a
+costs <!--fig:kishu_digit_mults-->5.62<!--/fig--> 64-bit word multiplications to commit, so a
 Pasta value’s <!--fig:value_digits-->85<!--/fig--> tribits
-cost <!--fig:kishu_value_commit_mults-->935<!--/fig-->, well under one coefficient.</li>
+cost <!--fig:kishu_value_commit_mults-->477<!--/fig-->, well under one coefficient.</li>
 <li><strong>Constraints are a sum-check, not a gate identity.</strong> Ragu’s constraints are the fixed gate shape
 and linear combinations, checked by one polynomial identity over the field. Kishu’s are a
 sum-check PIOP over the committed table, as in BitZ and Zinc+’s universal constraint systems, with
@@ -303,7 +307,7 @@ is <!--fig:blake3_bits-->11,344<!--/fig--> digits, one per bit, and a Pasta
 multiplication <!--fig:mult_fingerprint_digits-->170<!--/fig-->
 or <!--fig:mult_limbs_digits-->374<!--/fig--> digits by relation, since the field is not Pasta’s.
 That is why the recovery circuit
-is <!--fig:app_recovery_kishu_fingerprint-->2.2 million<!--/fig--> digits
+is <!--fig:app_recovery_kishu_fingerprint-->2.3 million<!--/fig--> digits
 against <!--fig:app_recovery_pasta_poseidon-->560,000<!--/fig--> Pasta gates, and why Zoodles,
 with no Pasta arithmetic, suits it. Kishu is not specialized to Pasta at all. Given that, it does
 well on Pasta in prover time, as the frontier page’s transaction measure shows, and it would do as

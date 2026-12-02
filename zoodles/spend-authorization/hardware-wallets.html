@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-f76b77f3.js";
+            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -232,11 +232,11 @@ identity, and the fold of the evaluation claims. The decomposition and the range
 deferred to the host (the zk note’s <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#58-the-users-online-cost">§5.8</a>).
 For a one-compression leaf the host’s merge is most of the
 cost. <!--guard:qk_merge_and_fold:732196-->The
-measure’s <!--fig:tx_qk_kishu_zk_s-->0.0328<!--/fig--> s in a step
+measure’s <!--fig:tx_qk_kishu_zk_s-->0.0295<!--/fig--> s in a step
 of <!--fig:tx_qk_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
 is <!--fig:tx_qk_kishu_zk_merges_pct-->91.8<!--/fig--> percent merge
-and <!--fig:tx_qk_kishu_zk_fold_pct-->7.70<!--/fig--> percent fold, and the circuit itself
-is <!--fig:tx_qk_kishu_zk_circuit_pct-->0.461<!--/fig--> percent.<!--/guard--></p>
+and <!--fig:tx_qk_kishu_zk_fold_pct-->7.74<!--/fig--> percent fold, and the circuit itself
+is <!--fig:tx_qk_kishu_zk_circuit_pct-->0.434<!--/fig--> percent.<!--/guard--></p>
 <p>The wallet need not prove that fold. The zk note’s
 <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#42-what-the-proof-needs">§4.2</a> lists the handoff merge’s witness as
 simulatable: the hiding commitment, the mask’s commitment, the challenge, the evaluation claims, and
@@ -320,7 +320,7 @@ response:</p>
 <p>So the wallet
 commits <!--fig:qk_device_digits-->19,504<!--/fig--> digits. <!--guard:qk_device_share_small:35dfe3-->That
 is <!--fig:qk_device_online_ms-->0.199<!--/fig--> ms of online work on one M4
-core, <!--fig:qk_device_share_pct-->8<!--/fig--> percent of the handoff fold that the measure
+core, <!--fig:qk_device_share_pct-->9<!--/fig--> percent of the handoff fold that the measure
 charges the user,<!--/guard--> with <!--fig:qk_device_idle_ms-->0.276<!--/fig--> ms in idle time,
 and a response of <!--fig:qk_device_z_kbytes-->51 kbytes<!--/fig-->
 at <!--fig:qk_device_z_bits-->21<!--/fig--> bits a coordinate. No merge circuit and no accumulator
@@ -458,13 +458,13 @@ is a step of its own, which holds only the merge that takes in the wallet’s le
 accumulator, and the handoff’s fold beside the fold of the host’s own accumulator. A merge in the
 circuit’s first step instead would lengthen the step that the mask covers, and costs more.</p>
 <p>The frontier page has this as an application. With zero knowledge it
-takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.141<!--/fig--> s in Kishu,
+takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.138<!--/fig--> s in Kishu,
 in <!--fig:tx_recovery_wallet_kishu_zk_steps-->2<!--/fig--> steps
 of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:caaaa9-->That
-is <!--fig:tx_recovery_wallet_over_alone_pct-->54<!--/fig--> percent more than the recovery
+is <!--fig:tx_recovery_wallet_over_alone_pct-->50<!--/fig--> percent more than the recovery
 transaction alone.<!--/guard--> Most of the difference is the merge, whose sum-checks run over the
-recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0468<!--/fig--> s of that,
-and the handoff’s fold <!--fig:tx_recovery_wallet_fold_leaf_s-->0.00253<!--/fig--> s. The handoff’s
+recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0439<!--/fig--> s of that,
+and the handoff’s fold <!--fig:tx_recovery_wallet_fold_leaf_s-->0.00228<!--/fig--> s. The handoff’s
 fold is taken over a whole step’s digits, as the device statement’s is, which is more than the
 wallet’s vector. So the figure is an upper estimate.</p>
 <h3 id="a-hash-based-signature"><a class="header" href="#a-hash-based-signature">A hash-based signature</a></h3>

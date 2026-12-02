@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-f76b77f3.js";
+            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -512,14 +512,20 @@ price each of them. Ragu’s circuits are about <span class="katex"><span class=
 coefficients over Pasta, and every figure here is flat from that size upward, so the application’s
 circuit size is not where the cost comes from.</p>
 <p><strong>Accumulator instance.</strong> Today’s compressed instance, counted from Ragu’s structs at the checked-in
-production step rank, lists 50 native and 45 nested commitment components. With the registry and
-accumulator points on each side that is 100 points of 32 bytes, plus 19 scalars and the two headers:
-3,812 bytes plus 64 per header element. Of the 95 components, 54 are endoscaling steps and 4 are
-challenge binders, which exist only because of the curve cycle, and several more are the bridge and
-nested stages. A lattice instance does not have any of those. It would list on the order of 15 to 20
-commitments, compressed to 128 bytes each, about 2.5 kbytes, plus the folded evaluation claims and
-the final claims of the range and norm obligations. With the zero-knowledge option there is one more
-group of evaluation claims.</p>
+production step rank, lists <!--fig:pedersen_instance_native-->50<!--/fig--> native
+and <!--fig:pedersen_instance_nested-->47<!--/fig--> nested commitment components. With the registry
+and accumulator points on each side, and the two online polynomial commitments, that
+is <!--fig:pedersen_instance_points-->104<!--/fig--> points of 32 bytes,
+plus <!--fig:pedersen_instance_scalars-->17<!--/fig-->
+scalars: <!--fig:pedersen_instance_bytes-->3,876<!--/fig--> bytes. The proof does not carry its
+headers, which this study counts beside it at 64 bytes per header element. Of
+the <!--fig:pedersen_components-->93<!--/fig--> rx polynomials among those
+components, <!--fig:pedersen_endoscaling_steps-->58<!--/fig--> are endoscaling steps
+and <!--fig:pedersen_binders-->4<!--/fig--> are challenge binders, which exist only because of the
+curve cycle, and several more are the bridge and nested stages. A lattice instance does not have any
+of those. It would list on the order of 15 to 20 commitments, compressed to 128 bytes each, about
+2.5 kbytes, plus the folded evaluation claims and the final claims of the range and norm
+obligations. With the zero-knowledge option there is one more group of evaluation claims.</p>
 <p><strong>Accumulation proof, one per fold.</strong> Akita’s planner does not model Ragu’s accumulation step, but
 one of Akita’s own non-terminal levels is a fair proxy, since it sends the same kinds of object:
 compressed commitments and the sum-check transcripts of the range and norm checks. In the re-planned
@@ -553,37 +559,40 @@ produces for a third party. At <span class="katex"><span class="katex-html" aria
 </table>
 </div>
 <p>Today’s compressed proof, counted from the structs at step rank 13,
-is <!--fig:pedersen_checked_in_h0_bytes-->7,652<!--/fig--> bytes plus 64 per header
-element, <!--fig:pedersen_checked_in_bytes-->7,908<!--/fig--> with a header of four elements. That
-is the instance above, with the six online openings and two online polynomial commitments that
+is <!--fig:pedersen_checked_in_h0_bytes-->7,268<!--/fig--> bytes plus 64 per header
+element, <!--fig:pedersen_checked_in_bytes-->7,524<!--/fig--> with a header of four elements. That
+is the instance above, with the two online polynomial commitments that
 <a href="#81-measured-pedersen-ipa-size-the-group-dependence-and-prover-commitment-work-in-word-multiplications">§8.1</a>
 describes, and on each curve a revdot reduction of 4 points and 9 scalars, a batch of 1 point and 11
-scalars, and an IPA of 13 rounds, 1,696 bytes per
+scalars, and an IPA of 13 rounds, <!--fig:pedersen_per_curve_bytes-->1,696<!--/fig--> bytes per
 curve. <!--guard:rank14_adds_128_bytes:103069-->Step rank 14 adds 128 bytes.<!--/guard--> The model
 is <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/ragu-size-model.py"><code>ragu-size-model.py</code></a> beside this note. An independent estimate for a
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">12</span></span></span></span></span></span></span></span></span></span></span></span> configuration with the endoscaling steps rebalanced gives about 5.9 kbytes. Before the
 online polynomials, the model gave exactly 5,892 bytes at step rank 14 with sixteen endoscalings per
 step on both sides, one binder, and a two-element header, so that is presumably the configuration
-found; it is <!--fig:pedersen_rank14_E16_b1_bytes-->6,372<!--/fig--> bytes now. The extra step rank
-costs 128 bytes, one IPA round per curve. Going from four to eight endoscalings per step removes 37
-committed components, 1,184 bytes, and the doubled circuit is what makes room for them; the step
-from eight to sixteen saves a further 320 bytes, and a third doubling of the circuit would cost
-another 128 bytes for less than that. Its floor at step rank 14 is about 6.2 kbytes, because
-4.6 kbytes is independent of every parameter: the 19 instance scalars, the online openings and
+found; it is <!--fig:pedersen_rank14_E16_b1_bytes-->5,860<!--/fig--> bytes now. The extra step rank
+costs 128 bytes, one IPA round per curve. Going from four to eight endoscalings per step
+removes <!--fig:pedersen_E4_to_E8_components-->38<!--/fig--> committed
+components, <!--fig:pedersen_E4_to_E8_bytes-->1,216<!--/fig--> bytes, and the doubled circuit is
+what makes room for them; the step from eight to sixteen saves a
+further <!--fig:pedersen_E8_to_E16_bytes-->352<!--/fig--> bytes, and a third doubling of the circuit
+would cost another 128 bytes for less than that. Its floor at step rank 14 is bounded below
+because <!--fig:pedersen_fixed_kb-->4.1<!--/fig--> kbytes is independent of every parameter:
+the <!--fig:pedersen_instance_scalars-->17<!--/fig--> instance scalars, the online polynomial
 commitments, both curves’ reduction and batch messages, and both IPAs. Below 5.5 kbytes needs
 changes to the compression protocol itself, such as fewer opened polynomials, rather than parameter
 choices. The model also prices the circuit budget (<code>python ragu-size-model.py budget</code>), from the
 internal circuits’ gate counts pinned in Ragu’s tests: a circuit of step rank 14 holds eight
 endoscalings beside a step’s overhead, not sixteen, and the <!--fig:challenges_bound-->8<!--/fig-->
 challenges need <!--fig:min_binders_14-->2<!--/fig--> binders there, so
-the <!--fig:pedersen_rank14_E16_b1_bytes-->6,372<!--/fig-->-byte configuration does not
+the <!--fig:pedersen_rank14_E16_b1_bytes-->5,860<!--/fig-->-byte configuration does not
 fit. <!--guard:smallest_pedersen_proofs:3bb44a-->The smallest proof that fits
-is <!--fig:pedersen_least14_bytes-->6,468<!--/fig--> bytes at step rank 14, with
+is <!--fig:pedersen_least14_bytes-->6,020<!--/fig--> bytes at step rank 14, with
 the <!--fig:fixed_native_count-->6<!--/fig--> fixed native circuits packed
 into <!--fig:packed_native_14-->3<!--/fig--> and the <!--fig:fixed_nested_count-->3<!--/fig-->
 nested into <!--fig:packed_nested_14-->1<!--/fig-->,
-or <!--fig:pedersen_least15_bytes-->6,244<!--/fig--> bytes at step rank 15
-with <!--fig:pedersen_least15_E-->16<!--/fig--> endoscalings per step, one binder, and the fixed
+or <!--fig:pedersen_least15_bytes-->5,732<!--/fig--> bytes at step rank 15
+with <!--fig:pedersen_least15_E-->18<!--/fig--> endoscalings per step, one binder, and the fixed
 circuits packed into <!--fig:packed_native_15-->2<!--/fig-->
 and <!--fig:packed_nested_15-->1<!--/fig-->.<!--/guard--> <!--guard:rank16_no_bytes_gain:c28b8e-->Step
 rank 16 gains nothing further.<!--/guard--> Fewer components is also less prover commitment work:
@@ -601,27 +610,28 @@ objects, where it halves the width of every commitment coordinate that the merge
 than for the decider, where it saves 12 kbytes. How often each object is produced is the
 application’s business.</p>
 <h3 id="81-measured-pedersen-ipa-size-the-group-dependence-and-prover-commitment-work-in-word-multiplications"><a class="header" href="#81-measured-pedersen-ipa-size-the-group-dependence-and-prover-commitment-work-in-word-multiplications">8.1 Measured Pedersen-IPA size, the group dependence, and prover commitment work in word multiplications</a></h3>
-<p><strong>Measured.</strong> Ragu’s wire format (<code>crates/ragu_pcd/src/wire/</code>, since its PR #875) encodes a
-compressed proof field by field at fixed widths behind a 28-byte versioned envelope, and
-<code>CompressedProof::encoded_len::&lt;R, HEADER_SIZE&gt;()</code> gives the exact length from the step rank, the
-header size and the profile’s component counts. At tachyon-zcash/ragu 8109a41c (2026-11-13) it
-gives <!--fig:pedersen_checked_in_wire_bytes-->7,936<!--/fig--> bytes at step rank 13 with a
-four-element header, so <!--fig:pedersen_checked_in_bytes-->7,908<!--/fig--> of payload,
-and <!--fig:pedersen_checked_in_h2_wire_bytes-->7,808<!--/fig--> with a two-element
-header. <!--guard:rank14_adds_128_bytes:103069-->Step rank 14 adds 128 bytes, one IPA round per
-curve, so step rank 14 with two header elements and step rank 13 with four have the same
-length.<!--/guard--> The payload is 448 bytes more than the 7,460 counted from the structs at the
-fork of 2026-10-04, because every proof now carries two online polynomials. Those are their two
-commitments and the six openings, a point and a value for each slot of the left, right and output
-proofs. The component counts are otherwise unchanged, 50 native and 45 nested commitments.</p>
+<p><strong>Measured.</strong> Ragu’s wire format (<code>crates/ragu_pcd/src/serialization/</code>) encodes a compressed proof
+field by field at fixed widths behind a 28-byte versioned envelope, and
+<code>CompressedProof::encoded_len::&lt;R&gt;()</code> gives the exact length from the step rank and the profile’s
+component counts. At tachyon-zcash/ragu <!--fig:ragu_rev-->7914b3b8<!--/fig--> it
+gives <!--fig:pedersen_checked_in_wire_bytes-->7,296<!--/fig--> bytes at step rank 13,
+so <!--fig:pedersen_checked_in_h0_bytes-->7,268<!--/fig--> of payload, which Ragu’s own test pins
+and the size model reproduces. A proof does not carry its headers. With the study’s 64 bytes per
+header element counted beside it, that is <!--fig:pedersen_checked_in_bytes-->7,524<!--/fig--> bytes
+for a four-element header. <!--guard:rank14_adds_128_bytes:103069-->Step rank 14 adds 128 bytes, one
+IPA round per curve, so step rank 14 with two header elements and step rank 13 with four have the
+same length.<!--/guard--> Every proof carries two online polynomials’ commitments, a point for each
+slot of the step’s output. The openings of the left, right, and output proofs’ slots, a value each
+for six slots, are checked in the step’s circuit and are not in the compressed proof. The instance
+lists <!--fig:pedersen_instance_native-->50<!--/fig--> native
+and <!--fig:pedersen_instance_nested-->47<!--/fig--> nested commitments.</p>
 <p>Online polynomials are Ragu’s polynomial oracles. A step’s application circuit can open each of the
 six slots once at the challenge <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.07378em;">ζ</span></span></span></span>, drawn after the polynomials and the staged values are
 committed, and so prove an identity between committed polynomials by Schwartz–Zippel without their
 coefficients entering the circuit. Tachyon uses them for its tachygram set polynomials, whose roots
 are the set’s members: a step proves that its output accumulator is the product of its children’s,
 or of its input’s and the factors <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> for the tachygrams it adds, with one opening per operand.
-Every step pays for all six openings whether its headers use them or not, and so does every
-compressed proof.</p>
+Every step’s circuit pays for all six openings whether its headers use them or not.</p>
 <p><strong>Groups.</strong> The planner was run for one final group of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span> plus <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span> separately committed groups
 of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span> under the decoupled pricing (<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/estimates"><code>estimates/</code></a> does not include them; the
 re-plan scripts under <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts"><code>scripts/</code></a> reproduce them). Opening bytes over Pasta with
@@ -638,11 +648,11 @@ multiplications per coefficient, dense polynomials assumed:</p>
 <tr><th>commitment</th><th>per coefficient</th><th>basis</th></tr>
 </thead>
 <tbody>
-<tr><td>Pedersen over Pasta, step rank 14</td><td><!--fig:pedersen_per_coeff_14-->5,200<!--/fig--></td><td>Ragu’s fuse measured at step rank 13, 1.46 s on one core for 96 commitments of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span> coefficients, scaled by Pippenger’s 255/rank mixed additions per coefficient</td></tr>
+<tr><td>Pedersen over Pasta, step rank 14</td><td><!--fig:pedersen_per_coeff_14-->3,800<!--/fig--></td><td>Ragu’s fuse measured at step rank 13, <!--fig:pedersen_fuse_seconds-->1.10<!--/fig--> s on one core for <!--fig:pedersen_fuse_commitments-->98<!--/fig--> commitments of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span> coefficients, scaled by Pippenger’s 255/rank mixed additions per coefficient</td></tr>
 <tr><td>Ajtai, Pasta modulus</td><td><!--fig:ajtai_per_coeff_pasta-->15,000<!--/fig--></td><td>85 digits, rows/64 + 3 multiplications per digit by NTT, 32 word multiplications each</td></tr>
 <tr><td>Ajtai, 128-bit field</td><td><!--fig:ajtai_per_coeff_fp128-->1,900<!--/fig--></td><td>43 digits, 8 word multiplications each</td></tr>
-<tr><td>Ajtai, over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span></td><td><!--fig:ajtai_per_coeff_pasta_q64-->940<!--/fig--></td><td>85 digits, 2 word multiplications each</td></tr>
-<tr><td>Ajtai, 64‑bit field</td><td><!--fig:ajtai_per_coeff_fp64-->180<!--/fig--></td><td>22 digits, 1.5 word multiplications each</td></tr>
+<tr><td>Ajtai, over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span></td><td><!--fig:ajtai_per_coeff_pasta_q64-->480<!--/fig--></td><td>85 digits, at Akita’s measured rate for the 64-bit modulus</td></tr>
+<tr><td>Ajtai, 64‑bit field</td><td><!--fig:ajtai_per_coeff_fp64-->120<!--/fig--></td><td>22 digits, at the same measured rate</td></tr>
 </tbody>
 </table>
 </div>
@@ -667,15 +677,15 @@ of <!--fig:budget_gates_13-->2,048<!--/fig--> gates holds <!--fig:endoscalings_
 endoscalings per step and binds <!--fig:challenges_per_binder_13-->2<!--/fig--> challenges per
 binder. Step rank 14 holds <!--fig:endoscalings_14-->8<!--/fig-->
 and <!--fig:challenges_per_binder_14-->5<!--/fig-->; step rank 15
-holds <!--fig:endoscalings_15-->17<!--/fig--> and
+holds <!--fig:endoscalings_15-->18<!--/fig--> and
 all <!--fig:challenges_per_binder_15-->8<!--/fig-->, so one binder; step rank 16
-holds <!--fig:endoscalings_16-->35<!--/fig-->. Under Pedersen-IPA this makes the merge the main
+holds <!--fig:endoscalings_16-->36<!--/fig-->. Under Pedersen-IPA this makes the merge the main
 consumer of the step rank. Every endoscaling step and binder is its own commitment, so a larger
 circuit removes components faster than the IPA adds its 128 bytes per step
 rank. <!--guard:smallest_pedersen_proofs:3bb44a-->The smallest proof that fits
-is <!--fig:pedersen_least14_bytes-->6,468<!--/fig--> bytes at step rank 14 with the fixed circuits
-merged, or <!--fig:pedersen_least15_bytes-->6,244<!--/fig--> bytes at step rank 15,
-against <!--fig:pedersen_checked_in_h2_bytes-->7,780<!--/fig--> today, all with two-element
+is <!--fig:pedersen_least14_bytes-->6,020<!--/fig--> bytes at step rank 14 with the fixed circuits
+merged, or <!--fig:pedersen_least15_bytes-->5,732<!--/fig--> bytes at step rank 15,
+against <!--fig:pedersen_checked_in_h2_bytes-->7,396<!--/fig--> today, all with two-element
 headers.<!--/guard--> Step rank 14 also needs fewer word multiplications than today. The application
 and the merge therefore compete for the step rank. Under Akita the merge verifier is spread over as
 many step circuits of the step rank’s size as it needs, and their witnesses open as one batch. Its
@@ -708,7 +718,7 @@ tree. At one Poseidon permutation per node that makes a merge
 of <!--fig:whir13_rates_gates_min-->1.3<!--/fig-->
 to <!--fig:whir13_rates_gates_max-->3.7<!--/fig--> million
 gates, <!--fig:whir13_over_akita_poseidon-->50<!--/fig--> times Akita’s estimate
-and <!--fig:whir13_over_today_min-->10<!--/fig--> to <!--fig:whir13_over_today_max-->30<!--/fig-->
+and <!--fig:whir13_over_today_min-->9<!--/fig--> to <!--fig:whir13_over_today_max-->30<!--/fig-->
 times today’s. Ragu’s step circuits hold 2,048 gates each at step rank 13, so that merge verifier
 has to be spread over hundreds of them. Committing their witnesses in Poseidon Merkle trees then
 costs about a hundred times Pedersen-IPA’s prover commitment work. WARP (ePrint 2025/753) has the
@@ -738,7 +748,7 @@ to <!--fig:f2_1_8_kb-->240 kbytes<!--/fig--> and the time
 of <!--fig:f2_1_8_prover-->1.0e9<!--/fig--> word multiplications per
 merge. <!--guard:gold_poseidon_dominates_f2_rate8:90a77a-->Akita over its 64‑bit field with Poseidon
 still dominates it on both, at <!--fig:fp64_16_poseidon_kb-->73 kbytes<!--/fig-->
-and <!--fig:fp64_16_poseidon_prover-->2.4e7<!--/fig-->.<!--/guard--> The merge’s Boolean size,
+and <!--fig:fp64_16_poseidon_prover-->1.6e7<!--/fig-->.<!--/guard--> The merge’s Boolean size,
 about <!--fig:f2_1_8_gates-->67<!--/fig--> million AND gates, is not comparable with Pasta gates.
 LaBinius (ePrint 2026/2103) is a lattice scheme over a binary native field. It reaches proofs under
 103 kbytes with LaBRADOR compression and a prover within twice the hash-based ones, and
@@ -806,19 +816,19 @@ digits: a committed bit is one digit, and its arithmetic is native over the 64-b
 quadratic extension, each product’s output committed as
 tribits, <!--fig:e_mult_digits-->44<!--/fig--> digits. In a step of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> digits with BLAKE3 it
 comes to a proof of <!--fig:kishu21_blake3_kb-->74 kbytes<!--/fig-->, a merge prover
-of <!--fig:kishu21_blake3_prover-->3.0e7<!--/fig--> word multiplications for the merge’s
+of <!--fig:kishu21_blake3_prover-->2.2e7<!--/fig--> word multiplications for the merge’s
 commitments, and a merge of <!--fig:kishu21_blake3_digits-->1.2 million<!--/fig--> digits in the
 sum-check form; with
-Poseidon <!--fig:kishu21_poseidon_kb-->74 kbytes<!--/fig-->, <!--fig:kishu21_poseidon_prover-->1.8e7<!--/fig-->
+Poseidon <!--fig:kishu21_poseidon_kb-->74 kbytes<!--/fig-->, <!--fig:kishu21_poseidon_prover-->1.3e7<!--/fig-->
 and <!--fig:kishu21_poseidon_digits-->0.72 million<!--/fig--> digits. The projection form’s verifier
 scans <!--fig:bool_projection_scan-->3.1 million<!--/fig--> public coefficients, which recursion
 cannot afford. So against BitZ at step rank 17 its proof
 is <!--fig:kishu_vs_bitz_bytes-->7.3<!--/fig--> times smaller and its merge
-prover <!--fig:kishu_vs_bitz_prover_min-->38<!--/fig-->
-to <!--fig:kishu_vs_bitz_prover_max-->64<!--/fig-->
+prover <!--fig:kishu_vs_bitz_prover_min-->51<!--/fig-->
+to <!--fig:kishu_vs_bitz_prover_max-->87<!--/fig-->
 times. <!--guard:kishu_blake3_dominates_pasta_q64:c39183-->Against the 64-bit Akita variant, which
 commits every wire of a hash gate as a 255-bit value, its merge prover under BLAKE3
-is <!--fig:kishu_vs_pasta_q64_blake3_prover-->200<!--/fig--> times smaller, so under conventional
+is <!--fig:kishu_vs_pasta_q64_blake3_prover-->140<!--/fig--> times smaller, so under conventional
 hashes it dominates that variant on every measure but the merge’s count, whose units
 differ.<!--/guard--> Quang Dao thinks the prover is likely overestimated here: the commitment rows
 are sized by the loose security analysis, with its grinding, and a tighter analysis would cut them,
@@ -831,8 +841,8 @@ beside two Sinsemilla commitments, two full-width Pallas scalar multiplications,
 a BLAKE3 compression in the quantum-key signature. In Kishu a Boolean hash costs one bit per wire,
 and the integer arithmetic simulates <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> without a bit decomposition per operation, with
 range checks free. Costed component by component in this arithmetization, the recovery circuit
-is <!--fig:app_recovery_kishu_limbs-->4.2 million<!--/fig--> digits by the limb route
-or <!--fig:app_recovery_kishu_fingerprint-->2.2 million<!--/fig--> by the fingerprint route, since a
+is <!--fig:app_recovery_kishu_limbs-->4.3 million<!--/fig--> digits by the limb route
+or <!--fig:app_recovery_kishu_fingerprint-->2.3 million<!--/fig--> by the fingerprint route, since a
 Pasta multiplication cannot be checked modulo one fixed field alone, so either its limbs’ carries
 are committed or BitZ’s random-prime fingerprint runs in three instances whose column sums are
 committed per step, against <!--fig:app_recovery_pasta_poseidon-->560,000<!--/fig--> Pasta gates,

@@ -489,7 +489,18 @@ function fmt(n) { return n.toLocaleString('en-GB'); }
 // Tachyon tree's last nodes, Ragu's two rerandomization fuses, are steps of their own. The
 // model's tx_steps is the same function.
 // An application's own hashing is counted under the page's policy for a row with no hashing of its own, and at BLAKE3's count for the 165-bit level's rows, whose statement is unchanged.
-const appUnits = (p, kind, policy) => DATA.applications[kind][p.arith][p.hashes === 'any' ? policy : p.hashes.startsWith('level3_') ? 'blake3' : p.hashes];
+const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes.startsWith('level3_') ? 'blake3' : p.hashes;
+// The sizings of the application that the row chooses among, each [units, Kishu's application
+// PIOP work]. A fixed-base multiplication's windows trade digits against cost, and which
+// trade is best depends on the step around the circuit. So a Kishu row has several sizings
+// of an application with such multiplications (DATA.alternatives), in decreasing order of
+// digits. It takes the one of least transaction work. Every other row has the one. The
+// model's app_sizings is the same function.
+const appSizings = (p, kind, policy) => {
+  const hp = appPolicy(p, policy);
+  const several = (DATA.alternatives[kind] || {})[p.arith];
+  return several ? several[hp] : [[DATA.applications[kind][p.arith][hp], (DATA.piop[kind] || {})[p.arith] || 0]];
+};
 // A proof tree's nodes packed into steps of capacity cap: a node larger than a step takes
 // whole steps and its remainder joins the rest, which fill steps first-fit decreasing; the
 // tree's last `own` nodes, a Tachyon tree's rerandomization fuses, are steps of their own.
@@ -513,16 +524,16 @@ function packNodes(nodes, cap, own, leafExtra) {
   if (packed >= 2 && bins.length && Math.min(...bins) <= leafExtra) packed -= 1;
   return [own + packed, packed];
 }
-// A step's capacity for the application: a Kishu row's is what its merge leaves of the slot,
+// A step's capacity for the application: a Kishu row's is what its merge leaves of the step,
 // less the fingerprint route's digits on an application with multiplications (null where
 // those leave no room, so the row cannot run that application at its step rank).
 const stepCapacity = (p, kind) => (DATA.has_mults[kind] && 'step_units_mults' in p) ? p.step_units_mults : p.step_units;
 // The room a step with no merge has beyond a step with one: the merge's digits for a Kishu
 // row, and none otherwise or for an application whose leaf is made elsewhere.
 const leafExtra = (p, kind) => (p.leaf_units == null || DATA.leaf_handoff.includes(kind)) ? 0 : p.leaf_units - p.step_units;
-// [steps, packed steps]: the steps in all, and those of them that hold the application's units.
-function txPacking(p, kind, count, policy) {
-  const units = appUnits(p, kind, policy);
+// [steps, packed steps] of a sizing's units: the steps in all, and those of them that hold the
+// application's units.
+function packingOf(p, kind, units, count) {
   const cap = stepCapacity(p, kind);
   if (cap == null) return null;
   const extra = leafExtra(p, kind);
@@ -532,10 +543,6 @@ function txPacking(p, kind, count, policy) {
     return [packed + (DATA.wallet_handoff.includes(kind) ? 1 : 0), packed];
   }
   return packNodes(units, cap, DATA.own_last_steps[kind] || 0, extra);
-}
-function txStepsFor(p, kind, count, policy) {
-  const packing = txPacking(p, kind, count, policy);
-  return packing == null ? null : packing[0];
 }
 // A row with a cost per unit (Kishu, whose steps the merge and the application share) pays
 // the application's units at that cost and its steps' merges at the accumulation prover; the
@@ -547,17 +554,30 @@ function txStepsFor(p, kind, count, policy) {
 // elsewhere. A merge's sum-checks run over the accumulator's digits in use: the merge's own,
 // and the application's, all of the transaction's where one step holds it and a full step's
 // room otherwise.
-const txWork = (p, kind, count, policy) => {
-  const packing = txPacking(p, kind, count, policy);
+function workOf(p, kind, units, piop, count) {
+  const packing = packingOf(p, kind, units, count);
   if (packing == null) return null;
   const [steps, packed] = packing;
-  const units = appUnits(p, kind, policy);
   const total = Array.isArray(units) ? units.reduce((a, b) => a + b, 0) : units * count;
   const merges = DATA.leaf_handoff.includes(kind) ? steps : steps - 1;
   const inUse = packed === 1 ? total : stepCapacity(p, kind);
   const base = p.unit_cost != null ? total * p.unit_cost + merges * (p.accumulation_own + p.sumcheck_rate * inUse) : steps * (p.step_prover + p.accumulation_prover);
-  return base + (DATA.has_mults[kind] ? (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0) : 0) + (DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + ((DATA.piop[kind] || {})[p.arith] || 0) * count;
-};
+  const work = base + (DATA.has_mults[kind] ? (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0) : 0) + (DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + piop * count;
+  return { work, steps };
+}
+// The row's transaction at the sizing of least work, the first of equals, as {work, steps};
+// null where the row's step has no room for the application at any sizing. The model's
+// tx_choice is the same function.
+function txChoice(p, kind, count, policy) {
+  let best = null;
+  for (const [units, piop] of appSizings(p, kind, policy)) {
+    const found = workOf(p, kind, units, piop, count);
+    if (found != null && (best == null || found.work < best.work)) best = found;
+  }
+  return best;
+}
+const txStepsFor = (p, kind, count, policy) => { const c = txChoice(p, kind, count, policy); return c == null ? null : c.steps; };
+const txWork = (p, kind, count, policy) => { const c = txChoice(p, kind, count, policy); return c == null ? null : c.work; };
 // The text quotes transaction figures that the model computes with its own copy of this
 // measure; the two copies are checked against each other here, on the rows the text quotes.
 {
@@ -707,6 +727,10 @@ function render() {
   const atLevel3 = document.querySelector('input[name=floor]:checked').value === '165';
   for (const r of document.querySelectorAll('input[name=transcript]')) r.disabled = !atLevel3;
   document.getElementById('transcriptgroup').classList.toggle('off', !atLevel3);
+  // The level has no rows under an arithmetic hash, whose instances are at 128 bits, so the
+  // choice of hashes does nothing there.
+  for (const r of document.querySelectorAll('input[name=hashes]')) r.disabled = atLevel3;
+  document.getElementById('hashesgroup').classList.toggle('off', atLevel3);
   // Each class, pre-quantum (Pedersen-IPA) and post‑quantum (Akita), has its
   // own frontier, taken among the selected configurations of that class, so
   // that fixing a step rank or a header size gives the frontier at that circuit
@@ -933,7 +957,7 @@ function render() {
   const rows = [...front, ...familyOnly].sort((a, b) => a.bytes - b.bytes);
   for (const p of rows) {
     const tr = document.createElement('tr'); tr.className = 'frontier';
-    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${DATA.labels[p.family]}</td><td>${powers(p.label)}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'accumulation_prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${fmt(p.memory)} bytes</td><td class="num">${fmt(p.peak_memory)} bytes</td><td class="num">${p.accumulation} atoms</td><td class="num">${fmt(p.gates)} ${mergeUnitPadded(p.family)}</td><td class="num">${p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
+    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${DATA.labels[p.family]}</td><td>${powers(p.label)}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'accumulation_prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${fmt(p.memory)} bytes</td><td class="num">${fmt(p.peak_memory)} bytes</td><td class="num">${p.accumulation} atoms</td><td class="num">${fmt(p.gates)} ${mergeUnitPadded(p.family)}</td><td class="num">${p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${DATA.time_basis[p.family]}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
     tbody.appendChild(tr);
   }
   if (!rows.length) tbody.innerHTML = '<tr><td colspan="16">No family selected.</td></tr>';
