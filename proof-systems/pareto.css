@@ -86,7 +86,7 @@
 #pareto td.num { white-space: nowrap; }
 #pareto th { white-space: normal; }
 /* The frontier table takes the width its columns need and scrolls sideways; only the Family and
-   Configuration columns wrap, wide enough for a row to take four lines at most. */
+   Configuration columns wrap, wide enough for a configuration to take four lines at most. */
 #pareto #table { width: auto; min-width: 100%; }
 #pareto #table td:nth-child(1) { min-width: 26ch; max-width: 30ch; }
 #pareto #table td:nth-child(2) { min-width: 40ch; max-width: 46ch; }

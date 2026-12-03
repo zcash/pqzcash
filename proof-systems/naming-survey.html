@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-1a339123.css">
+        <link rel="stylesheet" href="../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29c75c59.js"></script>
@@ -416,6 +416,11 @@ ambient field”.</li>
 <tr><td><strong>host</strong></td><td>the field of whoever integrates the scheme, as “host field” (Akita’s book); the commitment curve, as “host curve” (Ragu)</td></tr>
 <tr><td><strong>target</strong></td><td>the checking field (WHIR’s implementation); the non-native modulus (barretenberg)</td></tr>
 <tr><td><strong>coefficient field</strong></td><td>the field of a committed polynomial’s coefficients (Akita, Diamond and Posen), which is the native ring only when the commitment is to native values</td></tr>
+<tr><td><strong>circuit</strong></td><td>what expresses a statement in an arithmetization (the circuit frameworks, this study); each committed witness of a step, since each is a separately defined circuit there (Ragu)</td></tr>
+<tr><td><strong>step</strong></td><td>one step of an accumulation scheme (this study); a node’s circuit (Ragu’s <code>Step</code>, Tachyon’s steps)</td></tr>
+<tr><td><strong>merge</strong></td><td>the succinct verifier and the accumulation verifier in a step circuit (this study); the accumulation verifier alone, under that name (Ragu’s book, after Bünz et al.); the joining of two pieces of proof-carrying data by an application’s step, “merging” (Ragu’s code); an application step that joins transactions, <code>TransactionMerge</code> (Tachyon)</td></tr>
+<tr><td><strong>slice</strong></td><td>one of the witnesses of a step’s size that a larger circuit is compiled into (this study); one of the parts in which the outer commitment’s matrix is applied, a “B slice” (Akita’s book); a machine’s part of one opening’s witness (Akita’s distributed prover)</td></tr>
+<tr><td><strong>split</strong></td><td>split accumulation (Ragu, after Bünz et al.); the cut of a committed table into blocks, a “block split” (Akita’s book); dividing a circuit or a witness in general</td></tr>
 <tr><td><strong>claim field</strong></td><td>Akita’s book uses “claim field” twice for the checking field, after the evaluation claims that a proof system makes internally. Previous revisions of this book also used it that way. In the model above, a claim is what a statement makes, over whatever structure suits it. The term misled the model’s own author for some time.</td></tr>
 </tbody>
 </table>
@@ -469,10 +474,51 @@ challenges used in one run of the proof system, or with a set of bad challenges.
 <li><strong>Statement</strong>, <strong>arithmetization</strong>, and <strong>circuit</strong> as in <a href="#the-roles">the model above</a>. The
 pages’ “claim field” becomes the checking field, and an evaluation claim inside the proof system
 is called that, in full.</li>
+<li><strong>Node</strong> for a vertex of a proof-carrying-data graph. A node has a circuit, which takes the
+headers of the nodes that it depends on, checks whatever the application needs, and publishes a
+header of its own. The scheme attests that every node of the graph was satisfied.</li>
+<li><strong>Step</strong> for one step of an accumulation scheme. In a step the prover commits a witness, and the
+proofs that the step takes in are folded into one accumulator; a merge circuit, proved in the
+step, verifies that fold. The nodes’ circuits are compiled into steps.</li>
+<li><strong>Merge</strong> for the part of a step circuit that is not the application’s. It consists of two things:
+the succinct part of the verifier of each step that this one takes in, which checks that step’s
+PIOP transcript and derives its challenges; and the accumulation verifier of Bünz, Chiesa, Mishra,
+and Spooner, which checks that the accumulators and the steps’ claims were folded correctly into
+one accumulator. A merge takes in one step or two. One that takes in a single first step has
+nothing to fold, and is the first part alone.</li>
+<li><strong>Slice</strong> for a way of compiling a circuit that is larger than a step, in an accumulation scheme
+whose steps have a fixed size. The circuit becomes several committed witnesses of that size, the
+slices, each with its own evaluation claim. Kishu’s steps have a chosen length, and it has no
+slices. The pages keep “circuit” for what expresses a statement, and for Ragu’s own named
+circuits. For schemes other than Kishu and Ragu, they say that a circuit is “divided” over
+slices, as a merge circuit is for some of the schemes. <strong>Split</strong> is not used, to avoid confusion
+with split accumulation.</li>
+<li><strong>Family</strong> for one entry of the <a href="pcs-frontier.html">frontier page</a>’s list of schemes. A family is a
+proof system with everything that names it fixed: its commitment scheme, its native field, its
+commitment ring where that is not the native one, and whether it accumulates by ARC, by a fold, or
+by its own recursion. Kishu under each hash that its merge may use is a family of its own.</li>
+<li><strong>Configuration</strong> for a family at one setting of what the family leaves open, such as its step
+rank or step length, its rate, its grinding, and whether it is zero-knowledge. A configuration is
+one point of the frontier’s plot, and one row of its table. The pages keep “row” for a row of a
+table or of a matrix.</li>
 </ul>
 <p>Akita’s own presets are named for the native field (<code>fp128</code>, <code>fp64</code>, <code>fp32</code>), and its tables for the
 commitment ring’s modulus (<code>q128</code>, <code>q64</code>, <code>q32</code>). The cost model’s keys follow the same two
 conventions.</p>
+<h2 id="terms-specific-to-akita"><a class="header" href="#terms-specific-to-akita">Terms specific to Akita</a></h2>
+<p>These are terms of Akita’s commitment scheme that the pages take from <a href="https://github.com/LayerZero-Labs/akita">Akita’s
+book</a>. They are below the level of the roles above, and a
+reader of the other schemes does not need them.</p>
+<ul>
+<li><strong>Digit plane</strong> for one digit position of a vector’s coordinates, taken across the whole vector:
+a coordinate of several digits is that many digit planes, each a vector of digits as long as the
+original. A masked accumulator’s coordinates are nine to eleven base-8 digit planes.</li>
+<li><strong>Block</strong> for one of the equal parts that a committed table is cut into for the fold, whose
+response is one block long. The book calls the cut a “block split”.</li>
+<li><strong>B slice</strong> for one of the one, two, four, or eight parts in which the outer commitment’s matrix
+is applied, which the book also calls “commitment slicing”. The pages do not use it, and it is
+not the slice of a step.</li>
+</ul>
 <h2 id="sources"><a class="header" href="#sources">Sources</a></h2>
 <p>Small-field proof systems:</p>
 <ul>
@@ -526,6 +572,8 @@ conventions.</p>
 <li>Zinc — <a href="https://eprint.iacr.org/2025/316">https://eprint.iacr.org/2025/316</a>; Zinc+ — <a href="https://eprint.iacr.org/2026/855">https://eprint.iacr.org/2026/855</a></li>
 <li>BitZ — <a href="https://eprint.iacr.org/2026/2141">https://eprint.iacr.org/2026/2141</a></li>
 <li>Dao, Kominers, and Thaler, Reed–Solomon Codes Beyond Johnson — <a href="https://eprint.iacr.org/2026/2056">https://eprint.iacr.org/2026/2056</a></li>
+<li>Bünz, Chiesa, Mishra, and Spooner, Proof-Carrying Data from Accumulation Schemes
+— <a href="https://eprint.iacr.org/2020/499">https://eprint.iacr.org/2020/499</a></li>
 </ul>
 <p>A definition of a commitment scheme whose key “defines a message space, randomness space, and
 commitment space”:</p>
@@ -535,7 +583,7 @@ Generic Construction with an Efficient Communication Cost — <a href="https://a
 </ul>
 <p>CompElliptic’s naming survey
 — <a href="https://github.com/daira/CompElliptic/blob/main/design/naming-survey.md">https://github.com/daira/CompElliptic/blob/main/design/naming-survey.md</a></p>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -590,7 +638,7 @@ Generic Construction with an Efficient Communication Cost — <a href="https://a
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../todo-e74d2c27.js"></script>
+        <script src="../todo-550cf3bc.js"></script>
 
 
 

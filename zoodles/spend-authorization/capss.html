@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-1a339123.css">
+        <link rel="stylesheet" href="../../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -231,9 +231,9 @@ and <!--fig:app_leansphincs_blake2s_kishu-->4.81 million<!--/fig--> with BLAKE2
 constraint estimate for the 64-bit field, at one wire a constraint,
 gives <!--fig:capss_kishu_digits_est-->2.2 million<!--/fig-->. So in Kishu the two are within a
 factor of two or so of each other, and nothing like the order of magnitude a prime-field circuit
-sees. These are estimates from the paper’s counts at the model’s per-permutation cost, not a row of
-the frontier page. A row would count the verifier’s calls at each width and add the field arithmetic
-of the PACS checks.</p>
+sees. These are estimates from the paper’s counts at the model’s per-permutation cost, not an
+application priced on the frontier page. That would count the verifier’s calls at each width and add
+the field arithmetic of the PACS checks.</p>
 <p>Signing is a SmallWood proof, about <!--fig:capss_kishu_poseidon_sign_calls-->40,000<!--/fig-->
 permutations over the 64-bit field with Merkle trees of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span> leaves. At the page’s
 assumed rate for an MCU-class device that is
@@ -259,8 +259,8 @@ commitment cannot, which makes the policy’s case weaker here than for storage.
 method may offer is not on this route.</li>
 </ul>
 <p>So CAPSS is the method for a prime-field proof system, and for Kishu it is a second signature route
-with a different assumption and no clear gain over leanSPHINCS. It is not priced as a row; a row
-would be a day’s work if the comparison needed settling.</p>
+with a different assumption and no clear gain over leanSPHINCS. It is not priced as an application;
+that would be a day’s work if the comparison needed settling.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>
 <li><a id="ref-fr25"></a>[FR25] Thibauld Feneuil, Matthieu Rivain. CAPSS: A Framework for
@@ -275,7 +275,7 @@ Basis Attacks Against Arithmetization-Oriented Primitives. CRYPTO 2024.</li>
 <li><a id="ref-cr25"></a>[CR25] Luca Campa, Arnab Roy. Gröbner Basis Cryptanalysis of Anemoi.
 2025. <a href="https://eprint.iacr.org/2025/814">https://eprint.iacr.org/2025/814</a></li>
 </ul>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -330,7 +330,7 @@ Basis Attacks Against Arithmetization-Oriented Primitives. CRYPTO 2024.</li>
         <!-- Custom JS scripts -->
         <script src="../../mermaid-eefea253.min.js"></script>
         <script src="../../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../../todo-e74d2c27.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
 
 
 

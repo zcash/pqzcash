@@ -31,7 +31,7 @@ GROUPS.forEach(([heading, href, group], i) => {
     const shapes = [...new Set(DATA.points.filter(p => p.family === f).map(p => p.change === 'none' ? 'circle' : 'square'))].sort();
     const swatches = shapes.map(s => `<span class="swatch ${s}" style="background:${COLORS[f]}"></span>`).join('');
     // The WHIR-type families and Plonky3 start unticked: Akita beats them on every measure,
-    // and their many rows crowd the picture; the families list turns them on.
+    // and their many configurations crowd the picture; the families list turns them on.
     const on = OFF_BY_DEFAULT.includes(f) ? '' : 'checked';
     l.innerHTML = `<input type="checkbox" class="fam" value="${f}" id="fam-${f}" ${on}><span class="swatches">${swatches}</span><span>${DATA.labels[f]}</span>`;
     famBox.appendChild(l);
@@ -64,7 +64,7 @@ function forcedHeader() {
   return txSides().some(side => { const app = txSelect(side).value; return app.startsWith('tachyon') || app.startsWith('recovery') || app.startsWith('ironwood'); });
 }
 // A step-rank box covers the step lengths from 2^rank up to, but not including, 2^(rank + 1):
-// Kishu's rows are at eight lengths to a doubling, so their step ranks are not whole.
+// Kishu's configurations are at eight lengths to a doubling, so their step ranks are not whole.
 function selected() {
   const fams = [...document.querySelectorAll('.fam:checked')].map(e => e.value);
   const stepRanks = [...document.querySelectorAll('.step-rank:checked')].map(e => +e.value);
@@ -77,7 +77,7 @@ function selected() {
   const transcript = document.querySelector('input[name=transcript]:checked').value;
   return DATA.points.filter(p => fams.includes(p.family) && (p.step_rank === null || stepRanks.includes(Math.floor(p.step_rank)))    && (p.packing === null || packings.includes(p.packing ? 'packed' : 'today')) && (!paramsOnly || p.change === 'none')
     && (p.zk === null || p.zk === zk) && (p.floor === null || p.floor === floor)
-    && (p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === transcript || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced rows to the BLAKE3 ones; the 165-bit level's rows are under its transcript hash alone
+    && (p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === transcript || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE3 ones; the 165-bit level's configurations are under its transcript hash alone
     && (p.grind === undefined || p.grind === null || String(p.grind) === grind));
 }
 const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_blake3: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
@@ -99,7 +99,7 @@ function frontierAmong(pts, second, third) {
   const eps = +document.querySelector('input[name=tolerance]:checked').value;
   const measures = p => [p.bytes, p[second], p[third]];
   const requirements = p => [-p.pasta, p.assumption, DATA.change_level[p.change]];
-  const rows = pts.map((p, i) => {
+  const configurations = pts.map((p, i) => {
     const m = measures(p);
     return { p, i, m, r: requirements(p), product: m.reduce((sum, v) => sum + (v > 0 ? Math.log(v) : -Infinity), 0) };
   });
@@ -111,10 +111,10 @@ function frontierAmong(pts, second, third) {
   const text = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const compare = (a, b) => a.product - b.product || text(a.p.family, b.p.family) || text(a.p.label, b.p.label) || a.i - b.i;
   const kept = [];
-  for (const row of [...rows].sort(compare)) {
-    if (!kept.some(q => beats(q, row))) kept.push(row);
+  for (const configuration of [...configurations].sort(compare)) {
+    if (!kept.some(q => beats(q, configuration))) kept.push(configuration);
   }
-  const keep = new Set(kept.map(row => row.p));
+  const keep = new Set(kept.map(configuration => configuration.p));
   return pts.filter(p => keep.has(p));
 }
 const second = () => measureOf('second');
@@ -481,20 +481,22 @@ function requestAxisText(gd, frames = 2, fresh = true) {
 }
 const measureTitle = (m, short = false) => wrapTitle(m.startsWith('transaction_') ? `transaction prover ${unitName()}<br>${txShort(m.slice('transaction_'.length))}` : ({ prover: `prover commitment work, ${unitName()} per step`, accumulation_prover: short ? `accumulation prover ${unitName()} per step` : `accumulation prover ${unitName()} per step: the merge's commitments and the fold's sum-checks`, gates: 'merge gates', accumulation: 'accumulation atoms per merge', verify: `decider ${unitName()}`, memory: 'accumulator bytes', peak_memory: 'peak fuse memory, bytes' })[m], TITLE_WIDTH);
 function fmt(n) { return n.toLocaleString('en-GB'); }
-// The transaction measure's steps: the application's units in the row's arithmetization,
-// hashed under the row's own policy, or under the selected one for a row priced under either,
-// in as many steps as the row's step holds, rounded up. A Tachyon transaction is a list of
-// proof-tree nodes, re-packed for the step size at each step rank: a node larger than a step takes
-// whole steps and its remainder joins the rest, which fill steps first-fit decreasing; a
-// Tachyon tree's last nodes, Ragu's two rerandomization fuses, are steps of their own. The
-// model's tx_steps is the same function.
-// An application's own hashing is counted under the page's policy for a row with no hashing of its own, and at BLAKE3's count for the 165-bit level's rows, whose statement is unchanged.
+// The transaction measure's steps: the application's units in the configuration's arithmetization,
+// hashed under the configuration's own policy, or under the selected one for a configuration priced
+// under either, in as many steps as the configuration's step holds, rounded up. A Tachyon
+// transaction is a list of proof-tree nodes, re-packed for the step size at each step rank: a node
+// larger than a step takes whole steps and its remainder joins the rest, which fill steps first-fit
+// decreasing; a Tachyon tree's last nodes, Ragu's two rerandomization fuses, are steps of their
+// own. The model's tx_steps is the same function.
+// An application's own hashing is counted under the page's policy for a configuration with no
+// hashing of its own, and at BLAKE3's count for the 165-bit level's configurations, whose statement
+// is unchanged.
 const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes.startsWith('level3_') ? 'blake3' : p.hashes;
-// The sizings of the application that the row chooses among, each [units, Kishu's application
-// PIOP work]. A fixed-base multiplication's windows trade digits against cost, and which
-// trade is best depends on the step around the circuit. So a Kishu row has several sizings
-// of an application with such multiplications (DATA.alternatives), in decreasing order of
-// digits. It takes the one of least transaction work. Every other row has the one. The
+// The sizings of the application that the configuration chooses among, each [units, Kishu's
+// application PIOP work]. A fixed-base multiplication's windows trade digits against cost, and
+// which trade is best depends on the step around the circuit. So a Kishu configuration has several
+// sizings of an application with such multiplications (DATA.alternatives), in decreasing order of
+// digits. It takes the one of least transaction work. Every other configuration has the one. The
 // model's app_sizings is the same function.
 const appSizings = (p, kind, policy) => {
   const hp = appPolicy(p, policy);
@@ -506,8 +508,9 @@ const appSizings = (p, kind, policy) => {
 // tree's last `own` nodes, a Tachyon tree's rerandomization fuses, are steps of their own.
 // One of the packed steps is the tree's first, a leaf, which holds no merge and so has
 // leafExtra more room: where that takes the emptiest step's content as well, there is a step
-// fewer. Returns [steps, packed steps].
-function packNodes(nodes, cap, own, leafExtra) {
+// fewer. The step after it holds a merge with no fold and so has secondExtra more room, and
+// takes the next emptiest step's content likewise. Returns [steps, packed steps].
+function packNodes(nodes, cap, own, leafExtra, secondExtra) {
   let whole = 0;
   const items = [];
   for (const node of own ? nodes.slice(0, -own) : nodes) {
@@ -521,37 +524,45 @@ function packNodes(nodes, cap, own, leafExtra) {
     if (bin < 0) bins.push(item); else bins[bin] += item;
   }
   let packed = whole + bins.length;
-  if (packed >= 2 && bins.length && Math.min(...bins) <= leafExtra) packed -= 1;
+  let spare = [...bins].sort((a, b) => a - b);
+  if (packed >= 2 && spare.length && spare[0] <= leafExtra) { packed -= 1; spare = spare.slice(1); }
+  if (packed >= 3 && spare.length && spare[0] <= secondExtra) packed -= 1;
   return [own + packed, packed];
 }
-// A step's capacity for the application: a Kishu row's is what its merge leaves of the step,
-// less the fingerprint route's digits on an application with multiplications (null where
-// those leave no room, so the row cannot run that application at its step rank).
+// A step's capacity for the application: a Kishu configuration's is what its merge leaves of the
+// step, less the fingerprint route's digits on an application with multiplications (null where
+// those leave no room, so the configuration cannot run that application at its step rank).
 const stepCapacity = (p, kind) => (DATA.has_mults[kind] && 'step_units_mults' in p) ? p.step_units_mults : p.step_units;
 // The room a step with no merge has beyond a step with one: the merge's digits for a Kishu
-// row, and none otherwise or for an application whose leaf is made elsewhere.
+// configuration, and none otherwise or for an application whose leaf is made elsewhere.
 const leafExtra = (p, kind) => (p.leaf_units == null || DATA.leaf_handoff.includes(kind)) ? 0 : p.leaf_units - p.step_units;
+// The room that the step after a transaction's first has beyond a later step: the digits of the
+// fold that its merge lacks; none for an application whose first merge has a fold or takes in a
+// leaf made elsewhere.
+const secondExtra = (p, kind) => (DATA.leaf_handoff.includes(kind) || DATA.wallet_handoff.includes(kind)) ? 0 : (p.second_extra || 0);
 // [steps, packed steps] of a sizing's units: the steps in all, and those of them that hold the
 // application's units.
 function packingOf(p, kind, units, count) {
   const cap = stepCapacity(p, kind);
   if (cap == null) return null;
-  const extra = leafExtra(p, kind);
+  const extra = leafExtra(p, kind), extra2 = secondExtra(p, kind);
   if (!Array.isArray(units)) {
-    const packed = Math.max(1, Math.ceil((units * count - extra) / cap));
+    const total = units * count;
+    const packed = total <= cap + extra ? 1 : Math.max(2, Math.ceil((total - extra - extra2) / cap));
     // A transaction that takes in a wallet's leaf has a step more, for the merge that takes it in.
     return [packed + (DATA.wallet_handoff.includes(kind) ? 1 : 0), packed];
   }
-  return packNodes(units, cap, DATA.own_last_steps[kind] || 0, extra);
+  return packNodes(units, cap, DATA.own_last_steps[kind] || 0, extra, extra2);
 }
-// A row with a cost per unit (Kishu, whose steps the merge and the application share) pays
-// the application's units at that cost and its steps' merges at the accumulation prover; the
-// other rows pay as many steps at the per-step cost. Then the fingerprint route's per-step
-// work on an application with multiplications, the masking fold (the user chain's
+// A configuration with a cost per unit (Kishu, whose steps the merge and the application share)
+// pays the application's units at that cost and its steps' merges at the accumulation prover; the
+// other configurations pay as many steps at the per-step cost. Then the fingerprint route's
+// per-step work on an application with multiplications, the masking fold (the user chain's
 // accumulator, or the leaf alone for an application whose user hands over a bare leaf without
 // a fuse, DATA.leaf_handoff), and Kishu's application PIOP.
 // A Kishu transaction's first step has no children and holds no merge, unless its leaf is made
-// elsewhere. A merge's sum-checks run over the accumulator's digits in use: the merge's own,
+// elsewhere. The steps are a chain, so the first merge takes in a first step and has no fold
+// (accumulation_first); a wallet handoff's merge takes in two steps and folds them. Any other merge's sum-checks run over the accumulator's digits in use: the merge's own,
 // and the application's, all of the transaction's where one step holds it and a full step's
 // room otherwise.
 function workOf(p, kind, units, piop, count) {
@@ -561,13 +572,14 @@ function workOf(p, kind, units, piop, count) {
   const total = Array.isArray(units) ? units.reduce((a, b) => a + b, 0) : units * count;
   const merges = DATA.leaf_handoff.includes(kind) ? steps : steps - 1;
   const inUse = packed === 1 ? total : stepCapacity(p, kind);
-  const base = p.unit_cost != null ? total * p.unit_cost + merges * (p.accumulation_own + p.sumcheck_rate * inUse) : steps * (p.step_prover + p.accumulation_prover);
+  const unfolded = merges && !DATA.wallet_handoff.includes(kind) ? 1 : 0;
+  const base = p.unit_cost != null ? total * p.unit_cost + unfolded * p.accumulation_first + (merges - unfolded) * (p.accumulation_own + p.sumcheck_rate * inUse) : steps * (p.step_prover + p.accumulation_prover);
   const work = base + (DATA.has_mults[kind] ? (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0) : 0) + (DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + piop * count;
   return { work, steps };
 }
-// The row's transaction at the sizing of least work, the first of equals, as {work, steps};
-// null where the row's step has no room for the application at any sizing. The model's
-// tx_choice is the same function.
+// The configuration's transaction at the sizing of least work, the first of equals, as {work,
+// steps}; null where the configuration's step has no room left for the application's units at any
+// sizing. The model's tx_choice is the same function.
 function txChoice(p, kind, count, policy) {
   let best = null;
   for (const [units, piop] of appSizings(p, kind, policy)) {
@@ -579,7 +591,8 @@ function txChoice(p, kind, count, policy) {
 const txStepsFor = (p, kind, count, policy) => { const c = txChoice(p, kind, count, policy); return c == null ? null : c.steps; };
 const txWork = (p, kind, count, policy) => { const c = txChoice(p, kind, count, policy); return c == null ? null : c.work; };
 // The text quotes transaction figures that the model computes with its own copy of this
-// measure; the two copies are checked against each other here, on the rows the text quotes.
+// measure; the two copies are checked against each other here, on the configurations the text
+// quotes.
 {
   const bad = DATA.tx_checks.filter(c => {
     const p = DATA.points.find(q => q.family === c.family && q.label === c.label);
@@ -602,9 +615,9 @@ let held = null;
 // A click on a point pins its hover text: the text stays, tied to the point, while the pointer
 // moves and the plot is turned or zoomed. A click on the same point unpins it, and a click on
 // another moves the pin. The pin is a Plotly annotation, which follows its point.
-let pinned = null;         // the pinned row, one of DATA.points
-let plotted = [];          // each family's plotted rows, by trace number
-let pinAnnotation = null;  // a row's annotation under the options last rendered
+let pinned = null;         // the pinned configuration, one of DATA.points
+let plotted = [];          // each family's plotted configurations, by trace number
+let pinAnnotation = null;  // a configuration's annotation under the options last rendered
 let pinKey = null;         // where the layout keeps annotations in the view last rendered
 let pinListening = false;
 // Which way the pin's box lies from its point, chosen when the point is pinned.
@@ -617,10 +630,10 @@ function pinColours(c) {
   const [r, g, b] = m.slice(1).map(h => parseInt(h, 16));
   return { bg: `rgba(${r},${g},${b},0.9)`, ink: 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#444' : '#fff' };
 }
-// Pins a row, or with no row removes the pin. While a pin is up the plot shows no hover text
-// (the stylesheet hides it), so the pinned text is the only one on the plot.
-function setPin(row, at) {
-  pinned = row || null;
+// Pins a configuration, or with no configuration removes the pin. While a pin is up the plot shows
+// no hover text (the stylesheet hides it), so the pinned text is the only one on the plot.
+function setPin(configuration, at) {
+  pinned = configuration || null;
   if (pinned && at) {
     const r = document.getElementById('plot').getBoundingClientRect();
     // The box may run past the plot's right edge, over the controls, as far as the window's; on
@@ -640,22 +653,22 @@ function setPin(row, at) {
 // where there is no point, it removes the pin. The point is the one Plotly reports for the
 // press, or failing that the one under the pointer: in the 3D view Plotly raises its click event
 // from inside its drawing loop, on every frame while the button is down, so the event only notes
-// the row, and the pin changes once, after the release and outside that loop.
-let press = null, clickedRow = null, hoveredRow = null;
-const eventRow = ev => { const pt = ev.points && ev.points[0]; return (pt && plotted[pt.curveNumber] && plotted[pt.curveNumber][pt.pointNumber]) || null; };
+// the configuration, and the pin changes once, after the release and outside that loop.
+let press = null, clickedConfiguration = null, hoveredConfiguration = null;
+const eventConfiguration = ev => { const pt = ev.points && ev.points[0]; return (pt && plotted[pt.curveNumber] && plotted[pt.curveNumber][pt.pointNumber]) || null; };
 function listenForPins(gd) {
-  gd.on('plotly_hover', ev => { hoveredRow = eventRow(ev); });
-  gd.on('plotly_unhover', () => { hoveredRow = null; });
-  gd.on('plotly_click', ev => { clickedRow = eventRow(ev) || clickedRow; });
-  gd.addEventListener('mousedown', e => { press = e.target.closest('.modebar') ? null : { x: e.clientX, y: e.clientY }; clickedRow = null; }, true);
+  gd.on('plotly_hover', ev => { hoveredConfiguration = eventConfiguration(ev); });
+  gd.on('plotly_unhover', () => { hoveredConfiguration = null; });
+  gd.on('plotly_click', ev => { clickedConfiguration = eventConfiguration(ev) || clickedConfiguration; });
+  gd.addEventListener('mousedown', e => { press = e.target.closest('.modebar') ? null : { x: e.clientX, y: e.clientY }; clickedConfiguration = null; }, true);
   window.addEventListener('mouseup', e => {
     const at = press;
     press = null;
     if (!at || Math.hypot(e.clientX - at.x, e.clientY - at.y) >= 5) return;
     setTimeout(() => {
-      const row = clickedRow || hoveredRow;
-      clickedRow = null;
-      if (row && row !== pinned) setPin(row, at);
+      const configuration = clickedConfiguration || hoveredConfiguration;
+      clickedConfiguration = null;
+      if (configuration && configuration !== pinned) setPin(configuration, at);
       else if (pinned) setPin(null);
     }, 0);
   }, true);
@@ -680,15 +693,15 @@ document.getElementById('holdcamera').addEventListener('change', e => {
 // length, so that the counts line up in the table's right-aligned column.
 const MERGE_UNIT_WIDTH = Math.max(...Object.values(DATA.merge_units).map(u => u.length));
 const mergeUnitPadded = f => DATA.merge_units[f] + '\u00a0'.repeat(MERGE_UNIT_WIDTH - DATA.merge_units[f].length);
-// A row's label writes a power with a caret, which stays in the data so that labels compare as
-// plain text. Where a label is shown, the exponent is a superscript.
+// A configuration's label writes a power with a caret, which stays in the data so that labels
+// compare as plain text. Where a label is shown, the exponent is a superscript.
 const powers = s => s.replace(/\^(-?[\d.]*\d)/g, '<sup>$1</sup>');
-// A row's label over several lines of the hover text. The label's parts are of three kinds: a
-// setting (the hashes, zero knowledge, the floor, grinding), a design choice (the Booleanity
-// argument, the soundness regime), and the rest, which are sizes. A line ends where the kind
-// changes, so that neighbouring points, which differ in their numbers, break at the same places.
-// A line of sizes holds three of them at most, so its breaks do not depend on the numbers' lengths;
-// the others, whose text does not vary with a number, are broken at the width.
+// A configuration's label over several lines of the hover text. The label's parts are of three
+// kinds: a setting (the hashes, zero knowledge, the floor, grinding), a design choice (the
+// Booleanity argument, the soundness regime), and the rest, which are sizes. A line ends where the
+// kind changes, so that neighbouring points, which differ in their numbers, break at the same
+// places. A line of sizes holds three of them at most, so its breaks do not depend on the numbers'
+// lengths; the others, whose text does not vary with a number, are broken at the width.
 const LABEL_SETTING = /checking field|transcript$|^(BLAKE3|Poseidon|SHA3-384|ZK|derived|packed|experimental|batched mask|Zook-style)$|^\d+[‑-]bit$|grinding$/;
 const LABEL_DESIGN = /^Booleanity|^multiplication by|extension$|^Johnson bound|^unique decoding|[‑-]bit field$|root$|binders?$/;
 const labelKind = part => LABEL_SETTING.test(part) ? 'setting' : LABEL_DESIGN.test(part) ? 'design' : 'size';
@@ -704,7 +717,7 @@ function wrapLabel(label, width = 60) {
   if (line) lines.push(line);
   return lines.join('<br>');
 }
-// The steps a row takes for a side's selected transaction, as text after its prover time.
+// The steps a configuration takes for a side's selected transaction, as text after its prover time.
 const stepsText = (p, side) => { const n = p[`steps_${side}`]; return n == null ? '' : `${fmt(n)} step${n === 1 ? '' : 's'}`; };
 // The hover text's first line, at 125% and raised a little to leave a gap above the second.
 // Plotly spaces lines by a fixed amount whatever is on them, so the gap is made by a
@@ -727,8 +740,8 @@ function render() {
   const atLevel3 = document.querySelector('input[name=floor]:checked').value === '165';
   for (const r of document.querySelectorAll('input[name=transcript]')) r.disabled = !atLevel3;
   document.getElementById('transcriptgroup').classList.toggle('off', !atLevel3);
-  // The level has no rows under an arithmetic hash, whose instances are at 128 bits, so the
-  // choice of hashes does nothing there.
+  // The level has no configurations under an arithmetic hash, whose instances are at 128 bits, so
+  // the choice of hashes does nothing there.
   for (const r of document.querySelectorAll('input[name=hashes]')) r.disabled = atLevel3;
   document.getElementById('hashesgroup').classList.toggle('off', atLevel3);
   // Each class, pre-quantum (Pedersen-IPA) and post‑quantum (Akita), has its
@@ -753,18 +766,19 @@ function render() {
   document.querySelector('#txapp2-group .side').hidden = sides.length === 0;
   for (const e of document.querySelectorAll('#txapps .proves')) e.hidden = sides.length === 2;
   // The transaction measure: the selected application, costed in each arithmetization's
-  // unit under the hash policy (DATA.applications), in as many steps as the row's step holds
-  // (step_units, the same unit), rounded up, at the family's per-step commitment cost, or at
-  // the row's cost per unit where it has one (txWork); one merge per step at the row's
-  // accumulation prover; and, for the zero-knowledge rows, the masking work at the handoff
-  // to the public aggregator (Akita's masking fold; the hash-based families' masked prover
-  // extra).
+  // unit under the hash policy (DATA.applications), in as many steps as the configuration's step
+  // holds (step_units, the same unit), rounded up, at the family's per-step commitment cost, or at
+  // the configuration's cost per unit where it has one (txWork); one merge per step at the
+  // configuration's accumulation prover; and, for the zero-knowledge configurations, the masking
+  // work at the handoff to the public aggregator (Akita's masking fold; the hash-based families'
+  // masked prover extra).
   const txPolicy = document.querySelector('input[name=hashes]:checked').value;
-  // The PCD header is the application's choice and applies to every row alike: the rows are
-  // priced without one, and the selected header adds its elements at 64 bytes each. A Tachyon
-  // transaction or the recovery circuit forces Tachyon's nine; the radio is greyed out
-  // meanwhile, and the user's own choice comes back afterwards. The recursive rows' accumulator
-  // memory, which is their proof, is left without the header: at most 576 bytes of hundreds of kbytes.
+  // The PCD header is the application's choice and applies to every configuration alike: the
+  // configurations are priced without one, and the selected header adds its elements at 64 bytes
+  // each. A Tachyon transaction or the recovery circuit forces Tachyon's nine; the radio is greyed
+  // out meanwhile, and the user's own choice comes back afterwards. The recursive configurations'
+  // accumulator memory, which is their proof, is left without the header: at most 576 bytes of
+  // hundreds of kbytes.
   const forced = forcedHeader();
   const radios = [...document.querySelectorAll('.header')];
   let header;
@@ -913,15 +927,16 @@ function render() {
     layout.margin = { l: 0, r: 0, t: 0, b: 0 };
   }
   keepCameraOnce = false;
-  // The pin, if its row is still plotted. A position on a logarithmic axis is given as its logarithm.
+  // The pin, if its configuration is still plotted. A position on a logarithmic axis is given as
+  // its logarithm.
   if (pinned && !pts.includes(pinned)) pinned = null;
   document.getElementById('plot').classList.toggle('pinned', !!pinned);
   const at = (v, isLog) => isLog ? Math.log10(v) : v;
-  pinAnnotation = row => {
-    const { bg, ink } = pinColours(color(row.family));
-    const a = { text: hover(row, true), x: at(row.bytes, log), y: at(val(row, s), ylog), align: 'left', xanchor: pinSide.right ? 'left' : 'right', yanchor: pinSide.up ? 'bottom' : 'top', showarrow: true, arrowhead: 0, arrowwidth: 1, arrowcolor: ink === '#fff' ? bg : muted, ax: pinSide.right ? 30 : -30, ay: pinSide.up ? -30 : 30,
+  pinAnnotation = configuration => {
+    const { bg, ink } = pinColours(color(configuration.family));
+    const a = { text: hover(configuration, true), x: at(configuration.bytes, log), y: at(val(configuration, s), ylog), align: 'left', xanchor: pinSide.right ? 'left' : 'right', yanchor: pinSide.up ? 'bottom' : 'top', showarrow: true, arrowhead: 0, arrowwidth: 1, arrowcolor: ink === '#fff' ? bg : muted, ax: pinSide.right ? 30 : -30, ay: pinSide.up ? -30 : 30,
       bgcolor: bg, bordercolor: bg, borderpad: 5, font: { family: 'IBM Plex Mono, monospace', size: 12, color: ink } };
-    if (view !== '2d') a.z = at(val(row, t), zlog);
+    if (view !== '2d') a.z = at(val(configuration, t), zlog);
     return a;
   };
   pinKey = view === '2d' ? 'annotations' : 'scene.annotations';
@@ -954,13 +969,13 @@ function render() {
   }
   const tbody = document.querySelector('#table tbody');
   tbody.innerHTML = '';
-  const rows = [...front, ...familyOnly].sort((a, b) => a.bytes - b.bytes);
-  for (const p of rows) {
+  const configurations = [...front, ...familyOnly].sort((a, b) => a.bytes - b.bytes);
+  for (const p of configurations) {
     const tr = document.createElement('tr'); tr.className = 'frontier';
     tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${DATA.labels[p.family]}</td><td>${powers(p.label)}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'accumulation_prover'))} ${uname}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${fmt(p.memory)} bytes</td><td class="num">${fmt(p.peak_memory)} bytes</td><td class="num">${p.accumulation} atoms</td><td class="num">${fmt(p.gates)} ${mergeUnitPadded(p.family)}</td><td class="num">${p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${DATA.time_basis[p.family]}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
     tbody.appendChild(tr);
   }
-  if (!rows.length) tbody.innerHTML = '<tr><td colspan="16">No family selected.</td></tr>';
+  if (!configurations.length) tbody.innerHTML = '<tr><td colspan="16">No family selected.</td></tr>';
   const table = document.getElementById('table');
   if (table.dataset.sortCol !== undefined) sortTable(table, +table.dataset.sortCol, table.dataset.sortDir);
 }

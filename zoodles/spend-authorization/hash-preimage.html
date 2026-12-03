@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-1a339123.css">
+        <link rel="stylesheet" href="../../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -192,10 +192,10 @@ arm <span class="katex"><span class="katex-html" aria-hidden="true"><span class=
 <p>In Zoodles the spend step opens the payment key to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathsf">nk</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathsf">qk</span></span><span class="mclose">)</span></span></span></span>, one BLAKE3
 compression. The check, that <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span> is derived from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qsk</span></span></span></span></span>, is a second, in an
 authorization node that every spend from that key uses, so it is proved once for each spending key
-(<a href="../spend-authorization.html">Spend authorization</a>). On its own the statement is one BLAKE3
+(<a href="../spend-authorization.html"><span class="title-ref">Spend authorization</span></a>). On its own the statement is one BLAKE3
 compression, <!--fig:app_qk_bits-->11,344<!--/fig--> committed digits in Kishu, which the frontier
 page prices as the device statement <code>qk</code>, with the linking commitment of ZIP 2005’s hardware-wallet
-section left out for now. <a href="hardware-wallets.html">Hardware wallets</a> gives what it costs a wallet to
+section left out for now. <a href="hardware-wallets.html"><span class="title-ref">Hardware wallets</span></a> gives what it costs a wallet to
 prove by itself.</p>
 <p>Inside a transaction’s own proof the node that proves the check is bound to the rest of the
 transaction by the proof’s graph, directly and through the PCD headers. That binding holds only
@@ -286,7 +286,7 @@ for post-quantum Ethereum, with security proofs in Lean 4. 2026. <a href="https:
 <li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
 Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
 </ul>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 <hr>
 <ol class="footnote-definition">
 <li id="footnote-personalization">
@@ -349,7 +349,7 @@ affect how <span class="katex"><span class="katex-html" aria-hidden="true"><span
         <!-- Custom JS scripts -->
         <script src="../../mermaid-eefea253.min.js"></script>
         <script src="../../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../../todo-e74d2c27.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
 
 
 

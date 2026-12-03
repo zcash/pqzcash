@@ -35,8 +35,8 @@
                 '<p class="admonition-title" style="border-color: inherit">' +
                 'Under Development' +
                 '</p>' +
-                '<p>This section is under development and may not be consistent ' +
-                'with the current code. It may contain errors and inaccuracies.</p>';
+                '<p>This section is under development, and may contain errors or ' +
+                'inaccuracies.</p>';
             h1.parentNode.insertBefore(banner, h1.nextSibling);
         }
     }

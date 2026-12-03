@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-1a339123.css">
+        <link rel="stylesheet" href="../../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -182,8 +182,8 @@ its own: the <a href="hash-preimage.html">hash preimage</a> as a Kishu leaf of t
 <a href="leansphincs.html">leanSPHINCS</a> signature that the host verifies in its transaction. This page
 asks what the wallet has to compute and transfer for each, and what a channel allows. It was written
 for ZIP 2005’s Recovery Statement <a href="#ref-zip2005">[ZIP-2005]</a>, whose Option A keeps <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qsk</span></span></span></span></span>
-on a hardware wallet and has the networked host prove the rest (<a href="recovery-ironwood.html">Recovery from
-Ironwood</a>). It takes the device split from an analysis of FROST members
+on a hardware wallet and has the networked host prove the rest (<a href="recovery-ironwood.html"><span class="title-ref">Recovery from
+Ironwood</span></a>). It takes the device split from an analysis of FROST members
 recovering from a seed phrase. The costs are the same for a native Zoodles spend. The figures come
 from <a href="../../proof-systems/pcs-frontier.html">the PCS frontier page</a>, which prices the wallet’s part as applications
 of its transaction measure.</p>
@@ -231,12 +231,12 @@ folds the leaf, and a small merge of the handoff’s own: the challenge derivati
 identity, and the fold of the evaluation claims. The decomposition and the range and norm proofs are
 deferred to the host (the zk note’s <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#58-the-users-online-cost">§5.8</a>).
 For a one-compression leaf the host’s merge is most of the
-cost. <!--guard:qk_merge_and_fold:732196-->The
-measure’s <!--fig:tx_qk_kishu_zk_s-->0.0295<!--/fig--> s in a step
-of <!--fig:tx_qk_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
-is <!--fig:tx_qk_kishu_zk_merges_pct-->91.8<!--/fig--> percent merge
-and <!--fig:tx_qk_kishu_zk_fold_pct-->7.74<!--/fig--> percent fold, and the circuit itself
-is <!--fig:tx_qk_kishu_zk_circuit_pct-->0.434<!--/fig--> percent.<!--/guard--></p>
+cost. <!--guard:qk_merge_and_fold:86f493-->The
+measure’s <!--fig:tx_qk_kishu_zk_s-->0.0131<!--/fig--> s in a step
+of <!--fig:tx_qk_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
+is <!--fig:tx_qk_kishu_zk_merges_pct-->81.7<!--/fig--> percent merge
+and <!--fig:tx_qk_kishu_zk_fold_pct-->17.4<!--/fig--> percent fold, and the circuit itself
+is <!--fig:tx_qk_kishu_zk_circuit_pct-->0.974<!--/fig--> percent.<!--/guard--></p>
 <p>The wallet need not prove that fold. The zk note’s
 <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#42-what-the-proof-needs">§4.2</a> lists the handoff merge’s witness as
 simulatable: the hiding commitment, the mask’s commitment, the challenge, the evaluation claims, and
@@ -252,7 +252,7 @@ transcripts: <!--fig:qk_sumcheck_mask_elements-->120<!--/fig--> committed elemen
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>, the polynomials’ coefficients.</p>
 <p>So the vector that the wallet commits has three parts: the leaf’s bits, which are the circuit’s
 witness; the padding’s bits; and the digits of the masking coefficients. The last two are the
-zero-knowledge layer’s own randomness. <a href="../../proof-systems/kishu/made-of.html#the-range-check">The range check</a> is a
+zero-knowledge layer’s own randomness. <a href="../../proof-systems/kishu/made-of.html#the-range-check"><span class="title-ref">The range check</span></a> is a
 statement about the circuit’s witness, and no claim of it covers the coefficients’ digits. Soundness
 needs only that the committed digits determine each coefficient. They do, because the commitment is
 binding by the norm check on the masked response, whatever the digits are. The digits’ size matters
@@ -447,7 +447,7 @@ even the least memory is over half of what the chip has.<!--/guard--> An app doe
 chip’s memory, so a Ledger device is likely ruled out as the prover of a Kishu leaf: memory, more
 than time, is what decides whether a secure element can be the prover. A Ledger device can instead
 sign with leanSPHINCS, as <a href="#ref-wam26">[Wam26]</a>’s benchmark on the Nano S+ shows, which is the
-route of <a href="#a-hash-based-signature">A hash-based signature</a>.</p>
+route of <a href="#a-hash-based-signature"><span class="title-ref">A hash-based signature</span></a>.</p>
 <p>So a Kishu signature of knowledge is within reach of a wallet with a few hundred kilobytes of
 memory, and there the transfer is by far the larger part of it.</p>
 <h4 id="the-hosts-work"><a class="header" href="#the-hosts-work">The host’s work</a></h4>
@@ -458,12 +458,12 @@ is a step of its own, which holds only the merge that takes in the wallet’s le
 accumulator, and the handoff’s fold beside the fold of the host’s own accumulator. A merge in the
 circuit’s first step instead would lengthen the step that the mask covers, and costs more.</p>
 <p>The frontier page has this as an application. With zero knowledge it
-takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.138<!--/fig--> s in Kishu,
+takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.132<!--/fig--> s in Kishu,
 in <!--fig:tx_recovery_wallet_kishu_zk_steps-->2<!--/fig--> steps
-of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:caaaa9-->That
-is <!--fig:tx_recovery_wallet_over_alone_pct-->50<!--/fig--> percent more than the recovery
+of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:6376cb-->That
+is <!--fig:tx_recovery_wallet_over_alone_pct-->53<!--/fig--> percent more than the recovery
 transaction alone.<!--/guard--> Most of the difference is the merge, whose sum-checks run over the
-recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0439<!--/fig--> s of that,
+recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0434<!--/fig--> s of that,
 and the handoff’s fold <!--fig:tx_recovery_wallet_fold_leaf_s-->0.00228<!--/fig--> s. The handoff’s
 fold is taken over a whole step’s digits, as the device statement’s is, which is more than the
 wallet’s vector. So the figure is an upper estimate.</p>
@@ -531,7 +531,7 @@ hardware-wallet benchmark at <a href="https://github.com/TomWambsgans/hardware-w
 <li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
 Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
 </ul>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -580,7 +580,7 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
         <!-- Custom JS scripts -->
         <script src="../../mermaid-eefea253.min.js"></script>
         <script src="../../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../../todo-e74d2c27.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
 
 
 

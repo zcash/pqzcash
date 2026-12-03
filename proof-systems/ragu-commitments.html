@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-1a339123.css">
+        <link rel="stylesheet" href="../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29c75c59.js"></script>
@@ -178,7 +178,7 @@
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="commitment-schemes-for-ragu"><a class="header" href="#commitment-schemes-for-ragu">Commitment Schemes for Ragu</a></h1>
 <p>This study prices Ragu as a proof-carrying-data scheme under each candidate commitment
-scheme, on the measures of <a href="pcs-frontier.html">The PCS Frontier</a>: the compressed proof’s bytes,
+scheme, on the measures of <a href="pcs-frontier.html"><span class="title-ref">The PCS Frontier</span></a>: the compressed proof’s bytes,
 and two more chosen from eight, among them the prover’s work for one step’s commitments, for
 a fuse’s accumulation, and for a whole transaction, the merge circuit’s gates or the atoms it
 absorbs, the decider’s work, and the accumulator’s and a fuse’s peak memory. The candidates
@@ -192,27 +192,28 @@ modulus, from its own 128-bit field to the Pasta base field;</li>
 Goldilocks; a Plonky3-style FRI over Goldilocks; the Flock/Binius-style binary-field family, whose
 proof sizes come from FRI-Binius; and BitZ, which is Pasta-native through a binary field. Each is
 priced both under ARC accumulation and under its own recursion;</li>
-<li>and <a href="kishu.html">Kishu</a>, BitZ’s bit-level arithmetization with Akita as the backend, a draft.</li>
+<li>and <a href="kishu.html">Kishu</a>, a draft, which expresses circuits using an arithmetization in the style of
+BitZ and commits witness values over Akita.</li>
 </ul>
-<p>The hash-based rows’ rate and grinding, the security floor, zero knowledge, and the hashes
+<p>The hash-based families’ rate and grinding, the security floor, zero knowledge, and the hashes
 allowed in circuits are selectable. For each class, pre-quantum and post-quantum, the
 comparison marks the frontier: the configurations that nothing else in the class dominates on
 proof bytes, the two chosen measures, and three requirements. Native support for the Pasta
 base field is one requirement, since the Ironwood recovery circuit needs it; the others are
-the scheme’s assumption and whether a row needs only parameter changes.</p>
+the scheme’s assumption and whether a configuration needs only parameter changes.</p>
 <p>No scheme has been selected. The comparison is an input to that choice, beside
 implementation experience with each route.</p>
-<p><a href="pcs-frontier.html">The PCS frontier</a> is the interactive comparison. The study’s own material is in
+<p><a href="pcs-frontier.html"><span class="title-ref">The PCS frontier</span></a> is the interactive comparison. The study’s own material is in
 the repository’s <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs"><code>ragu-pcs/</code></a> directory. There,
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/pareto-model.py"><code>pareto-model.py</code></a> generates the comparison from the
 measurements under <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/estimates"><code>estimates/</code></a> and the models beside it, and
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/WORKING-NOTES.md"><code>WORKING-NOTES.md</code></a> is the running log of what was done and
-what is open. <a href="regenerating.html">Regenerating the Study’s Numbers</a> says where each number comes from
-and how to redo it. The study’s longer write-ups are in the <a href="kishu.html">Kishu</a> and <a href="other-schemes.html">Other
-Schemes</a> sections: for Kishu, the zero-knowledge fold of a lattice accumulation
+what is open. <a href="regenerating.html"><span class="title-ref">Regenerating the Study’s Numbers</span></a> says where each number comes from
+and how to redo it. The study’s longer write-ups are in the <a href="kishu.html">Kishu</a> and <a href="other-schemes.html"><span class="title-ref">Other
+Schemes</span></a> sections: for Kishu, the zero-knowledge fold of a lattice accumulation
 step and the soundness statements; for the others, an Akita opening priced at a Pasta modulus and
 the soundness statement of Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span>.</p>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -267,7 +268,7 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../todo-e74d2c27.js"></script>
+        <script src="../todo-550cf3bc.js"></script>
 
 
 

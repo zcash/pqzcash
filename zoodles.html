@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="custom-1a339123.css">
+        <link rel="stylesheet" href="custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-29c75c59.js"></script>
@@ -242,9 +242,9 @@ binding signature is not needed for non-malleability either, since every spend�
 proved inside the tree that the headers bind together.</p>
 <h2 id="pool-accounting"><a class="header" href="#pool-accounting">Pool accounting</a></h2>
 <p>A Zoodles bundle (e.g. in a ZIP 248 transaction <a href="#ref-zip248">[ZIP-248]</a>) can spend from three
-pools: its own, Ironwood’s through the Recovery Statement of <a href="zoodles/spend-authorization/recovery-ironwood.html">Recovery from
-Ironwood</a>, and Tachyon’s through the recovery spend of <a href="zoodles/spend-authorization/recovery-tachyon.html">Recovery from
-Tachyon</a>. Consensus tracks each pool’s balance, and ZIP 209
+pools: its own, Ironwood’s through the Recovery Statement of <a href="zoodles/spend-authorization/recovery-ironwood.html"><span class="title-ref">Recovery from
+Ironwood</span></a>, and Tachyon’s through the recovery spend of <a href="zoodles/spend-authorization/recovery-tachyon.html"><span class="title-ref">Recovery from
+Tachyon</span></a>. Consensus tracks each pool’s balance, and ZIP 209
 <a href="#ref-zip209">[ZIP-209]</a> rejects a transaction that would take any pool’s balance out of range. So
 the Zoodles bundle reveals the total it spends from Ironwood, the total it spends from Tachyon, and
 its Zoodles balance, the net value leaving the Zoodles pool, which is negative when value enters it.</p>
@@ -258,8 +258,8 @@ are steps of its tree. This is necessary because both Halo 2 and Ragu proofs wil
 disabled before Q-day.</p>
 <h2 id="spend-authorization"><a class="header" href="#spend-authorization">Spend authorization</a></h2>
 <p>Spend authorization is chosen for each spending key, usually the same for all, and is proved once
-for each key that a transaction spends from, not once an input. The <a href="zoodles/spend-authorization.html">Spend
-authorization</a> section motivates the two methods and has a page on each: the
+for each key that a transaction spends from, not once an input. The <a href="zoodles/spend-authorization.html"><span class="title-ref">Spend
+authorization</span></a> section motivates the two methods and has a page on each: the
 <a href="zoodles/spend-authorization/hash-preimage.html">hash preimage</a>, the check <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">qk</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathsf">qsk</span></span><span class="mclose">)</span></span></span></span> of ZIP
 2005 <a href="#ref-zip2005">[ZIP-2005]</a> with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span> committed in the note’s payment key, which the
 spend step opens; and a <a href="zoodles/spend-authorization/leansphincs.html">leanSPHINCS</a> signature over a digest of the
@@ -297,24 +297,24 @@ nullifier’s two neighbours as one leaf with its path of <!--fig:zoodles_epoch_
 hashes, two 256-bit comparisons, and the epoch range
 check: <!--fig:app_zoodles_epoch_kishu-->250,000<!--/fig--> Kishu digits. That
 takes <!--fig:tx_zoodles_epoch_kishu_s-->0.00203<!--/fig--> s a note an epoch in a step
-of <!--fig:tx_zoodles_epoch_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits on one core,
+of <!--fig:tx_zoodles_epoch_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits on one core,
 without zero knowledge, since the lineage never leaves the wallet. On that count the tree is well
 ahead. The bucket route as Tachyon folds it, at a capacity chosen for digits, is still to be priced
-beside it, and <a href="zoodles/epoch-set.html">The epoch’s tachygram set</a> compares the representations.</p>
+beside it, and <a href="zoodles/epoch-set.html"><span class="title-ref">The epoch’s tachygram set</span></a> compares the representations.</p>
 <h2 id="cost"><a class="header" href="#cost">Cost</a></h2>
 <p>On one core, in Kishu, for two inputs and two outputs: a transaction authorized by preimage
 is <!--fig:app_zoodles_preimage_kishu-->239,355<!--/fig--> committed digits and
 takes <!--fig:tx_zoodles_preimage_kishu_zk_s-->0.0339<!--/fig--> s with zero knowledge in a step
 of <!--fig:tx_zoodles_preimage_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
-or <!--fig:tx_zoodles_preimage_kishu_s-->0.00196<!--/fig--> s without. One authorized by leanSPHINCS
+or <!--fig:tx_zoodles_preimage_kishu_s-->0.00194<!--/fig--> s without. One authorized by leanSPHINCS
 with BLAKE3 is <!--fig:app_zoodles_leansphincs_blake3_kishu-->3.67 million<!--/fig--> digits
-and <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.111<!--/fig--> s with zero knowledge in a
+and <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.104<!--/fig--> s with zero knowledge in a
 step
-of <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
-in <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_steps-->1<!--/fig--> steps; the frontier page has
+of <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
+in <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_steps-->2<!--/fig--> steps; the frontier page has
 the BLAKE2s and Keccak variants. Tachyon’s own four tachyactions in Kishu with zero knowledge
-take <!--fig:tx_tachyon4_kishu_zk_s-->0.109<!--/fig--> s, so Zoodles by preimage
-is <!--fig:zoodles_preimage_of_tachyon_pct-->31<!--/fig--> percent of them; on Pedersen-IPA they
+take <!--fig:tx_tachyon4_kishu_zk_s-->0.0863<!--/fig--> s, so Zoodles by preimage
+is <!--fig:zoodles_preimage_of_tachyon_pct-->39<!--/fig--> percent of them; on Pedersen-IPA they
 take <!--fig:tx_tachyon4_pedersen_s-->5.91<!--/fig--> s. At these step ranks a step commits
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">step rank</span></span></span></span></span></span></span></span></span></span></span></span></span> bits, between a quarter and the whole of Ragu’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span> Pallas coefficients
 in bits, which is the fifth bullet above. The <a href="proof-systems/pcs-frontier.html#transaction-prover">frontier
@@ -323,8 +323,8 @@ prices.</p>
 <h2 id="status"><a class="header" href="#status">Status</a></h2>
 <ul>
 <li>Whether Zoodles needs Tachyon’s PCD header of nine elements, or fits the recovery circuit’s six or
-seven, is not settled; the frontier page prices it at nine. The pool sums of <a href="#pool-accounting">Pool
-accounting</a> are part of the count.</li>
+seven, is not settled; the frontier page prices it at nine. The pool sums of <a href="#pool-accounting"><span class="title-ref">Pool
+accounting</span></a> are part of the count.</li>
 <li>The lineage is priced by the sorted tree alone; the bucket route is to be priced beside it.</li>
 <li>The bind, lift, and fuse steps that close a lineage segment at a spend are not counted.</li>
 <li>The key chain is open. Zoodles mirrors Tachyon’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">pk</span></span></span></span></span> with the least change that gives
@@ -363,7 +363,7 @@ ZIP 248: Extensible Transaction Format. Draft. <a href="https://zips.z.cash/zip-
 <li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
 Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
 </ul>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -418,7 +418,7 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
         <!-- Custom JS scripts -->
         <script src="mermaid-eefea253.min.js"></script>
         <script src="mermaid-init-d0d5e6a7.js"></script>
-        <script src="todo-e74d2c27.js"></script>
+        <script src="todo-550cf3bc.js"></script>
 
 
 

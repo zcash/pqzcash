@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-1a339123.css">
+        <link rel="stylesheet" href="../../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -190,7 +190,7 @@ is hashing alone. The pruned key adds <!--fig:leansphincs_grind-->16,384<!--/fig
 per signature, and its proved lifetime is <!--fig:leansphincs_lifetime-->126,900<!--/fig-->
 signatures, one per transaction. The grind is the signer’s, since it is keyed and the key cannot
 leave the signer without revealing which leaves it kept; a full tree with a helper building and
-storing it has no grind, which <a href="hardware-wallets.html">Hardware wallets</a> takes up.</p>
+storing it has no grind, which <a href="hardware-wallets.html"><span class="title-ref">Hardware wallets</span></a> takes up.</p>
 <h2 id="the-message"><a class="header" href="#the-message">The message</a></h2>
 <p>Since the signature is made outside the proof, its message has to bind the transaction’s effecting
 data. In Zoodles it is a BLAKE3 digest of them: each spend’s two nullifiers, each output’s
@@ -198,7 +198,7 @@ commitment, the change commitment, the fee, and the
 epoch, <!--fig:zoodles_sighash_bytes-->235<!--/fig--> bytes
 or <!--fig:zoodles_sighash_blake3-->4<!--/fig--> compressions. The digest is a PCD header value: an
 authorization node verifies the signature over it, once for each spending key and not once a spend
-(<a href="../spend-authorization.html">Spend authorization</a>), and the fee step recomputes it from the nullifiers
+(<a href="../spend-authorization.html"><span class="title-ref">Spend authorization</span></a>), and the fee step recomputes it from the nullifiers
 and commitments that its children’s headers carry. The verification, not the digest, is the
 expensive part of the method. In ZIP 2005’s Recovery Statement <a href="#ref-zip2005">[ZIP-2005]</a> the
 message is the SigHash.</p>
@@ -222,14 +222,14 @@ is <!--fig:app_leansphincs_keccak_kishu-->24.2 million<!--/fig-->, <!--fig:lean
 times BLAKE2s’s, which is Ethereum’s open hash question seen from the circuit.<!--/guard--> In a
 Boolean circuit with XOR free the Keccak-to-BLAKE2s ratio
 is <!--fig:leansphincs_keccak_over_blake2s_boolean-->2.3<!--/fig-->. With zero knowledge Kishu
-proves the BLAKE3 verifier in <!--fig:tx_leansphincs_blake3_kishu_zk_s-->0.103<!--/fig--> s on one
+proves the BLAKE3 verifier in <!--fig:tx_leansphincs_blake3_kishu_zk_s-->0.0961<!--/fig--> s on one
 M4 core in a step
-of <!--fig:tx_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, the BLAKE2s
-one in <!--fig:tx_leansphincs_blake2s_kishu_zk_s-->0.146<!--/fig--> s in a step
-of <!--fig:tx_leansphincs_blake2s_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, and the
-Keccak one in <!--fig:tx_leansphincs_keccak_kishu_zk_s-->0.763<!--/fig--> s in a step
-of <!--fig:tx_leansphincs_keccak_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
-beside <!--fig:tx_recovery_kishu_zk_s-->0.0922<!--/fig--> s for the recovery circuit itself.
+of <!--fig:tx_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, the BLAKE2s
+one in <!--fig:tx_leansphincs_blake2s_kishu_zk_s-->0.121<!--/fig--> s in a step
+of <!--fig:tx_leansphincs_blake2s_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, and the
+Keccak one in <!--fig:tx_leansphincs_keccak_kishu_zk_s-->0.674<!--/fig--> s in a step
+of <!--fig:tx_leansphincs_keccak_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
+beside <!--fig:tx_recovery_kishu_zk_s-->0.0860<!--/fig--> s for the recovery circuit itself.
 Ethereum’s draft fixes Keccak-256 as the scheme’s only primitive, and the circuit and the device
 both argue against it. If Ethereum keeps Keccak, there is no compatibility to gain from BLAKE2s
 either, and the choice is between Keccak and BLAKE3, Zoodles’ own hash and the cheapest of the three
@@ -247,7 +247,7 @@ hardware-wallet benchmark at <a href="https://github.com/TomWambsgans/hardware-w
 <li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
 Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
 </ul>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -302,7 +302,7 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
         <!-- Custom JS scripts -->
         <script src="../../mermaid-eefea253.min.js"></script>
         <script src="../../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../../todo-e74d2c27.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
 
 
 

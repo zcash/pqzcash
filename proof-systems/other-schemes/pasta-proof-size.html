@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-1a339123.css">
+        <link rel="stylesheet" href="../../custom-5e1daffd.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-7c1d9fc7.js";
+            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29c75c59.js"></script>
@@ -177,8 +177,8 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="akita-proof-sizes-at-a-pasta-modulus-what-can-be-computed-now-and-how"><a class="header" href="#akita-proof-sizes-at-a-pasta-modulus-what-can-be-computed-now-and-how">Akita proof sizes at a Pasta modulus: what can be computed now, and how</a></h1>
-<p>Written 2026-10-13. Companion to <a href="../kishu/zk-fiat-shamir-with-aborts.html">Zero knowledge for a lattice accumulation
-step</a>, the zk note below. The question: what would an Akita opening
+<p>Written 2026-10-13. Companion to <a href="../kishu/zk-fiat-shamir-with-aborts.html"><span class="title-ref">Zero knowledge for a lattice accumulation
+step</span></a>, the zk note below. The question: what would an Akita opening
 proof cost if the base field were the Pallas base field (255 bits), as Tachyon and the Ironwood
 recovery circuit want, and what about Goldilocks. Akita’s planner cannot plan a schedule for a
 modulus that it does not know, so this note does two things. It re-prices every shipped schedule at
@@ -189,7 +189,7 @@ real Pasta profile would need. The remaining work for a real profile is listed a
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/patches/akita/0001-Pallas-and-Goldilocks-moduli-width-re-pricing.patch"><code>scripts/patches/akita/0001-Pallas-and-Goldilocks-moduli-width-re-pricing.patch</code></a>,
 on <code>LayerZero-Labs/akita</code> at commit 60b82bc30f4f8f1130ccd71fe10b0b9bed909ab9 (2026-10-09, Apache-2.0
 or MIT); <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/akita-checkout.sh"><code>scripts/akita-checkout.sh</code></a> clones that revision and applies
-it (the <a href="../regenerating.html">Regenerating the study’s numbers</a> page). The diff is small and
+it (the <a href="../regenerating.html"><span class="title-ref">Regenerating the study’s numbers</span></a> page). The diff is small and
 self-contained:</p>
 <ul>
 <li><code>akita-sis-estimator</code>: two estimator-only moduli, <code>pallas</code> (the Pallas base field) and
@@ -322,13 +322,13 @@ native-planning effects of <a href="#2-what-re-pricing-means">§2</a>.</p>
 short challenges to be invertible, which holds in a ring that barely splits, for a modulus with
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6582em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace allowbreak"></span><span class="mspace" style="margin-right:0.4444em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.3333em;"></span><span class="mord">8</span><span class="mclose">)</span></span></span></span> such as Akita’s own <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">59</span></span></span></span>. Modulo Goldilocks the ring splits
 completely. So the Goldilocks tables here are outputs of the estimator only, and the frontier page’s
-64‑bit Akita rows are at Akita’s own modulus.</p>
-<p>Goldilocks does not need any new work for proof sizes. Re-pricing the fp64 rows at Goldilocks widths
-reproduces the fp64 figures to the byte, because the widths and the extension degree are the same.
-The SIS estimator gives the same ranks as the 64-bit representative at every bound tried,
-since the two moduli differ by one part in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span> in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>. What Goldilocks changes is
-runtime only: its 2-adicity makes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9324em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> split completely, the same challenge-set question that
-Pasta raises in <a href="../kishu/zk-fiat-shamir-with-aborts.html#54-other-costs">§5.4 of the zk note</a>.</p>
+64‑bit Akita configurations are at Akita’s own modulus.</p>
+<p>Goldilocks does not need any new work for proof sizes. Re-pricing the fp64 configurations at
+Goldilocks widths reproduces the fp64 figures to the byte, because the widths and the extension
+degree are the same. The SIS estimator gives the same ranks as the 64-bit representative at every
+bound tried, since the two moduli differ by one part in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span> in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span>. What Goldilocks
+changes is runtime only: its 2-adicity makes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9324em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> split completely, the same challenge-set
+question that Pasta raises in <a href="../kishu/zk-fiat-shamir-with-aborts.html#54-other-costs">§5.4 of the zk note</a>.</p>
 <h2 id="4-sis-tables-for-the-new-moduli"><a class="header" href="#4-sis-tables-for-the-new-moduli">4. SIS tables for the new moduli</a></h2>
 <p>The 2026-10-14 run of <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/akita-pasta-estimates.sh"><code>scripts/akita-pasta-estimates.sh</code></a>
 completed every step; its outputs are in <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/estimates"><code>estimates/</code></a> beside this note, with
@@ -746,7 +746,7 @@ prices the binary-field route in its own terms, with FRI-Binius’s measured com
 merge’s witness size and Flock’s measured throughput as prover time. At rate 1/8 it comes
 to <!--fig:f2_1_8_kb-->240 kbytes<!--/fig--> and the time
 of <!--fig:f2_1_8_prover-->1.0e9<!--/fig--> word multiplications per
-merge. <!--guard:gold_poseidon_dominates_f2_rate8:90a77a-->Akita over its 64‑bit field with Poseidon
+merge. <!--guard:gold_poseidon_dominates_f2_rate8:ddedd7-->Akita over its 64‑bit field with Poseidon
 still dominates it on both, at <!--fig:fp64_16_poseidon_kb-->73 kbytes<!--/fig-->
 and <!--fig:fp64_16_poseidon_prover-->1.6e7<!--/fig-->.<!--/guard--> The merge’s Boolean size,
 about <!--fig:f2_1_8_gates-->67<!--/fig--> million AND gates, is not comparable with Pasta gates.
@@ -755,15 +755,15 @@ LaBinius (ePrint 2026/2103) is a lattice scheme over a binary native field. It r
 <a href="#63-decoupling-the-commitment-modulus-from-the-native-field">§6.3</a> says why it matters here.</p>
 <p><strong>Each scheme’s own recursion, and BitZ.</strong> At Quang Dao’s suggestion the page also prices every
 hash-based scheme with full recursion in place of ARC: the merge circuit verifies its two input
-proofs, each step emits a full proof, and the decider verifies one. The two rows of a scheme differ
-only in the accumulation. For WHIR the recursion is about a wash at rate 1/8: the verifier’s 2,600
-hashes per input match ARC’s 86 openings through 26 levels. At rate 1/2 it saves a fifth of the
-merge and half of the prover, since the verifier’s queries fall with the rate while ARC’s openings
-grow with it. <!--guard:fri_rec_twice_arc:e53a1e-->FRI’s verifier has twice WHIR’s hashes, so its
-recursion costs about twice ARC.<!--/guard--> Ligerito’s verifier, which Flock and BitZ use, opens
-491 columns over its five levels at 100 bits, against ARC’s 86 openings at rate 1/8. So its
-recursion is two to seven times ARC’s hashing, and ARC is the better accumulation for those two.
-BitZ (ePrint 2026/2141) is a hash-based commitment for multilinears over any finitely generated
+proofs, each step emits a full proof, and the decider verifies one. The two configurations of a
+scheme differ only in the accumulation. For WHIR the recursion is about a wash at rate 1/8: the
+verifier’s 2,600 hashes per input match ARC’s 86 openings through 26 levels. At rate 1/2 it saves a
+fifth of the merge and half of the prover, since the verifier’s queries fall with the rate while
+ARC’s openings grow with it. <!--guard:fri_rec_twice_arc:e53a1e-->FRI’s verifier has twice WHIR’s
+hashes, so its recursion costs about twice ARC.<!--/guard--> Ligerito’s verifier, which Flock and
+BitZ use, opens 491 columns over its five levels at 100 bits, against ARC’s 86 openings at rate 1/8.
+So its recursion is two to seven times ARC’s hashing, and ARC is the better accumulation for those
+two. BitZ (ePrint 2026/2141) is a hash-based commitment for multilinears over any finitely generated
 ring. The witness is bit-decomposed and committed packed over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8665em;vertical-align:-0.1776em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1776em;"><span></span></span></span></span></span></span></span></span></span> with Flock’s
 Ligerito. A claim over a ring <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> is lifted to the integers, through a random prime where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> is
 large, and proved in the exponent of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8665em;vertical-align:-0.1776em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1776em;"><span></span></span></span></span></span></span></span></span></span> by batched GKR grand products, at a cost
@@ -780,7 +780,7 @@ and <!--fig:bitz_udr_25_r3_kb-->257 kbytes<!--/fig--> at 1/8, and lower rates o
 paths. At the Johnson bound the implementation certifies only 118 bits, its level-0 binding in a
 128-bit field. BEEP (ePrint 2026/2930) is the analysis that reaches 128 bits there, with several
 out-of-domain samples before each fold. No implementation of it exists; the frontier page derives
-rows from it, at the 128-bit floor, where the stand-alone proof
+configurations from it, at the 128-bit floor, where the stand-alone proof
 is <!--fig:bitz_beep_25_r3_kb-->150 kbytes<!--/fig--> at rate 1/8
 and <!--fig:bitz_beep_25_r6_kb-->126 kbytes<!--/fig--> at 1/64. The figures below are the certified
 ones. With its hybrid SNARK’s PIOPs added, BitZ with ARC at step rank 13 and rate 1/8 comes
@@ -791,12 +791,12 @@ decider. <!--guard:bitz_gkr_four_fifths:84887d-->Its prover is mostly the grand-
 GKR, <!--fig:bitz_gkr_25_ms-->97<!--/fig--> of <!--fig:bitz_prover_25_ms-->122<!--/fig--> ms at
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span> bits and rate 1/2 on one thread; as Quang Dao puts it, the prover with grand-product GKR is
 just really
-expensive.<!--/guard--> <!--guard:bitz_unbeaten_among_hash_pasta,kishu_beats_bitz13:93ce34-->It is
+expensive.<!--/guard--> <!--guard:bitz_unbeaten_among_hash_pasta,kishu_beats_bitz13:cf8d6e-->It is
 on the frontier, because its Pasta arithmetic is one relation per multiplication and no other
-hash-based family’s row with native or relation Pasta arithmetic has both a smaller proof and a
-cheaper prover; Kishu, described below, beats it on both.<!--/guard--> Akita’s Pasta variants beat
-it on proof size, and its merge is a Boolean witness of the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family’s size. BitZ does
-not support zero knowledge yet. Quang Dao notes that BitZ’s arithmetization might in future be
+hash-based family’s configuration with native or relation Pasta arithmetic has both a smaller proof
+and a cheaper prover; Kishu, described below, beats it on both.<!--/guard--> Akita’s Pasta variants
+beat it on proof size, and its merge is a Boolean witness of the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family’s size. BitZ
+does not support zero knowledge yet. Quang Dao notes that BitZ’s arithmetization might in future be
 combined with a lattice backend such as Akita, which would keep its free range checks and evaluation
 claims over any ring while replacing the hash-based commitment. An internal research draft of
 September 2026 (provisional) supplies the piece that needs: Booleanity of a committed bit table
@@ -913,11 +913,11 @@ bits, and the paranoid model still gives 101.</li>
 random oracle and collision resistance only. Its soundness risk is concentrated in the proximity-gap
 conjectures, which is exactly where the 2025 refutations landed
 (<a href="#81-measured-pedersen-ipa-size-the-group-dependence-and-prover-commitment-work-in-word-multiplications">§8.1</a>).
-So every hash-based row takes its query counts from the proven Johnson regime. Pedersen-IPA rests on
-the discrete logarithm on Pasta, about 126 classical bits and nothing against a quantum adversary.
-So the fair statement is that Akita dominates on efficiency while adding one assumption whose
-concrete hardness is estimated rather than proven. That assumption has SIS studied since [Ajt96],
-Module-SIS since [LS15], and standardization behind it.</p>
+So every hash-based configuration takes its query counts from the proven Johnson regime.
+Pedersen-IPA rests on the discrete logarithm on Pasta, about 126 classical bits and nothing against
+a quantum adversary. So the fair statement is that Akita dominates on efficiency while adding one
+assumption whose concrete hardness is estimated rather than proven. That assumption has SIS studied
+since [Ajt96], Module-SIS since [LS15], and standardization behind it.</p>
 <p><strong>A margin.</strong> <a href="../pcs-frontier.html#security-floor">The frontier page’s</a> higher floor is 147 quantum
 bits, which moves the block size from 484 to about 556. It was to be 150. The width tables were
 generated at 150 bits first (<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/akita-150-tables.sh"><code>scripts/akita-150-tables.sh</code></a>; those
@@ -1003,7 +1003,7 @@ Des. Codes Cryptogr. 75(3), 2015. <a href="https://eprint.iacr.org/2012/090">htt
 <li>[Pla18] Rachel Player. Parameter selection in lattice-based cryptography. PhD thesis, Royal
 Holloway, University of London, 2018.</li>
 </ul>
-<script class="todo-data" type="application/json">["zoodles.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -1058,7 +1058,7 @@ Holloway, University of London, 2018.</li>
         <!-- Custom JS scripts -->
         <script src="../../mermaid-eefea253.min.js"></script>
         <script src="../../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../../todo-e74d2c27.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
 
 
 
