@@ -1,0 +1,511 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The Security Floors - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../custom-5e1daffd.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../searchindex-565cc707.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-6cbecb90.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="the-security-floors"><a class="header" href="#the-security-floors">The security floors</a></h1>
+<p>The frontier page’s <a href="pcs-frontier.html#security-floor">security floor</a> control has three
+settings, named by their bits under the quantum core-SVP model: 128, 147, and 170. This page gives
+the detail of the two higher floors: where each number comes from, what is planned or certified at
+it, and what is derived. <a href="pcs-frontier.html#trust"><span class="title-ref">How much to trust the Module-SIS
+parameters</span></a> gives the sizing rule and where its uncertainty sits.</p>
+<h2 id="the-accumulation-matrix-at-a-floor"><a class="header" href="#the-accumulation-matrix-at-a-floor">The accumulation matrix at a floor</a></h2>
+<p>The accumulation matrix that the lattice configurations commit under is sized as Akita’s catalog is,
+for each floor. For each configuration the model takes the cheapest module rank and ring degree,
+among the catalog’s 512 and 1,024, that Akita’s ℓ∞ estimator certifies at the floor for the
+configuration’s bound, with the configuration’s accumulator as the width, from the estimator’s own
+width tables at the catalog’s bound ladder, the bound rounded up to the ladder. The bound is the one
+the zk note’s <a href="kishu/zk-fiat-shamir-with-aborts.html#52-the-module-sis-bound">extraction argument</a> needs:
+without the mask a fold’s output, the two children at the challenge’s weight and the step’s own
+digits, and with the mask the response’s width <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> at the configuration’s own accumulator,
+times the extraction’s slack. <a href="pcs-frontier.html#zk-akita-mask">The zero-knowledge section</a> says
+what the mask adds; without it every configuration is at module rank 1, as the catalog’s own
+accumulation matrix is.</p>
+<h2 id="the-147-bit-floor"><a class="header" href="#the-147-bit-floor">The 147-bit floor</a></h2>
+<p>The 147-bit floor, the frontier page’s default, puts the block size
+at <!--fig:block_147-->556<!--/fig--> against the 128-bit floor’s 484 to 486. The security-floor
+option re-plans Akita’s catalog at the higher floor with Akita’s own planner. Its single security
+policy is retargeted to 147 bits, its runtime width tables are regenerated by its estimator at that
+floor, and its six rank-one compression cells are re-sized from them. So the openings at 147 bits
+are planned, not scaled.</p>
+<p>The floor is 147 rather than 150 because the compression chain is built from rank-one maps. At the
+catalog’s geometry its first map, at ring dimension 16 and width 4,096, certifies at 147.3 bits. A
+150-bit floor allows that map a width of 3,806, so the chain itself would have to change, as it does
+at the <a href="#the-170-bit-floor">170-bit floor</a>.</p>
+<p>The <!--guard:matrix_moves_147_blake3_wide,kishu_masked_matrix_same_at_150,matrix_moves_150_unmasked:18b24c-->accumulation
+matrix agrees about where the floor’s cost begins. Of
+the <!--fig:matrix_configurations_both_floors-->572<!--/fig--> lattice configurations shown at both
+floors, <!--fig:matrix_moves_147-->154<!--/fig--> take a larger matrix at 147 bits than at 128:
+BLAKE3 configurations of the Akita variants, whose merges’ many slices make wide accumulators,
+and <!--fig:matrix_moves_147_kishu-->144<!--/fig--> Kishu configurations of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span> digits or more
+without zero knowledge, the longest accumulators of all. At
+150 bits <!--fig:matrix_moves_150-->26<!--/fig--> more would move, each an unmasked matrix from
+degree 512 to 1,024: those of the configurations of Akita over Pasta with commitments over
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span>, and <!--fig:matrix_moves_150_kishu-->24<!--/fig--> of Kishu’s
+configurations without zero knowledge, from a step
+of <!--fig:matrix_moves_150_kishu_from--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. Kishu’s masked
+matrices are the same at 147 and 150 bits.<!--/guard--></p>
+<p>The planner does not give the prover’s rows term or the verifier’s inner-image share. For those the
+model takes the weakest Module-SIS instance of each of the <!--fig:rank_instances-->115<!--/fig-->
+schedules in the shipped catalog’s security report and, for each, the smallest module rank that
+covers the instance’s width at the two lower floors. With the catalog’s own mix of moduli the module
+ranks sum to <!--fig:rank_sum_own_128-->121<!--/fig--> at 128 bits and
+to <!--fig:rank_sum_own_147-->150<!--/fig--> at 147 bits, a factor
+of <!--fig:rank_scale_own-->1.24<!--/fig-->, with <!--fig:rank_moves_own-->29<!--/fig--> instances
+moving up a module rank. Over a 64-bit modulus, where the module ranks are higher to begin with, the
+sums are <!--fig:rank_sum_q64_128-->185<!--/fig--> and <!--fig:rank_sum_q64_147-->211<!--/fig-->, a
+factor of <!--fig:rank_scale_q64-->1.14<!--/fig-->, with <!--fig:rank_moves_q64-->26<!--/fig-->
+moving. Over Pallas the instances sit at the width cap at the two lower floors but one: the sums
+are <!--fig:rank_sum_pallas_128-->117<!--/fig--> and <!--fig:rank_sum_pallas_147-->118<!--/fig-->, a
+factor of <!--fig:rank_scale_pallas-->1.01<!--/fig-->, with <!--fig:rank_moves_pallas-->1<!--/fig-->
+moving.</p>
+<p>That growth of the module ranks is applied to the inner images’ share of the verification. That
+share is the terminal’s clear inner images at the shipped geometry, 1,344 coordinates whose bytes
+Module-SIS sets independently of the modulus. They
+are <!--fig:image_share_pct_fp128-->33<!--/fig--> percent of the opening at the 128-bit
+field, <!--fig:image_share_pct_fp64-->35<!--/fig--> at the 64-bit
+field, <!--fig:image_share_pct_pasta_q64-->30<!--/fig--> with commitments over
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span>, <!--fig:image_share_pct_pasta_sis-->26<!--/fig--> with Pasta images at
+SIS size, and <!--fig:image_share_pct_pasta-->42<!--/fig--> with Pasta for everything, where they
+are 32-byte field elements. The verifier’s work is taken to divide as the message does.</p>
+<p>Where the floor binds, the maximum secure widths shrink
+several-fold. <!--guard:shrink_q32_least,shrink_36fold_large_dims:117006-->At 147 bits the median
+shrink, over the cells where neither width is at the estimator’s search cap and the width falls, is
+a factor of <!--fig:shrink_small_min-->2<!--/fig--> to <!--fig:shrink_small_max-->3<!--/fig--> at
+ring dimensions up to 32, <!--fig:shrink_64_min-->4<!--/fig-->
+to <!--fig:shrink_64_max-->10<!--/fig--> at 64, <!--fig:shrink_mid_min-->4<!--/fig-->
+to <!--fig:shrink_mid_max-->13<!--/fig--> at 128 and 256,
+and <!--fig:shrink_large_min-->6<!--/fig--> to <!--fig:shrink_large_max-->15<!--/fig--> at 512 and
+above, with the 32-bit modulus at the low end of each range. The few cells at the largest dimensions
+whose 147-bit width is still finite shrink
+about <!--fig:shrink_outlier-->36<!--/fig-->-fold.<!--/guard--></p>
+<h3 id="the-hash-based-configurations-at-the-147-bit-floor"><a class="header" href="#the-hash-based-configurations-at-the-147-bit-floor">The hash-based configurations at the 147-bit floor</a></h3>
+<p>The floor moves the hash-based configurations too, through <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> alone and independently of any
+lattice instance. WHIR’s proofs, measured with the reference implementation at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> over both
+fields at rates 1/2 to 1/8, are <!--fig:whir_scale_147_pct-->16<!--/fig--> percent larger at
+147 bits than at 128, and its verifier’s hashes <!--fig:whir_hashes_147_pct-->12<!--/fig--> percent
+more; ARC’s openings per input, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mclose">)</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span>, grow
+by <!--fig:arc_floor_pct-->15<!--/fig--> percent.</p>
+<h2 id="the-170-bit-floor"><a class="header" href="#the-170-bit-floor">The 170-bit floor</a></h2>
+<p>The frontier page’s third floor is shown for the lattice-based schemes only, since the hash-based
+configurations we model cannot reach 170-bit security at feasible cost. It is set just above the
+lattice parameters with which ML-DSA-65 meets NIST’s Level 3: that scheme’s SIS instance is at a
+block size of 638, and this floor’s is <!--fig:level3_block-->642<!--/fig-->. That block size should
+in theory reach 170 quantum core-SVP bits, or <!--fig:level3_classical_bits-->187<!--/fig-->
+classical core-SVP bits.</p>
+<p>⚠️ This floor makes significant design changes to its schemes relative to Akita, including a
+three-stage map construction using larger module ranks that has not been fully reviewed or analysed.
+Therefore, it is ranked with the strongest <a href="pcs-frontier.html#requirements">assumption</a>.</p>
+<p>A scheme at this floor differs from its 147-bit form in four ways:</p>
+<ul>
+<li>A <!--guard:level3_compression_chain_reaches_floor:5ec27f-->commitment’s image is compressed to
+the same 128 bytes by three maps where Akita’s chain has two. Akita’s maps, with outputs of 2,048
+and then 1,024 bits, stop at <!--fig:compression_shipped_first_bits-->147.3<!--/fig-->
+and <!--fig:compression_shipped_second_bits-->153.2<!--/fig--> bits. By Akita’s estimator a chain
+with outputs
+of <!--fig:compression_level3_first-->2,304<!--/fig-->, <!--fig:compression_level3_second-->1,152<!--/fig-->,
+and 1,024 bits has at least <!--fig:compression_level3_min_bits-->170.7<!--/fig--> bits at every
+map. Its first two maps alone would give an image
+of <!--fig:compression_level3_two_map_bytes-->144<!--/fig--> bytes, which works but is not
+optimal. A fourth map, to an image
+of <!--fig:compression_level3_four_map_bytes-->120<!--/fig--> bytes, was sized for a floor of
+165 bits and does not reach this
+one.<!--/guard--> <!--guard:level3_chain_allows_170:1e706c-->So <!--fig:compression_level3_floor-->170<!--/fig--> bits
+is the most that this chain allows, as 147 bits is the most that Akita’s chain
+allows.<!--/guard--> <!--guard:level3_compression_cells_certified:80de14-->The intermediate
+outputs are not one power-of-two ring element, so the first two maps have module
+rank <!--fig:compression_level3_rank-->9<!--/fig--> over smaller power-of-two rings, of dimension
+2 and 1 for the 128-bit modulus. The estimator’s tables at this floor certify each map
+with <!--fig:compression_level3_spare_min_pct-->1<!--/fig-->%
+to <!--fig:compression_level3_spare_max_pct-->11<!--/fig-->% of input width to spare.<!--/guard-->
+The chain exists in the planner only: the prover and the verifier are not adapted to it.</li>
+<li>The <!--guard:level3_claim_field_reaches_level:94e174-->checking field is larger. Each challenge
+has an error of its own, a loss factor over the field’s size. The largest factor in Akita’s plan
+is the ring-switch challenge’s, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> for an inner ring of dimension <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>. At this floor’s
+largest dimension, <!--fig:level3_ring_dimension-->2,048<!--/fig--> for the 64-bit modulus, that
+is <!--fig:level3_ring_switch_loss-->4,095<!--/fig-->. It exceeds the numerator of Kishu’s claim
+reduction, which is at most <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/∣</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mord">∣</span></span></span></span> over a field <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span> in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">31</span></span></span></span> variables, so at
+most <!--fig:level3_claim_numerator-->125<!--/fig--> (<a href="kishu/kishu-soundness.html#3-kishus-statements">Theorem
+B</a>). So this floor needs a field of at
+least <!--fig:level3_claim_bits_needed-->182<!--/fig--> bits, not 170. A field of 128 bits gives
+the ring-switch challenge an error of
+about <!--fig:level3_claim_error_128--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">116</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->. So the 128-bit field’s claimed
+evaluations move to its quadratic extension, of 256 bits, and the 64-bit fields’ to their cubic
+extension, of 192 bits, where that error is
+about <!--fig:level3_claim_error_cubic--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">180</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->.<!--/guard--> The other challenges’
+factors are small: a sum-check round’s degree, a point’s number of coordinates, and a batch’s
+number of evaluation claims. These are the planner’s formulas; the plan’s own list of factors has
+not been printed. The sum-checks’ prover is scaled by the field products of a multiplication in
+the larger field.</li>
+<li>The <!--guard:level3_challenge_weight_small_effect:ee0557-->fold’s ternary challenge has
+weight <!--fig:level3_challenge_weight-->26<!--/fig-->, for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">170</span></span></span></span></span></span></span></span></span></span></span></span> challenges in degree 512,
+where the catalog’s weight <!--fig:challenge_weight-->20<!--/fig-->
+gives <!--fig:challenge_space--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">138</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->. That raises the bound that the accumulation
+matrix is certified at by <!--fig:level3_challenge_bound_bits-->0.76<!--/fig--> bits.<!--/guard--></li>
+<li>The <!--guard:level3_transcript_hash_requirement:b515b0-->hash is BLAKE2b-384, for the transcript
+and for the hashes that this study chooses in an application. The security proofs for Fiat–Shamir
+over a chained or sponge hash lose a term of about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span></span></span></span></span></span></span></span> for work <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> and a state of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> bits,
+and a collision search of work <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> on a digest of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> bits succeeds with about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. This
+floor allows work <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> a success probability of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">170</span></span></span></span></span></span></span></span></span></span></span></span>, so a proof at this floor needs a state
+and a digest of <!--fig:level3_state_bits_needed-->340<!--/fig--> bits. BLAKE3’s chaining value is
+256 bits, which gives a proof only up to <!--fig:level3_blake3_provable_work--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">86</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+work. BLAKE2b’s chaining value is <!--fig:blake2b_state_bits-->512<!--/fig--> bits, and its digest
+is taken at 384.<!--/guard--> In Kishu a BLAKE2b compression
+costs <!--fig:blake2b_over_blake3_kishu-->3.4<!--/fig--> times a BLAKE3 one, and
+absorbs <!--fig:blake2b_block_bytes-->128<!--/fig--> bytes where BLAKE3’s absorbs 64. The
+transcript is hashed by BLAKE2b as specified: the <a href="pcs-frontier.html#hashes-in-circuits">chain of keyed
+calls</a> is BLAKE3’s arrangement alone.</li>
+</ul>
+<p>In an application, the hashes that this study chooses are this floor’s hash: the rehashed commitment
+tree and its static cap, everything in Zoodles, the migrations’ trees, and the hash that stands in
+for Tachyon’s Poseidon. A digest is then 48 bytes. The hashes that a statement inherits are
+unchanged: ZIP 2005’s key hash, Ironwood’s BLAKE2b calls and Sinsemilla, a hardware wallet’s
+statement, and a signature scheme’s own hash.</p>
+<p>The frontier page’s <a href="pcs-frontier.html#hashes-in-circuits">choice of hashes</a> gives two other
+readings of this floor, for comparison with that one. With the box “SHA3-384 as 192-bit hash”
+ticked, the hash is SHA3-384. Its capacity is 768 bits, and in Kishu its permutation
+costs <!--fig:keccak_over_blake3_kishu-->13<!--/fig--> times a BLAKE3 compression. Under
+“conventional hashes only (BLAKE3)” the hash is BLAKE3 at this floor too: the lattice parameters are
+this floor’s, and the hashing has a proof only up to the work above.</p>
+<p>Nothing at this floor is measured. <!--guard:level3_sources:6c7bf5-->Its configurations are obtained
+as follows, in three kinds: planned or certified by Akita’s own tools at this floor, derived from
+the 147-bit configurations, and not re-examined.<!--/guard--></p>
+<ul>
+<li>The <!--guard:level3_plan_below_line:838562-->opening’s bytes and their growth with the witness
+are planned: Akita’s planner was run at a 170-bit floor with the three-map chain. The plan is
+below the line through the 128- and 147-bit plans. Summed over the group counts, the 128-bit
+field’s opening is <!--fig:level3_plan_fp128_pct-->1.3<!--/fig-->% larger than at 147 bits where
+the line gives <!--fig:level3_line_fp128_pct-->13<!--/fig-->%, and Goldilocks’s
+is <!--fig:level3_plan_fp64_pct-->6.8<!--/fig-->% larger where the line
+gives <!--fig:level3_line_fp64_pct-->7.0<!--/fig-->%.<!--/guard--> The planner keeps each
+profile’s own checking field, so the
+opening’s <!--fig:level3_opening_challenge_atoms-->947<!--/fig--> checking-field elements, counted
+from this floor’s plan, are then widened to this floor’s.</li>
+<li>The accumulation matrix is looked up in the estimator’s width table, regenerated at 170 bits, for
+the 64-bit and 128-bit moduli. The estimator has not been run at this floor for the Pallas
+modulus, whose table is extrapolated from the 147-bit one, by a rule that reproduces the other two
+moduli’s widths at this floor closely.</li>
+<li>The growth of the Module-SIS ranks, which scales the prover’s rows term, is computed from the
+regenerated tables for the catalog’s own moduli, a factor
+of <!--fig:level3_rank_scale_own-->1.32<!--/fig--> over the 128-bit floor. For the 64-bit modulus
+and for Pallas it is on the line through its 128- and 147-bit values, factors
+of <!--fig:level3_rank_scale_q64-->1.31<!--/fig-->
+and <!--fig:level3_rank_scale_pallas-->1.02<!--/fig-->. Kishu’s configurations and Akita’s over
+its 64-bit field read the 64-bit modulus’s.</li>
+<li>Kishu’s Booleanity check by projection has no configuration at this floor. Its certificate’s error
+is <!--fig:projection_error--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">136</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->, short of this floor, so its configurations
+use the sum-check form alone. At the 128- and 147-bit floors the configurations without zero
+knowledge keep the check. Akita’s transcript is held
+to <!--fig:transcript_security_bits-->128<!--/fig--> bits at those floors, by a proof of work
+before each challenge whose error would otherwise exceed that, and the check’s error is within it.
+The 147-bit plan keeps that target, so the 147-bit floor is the lattice assumption’s alone.</li>
+<li>The rest of a configuration is derived from its 147-bit configuration, with the four changes
+above.</li>
+<li>The mask’s statistical parameters are the zk note’s, unchanged. They bound what a distinguisher
+learns from each proof it sees, which grows with the number of proofs and not with its work, so
+they need not follow this floor. An error that an adversary can retry against does: under
+Fiat–Shamir a challenge is a hash of the transcript, so each attempt at a sum-check round, or at
+the projection, costs a hash, and the error is multiplied by the work.</li>
+<li>A <!--guard:blake2b_gates_near_recovery_estimate:eb4553-->BLAKE2b compression’s count of
+prime-field gates is an estimate, scaled from BLAKE3’s count and not taken from a circuit. Its 96
+mixing functions on 64-bit words are each taken at twice the 262 gates of BLAKE3’s on 32-bit
+words, and the output’s XORs at twice BLAKE3’s. That
+is <!--fig:blake2b_gates-->50,760<!--/fig--> gates, <!--fig:blake2b_over_blake3_gates-->3.4<!--/fig-->
+times a BLAKE3 compression. The recovery circuit’s estimate of the same compression
+is <!--fig:blake2b_gates_recovery_estimate-->51,600<!--/fig--> gates,
+within <!--fig:blake2b_gates_estimate_gap_pct-->1.6<!--/fig-->%.<!--/guard--> Akita’s
+configurations at this floor rest on this estimate, since their merges hash the transcript in
+gates. Kishu’s do not: its BLAKE2b compression is counted in digits, as its BLAKE3 one is.</li>
+<li>Not re-examined for this floor: the errors of Akita’s own sum-checks; and a Keccak permutation’s
+count of prime-field gates, which is taken as Kishu’s count of digits.</li>
+</ul>
+<p>With <!--guard:level3_lattice_configurations_dearer:2fa57a-->BLAKE2b-384 and zero knowledge, Akita
+over its 64-bit field in slices of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> gates takes a merge
+of <!--fig:level3_fp64_16_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> gates
+against <!--fig:fp64_16_zk_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.78</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> at 147 bits with
+BLAKE3, <!--fig:level3_fp64_16_accumulation_x-->7.4<!--/fig--> times the accumulation prover,
+and <!--fig:level3_fp64_16_bytes_pct-->25<!--/fig-->% more bytes. Kishu’s merge with zero knowledge
+is <!--fig:level3_kishu_merge_digits_m-->2.7<!--/fig--> million digits,
+against <!--fig:kishu_merge_digits_m-->1.2<!--/fig--> million at 147 bits, so its shortest step
+is <!--fig:level3_kishu_shortest_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
+against <!--fig:kishu_shortest_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->. The merge’s commitments
+cost <!--fig:level3_kishu_prover_x-->3.5<!--/fig--> times as much and the
+proof <!--fig:level3_kishu_bytes_pct-->18<!--/fig-->% larger.<!--/guard--> In Kishu’s cubic
+extension a multiplication is six field products with three values of output. Its sum-checks’
+prover, measured in the quadratic extension, is taken at twice that rate, for the six field products
+against three.</p>
+<p>The other two hashes at this floor compare with BLAKE2b-384 as
+follows. <!--guard:level3_sha3_384_kishu_dearer:a8fb17-->With BLAKE3, Kishu’s merge with zero
+knowledge is <!--fig:level3_blake3_kishu_merge_digits_m-->1.7<!--/fig--> million digits, its
+shortest step <!--fig:level3_blake3_kishu_shortest_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
+and the merge’s commitments <!--fig:level3_blake3_kishu_prover_pct-->39<!--/fig-->% cheaper. With
+SHA3-384 the merge is <!--fig:level3_sha3_384_kishu_merge_digits_m-->7.6<!--/fig--> million digits,
+the shortest
+step <!--fig:level3_sha3_384_kishu_shortest_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, and the
+merge’s commitments <!--fig:level3_sha3_384_kishu_prover_x-->2.9<!--/fig--> times as
+dear.<!--/guard--> The step that holds Akita’s merge with SHA3-384 is
+of <!--fig:level3_sha3_384_akita_step_min--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+to <!--fig:level3_sha3_384_akita_step_max--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.03</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">27</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> gates, over its five
+variants.</p>
+<p>The hash-based families have no configuration at this floor. A Merkle tree’s binding needs a digest
+of twice this floor’s bits, as a transcript needs a state: a collision search of work <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> succeeds
+with about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> bits of output. So the trees of the families over prime fields would
+hash with BLAKE2b-384; BLAKE3’s longer outputs have 256-bit bottlenecks
+inside. <!--guard:level3_hash_based_impractical:8ced92-->A tree node under BLAKE2b-384 is one
+compression, <!--fig:blake2b_over_blake3_gates-->3.4<!--/fig--> times BLAKE3’s gates in a prime
+field by the estimate above, and the openings grow with this floor. So WHIR over Pasta at rate 1/8
+and step rank 16 would need <!--fig:level3_whir_16_circuits-->21,310<!--/fig--> slices
+against <!--fig:whir_16_blake3_circuits-->5,011<!--/fig--> with BLAKE3 at
+147 bits, <!--fig:level3_whir_circuits_x-->4.3<!--/fig--> times as many. The <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family’s
+merge is costed with SHA3-384, since Flock has a block for a Keccak permutation, of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> bits,
+and this study has no count of one for BLAKE2b. It would
+be <!--fig:level3_f2_merge_mbits-->334<!--/fig--> million bits
+against <!--fig:f2_256_merge_mbits-->68<!--/fig--> million in its 256-bit
+design, <!--fig:level3_f2_merge_x-->4.9<!--/fig--> times.<!--/guard--> The Goldilocks variants would
+also need a checking field beyond the cubic extension. BitZ’s proof of concept is fixed to a 128-bit
+field and cannot reach this floor, and Pedersen-IPA and the binary-groups configuration stop at
+128 bits as they do at the default floor.</p>
+<p>A signature scheme at the 192-bit level compounds its cost with the proof system’s. For illustration
+only, the frontier page’s transaction list has a Zoodles transaction whose two spends are authorized
+by one SLH-DSA-SHAKE-192s signature, which the <a href="../zoodles/spend-authorization/slh-dsa.html">SLH-DSA page</a>
+describes: <!--fig:app_zoodles_slhdsa192s_kishu-->283 million<!--/fig--> of Kishu’s digits, which
+Kishu proves with zero knowledge in <!--fig:sigtx_slhdsa_147_s-->7.37<!--/fig--> s on one core at
+the default floor with BLAKE3, and in <!--fig:sigtx_slhdsa_level3_blake2b_s-->10.3<!--/fig--> s at
+this floor with BLAKE2b-384. With leanSPHINCS over BLAKE3 as the signature those
+are <!--fig:sigtx_leansphincs_147_s-->0.104<!--/fig--> s
+and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.163<!--/fig--> s.</p>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../proof-systems/pcs-frontier.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../proof-systems/kishu.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../proof-systems/pcs-frontier.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../proof-systems/kishu.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../todo-550cf3bc.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

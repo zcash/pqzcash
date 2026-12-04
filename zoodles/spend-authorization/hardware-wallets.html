@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
+            window.path_to_searchindex_js = "../../searchindex-565cc707.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-29c75c59.js"></script>
+        <script src="../../toc-6cbecb90.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -271,11 +271,12 @@ randomness is within the bound, but if it is not, this should be reported as a l
 error rather than resampling. In any case, this adds a term of less than <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span> to the
 statistical error of the zero-knowledge argument, as the cut at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> in the zk note’s
 <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#32-steps">§3.2</a> does.</p>
-<p>The base is chosen for the response’s size. <!--guard:device_element_digit_sets:98a94f-->Each
+<p>The base is chosen for the response’s size. <!--guard:device_element_digit_sets:78e71a-->Each
 coefficient is written in the base that gives the least response among those that keep the vector’s
 matrix at the padding sweep’s rows: <!--fig:qk_device_element_digits-->28<!--/fig--> digits in
-base <!--fig:qk_device_element_base-->5<!--/fig-->, from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2</span></span></span></span> to 2, at both floors.<!--/guard--> It
-samples and commits the mask in idle time, and computes the response with the rejection test.</p>
+base <!--fig:qk_device_element_base-->5<!--/fig-->, from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2</span></span></span></span> to 2, at the two lower
+floors.<!--/guard--> It samples and commits the mask in idle time, and computes the response with
+the rejection test.</p>
 <p>The padding is computational rather than the zk note’s <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#42-what-the-proof-needs">leftover-hash
 one</a>. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal">ρ</span></span></span></span> for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span></span></span></span>
 of <!--fig:hiding_padding_bits-->4,800<!--/fig--> uniform bits at the 147-bit floor, the page’s
@@ -283,24 +284,26 @@ default, or <!--fig:hiding_padding_bits_128-->4,400<!--/fig--> at 128, is pseudo
 knapsack-LWE is hard at the commitment’s rows. By the Micciancio–Mol duality that is LWE of the
 padding’s bits less the rows, with the rows as samples and binary secret and error at the 64-bit
 modulus (the zk note’s <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#510-a-computational-hiding-padding">§5.10</a>
-gives the argument). <!--guard:hiding_padding_secure:9dc0b4-->The lattice estimator puts the
+gives the argument). <!--guard:hiding_padding_secure:9c67ae-->The lattice estimator puts the
 cheapest attack on the padding at the matrix’s <!--fig:qk_device_matrix_rows-->1,024<!--/fig--> rows
 at <!--fig:hiding_padding_attack_bits-->149<!--/fig-->
-and <!--fig:hiding_padding_attack_bits_128-->128<!--/fig--> quantum bits at the two floors’
+and <!--fig:hiding_padding_attack_bits_128-->128<!--/fig--> quantum bits at the two lower floors’
 paddings, under the page’s cost model, a dual hybrid attack on the binary secret. The primal attacks
 are a hundred bits dearer, so a primal estimate alone would overstate the margin. The padding is the
 least on the sweep’s grid, 50 bits where the floors are crossed, that reaches the floor, so the
 hedge of the 147-bit floor applies to it too. At the zk note’s 1,385 rows 5,000 bits
 give <!--fig:hiding_padding_attack_bits_1385-->140<!--/fig--> bits, and at 2,048 rows they would
-fall short of the 128-bit floor. The frontier page’s <a href="../../proof-systems/pcs-frontier.html#level-3">165-bit level</a>
-is in that case: the wallet’s matrix there has <!--fig:hiding_padding_rows_level3-->2,048<!--/fig-->
-rows at every digit width, so its padding comes from a sweep at those rows. It
-is <!--fig:hiding_padding_bytes_level3-->768<!--/fig--> bytes, <!--fig:hiding_padding_bits_level3-->6,144<!--/fig--> bits,
-where the cheapest attack is at <!--fig:hiding_padding_attack_bits_level3-->165.9<!--/fig--> quantum
-bits. The least whole number of bytes that reaches the level
-is <!--fig:hiding_padding_least_bytes_level3-->767<!--/fig-->, and 768 is taken as the rounder
-figure.<!--/guard--> The statistical padding would
-be <!--fig:hiding_padding_statistical_kbits-->66<!--/fig--> thousand
+fall short of the 128-bit floor. The frontier page’s <a href="../../proof-systems/security-floors.html#the-170-bit-floor">170-bit security
+floor</a> is in that case: the wallet’s matrix there
+has <!--fig:hiding_padding_rows_level3-->2,048<!--/fig--> rows at every digit width, so its padding
+comes from a sweep at those rows. It
+is <!--fig:hiding_padding_bytes_level3-->780<!--/fig--> bytes, <!--fig:hiding_padding_bits_level3-->6,240<!--/fig--> bits,
+where the cheapest attack is at <!--fig:hiding_padding_attack_bits_level3-->170.9<!--/fig--> quantum
+bits. The least whole number of bytes that reaches that floor
+is <!--fig:hiding_padding_least_bytes_level3-->778<!--/fig-->, and two more are taken for a little
+margin: there the primal attack is
+at <!--fig:hiding_padding_primal_bits_level3-->200.1<!--/fig--> bits.<!--/guard--> The statistical
+padding would be <!--fig:hiding_padding_statistical_kbits-->66<!--/fig--> thousand
 bits, <!--fig:hiding_padding_statistical_over_statement-->5.8<!--/fig--> times the statement.</p>
 <p>The paddings at the three floors: the wallet’s matrix’s rows, the padding, the work of the cheapest
 attack on it under the quantum cost model, and the handoff that results, the wallet’s masked
@@ -313,7 +316,7 @@ response:</p>
 <tbody>
 <tr><td>128 bits</td><td><!--fig:hiding_padding_table_rows_128-->1,024<!--/fig--></td><td><!--fig:hiding_padding_table_padding_128-->4,400 bits<br>(550 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_128--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128.3</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_128-->50.1 kbytes<!--/fig--></td></tr>
 <tr><td>147 bits, the default</td><td><!--fig:hiding_padding_table_rows_147-->1,024<!--/fig--></td><td><!--fig:hiding_padding_table_padding_147-->4,800 bits<br>(600 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_147--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">148.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_147-->51.2 kbytes<!--/fig--></td></tr>
-<tr><td>165 bits</td><td><!--fig:hiding_padding_table_rows_165-->2,048<!--/fig--></td><td><!--fig:hiding_padding_table_padding_165-->6,144 bits<br>(768 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_165--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">165.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_165-->55.4 kbytes<!--/fig--></td></tr>
+<tr><td>170 bits</td><td><!--fig:hiding_padding_table_rows_170-->2,048<!--/fig--></td><td><!--fig:hiding_padding_table_padding_170-->6,240 bits<br>(780 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_170--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">170.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_170-->55.6 kbytes<!--/fig--></td></tr>
 </tbody>
 </table>
 </div>
@@ -531,7 +534,7 @@ hardware-wallet benchmark at <a href="https://github.com/TomWambsgans/hardware-w
 <li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
 Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

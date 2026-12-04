@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-15a408bf.js";
+            window.path_to_searchindex_js = "../../searchindex-565cc707.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-29c75c59.js"></script>
+        <script src="../../toc-6cbecb90.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,9 +178,10 @@
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="slh-dsa-at-nist-level-3"><a class="header" href="#slh-dsa-at-nist-level-3">SLH-DSA at NIST Level 3</a></h1>
 <p>This page is for illustration only. Zoodles does not adopt SLH-DSA, and nothing here proposes it.
-The page shows what a spend authorization at NIST’s 192-bit level would cost inside a proof, since
-a signature scheme at that level compounds its cost with the proof system’s. The <a href="../../proof-systems/pcs-frontier.html#level-3">frontier
-page</a> has the matching illustration for the proof system itself.</p>
+The page shows what a spend authorization at NIST’s 192-bit level would cost inside a proof, since a
+signature scheme at that level compounds its cost with the proof system’s. The <a href="../../proof-systems/security-floors.html#the-170-bit-floor">frontier
+page</a> has the matching illustration for the proof system
+itself.</p>
 <h2 id="the-signature"><a class="header" href="#the-signature">The signature</a></h2>
 <p>SLH-DSA <a href="#ref-fips205">[FIPS205]</a> is the standardized form of SPHINCS+, a stateless hash-based
 signature. It would authorize a spend exactly as <a href="leansphincs.html">leanSPHINCS</a> does: the
@@ -217,35 +218,40 @@ with leanSPHINCS over BLAKE3 takes <!--fig:sigtx_leansphincs_147_s-->0.104<!--/f
 frontier page’s transaction list has the SLH-DSA transaction, so that its cost can be seen under any
 family and floor.</p>
 <h2 id="with-the-proof-system-at-nist-level-3"><a class="header" href="#with-the-proof-system-at-nist-level-3">With the proof system at NIST Level 3</a></h2>
-<p>The frontier page’s “165 quantum bits (ADPS16 core-SVP), unreviewed ⚠️” option
-raises the security floor for the proof system, also to approximately NIST Level 3. It offers
-SHA3-384 for its transcript as an alternative to BLAKE3. The table gives Kishu’s prover time for the
-transaction of two spends and two outputs with zero knowledge, in seconds on one core, under each
-signature and each setting of the proof system. The factor in brackets is against the first cell:
-leanSPHINCS over BLAKE3, with Kishu at 147 bits and a BLAKE3 transcript.</p>
+<p>The frontier page’s “170 quantum bits (ADPS16 core-SVP), unreviewed ⚠️” option
+raises the security floor for the proof system, also to approximately NIST Level 3. The proof
+system’s hash there is BLAKE2b-384, for its transcript and for Zoodles’s own hashes. The signature’s
+hash is the scheme’s and does not change.</p>
+<p>The table gives Kishu’s prover time for the transaction of two spends and two outputs with zero
+knowledge, in seconds on one core, under each signature. Its first two rows are the two settings of
+the proof system that this study considers: the 147-bit floor with BLAKE3, and the 170-bit floor
+with BLAKE2b-384. The last two are the 170-bit floor under the page’s other two choices of hash, for
+comparison. The factor in brackets is against the first cell: leanSPHINCS over BLAKE3, with Kishu at
+147 bits under BLAKE3.</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Kishu</th><th>leanSPHINCS over BLAKE3</th><th>SLH-DSA-SHAKE-192s</th></tr>
 </thead>
 <tbody>
-<tr><td>147 bits, BLAKE3 transcript</td><td><!--fig:sigtx_leansphincs_147_s-->0.104<!--/fig--> s (×<!--fig:sigtx_leansphincs_147_x-->1.0<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_147_s-->7.37<!--/fig--> s (×<!--fig:sigtx_slhdsa_147_x-->71<!--/fig-->)</td></tr>
-<tr><td>Level 3, BLAKE3 transcript</td><td><!--fig:sigtx_leansphincs_level3_blake3_s-->0.128<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.2<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake3_s-->9.94<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->96<!--/fig-->)</td></tr>
-<tr><td>Level 3, SHA3-384 transcript</td><td><!--fig:sigtx_leansphincs_level3_sha3_384_s-->0.293<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_sha3_384_x-->2.8<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_sha3_384_s-->12.0<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_sha3_384_x-->120<!--/fig-->)</td></tr>
+<tr><td>147 bits, BLAKE3</td><td><!--fig:sigtx_leansphincs_147_s-->0.104<!--/fig--> s (×<!--fig:sigtx_leansphincs_147_x-->1.0<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_147_s-->7.37<!--/fig--> s (×<!--fig:sigtx_slhdsa_147_x-->71<!--/fig-->)</td></tr>
+<tr><td>170 bits, BLAKE2b-384</td><td><!--fig:sigtx_leansphincs_level3_blake2b_s-->0.163<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake2b_x-->1.6<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake2b_s-->10.3<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake2b_x-->100<!--/fig-->)</td></tr>
+<tr><td>170 bits, BLAKE3</td><td><!--fig:sigtx_leansphincs_level3_blake3_s-->0.128<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.2<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake3_s-->9.97<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->96<!--/fig-->)</td></tr>
+<tr><td>170 bits, SHA3-384</td><td><!--fig:sigtx_leansphincs_level3_sha3_384_s-->0.334<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_sha3_384_x-->3.2<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_sha3_384_s-->12.1<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_sha3_384_x-->120<!--/fig-->)</td></tr>
 </tbody>
 </table>
 </div>
-<p>In the table, <!--guard:sigtx_each_change_dearer:a49e80-->each change makes the transaction dearer
-whatever the other two are: down a column the proof system’s level and then its transcript hash, and
-across a row the signature.<!--/guard--> The signature is by far the largest of the three, since the
-transaction’s digits are almost all the two verifiers’.</p>
+<p>In the table, <!--guard:sigtx_each_change_dearer:269b07-->the signature makes the transaction dearer
+across a row, at every setting. Down a column, so does the 170-bit floor under any of its three
+hashes, of which BLAKE3 is the cheapest and SHA3-384 the dearest.<!--/guard--> The signature is by
+far the largest of the three, since the transaction’s digits are almost all the two verifiers’.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>
 <li><a id="ref-fips205"></a>[FIPS205] NIST. Stateless Hash-Based Digital Signature Standard. FIPS 205,
 August 2024. <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf">https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf</a>. Table 2 for the parameter
 sets and their security categories.</li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

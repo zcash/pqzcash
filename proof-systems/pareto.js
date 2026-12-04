@@ -1,7 +1,7 @@
 (function (DATA) {
 if (!DATA) { document.getElementById('selfcheck').textContent = 'The page\'s data, pareto-data.js, did not load.'; return; }
 const COLORS = { ragu_pedersen: 'var(--c-pedersen)', akita_fp128: 'var(--c-fp128)', akita_fp64: 'var(--c-gold)', akita_pasta_q64: 'var(--c-q64)', akita_pasta_sis: 'var(--c-sis)', akita_pasta: 'var(--c-pasta)', whir_pasta_arc: 'var(--c-whir)', whir_gold_arc: 'var(--c-whirgold)', whir_pasta_gold_arc: 'var(--c-whirhybrid)', plonky3_gold_arc: 'var(--c-plonky3)', flock_arc: 'var(--c-flock)',
-  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_blake3: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)' };
+  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_conventional: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)' };
 const css = getComputedStyle(document.querySelector('#pareto .top'));  // the plot's theme, live; in the book the plot and controls keep the dark one
 const color = f => css.getPropertyValue(COLORS[f].slice(4, -1)).trim();
 let plotResizer = null;
@@ -10,7 +10,7 @@ const OFF_BY_DEFAULT = ['whir_pasta_arc', 'whir_gold_arc', 'whir_pasta_gold_arc'
 // schemes; the hash-based ones.
 const GROUPS = [  // heading, the section it links to, families
   ['Pre-quantum', '#pedersen-ipa', ['ragu_pedersen']],
-  ['Lattice-based', '#lattice-based-families', ['akita_fp128', 'akita_fp64', 'akita_pasta_q64', 'akita_pasta_sis', 'akita_pasta', 'kishu_fp64_blake3', 'kishu_fp64_poseidon', 'flock_akita_q128']],
+  ['Lattice-based', '#lattice-based-families', ['akita_fp128', 'akita_fp64', 'akita_pasta_q64', 'akita_pasta_sis', 'akita_pasta', 'kishu_fp64_conventional', 'kishu_fp64_poseidon', 'flock_akita_q128']],
   ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec']],
 ];
 const order = GROUPS.flatMap(([, , fams]) => fams);
@@ -73,14 +73,18 @@ function selected() {
   const zk = document.getElementById('zk').checked;
   const floor = +document.querySelector('input[name=floor]:checked').value;
   const grind = document.getElementById('grind').value;
-  const hashes = document.querySelector('input[name=hashes]:checked').value;
-  const transcript = document.querySelector('input[name=transcript]:checked').value;
+  const hashes = hashesChoice();
+  const level3 = level3Policy(hashes);
   return DATA.points.filter(p => fams.includes(p.family) && (p.step_rank === null || stepRanks.includes(Math.floor(p.step_rank)))    && (p.packing === null || packings.includes(p.packing ? 'packed' : 'today')) && (!paramsOnly || p.change === 'none')
     && (p.zk === null || p.zk === zk) && (p.floor === null || p.floor === floor)
-    && (p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === transcript || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE3 ones; the 165-bit level's configurations are under its transcript hash alone
+    && (p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === level3 || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE3 ones; the 170-bit floor's configurations are under one of its policies alone
     && (p.grind === undefined || p.grind === null || String(p.grind) === grind));
 }
-const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_blake3: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
+const hashesChoice = () => document.querySelector('input[name=hashes]:checked').value;
+// The 170-bit floor's policy that the choice of hashes selects. A hash that matches the floor is
+// BLAKE2b-384, or SHA3-384 with its box ticked; conventional hashes only is BLAKE3 there too.
+const level3Policy = hashes => hashes !== 'matching' ? 'level3_blake3' : document.getElementById('sha3_384').checked ? 'level3_sha3_384' : 'level3_blake2b';
+const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_conventional: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
   whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
   whir_pasta_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_pasta_gold_rec: 'random oracle', plonky3_gold_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
 const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
@@ -489,9 +493,9 @@ function fmt(n) { return n.toLocaleString('en-GB'); }
 // decreasing; a Tachyon tree's last nodes, Ragu's two rerandomization fuses, are steps of their
 // own. The model's tx_steps is the same function.
 // An application's own hashing is counted under the page's policy for a configuration with no
-// hashing of its own, and at BLAKE3's count for the 165-bit level's configurations, whose statement
-// is unchanged.
-const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes.startsWith('level3_') ? 'blake3' : p.hashes;
+// hashing of its own. At the 170-bit floor it is counted under the configuration's own policy
+// where that policy's hash matches the floor, and at BLAKE3's count under the BLAKE3 policy.
+const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes === 'level3_blake3' ? 'blake3' : p.hashes;
 // The sizings of the application that the configuration chooses among, each [units, Kishu's
 // application PIOP work]. A fixed-base multiplication's windows trade digits against cost, and
 // which trade is best depends on the step around the circuit. So a Kishu configuration has several
@@ -501,7 +505,7 @@ const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes.startsWi
 const appSizings = (p, kind, policy) => {
   const hp = appPolicy(p, policy);
   const several = (DATA.alternatives[kind] || {})[p.arith];
-  return several ? several[hp] : [[DATA.applications[kind][p.arith][hp], (DATA.piop[kind] || {})[p.arith] || 0]];
+  return several ? several[hp] : [[DATA.applications[kind][p.arith][hp], ((DATA.piop[kind] || {})[p.arith] || {})[hp] || 0]];
 };
 // A proof tree's nodes packed into steps of capacity cap: a node larger than a step takes
 // whole steps and its remainder joins the rest, which fill steps first-fit decreasing; the
@@ -702,7 +706,7 @@ const powers = s => s.replace(/\^(-?[\d.]*\d)/g, '<sup>$1</sup>');
 // kind changes, so that neighbouring points, which differ in their numbers, break at the same
 // places. A line of sizes holds three of them at most, so its breaks do not depend on the numbers'
 // lengths; the others, whose text does not vary with a number, are broken at the width.
-const LABEL_SETTING = /checking field|transcript$|^(BLAKE3|Poseidon|SHA3-384|ZK|derived|packed|experimental|batched mask|Zook-style)$|^\d+[‑-]bit$|grinding$/;
+const LABEL_SETTING = /checking field|transcript$|^(BLAKE3|BLAKE2b-384|Poseidon|SHA3-384|ZK|derived|packed|experimental|batched mask|Zook-style)$|^\d+[‑-]bit$|grinding$/;
 const LABEL_DESIGN = /^Booleanity|^multiplication by|extension$|^Johnson bound|^unique decoding|[‑-]bit field$|root$|binders?$/;
 const labelKind = part => LABEL_SETTING.test(part) ? 'setting' : LABEL_DESIGN.test(part) ? 'design' : 'size';
 function wrapLabel(label, width = 60) {
@@ -736,14 +740,17 @@ function hover(p, pinned = false) {
   return lines.join('<br>');
 }
 function render() {
-  // The transcript's hash is a choice at the 165-bit level alone.
-  const atLevel3 = document.querySelector('input[name=floor]:checked').value === '165';
-  for (const r of document.querySelectorAll('input[name=transcript]')) r.disabled = !atLevel3;
-  document.getElementById('transcriptgroup').classList.toggle('off', !atLevel3);
-  // The level has no configurations under an arithmetic hash, whose instances are at 128 bits, so
-  // the choice of hashes does nothing there.
-  for (const r of document.querySelectorAll('input[name=hashes]')) r.disabled = atLevel3;
-  document.getElementById('hashesgroup').classList.toggle('off', atLevel3);
+  // Which hash matches the floor is a choice at the 170-bit floor alone, and only where a
+  // matching hash is required.
+  const atLevel3 = document.querySelector('input[name=floor]:checked').value === '170';
+  // The 170-bit floor has no configurations under an arithmetic hash, whose instances are at
+  // 128 bits. Selecting the floor with that option chosen moves the choice to a matching hash.
+  if (atLevel3 && hashesChoice() === 'poseidon') document.getElementById('hashesmatching').checked = true;
+  const sha3Applies = atLevel3 && hashesChoice() === 'matching';
+  document.getElementById('sha3_384').disabled = !sha3Applies;
+  document.getElementById('sha3group').classList.toggle('off', !sha3Applies);
+  document.getElementById('hashesposeidon').disabled = atLevel3;
+  document.getElementById('hashesposeidon').parentElement.classList.toggle('off', atLevel3);
   // Each class, pre-quantum (Pedersen-IPA) and post‑quantum (Akita), has its
   // own frontier, taken among the selected configurations of that class, so
   // that fixing a step rank or a header size gives the frontier at that circuit
@@ -772,7 +779,9 @@ function render() {
   // configuration's accumulation prover; and, for the zero-knowledge configurations, the masking
   // work at the handoff to the public aggregator (Akita's masking fold; the hash-based families'
   // masked prover extra).
-  const txPolicy = document.querySelector('input[name=hashes]:checked').value;
+  // The policy for a configuration with no hashing of its own. Those are at the two lower
+  // floors, where a hash that matches the floor is BLAKE3.
+  const txPolicy = hashesChoice() === 'poseidon' ? 'poseidon' : 'blake3';
   // The PCD header is the application's choice and applies to every configuration alike: the
   // configurations are priced without one, and the selected header adds its elements at 64 bytes
   // each. A Tachyon transaction or the recovery circuit forces Tachyon's nine; the radio is greyed
@@ -1006,7 +1015,7 @@ document.querySelectorAll('table').forEach(table => {
     sortTable(table, i, dir);
   }));
 });
-document.querySelectorAll('.fam, .step-rank, .header, .packing, #paramsonly, #zk, #ortho, input[name=hashes], input[name=transcript], input[name=second], input[name=third], input[name=view], input[name=scale], input[name=floor], input[name=tolerance], #grind, #txapp2, #txapp3, input[name=unit], #collapse-pre, #collapse-post, #perfamily').forEach(e => e.addEventListener('change', render));
+document.querySelectorAll('.fam, .step-rank, .header, .packing, #paramsonly, #zk, #ortho, input[name=hashes], #sha3_384, input[name=second], input[name=third], input[name=view], input[name=scale], input[name=floor], input[name=tolerance], #grind, #txapp2, #txapp3, input[name=unit], #collapse-pre, #collapse-post, #perfamily').forEach(e => e.addEventListener('change', render));
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
 // The book switches themes by changing the root element's class.
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
