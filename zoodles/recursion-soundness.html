@@ -1,0 +1,510 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Soundness under Recursion - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../custom-5e1daffd.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../searchindex-e23504eb.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-3942258b.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="soundness-under-recursion"><a class="header" href="#soundness-under-recursion">Soundness under recursion</a></h1>
+<p>Zoodles proves a transaction by proof-carrying data: each step proves its own part, and also that
+the steps before it were verified. A wallet’s proof of a note’s history, and a block’s proof of the
+transactions in it, are chains and directed acyclic graphs of such steps. This page is about what
+it takes to believe the last proof of a long chain, which is more than it takes to believe one
+proof.</p>
+<p>This page has no proofs. We state the problem, what the literature settles, and the design choices
+in Zoodles that narrow what has to be assumed. Where a claim is an argument sketched here and not
+a result from a paper, the text says so.</p>
+<h2 id="the-problem"><a class="header" href="#the-problem">The problem</a></h2>
+<h3 id="why-it-matters-more-for-a-shielded-protocol"><a class="header" href="#why-it-matters-more-for-a-shielded-protocol">Why it matters more for a shielded protocol</a></h3>
+<p>A proof system that accepts a false statement lets an attacker create money. In a transparent
+protocol the result is visible on the chain. In a shielded one it is not: balances are hidden,
+so counterfeiting can go undetected for as long as the attacker is careful. Pool accounting
+<a href="#ref-zip209">[ZIP-209]</a> bounds only the loss across pools. So the soundness of the proof
+system is critical to the protocol’s defence against inflation, and it is worth knowing exactly
+which assumptions it rests on.</p>
+<h3 id="three-gaps-which-are-easy-to-run-together"><a class="header" href="#three-gaps-which-are-easy-to-run-together">Three gaps, which are easy to run together</a></h3>
+<p>A single non-interactive proof is believed because of a reduction: an adversary that makes the
+verifier accept a false statement can be turned into one that breaks a cryptographic hardness
+assumption. For recursive proofs against a quantum attacker, that reduction has three separate
+gaps.</p>
+<ol>
+<li><strong>The base argument against a quantum attacker.</strong> A non-interactive argument is an interactive
+one with its challenges taken from a hash. Its security is proved with the hash modelled as a
+random oracle. A quantum attacker can query the hash in superposition, which is the quantum
+random oracle model (QROM), and the classical proofs do not carry over as they are. To the
+extent that they do carry over, it may require different assumptions or arguments, and result
+in a different security bound.</li>
+<li><strong>The recursion step.</strong> A step that verifies another proof computes that proof’s challenges,
+so its circuit evaluates the hash. But no proof system can prove a statement about an oracle.
+Every recursive construction therefore replaces the oracle by a concrete hash function and
+argues heuristically that nothing is lost. This holds classically and quantumly alike.</li>
+<li><strong>Depth.</strong> Many security proofs extract a witness by running the attacker several times with
+different challenges, which is called rewinding. To extract from a proof of a proof, the
+extractor must rewind an attacker that is itself an extractor. The cost multiplies at each
+level, so it is a polynomial raised to the depth. An extractor that reads the witness from the
+attacker’s oracle queries, without rewinding, is called straight-line, and its cost does not
+multiply.</li>
+</ol>
+<p>The second gap has no known remedy for a plain random oracle. Chen, Chiesa, Gur, O’Connor, and
+Spooner <a href="#ref-ccgos2023">[CCGOS2023]</a> give proof-carrying data without the heuristic in a model
+where the oracle has a low-degree extension, which a circuit can check. Against a quantum attacker
+they claim only that their scheme “is plausibly post-quantum secure”, and leave provable security
+with quantum access to that oracle “to future work”.</p>
+<p>The heuristic is also known to fail in one setting. Khovratovich, Rothblum, and Soukhanov
+<a href="#ref-krs2025">[KRS2025]</a> attack a Fiat–Shamir-compiled argument by choosing a circuit that
+computes the argument’s own challenge. The attacker there chooses the circuit. It is commonly
+believed that circuits fixed by honest designers are safe to use with recursion, but nobody has a
+principled account of why; there is an absence of attacks, and no more.</p>
+<h3 id="where-kishu-stands"><a class="header" href="#where-kishu-stands">Where Kishu stands</a></h3>
+<p>Kishu’s commitments are Akita’s <a href="#ref-dbk2026">[DBK+2026]</a>. Three facts set its position.</p>
+<p><strong>Akita’s theorem is classical.</strong> Its authors “prove noninteractive knowledge soundness of Akita in
+the classical random oracle model”, and say that “a proof in the quantum random oracle model (QROM)
+remains future work”. They name the obstacle as “a QROM Fiat–Shamir theorem for this multi-round,
+coordinate-wise extraction tree”.</p>
+<p><strong>The generic quantum route is closed by a lower bound.</strong> Don, Fehr, and Majenz
+<a href="#ref-dfm2020">[DFM2020]</a> show that the Fiat–Shamir transformation of a generic public-coin
+interactive proof system of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> rounds loses a factor of order <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></span> in the QROM, for
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> queries. This is for a public-coin proof system about which nothing further is known than
+its interactive soundness. They also show, by an attack built on Grover’s search, that this loss
+“is in general optimal, up to a constant that depends on the number of rounds only”.</p>
+<p>For a protocol of many rounds, this bound would say nothing. So a quantum knowledge soundness
+theorem for Akita cannot come from treating it as a generic protocol of many rounds. It would have
+to use structure that the lower bound’s example lacks.</p>
+<p>In terms of positive results, Lai, Malavolta, and Spooner <a href="#ref-lms2022">[LMS2022]</a> prove
+knowledge soundness of lattice folding protocols against quantum attackers, by a quantum form of
+rewinding. They say that all their results “concern the protocol in the interactive setting”. By
+combining a technique of Bitansky, Brakerski, and Kalai <a href="#ref-bbk2022">[BBK2022]</a> with rewinding,
+Cini, Malavolta, Nguyen, and Wee <a href="#ref-cmnw2024">[CMNW2024]</a> do reach a knowledge soundness
+result in the QROM. Their extractor runs in polynomial time “for constant-round protocols”, and
+they note that “for log-round protocol, the runtime of the extractor is slightly super-polynomial”.
+Their concrete scheme has a constant number of rounds, and pays for it: its proofs are about
+0.5 Mbytes at degree <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span> and 5 Mbytes at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">30</span></span></span></span></span></span></span></span></span></span></span></span>, where Akita’s are under 0.1 Mbytes.</p>
+<p>The structure known to get around the [DFM2020] lower bound in the case of hash-based arguments
+is round-by-round soundness, where each challenge has a small error of its own
+<a href="#ref-cms2019">[CMS2019]</a>. Akita’s classical Fiat–Shamir theorem is built on it.</p>
+<p>Its proof has two kinds of stage. A stage that “only tests a witness already fixed by the transcript
+needs no rewinding”, and is charged by round-by-round soundness: each oracle query pays the error of
+the challenge that it addresses. A stage that recovers the witness combines several transcripts by
+special soundness, which is rewinding. The theorem composes the opening with “any public-coin
+reduction from an application relation” to a row of evaluations that is “round-by-round sound for
+the committed vectors”. Its bound is the interactive protocol’s error, plus the number of queries
+times the largest error of a challenge.</p>
+<p>So the part of Akita’s analysis that tests a fixed witness has the shape that the QROM results for
+hash-based arguments use. The part that recovers the witness is where a quantum proof would need
+rewinding over correlated challenges, as that of [CMNW2024] does.</p>
+<p>A parameter question follows for the first part. A quantum attacker searching the oracle for a good
+challenge succeeds with about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord mathnormal">ε</span></span></span></span> where a classical one has <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">qε</span></span></span></span>, for an
+error <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> a challenge. So an error of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span> a challenge gives about 64 bits against
+quantum queries, not 128. Akita’s stated bounds “take no credit for proof-of-work”.</p>
+<p><strong>Kishu cannot have a straight-line extractor in the plain random oracle model.</strong> This is an
+argument from counting, sketched here. A straight-line extractor must read the witness from
+something that the prover sent or queried. A succinct proof is too short to hold it. A Merkle
+commitment is extractable because the prover must hash the witness to commit to it. An Ajtai
+commitment compresses the witness without any oracle query on it, so there is nowhere to read it
+from. Nor can the commitment itself be modelled as a random oracle: it is a public linear map, which
+the prover evaluates without a query, and the proof system relies on its being linear. A trapdoor
+for the commitment’s matrix does not help: it finds some short preimage, not the prover’s, and an
+arbitrary preimage does not satisfy the claimed evaluations.</p>
+<p>So for Kishu, extraction is by rewinding, and depth is a second assumption beside the recursion
+heuristic. For the hash-based families depth is not an assumption, since their extraction is
+straight-line. The frontier page ranks the families by their hardness assumptions, and does not
+show this difference.</p>
+<h2 id="what-the-design-can-do"><a class="header" href="#what-the-design-can-do">What the design can do</a></h2>
+<p>None of the following removes the recursion heuristic. Each narrows who relies on it, or how deep
+the rewinding goes, or what an attack could reach.</p>
+<h3 id="count-the-depth-and-bound-it"><a class="header" href="#count-the-depth-and-bound-it">Count the depth, and bound it</a></h3>
+<p>A step’s header can carry two counters: a private depth and a public depth.</p>
+<ul>
+<li>A step with zero knowledge adds one to the private depth. A merge sets it to one more than the
+larger of its inputs’ depths.</li>
+<li>The fold that hands a transaction to a public aggregator checks that the private depth is within a
+fixed bound. It then erases the depth, so that nothing shows how many private steps the
+transaction took.</li>
+<li>From then on each step adds to the public depth in the same way. A private step does not accept
+an input that has a public depth, so a chain cannot alternate between the two and escape both
+bounds.</li>
+</ul>
+<p>With the private depth bounded by a constant, rewinding costs a polynomial, and knowledge
+soundness of one step is what is needed, with the bound written into the theorem. The public
+aggregation can be built as a tree, so that its depth is logarithmic in the number of blocks.</p>
+<p>The counters are maintained by fixed circuits and are as sound as the steps that keep them, which
+is consistent by induction within the bound.</p>
+<p>A note’s lineage is the case this does not yet fit. It advances once an epoch for as long as the
+note lives, privately. As a chain it exceeds any constant bound. Kept as a tree, in the arrangement
+that holds a logarithmic number of partial proofs, its depth is logarithmic in the note’s age.</p>
+<h3 id="publish-the-intermediate-proofs"><a class="header" href="#publish-the-intermediate-proofs">Publish the intermediate proofs</a></h3>
+<p>Extraction exists to get an inner proof out of the prover of an outer one. Where the inner proofs
+are published, nobody needs to extract them.</p>
+<p>A node that sees every intermediate proof verified as it appears needs much less. Each published
+proof’s statement has only public inputs, so it is a deterministic statement, and the soundness of
+that one proof establishes it. The correctness of the latest state follows by induction over the
+published proofs, and no level’s loss multiplies another’s. A published proof also has to be
+checkable by anyone, so it carries a real opening and not a deferred one. Each publication
+therefore discharges the accumulated claims about commitments.</p>
+<p>So full nodes do not rely on public depth at all. They do rely on the bound on private depth.</p>
+<h3 id="give-light-clients-a-second-line"><a class="header" href="#give-light-clients-a-second-line">Give light clients a second line</a></h3>
+<p>A light client that verifies only the latest proof does rely on the recursion, to the sum of the
+public and private depths. It can be given a second, independent reason to believe the state:
+that the proof belongs to a chain with at least a given amount of work. That is shown by sampling
+the chain’s history, as FlyClient does <a href="#ref-bklz2020">[BKLZ2020]</a>. Zcash’s block headers
+commit to that history <a href="#ref-zip221">[ZIP-221]</a>.</p>
+<p>To deceive such a client an attacker must forge a recursive proof and also have it committed in a
+chain of enough work. The second needs a majority of work to build on a block that full nodes
+reject, and full nodes are not exposed to an attack on public depth. So the client’s assurance is
+the recursion’s soundness or the honest majority’s validation, whichever holds.</p>
+<p>Two things are needed for it. The proof’s statement must name the chain, by taking the history’s
+root as a public input. And the history must bind the state that each block’s proof attests.</p>
+<p>Sampling the intermediate proofs themselves adds little. Sampling works for work because a forger
+must fake a large fraction of it; one false step is enough for an invalid state.</p>
+<h3 id="keep-chosen-circuits-out-of-the-steps"><a class="header" href="#keep-chosen-circuits-out-of-the-steps">Keep chosen circuits out of the steps</a></h3>
+<p>The known attack needs the attacker to choose the circuit. Zoodles’ circuits are fixed, and that
+is a property to keep.</p>
+<p>This applies differently in Kishu than in a system that gives each circuit a step of its own. A
+Kishu step is one committed witness and one constraint check over everything packed into it, its
+merge included. An attacker-chosen circuit in a step would put the whole step’s relation in doubt,
+and a step whose relation is broken can assert falsely that the steps before it verified.</p>
+<p>A programmable predicate, such as a contract’s, can still be supported without sharing a step.
+Our aim here is to ensure that any problem in the recursion due to attacker-chosen circuits cannot
+affect balance integrity. The following argument is only a sketch.</p>
+<p>Such a proof would be made on its own, as a first step with no merge in it, and a fixed step
+would verify that proof. If the attack succeeds against the predicate’s proof, then the fixed
+step’s statement, that the verifier accepts, is true, and nothing false has been proved about
+the fixed relation. The damage is that a predicate was accepted falsely. We can then design the
+system so that nothing that balance integrity relies on comes from the predicate’s outputs.</p>
+<p>The following additional conditions must hold:</p>
+<ol>
+<li>the predicate’s step contains no merge;</li>
+<li>the two transcripts are domain-separated; and</li>
+<li>a faked range check in the predicate’s proof, which leaves its committed witness long, makes
+the accumulated witness fail the final norm check and does not corrupt it.</li>
+</ol>
+<p>The last condition is the one place where the predicate’s unsoundness touches the shared
+accumulator, and it needs a real argument.</p>
+<h3 id="pin-what-the-security-argument-needs"><a class="header" href="#pin-what-the-security-argument-needs">Pin what the security argument needs</a></h3>
+<p>A security proof for a shielded protocol needs particular values: a note’s fields, its keys. The
+ordinary way to get them from an attacker is to extract the whole witness. A weaker demand on the
+proof system is possible if those values are determined by what is public.</p>
+<p><strong>A compressing hash determines nothing.</strong> A note commitment is a 256-bit hash of 104 bytes. Every
+digest has a vast number of preimages, with every value among them. So the statement that some
+opening of a commitment has a given value is almost always true, and plain soundness, which
+establishes only that a witness exists, says nothing about it.</p>
+<p>If the hash is modelled as a random oracle, a security proof can read the points at which the
+attacker queried it, and so read a commitment’s opening. That is one way to pin a note’s fields. Its
+price is that the circuit also proves facts about that hash, which is the recursion heuristic again,
+applied to the application’s hash.</p>
+<p><strong>A tag can stand in for knowledge of a key.</strong> The statement that a quantum key has a preimage,
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">qk</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathsf">qsk</span></span><span class="mclose">)</span></span></span></span>, is true for every honest key, so soundness alone
+does not stop a forger. Adding a public tag
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord"><span class="mord mathsf">PRF</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathsf mtight">qsk</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathsf">digest</span></span><span class="mclose">)</span></span></span></span> to the statement changes that: only the tags of
+the key’s few preimages make it true, so a forger must predict the function without the key.
+Unforgeability then follows from soundness, zero knowledge, and the function’s security, with no
+extraction. This is Bellare and Goldwasser’s construction of a signature from a non-interactive
+proof <a href="#ref-bg1989">[BG1989]</a>. It costs one keyed compression and the tag. In a shielded spend
+the quantum key is itself hidden, so the tag pins <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qsk</span></span></span></span></span> only relative to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span>,
+and something else must pin <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span>.</p>
+<p><strong>A second commitment that can be read back.</strong> The values to pin could be committed, inside the
+proof system, under a commitment of the kind that an encryption is: linear, like Ajtai’s, and not
+compressing. As deployed its key is a hash output with no trapdoor. In a security proof the key is
+replaced by one with a trapdoor, which the hardness of learning with errors makes undetectable, and
+the reduction decrypts the commitment, with no rewinding. Being linear, it folds as Ajtai’s does,
+and Kishu’s opening already keeps several groups of commitments apart.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part of the witness</th><th>Commitment</th><th>How a security proof obtains it</th></tr>
+</thead>
+<tbody>
+<tr><td>a note’s short secret, a step’s header, the inner proof’s messages</td><td>of the encryption kind</td><td>by decrypting</td></tr>
+<tr><td>the trace of the hashing</td><td>Ajtai</td><td>it is determined by the above</td></tr>
+<tr><td>the accumulated claims about commitments</td><td>Ajtai</td><td>by rewinding, to the bounded private depth</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each level’s argument is then about one proof whose statement is determined, so the levels’ losses
+add. The commitment’s cost has not been counted. It is at least as large as what it holds, which
+for the inner proof’s messages is a few kilobytes a step.</p>
+<p><strong>The transcript already hashes the inner proof.</strong> In the random oracle model there is a cheaper
+form of the same idea. A merge recomputes the inner proof’s transcript, which is a hash chain over
+that proof’s messages, and the inner prover made the same queries. So the chain’s last output is a
+hash of the inner proof whose correctness the merge already proves. A random first key for the
+chain keeps it from confirming a guess, and the proof’s last message, which no challenge follows,
+would have to be absorbed too. An extractor can then read the inner proof’s messages from the
+queries.</p>
+<p>This does not make plain soundness enough. Accepting proofs of false statements exist at points
+that nobody has queried. What the argument needs is that an accepted outer proof implies that the
+inputs to its hash gates were queried by the attacker. That is a claim about knowledge, though only
+of those inputs. Whether it can be proved for each level separately is open, and so is any form of
+it in the QROM.</p>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>Whether the round-by-round part of Akita’s Fiat–Shamir analysis carries over to the QROM as the
+results for hash-based arguments do, what error a challenge then needs, and how its stages that
+recover the witness can be handled.</li>
+<li>Whether the lemma about hash gates’ inputs holds, level by level.</li>
+<li>The cost in Kishu of a commitment of the encryption kind, for a few kilobytes a step.</li>
+<li>Whether a note’s lineage, which is determined by the note’s secret and the public epoch trees,
+can be argued from pinned values and so need not count against the private depth.</li>
+<li>An argument for the last condition on a programmable predicate.</li>
+<li>The frontier page does not show which families extract in a straight line.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a id="ref-bbk2022"></a>[BBK2022] Nir Bitansky, Zvika Brakerski, Yael Tauman Kalai. Constructive
+post-quantum reductions. 2022. <a href="https://arxiv.org/abs/2203.02314">https://arxiv.org/abs/2203.02314</a></li>
+<li><a id="ref-bg1989"></a>[BG1989] Mihir Bellare, Shafi Goldwasser. New paradigms for digital
+signatures and message authentication based on non-interactive zero knowledge proofs. CRYPTO 1989,
+pages 194–211. <a href="https://doi.org/10.1007/0-387-34805-0_19">https://doi.org/10.1007/0-387-34805-0_19</a></li>
+<li><a id="ref-bklz2020"></a>[BKLZ2020] Benedikt Bünz, Lucianna Kiffer, Loi Luu, Mahdi Zamani.
+Flyclient: super-light clients for cryptocurrencies. IEEE Symposium on Security and Privacy
+2020. <a href="https://eprint.iacr.org/2019/226">https://eprint.iacr.org/2019/226</a></li>
+<li><a id="ref-ccgos2023"></a>[CCGOS2023] Megan Chen, Alessandro Chiesa, Tom Gur, Jack O’Connor,
+Nicholas Spooner. Proof-carrying data from arithmetized random oracles. EUROCRYPT
+2023. <a href="https://eprint.iacr.org/2023/587">https://eprint.iacr.org/2023/587</a></li>
+<li><a id="ref-cmnw2024"></a>[CMNW2024] Valerio Cini, Giulio Malavolta, Ngoc Khanh Nguyen, Hoeteck
+Wee. Polynomial commitments from lattices: post-quantum security, fast verification and
+transparent setup. CRYPTO 2024. <a href="https://eprint.iacr.org/2024/281">https://eprint.iacr.org/2024/281</a></li>
+<li><a id="ref-cms2019"></a>[CMS2019] Alessandro Chiesa, Peter Manohar, Nicholas Spooner. Succinct
+arguments in the quantum random oracle model. TCC 2019. <a href="https://eprint.iacr.org/2019/834">https://eprint.iacr.org/2019/834</a></li>
+<li><a id="ref-dbk2026"></a>[DBK+2026] Quang Dao, Omid Bodaghi, Amirhossein Khajehpour, Giuseppe
+Vitto, Mohammadtaghi Badakhshan, Markos Georghiades, Fengrun Liu, Jiapeng Zhang, Justin Thaler.
+Akita: a high-performance lattice-based polynomial commitment scheme.
+2026. <a href="https://eprint.iacr.org/2026/1983">https://eprint.iacr.org/2026/1983</a></li>
+<li><a id="ref-dfm2020"></a>[DFM2020] Jelle Don, Serge Fehr, Christian Majenz. The
+measure-and-reprogram technique 2.0: multi-round Fiat–Shamir and more. CRYPTO
+2020. <a href="https://eprint.iacr.org/2020/282">https://eprint.iacr.org/2020/282</a></li>
+<li><a id="ref-krs2025"></a>[KRS2025] Dmitry Khovratovich, Ron D. Rothblum, Lev Soukhanov. How to
+prove false statements: practical attacks on Fiat–Shamir. 2025. <a href="https://eprint.iacr.org/2025/118">https://eprint.iacr.org/2025/118</a></li>
+<li><a id="ref-lms2022"></a>[LMS2022] Russell W. F. Lai, Giulio Malavolta, Nicholas Spooner. Quantum
+rewinding for many-round protocols. TCC 2022. <a href="https://eprint.iacr.org/2022/889">https://eprint.iacr.org/2022/889</a></li>
+<li><a id="ref-zip209"></a>[ZIP-209] Sean Bowe. ZIP 209: Prohibit Out-of-Range Chain Value Pool
+Balances. <a href="https://zips.z.cash/zip-0209">https://zips.z.cash/zip-0209</a></li>
+<li><a id="ref-zip221"></a>[ZIP-221] Jack Grigg. ZIP 221: FlyClient - Consensus-Layer Changes.
+<a href="https://zips.z.cash/zip-0221">https://zips.z.cash/zip-0221</a></li>
+</ul>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../zoodles/spend-authorization/hardware-wallets.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../zoodles/spend-authorization/hardware-wallets.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../todo-550cf3bc.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

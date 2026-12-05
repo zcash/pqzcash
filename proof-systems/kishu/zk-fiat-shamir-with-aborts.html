@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-84a8bc62.js";
+            window.path_to_searchindex_js = "../../searchindex-e23504eb.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-40389a9e.js"></script>
+        <script src="../../toc-3942258b.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -935,8 +935,9 @@ al.</a> (both CRYPTO 2023). A proof for the fold should follow a corrected treat
 practical consequences: cap the number of attempts, accepting a negligible completeness error, and
 never publish anything from an aborted attempt.</li>
 <li>The QROM treatment of Fiat–Shamir with aborts for signatures is
-<a href="#ref-kls18">Kiltz–Lyubashevsky–Schaffner</a> (EUROCRYPT 2018), the natural starting point here, and
-separate from Akita’s own QROM proof, which covers the opening protocol.</li>
+<a href="#ref-kls18">Kiltz–Lyubashevsky–Schaffner</a> (EUROCRYPT 2018), the natural starting point here.
+Akita’s own proof, of its opening protocol, is in the classical random oracle model; its authors
+leave a QROM proof to future work (<a href="../../zoodles/recursion-soundness.html"><span class="title-ref">Soundness under recursion</span></a>).</li>
 <li>The number of aborts is not in the transcript but is visible to anyone timing the user’s device.
 Minor for a wallet, but to be noted.</li>
 <li>The relaxed openings of <a href="#52-the-module-sis-bound">§5.2</a> are a soundness matter, not a
@@ -1034,7 +1035,7 @@ Transactions on Mathematical Software 42(1), 2016. <a href="https://arxiv.org/ab
 <li><a id="ref-dfw20"></a>Yusong Du, Baoying Fan, Baodian Wei. An Improved Exact Sampling Algorithm
 for the Standard Normal Distribution. 2020. <a href="https://arxiv.org/abs/2008.03855">https://arxiv.org/abs/2008.03855</a></li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
