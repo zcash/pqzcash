@@ -91,7 +91,9 @@ const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
 const CHANGE = { none: 'parameters only', code: 'code changes', design: 'design changes' };
 // Pareto dominance on six axes: bytes, the chosen second and third measures, native support for
 // the Pasta base field (more is better), the security assumption, and the changes needed (both
-// less is better). The assumption ranks a random oracle alone below Module-SIS with a random
+// less is better). For each chosen measure that is a transaction prover there is one more
+// requirement, which the page does not show as an axis: 1 for a configuration that proves that
+// transaction in one step and 2 for any other, so that taking more steps never beats taking one. The assumption ranks a random oracle alone below Module-SIS with a random
 // oracle, below the open security ledger; the changes rank parameters only below code below
 // design. It is taken to the tolerance chosen on the control (the model's pareto has the rule's
 // statement and what follows from it): q beats p when q is no more than a factor 1 + eps worse
@@ -102,7 +104,8 @@ const CHANGE = { none: 'parameters only', code: 'code changes', design: 'design 
 function frontierAmong(pts, second, third) {
   const eps = +document.querySelector('input[name=tolerance]:checked').value;
   const measures = p => [p.bytes, p[second], p[third]];
-  const requirements = p => [-p.pasta, p.assumption, DATA.change_level[p.change]];
+  const stepKeys = [second, third].filter(k => k.startsWith('transaction_')).map(k => 'steps_' + k.slice('transaction_'.length));
+  const requirements = p => [-p.pasta, p.assumption, DATA.change_level[p.change], ...stepKeys.map(k => p[k] === 1 ? 1 : 2)];
   const configurations = pts.map((p, i) => {
     const m = measures(p);
     return { p, i, m, r: requirements(p), product: m.reduce((sum, v) => sum + (v > 0 ? Math.log(v) : -Infinity), 0) };
@@ -807,7 +810,11 @@ function render() {
       p[`steps_${side}`] = p.step_prover === null ? null : txStepsFor(p, txKind, txCount ? +txCount : 1, txPolicy);
     }
   }
-  const all = selected().filter(p => sides.length === 0 || (p.step_prover !== null && sides.every(side => p[`transaction_${side}`] !== null)));
+  // The one-step box keeps the configurations that prove each chosen transaction in one step.
+  const oneStep = document.getElementById('onestep');
+  oneStep.disabled = sides.length === 0;
+  const inOneStep = p => !oneStep.checked || sides.every(side => p[`steps_${side}`] === 1);
+  const all = selected().filter(p => sides.length === 0 || (p.step_prover !== null && sides.every(side => p[`transaction_${side}`] !== null) && inOneStep(p)));
   // With the per-family box ticked, each family's frontier is taken on its own,
   // so that a family dominated by another still shows its best configurations.
   const perFamily = document.getElementById('perfamily').checked;
@@ -1015,7 +1022,7 @@ document.querySelectorAll('table').forEach(table => {
     sortTable(table, i, dir);
   }));
 });
-document.querySelectorAll('.fam, .step-rank, .header, .packing, #paramsonly, #zk, #ortho, input[name=hashes], #sha3_384, input[name=second], input[name=third], input[name=view], input[name=scale], input[name=floor], input[name=tolerance], #grind, #txapp2, #txapp3, input[name=unit], #collapse-pre, #collapse-post, #perfamily').forEach(e => e.addEventListener('change', render));
+document.querySelectorAll('.fam, .step-rank, .header, .packing, #paramsonly, #zk, #ortho, input[name=hashes], #sha3_384, input[name=second], input[name=third], input[name=view], input[name=scale], input[name=floor], input[name=tolerance], #grind, #txapp2, #txapp3, #onestep, input[name=unit], #collapse-pre, #collapse-post, #perfamily').forEach(e => e.addEventListener('change', render));
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
 // The book switches themes by changing the root element's class.
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

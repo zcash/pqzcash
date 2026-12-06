@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-6a49d491.js";
+            window.path_to_searchindex_js = "../../searchindex-a637f07a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-6af9ad67.js"></script>
@@ -213,10 +213,12 @@ is <!--fig:app_zoodles_slhdsa192s_kishu-->283 million<!--/fig--> of Kishu’s d
 page’s default floor, with zero knowledge and a BLAKE3 transcript, Kishu proves it
 in <!--fig:sigtx_slhdsa_147_s-->6.70<!--/fig--> s on one core,
 in <!--fig:sigtx_slhdsa_147_steps-->7<!--/fig--> steps of a step
-of <!--fig:sigtx_slhdsa_147_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. The same transaction
-with leanSPHINCS over BLAKE3 takes <!--fig:sigtx_leansphincs_147_s-->0.0990<!--/fig--> s. The
-frontier page’s transaction list has the SLH-DSA transaction, so that its cost can be seen under any
-family and floor.</p>
+of <!--fig:sigtx_slhdsa_147_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. The same transaction with
+leanSPHINCS over BLAKE3 takes <!--fig:sigtx_leansphincs_147_s-->0.0990<!--/fig--> s. BitZ with zero
+knowledge proves the SLH-DSA transaction
+in <!--fig:tx_zoodles_slhdsa192s_bitz_zk_s-->4.99<!--/fig--> s, and Flock
+in <!--fig:tx_zoodles_slhdsa192s_flock_s-->9.33<!--/fig--> s. The frontier page’s transaction list
+has it, so that its cost can be seen under any family and floor.</p>
 <h2 id="with-the-proof-system-at-nist-level-3"><a class="header" href="#with-the-proof-system-at-nist-level-3">With the proof system at NIST Level 3</a></h2>
 <p>The frontier page’s “170 quantum bits (ADPS16 core-SVP), unreviewed ⚠️” option
 raises the security floor for the proof system, also to approximately NIST Level 3. The proof

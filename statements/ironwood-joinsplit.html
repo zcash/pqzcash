@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-6a49d491.js";
+            window.path_to_searchindex_js = "../searchindex-a637f07a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6af9ad67.js"></script>
@@ -267,7 +267,11 @@ Orchard action’s is. Nothing restricts its address.</li>
 commitments and no binding signature.</li>
 </ul>
 <h2 id="what-the-model-charges"><a class="header" href="#what-the-model-charges">What the model charges</a></h2>
-<p>The counts below are for Kishu by the fingerprint route, in digits. The circuit
+<p>The model charges each part in every arithmetization. In BitZ the circuit
+is <!--fig:app_ironwood_joinsplit_bitz-->12.8 million<!--/fig--> bits, and in
+Flock <!--fig:app_ironwood_joinsplit_flock-->2,550 million<!--/fig--> AND gates. The table below
+takes one arithmetization as its example, Kishu’s by the fingerprint route, and its counts are in
+digits. In Kishu the circuit
 is <!--fig:app_ironwood_joinsplit_level3_kishu-->5.48 million<!--/fig--> digits at the 170-bit
 <a href="../proof-systems/security-floors.html">security floor</a> with BLAKE2b-384,
 and <!--fig:app_ironwood_joinsplit_kishu-->4.75 million<!--/fig--> at the 147-bit floor with BLAKE3.
@@ -299,8 +303,31 @@ part for a note without the multiplication <span class="katex"><span class="kate
 circuit: <!--fig:ironwood_joinsplit_outputs_pct-->16<!--/fig-->% at the 147-bit floor.<!--/guard--></p>
 <p>The model charges nothing for the selection of an input’s incoming viewing key, which is one
 multiplexer of a field element, or for the condition that an incoming viewing key is not <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</p>
-<h2 id="proving-it-in-one-step"><a class="header" href="#proving-it-in-one-step">Proving it in one step</a></h2>
-<p>A deployment without recursion proves the circuit in one step. With zero knowledge, on one core:</p>
+<h2 id="what-it-costs-to-prove"><a class="header" href="#what-it-costs-to-prove">What it costs to prove</a></h2>
+<p>No proof system has been selected for this circuit. The frontier page’s transaction list has it, so
+that its cost can be seen under any family and floor. Three families compete. Kishu is given here in
+one step, and BitZ and Flock each at its best configuration, at the 147-bit floor with BLAKE3 and
+with zero knowledge, on one core:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Proof system</th><th>Circuit</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>Kishu, in one step</td><td><!--fig:app_ironwood_joinsplit_kishu-->4.75 million<!--/fig--> digits</td><td>1</td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.161<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->75 kbytes<!--/fig--></td></tr>
+<tr><td>BitZ with ARC</td><td><!--fig:app_ironwood_joinsplit_bitz-->12.8 million<!--/fig--> bits</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+<tr><td>Flock with ARC</td><td><!--fig:app_ironwood_joinsplit_flock-->2,550 million<!--/fig--> AND gates</td><td><!--fig:tx_ironwood_joinsplit_flock_zk_steps-->610<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_flock_zk_s-->196<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>So <!--guard:ironwood_joinsplit_families:c56ca7-->Kishu takes the least time and has the smallest
+proof, BitZ is next, in one step too, and Flock takes over a hundred times as long as
+BitZ.<!--/guard--> Most of the circuit is arithmetic on the Pallas curve, for Ironwood’s keys and
+commitments, and a Boolean circuit pays for that arithmetic gate by gate. BitZ and Flock have no
+configuration at the 170-bit floor.</p>
+<h3 id="in-one-step"><a class="header" href="#in-one-step">In one step</a></h3>
+<p>A deployment without recursion proves the circuit in one step, which is why Kishu’s row above is its
+one step. Kishu in one step at each floor, with zero knowledge, on one core:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -315,7 +342,7 @@ multiplexer of a field element, or for the condition that an incoming viewing ke
 <p>The proof’s size is the frontier page’s for that configuration. At the 170-bit floor the
 step <!--guard:ironwood_joinsplit_level3_dearer:3adc97-->takes <!--fig:tx_ironwood_joinsplit_level3_one_step_x-->1.4<!--/fig-->
 times as long as at the 147-bit floor, and its proof is larger.<!--/guard--> Where more steps are
-allowed, the best configuration at the 147-bit floor
+allowed, Kishu’s best configuration at the 147-bit floor
 is <!--guard:ironwood_joinsplit_one_step:69c901--><!--fig:tx_ironwood_joinsplit_kishu_zk_steps-->2<!--/fig-->
 steps of <!--fig:tx_ironwood_joinsplit_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, which
 take <!--fig:tx_ironwood_joinsplit_kishu_zk_s-->0.139<!--/fig--> s. One step

@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-6a49d491.js";
+            window.path_to_searchindex_js = "../../searchindex-a637f07a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-6af9ad67.js"></script>
@@ -177,19 +177,21 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="bonsai"><a class="header" href="#bonsai">Bonsai</a></h1>
-<p>Bonsai <a href="#ref-bonsai">[Bonsai]</a>, or ZPQ-SHA2-160, is an experimental stateless hash-based
-signature proposed for Zcash’s transparent outputs. It would authorize a spend exactly as
+<p>Bonsai <a href="#ref-bonsai">[Bonsai]</a> is an experimental stateless hash-based signature proposed for
+Zcash’s transparent outputs. It would authorize a spend exactly as
 <a href="leansphincs.html">leanSPHINCS</a> does: the signature is made outside the proof over the same
 <a href="leansphincs.html#the-message">transaction digest</a>, and is verified inside the transaction’s
 proof. This page gives what its verifier costs there.</p>
-<p>Bonsai’s authors state that its parameter set has no security proof and no outside review. The
-figures here are from its specification at revision <!--fig:bonsai_rev-->1459046<!--/fig--> of its
-repository.</p>
+<p>Bonsai’s authors state that its parameter set has no security proof and no outside review. Its
+specification, at revision <!--fig:bonsai_rev-->1459046<!--/fig--> of its repository, has SHA-256
+and SHA-512 as its hashes, under the name ZPQ-SHA2-160. The preferred candidate has BLAKE2s in place
+of SHA-256 and BLAKE2b-512 in place of SHA-512, and it is what this page calls Bonsai. Its messages
+and its truncation of digests are taken here to be the specification’s.</p>
 <h2 id="the-signature"><a class="header" href="#the-signature">The signature</a></h2>
-<p>Bonsai’s nodes are 160 bits. Its hashes are SHA-256 and SHA-512, each truncated to 20 bytes. It has
-a FORS of 18 trees of height 10, and a hypertree of three layers, of heights 16, 8, and 8 from the
-top. A key may make <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> signatures, or <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">28</span></span></span></span></span></span></span></span></span></span></span></span> where the signer builds the whole top tree. A
-signature is <!--fig:bonsai_sig_bytes-->7,812<!--/fig--> bytes,
+<p>Bonsai’s nodes are 160 bits. Its hashes are BLAKE2s and BLAKE2b-512, each truncated to 20 bytes. It
+has a FORS of 18 trees of height 10, and a hypertree of three layers, of heights 16, 8, and 8 from
+the top. A key may make <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> signatures, or <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">28</span></span></span></span></span></span></span></span></span></span></span></span> where the signer builds the whole top tree.
+A signature is <!--fig:bonsai_sig_bytes-->7,812<!--/fig--> bytes,
 against <!--fig:leansphincs_sig_bytes-->4,276<!--/fig--> for leanSPHINCS’s pruned key.</p>
 <p>The one-time signature at each layer is 53 chains of seven steps with a fixed sum of digits, the
 construction WOTS+C <a href="#ref-khry22">[KHRY22]</a>. The signer searches for a counter under which the
@@ -202,13 +204,13 @@ same work to verify: <!--fig:bonsai_layer_steps-->139<!--/fig--> chain steps a l
 <tr><th>Call</th><th>Hash</th><th style="text-align: right">Calls</th><th style="text-align: right">Compressions each</th></tr>
 </thead>
 <tbody>
-<tr><td>a chain step</td><td>SHA-256</td><td style="text-align: right"><!--fig:bonsai_chain_steps-->417<!--/fig--></td><td style="text-align: right">1</td></tr>
-<tr><td>a FORS leaf</td><td>SHA-256</td><td style="text-align: right">18</td><td style="text-align: right">1</td></tr>
-<tr><td>a layer’s digit hash</td><td>SHA-256</td><td style="text-align: right">3</td><td style="text-align: right">2</td></tr>
-<tr><td>a tree’s parent</td><td>SHA-512</td><td style="text-align: right"><!--fig:bonsai_tree_parents-->212<!--/fig--></td><td style="text-align: right">1</td></tr>
-<tr><td>the hash of the FORS roots</td><td>SHA-512</td><td style="text-align: right">1</td><td style="text-align: right">4</td></tr>
-<tr><td>a one-time public key</td><td>SHA-512</td><td style="text-align: right">3</td><td style="text-align: right">9</td></tr>
-<tr><td>the message digest’s two stages</td><td>SHA-512</td><td style="text-align: right">2</td><td style="text-align: right">2</td></tr>
+<tr><td>a chain step</td><td>BLAKE2s</td><td style="text-align: right"><!--fig:bonsai_chain_steps-->417<!--/fig--></td><td style="text-align: right">1</td></tr>
+<tr><td>a FORS leaf</td><td>BLAKE2s</td><td style="text-align: right">18</td><td style="text-align: right">1</td></tr>
+<tr><td>a layer’s digit hash</td><td>BLAKE2s</td><td style="text-align: right">3</td><td style="text-align: right">2</td></tr>
+<tr><td>a tree’s parent</td><td>BLAKE2b</td><td style="text-align: right"><!--fig:bonsai_tree_parents-->212<!--/fig--></td><td style="text-align: right">1</td></tr>
+<tr><td>the hash of the FORS roots</td><td>BLAKE2b</td><td style="text-align: right">1</td><td style="text-align: right">3</td></tr>
+<tr><td>a one-time public key</td><td>BLAKE2b</td><td style="text-align: right">3</td><td style="text-align: right">9</td></tr>
+<tr><td>the message digest’s two stages</td><td>BLAKE2b</td><td style="text-align: right">2</td><td style="text-align: right">1</td></tr>
 <tr><td>the public seed’s first block</td><td>each</td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
 </tbody>
 </table>
@@ -216,36 +218,109 @@ same work to verify: <!--fig:bonsai_layer_steps-->139<!--/fig--> chain steps a l
 <p>A chain step or a tree’s parent begins with the public seed, padded to a whole block. That block’s
 compression is done once for each hash, and every such call after it starts from the result. In a
 circuit the seed is a private witness, so those two compressions are in the circuit. In all a
-verification is <!--fig:bonsai_sha256_compressions-->442<!--/fig--> compressions of SHA-256
-and <!--fig:bonsai_sha512_compressions-->248<!--/fig--> of SHA-512.</p>
+verification is <!--fig:bonsai_blake2s_compressions-->442<!--/fig--> compressions of BLAKE2s
+and <!--fig:bonsai_blake2b_compressions-->245<!--/fig--> of BLAKE2b.</p>
 <p>Three things set the cost in Kishu beyond those counts:</p>
 <ul>
-<li>A call’s digest is truncated to 160 bits, so its last compression outputs five of SHA-256’s
-eight words, or three of SHA-512’s, and the others are not computed.</li>
-<li>The signature’s bytes are committed as bits, <!--fig:bonsai_signature_bits-->62,496<!--/fig--> of
-them. SHA-2’s message schedule XORs its message words, where BLAKE3 only adds them, so they
-cannot be tribits.</li>
+<li>A call’s digest is truncated to 160 bits, so its last compression outputs five of BLAKE2s’s
+eight words, or three of BLAKE2b’s, and the others are not computed.</li>
+<li>The signature’s bytes are committed as
+tribits, <!--fig:bonsai_signature_tribits-->20,832<!--/fig--> of them, since BLAKE2 only adds its
+message words.</li>
 <li>Which chain each of a layer’s steps belongs to depends on the digits. The cost of giving the
 steps to their chains is not counted, as it is not for leanSPHINCS’s chains, which have a fixed
 sum too.</li>
 </ul>
-<p>The SHA-256 compressions are <!--fig:bonsai_sha256_digits-->6.7 million<!--/fig--> digits and the
-SHA-512 ones <!--fig:bonsai_sha512_digits-->9.5 million<!--/fig-->. <a href="../../proof-systems/kishu/circuits.html#conventional-hashes"><span class="title-ref">Conventional
+<p>The BLAKE2s compressions are <!--fig:bonsai_blake2s_digits-->7.1 million<!--/fig--> digits and the
+BLAKE2b ones <!--fig:bonsai_blake2b_digits-->9.4 million<!--/fig-->. <a href="../../proof-systems/kishu/circuits.html#conventional-hashes"><span class="title-ref">Conventional
 hashes</span></a> gives how a compression of each is costed; neither
 count is taken from a circuit.</p>
 <h2 id="the-cost"><a class="header" href="#the-cost">The cost</a></h2>
 <p>A Zoodles transaction of two spends by Bonsai and two outputs
-is <!--fig:app_zoodles_bonsai_kishu-->16.5 million<!--/fig--> of Kishu’s digits. At the frontier
+is <!--fig:app_zoodles_bonsai_kishu-->16.7 million<!--/fig--> of Kishu’s digits. At the frontier
 page’s default floor, with zero knowledge, Kishu proves it
-in <!--fig:tx_zoodles_bonsai_kishu_zk_s-->0.381<!--/fig--> s on one core,
+in <!--fig:tx_zoodles_bonsai_kishu_zk_s-->0.345<!--/fig--> s on one core,
 in <!--fig:tx_zoodles_bonsai_kishu_zk_steps-->2<!--/fig--> steps of a step
-of <!--fig:tx_zoodles_bonsai_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:bonsai_between:17b5c4-->That
-is more than the same transaction with leanSPHINCS over BLAKE3,
-at <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.0990<!--/fig--> s, and less than with
-<a href="blincs.html">BLINCS</a>, at <!--fig:tx_zoodles_blincs_kishu_zk_s-->1.60<!--/fig--> s.<!--/guard-->
-The frontier page’s transaction list has the Bonsai transaction, so that its cost can be seen under
-any family and floor.</p>
+of <!--fig:tx_zoodles_bonsai_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.
+That <!--guard:bonsai_between:17b5c4-->is more than the same transaction with leanSPHINCS over
+BLAKE3, at <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.0990<!--/fig--> s, and less than
+with <a href="blincs.html">BLINCS</a>,
+at <!--fig:tx_zoodles_blincs_kishu_zk_s-->1.60<!--/fig--> s.<!--/guard--> BitZ with zero knowledge
+proves the Bonsai transaction in <!--fig:tx_zoodles_bonsai_bitz_zk_s-->0.625<!--/fig--> s, and Flock
+in <!--fig:tx_zoodles_bonsai_flock_s-->1.29<!--/fig--> s. The frontier page’s transaction list has
+it, so that its cost can be seen under any family and floor.</p>
 <p>Bonsai’s own hashes do not change with the proof system’s security floor.</p>
+<h2 id="the-verifier-alone"><a class="header" href="#the-verifier-alone">The verifier alone</a></h2>
+<p>A signature may be verified in a proof of its own, beside the proof of the statement that it
+authorizes. The verifier is then a circuit by itself, and the frontier page’s transaction list has
+it. It is <!--fig:app_bonsai_kishu-->16.5 million<!--/fig--> digits in
+Kishu, <!--fig:app_bonsai_bitz-->15.5 million<!--/fig--> bits in BitZ,
+and <!--fig:app_bonsai_flock-->15.5 million<!--/fig--> AND gates in Flock. Kishu in one step, and
+BitZ and Flock each at its best configuration, at the 147-bit floor with zero knowledge, on one
+core:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Proof system</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>Kishu, in one step</td><td>1</td><td><!--fig:tx_bonsai_one_step_s-->0.457<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+<tr><td>BitZ with ARC</td><td><!--fig:tx_bonsai_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_bonsai_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_bonsai_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+<tr><td>Flock with ARC</td><td><!--fig:tx_bonsai_flock_zk_steps-->4<!--/fig--></td><td><!--fig:tx_bonsai_flock_zk_s-->1.29<!--/fig--> s</td><td><!--fig:tx_bonsai_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>A deployment without proof-carrying data proves the verifier in one
+step. <!--guard:bonsai_one_step:c26466-->Kishu’s row and BitZ’s are in one step, Flock has no
+configuration that is, and Kishu’s takes the least time.<!--/guard--> BitZ and Flock have no
+configuration at the 170-bit floor. Kishu in one step at each floor:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Floor</th><th>Step</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>170 bits</td><td><!--fig:tx_bonsai_level3_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_bonsai_level3_one_step_s-->0.550<!--/fig--> s</td><td><!--fig:tx_bonsai_level3_one_step_kb-->89 kbytes<!--/fig--></td></tr>
+<tr><td>147 bits</td><td><!--fig:tx_bonsai_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_bonsai_one_step_s-->0.457<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>At the 170-bit floor that
+is <!--guard:bonsai_over_ironwood_joinsplit:02e4fc--><!--fig:bonsai_over_ironwood_joinsplit_x-->2.5<!--/fig-->
+times Kishu’s one step of <a href="../../statements/ironwood-joinsplit.html">the IronwoodJoinSplit</a>.<!--/guard--></p>
+<h2 id="other-hashes"><a class="header" href="#other-hashes">Other hashes</a></h2>
+<p>Three variants give what other hashes would cost, each against Bonsai: the specification’s SHA-256
+and SHA-512; BLAKE3 in place of BLAKE2s; and BLAKE2b-256 in place of BLAKE2s. The variants with
+BLAKE3 and with BLAKE2b-256 are this study’s, for costing only, and have no specification and no
+analysis. Each keeps every message as it is, the public seed’s padded block included, and truncates
+a digest as Bonsai does.</p>
+<p>SHA-2 pads a length into a message. So with SHA-512 the hash of the FORS roots and each of the
+message digest’s two stages take a compression
+more, <!--fig:bonsai_sha512_compressions-->248<!--/fig--> in all where BLAKE2b
+takes <!--fig:bonsai_blake2b_compressions-->245<!--/fig-->. In Kishu the signature’s bytes are bits
+with SHA-2, since its message schedule XORs its message words. With BLAKE2b-256 a layer’s digit hash
+fits one block, so there are <!--fig:bonsai_blake2b_narrow_compressions-->439<!--/fig-->
+compressions of the narrow hash where BLAKE2s
+takes <!--fig:bonsai_blake2s_compressions-->442<!--/fig-->, but each is a compression of BLAKE2b.</p>
+<p>With zero knowledge, on one core, Kishu in one step and BitZ and Flock at their best
+configurations:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Hashes</th><th>Kishu, 170 bits</th><th>Kishu, 147 bits</th><th>BitZ, 147 bits</th><th>Flock, 147 bits</th></tr>
+</thead>
+<tbody>
+<tr><td>BLAKE2s and BLAKE2b-512: Bonsai</td><td><!--fig:tx_bonsai_level3_one_step_s-->0.550<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_s-->0.457<!--/fig--> s</td><td><!--fig:tx_bonsai_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_bonsai_flock_zk_s-->1.29<!--/fig--> s</td></tr>
+<tr><td>SHA-256 and SHA-512</td><td><!--fig:tx_bonsai_sha2_level3_one_step_s-->0.585<!--/fig--> s, <!--fig:tx_bonsai_sha2_level3_more_pct-->6<!--/fig-->% more</td><td><!--fig:tx_bonsai_sha2_one_step_s-->0.493<!--/fig--> s, <!--fig:tx_bonsai_sha2_more_pct-->8<!--/fig-->% more</td><td><!--fig:tx_bonsai_sha2_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_bonsai_sha2_flock_zk_s-->1.93<!--/fig--> s</td></tr>
+<tr><td>BLAKE3 and BLAKE2b-512</td><td><!--fig:tx_bonsai_blake3_level3_one_step_s-->0.468<!--/fig--> s, <!--fig:tx_bonsai_blake3_level3_saving_pct-->15<!--/fig-->% less</td><td><!--fig:tx_bonsai_blake3_one_step_s-->0.400<!--/fig--> s, <!--fig:tx_bonsai_blake3_saving_pct-->13<!--/fig-->% less</td><td><!--fig:tx_bonsai_blake3_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_bonsai_blake3_flock_zk_s-->1.29<!--/fig--> s</td></tr>
+<tr><td>BLAKE2b-256 and BLAKE2b-512</td><td><!--fig:tx_bonsai_blake2b_level3_one_step_s-->0.824<!--/fig--> s, <!--fig:tx_bonsai_blake2b_level3_more_pct-->50<!--/fig-->% more</td><td><!--fig:tx_bonsai_blake2b_one_step_s-->0.735<!--/fig--> s, <!--fig:tx_bonsai_blake2b_more_pct-->61<!--/fig-->% more</td><td><!--fig:tx_bonsai_blake2b_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_bonsai_blake2b_flock_zk_s-->1.93<!--/fig--> s</td></tr>
+</tbody>
+</table>
+</div>
+<p>In Kishu <!--guard:bonsai_variants_kishu:a250c7-->the variant with BLAKE3 costs less than Bonsai,
+the one with SHA-256 and SHA-512 more, and the one with BLAKE2b-256 more again.<!--/guard--> In BitZ
+and in Flock <!--guard:bonsai_variants_others:bba058-->the variant with BLAKE3 costs the same as
+Bonsai, and the other two cost more.<!--/guard--> A difference there is in whole steps.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>
 <li><a id="ref-bonsai"></a>[Bonsai] Valar Group. Bonsai (ZPQ-SHA2-160): experimental hash-based

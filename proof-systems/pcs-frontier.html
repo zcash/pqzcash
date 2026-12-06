@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-6a49d491.js";
+            window.path_to_searchindex_js = "../searchindex-a637f07a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6af9ad67.js"></script>
@@ -190,7 +190,7 @@
   Akita is considered under five field and modulus choices. Kishu, an experimental scheme, expresses
   circuits using an arithmetization in the style of BitZ and commits witness values over Akita. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/15c56ece95f4dd7d745f87c719612d095c2048a4"><code>15c56ec</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/e3b1b5e29b76c213744333b580d993ac0da10fe2"><code>e3b1b5e</code></a> of the model.</p>
 
   
 <div class="top">
@@ -258,9 +258,10 @@
         <option value="leansphincs_blake3">a leanSPHINCS verifier with BLAKE3 (pruned key, <!--fig:leansphincs_blake3_calls-->298<!--/fig--> compressions)</option>
         <option value="leansphincs_blake2s">a leanSPHINCS verifier with BLAKE2s (pruned key, <!--fig:leansphincs_blake2s_calls-->298<!--/fig--> compressions)</option>
         <option value="leansphincs_keccak">a leanSPHINCS verifier with Keccak-256 (pruned key, <!--fig:leansphincs_keccak_calls-->262<!--/fig--> permutations)</option>
-        <option value="bonsai">a Bonsai verifier (<!--fig:bonsai_sha256_compressions-->442<!--/fig--> SHA-256 and <!--fig:bonsai_sha512_compressions-->248<!--/fig--> SHA-512 compressions)</option>
-        <option value="bonsai_blake2">a Bonsai verifier with BLAKE2s and BLAKE2b in place of SHA-256 and SHA-512</option>
-        <option value="bonsai_blake3">a Bonsai verifier with BLAKE3 and BLAKE2b in place of SHA-256 and SHA-512</option>
+        <option value="bonsai">a Bonsai verifier (<!--fig:bonsai_blake2s_compressions-->442<!--/fig--> BLAKE2s and <!--fig:bonsai_blake2b_compressions-->245<!--/fig--> BLAKE2b compressions)</option>
+        <option value="bonsai_sha2">a Bonsai verifier with SHA-256 and SHA-512 in place of BLAKE2s and BLAKE2b</option>
+        <option value="bonsai_blake3">a Bonsai verifier with BLAKE3 in place of BLAKE2s</option>
+        <option value="bonsai_blake2b">a Bonsai verifier with BLAKE2b in place of BLAKE2s</option>
         <option value="zoodles_preimage">Zoodles: 2 inputs by BLAKE3 preimage, 2 outputs</option>
         <option value="zoodles_leansphincs_blake3">Zoodles: 2 inputs by leanSPHINCS (BLAKE3), 2 outputs</option>
         <option value="zoodles_leansphincs_blake2s">Zoodles: 2 inputs by leanSPHINCS (BLAKE2s), 2 outputs</option>
@@ -294,6 +295,7 @@
       <label><select id="txapp3"></select></label>
     </div>
 
+    <label class="onestep"><input type="checkbox" id="onestep"><span>only configurations that prove each transaction in <a href="#one-step">one step</a> (no proof-carrying data)</span></label>
     </div>
 
     
@@ -441,7 +443,8 @@
 <p>Each class, pre-quantum (Pedersen-IPA) and post‑quantum (the rest), has its own frontier: the
   configurations of the class, among the selection above, that nothing else in the class dominates.
   A configuration dominates another when it is at least as good on six axes and better on at least
-  one. The axes are compressed proof bytes, the selected second and third measures, and three
+  one. Where a chosen measure is a transaction prover there is a seventh, which is not plotted:
+  whether the configuration proves that transaction in <a href="#one-step">one step</a>. The axes are compressed proof bytes, the selected second and third measures, and three
   requirements, described under <a href="#requirements">Pasta and the scheme assumption</a> and
   under <a href="#changes">Parameter changes against design changes</a>: native or relation Pasta
   arithmetic, the security assumption, and the changes a configuration
@@ -2456,6 +2459,14 @@
   a Zoodles transaction of two inputs and two outputs, both priced
   in <a href="#application-costs">the application subsection</a>; the Tachyon transactions
   have <a href="#tachyon-transactions">the next section</a>.</p>
+
+  
+<p id="one-step">A transaction that takes more than one step needs proof-carrying data, and a
+  deployment without it can use only the configurations that prove the transaction in one step.
+  Such a configuration may take longer than one with shorter steps. So that it is not hidden, the
+  dominance test counts taking one step as a requirement, beside the other three: a configuration
+  that proves the chosen transaction in one step is not dominated by one that takes more. The box
+  under the application list keeps only the configurations that prove it in one step.</p>
 
   
 <p>The application is costed component by component in each family's own arithmetization, under

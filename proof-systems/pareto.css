@@ -30,6 +30,12 @@
 /* One application list at full width, or both side by side when both measures are the transaction prover. */
 #pareto .group.txapps { display: grid; grid-template-columns: 1fr; gap: 12px 18px; }
 #pareto .group.txapps.both { grid-template-columns: 1fr 1fr; }
+/* The one-step box applies to both lists, so it spans them. */
+#pareto .group.txapps .onestep { grid-column: 1 / -1; }
+/* A disabled control is dimmed with its text, as one marked off is, and once only where its
+   group is marked off too. */
+#pareto label:has(input:disabled) { opacity: 0.45; }
+#pareto .group.off label:has(input:disabled) { opacity: 1; }
 /* The hidden attribute must beat the groups' own display. */
 #pareto [hidden] { display: none !important; }
 #pareto .measures .swap { display: flex; align-items: center; }
