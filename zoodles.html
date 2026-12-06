@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-7dde9e4b.js";
+            window.path_to_searchindex_js = "searchindex-6a49d491.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6af9ad67.js"></script>
@@ -178,11 +178,22 @@
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="zoodles"><a class="header" href="#zoodles">Zoodles</a></h1>
 <p>Zoodles is a post-quantum shielded protocol based on <a href="https://tachyon.z.cash/">Tachyon</a>, with its
-own shielded pool. It uses a new lattice-based proof system,
-<a href="proof-systems/kishu.html">Kishu</a>. It is designed to be deployed as a follow-on to
-Tachyon. Zoodles is named after (pasta-free) zucchini noodles.</p>
-<p>Apart from using Kishu as the proof system, the changes from Tachyon to Zoodles are pretty
-straightforward. They just drop all uses of Pasta outside the Ironwood/Tachyon recovery circuit:</p>
+own shielded pool. It is named after (pasta-free) zucchini noodles.</p>
+<p>Zoodles was co-designed with a new lattice-based proof system,
+<a href="proof-systems/kishu.html">Kishu</a>, and some of the pages in this section implicitly
+assume Kishu. Zoodles itself only depends on a proof system that efficiently supports
+proof-carrying data over a directed acyclic graph of proof instances.</p>
+<p>As a result of developments concerning attacks against discrete-log-based cryptography, <a href="https://x.com/TachyonZcash/status/2128189434667634772">Tachyon
+will no longer be deployed in its original, pre-quantum
+form</a>. Which of its design elements make
+sense to carry forward into a post-quantum design is an open question; Zoodles is one possible
+answer.</p>
+<p>Note that as the situation currently stands, Zoodles will probably <em>not</em> be the shielded protocol
+deployed in the short term to secure Zcash’s shielded pools. See
+<a href="statements/ironwood-joinsplit.html"><span class="title-ref">The IronwoodJoinSplit</span></a> for the current leading
+candidate to secure Ironwood.</p>
+<p>The changes from Tachyon to Zoodles are pretty straightforward. They just drop all uses of Pasta
+outside the Ironwood recovery circuit:</p>
 <ul>
 <li>The value commitments are replaced by a balance check in PCD. The binding signature is dropped; it
 is not needed for either non-malleability or balance.</li>
