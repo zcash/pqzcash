@@ -7,7 +7,7 @@
   Akita is considered under five field and modulus choices. Kishu, an experimental scheme, expresses
   circuits using an arithmetization in the style of BitZ and commits witness values over Akita. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/c508a9af20919253fe62c10d485bea7756e80384"><code>c508a9a</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/daa8f84945a9ff6d65e637fd0daab628ab02e5e8"><code>daa8f84</code></a> of the model.</p>
   <div class="top">
   <div id="plot"></div>
   <div class="controls">
@@ -46,6 +46,7 @@
         <option value="recovery:4">a transaction with 4 Ironwood recovery inputs</option>
         <option value="recovery_shared2">a transaction with 2 Ironwood recovery inputs under one key</option>
         <option value="recovery_shared4">a transaction with 4 Ironwood recovery inputs under one key</option>
+        <option value="ironwood_joinsplit">an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
         <option value="tachyon_zoodles1">a migration: 1 Tachyon recovery input, 1 Zoodles output</option>
         <option value="tachyon_zoodles4">a migration: 4 Tachyon recovery inputs, 1 Zoodles output</option>
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
@@ -55,6 +56,9 @@
         <option value="leansphincs_blake3">a leanSPHINCS verifier with BLAKE3 (pruned key, <!--fig:leansphincs_blake3_calls-->298<!--/fig--> compressions)</option>
         <option value="leansphincs_blake2s">a leanSPHINCS verifier with BLAKE2s (pruned key, <!--fig:leansphincs_blake2s_calls-->298<!--/fig--> compressions)</option>
         <option value="leansphincs_keccak">a leanSPHINCS verifier with Keccak-256 (pruned key, <!--fig:leansphincs_keccak_calls-->262<!--/fig--> permutations)</option>
+        <option value="bonsai">a Bonsai verifier (<!--fig:bonsai_sha256_compressions-->442<!--/fig--> SHA-256 and <!--fig:bonsai_sha512_compressions-->248<!--/fig--> SHA-512 compressions)</option>
+        <option value="bonsai_blake2">a Bonsai verifier with BLAKE2s and BLAKE2b in place of SHA-256 and SHA-512</option>
+        <option value="bonsai_blake3">a Bonsai verifier with BLAKE3 and BLAKE2b in place of SHA-256 and SHA-512</option>
         <option value="zoodles_preimage">Zoodles: 2 inputs by BLAKE3 preimage, 2 outputs</option>
         <option value="zoodles_leansphincs_blake3">Zoodles: 2 inputs by leanSPHINCS (BLAKE3), 2 outputs</option>
         <option value="zoodles_leansphincs_blake2s">Zoodles: 2 inputs by leanSPHINCS (BLAKE2s), 2 outputs</option>
@@ -1713,7 +1717,7 @@
   prices those units alike, which it does. The families whose witness values are field elements keep the three-bit
   windows of the circuits as written, and their circuits are not optimized again here.</p>
   <p><!--guard:window_choice_gains:9a1a0c-->Of
-  the <!--fig:window_choice_apps-->14<!--/fig--> applications with such multiplications,
+  the <!--fig:window_choice_apps-->15<!--/fig--> applications with such multiplications,
   <!--fig:window_choice_wider_zk-->6<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
   up to <!--fig:window_choice_gain_zk_pct_max-->3.3<!--/fig-->% over the circuit's own windows. Without zero
   knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->0.85<!--/fig-->%. The single recovery
