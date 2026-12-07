@@ -5,11 +5,11 @@ const COLORS = { ragu_pedersen: 'var(--c-pedersen)', akita_fp128: 'var(--c-fp128
 const css = getComputedStyle(document.querySelector('#pareto .top'));  // the plot's theme, live; in the book the plot and controls keep the dark one
 const color = f => css.getPropertyValue(COLORS[f].slice(4, -1)).trim();
 let plotResizer = null;
-const OFF_BY_DEFAULT = ['whir_pasta_arc', 'whir_gold_arc', 'whir_pasta_gold_arc', 'plonky3_gold_arc', 'whir_pasta_rec', 'whir_gold_rec', 'whir_pasta_gold_rec', 'plonky3_gold_rec'];
+const OFF_BY_DEFAULT = ['ragu_pedersen', 'whir_pasta_arc', 'whir_gold_arc', 'whir_pasta_gold_arc', 'plonky3_gold_arc', 'whir_pasta_rec', 'whir_gold_rec', 'whir_pasta_gold_rec', 'plonky3_gold_rec'];
 // The family list's sections, each under its heading: the pre-quantum scheme; the lattice-based
 // schemes; the hash-based ones.
 const GROUPS = [  // heading, the section it links to, families
-  ['Pre-quantum', '#pedersen-ipa', ['ragu_pedersen']],
+  ['Pre-quantum (126 bits)', '#pedersen-ipa', ['ragu_pedersen']],
   ['Lattice-based', '#lattice-based-families', ['akita_fp128', 'akita_fp64', 'akita_pasta_q64', 'akita_pasta_sis', 'akita_pasta', 'kishu_fp64_conventional', 'kishu_fp64_poseidon', 'flock_akita_q128']],
   ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec']],
 ];
@@ -71,13 +71,18 @@ function selected() {
   const packings = [...document.querySelectorAll('.packing:checked')].map(e => e.value);
   const paramsOnly = document.getElementById('paramsonly').checked;
   const zk = document.getElementById('zk').checked;
+  // A configuration's level is its own kind's: the lattice security floor for a lattice-based
+  // family, and the hash-based soundness level for a family whose only assumption is the random
+  // oracle. The pre-quantum family, Pedersen-IPA, has neither and is shown whenever its box is
+  // ticked, whatever the floor and the choice of hashes.
   const floor = +document.querySelector('input[name=floor]:checked').value;
+  const hashLevel = +document.querySelector('input[name=hashlevel]:checked').value;
   const grind = document.getElementById('grind').value;
   const hashes = hashesChoice();
   const level3 = level3Policy(hashes);
   return DATA.points.filter(p => fams.includes(p.family) && (p.step_rank === null || stepRanks.includes(Math.floor(p.step_rank)))    && (p.packing === null || packings.includes(p.packing ? 'packed' : 'today')) && (!paramsOnly || p.change === 'none')
-    && (p.zk === null || p.zk === zk) && (p.floor === null || p.floor === floor)
-    && (p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === level3 || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE3 ones; the 170-bit floor's configurations are under one of its policies alone
+    && (p.zk === null || p.zk === zk) && (p.floor === null || !p.pq || p.floor === (hashBased(p.family) ? hashLevel : floor))
+    && (!p.pq || p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === level3 || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE3 ones; the 170-bit floor's configurations are under one of its policies alone
     && (p.grind === undefined || p.grind === null || String(p.grind) === grind));
 }
 const hashesChoice = () => document.querySelector('input[name=hashes]:checked').value;
@@ -87,6 +92,7 @@ const level3Policy = hashes => hashes !== 'matching' ? 'level3_blake3' : documen
 const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_conventional: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
   whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
   whir_pasta_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_pasta_gold_rec: 'random oracle', plonky3_gold_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
+const hashBased = family => ASSUMPTION[family] === 'random oracle';
 const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
 const CHANGE = { none: 'parameters only', code: 'code changes', design: 'design changes' };
 // Pareto dominance on six axes: bytes, the chosen second and third measures, native support for
@@ -1022,7 +1028,7 @@ document.querySelectorAll('table').forEach(table => {
     sortTable(table, i, dir);
   }));
 });
-document.querySelectorAll('.fam, .step-rank, .header, .packing, #paramsonly, #zk, #ortho, input[name=hashes], #sha3_384, input[name=second], input[name=third], input[name=view], input[name=scale], input[name=floor], input[name=tolerance], #grind, #txapp2, #txapp3, #onestep, input[name=unit], #collapse-pre, #collapse-post, #perfamily').forEach(e => e.addEventListener('change', render));
+document.querySelectorAll('.fam, .step-rank, .header, .packing, #paramsonly, #zk, #ortho, input[name=hashes], #sha3_384, input[name=second], input[name=third], input[name=view], input[name=scale], input[name=floor], input[name=hashlevel], input[name=tolerance], #grind, #txapp2, #txapp3, #onestep, input[name=unit], #collapse-pre, #collapse-post, #perfamily').forEach(e => e.addEventListener('change', render));
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
 // The book switches themes by changing the root element's class.
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

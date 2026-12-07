@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-01c5dace.js";
+            window.path_to_searchindex_js = "../searchindex-fda6a266.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6af9ad67.js"></script>
@@ -190,7 +190,7 @@
   Akita is considered under five field and modulus choices. Kishu, an experimental scheme, expresses
   circuits using an arithmetization in the style of BitZ and commits witness values over Akita. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/c5539cb8b8559b4d571827fc36e7d3bcb3fdf62f"><code>c5539cb</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/60e80b7f6810178d5fdf3407af6ff8cb2d6302a0"><code>60e80b7</code></a> of the model.</p>
 
   
 <div class="top">
@@ -316,9 +316,41 @@
       <label><input type="checkbox" id="holdcamera"> hold the view (axes, camera, zoom) when options change</label>
     </div>
 
+    </div>
+
     
-<div class="group"><a href="#security-floor" class="eyebrow">Security floor</a>
-      <label><input type="radio" name="floor" value="128" id="floor128"> 128 quantum bits (ADPS16 core-SVP; Pedersen‑IPA and the binary groups are shown here alone)</label>
+<div class="stack spread">
+    
+<div class="group"><a href="#prover-work" class="eyebrow">Work unit</a>
+      <label><input type="radio" name="unit" value="muls" id="unitmuls"> 64‑bit multiplications</label>
+      <label><input type="radio" name="unit" value="ms" checked="" id="unitms"> milliseconds on one core, at 3e9 multiplications per second</label>
+    </div>
+
+    
+<div class="group"><a href="#frontiers" class="eyebrow">Frontier</a>
+      <label><input type="checkbox" id="collapse-pre" checked=""> collapse pre-quantum to its frontier</label>
+      <label><input type="checkbox" id="collapse-post" checked=""> collapse post‑quantum to its frontier</label>
+      <label><input type="checkbox" id="perfamily" checked=""> within each family separately</label>
+    </div>
+
+    
+<div class="group"><a href="#tolerance" class="eyebrow">Tolerance</a>
+      <label><input type="radio" name="tolerance" value="0" id="tolerance0"> exact</label>
+      <label><input type="radio" name="tolerance" value="0.02" checked="" id="tolerance2"> 2% on each measure</label>
+      <label><input type="radio" name="tolerance" value="0.05" id="tolerance5"> 5% on each measure</label>
+    </div>
+
+    </div>
+
+    </div>
+
+    
+<div class="group wide two">
+    
+<div class="stack spread">
+    
+<div class="group"><a href="#security-floor" class="eyebrow">Lattice security floor</a>
+      <label><input type="radio" name="floor" value="128" id="floor128"> 128 quantum bits (ADPS16 core-SVP; the binary groups are shown here alone)</label>
       <label><input type="radio" name="floor" value="147" checked="" id="floor147"> 147 quantum bits (ADPS16 core-SVP)</label>
       <label><input type="radio" name="floor" value="170" id="floor170"> 170 quantum bits (ADPS16 core-SVP), unreviewed ⚠️</label>
     </div>
@@ -326,6 +358,11 @@
     
 <div class="group" id="sha3group"><a href="#hashes-in-circuits" class="eyebrow">Matching hash at floor 170</a>
       <label><input type="checkbox" id="sha3_384"> SHA3-384 as 192‑bit hash (in place of BLAKE2b-384)</label>
+    </div>
+
+    
+<div class="group"><a href="#zero-knowledge" class="eyebrow">Zero knowledge</a>
+      <label><input type="checkbox" id="zk" checked=""> zero knowledge</label>
     </div>
 
     
@@ -340,22 +377,9 @@
     
 <div class="stack spread">
     
-<div class="group"><a href="#prover-work" class="eyebrow">Work unit</a>
-      <label><input type="radio" name="unit" value="muls" id="unitmuls"> 64‑bit multiplications</label>
-      <label><input type="radio" name="unit" value="ms" checked="" id="unitms"> milliseconds on one core, at 3e9 multiplications per second</label>
-    </div>
-
-    
-<div class="group"><a href="#frontiers" class="eyebrow">Frontier</a>
-      <label><input type="checkbox" id="collapse-pre"> collapse pre-quantum to its frontier</label>
-      <label><input type="checkbox" id="collapse-post"> collapse post‑quantum to its frontier</label>
-      <label><input type="checkbox" id="perfamily"> within each family separately</label>
-      
-<hr class="sep">
-      <a href="#tolerance" class="eyebrow">Tolerance</a>
-      <label><input type="radio" name="tolerance" value="0" id="tolerance0"> exact</label>
-      <label><input type="radio" name="tolerance" value="0.02" checked="" id="tolerance2"> 2% on each measure</label>
-      <label><input type="radio" name="tolerance" value="0.05" id="tolerance5"> 5% on each measure</label>
+<div class="group"><a href="#hash-based-soundness" class="eyebrow">Hash-based soundness</a>
+      <label><input type="radio" name="hashlevel" value="128" id="hashlevel128"> 128 bits (classical random-oracle model, Johnson bound)</label>
+      <label><input type="radio" name="hashlevel" value="147" checked="" id="hashlevel147"> 147 bits (classical random-oracle model, Johnson bound)</label>
     </div>
 
     
@@ -370,11 +394,6 @@
       
 <hr class="sep">
       <label><input type="checkbox" id="paramsonly"> parameter changes only (●; ■ needs code or design changes)</label>
-    </div>
-
-    
-<div class="group"><a href="#zero-knowledge" class="eyebrow">Zero knowledge</a>
-      <label><input type="checkbox" id="zk" checked=""> zero knowledge</label>
     </div>
 
     
@@ -2078,8 +2097,8 @@
   a step of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s per note against <!--fig:tx_recovery_kishu_s-->0.0214<!--/fig--> s
   without, <!--fig:tx_recovery_kishu_zk_sampling_s-->0.0214<!--/fig--> s of it the sampling
   at <!--fig:mask_sample_ns-->7.1<!--/fig--> ns a
-  sample. <!--guard:kishu_projection_no_zk,drop_out_at_147:e9a8bc-->Its projection configurations reveal
-  coordinates and drop out, as the binary-groups family does, and as Pedersen-IPA drops out at 147 bits.<!--/guard--></p>
+  sample. <!--guard:kishu_projection_no_zk,drop_out_at_147:21d749-->Its projection configurations reveal
+  coordinates and drop out, as the binary-groups family does at the 147‑bit lattice floor.<!--/guard--></p>
 
   
 <p>Where that cost goes. Of the <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s, the fold
@@ -2241,7 +2260,14 @@
 <h3 id="security-floor"><a class="header" href="#security-floor">Security floor</a></h3>
 
   
-<p>The control selects the security that every configuration shown is sized for. A floor is named
+<p>Two controls select the security that the configurations shown are sized for: a floor for the
+  lattice-based configurations, described here, and a <a href="#hash-based-soundness">soundness
+  level</a> for the hash-based ones. They are set apart because they measure different things, and
+  so that a margin against advances in lattice attacks can be chosen without changing the hash-based
+  configurations, to which such advances do not apply.</p>
+
+  
+<p>A floor is named
   by its bits under the ADPS16 quantum core-SVP model, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.265</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span> for BKZ block size
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>, which is how Akita sizes its Module-SIS instances. There are three: 128 bits, 147 bits,
   which is the default, and 170 bits. <a href="security-floors.html">The Security Floors</a> gives the detail of
@@ -2250,20 +2276,17 @@
   
 <p><strong>128 bits.</strong> Akita's catalog sizes every matrix so that the cheapest known attack
   on its Module-SIS instance costs at least 128 bits in that model. That puts every instance at
-  block size 484 to 486. ARC's openings are counted at the same <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span>, and the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>
-  family's optimizer runs at the floor, which shrinks its lists.</p>
+  block size 484 to 486.</p>
 
   
 <p><strong>147 bits.</strong> Akita's catalog is re-planned at this floor with Akita's own
   planner, so its openings are planned rather than scaled. It is 147 rather than 150 because Akita's
   rank-one compression maps certify at 147.3 bits at the catalog's geometry
-  (<a href="security-floors.html#the-147-bit-floor">The 147‑bit floor</a>). WHIR's proofs, measured over both
-  fields, are <!--fig:whir_scale_147_pct-->16<!--/fig--> percent larger at 147 bits than at 128, and ARC's openings grow with the
-  floor.</p>
+  (<a href="security-floors.html#the-147-bit-floor">The 147‑bit floor</a>).</p>
 
   
-<p><strong>170 bits.</strong> This floor is shown for the lattice-based schemes only, since the hash-based configurations we model cannot reach
-  170‑bit security at feasible cost. It is set just above the lattice parameters with which ML-DSA-65 meets NIST's Level 3: that
+<p><strong>170 bits.</strong> This floor is for the lattice-based schemes only. The hash-based configurations have
+  no level to match it, since those we model cannot reach 170‑bit soundness at feasible cost. It is set just above the lattice parameters with which ML-DSA-65 meets NIST's Level 3: that
   scheme's SIS instance is at a block size of 638, and this floor's
   is <!--fig:level3_block-->642<!--/fig-->. That block size should in theory reach 170 quantum
   core-SVP bits, or <!--fig:level3_classical_bits-->187<!--/fig--> classical core-SVP bits.
@@ -2290,10 +2313,29 @@
   operations, since it has to hash the challenge and check what it gives.</p>
 
   
+<h3 id="hash-based-soundness"><a class="header" href="#hash-based-soundness">Hash-based soundness</a></h3>
+
+  
+<p>A hash-based configuration is sized for a number of bits of soundness in the classical
+  random-oracle model, with its queries counted for a proximity parameter within the Johnson bound.
+  That number is not a lattice floor and is not a statement about a quantum adversary. There are two
+  levels, 128 bits and 147 bits, which is the default.</p>
+
+  
+<p><strong>128 bits.</strong> WHIR is measured at this level. ARC's openings are counted at
+  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span>, and the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family's optimizer runs at it, which shrinks its lists.</p>
+
+  
+<p><strong>147 bits.</strong> WHIR's proofs, measured over both fields,
+  are <!--fig:whir_scale_147_pct-->16<!--/fig--> percent larger at 147 bits than at 128, and ARC's openings grow in proportion to
+  the level.</p>
+
+  
 <p>Pedersen-IPA over Pasta rests on the discrete logarithm in a group of order near <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">254</span></span></span></span></span></span></span></span></span></span></span></span>:
-  about 126 classical bits by Pollard rho, and nothing against a quantum adversary. It is shown at
-  the 128‑bit floor as the conventional pre‑quantum baseline, and under the arithmetic-hash option,
-  since its circuits hash with Poseidon, so the page's defaults do not show it. It drops out at 147 bits, which it does not reach even classically.</p>
+  about 126 classical bits by Pollard rho, and nothing against a quantum adversary. It is the
+  conventional pre‑quantum baseline, and neither control applies to it. So it is shown whenever its
+  family's box is ticked, at any lattice floor and under any choice of hashes, though its circuits
+  hash with Poseidon. Its box is off by default.</p>
 
   
 <p>The binary-groups configuration is shown at 128 bits only too, since its Module-SIS certificate is not

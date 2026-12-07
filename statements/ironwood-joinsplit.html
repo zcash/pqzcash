@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-01c5dace.js";
+            window.path_to_searchindex_js = "../searchindex-fda6a266.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6af9ad67.js"></script>
@@ -310,8 +310,8 @@ with zero knowledge, on one core:</p>
 <p>So <!--guard:ironwood_joinsplit_families:c56ca7-->Kishu takes the least time and has the smallest
 proof, BitZ is next, in one step too, and Flock takes over a hundred times as long as
 BitZ.<!--/guard--> Most of the circuit is arithmetic on the Pallas curve, for Ironwood’s keys and
-commitments, and a Boolean circuit pays for that arithmetic gate by gate. BitZ and Flock have no
-configuration at the 170-bit floor.</p>
+commitments, and a Boolean circuit pays for that arithmetic gate by gate. The 170-bit floor is a
+lattice floor: BitZ and Flock are hash-based and have no level that matches it.</p>
 <h3 id="in-one-step"><a class="header" href="#in-one-step">In one step</a></h3>
 <p>A deployment without recursion proves the circuit in one step, which is why Kishu’s row above is its
 one step. Kishu in one step at each floor, with zero knowledge, on one core:</p>
