@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6af9ad67.js"></script>
+        <script src="../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -190,7 +190,7 @@
   Akita is considered under five field and modulus choices. Kishu, an experimental scheme, expresses
   circuits using an arithmetization in the style of BitZ and commits witness values over Akita. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/60e80b7f6810178d5fdf3407af6ff8cb2d6302a0"><code>60e80b7</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/0c1b6593c7fee1bb824feb8b971951ba1331a107"><code>0c1b659</code></a> of the model.</p>
 
   
 <div class="top">
@@ -208,11 +208,11 @@
 <div class="group wide measures">
     
 <div class="group"><span class="eyebrow"><a href="#measures">Second measure</a> (2D vertical axis)</span>
-      <label><input type="radio" name="second" value="accumulation_prover" checked="" id="secondacc"> accumulation prover</label>
+      <label><input type="radio" name="second" value="accumulation_prover" id="secondacc"> accumulation prover</label>
       <label><input type="radio" name="second" value="prover" id="secondprover"> prover commitment work</label>
       <label><input type="radio" name="second" value="gates" id="secondgates"> merge gates</label>
       <label><input type="radio" name="second" value="accumulation" id="secondatoms"> accumulation atoms</label>
-      <label><input type="radio" name="second" value="verify" id="secondverify"> decider work</label>
+      <label><input type="radio" name="second" value="verify" checked="" id="secondverify"> decider work</label>
       <label><input type="radio" name="second" value="transaction" id="secondtx"> transaction prover</label>
       <label><input type="radio" name="second" value="memory" id="secondmem"> accumulator memory</label>
       <label><input type="radio" name="second" value="peak_memory" id="secondpeak"> peak fuse memory</label>
@@ -244,11 +244,11 @@
     
 <div class="group" id="txapp2-group"><span class="eyebrow"><a href="#transaction-prover">Transaction prover</a><span class="side">, second</span><span class="proves">: the transaction proves</span></span>
       <label><select id="txapp2">
-        <option value="recovery" selected="">the Ironwood recovery circuit</option>
+        <option value="recovery">the Ironwood recovery circuit</option>
         <option value="recovery:4">a transaction with 4 Ironwood recovery inputs</option>
         <option value="recovery_shared2">a transaction with 2 Ironwood recovery inputs under one key</option>
         <option value="recovery_shared4">a transaction with 4 Ironwood recovery inputs under one key</option>
-        <option value="ironwood_joinsplit">an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
+        <option value="ironwood_joinsplit" selected="">an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
         <option value="tachyon_zoodles1">a migration: 1 Tachyon recovery input, 1 Zoodles output</option>
         <option value="tachyon_zoodles4">a migration: 4 Tachyon recovery inputs, 1 Zoodles output</option>
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
@@ -295,7 +295,7 @@
       <label><select id="txapp3"></select></label>
     </div>
 
-    <label class="onestep"><input type="checkbox" id="onestep"><span>only configurations that prove each transaction in <a href="#one-step">one step</a> (no proof-carrying data)</span></label>
+    <label class="nopcd"><input type="checkbox" id="nopcd"><span><a href="#no-pcd">no proof-carrying data</a> (only one-step configurations; charge for opening proof if applicable)</span></label>
     </div>
 
     
@@ -350,7 +350,7 @@
 <div class="stack spread">
     
 <div class="group"><a href="#security-floor" class="eyebrow">Lattice security floor</a>
-      <label><input type="radio" name="floor" value="128" id="floor128"> 128 quantum bits (ADPS16 core-SVP; the binary groups are shown here alone)</label>
+      <label><input type="radio" name="floor" value="128" id="floor128"> 128 quantum bits (ADPS16 core-SVP; Flock-Akita is shown here alone)</label>
       <label><input type="radio" name="floor" value="147" checked="" id="floor147"> 147 quantum bits (ADPS16 core-SVP)</label>
       <label><input type="radio" name="floor" value="170" id="floor170"> 170 quantum bits (ADPS16 core-SVP), unreviewed ⚠️</label>
     </div>
@@ -463,7 +463,7 @@
   configurations of the class, among the selection above, that nothing else in the class dominates.
   A configuration dominates another when it is at least as good on six axes and better on at least
   one. Where a chosen measure is a transaction prover there is a seventh, which is not plotted:
-  whether the configuration proves that transaction in <a href="#one-step">one step</a>. The axes are compressed proof bytes, the selected second and third measures, and three
+  whether the configuration proves that transaction in <a href="#no-pcd">one step</a>. The axes are compressed proof bytes, the selected second and third measures, and three
   requirements, described under <a href="#requirements">Pasta and the scheme assumption</a> and
   under <a href="#changes">Parameter changes against design changes</a>: native or relation Pasta
   arithmetic, the security assumption, and the changes a configuration
@@ -501,7 +501,7 @@
   up. <a href="#frontier-table">The table's Pasta arithmetic column</a> says how each scheme
   realises the first:</p>
 
-  <!--guard:pasta_native_list:491cf7-->
+  <!--guard:pasta_native_list:c45c07-->
 <ul>
     
 <li><b>native</b>: a gate over Pasta's field (<a href="#pedersen-ipa">Pedersen-IPA</a>, the
@@ -526,7 +526,7 @@
 
     
 <li><b>bits</b>: a Boolean circuit (the <a href="#binary-field-systems"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>
-    family</a> and <a href="#binary-groups">the binary groups</a>).</li>
+    family</a> and <a href="#flock-akita">Flock-Akita</a>).</li>
 
   </ul>
 
@@ -543,15 +543,26 @@
   Module-SIS as well, so a Kishu configuration never removes a Flock or BitZ configuration from the post‑quantum
   frontier, however much cheaper it is. The Boolean-over-Akita configuration's security ledger is open, which
   is treated as making a stronger assumption. So are <a href="#bitz">BitZ's configurations under BEEP</a>,
-  which rest on an analysis that no implementation certifies yet.</p>
+  which are derived from an analysis that the measured implementation does not use.</p>
 
   
 <h3 id="measures"><a class="header" href="#measures">Which measures</a></h3>
 
   
 <p>The second and third measures are chosen independently from the same eight. The defaults are
-  the accumulation prover for the second and the transaction prover for the third, with the Ironwood
-  recovery circuit as the transaction. The transaction prover may be both measures, each with its
+  decider work for the second and the transaction prover for the third, with the IronwoodJoinSplit
+  as the transaction. Those are measures that every configuration has.</p>
+
+  
+<p>A configuration that proves
+  a transaction in one proof, with no accumulation, has only three of the eight: the transaction
+  prover, decider work, and peak fuse memory. It has no coordinate on any other, so the page shows
+  it only where both chosen measures are among those three. The
+  <a href="#plonk-fri">PLONK with FRI prototype</a> is such a configuration, and choosing the
+  accumulation prover, say, as a measure hides it.</p>
+
+  
+<p>The transaction prover may be both measures, each with its
   own application, so that two applications can be compared. The frontier is taken on proof bytes
   and both measures. The accumulation prover is what one fuse costs the prover beyond its own step:
   the merge circuits' commitments, which are <a href="#prover-work">prover commitment work</a>, plus
@@ -574,18 +585,55 @@
   rarely decides a frontier, but it is there to check.</p>
 
   
-<p>Transaction prover is the expected work to prove the application chosen below: the Ironwood
-  recovery circuit, a transaction with four recovery inputs, the hardware wallet's part of the
-  recovery statement on its own (the device's <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">qk</span></span></span></span></span></span></span></span></span></span></span></span> statement, or
-  a <a href="https://sphincs.art">leanSPHINCS</a> verifier with either BLAKE2s or Keccak-256), a
-  Zoodles transaction (two inputs and two outputs of a sketched protocol with no curve arithmetic)
-  or one epoch of a Zoodles note's lineage, a number of Merkle path checks, or a Tachyon transaction
-  of 2 to 16 tachyactions in Tachyon's own proof tree. For the post-quantum families the Tachyon
+<p>Transaction prover is the expected work to prove the application chosen below. The
+  applications are:</p>
+
+  
+<ul>
+    
+<li>an IronwoodJoinSplit, the default: two Ironwood notes in under one key, and two out;</li>
+
+    
+<li>the Ironwood recovery circuit, or a transaction with four recovery inputs, or with two or
+    four under one key;</li>
+
+    
+<li>a migration to Zoodles, with one or four Tachyon or Ironwood recovery inputs and one Zoodles
+    output;</li>
+
+    
+<li>the hardware wallet's part of the recovery statement (the device's <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">qk</span></span></span></span></span></span></span></span></span></span></span></span>
+    statement) on its own, or the recovery circuit taking in the device's leaf;</li>
+
+    
+<li>a signature verifier on its own: <a href="https://sphincs.art">leanSPHINCS</a> with BLAKE3,
+    BLAKE2s, or Keccak-256; or Bonsai with BLAKE2s and BLAKE2b, or with one of three other choices
+    of hashes;</li>
+
+    
+<li>a Zoodles transaction (two inputs and two outputs of a sketched protocol with no curve
+    arithmetic) under each of its spend authorizations, with a lineage or with Merkle paths;</li>
+
+    
+<li>one epoch of a Zoodles note's lineage;</li>
+
+    
+<li>a Tachyon transaction of 2 to 16 tachyactions in Tachyon's own proof tree; and</li>
+
+    
+<li>a number of Merkle path checks.</li>
+
+  </ul>
+
+  
+<p>For the post-quantum families the Tachyon
   transaction is Tachyon's own circuits, a pre-quantum protocol, proven in a post-quantum proof
   system, with their hashes under the page's policy. That is not a useful thing to deploy, which is
   why the Zoodles options exist, but it compares the proof systems on the same application. The
-  recovery circuit recovers notes of the existing pool, so its nullifier stays Poseidon over Pasta.
-  The application is costed in each family's own arithmetization, so it takes more steps where
+  recovery circuit recovers notes of the existing pool, so its nullifier stays Poseidon over Pasta.</p>
+
+  
+<p>The application is costed in each family's own arithmetization, so it takes more steps where
   Pallas arithmetic must be emulated. The measure charges each step at the family's per-step
   commitment cost and one merge per step at the configuration's accumulation prover. The zero-knowledge configurations
   also pay the masking work at the handoff to the public aggregator.
@@ -791,7 +839,7 @@
   Table 10 proof with the Zinc+ PIOP's, each with the extra trees under ARC.</p>
 
   
-<p>For the binary-groups family it is Akita's measured opening of a binary source, extrapolated to
+<p>For the Flock-Akita family it is Akita's measured opening of a binary source, extrapolated to
   the merge's bits.</p>
 
   
@@ -825,7 +873,7 @@
   
 <p>The other configurations add nothing: Pedersen-IPA's fuse is measured whole and its native folding, the
   batching of about 95 polynomials and a 100-point linear combination, is about one percent of it;
-  the hash-based configurations' ARC step already hashes the new accumulator; and the binary-groups configuration's
+  the hash-based configurations' ARC step already hashes the new accumulator; and the Flock-Akita configuration's
   measured opening includes its sum-checks.</p>
 
   
@@ -905,7 +953,7 @@
     transform</td></tr>
 
     
-<tr><td>Boolean circuits over Akita's binary groups</td><td><!--fig:time_basis_flock_akita-->calibrated<!--/fig--></td><td>Akita's
+<tr><td>Flock-Akita</td><td><!--fig:time_basis_flock_akita-->calibrated<!--/fig--></td><td>Akita's
     measured opening of a binary source at one size, extrapolated, and taken as ten times
     slower on one thread than on the threads it ran on</td><td>Akita's implementation's</td></tr>
 
@@ -950,7 +998,7 @@
 <p>The hash-based configurations under ARC hold the accumulator's codeword, the witness over the rate in the
   field's elements, and its Merkle tree; under their own recursion only the previous proof. BitZ and
   the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family hold the packed codeword with a tree of 256‑byte leaves, and the
-  binary-groups configuration the packed bits.</p>
+  Flock-Akita configuration the packed bits.</p>
 
   
 <p>At step rank 17 Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> holds
@@ -1078,7 +1126,7 @@
 <p>The <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family's prover is counted as
   the <a href="#binary-field-systems"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family section</a> describes, a carry-less
   multiplication as one word multiplication, and BitZ's is its measured Table 10 prover. The
-  binary-groups family's is the measured commit and open times per committed bit, taken for one
+  Flock-Akita family's is the measured commit and open times per committed bit, taken for one
   thread, plus Flock's PIOP.</p>
 
   
@@ -1107,7 +1155,7 @@
 
   
 <p>The gates synthesized across every slice of one merge: measured for Pedersen-IPA, and
-  estimated for Akita and for WHIR with ARC as the <a href="#slice-budget">Slice budget section</a> describes. For the binary-field families, the binary-groups family and Kishu they are
+  estimated for Akita and for WHIR with ARC as the <a href="#slice-budget">Slice budget section</a> describes. For the binary-field families, the Flock-Akita family and Kishu they are
   counted in AND gates, witness bits or digits, as their sections describe. It is the default third
   measure.</p>
 
@@ -1161,7 +1209,7 @@
   Zinc+'s PIOP.</p>
 
   
-<p>The binary-groups family's decider is Akita's measured verifier for a binary source, at the
+<p>The Flock-Akita family's decider is Akita's measured verifier for a binary source, at the
   paper's slope, <!--fig:flock_akita_decider_ms-->5.40<!--/fig--> ms at the merge's bits.</p>
 
   
@@ -1329,10 +1377,10 @@
   100 bits. For this study its importance is that it is a worked, implemented instance of the
   decoupled commitment modulus that Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> assumes, with a soundness argument to adapt. It gives a decider only, with no accumulation or
   recursion layer, and Akita's own development has since replaced its root reduction with binary
-  groups, which <a href="#binary-groups">the next section</a> plots.</p>
+  groups, which <a href="#flock-akita">the next section</a> plots.</p>
 
   
-<h3 id="binary-groups"><a class="header" href="#binary-groups">Flock-style circuits over Akita's binary groups (experimental)</a></h3>
+<h3 id="flock-akita"><a class="header" href="#flock-akita">Flock-Akita: Flock-style circuits over Akita's binary groups (experimental)</a></h3>
 
   
 <p>Akita's development branch commits a dense binary source as a group kind inside one ordinary
@@ -1367,7 +1415,7 @@
   schoolbook is about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">2</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> bits; Karatsuba pays from about 20 bits and halves the count at
   128; and Toom–Cook 3, with its exact division by three done bit-serially, takes a further two
   percent off. That is 16,400 AND gates at 128 bits, plus 800 for the reduction by
-  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">275</span></span></span></span>. <!--guard:flock_akita_merge_below_f2:cc6467-->That
+  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">275</span></span></span></span>. <!--guard:flock_akita_merge_below_f2:5f03ad-->That
   is <!--fig:flock_akita_gates-->4.5 million<!--/fig--> AND gates in
   all, <!--fig:flock_akita_f2_merge_ratio-->15<!--/fig--> times fewer than the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>
   family's ARC merge at rate 1/8, and not comparable with Pasta gates.<!--/guard--></p>
@@ -1538,8 +1586,8 @@
   to <!--fig:whir_beep_less_pct_max-->11<!--/fig--> percent, <!--fig:whir_beep_1_8_kb-->294 kbytes<!--/fig-->
   against <!--fig:whir_cubic_low_1_8_kb-->321 kbytes<!--/fig--> at step rank 13 and rate 1/8, and the
   accumulator by <!--fig:whir_beep_memory_less_pct-->29<!--/fig--> percent.<!--/guard--> As for
-  BitZ, no implementation of BEEP exists, so the configurations are at the 128‑bit floor alone and are ranked
-  with the strongest assumption. Over Pasta's 255‑bit field the bound was never the constraint, and
+  BitZ, the measured implementation does not use BEEP, so the configurations are derived, are at
+  the 128‑bit floor alone, and are ranked with the strongest assumption. Over Pasta's 255‑bit field the bound was never the constraint, and
   nothing changes.</p>
 
   
@@ -1601,8 +1649,8 @@
   is <!--fig:f2_beep_prover_less_pct_min-->6.7<!--/fig-->
   to <!--fig:f2_beep_prover_less_pct_max-->23<!--/fig--> percent cheaper.<!--/guard--> The gain is
   smaller than BitZ's because these configurations were already at the Johnson bound; what BEEP buys here is
-  the smaller field and simpler design. As for BitZ, no implementation exists, so the configurations are at
-  the 128‑bit floor alone and are ranked with the strongest assumption.</p>
+  the smaller field and simpler design. As for BitZ, the configurations are derived and
+  not measured, so they are at the 128‑bit floor alone and are ranked with the strongest assumption.</p>
 
   
 <p>Ring switching <a href="#ref-dp24">[DP24, §1.3]</a> packs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">κ</span></span></span></span></span></span></span></span></span></span></span></span> bits into each element
@@ -1703,6 +1751,63 @@
   about <!--fig:ands_per_pasta_gate-->1,460<!--/fig--> AND gates per Pasta gate.</p>
 
   
+<h3 id="plonk-fri"><a class="header" href="#plonk-fri">PLONK with FRI, a measured prototype</a></h3>
+
+  
+<p>One hash-based configuration is not Ragu with another commitment scheme. It is a prototype by
+  Tal Derei that proves a Halo 2 circuit with PLONK over the Pallas base field and masked FRI
+  (<a href="https://github.com/zcash/halo2/pull/1016">zcash/halo2#1016</a>), and its circuit for
+  the IronwoodJoinSplit
+  (<a href="https://github.com/zcash/orchard/pull/605">zcash/orchard#605</a>, at
+  revision <!--fig:plonk_fri_orchard_rev-->e06b95b<!--/fig-->). It is one proof with no accumulation. So it has a
+  transaction's time and a verifier's, and none of the measures of a merge. The page shows it only
+  where a transaction prover is a chosen measure, the application is one that the prototype has a
+  circuit for, and the other chosen measure is one that it has.</p>
+
+  
+<p>The circuit is <!--fig:plonk_fri_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows
+  of <!--fig:plonk_fri_advice-->64<!--/fig--> advice columns, with <!--fig:plonk_fri_lookups-->9<!--/fig--> lookups
+  and <!--fig:plonk_fri_copy-->70<!--/fig--> columns in its copy permutation, at
+  degree <!--fig:plonk_fri_degree-->6<!--/fig-->. The prover commits to <!--fig:plonk_fri_columns-->106<!--/fig--> columns in three
+  Merkle trees over a domain 64 times the rows, with salted BLAKE3 leaves. The pinned proof
+  has <!--fig:plonk_fri_queries-->37<!--/fig--> queries, <!--fig:plonk_fri_grinding_bits-->20<!--/fig--> bits of grinding,
+  and <!--fig:plonk_fri_folds-->3<!--/fig--> eight-way folds, for a target of 128 bits, which is the
+  <a href="#hash-based-soundness">hash-based soundness</a> level that it is shown at. Its tree of
+  note commitments is Poseidon, which its author marks as a placeholder, so it is shown only where
+  arithmetic hashes are allowed.</p>
+
+  
+<p>Its figures are measured, on one thread of an Apple M4 Max. By the prototype's own Criterion
+  benchmark a proof takes <!--fig:plonk_fri_prove_s-->135.7<!--/fig--> s,
+  between <!--fig:plonk_fri_prove_lo_s-->135.1<!--/fig--> and <!--fig:plonk_fri_prove_hi_s-->136.2<!--/fig--> s
+  over <!--fig:plonk_fri_prove_samples-->10<!--/fig--> proofs, with a peak
+  of <!--fig:plonk_fri_peak_mb-->2,865<!--/fig--> Mbytes. The proof
+  is <!--fig:plonk_fri_proof_kb-->257 kbytes<!--/fig-->, which is the benchmark's own and the larger of
+  two: the one that the revision pins is <!--fig:plonk_fri_pinned_proof_kb-->255 kbytes<!--/fig-->, since
+  the Merkle siblings that a proof carries depend on where its queries land. The benchmark does not
+  time the verifier, which
+  took <!--fig:plonk_fri_verify_s-->1.38<!--/fig--> s at an earlier
+  revision, <!--fig:plonk_fri_verify_rev-->39edbb0<!--/fig-->. On
+  twelve threads the user time did not change, but the time in the kernel varied from run to run
+  by two orders of magnitude, and the wall time with it, so the page compares on one thread.
+  <!--guard:plonk_fri_slower_than_kishu:6b0cd8-->That is over a hundred times Kishu's modelled time for the same statement in one step.<!--/guard--> The
+  two are not like for like: one is a measured prototype and the other a count of operations at
+  measured rates.</p>
+
+  
+<p>The model's rates for the hash-based families can be checked against it. By its
+  parts, <!--guard:plonk_fri_proof_estimate:9cd5f2-->the proof comes to <!--fig:plonk_fri_est_proof_kb-->261 kbytes<!--/fig-->, <!--fig:plonk_fri_est_proof_over_pct-->1.7<!--/fig-->% over that proof.<!--/guard--> For
+  the prover they give <!--fig:plonk_fri_est_fft_s-->40<!--/fig--> s of FFTs and <!--fig:plonk_fri_est_hash_s-->16<!--/fig--> s of
+  hashing, <!--fig:plonk_fri_est_s-->56<!--/fig--> s in
+  all: <!--guard:plonk_fri_estimate_low:b31f3e-->the measured time is <!--fig:plonk_fri_measured_over_est-->2.4<!--/fig--> times that.<!--/guard--> A
+  profile puts about 85% of the prover in the FFTs and about 15% in hashing, which is consistent with
+  the hashing rate and puts the difference in the FFTs. Neither side of that difference is to be
+  relied on. The model's rate for an FFT over a 255-bit field is a count, half a field
+  multiplication of 32 word multiplications for each point of each level, that no measurement has
+  calibrated. The prototype's field arithmetic is portable code that may not be well optimized, and
+  its FFTs were not timed by themselves in a benchmark.</p>
+
+  
 <h3 id="bitz"><a class="header" href="#bitz">BitZ</a></h3>
 
   
@@ -1788,8 +1893,10 @@
   with BEEP (derived)" are derived from that: the Johnson profile measured at a 128-bit target with
   those three checks switched off, plus BEEP's <!--fig:bitz_beep_samples-->5<!--/fig--> samples at
   each of <!--fig:bitz_beep_folds-->13<!--/fig-->
-  folds, <!--fig:bitz_beep_deep_kb-->2.1 kbytes<!--/fig-->. No implementation of BEEP exists, so
-  these configurations are ranked with the strongest <a href="#requirements">assumption</a> and remove no
+  folds, <!--fig:bitz_beep_deep_kb-->2.1 kbytes<!--/fig-->. The proof of concept does not implement BEEP, so
+  these configurations are derived. An experimental implementation of BitZ with BEEP exists, Hinoki
+  (<a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>), and is not what they
+  measure. They are ranked with the strongest <a href="#requirements">assumption</a> and remove no
   certified configuration from the frontier. They are at the 128-bit floor alone, since the 147-bit floor
   would require excessive grinding, and is mainly a hedge against attacks on lattices.</p>
 
@@ -1877,8 +1984,8 @@
     implementation measures.</li>
 
     
-<li><strong>Akita's binary groups:</strong> none. The family has the one measured configuration, the
-    P128 root at the 128‑bit floor; the <a href="#binary-groups">binary-groups section</a> above
+<li><strong>Flock-Akita:</strong> none. The family has the one measured configuration, the
+    P128 root at the 128‑bit floor; the <a href="#flock-akita">Flock-Akita section</a> above
     says what it assumes.</li>
 
     
@@ -2097,8 +2204,8 @@
   a step of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s per note against <!--fig:tx_recovery_kishu_s-->0.0214<!--/fig--> s
   without, <!--fig:tx_recovery_kishu_zk_sampling_s-->0.0214<!--/fig--> s of it the sampling
   at <!--fig:mask_sample_ns-->7.1<!--/fig--> ns a
-  sample. <!--guard:kishu_projection_no_zk,drop_out_at_147:21d749-->Its projection configurations reveal
-  coordinates and drop out, as the binary-groups family does at the 147‑bit lattice floor.<!--/guard--></p>
+  sample. <!--guard:kishu_projection_no_zk,drop_out_at_147:5ecce2-->Its projection configurations reveal
+  coordinates and drop out, as the Flock-Akita family does at the 147‑bit lattice floor.<!--/guard--></p>
 
   
 <p>Where that cost goes. Of the <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s, the fold
@@ -2270,7 +2377,7 @@
 <p>A floor is named
   by its bits under the ADPS16 quantum core-SVP model, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.265</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span> for BKZ block size
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>, which is how Akita sizes its Module-SIS instances. There are three: 128 bits, 147 bits,
-  which is the default, and 170 bits. <a href="security-floors.html">The Security Floors</a> gives the detail of
+  which is the default, and 170 bits. <a href="../security-analysis/lattice-security-floors.html">Lattice Security Floors</a> gives the detail of
   how the two higher ones are obtained.</p>
 
   
@@ -2282,7 +2389,7 @@
 <p><strong>147 bits.</strong> Akita's catalog is re-planned at this floor with Akita's own
   planner, so its openings are planned rather than scaled. It is 147 rather than 150 because Akita's
   rank-one compression maps certify at 147.3 bits at the catalog's geometry
-  (<a href="security-floors.html#the-147-bit-floor">The 147‑bit floor</a>).</p>
+  (<a href="../security-analysis/lattice-security-floors.html#the-147-bit-floor">The 147‑bit floor</a>).</p>
 
   
 <p><strong>170 bits.</strong> This floor is for the lattice-based schemes only. The hash-based configurations have
@@ -2291,7 +2398,7 @@
   is <!--fig:level3_block-->642<!--/fig-->. That block size should in theory reach 170 quantum
   core-SVP bits, or <!--fig:level3_classical_bits-->187<!--/fig--> classical core-SVP bits.
   Its conventional hash is BLAKE2b-384 (<a href="#hashes-in-circuits">Hashes in circuits</a>;
-  <a href="security-floors.html#the-170-bit-floor">The 170‑bit floor</a>).</p>
+  <a href="../security-analysis/lattice-security-floors.html#the-170-bit-floor">The 170‑bit floor</a>).</p>
 
   
 <p>⚠️ This floor makes significant design changes to its schemes relative to Akita, including a
@@ -2319,16 +2426,9 @@
 <p>A hash-based configuration is sized for a number of bits of soundness in the classical
   random-oracle model, with its queries counted for a proximity parameter within the Johnson bound.
   That number is not a lattice floor and is not a statement about a quantum adversary. There are two
-  levels, 128 bits and 147 bits, which is the default.</p>
-
-  
-<p><strong>128 bits.</strong> WHIR is measured at this level. ARC's openings are counted at
-  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span>, and the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family's optimizer runs at it, which shrinks its lists.</p>
-
-  
-<p><strong>147 bits.</strong> WHIR's proofs, measured over both fields,
-  are <!--fig:whir_scale_147_pct-->16<!--/fig--> percent larger at 147 bits than at 128, and ARC's openings grow in proportion to
-  the level.</p>
+  levels, 128 bits and 147 bits, which is the default.
+  <a href="../security-analysis/hash-based-soundness.html">Hash-Based Soundness</a> says
+  what each level changes, what grinding buys, and where the risk in the number sits.</p>
 
   
 <p>Pedersen-IPA over Pasta rests on the discrete logarithm in a group of order near <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">254</span></span></span></span></span></span></span></span></span></span></span></span>:
@@ -2338,15 +2438,15 @@
   hash with Poseidon. Its box is off by default.</p>
 
   
-<p>The binary-groups configuration is shown at 128 bits only too, since its Module-SIS certificate is not
+<p>The Flock-Akita configuration is shown at 128 bits only too, since its Module-SIS certificate is not
   yet issued.</p>
 
   
 <p><a href="#frontier-table">The table's Assumption column</a> names what each family rests on:
   the discrete logarithm on Pasta, Module-SIS with a random oracle, or a random oracle alone. It is
   one of the dominance test's requirements (<a href="#requirements">Pasta and the scheme
-  assumption</a>). <a href="#trust">The next section</a> says how much to trust the Module-SIS
-  figures.</p>
+  assumption</a>). <a href="../security-analysis/lattice-security-floors.html#how-much-to-trust-the-module-sis-parameters">How much to trust the Module-SIS parameters</a> says
+  what its heading promises.</p>
 
   
 <h3 id="grinding"><a class="header" href="#grinding">Grinding</a></h3>
@@ -2357,35 +2457,9 @@
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mclose">)</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span>, and WHIR's own query counts fall in the same way. A fixed setting
   applies to every hash-based configuration at once, from none, 16, 20 and 24 bits. The default, best per configuration,
   gives each configuration the measured setting with the smallest prover, from a wider set of
-  measurements, and the configuration's label says which.</p>
-
-  
-<p>Each configuration's proof size is measured at its setting with the reference implementation over both
-  fields, rates 1/2 to 1/64, at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span>, with the growth per doubling taken
-  over the three doublings. The earlier configurations were measured at 20 bits while ARC's openings were
-  counted without grinding, which this corrects. At rate 1/8 over the 256‑bit field the proof
-  is <!--fig:whir_meas_1_8_g0_kb-->147 kbytes<!--/fig--> with no
-  grinding, <!--fig:whir_meas_1_8_g16_kb-->130 kbytes<!--/fig--> at 16 bits, <!--fig:whir_meas_1_8_g20_kb-->126 kbytes<!--/fig--> at 20
-  and <!--fig:whir_meas_1_8_g24_kb-->121 kbytes<!--/fig--> at 24; at rate 1/32 it
-  is <!--fig:whir_meas_1_32_g0_kb-->113 kbytes<!--/fig-->, <!--fig:whir_meas_1_32_g16_kb-->100 kbytes<!--/fig-->, <!--fig:whir_meas_1_32_g20_kb-->96 kbytes<!--/fig-->
-  and <!--fig:whir_meas_1_32_g24_kb-->93 kbytes<!--/fig-->.</p>
-
-  
-<p>The prover pays <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">g</span></span></span></span></span></span></span></span></span></span></span> evaluations of the grinding hash per merge, taken as the family's own
-  Merkle hash so that the merge circuit's check is one node per input. Each bit of grinding removes
-  about one opening in a hundred, so about a percent of the slices and of the prover, while the
-  grinding's cost doubles. The prover is least where the two cross: at 17 to 19 bits for families
-  with Poseidon trees (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> permutations are about <!--fig:grind_17_pct-->0.5<!--/fig--> percent
-  of a merge's prover at rate 1/8 and step rank 13, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span> about <!--fig:grind_20_pct-->4<!--/fig--> percent), and 12 to 18 bits for the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family and BitZ. The minimum is shallow, within
-  a percent from 16 to 20 bits.</p>
-
-  
-<p><!--guard:blake3_whir_grind_24:41c706-->With BLAKE3 trees, the default, the WHIR-type configurations take
-  24 bits, the most measured, since <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span> compressions are a small part of a merge spread over
-  tens of thousands of slices.<!--/guard--> The settings and the lower rates follow Ulrich
-  Haböck's questions. The capacity regime, which would halve the openings again, is not offered: its
-  conjectures were refuted in their strongest form, and what has been proved beyond the Johnson
-  bound since does not reach it (see <a href="#whir">WHIR and FRI</a>).</p>
+  measurements, and the configuration's label says which.
+  <a href="../security-analysis/hash-based-soundness.html#grinding">Grinding</a>, on the
+  hash-based soundness page, has the measurements and where the prover is least.</p>
 
   
 <h3 id="hashes-in-circuits"><a class="header" href="#hashes-in-circuits">Hashes in circuits</a></h3>
@@ -2399,7 +2473,7 @@
 
   
 <p>The default also asks that the conventional hash match the security floor. At those two floors
-  BLAKE3 does. At <a href="security-floors.html#the-170-bit-floor">the 170‑bit floor</a> the hash is BLAKE2b-384, or SHA3-384
+  BLAKE3 does. At <a href="../security-analysis/lattice-security-floors.html#the-170-bit-floor">the 170‑bit floor</a> the hash is BLAKE2b-384, or SHA3-384
   where its box is ticked, for the merge's transcript and for the hashes that this study chooses in
   an application. The option "conventional hashes only (BLAKE3)" keeps BLAKE3 at every floor. The
   170‑bit floor has no configuration under an arithmetic hash, whose instances are at 128 bits.</p>
@@ -2478,8 +2552,8 @@
   grow by a sixth with the larger batched witness, and the best grinding moves to 24 bits.<!--/guard--></p>
 
   
-<p><!--guard:blake3_native_configurations_unchanged,f2_prover_more_than_gold_blake3:50b8d2-->The
-  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family, BitZ and the binary-groups family hash with BLAKE3 already and do not
+<p><!--guard:blake3_native_configurations_unchanged,f2_prover_more_than_gold_blake3:8f538d-->The
+  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family, BitZ and the Flock-Akita family hash with BLAKE3 already and do not
   change, so under the default their comparison with Akita is like for like. At rate 1/8 the
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family's ARC configuration proves a merge in <!--fig:f2_1_8_prover-->1.0e9<!--/fig--> word
   multiplications for a proof of <!--fig:f2_1_8_kb-->240 kbytes<!--/fig-->, against Akita over its
@@ -2503,14 +2577,6 @@
   have <a href="#tachyon-transactions">the next section</a>.</p>
 
   
-<p id="one-step">A transaction that takes more than one step needs proof-carrying data, and a
-  deployment without it can use only the configurations that prove the transaction in one step.
-  Such a configuration may take longer than one with shorter steps. So that it is not hidden, the
-  dominance test counts taking one step as a requirement, beside the other three: a configuration
-  that proves the chosen transaction in one step is not dominated by one that takes more. The box
-  under the application list keeps only the configurations that prove it in one step.</p>
-
-  
 <p>The application is costed component by component in each family's own arithmetization, under
   the selected hash policy. The family's steps are then as many as hold it, rounded up, since a
   transaction smaller than a step pays a whole step. A slice of step rank <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> commits <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span></span></span></span></span></span></span>
@@ -2518,7 +2584,10 @@
   digits for BitZ and Kishu, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span> AND gates for the Boolean families, which have no step rank.
   Each step is committed at the family's per-step cost, which is the configuration's prover divided by its
   slices, and there are as many merges at the configuration's accumulation prover, the merge's commitments
-  and the fold's sum-checks. Kishu's step is one committed witness of a chosen length, which the merge and the
+  and the fold's sum-checks.</p>
+
+  
+<p>Kishu's step is one committed witness of a chosen length, which the merge and the
   application share: the merge's digits and the step's own transcript take the first part, and the
   application's nodes fill the rest, as many as fit. Its steps are a chain, and the first merge of a
   chain takes in a first step: it has no accumulator to fold with, so it is charged without the fold
@@ -2528,6 +2597,56 @@
   at their own number, at the configuration's cost per digit, since a zero digit costs the Ajtai hash and the
   range sum-check nothing. A merge's sum-checks run over the digits in use, and the mask runs over
   the whole step.</p>
+
+  
+<h4 id="no-pcd"><a class="header" href="#no-pcd">Without proof-carrying data</a></h4>
+
+  
+<p>A deployment may do without proof-carrying data. A transaction is then one proof,
+  so only the configurations that prove it in one step can be used. Such a configuration may take
+  longer than one with shorter steps. So that it is not hidden, the dominance test counts taking
+  one step as a requirement, beside the other three: a configuration that proves the chosen
+  transaction in one step is not dominated by one that takes more.</p>
+
+  
+<p>The checkbox under the application lists selects such a deployment. It keeps only the
+  configurations that prove each chosen transaction in one step. With no later step there is no
+  merge to pay for. There is also no aggregator to open the commitment, so the transaction prover
+  is charged the opening proof, where the configuration's own measure does not already include
+  it.</p>
+
+  
+<p>The model has a proof of a step alone for three families. Kishu's first step holds no merge
+  already, and is charged Akita's opening proof by the committed digit, which is an extrapolation
+  from one measurement of Akita's opening prover on a dense polynomial. BitZ and the
+  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family are priced at a proof of the step's own witness, whose prover's time
+  includes the opening, and are plotted at that proof's size. The
+  <a href="#plonk-fri">PLONK with FRI prototype</a> is such a proof as it is. For every other family
+  the model has no proof of a step alone, so the checkbox only selects their one-step
+  configurations, priced with a merge and without an opening proof.</p>
+
+  
+<p>With the checkbox ticked BitZ has one family, without ARC, in place of its two: a proof alone
+  is the same under either, and a rate or floor whose merge is outside the measured sizes has a
+  configuration all the same. BitZ's prover times are probably optimistic. They
+  rest on its proof of concept's measured commitment and opening, with the PIOP's share taken from
+  its paper's table for SHA-256 and multiplications modulo <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span>, where these circuits are
+  arithmetic in a field of 255 bits. Hinoki, an implementation of BitZ with BEEP
+  (<a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>),
+  reports <!--fig:hinoki_reported_lo_s-->0.705<!--/fig-->
+  to <!--fig:hinoki_reported_hi_s-->0.785<!--/fig--> s for the IronwoodJoinSplit on one thread of
+  another machine, without zero knowledge, and a proof
+  of <!--fig:hinoki_reported_kb-->76 kbytes<!--/fig-->.</p>
+
+  
+<p>An application that hands over a hardware wallet's leaf, or takes one in, has no configuration
+  with the checkbox ticked. Taking in a leaf is a merge. Its circuit holds the verifier of a fold,
+  with that verifier's Fiat–Shamir hash inside a circuit, and that is what a deployment with
+  no proof-carrying data avoids having to analyse. It is one merge and not a chain, which bounds the
+  depth of the recursion at one, but the question is the same.</p>
+
+  
+<h4 id="kishu-windows"><a class="header" href="#kishu-windows">Kishu's choice of windows</a></h4>
 
   
 <p>A Kishu configuration also chooses how wide the windows of an application's fixed-base multiplications
@@ -2911,171 +3030,14 @@
   parallelization of the fuse.</p>
 
   
-<h2 id="trust"><a class="header" href="#trust">How much to trust the Module-SIS parameters</a></h2>
-
-  
-<p>Akita's advantage over the hash-based route rests on Module-SIS, where that route rests on a
-  random oracle alone and Pedersen-IPA on the discrete logarithm. This section states what the
-  parameters assume and where the uncertainty sits.</p>
-
-  
-<h3 id="sizing-rule"><a class="header" href="#sizing-rule">The sizing rule</a></h3>
-
-  
-<p>Every matrix in Akita's catalog is sized so that the cheapest known attack on its Module-SIS
-  instance costs at least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span> operations under the quantum core-SVP model
-  of <a href="#ref-adps16">[ADPS16]</a>. That model charges <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.265</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span> for lattice reduction
-  with BKZ block size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> and ignores the polynomial factors.</p>
-
-  
-<p>The block size that reaches a given root Hermite factor is taken from the BKZ 2.0 analysis
-  of <a href="#ref-cn11">[CN11]</a>. Every instance in the catalog lands at block size 484 to 486,
-  in lattices of dimension 2,000 to 4,800. The catalog's own security check reports 128.26 bits on
-  each.</p>
-
-  
-<p>A cross-check with the maintained lattice estimator <a href="#ref-le">[LE]</a> agrees on the
-  ranks. The estimator is maintained; the paper that introduced
-  it, <a href="#ref-aps15">[APS15]</a>, is not, and its authors say so in a 2019 note. The estimator
-  costs BKZ as <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mord mathnormal">n</span></span></span></span> calls to an SVP oracle of the block size, with sieving
-  per <a href="#ref-bdgl16">[BDGL16]</a> classically and per <a href="#ref-lmvdp15">[LMvdP15]</a>
-  and <a href="#ref-laa16">[Laa16]</a> quantumly. It follows <a href="#ref-adps16">[ADPS16]</a> for
-  the primal attack, as <a href="#ref-agvw17">[AGVW17]</a> established, and leaves out the
-  dimensions for free of <a href="#ref-duc18">[Duc18]</a> and <a href="#ref-adh19">[ADH+19]</a>. The
-  same block size under other models:</p>
-
-  
-<div class="tablewrap narrow">
-<table>
-<thead>
-<tr><th>Cost model</th><th class="num">Bits at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> = <!--fig:block_128-->484<!--/fig-->, the 128‑bit floor</th><th class="num">At <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> = <!--fig:block_147-->556<!--/fig-->, the 147‑bit floor</th><th class="num">At <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> = <!--fig:block_170-->642<!--/fig-->, the 170‑bit floor</th><th>Source</th></tr>
-</thead>
-<tbody>
-    
-<tr><td>classical sieving, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.292</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span></td><td class="num"><!--fig:bits_classical_128-->141<!--/fig--></td><td class="num"><!--fig:bits_classical_147-->162<!--/fig--></td><td class="num"><!--fig:bits_classical_170-->187<!--/fig--></td><td><a href="#ref-bdgl16">[BDGL16]</a></td></tr>
-
-    
-<tr><td>quantum sieving, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.265</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span>, the floors used</td><td class="num"><!--fig:bits_quantum_128-->128<!--/fig--></td><td class="num"><!--fig:bits_quantum_147-->147<!--/fig--></td><td class="num"><!--fig:bits_quantum_170-->170<!--/fig--></td><td><a href="#ref-laa16">[Laa16]</a>, as adopted in <a href="#ref-adps16">[ADPS16]</a></td></tr>
-
-    
-<tr><td>"paranoid" lower bound, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.2075</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span></td><td class="num"><!--fig:bits_paranoid_128-->100<!--/fig--></td><td class="num"><!--fig:bits_paranoid_147-->115<!--/fig--></td><td class="num"><!--fig:bits_paranoid_170-->133<!--/fig--></td><td><a href="#ref-adps16">[ADPS16]</a></td></tr>
-
-  </tbody>
-</table>
-</div>
-
-  
-<p>For calibration, ML-DSA <a href="#ref-fips204">[FIPS204]</a>, the standardized Dilithium, sizes
-  its SIS instances at block sizes of about 423, 638 and 909 for its three security
-  levels <a href="#ref-dil21">[Dil21]</a>. <!--guard:floors_between_mldsa_levels:f6782e-->These parameters
-  therefore sit between its levels 2 and 3 on the same model, at the 128‑bit and 147‑bit floors. The 170‑bit floor's
-  block size is just above that of level 3.<!--/guard--></p>
-
-  
-<h3 id="uncertainty"><a class="header" href="#uncertainty">Where the uncertainty sits</a></h3>
-
-  
-<p>Three places, in decreasing order of concern.</p>
-
-  
-<ul>
-    
-<li><em>Proof-level slack, not the assumption.</em> Lattice schemes have slipped before by
-    sizing for honest norms rather than the extractor's. Akita sizes for the extractor's collision
-    bound, which is why the masked variant needs a rank of 340 field elements against 143. But the knowledge-soundness
-    proof in the quantum random-oracle model is still in progress. And the decoupled commitment
-    modulus has no soundness argument yet beyond the LaBinius analogue. A gap of that kind moves
-    parameters by a lot, not by twenty bits.</li>
-
-    
-<li><em>The instantiation is unusual.</em> Ring dimension 64 with 128‑bit or 255‑bit moduli,
-    compression rings of dimension 8 and 4, and norm bounds up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">48</span></span></span></span></span></span></span></span></span></span></span></span> are far from the regime
-    of the standardized schemes. No practical attack exploits module structure beyond constant
-    factors. One quantum algorithm does exploit it <a href="#ref-ant26">[Ant26]</a>: for module
-    lattices of polylogarithmic rank over power-of-two cyclotomic rings, which Akita's rings are, it
-    claims a running time that is quasi-polynomial in the dimension, and it covers Module-SIS with
-    few columns and a large modulus. Its authors call it galactic: the bounds are asymptotic, and
-    the algorithm is not practical at the parameters of ML-KEM and ML-DSA. So it is no threat at
-    these block sizes. Module-SIS has a worst-case reduction <a href="#ref-ls15">[LS15]</a>, and the quantum attacks on
-    ideal lattices <a href="#ref-cdw17">[CDW17]</a> need principal ideals, which modules of rank 64
-    and more do not present. But there is less cryptanalytic attention on this corner, and the
-    <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">∞</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> bounds take their own estimator route.</li>
-
-    
-<li><em>The cost model.</em> Core-SVP is already a lower-bound style model. Refinements since
-    2016, such as the dimensions for free of <a href="#ref-duc18">[Duc18]</a>, have moved concrete
-    estimates by ten to twenty bits either way. The disputed dual-attack improvements
-    of <a href="#ref-matzov22">[MATZOV22]</a>, reassessed in <a href="#ref-dp23">[DP23]</a>, concern
-    LWE rather than SIS, which is attacked through the primal
-    route. <!--guard:floors_block_sizes:158d62-->A 147‑bit quantum floor
-    is <!--fig:bits_classical_147-->162<!--/fig--> classical bits, and the paranoid model still
-    gives <!--fig:bits_paranoid_147-->115<!--/fig-->; at 128 bits, <!--fig:bits_classical_128-->141<!--/fig-->
-    and <!--fig:bits_paranoid_128-->100<!--/fig-->.<!--/guard--></li>
-
-  </ul>
-
-  
-<h3 id="other-assumptions"><a class="header" href="#other-assumptions">Against the other assumptions</a></h3>
-
-  
-<p>The hash-based route's assumption is weaker in the good sense: a random oracle and collision
-  resistance only. Its soundness risk is concentrated in the proximity-gap conjectures, which is
-  exactly where the 2025 refutations landed. So every hash-based configuration here takes its query counts
-  from the proven Johnson regime. The configurations derived from BEEP rest on an analysis of November 2026
-  that no implementation uses yet, which is why they are ranked with the strongest assumption.</p>
-
-  
-<p>Pedersen-IPA rests on the discrete logarithm on Pasta, about 126 classical bits and nothing
-  against a quantum adversary. So the fair statement is that Akita dominates on efficiency while
-  adding one assumption whose concrete hardness is estimated rather than proven. That assumption has
-  SIS studied since <a href="#ref-ajt96">[Ajt96]</a>, Module-SIS
-  since <a href="#ref-ls15">[LS15]</a>, and standardization behind it.</p>
-
-  
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 
   
 <ul>
     
-<li id="ref-adh19">[ADH+19] Martin R. Albrecht, Léo Ducas, Gottfried Herold, Elena Kirshanova,
-    Eamonn W. Postlethwaite, Marc Stevens. The general sieve kernel and new records in lattice
-    reduction. EUROCRYPT
-    2019. <a href="https://eprint.iacr.org/2019/089">eprint.iacr.org/2019/089</a></li>
-
-    
-<li id="ref-adps16">[ADPS16] Erdem Alkim, Léo Ducas, Thomas Pöppelmann, Peter Schwabe.
-    Post-quantum key exchange: a new hope. USENIX Security
-    2016. <a href="https://eprint.iacr.org/2015/1092">eprint.iacr.org/2015/1092</a></li>
-
-    
 <li id="ref-agk26">[AGK+26] Alexander Abdugafarov, Albert Garreta, Amit Kumar, Michał Osadnik,
     Psi Vesely, Ilia Vlasov, Kai Zhe Zheng. Zinc+: SNARKs for polynomial rings.
     2026. <a href="https://eprint.iacr.org/2026/855">eprint.iacr.org/2026/855</a></li>
-
-    
-<li id="ref-agvw17">[AGVW17] Martin R. Albrecht, Florian Göpfert, Fernando Virdia, Thomas
-    Wunderer. Revisiting the expected cost of solving uSVP and applications to LWE. ASIACRYPT
-    2017. <a href="https://eprint.iacr.org/2017/815">eprint.iacr.org/2017/815</a></li>
-
-    
-<li id="ref-ajt96">[Ajt96] Miklós Ajtai. Generating hard instances of lattice problems. STOC
-    1996. <a href="https://doi.org/10.1145/237814.237838">doi:10.1145/237814.237838</a></li>
-
-    
-<li id="ref-ant26">[Ant26] Anthropic. Galactic quasi-polynomial quantum algorithms for integral
-    and module lattices. November
-    2026. <a href="https://raw.githubusercontent.com/anthropics/formal-math/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf">github.com/anthropics/formal-math</a></li>
-
-    
-<li id="ref-aps15">[APS15] Martin R. Albrecht, Rachel Player, Sam Scott. On the concrete
-    hardness of Learning with Errors. J. Math. Cryptol. 9(3),
-    2015. <a href="https://eprint.iacr.org/2015/046">eprint.iacr.org/2015/046</a>. Marked outdated
-    by its authors in 2019; see [LE] and [Pla18].</li>
-
-    
-<li id="ref-bdgl16">[BDGL16] Anja Becker, Léo Ducas, Nicolas Gama, Thijs Laarhoven. New
-    directions in nearest neighbor searching with applications to lattice sieving. SODA
-    2016. <a href="https://eprint.iacr.org/2015/1128">eprint.iacr.org/2015/1128</a></li>
 
     
 <li id="ref-bg26">[BG26] Remco Bloemen, Albert Garreta. BEEP: IOPPs from List Decoding with
@@ -3093,19 +3055,9 @@
     2026. <a href="https://arxiv.org/abs/2607.27491">arXiv:2607.27491</a></li>
 
     
-<li id="ref-cdw17">[CDW17] Ronald Cramer, Léo Ducas, Benjamin Wesolowski. Short Stickelberger
-    class relations and application to Ideal-SVP. EUROCRYPT
-    2017. <a href="https://eprint.iacr.org/2016/885">eprint.iacr.org/2016/885</a></li>
-
-    
 <li id="ref-cfw26">[CFW26] Alessandro Chiesa, Giacomo Fenzi, Guy Weissenberg. Zero-knowledge
     IOPPs for constrained interleaved codes.
     2026. <a href="https://eprint.iacr.org/2026/391">eprint.iacr.org/2026/391</a>. Zook.</li>
-
-    
-<li id="ref-cn11">[CN11] Yuanmi Chen, Phong Q. Nguyen. BKZ 2.0: better lattice security
-    estimates. ASIACRYPT
-    2011. <a href="https://doi.org/10.1007/978-3-642-25385-0_1">doi:10.1007/978-3-642-25385-0_1</a></li>
 
     
 <li id="ref-cs25">[CS25] Elizabeth Crites, Alistair Stewart. On Reed–Solomon Proximity Gaps
@@ -3124,12 +3076,6 @@
     2020. <a href="https://arxiv.org/abs/2008.03855">arXiv:2008.03855</a></li>
 
     
-<li id="ref-dil21">[Dil21] Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, Peter
-    Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS-Dilithium: algorithm specifications and
-    supporting documentation, version 3.1,
-    2021. <a href="https://pq-crystals.org/dilithium/data/dilithium-specification-round3-20210208.pdf">pq-crystals.org</a></li>
-
-    
 <li id="ref-dkt26">[DKT26] Quang Dao, Scott Duke Kominers, Justin Thaler. Reed-Solomon Codes
     Beyond Johnson: Efficient Decoding and Smaller Cryptographic Proofs. Cryptology ePrint Archive,
     Paper 2026/2056,
@@ -3142,28 +3088,14 @@
     2026. <a href="https://eprint.iacr.org/2026/2424">eprint.iacr.org/2026/2424</a></li>
 
     
-<li id="ref-dp23">[DP23] Léo Ducas, Ludo Pulles. Does the dual-sieve attack on Learning with
-    Errors even work? CRYPTO
-    2023. <a href="https://eprint.iacr.org/2023/302">eprint.iacr.org/2023/302</a></li>
-
-    
 <li id="ref-dp24">[DP24] Benjamin E. Diamond, Jim Posen. Polylogarithmic proofs for multilinears
     over binary towers.
     2024. <a href="https://eprint.iacr.org/2024/504">eprint.iacr.org/2024/504</a>. FRI-Binius.</li>
 
     
-<li id="ref-duc18">[Duc18] Léo Ducas. Shortest vector from lattice sieving: a few dimensions for
-    free. EUROCRYPT
-    2018. <a href="https://eprint.iacr.org/2017/999">eprint.iacr.org/2017/999</a></li>
-
-    
 <li id="ref-eip8288">[EIP-8288] Vitalik Buterin, Thomas Coratger. EIP-8288: in-mempool signature
     and proof aggregation. Draft,
     2026. <a href="https://eips.ethereum.org/EIPS/eip-8288">eips.ethereum.org/EIPS/eip-8288</a></li>
-
-    
-<li id="ref-fips204">[FIPS204] NIST. Module-Lattice-Based Digital Signature Standard. FIPS 204,
-    2024. <a href="https://doi.org/10.6028/NIST.FIPS.204">doi:10.6028/NIST.FIPS.204</a></li>
 
     
 <li id="ref-hls18">[HLS18] Andreas Hülsing, Tanja Lange, Kit Smeets. Rounded Gaussians: fast and
@@ -3180,38 +3112,15 @@
     2016. <a href="https://arxiv.org/abs/1303.6257">arXiv:1303.6257</a></li>
 
     
-<li id="ref-laa16">[Laa16] Thijs Laarhoven. Search problems in cryptography: from fingerprinting
-    to lattice sieving. PhD thesis, Eindhoven University of Technology, 2016.</li>
-
-    
-<li id="ref-le">[LE] Martin R. Albrecht et al. The lattice
-    estimator. <a href="https://github.com/malb/lattice-estimator">github.com/malb/lattice-estimator</a>.
-    Its SIS module is what the cross-check used.</li>
-
-    
 <li id="ref-lit26">[Lit26] Ivan Litteri. Dependency frames for leanSPHINCS signatures. Draft
     EIP-8504,
     2026. <a href="https://github.com/ethereum/EIPs/pull/12672">ethereum/EIPs#12672</a></li>
-
-    
-<li id="ref-lmvdp15">[LMvdP15] Thijs Laarhoven, Michele Mosca, Joop van de Pol. Finding shortest
-    lattice vectors faster using quantum search. Des. Codes Cryptogr. 77,
-    2015. <a href="https://eprint.iacr.org/2014/907">eprint.iacr.org/2014/907</a></li>
-
-    
-<li id="ref-ls15">[LS15] Adeline Langlois, Damien Stehlé. Worst-case to average-case reductions
-    for module lattices. Des. Codes Cryptogr. 75(3),
-    2015. <a href="https://eprint.iacr.org/2012/090">eprint.iacr.org/2012/090</a></li>
 
     
 <li id="ref-ltdz02">[LTDZ02] Marco Laumanns, Lothar Thiele, Kalyanmoy Deb, Eckart Zitzler.
     Combining Convergence and Diversity in Evolutionary Multiobjective Optimization. Evolutionary
     Computation 10(3), 263–282,
     2002. <a href="https://eckartzitzler.ch/img/publications/ltdz2002a.pdf">eckartzitzler.ch/img/publications/ltdz2002a.pdf</a></li>
-
-    
-<li id="ref-matzov22">[MATZOV22] MATZOV. Report on the security of LWE: improved dual lattice
-    attack. Zenodo, 2022.</li>
 
     
 <li id="ref-os26">[OS26] Michał Osadnik, Gregor Seiler. LaBinius: fast lattice-based binary
@@ -3245,7 +3154,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js" integrity="sha512-2yjH2FQFIKp1XQ8nSWes+7/zWAPc9qfDolxFGJV1BUO7/+YIAPh1jICUN6TaA+VVlfabERCqo1Hji0yYTFtDew==" crossorigin="anonymous"></script>
 <script src="pareto-data.js"></script>
 <script src="pareto.js"></script>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -3255,7 +3164,7 @@
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../proof-systems/security-floors.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../proof-systems/kishu.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -3269,7 +3178,7 @@
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../proof-systems/security-floors.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../proof-systems/kishu.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

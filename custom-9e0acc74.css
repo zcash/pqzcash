@@ -450,6 +450,16 @@ em {
     margin-top: 3.5rem;
 }
 
+/* The browser's sizes for the lower headings are the body's and smaller (1em and 0.83em),
+   which reads as less than the text they head. */
+.content h4 {
+    font-size: 1.1em;
+}
+
+.content h5 {
+    font-size: 1em;
+}
+
 .menu-title {
     font-family: 'raleway', 'Open Sans', sans-serif;
     font-weight: 400;

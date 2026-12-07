@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-6af9ad67.js"></script>
+        <script src="../../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -255,40 +255,42 @@ it, so that its cost can be seen under any family and floor.</p>
 authorizes. The verifier is then a circuit by itself, and the frontier page’s transaction list has
 it. It is <!--fig:app_bonsai_kishu-->16.5 million<!--/fig--> digits in
 Kishu, <!--fig:app_bonsai_bitz-->15.5 million<!--/fig--> bits in BitZ,
-and <!--fig:app_bonsai_flock-->15.5 million<!--/fig--> AND gates in Flock. Kishu in one step, and
-BitZ and Flock each at its best configuration, at the 147-bit floor with zero knowledge, on one
-core:</p>
+and <!--fig:app_bonsai_flock-->15.5 million<!--/fig--> AND gates in Flock. Kishu and BitZ in one
+proof, with <a href="../../proof-systems/pcs-frontier.html#no-pcd">no proof-carrying data</a>, and Flock at its best
+configuration, at the 147-bit floor with zero knowledge, on one core:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Proof system</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
 </thead>
 <tbody>
-<tr><td>Kishu, in one step</td><td>1</td><td><!--fig:tx_bonsai_one_step_s-->0.457<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_kb-->76 kbytes<!--/fig--></td></tr>
-<tr><td>BitZ with ARC</td><td><!--fig:tx_bonsai_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_bonsai_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_bonsai_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+<tr><td>Kishu, in one proof</td><td>1</td><td><!--fig:tx_bonsai_one_step_s-->0.623<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+<tr><td>BitZ, in one proof</td><td><!--fig:tx_bonsai_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_bonsai_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_bonsai_bitz_zk_kb-->342 kbytes<!--/fig--></td></tr>
 <tr><td>Flock with ARC</td><td><!--fig:tx_bonsai_flock_zk_steps-->4<!--/fig--></td><td><!--fig:tx_bonsai_flock_zk_s-->1.29<!--/fig--> s</td><td><!--fig:tx_bonsai_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
 </tbody>
 </table>
 </div>
-<p>A deployment without proof-carrying data proves the verifier in one
-step. <!--guard:bonsai_one_step:c26466-->Kishu’s row and BitZ’s are in one step, Flock has no
-configuration that is, and Kishu’s takes the least time.<!--/guard--> The 170-bit floor is a lattice
-floor: BitZ and Flock are hash-based and have no level that matches it. Kishu in one step at each
-floor:</p>
+<p>A deployment with no proof-carrying data proves the verifier in one step, with no merge, and makes
+the opening proof itself. <!--guard:bonsai_one_step:cff260-->Kishu’s row and BitZ’s are such a
+proof, Flock has no configuration that proves the verifier in one step, and BitZ’s takes the least
+time.<!--/guard--> BitZ’s time is probably optimistic, as <a href="../../interim-pq-protocol/shielded/ironwood-joinsplit.html#what-it-costs-to-prove">the IronwoodJoinSplit’s
+page</a> explains. The 170-bit floor is a
+lattice floor: BitZ and Flock are hash-based and have no level that matches it. Kishu in one proof
+at each floor:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Floor</th><th>Step</th><th>Time</th><th>Proof</th></tr>
 </thead>
 <tbody>
-<tr><td>170 bits</td><td><!--fig:tx_bonsai_level3_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_bonsai_level3_one_step_s-->0.550<!--/fig--> s</td><td><!--fig:tx_bonsai_level3_one_step_kb-->89 kbytes<!--/fig--></td></tr>
-<tr><td>147 bits</td><td><!--fig:tx_bonsai_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_bonsai_one_step_s-->0.457<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+<tr><td>170 bits</td><td><!--fig:tx_bonsai_level3_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_bonsai_level3_one_step_s-->0.716<!--/fig--> s</td><td><!--fig:tx_bonsai_level3_one_step_kb-->89 kbytes<!--/fig--></td></tr>
+<tr><td>147 bits</td><td><!--fig:tx_bonsai_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_bonsai_one_step_s-->0.623<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_kb-->76 kbytes<!--/fig--></td></tr>
 </tbody>
 </table>
 </div>
 <p>At the 170-bit floor that
-is <!--guard:bonsai_over_ironwood_joinsplit:02e4fc--><!--fig:bonsai_over_ironwood_joinsplit_x-->2.4<!--/fig-->
-times Kishu’s one step of <a href="../../statements/ironwood-joinsplit.html">the IronwoodJoinSplit</a>.<!--/guard--></p>
+is <!--guard:bonsai_over_ironwood_joinsplit:02e4fc--><!--fig:bonsai_over_ironwood_joinsplit_x-->2.5<!--/fig-->
+times Kishu’s one proof of <a href="../../interim-pq-protocol/shielded/ironwood-joinsplit.html">the IronwoodJoinSplit</a>.<!--/guard--></p>
 <h2 id="other-hashes"><a class="header" href="#other-hashes">Other hashes</a></h2>
 <p>Three variants give what other hashes would cost, each against Bonsai: the specification’s SHA-256
 and SHA-512; BLAKE3 in place of BLAKE2s; and BLAKE2b-256 in place of BLAKE2s. The variants with
@@ -303,25 +305,26 @@ with SHA-2, since its message schedule XORs its message words. With BLAKE2b-256 
 fits one block, so there are <!--fig:bonsai_blake2b_narrow_compressions-->439<!--/fig-->
 compressions of the narrow hash where BLAKE2s
 takes <!--fig:bonsai_blake2s_compressions-->442<!--/fig-->, but each is a compression of BLAKE2b.</p>
-<p>With zero knowledge, on one core, Kishu in one step and BitZ and Flock at their best
-configurations:</p>
+<p>With zero knowledge, on one core, Kishu and BitZ in one proof where one step holds the verifier,
+and Flock at its best configuration:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Hashes</th><th>Kishu, 170 bits</th><th>Kishu, 147 bits</th><th>BitZ, 147 bits</th><th>Flock, 147 bits</th></tr>
 </thead>
 <tbody>
-<tr><td>BLAKE2s and BLAKE2b-512: Bonsai</td><td><!--fig:tx_bonsai_level3_one_step_s-->0.550<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_s-->0.457<!--/fig--> s</td><td><!--fig:tx_bonsai_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_bonsai_flock_zk_s-->1.29<!--/fig--> s</td></tr>
-<tr><td>SHA-256 and SHA-512</td><td><!--fig:tx_bonsai_sha2_level3_one_step_s-->0.585<!--/fig--> s, <!--fig:tx_bonsai_sha2_level3_more_pct-->6<!--/fig-->% more</td><td><!--fig:tx_bonsai_sha2_one_step_s-->0.493<!--/fig--> s, <!--fig:tx_bonsai_sha2_more_pct-->8<!--/fig-->% more</td><td><!--fig:tx_bonsai_sha2_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_bonsai_sha2_flock_zk_s-->1.93<!--/fig--> s</td></tr>
-<tr><td>BLAKE3 and BLAKE2b-512</td><td><!--fig:tx_bonsai_blake3_level3_one_step_s-->0.468<!--/fig--> s, <!--fig:tx_bonsai_blake3_level3_saving_pct-->15<!--/fig-->% less</td><td><!--fig:tx_bonsai_blake3_one_step_s-->0.400<!--/fig--> s, <!--fig:tx_bonsai_blake3_saving_pct-->13<!--/fig-->% less</td><td><!--fig:tx_bonsai_blake3_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_bonsai_blake3_flock_zk_s-->1.29<!--/fig--> s</td></tr>
-<tr><td>BLAKE2b-256 and BLAKE2b-512</td><td><!--fig:tx_bonsai_blake2b_level3_one_step_s-->0.824<!--/fig--> s, <!--fig:tx_bonsai_blake2b_level3_more_pct-->50<!--/fig-->% more</td><td><!--fig:tx_bonsai_blake2b_one_step_s-->0.735<!--/fig--> s, <!--fig:tx_bonsai_blake2b_more_pct-->61<!--/fig-->% more</td><td><!--fig:tx_bonsai_blake2b_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_bonsai_blake2b_flock_zk_s-->1.93<!--/fig--> s</td></tr>
+<tr><td>BLAKE2s and BLAKE2b-512: Bonsai</td><td><!--fig:tx_bonsai_level3_one_step_s-->0.716<!--/fig--> s</td><td><!--fig:tx_bonsai_one_step_s-->0.623<!--/fig--> s</td><td><!--fig:tx_bonsai_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_bonsai_flock_zk_s-->1.29<!--/fig--> s</td></tr>
+<tr><td>SHA-256 and SHA-512</td><td><!--fig:tx_bonsai_sha2_level3_one_step_s-->0.749<!--/fig--> s, <!--fig:tx_bonsai_sha2_level3_more_pct-->5<!--/fig-->% more</td><td><!--fig:tx_bonsai_sha2_one_step_s-->0.657<!--/fig--> s, <!--fig:tx_bonsai_sha2_more_pct-->5<!--/fig-->% more</td><td><!--fig:tx_bonsai_sha2_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_bonsai_sha2_flock_zk_s-->1.93<!--/fig--> s</td></tr>
+<tr><td>BLAKE3 and BLAKE2b-512</td><td><!--fig:tx_bonsai_blake3_level3_one_step_s-->0.613<!--/fig--> s, <!--fig:tx_bonsai_blake3_level3_saving_pct-->14<!--/fig-->% less</td><td><!--fig:tx_bonsai_blake3_one_step_s-->0.545<!--/fig--> s, <!--fig:tx_bonsai_blake3_saving_pct-->13<!--/fig-->% less</td><td><!--fig:tx_bonsai_blake3_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_bonsai_blake3_flock_zk_s-->1.29<!--/fig--> s</td></tr>
+<tr><td>BLAKE2b-256 and BLAKE2b-512</td><td><!--fig:tx_bonsai_blake2b_level3_one_step_s-->1.09<!--/fig--> s, <!--fig:tx_bonsai_blake2b_level3_more_pct-->52<!--/fig-->% more</td><td><!--fig:tx_bonsai_blake2b_one_step_s-->1.000<!--/fig--> s, <!--fig:tx_bonsai_blake2b_more_pct-->60<!--/fig-->% more</td><td><!--fig:tx_bonsai_blake2b_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_bonsai_blake2b_flock_zk_s-->1.93<!--/fig--> s</td></tr>
 </tbody>
 </table>
 </div>
 <p>In Kishu <!--guard:bonsai_variants_kishu:a250c7-->the variant with BLAKE3 costs less than Bonsai,
 the one with SHA-256 and SHA-512 more, and the one with BLAKE2b-256 more again.<!--/guard--> In BitZ
-and in Flock <!--guard:bonsai_variants_others:bba058-->the variant with BLAKE3 costs the same as
-Bonsai, and the other two cost more.<!--/guard--> A difference there is in whole steps.</p>
+and in Flock <!--guard:bonsai_variants_others:3a18ad-->the variant with BLAKE3 costs the same as
+Bonsai, and the other two cost more. In BitZ those two do not fit one step, and are two steps with
+proof-carrying data.<!--/guard--> A difference in Flock is in whole steps.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>
 <li><a id="ref-bonsai"></a>[Bonsai] Valar Group. Bonsai (ZPQ-SHA2-160): experimental hash-based
@@ -331,7 +334,7 @@ specification, <code>docs/spec.md</code>, for the hash calls.</li>
 SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost. IEEE Symposium on Security and Privacy
 2023. <a href="https://eprint.iacr.org/2022/778">https://eprint.iacr.org/2022/778</a></li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

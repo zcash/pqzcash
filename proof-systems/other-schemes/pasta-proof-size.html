@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-6af9ad67.js"></script>
+        <script src="../../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -779,8 +779,8 @@ is <!--fig:bitz_udr_25_r1_kb-->304 kbytes<!--/fig--> at rate 1/2
 and <!--fig:bitz_udr_25_r3_kb-->257 kbytes<!--/fig--> at 1/8, and lower rates only deepen the Merkle
 paths. At the Johnson bound the implementation certifies only 118 bits, its level-0 binding in a
 128-bit field. BEEP (ePrint 2026/2930) is the analysis that reaches 128 bits there, with several
-out-of-domain samples before each fold. No implementation of it exists; the frontier page derives
-configurations from it, at the 128-bit floor, where the stand-alone proof
+out-of-domain samples before each fold. The proof of concept does not implement it; the frontier
+page derives configurations from it, at the 128-bit floor, where the stand-alone proof
 is <!--fig:bitz_beep_25_r3_kb-->150 kbytes<!--/fig--> at rate 1/8
 and <!--fig:bitz_beep_25_r6_kb-->126 kbytes<!--/fig--> at 1/64. The figures below are the certified
 ones. With its hybrid SNARK’s PIOPs added, BitZ with ARC at step rank 13 and rate 1/8 comes
@@ -936,7 +936,7 @@ dimension of each table, where it is about 60. The q64 and Goldilocks tables eac
 cells with no secure width at all. But a re-plan at 150 bits cannot run. Akita’s compression chain
 is built from rank-one maps, and at the catalog’s geometry its first map, at ring dimension 16 and
 width 4,096, certifies at 147.3 bits; the 150-bit cell allows width 3,806. A higher floor needs
-another chain, as the frontier page’s <a href="../security-floors.html#the-170-bit-floor">170-bit security floor</a>
+another chain, as the frontier page’s <a href="../../security-analysis/lattice-security-floors.html#the-170-bit-floor">170-bit security floor</a>
 has. So the floor is 147 bits, the most the rank-one maps allow. At that floor Akita’s catalog is
 re-planned by its own planner, in a checkout whose single policy, runtime width tables and
 compression cells are retargeted to 147 bits (2026-11-12). The page’s openings there are therefore
@@ -1004,7 +1004,7 @@ Des. Codes Cryptogr. 75(3), 2015. <a href="https://eprint.iacr.org/2012/090">htt
 <li>[Pla18] Rachel Player. Parameter selection in lattice-based cryptography. PhD thesis, Royal
 Holloway, University of London, 2018.</li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -1014,7 +1014,7 @@ Holloway, University of London, 2018.</li>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../../proof-systems/other-schemes/pasta-q64-soundness.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../../proof-systems/regenerating.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -1028,7 +1028,7 @@ Holloway, University of London, 2018.</li>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../../proof-systems/other-schemes/pasta-q64-soundness.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../../proof-systems/regenerating.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

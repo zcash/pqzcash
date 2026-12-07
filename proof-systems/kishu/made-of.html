@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-6af9ad67.js"></script>
+        <script src="../../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -520,7 +520,7 @@ BLAKE3’s keyed mode partitions the compression function’s inputs by length a
 inputs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>, the number of input bytes in the block and the domain-separation flags
 (<a href="#ref-oanw20">[OANW20]</a>, §2.2). So the output of a call on a short block is never the chaining
 value of a longer transcript.</p>
-<p>This chain is BLAKE3’s arrangement alone. At the frontier page’s <a href="../security-floors.html#the-170-bit-floor">170-bit security
+<p>This chain is BLAKE3’s arrangement alone. At the frontier page’s <a href="../../security-analysis/lattice-security-floors.html#the-170-bit-floor">170-bit security
 floor</a> the transcript’s hash is BLAKE2b-384, or SHA3-384, used
 as it is specified. BLAKE2b is already a chain of compressions, over 128-byte blocks, with no tree
 above them, and SHA3-384 is a sponge.</p>
@@ -673,7 +673,7 @@ a high-performance lattice-based polynomial commitment scheme.
 Wilcox-O’Hearn. BLAKE3: one function, fast everywhere. 2020.
 <a href="https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf">https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf</a></li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

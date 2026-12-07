@@ -12,34 +12,34 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="../favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
-        <link rel="stylesheet" href="../css/variables-8adf115d.css">
-        <link rel="stylesheet" href="../css/general-e96d0476.css">
-        <link rel="stylesheet" href="../css/chrome-d279d366.css">
-        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
-        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
-        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
         <script>
-            const path_to_root = "../";
+            const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6af9ad67.js"></script>
+        <script src="../../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -106,7 +106,7 @@
             <!-- populated by js -->
             <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
             <noscript>
-                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
             </noscript>
             <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
                 <div class="sidebar-resize-indicator"></div>
@@ -141,7 +141,7 @@
                     <h1 class="menu-title">Post-Quantum Zcash</h1>
 
                     <div class="right-buttons">
-                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
                             <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
                         </a>
 
@@ -260,7 +260,7 @@ Flock <!--fig:app_ironwood_joinsplit_flock-->2,550 million<!--/fig--> AND gates
 takes one arithmetization as its example, Kishu’s by the fingerprint route, and its counts are in
 digits. In Kishu the circuit
 is <!--fig:app_ironwood_joinsplit_level3_kishu-->5.72 million<!--/fig--> digits at the 170-bit
-<a href="../proof-systems/security-floors.html">security floor</a> with BLAKE2b-384,
+<a href="../../security-analysis/lattice-security-floors.html">security floor</a> with BLAKE2b-384,
 and <!--fig:app_ironwood_joinsplit_kishu-->4.98 million<!--/fig--> at the 147-bit floor with BLAKE3.
 The floors differ in the hash of the rehashed tree alone.</p>
 <div class="table-wrapper">
@@ -292,53 +292,68 @@ circuit: <!--fig:ironwood_joinsplit_outputs_pct-->20<!--/fig-->% at the 147-bit 
 multiplexer of a field element, or for the condition that an incoming viewing key is not <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</p>
 <h2 id="what-it-costs-to-prove"><a class="header" href="#what-it-costs-to-prove">What it costs to prove</a></h2>
 <p>No proof system has been selected for this circuit. The frontier page’s transaction list has it, so
-that its cost can be seen under any family and floor. Three families compete. Kishu is given here in
-one step, and BitZ and Flock each at its best configuration, at the 147-bit floor with BLAKE3 and
-with zero knowledge, on one core:</p>
+that its cost can be seen under any family and floor. Three families compete. Kishu and BitZ are
+given here in one proof, with <a href="../../proof-systems/pcs-frontier.html#no-pcd">no proof-carrying data</a>, and Flock at
+its best configuration, at the 147-bit floor with BLAKE3 and with zero knowledge, on one core:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Proof system</th><th>Circuit</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
 </thead>
 <tbody>
-<tr><td>Kishu, in one step</td><td><!--fig:app_ironwood_joinsplit_kishu-->4.98 million<!--/fig--> digits</td><td>1</td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.164<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->75 kbytes<!--/fig--></td></tr>
-<tr><td>BitZ with ARC</td><td><!--fig:app_ironwood_joinsplit_bitz-->13.0 million<!--/fig--> bits</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.625<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+<tr><td>Kishu, in one proof</td><td><!--fig:app_ironwood_joinsplit_kishu-->4.98 million<!--/fig--> digits</td><td>1</td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.214<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->75 kbytes<!--/fig--></td></tr>
+<tr><td>BitZ, in one proof</td><td><!--fig:app_ironwood_joinsplit_bitz-->13.0 million<!--/fig--> bits</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->342 kbytes<!--/fig--></td></tr>
 <tr><td>Flock with ARC</td><td><!--fig:app_ironwood_joinsplit_flock-->2,550 million<!--/fig--> AND gates</td><td><!--fig:tx_ironwood_joinsplit_flock_zk_steps-->610<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_flock_zk_s-->196<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
 </tbody>
 </table>
 </div>
-<p>So <!--guard:ironwood_joinsplit_families:c56ca7-->Kishu takes the least time and has the smallest
-proof, BitZ is next, in one step too, and Flock takes over a hundred times as long as
-BitZ.<!--/guard--> Most of the circuit is arithmetic on the Pallas curve, for Ironwood’s keys and
-commitments, and a Boolean circuit pays for that arithmetic gate by gate. The 170-bit floor is a
-lattice floor: BitZ and Flock are hash-based and have no level that matches it.</p>
+<p>So <!--guard:ironwood_joinsplit_families:e3b5f4-->BitZ takes the least time, Kishu is next and has
+the smallest proof, and Flock, which has no configuration that proves the circuit in one step, takes
+over a hundred times as long as either.<!--/guard--> A proof with no proof-carrying data holds no
+merge, and its time includes the opening proof, which there is no aggregator to make. BitZ’s time is
+probably optimistic. It rests on its proof of concept’s measured commitment and opening, with its
+PIOP’s share taken from its paper’s table for another workload. Hinoki, an implementation of BitZ
+with BEEP for a circuit of this statement with a BLAKE3 tree
+(<a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>),
+reports <!--fig:hinoki_reported_lo_s-->0.705<!--/fig-->
+to <!--fig:hinoki_reported_hi_s-->0.785<!--/fig--> s on one thread of another machine, without zero
+knowledge, <!--guard:bitz_probably_optimistic:026c70-->which is over five times the model’s figure
+for BitZ.<!--/guard--> Its proof is <!--fig:hinoki_reported_kb-->76 kbytes<!--/fig-->. Most of the
+circuit is arithmetic on the Pallas curve, for Ironwood’s keys and commitments, and a Boolean
+circuit pays for that arithmetic gate by gate. The 170-bit floor is a lattice floor: BitZ and Flock
+are hash-based and have no level that matches it.</p>
 <h3 id="in-one-step"><a class="header" href="#in-one-step">In one step</a></h3>
-<p>A deployment without recursion proves the circuit in one step, which is why Kishu’s row above is its
-one step. Kishu in one step at each floor, with zero knowledge, on one core:</p>
+<p>A deployment with no proof-carrying data proves the circuit in one step, with no merge, and makes
+the opening proof itself. Kishu so at each floor, with zero knowledge, on one core:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Floor and hash</th><th>Step</th><th>Time</th><th>Proof</th></tr>
 </thead>
 <tbody>
-<tr><td>170 bits, BLAKE2b-384</td><td><!--fig:tx_ironwood_joinsplit_level3_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.225<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_level3_one_step_kb-->88 kbytes<!--/fig--></td></tr>
-<tr><td>147 bits, BLAKE3</td><td><!--fig:tx_ironwood_joinsplit_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.164<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->75 kbytes<!--/fig--></td></tr>
+<tr><td>170 bits, BLAKE2b-384</td><td><!--fig:tx_ironwood_joinsplit_level3_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.283<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_level3_one_step_kb-->88 kbytes<!--/fig--></td></tr>
+<tr><td>147 bits, BLAKE3</td><td><!--fig:tx_ironwood_joinsplit_one_step_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits</td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.214<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->75 kbytes<!--/fig--></td></tr>
 </tbody>
 </table>
 </div>
 <p>The proof’s size is the frontier page’s for that configuration. At the 170-bit floor the
-step <!--guard:ironwood_joinsplit_level3_dearer:3adc97-->takes <!--fig:tx_ironwood_joinsplit_level3_one_step_x-->1.4<!--/fig-->
-times as long as at the 147-bit floor, and its proof is larger.<!--/guard--> Where more steps are
-allowed, Kishu’s best configuration at the 147-bit floor
-is <!--guard:ironwood_joinsplit_one_step:69c901--><!--fig:tx_ironwood_joinsplit_kishu_zk_steps-->2<!--/fig-->
+step <!--guard:ironwood_joinsplit_level3_dearer:3adc97-->takes <!--fig:tx_ironwood_joinsplit_level3_one_step_x-->1.3<!--/fig-->
+times as long as at the 147-bit floor, and its proof is larger.<!--/guard--> Of that time the
+opening proof is <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.0571<!--/fig--> s at
+the 170-bit floor and <!--fig:tx_ironwood_joinsplit_one_step_opening_s-->0.0497<!--/fig--> s at the
+147-bit floor. That is an extrapolation, by the committed digit, from one measurement of Akita’s
+opening prover on a dense polynomial.</p>
+<p>With proof-carrying data, Kishu’s best configuration at the 147-bit floor
+is <!--guard:ironwood_joinsplit_one_step:dea781--><!--fig:tx_ironwood_joinsplit_kishu_zk_steps-->2<!--/fig-->
 steps of <!--fig:tx_ironwood_joinsplit_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, which
-take <!--fig:tx_ironwood_joinsplit_kishu_zk_s-->0.142<!--/fig--> s. One step
-costs <!--fig:tx_ironwood_joinsplit_one_step_pct-->16<!--/fig-->% more than that.<!--/guard--></p>
+take <!--fig:tx_ironwood_joinsplit_kishu_zk_s-->0.142<!--/fig--> s up to the handoff. The one proof
+takes <!--fig:tx_ironwood_joinsplit_one_step_pct-->51<!--/fig-->% longer than that.<!--/guard--> The
+two are not the same work: the steps’ time leaves the opening proof to an aggregator.</p>
 <h2 id="what-is-not-settled"><a class="header" href="#what-is-not-settled">What is not settled</a></h2>
 <ul>
 <li><strong>Hardware wallets.</strong> Proving this statement needs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">sk</span></span></span></span></span> where the proof is made. A route
 by which a device authorizes a spend with a hash-based signature, which the host’s proof verifies,
-is under discussion and is not modelled. The frontier page prices a <a href="../zoodles/spend-authorization/bonsai.html">Bonsai</a>
+is under discussion and is not modelled. The frontier page prices a <a href="../../zoodles/spend-authorization/bonsai.html">Bonsai</a>
 verifier alone as an application.</li>
 <li><strong>The hash of the rehashed tree</strong>, which this study takes as BLAKE2b-384 at the 170-bit floor and
 BLAKE3 at the 147-bit floor.</li>
@@ -349,16 +364,19 @@ BLAKE3 at the 147-bit floor.</li>
 <li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
 Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
 </ul>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../statements.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../../interim-pq-protocol/shielded.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
+                            <a rel="next prefetch" href="../../zoodles.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
 
                         <div style="clear: both"></div>
                     </nav>
@@ -366,10 +384,13 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../statements.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../../interim-pq-protocol/shielded.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
+                    <a rel="next prefetch" href="../../zoodles.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
             </nav>
 
         </div>
@@ -387,18 +408,18 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
         </script>
 
 
-        <script src="../elasticlunr-ef4e11c1.min.js"></script>
-        <script src="../mark-09e88c2c.min.js"></script>
-        <script src="../searcher-09f2665d.js"></script>
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
 
-        <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-abc7f01d.js"></script>
-        <script src="../book-609e4cb8.js"></script>
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../mermaid-eefea253.min.js"></script>
-        <script src="../mermaid-init-d0d5e6a7.js"></script>
-        <script src="../todo-550cf3bc.js"></script>
+        <script src="../../mermaid-eefea253.min.js"></script>
+        <script src="../../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
 
 
 

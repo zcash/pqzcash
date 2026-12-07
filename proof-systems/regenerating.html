@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6af9ad67.js"></script>
+        <script src="../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -411,10 +411,12 @@ the proved signature limits are the table “Proved lifetimes” in sphincs.art�
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/akita-group-batch.sh"><code>scripts/akita-group-batch.sh</code></a>, in the clone, on
 one core of an otherwise idle machine. Each group is one dense polynomial of 2^20 evaluations over
 the 64-bit field. Akita’s catalog has no schedule for more than two groups, so the script plans
-one for each count with Akita’s generator, a quarter of an hour at eight groups, and then runs
-the benchmark that patch <code>0007</code> adds. The file has the planner’s proof bound, the coefficients
-that the root fold passes on, and the times to commit one group, to prove, and to verify. The
-model does not read it; the working notes record what it shows.</p>
+one for each count with Akita’s generator, a quarter of an hour at eight groups, and then runs the
+benchmark that patch <code>0007</code> adds. The file has the planner’s proof bound, the coefficients that
+the root fold passes on, and the times to commit one group, to prove, and to verify. The model
+reads the one-group row’s time to prove (<code>AKITA_OPENING_MS</code>), which it charges, by the committed
+digit, to a transaction proved with no proof-carrying data; the working notes record what the rest
+shows.</p>
 </li>
 <li>
 <p><strong>The commitment’s rate at the 64-bit modulus</strong> (<code>AKITA_MATVEC_US</code>): Akita’s <code>ntt_matvec</code>
@@ -472,6 +474,57 @@ in <code>work/plonky3-src</code>.</li>
 <li><strong>FRI’s factors</strong> over WHIR (1.95 on the proof, 2.07 on the hashes) are the WHIR paper’s
 measurements, typed.</li>
 </ul>
+<h2 id="the-plonkfri-prototype"><a class="header" href="#the-plonkfri-prototype">The PLONK–FRI prototype</a></h2>
+<p>The measured configuration (<code>PLONK_FRI</code> in the model) is a prototype’s, and its inputs come from
+three pull requests: the backend, zcash/halo2#1016; its gadgets, zcash/halo2#1019; and the circuit,
+zcash/orchard#605. The model names the orchard revision that was measured, and that revision pins
+the halo2 one.</p>
+<ul>
+<li>
+<p><strong>The circuit’s counts</strong> (rows aside): with a clone of the orchard pull request’s branch at that
+revision,</p>
+<pre><code>python ragu-pcs/scripts/plonk-fri-description.py \
+    src/circuit_data/circuit_description_ironwood_recovery
+</code></pre>
+<p><a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/plonk-fri-description.py"><code>scripts/plonk-fri-description.py</code></a> decodes
+the description that the revision pins and prints the degree, the columns, the copy columns, the
+lookups, and the multiplications of the gates.</p>
+</li>
+<li>
+<p><strong>The FRI parameters</strong> are the constants of <code>src/circuit/recovery/proof.rs</code> there. <strong>The proof’s
+size</strong> is the larger of two: the benchmark’s first proof’s, which it prints, and the pinned test
+case’s less its public inputs, nine field elements.</p>
+</li>
+<li>
+<p><strong>The prover’s time and the peak memory</strong> are the revision’s own Criterion benchmark’s. On mains
+with nothing else running,</p>
+<pre><code>cargo bench --locked --features recovery-circuit --bench recovery --no-run
+caffeinate -i -s /usr/bin/time -l target/release/deps/recovery-* --bench
+</code></pre>
+<p>The benchmark runs on one Rayon worker unless told otherwise. It prints the bytes of a proof that
+it makes first, and Criterion’s estimate of a proof’s time with its interval; <code>time</code> gives the
+peak memory footprint. The benchmark’s own line for memory is the maximum resident set size,
+which is larger and is not used.</p>
+</li>
+<li>
+<p><strong>The verifier’s time</strong> is from an earlier revision, which the model names, since the benchmark
+does not time the verifier. There, the patch
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/patches/orchard/0001-measure-join-split.patch"><code>scripts/patches/orchard/0001-measure-join-split.patch</code></a>,
+applied with <code>git apply</code>, adds a measurement beside the fixture’s test. It quotes lines of
+orchard, which is MIT or Apache-2.0. Then</p>
+<pre><code>cargo test --release --features recovery-circuit --lib --no-run
+MEASURE_SAMPLES=1 RAYON_NUM_THREADS=1 caffeinate -i -s /usr/bin/time -l \
+    target/release/deps/orchard-* \
+    circuit::recovery::tests::fixtures::measure_join_split_proving \
+    --exact --ignored --nocapture
+</code></pre>
+<p>prints a line that ends with the verifier’s time.</p>
+</li>
+<li>
+<p><strong>The profile’s shares</strong> (FFTs and hashing) are from <code>sample</code> on one such process and are quoted
+in the prose alone.</p>
+</li>
+</ul>
 <h2 id="the-𝔽₂-family"><a class="header" href="#the-𝔽₂-family">The 𝔽₂ family</a></h2>
 <p><a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/frib_optimizer.py"><code>frib_optimizer.py</code></a> is the tracked port of Ulrich Haböck’s
 FRI-Binius proof-size optimizer and runs inside the model. Its calibration (<code>FRIB_MEASURED_MS</code>) and
@@ -511,7 +564,7 @@ its title, and the description that a screen reader gives are in the script.
 <code>python scripts/structure-figure.py --write</code> rewrites the figure in the page, and without <code>--write</code>
 the script fails when the page’s figure is not the one that it draws. The book build runs that
 check.</p>
-<h2 id="akitas-binary-groups"><a class="header" href="#akitas-binary-groups">Akita’s binary groups</a></h2>
+<h2 id="flock-akita"><a class="header" href="#flock-akita">Flock-Akita</a></h2>
 <p><code>BINARY_MEASURED</code> is the Akita development branch’s measurement of an opening over a binary field
 (LayerZero-Labs/akita#285, <code>scripts/binary-full-size.sh</code> there at 8046b4cd2, the P128 root), typed.</p>
 <h2 id="the-applications"><a class="header" href="#the-applications">The applications</a></h2>
@@ -543,13 +596,13 @@ are the planner’s figures from
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/akita-pasta-estimates.sh"><code>scripts/akita-pasta-estimates.sh</code></a> writes; the
 Pedersen figures there are <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/ragu-size-model.py"><code>ragu-size-model.py</code></a>’s. The
 figures that the model also computes carry markers and refill with <code>--fill</code>.</p>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../proof-systems/other-schemes/pasta-q64-soundness.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../proof-systems/other-schemes/pasta-proof-size.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -563,7 +616,7 @@ figures that the model also computes carry markers and refill with <code>--fill<
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../proof-systems/other-schemes/pasta-q64-soundness.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../proof-systems/other-schemes/pasta-proof-size.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>The Security Floors - Post-Quantum Zcash</title>
+        <title>Lattice Security Floors - Post-Quantum Zcash</title>
 
 
         <!-- Custom HTML head -->
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-5e1daffd.css">
+        <link rel="stylesheet" href="../custom-9e0acc74.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fda6a266.js";
+            window.path_to_searchindex_js = "../searchindex-54b0cf28.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6af9ad67.js"></script>
+        <script src="../toc-8367a8e4.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,22 +176,24 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
-<h1 id="the-security-floors"><a class="header" href="#the-security-floors">The security floors</a></h1>
-<p>The frontier page’s <a href="pcs-frontier.html#security-floor">security floor</a> control has three
+<h1 id="lattice-security-floors"><a class="header" href="#lattice-security-floors">Lattice security floors</a></h1>
+<p>The frontier page’s <a href="../proof-systems/pcs-frontier.html#security-floor">security floor</a> control has three
 settings, named by their bits under the quantum core-SVP model: 128, 147, and 170. This page gives
 the detail of the two higher floors: where each number comes from, what is planned or certified at
-it, and what is derived. <a href="pcs-frontier.html#trust"><span class="title-ref">How much to trust the Module-SIS
-parameters</span></a> gives the sizing rule and where its uncertainty sits.</p>
+it, and what is derived. <a href="#how-much-to-trust-the-module-sis-parameters"><span class="title-ref">How much to trust the Module-SIS
+parameters</span></a> gives the sizing rule and where its
+uncertainty sits. The hash-based schemes have a soundness level of their own, which
+<a href="hash-based-soundness.html"><span class="title-ref">Hash-based soundness</span></a> describes.</p>
 <h2 id="the-accumulation-matrix-at-a-floor"><a class="header" href="#the-accumulation-matrix-at-a-floor">The accumulation matrix at a floor</a></h2>
 <p>The accumulation matrix that the lattice configurations commit under is sized as Akita’s catalog is,
 for each floor. For each configuration the model takes the cheapest module rank and ring degree,
 among the catalog’s 512 and 1,024, that Akita’s ℓ∞ estimator certifies at the floor for the
 configuration’s bound, with the configuration’s accumulator as the width, from the estimator’s own
 width tables at the catalog’s bound ladder, the bound rounded up to the ladder. The bound is the one
-the zk note’s <a href="kishu/zk-fiat-shamir-with-aborts.html#52-the-module-sis-bound">extraction argument</a> needs:
+the zk note’s <a href="../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#52-the-module-sis-bound">extraction argument</a> needs:
 without the mask a fold’s output, the two children at the challenge’s weight and the step’s own
 digits, and with the mask the response’s width <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> at the configuration’s own accumulator,
-times the extraction’s slack. <a href="pcs-frontier.html#zk-akita-mask">The zero-knowledge section</a> says
+times the extraction’s slack. <a href="../proof-systems/pcs-frontier.html#zk-akita-mask">The zero-knowledge section</a> says
 what the mask adds; without it every configuration is at module rank 1, as the catalog’s own
 accumulation matrix is.</p>
 <h2 id="the-147-bit-floor"><a class="header" href="#the-147-bit-floor">The 147-bit floor</a></h2>
@@ -252,13 +254,6 @@ and <!--fig:shrink_large_min-->6<!--/fig--> to <!--fig:shrink_large_max-->15<!--
 above, with the 32-bit modulus at the low end of each range. The few cells at the largest dimensions
 whose 147-bit width is still finite shrink
 about <!--fig:shrink_outlier-->36<!--/fig-->-fold.<!--/guard--></p>
-<h3 id="the-hash-based-configurations-at-the-147-bit-floor"><a class="header" href="#the-hash-based-configurations-at-the-147-bit-floor">The hash-based configurations at the 147-bit floor</a></h3>
-<p>The floor moves the hash-based configurations too, through <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> alone and independently of any
-lattice instance. WHIR’s proofs, measured with the reference implementation at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> over both
-fields at rates 1/2 to 1/8, are <!--fig:whir_scale_147_pct-->16<!--/fig--> percent larger at
-147 bits than at 128, and its verifier’s hashes <!--fig:whir_hashes_147_pct-->12<!--/fig--> percent
-more; ARC’s openings per input, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mclose">)</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span>, grow
-by <!--fig:arc_floor_pct-->15<!--/fig--> percent.</p>
 <h2 id="the-170-bit-floor"><a class="header" href="#the-170-bit-floor">The 170-bit floor</a></h2>
 <p>The frontier page’s third floor is shown for the lattice-based schemes only, since the hash-based
 configurations we model cannot reach 170-bit security at feasible cost. It is set just above the
@@ -268,7 +263,7 @@ in theory reach 170 quantum core-SVP bits, or <!--fig:level3_classical_bits-->18
 classical core-SVP bits.</p>
 <p>⚠️ This floor makes significant design changes to its schemes relative to Akita, including a
 three-stage map construction using larger module ranks that has not been fully reviewed or analysed.
-Therefore, it is ranked with the strongest <a href="pcs-frontier.html#requirements">assumption</a>.</p>
+Therefore, it is ranked with the strongest <a href="../proof-systems/pcs-frontier.html#requirements">assumption</a>.</p>
 <p>A scheme at this floor differs from its 147-bit form in four ways:</p>
 <ul>
 <li>A <!--guard:level3_compression_chain_reaches_floor:5ec27f-->commitment’s image is compressed to
@@ -298,7 +293,7 @@ is the ring-switch challenge’s, <span class="katex"><span class="katex-html" a
 largest dimension, <!--fig:level3_ring_dimension-->2,048<!--/fig--> for the 64-bit modulus, that
 is <!--fig:level3_ring_switch_loss-->4,095<!--/fig-->. It exceeds the numerator of Kishu’s claim
 reduction, which is at most <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/∣</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mord">∣</span></span></span></span> over a field <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span> in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">31</span></span></span></span> variables, so at
-most <!--fig:level3_claim_numerator-->125<!--/fig--> (<a href="kishu/kishu-soundness.html#3-kishus-statements">Theorem
+most <!--fig:level3_claim_numerator-->125<!--/fig--> (<a href="../proof-systems/kishu/kishu-soundness.html#3-kishus-statements">Theorem
 B</a>). So this floor needs a field of at
 least <!--fig:level3_claim_bits_needed-->182<!--/fig--> bits, not 170. A field of 128 bits gives
 the ring-switch challenge an error of
@@ -326,7 +321,7 @@ work. BLAKE2b’s chaining value is <!--fig:blake2b_state_bits-->512<!--/fig-->�
 is taken at 384.<!--/guard--> In Kishu a BLAKE2b compression
 costs <!--fig:blake2b_over_blake3_kishu-->3.4<!--/fig--> times a BLAKE3 one, and
 absorbs <!--fig:blake2b_block_bytes-->128<!--/fig--> bytes where BLAKE3’s absorbs 64. The
-transcript is hashed by BLAKE2b as specified: the <a href="pcs-frontier.html#hashes-in-circuits">chain of keyed
+transcript is hashed by BLAKE2b as specified: the <a href="../proof-systems/pcs-frontier.html#hashes-in-circuits">chain of keyed
 calls</a> is BLAKE3’s arrangement alone.</li>
 </ul>
 <p>In an application, the hashes that this study chooses are this floor’s hash: the rehashed commitment
@@ -334,7 +329,7 @@ tree and its static cap, everything in Zoodles, the migrations’ trees, and the
 for Tachyon’s Poseidon. A digest is then 48 bytes. The hashes that a statement inherits are
 unchanged: ZIP 2005’s key hash, Ironwood’s BLAKE2b calls and Sinsemilla, a hardware wallet’s
 statement, and a signature scheme’s own hash.</p>
-<p>The frontier page’s <a href="pcs-frontier.html#hashes-in-circuits">choice of hashes</a> gives two other
+<p>The frontier page’s <a href="../proof-systems/pcs-frontier.html#hashes-in-circuits">choice of hashes</a> gives two other
 readings of this floor, for comparison with that one. With the box “SHA3-384 as 192-bit hash”
 ticked, the hash is SHA3-384. Its capacity is 768 bits, and in Kishu its permutation
 costs <!--fig:keccak_over_blake3_kishu-->12<!--/fig--> times a BLAKE3 compression. Under
@@ -383,7 +378,7 @@ the projection, costs a hash, and the error is multiplied by the work.</li>
 prime-field gates is an estimate, scaled from BLAKE3’s count and not taken from a circuit. Its 96
 mixing functions on 64-bit words are each taken at twice the 262 gates of BLAKE3’s on 32-bit
 words. Its finalization XORs three words into each output word, which is taken at one gate for
-each bit that is output, by <a href="kishu/circuits.html#bit-operations">the product that certifies a three-input
+each bit that is output, by <a href="../proof-systems/kishu/circuits.html#bit-operations">the product that certifies a three-input
 XOR</a>. A compression that ends a message at 384 bits outputs six
 words, and
 is <!--fig:blake2b_gates-->50,688<!--/fig--> gates, <!--fig:blake2b_over_blake3_gates-->3.4<!--/fig-->
@@ -440,7 +435,7 @@ be <!--fig:level3_f2_merge_mbits-->334<!--/fig--> million bits
 against <!--fig:f2_256_merge_mbits-->68<!--/fig--> million in its 256-bit
 design, <!--fig:level3_f2_merge_x-->4.9<!--/fig--> times.<!--/guard--> The Goldilocks variants would
 also need a checking field beyond the cubic extension. BitZ’s proof of concept is fixed to a 128-bit
-field and cannot reach this floor, and Pedersen-IPA and the binary-groups configuration stop at
+field and cannot reach this floor, and Pedersen-IPA and the Flock-Akita configuration stop at
 128 bits as they do at the default floor.</p>
 <p>A signature scheme at the 192-bit level compounds its cost with the proof system’s. For illustration
 only, the frontier page’s transaction list has a Zoodles transaction whose two spends are authorized
@@ -451,17 +446,146 @@ the default floor with BLAKE3, and in <!--fig:sigtx_slhdsa_level3_blake2b_s-->9.
 this floor with BLAKE2b-384. With leanSPHINCS over BLAKE3 as the signature those
 are <!--fig:sigtx_leansphincs_147_s-->0.0990<!--/fig--> s
 and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.158<!--/fig--> s.</p>
-<script class="todo-data" type="application/json">["proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "proof-systems/other-schemes/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<h2 id="how-much-to-trust-the-module-sis-parameters"><a class="header" href="#how-much-to-trust-the-module-sis-parameters">How much to trust the Module-SIS parameters</a></h2>
+<p>Akita’s advantage over the hash-based route rests on Module-SIS, where that route rests on a random
+oracle alone and Pedersen-IPA on the discrete logarithm. This section states what the parameters
+assume and where the uncertainty sits.</p>
+<h3 id="the-sizing-rule"><a class="header" href="#the-sizing-rule">The sizing rule</a></h3>
+<p>Every matrix in Akita’s catalog is sized so that the cheapest known attack on its Module-SIS
+instance costs at least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span> operations under the quantum core-SVP model of
+<a href="#ref-adps16">[ADPS16]</a>. That model charges <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.265</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span> for lattice reduction with BKZ block
+size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> and ignores the polynomial factors.</p>
+<p>The block size that reaches a given root Hermite factor is taken from the BKZ 2.0 analysis of
+<a href="#ref-cn11">[CN11]</a>. Every instance in the catalog lands at block size 484 to 486, in lattices of
+dimension 2,000 to 4,800. The catalog’s own security check reports 128.26 bits on each.</p>
+<p>A cross-check with the maintained lattice estimator <a href="#ref-le">[LE]</a> agrees on the ranks. The
+estimator is maintained; the paper that introduced it, <a href="#ref-aps15">[APS15]</a>, is not, and its
+authors say so in a 2019 note. The estimator costs BKZ as <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mord mathnormal">n</span></span></span></span> calls to an SVP oracle of the block
+size, with sieving per <a href="#ref-bdgl16">[BDGL16]</a> classically and per <a href="#ref-lmvdp15">[LMvdP15]</a> and
+<a href="#ref-laa16">[Laa16]</a> quantumly. It follows <a href="#ref-adps16">[ADPS16]</a> for the primal attack, as
+<a href="#ref-agvw17">[AGVW17]</a> established, and leaves out the dimensions for free of
+<a href="#ref-duc18">[Duc18]</a> and <a href="#ref-adh19">[ADH+19]</a>. The same block size under other models:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Cost model</th><th>Bits at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> = <!--fig:block_128-->484<!--/fig-->, the 128-bit floor</th><th>At <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> = <!--fig:block_147-->556<!--/fig-->, the 147-bit floor</th><th>At <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> = <!--fig:block_170-->642<!--/fig-->, the 170-bit floor</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>classical sieving, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.292</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span></td><td><!--fig:bits_classical_128-->141<!--/fig--></td><td><!--fig:bits_classical_147-->162<!--/fig--></td><td><!--fig:bits_classical_170-->187<!--/fig--></td><td><a href="#ref-bdgl16">[BDGL16]</a></td></tr>
+<tr><td>quantum sieving, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.265</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span>, the floors used</td><td><!--fig:bits_quantum_128-->128<!--/fig--></td><td><!--fig:bits_quantum_147-->147<!--/fig--></td><td><!--fig:bits_quantum_170-->170<!--/fig--></td><td><a href="#ref-laa16">[Laa16]</a>, as adopted in <a href="#ref-adps16">[ADPS16]</a></td></tr>
+<tr><td>“paranoid” lower bound, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.2075</span><span class="mord mathnormal mtight" style="margin-right:0.05278em;">β</span></span></span></span></span></span></span></span></span></span></span></span></td><td><!--fig:bits_paranoid_128-->100<!--/fig--></td><td><!--fig:bits_paranoid_147-->115<!--/fig--></td><td><!--fig:bits_paranoid_170-->133<!--/fig--></td><td><a href="#ref-adps16">[ADPS16]</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>For calibration, ML-DSA <a href="#ref-fips204">[FIPS204]</a>, the standardized Dilithium, sizes its SIS
+instances at block sizes of about 423, 638 and 909 for its three security levels
+<a href="#ref-dil21">[Dil21]</a>. <!--guard:floors_between_mldsa_levels:f6782e-->These parameters therefore
+sit between its levels 2 and 3 on the same model, at the 128-bit and 147-bit floors. The 170-bit
+floor’s block size is just above that of level 3.<!--/guard--></p>
+<h3 id="where-the-uncertainty-sits"><a class="header" href="#where-the-uncertainty-sits">Where the uncertainty sits</a></h3>
+<p>Three places, in decreasing order of concern.</p>
+<ul>
+<li><em>Proof-level slack, not the assumption.</em> Lattice schemes have slipped before by sizing for honest
+norms rather than the extractor’s. Akita sizes for the extractor’s collision bound, which is why
+the masked variant needs a rank of 340 field elements against 143. But the knowledge-soundness
+proof in the quantum random-oracle model is still in progress. And the decoupled commitment
+modulus has no soundness argument yet beyond the LaBinius analogue. A gap of that kind moves
+parameters by a lot, not by twenty bits.</li>
+<li><em>The instantiation is unusual.</em> Ring dimension 64 with 128-bit or 255-bit moduli, compression
+rings of dimension 8 and 4, and norm bounds up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">48</span></span></span></span></span></span></span></span></span></span></span></span> are far from the regime of the
+standardized schemes. No practical attack exploits module structure beyond constant factors. One
+quantum algorithm does exploit it <a href="#ref-ant26">[Ant26]</a>: for module lattices of polylogarithmic
+rank over power-of-two cyclotomic rings, which Akita’s rings are, it claims a running time that is
+quasi-polynomial in the dimension, and it covers Module-SIS with few columns and a large modulus.
+Its authors call it galactic: the bounds are asymptotic, and the algorithm is not practical at the
+parameters of ML-KEM and ML-DSA. So it is no threat at these block sizes. Module-SIS has a
+worst-case reduction <a href="#ref-ls15">[LS15]</a>, and the quantum attacks on ideal lattices
+<a href="#ref-cdw17">[CDW17]</a> need principal ideals, which modules of rank 64 and more do not present.
+But there is less cryptanalytic attention on this corner, and the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">∞</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> bounds take their
+own estimator route.</li>
+<li><em>The cost model.</em> Core-SVP is already a lower-bound style model. Refinements since 2016, such as
+the dimensions for free of <a href="#ref-duc18">[Duc18]</a>, have moved concrete estimates by ten to twenty
+bits either way. The disputed dual-attack improvements of <a href="#ref-matzov22">[MATZOV22]</a>,
+reassessed in <a href="#ref-dp23">[DP23]</a>, concern LWE rather than SIS, which is attacked through the
+primal route. <!--guard:floors_block_sizes:158d62-->A 147-bit quantum floor
+is <!--fig:bits_classical_147-->162<!--/fig--> classical bits, and the paranoid model still
+gives <!--fig:bits_paranoid_147-->115<!--/fig-->; at
+128 bits, <!--fig:bits_classical_128-->141<!--/fig-->
+and <!--fig:bits_paranoid_128-->100<!--/fig-->.<!--/guard--></li>
+</ul>
+<h3 id="against-the-other-assumptions"><a class="header" href="#against-the-other-assumptions">Against the other assumptions</a></h3>
+<p>The hash-based route’s assumption is weaker in the good sense: a random oracle and collision
+resistance only. <a href="hash-based-soundness.html#where-the-risk-sits">Hash-based soundness</a> says where its
+risk sits.</p>
+<p>Pedersen-IPA rests on the discrete logarithm on Pasta, about 126 classical bits and nothing against
+a quantum adversary. So the fair statement is that Akita dominates on efficiency while adding one
+assumption whose concrete hardness is estimated rather than proven. That assumption has SIS studied
+since <a href="#ref-ajt96">[Ajt96]</a>, Module-SIS since <a href="#ref-ls15">[LS15]</a>, and standardization behind
+it.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a id="ref-adh19"></a>[ADH+19] Martin R. Albrecht, Léo Ducas, Gottfried Herold, Elena Kirshanova,
+Eamonn W. Postlethwaite, Marc Stevens. The general sieve kernel and new records in lattice
+reduction. EUROCRYPT 2019. <a href="https://eprint.iacr.org/2019/089">eprint.iacr.org/2019/089</a></li>
+<li><a id="ref-adps16"></a>[ADPS16] Erdem Alkim, Léo Ducas, Thomas Pöppelmann, Peter Schwabe.
+Post-quantum key exchange: a new hope. USENIX Security 2016.
+<a href="https://eprint.iacr.org/2015/1092">eprint.iacr.org/2015/1092</a></li>
+<li><a id="ref-agvw17"></a>[AGVW17] Martin R. Albrecht, Florian Göpfert, Fernando Virdia, Thomas
+Wunderer. Revisiting the expected cost of solving uSVP and applications to LWE. ASIACRYPT 2017.
+<a href="https://eprint.iacr.org/2017/815">eprint.iacr.org/2017/815</a></li>
+<li><a id="ref-ajt96"></a>[Ajt96] Miklós Ajtai. Generating hard instances of lattice problems. STOC
+1996. <a href="https://doi.org/10.1145/237814.237838">doi:10.1145/237814.237838</a></li>
+<li><a id="ref-ant26"></a>[Ant26] Anthropic. Galactic quasi-polynomial quantum algorithms for integral
+and module lattices. November 2026.
+<a href="https://raw.githubusercontent.com/anthropics/formal-math/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf">github.com/anthropics/formal-math</a></li>
+<li><a id="ref-aps15"></a>[APS15] Martin R. Albrecht, Rachel Player, Sam Scott. On the concrete
+hardness of Learning with Errors. J. Math. Cryptol. 9(3), 2015.
+<a href="https://eprint.iacr.org/2015/046">eprint.iacr.org/2015/046</a>. Marked outdated by its authors in
+2019; see [LE] and [Pla18].</li>
+<li><a id="ref-bdgl16"></a>[BDGL16] Anja Becker, Léo Ducas, Nicolas Gama, Thijs Laarhoven. New
+directions in nearest neighbor searching with applications to lattice sieving. SODA 2016.
+<a href="https://eprint.iacr.org/2015/1128">eprint.iacr.org/2015/1128</a></li>
+<li><a id="ref-cdw17"></a>[CDW17] Ronald Cramer, Léo Ducas, Benjamin Wesolowski. Short Stickelberger
+class relations and application to Ideal-SVP. EUROCRYPT 2017.
+<a href="https://eprint.iacr.org/2016/885">eprint.iacr.org/2016/885</a></li>
+<li><a id="ref-cn11"></a>[CN11] Yuanmi Chen, Phong Q. Nguyen. BKZ 2.0: better lattice security
+estimates. ASIACRYPT 2011.
+<a href="https://doi.org/10.1007/978-3-642-25385-0_1">doi:10.1007/978-3-642-25385-0_1</a></li>
+<li><a id="ref-dil21"></a>[Dil21] Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky, Peter
+Schwabe, Gregor Seiler, Damien Stehlé. CRYSTALS-Dilithium: algorithm specifications and supporting
+documentation, version 3.1, 2021.
+<a href="https://pq-crystals.org/dilithium/data/dilithium-specification-round3-20210208.pdf">pq-crystals.org</a></li>
+<li><a id="ref-dp23"></a>[DP23] Léo Ducas, Ludo Pulles. Does the dual-sieve attack on Learning with
+Errors even work? CRYPTO 2023. <a href="https://eprint.iacr.org/2023/302">eprint.iacr.org/2023/302</a></li>
+<li><a id="ref-duc18"></a>[Duc18] Léo Ducas. Shortest vector from lattice sieving: a few dimensions
+for free. EUROCRYPT 2018. <a href="https://eprint.iacr.org/2017/999">eprint.iacr.org/2017/999</a></li>
+<li><a id="ref-fips204"></a>[FIPS204] NIST. Module-Lattice-Based Digital Signature Standard. FIPS 204,
+2024. <a href="https://doi.org/10.6028/NIST.FIPS.204">doi:10.6028/NIST.FIPS.204</a></li>
+<li><a id="ref-laa16"></a>[Laa16] Thijs Laarhoven. Search problems in cryptography: from
+fingerprinting to lattice sieving. PhD thesis, Eindhoven University of Technology, 2016.</li>
+<li><a id="ref-le"></a>[LE] Martin R. Albrecht et al. The lattice estimator.
+<a href="https://github.com/malb/lattice-estimator">github.com/malb/lattice-estimator</a>. Its SIS module is
+what the cross-check used.</li>
+<li><a id="ref-lmvdp15"></a>[LMvdP15] Thijs Laarhoven, Michele Mosca, Joop van de Pol. Finding
+shortest lattice vectors faster using quantum search. Des. Codes Cryptogr. 77, 2015.
+<a href="https://eprint.iacr.org/2014/907">eprint.iacr.org/2014/907</a></li>
+<li><a id="ref-ls15"></a>[LS15] Adeline Langlois, Damien Stehlé. Worst-case to average-case reductions
+for module lattices. Des. Codes Cryptogr. 75(3), 2015.
+<a href="https://eprint.iacr.org/2012/090">eprint.iacr.org/2012/090</a></li>
+<li><a id="ref-matzov22"></a>[MATZOV22] MATZOV. Report on the security of LWE: improved dual lattice
+attack. Zenodo, 2022.</li>
+</ul>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../proof-systems/pcs-frontier.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../security-analysis.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../proof-systems/kishu.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../security-analysis/hash-based-soundness.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -471,11 +595,11 @@ and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.158<!--/fig--> s.</p>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../proof-systems/pcs-frontier.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../security-analysis.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../proof-systems/kishu.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../security-analysis/hash-based-soundness.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
