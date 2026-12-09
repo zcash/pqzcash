@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -186,23 +186,37 @@ circuit’s writer may use others. The page describes the ones that the study’
 its model prices. Every figure is the model’s
 (<a href="../regenerating.html"><span class="title-ref">Regenerating the Study’s Numbers</span></a>).</p>
 <h2 id="what-the-writer-pays"><a class="header" href="#what-the-writer-pays">What the writer pays</a></h2>
-<p>As a rule of thumb, <!--guard:digit_cost_rule:660252-->costs are counted in doodads, a unit of a
+<p>As a rule of thumb, <!--guard:digit_cost_rule:d600b5-->costs are counted in doodads, a unit of a
 little under four word multiplications on the prover. A bit costs <!--fig:bit_doodads-->4<!--/fig-->
 doodads and a tribit <!--fig:tribit_doodads-->7<!--/fig-->: one for the digit’s commitment, and
-three or six for its range check. With zero knowledge a digit costs half a doodad more. A
-transaction with zero knowledge also pays for its mask once: 14 doodads for each digit of the length
-of the step that it hands off, whatever that step holds. A product term of a constraint costs 4.5
-doodads, which covers its coefficients.<!--/guard--> Where a constraint’s linear combinations are
-very large, its terms are counted at 2.5 doodads and its nonzero coefficients at half a doodad each.
-<a href="made-of.html#a-rough-cost-model"><span class="title-ref">A rough cost model</span></a> has the costs that the rule approximates,
-with those of a step and of the merge.</p>
-<p>The rule is for a step that proves its digits’ range by the sum-check, as every step with zero
-knowledge does. <!--guard:projection_digits_cheaper_merge_dearer:12b032-->Without zero knowledge the
-frontier page’s best configurations use the projection instead. There a bit
-costs <!--fig:projection_bit_doodads-->2.1<!--/fig--> doodads and a
-tribit <!--fig:projection_tribit_doodads-->5.3<!--/fig-->, and a merge costs
-about <!--fig:projection_merge_doodads-->53 million<!--/fig-->, <!--fig:projection_merge_over_sumcheck-->2.8<!--/fig-->
-times the sum-check form’s at the same step length.<!--/guard--></p>
+three or six for its range check. With zero knowledge a digit costs half a doodad more. A product
+term of a constraint costs 4.5 doodads, which covers its coefficients.<!--/guard--> Where a
+constraint’s linear combinations are very large, its terms are counted at 2.5 doodads and its
+nonzero coefficients at half a doodad each. <a href="made-of.html#a-rough-cost-model"><span class="title-ref">A rough cost
+model</span></a> has the costs that the rule approximates, with those of
+a step and of the merge.</p>
+<p>A transaction also pays once for the opening that makes its proof succinct, and with zero knowledge
+for its mask, at the length of its steps and whatever they
+hold. <!--guard:once_rule:915c3f-->Without zero knowledge that is
+about <!--fig:once_doodads_base-->100 million<!--/fig--> doodads at a step of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> digits,
+and <!--fig:once_doodads_doubling-->36 million<!--/fig--> more for each doubling of the step. With
+zero knowledge it is <!--fig:once_zk_doodads_digit-->19<!--/fig--> doodads for each digit of the
+step’s length, <!--fig:doodads_per_mask_digit-->14<!--/fig--> of them the mask, plus
+about <!--fig:once_zk_doodads_base-->170 million<!--/fig--> at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> digits
+and <!--fig:once_zk_doodads_doubling-->19 million<!--/fig--> more for each doubling. A step of one
+and a half times a power of two counts as ~<!--fig:once_half_step-->0.58<!--/fig--> of a doubling
+(<!--fig:once_half_step_doodads-->21 million<!--/fig--> without
+zk, <!--fig:once_zk_half_step_doodads-->11 million<!--/fig--> with). A transaction of more than one
+step pays a merge in each step after the first:
+about <!--fig:merge_first_rule_doodads-->8 million<!--/fig--> doodads in the second step, and in
+each later one about <!--fig:merge_rule_doodads-->20 million<!--/fig-->
+and <!--fig:merge_in_use_doodads-->5.7<!--/fig--> for each digit in use in the step that it
+merges.<!--/guard--> A transaction without proof-carrying data is one step, long enough for all its
+circuits, and pays no merge. The table under <a href="#filling-a-step"><span class="title-ref">Filling a step</span></a> has the costs that
+these approximate: to within an eighth, and to within 3% for what is paid once with zero knowledge.
+The rule is for a range check by sum-check, which every step with zero knowledge uses; <a href="made-of.html#the-booleanity-projection"><span class="title-ref">The
+Booleanity projection</span></a> says why the other form is left
+out.</p>
 <p>At the frontier page’s rate of <!--fig:word_mults_per_s_billions-->3<!--/fig--> billion word
 multiplications a second on one core, a doodad is about <!--fig:doodad_ns-->1.3<!--/fig--> ns, so a
 million doodads are about <!--fig:million_doodads_ms-->1.3<!--/fig--> ms of single-core work for the
@@ -225,12 +239,12 @@ costs <!--fig:tribit_doodads-->7<!--/fig-->. With zero knowledge that
 is <!--fig:three_bits_doodads_zk-->13.5<!--/fig-->
 against <!--fig:tribit_doodads_zk-->7.5<!--/fig-->.</p>
 <p>A wider digit also helps zero knowledge indirectly, in a way that the rule’s figures for a digit do
-not show. The mask’s cost follows the step’s length in digits, and three bits are three digits
-where a tribit is one. If circuits have fewer digits in general, a shorter step holds them without
-more merges, and the mask shrinks with the
-step. <!--guard:mask_digit_over_own:0f6bff-->Where the step’s length follows the circuits’ digits,
-that is up to <!--fig:doodads_per_mask_digit-->14<!--/fig--> doodads for each digit saved, which
-is more than any digit’s own cost.<!--/guard--></p>
+not show. What a transaction pays once follows the step’s length in digits, and three bits are three
+digits where a tribit is one. If circuits have fewer digits in general, a shorter step holds them
+without more merges, and the mask and the opening shrink with the
+step. <!--guard:mask_digit_over_own:69f280-->Where the step’s length follows the circuits’ digits,
+that is up to <!--fig:once_zk_doodads_digit-->19<!--/fig--> doodads for each digit saved, which is
+more than any digit’s own cost.<!--/guard--></p>
 <h2 id="words-and-integer-arithmetic"><a class="header" href="#words-and-integer-arithmetic">Words and integer arithmetic</a></h2>
 <p>A word of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord">ℓ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> bits is a linear combination of its digits, which costs nothing to form. Bit
 vectors of any fixed length can be represented directly, as can elements of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>
@@ -256,17 +270,17 @@ one by one. A third XOR in a chain would need degree three.
 Bitwise operations keep bits: tribits have no degree-two XOR.</p>
 <h2 id="costs"><a class="header" href="#costs">Costs</a></h2>
 <p>The costs of the operations above and of the higher-level ones built from them, by the rule of thumb
-of <a href="made-of.html#a-rough-cost-model">Kishu’s cost model</a>, each to a whole doodad.
-A digit is one committed bit or tribit. A term is one product term of a
+of <a href="made-of.html#a-rough-cost-model">Kishu’s cost model</a>, each to a whole doodad. A digit is one
+committed bit or tribit. A term is one product term of a
 constraint. <!--guard:costs_table_order:1403db-->The rows are in increasing order of doodads without
 zero knowledge.<!--/guard--> The last column is a circuit’s own cost with zero knowledge, in
-whichever step it sits. A transaction’s mask is not in it: that is 14 doodads for each digit of the
-length of the step that is handed off, once. The sections after the table say how the higher-level
-counts are obtained.</p>
+whichever step it sits. What a transaction pays once, its opening and its mask, is not in it: the
+rule of thumb under <a href="#what-the-writer-pays"><span class="title-ref">What the writer pays</span></a> gives that. The sections after the
+table say how the higher-level counts are obtained.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>What</th><th style="text-align: center">Digits</th><th style="text-align: center">Terms</th><th style="text-align: right">Doodads</th><th style="text-align: right">With zk,<br>less the mask</th></tr>
+<tr><th>What</th><th style="text-align: center">Digits</th><th style="text-align: center">Terms</th><th style="text-align: right">Doodads</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th></tr>
 </thead>
 <tbody>
 <tr><td>a 32-bit addition</td><td style="text-align: center">33</td><td style="text-align: center">1</td><td style="text-align: right"><!--fig:add32_doodads-->136<!--/fig--></td><td style="text-align: right"><!--fig:add32_doodads_zk-->153<!--/fig--></td></tr>
@@ -302,47 +316,53 @@ holds the application alone. In each later step the merge’s digits take the fi
 application’s nodes fill the rest, as many as fit, as the <a href="../../zoodles.html">Zoodles</a> page’s packing
 shows. Zero knowledge asks nothing of the circuit’s writer: the scheme hides the witness, and no
 randomizer or blinding wire is needed.</p>
-<p>Three costs follow a step’s length and not the circuits in it: the zk mask, the merge, and the
-fingerprint route’s column sums. The table gives the model’s costs for them in doodads, with BLAKE3
-as the merge’s hash, for the step lengths that are a power of two or one and a half times one. A
-length between two of the table’s can be interpolated. A dash marks a length that has no
-configuration.</p>
+<p>Four costs follow a step’s length and not the circuits in it: the opening that makes a transaction’s
+proof succinct, the zk mask, the merge, and the fingerprint route’s column sums. The table gives the
+model’s costs for them in doodads, with BLAKE3 as the merge’s hash, for the step lengths that are a
+power of two or one and a half times one. A length between two of the table’s can be interpolated. A
+dash marks a length that has no configuration.</p>
 <table>
 <thead>
-<tr><th rowspan="2">Step length,<br>digits</th><th rowspan="2">Mask,<br>doodads</th><th colspan="2">Merge of a first step,<br>doodads</th><th colspan="2">Any other merge,<br>doodads</th><th colspan="3">Fingerprint route</th></tr>
+<tr><th rowspan="2">Step length,<br>digits</th><th colspan="2">Once a transaction,<br>doodads</th><th colspan="2">Merge of a first step,<br>doodads</th><th colspan="2">Any other merge,<br>doodads</th><th colspan="3">Fingerprint route</th></tr>
 
-<tr><th>without zk</th><th>with zk</th><th>without zk</th><th>with zk</th><th>digits</th><th>doodads</th><th>with zk, less mask</th></tr>
+<tr><th>without zk</th><th>with zk</th><th>without zk</th><th>with zk</th><th>without zk</th><th>with zk</th><th>digits</th><th>doodads</th><th>with zk, less what is paid once</th></tr>
 
 </thead>
 
 <tbody><!--fig:step_costs_rows-->
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">–</td><td style="text-align: right">7,179,531</td><td style="text-align: right">–</td><td style="text-align: right">18,337,797</td><td style="text-align: right">–</td><td style="text-align: right">460,809</td><td style="text-align: right">2,082,425</td><td style="text-align: right">–</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">92,895,487</td><td style="text-align: right">–</td><td style="text-align: right">7,179,531</td><td style="text-align: right">–</td><td style="text-align: right">18,337,797</td><td style="text-align: right">–</td><td style="text-align: right">460,809</td><td style="text-align: right">2,082,425</td><td style="text-align: right">–</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">29,434,803</td><td style="text-align: right">7,179,531</td><td style="text-align: right">7,802,898</td><td style="text-align: right">18,337,797</td><td style="text-align: right">19,788,403</td><td style="text-align: right">473,031</td><td style="text-align: right">2,168,288</td><td style="text-align: right">2,440,764</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">93,075,841</td><td style="text-align: right">206,931,350</td><td style="text-align: right">7,179,531</td><td style="text-align: right">7,802,898</td><td style="text-align: right">18,337,797</td><td style="text-align: right">19,788,403</td><td style="text-align: right">473,031</td><td style="text-align: right">2,168,288</td><td style="text-align: right">2,440,764</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">43,369,034</td><td style="text-align: right">7,309,890</td><td style="text-align: right">7,946,380</td><td style="text-align: right">18,598,352</td><td style="text-align: right">20,062,083</td><td style="text-align: right">510,858</td><td style="text-align: right">2,381,537</td><td style="text-align: right">2,675,802</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">123,115,466</td><td style="text-align: right">239,372,673</td><td style="text-align: right">7,309,890</td><td style="text-align: right">7,946,380</td><td style="text-align: right">18,598,352</td><td style="text-align: right">20,062,083</td><td style="text-align: right">510,858</td><td style="text-align: right">2,381,537</td><td style="text-align: right">2,675,802</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">57,303,266</td><td style="text-align: right">7,309,890</td><td style="text-align: right">7,946,380</td><td style="text-align: right">18,598,352</td><td style="text-align: right">20,062,083</td><td style="text-align: right">528,120</td><td style="text-align: right">2,502,806</td><td style="text-align: right">2,807,015</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">152,504,404</td><td style="text-align: right">271,610,224</td><td style="text-align: right">7,309,890</td><td style="text-align: right">7,946,380</td><td style="text-align: right">18,598,352</td><td style="text-align: right">20,062,083</td><td style="text-align: right">528,120</td><td style="text-align: right">2,502,806</td><td style="text-align: right">2,807,015</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">85,171,730</td><td style="text-align: right">7,440,248</td><td style="text-align: right">8,089,863</td><td style="text-align: right">18,858,908</td><td style="text-align: right">20,335,762</td><td style="text-align: right">574,515</td><td style="text-align: right">2,776,248</td><td style="text-align: right">3,107,181</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">159,478,584</td><td style="text-align: right">319,856,514</td><td style="text-align: right">7,440,248</td><td style="text-align: right">8,089,863</td><td style="text-align: right">18,858,908</td><td style="text-align: right">20,335,762</td><td style="text-align: right">574,515</td><td style="text-align: right">2,776,248</td><td style="text-align: right">3,107,181</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">113,040,194</td><td style="text-align: right">7,440,248</td><td style="text-align: right">8,089,863</td><td style="text-align: right">18,858,908</td><td style="text-align: right">20,335,762</td><td style="text-align: right">598,959</td><td style="text-align: right">2,947,973</td><td style="text-align: right">3,292,986</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">166,479,975</td><td style="text-align: right">368,042,950</td><td style="text-align: right">7,440,248</td><td style="text-align: right">8,089,863</td><td style="text-align: right">18,858,908</td><td style="text-align: right">20,335,762</td><td style="text-align: right">598,959</td><td style="text-align: right">2,947,973</td><td style="text-align: right">3,292,986</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">168,777,122</td><td style="text-align: right">7,570,607</td><td style="text-align: right">8,233,346</td><td style="text-align: right">19,119,464</td><td style="text-align: right">20,609,442</td><td style="text-align: right">657,324</td><td style="text-align: right">3,305,506</td><td style="text-align: right">3,684,139</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">184,869,992</td><td style="text-align: right">454,718,626</td><td style="text-align: right">7,570,607</td><td style="text-align: right">8,233,346</td><td style="text-align: right">19,119,464</td><td style="text-align: right">20,609,442</td><td style="text-align: right">657,324</td><td style="text-align: right">3,305,506</td><td style="text-align: right">3,684,139</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">224,514,050</td><td style="text-align: right">7,732,170</td><td style="text-align: right">8,233,346</td><td style="text-align: right">19,332,474</td><td style="text-align: right">20,609,442</td><td style="text-align: right">691,848</td><td style="text-align: right">3,645,197</td><td style="text-align: right">3,946,565</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">203,223,488</td><td style="text-align: right">541,383,205</td><td style="text-align: right">7,732,170</td><td style="text-align: right">8,233,346</td><td style="text-align: right">19,332,474</td><td style="text-align: right">20,609,442</td><td style="text-align: right">691,848</td><td style="text-align: right">3,645,197</td><td style="text-align: right">3,946,565</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">335,987,906</td><td style="text-align: right">7,865,728</td><td style="text-align: right">8,376,828</td><td style="text-align: right">19,596,229</td><td style="text-align: right">20,883,122</td><td style="text-align: right">767,223</td><td style="text-align: right">4,132,814</td><td style="text-align: right">4,467,015</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">228,081,180</td><td style="text-align: right">718,606,600</td><td style="text-align: right">7,865,728</td><td style="text-align: right">8,376,828</td><td style="text-align: right">19,596,229</td><td style="text-align: right">20,883,122</td><td style="text-align: right">767,223</td><td style="text-align: right">4,132,814</td><td style="text-align: right">4,467,015</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">447,461,762</td><td style="text-align: right">7,865,728</td><td style="text-align: right">8,376,828</td><td style="text-align: right">19,596,229</td><td style="text-align: right">20,883,122</td><td style="text-align: right">816,111</td><td style="text-align: right">4,483,128</td><td style="text-align: right">4,838,625</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">252,910,049</td><td style="text-align: right">890,820,567</td><td style="text-align: right">7,865,728</td><td style="text-align: right">8,376,828</td><td style="text-align: right">19,596,229</td><td style="text-align: right">20,883,122</td><td style="text-align: right">816,111</td><td style="text-align: right">4,483,128</td><td style="text-align: right">4,838,625</td></tr>
 
-<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">670,409,473</td><td style="text-align: right">7,999,286</td><td style="text-align: right">8,520,311</td><td style="text-align: right">19,859,984</td><td style="text-align: right">21,156,802</td><td style="text-align: right">915,489</td><td style="text-align: right">5,142,742</td><td style="text-align: right">5,541,528</td></tr>
+<tr><td style="text-align: center"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">283,806,835</td><td style="text-align: right">1,223,377,043</td><td style="text-align: right">7,999,286</td><td style="text-align: right">8,520,311</td><td style="text-align: right">19,859,984</td><td style="text-align: right">21,156,802</td><td style="text-align: right">915,489</td><td style="text-align: right">5,142,742</td><td style="text-align: right">5,541,528</td></tr>
 <!--/fig--></tbody>
 
 </table>
 
-<p>The mask is paid once by a transaction with zero knowledge, at the length of the step that it hands
-off, whatever that step holds and whichever route its multiplications take.</p>
+<p>A transaction pays once for the opening that makes its proof succinct, and with zero knowledge for
+one mask as well. The table gives the opening without zero knowledge, and the mask and the opening
+of the masked accumulator together with it. Both are at the length of the transaction’s steps,
+whatever they hold and whichever route its multiplications
+take. <!--guard:once_mask_share_grows:508339-->The mask
+is <!--fig:once_mask_pct_min-->14<!--/fig-->% of the two at the table’s shortest step
+and <!--fig:once_mask_pct_max-->55<!--/fig-->% at its longest.<!--/guard--> The opening’s times are
+<a href="../regenerating.html">measured</a>, and the model interpolates between them.</p>
 <p>A merge is paid in each step after the first. The steps are a chain, so the first merge takes in a
 first step. That step’s claim is carried on as it stands, and the merge has nothing to fold: it is
 the succinct verifier of the first step
@@ -362,9 +382,9 @@ next merge absorbs, and their digits take room in the step.</p>
 <li>a merge in each step after the first: of a first step in the second, and in each later one a
 merge with a fold, with the digits in use in the step that it merges;</li>
 <li>the fingerprint route’s cost in each step that has multiplications by that route; and</li>
-<li>with zero knowledge, one mask.</li>
+<li>what is paid once: the opening, and with zero knowledge the mask.</li>
 </ul>
-<p>For a recovery transaction with zero knowledge, <!--guard:transaction_in_four_parts:da70cb-->of one,
+<p>For a recovery transaction with zero knowledge, <!--guard:transaction_in_four_parts:241ba3-->of one,
 two, or four inputs proved separately, the four parts sum to within a twentieth of the model’s
 transaction.<!--/guard--></p>
 <h2 id="conventional-hashes"><a class="header" href="#conventional-hashes">Conventional hashes</a></h2>
@@ -532,7 +552,7 @@ grow with the square root of the table size.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th style="text-align: right">Bits</th><th style="text-align: right">Points in the table</th><th style="text-align: right">Doodads</th><th style="text-align: right">With zk,<br>less the mask</th><th style="text-align: right">Doodads<br>per point</th><th style="text-align: right">With zk,<br>less the mask</th></tr>
+<tr><th style="text-align: right">Bits</th><th style="text-align: right">Points in the table</th><th style="text-align: right">Doodads</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th><th style="text-align: right">Doodads<br>per point</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: right">3</td><td style="text-align: right"><!--fig:selection_3_points-->8<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads-->1,406<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads_zk-->1,491<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads_per_point-->180<!--/fig--></td><td style="text-align: right"><!--fig:selection_3_doodads_per_point_zk-->190<!--/fig--></td></tr>
@@ -573,7 +593,7 @@ or <!--fig:fingerprint_step_recovery_doodads_zk-->711,936<!--/fig--> with zero k
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Addition</th><th style="text-align: right">Field muls</th><th style="text-align: right">Doodads,<br>fingerprint route</th><th style="text-align: right">With zk,<br>less the mask</th><th style="text-align: right">Doodads,<br>limb route</th><th style="text-align: right">With zk,<br>less the mask</th></tr>
+<tr><th>Addition</th><th style="text-align: right">Field muls</th><th style="text-align: right">Doodads,<br>fingerprint route</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th><th style="text-align: right">Doodads,<br>limb route</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th></tr>
 </thead>
 <tbody>
 <tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/addition.html#incomplete-addition">incomplete</a></td><td style="text-align: right"><!--fig:curve_incomplete_addition_mults_fingerprint-->3<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_fingerprint-->3,610<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_fingerprint_zk-->3,866<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_limbs-->9,024<!--/fig--></td><td style="text-align: right"><!--fig:curve_incomplete_addition_doodads_limbs_zk-->9,585<!--/fig--></td></tr>
@@ -591,7 +611,7 @@ between them; the sum’s coordinates; and the identity cases.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Scalar multiplication</th><th style="text-align: right">Field muls</th><th style="text-align: right">Doodads,<br>fingerprint route</th><th style="text-align: right">With zk,<br>less the mask</th><th style="text-align: right">Doodads,<br>limb route</th><th style="text-align: right">With zk,<br>less the mask</th></tr>
+<tr><th>Scalar multiplication</th><th style="text-align: right">Field muls</th><th style="text-align: right">Doodads,<br>fingerprint route</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th><th style="text-align: right">Doodads,<br>limb route</th><th style="text-align: right">With zk,<br>less what is<br>paid once</th></tr>
 </thead>
 <tbody>
 <tr><td><a href="https://zcash.github.io/halo2/design/gadgets/ecc/fixed-base-scalar-mul.html#short-signed-scalar">fixed-base, short</a></td><td style="text-align: right"><!--fig:curve_fixed_base_short_mults_fingerprint-->105<!--/fig--> or <!--fig:curve_fixed_base_short_mults_limbs-->105<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_fingerprint-->180,222<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_fingerprint_zk-->189,910<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_limbs-->369,694<!--/fig--></td><td style="text-align: right"><!--fig:curve_fixed_base_short_doodads_limbs_zk-->390,093<!--/fig--></td></tr>
@@ -611,10 +631,10 @@ Orchard circuit uses windows of three bits, but for Kishu it pays to use wider w
 scalar’s bits are divided among the windows as evenly as they go, so that the widths differ by at
 most a bit. That costs less than equal windows with a short last one, since a selection’s cost
 about doubles with each bit. The figures here take the number of windows of least cost with zero
-knowledge, by the rule of thumb for a circuit’s own digits; the mask does not enter, since the
-step’s length fixes it. That is the best for a circuit alone. A transaction can do better with
-wider windows where fewer digits let it fit a shorter step or one step fewer, so on the frontier
-page <a href="../pcs-frontier.html#transaction-prover">a configuration’s windows are chosen with its step
+knowledge, by the rule of thumb for a circuit’s own digits; what a transaction pays once does not
+enter, since the step’s length fixes it. That is the best for a circuit alone. A transaction can
+do better with wider windows where fewer digits let it fit a shorter step or one step fewer, so on
+the frontier page <a href="../pcs-frontier.html#transaction-prover">a configuration’s windows are chosen with its step
 length</a>. For a full-width scalar that
 is <!--fig:curve_fixed_base_full_windows_fingerprint-->29<!--/fig--> windows by the fingerprint
 route, <!--fig:curve_fixed_base_full_widths_fingerprint-->23 of 9 bits and 6 of 8 bits<!--/fig-->,

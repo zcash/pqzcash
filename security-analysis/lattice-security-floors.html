@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8367a8e4.js"></script>
@@ -192,7 +192,7 @@ configuration’s bound, with the configuration’s accumulator as the width, fr
 width tables at the catalog’s bound ladder, the bound rounded up to the ladder. The bound is the one
 the zk note’s <a href="../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#52-the-module-sis-bound">extraction argument</a> needs:
 without the mask a fold’s output, the two children at the challenge’s weight and the step’s own
-digits, and with the mask the response’s width <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> at the configuration’s own accumulator,
+digits, and with the mask the response’s width <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> at the configuration’s own accumulator,
 times the extraction’s slack. <a href="../proof-systems/pcs-frontier.html#zk-akita-mask">The zero-knowledge section</a> says
 what the mask adds; without it every configuration is at module rank 1, as the catalog’s own
 accumulation matrix is.</p>
@@ -207,19 +207,20 @@ are planned, not scaled.</p>
 catalog’s geometry its first map, at ring dimension 16 and width 4,096, certifies at 147.3 bits. A
 150-bit floor allows that map a width of 3,806, so the chain itself would have to change, as it does
 at the <a href="#the-170-bit-floor">170-bit floor</a>.</p>
-<p>The <!--guard:matrix_moves_147_blake3_wide,kishu_masked_matrix_same_at_150,matrix_moves_150_unmasked:18b24c-->accumulation
+<p>The <!--guard:matrix_moves_147_blake3_wide,kishu_masked_matrix_same_at_150,matrix_moves_150_unmasked:0f0c57-->accumulation
 matrix agrees about where the floor’s cost begins. Of
 the <!--fig:matrix_configurations_both_floors-->574<!--/fig--> lattice configurations shown at both
-floors, <!--fig:matrix_moves_147-->154<!--/fig--> take a larger matrix at 147 bits than at 128:
+floors, <!--fig:matrix_moves_147-->153<!--/fig--> take a larger matrix at 147 bits than at 128:
 BLAKE3 configurations of the Akita variants, whose merges’ many slices make wide accumulators,
 and <!--fig:matrix_moves_147_kishu-->144<!--/fig--> Kishu configurations of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span> digits or more
 without zero knowledge, the longest accumulators of all. At
-150 bits <!--fig:matrix_moves_150-->26<!--/fig--> more would move, each an unmasked matrix from
-degree 512 to 1,024: those of the configurations of Akita over Pasta with commitments over
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span>, and <!--fig:matrix_moves_150_kishu-->24<!--/fig--> of Kishu’s
-configurations without zero knowledge, from a step
-of <!--fig:matrix_moves_150_kishu_from--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. Kishu’s masked
-matrices are the same at 147 and 150 bits.<!--/guard--></p>
+150 bits <!--fig:matrix_moves_150-->27<!--/fig--> more would move. One is a masked matrix, that of
+Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> and BLAKE3 at step rank 17. The
+other <!--fig:matrix_moves_150_unmasked-->26<!--/fig--> are unmasked matrices, each from degree 512
+to 1,024: those of the configurations of Akita over Pasta with those commitments,
+and <!--fig:matrix_moves_150_kishu-->24<!--/fig--> of Kishu’s configurations without zero knowledge,
+from a step of <!--fig:matrix_moves_150_kishu_from--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.
+Kishu’s masked matrices are the same at 147 and 150 bits.<!--/guard--></p>
 <p>The planner does not give the prover’s rows term or the verifier’s inner-image share. For those the
 model takes the weakest Module-SIS instance of each of the <!--fig:rank_instances-->115<!--/fig-->
 schedules in the shipped catalog’s security report and, for each, the smallest module rank that
@@ -360,7 +361,7 @@ and for Pallas it is on the line through its 128- and 147-bit values, factors
 of <!--fig:level3_rank_scale_q64-->1.31<!--/fig-->
 and <!--fig:level3_rank_scale_pallas-->1.02<!--/fig-->. Kishu’s configurations and Akita’s over
 its 64-bit field read the 64-bit modulus’s.</li>
-<li>Kishu’s Booleanity check by projection has no configuration at this floor. Its certificate’s error
+<li>Kishu’s Booleanity projection has no configuration at this floor. Its certificate’s error
 is <!--fig:projection_error--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">136</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->, short of this floor, so its configurations
 use the sum-check form alone. At the 128- and 147-bit floors the configurations without zero
 knowledge keep the check. Akita’s transcript is held
@@ -373,7 +374,7 @@ above.</li>
 learns from each proof it sees, which grows with the number of proofs and not with its work, so
 they need not follow this floor. An error that an adversary can retry against does: under
 Fiat–Shamir a challenge is a hash of the transcript, so each attempt at a sum-check round, or at
-the projection, costs a hash, and the error is multiplied by the work.</li>
+the Booleanity projection, costs a hash, and the error is multiplied by the work.</li>
 <li>A <!--guard:blake2b_gates_near_recovery_estimate:eb4553-->BLAKE2b compression’s count of
 prime-field gates is an estimate, scaled from BLAKE3’s count and not taken from a circuit. Its 96
 mixing functions on 64-bit words are each taken at twice the 262 gates of BLAKE3’s on 32-bit
@@ -441,11 +442,11 @@ field and cannot reach this floor, and Pedersen-IPA and the Flock-Akita configur
 only, the frontier page’s transaction list has a Zoodles transaction whose two spends are authorized
 by one SLH-DSA-SHAKE-192s signature, which the <a href="../zoodles/spend-authorization/slh-dsa.html">SLH-DSA page</a>
 describes: <!--fig:app_zoodles_slhdsa192s_kishu-->283 million<!--/fig--> of Kishu’s digits, which
-Kishu proves with zero knowledge in <!--fig:sigtx_slhdsa_147_s-->6.70<!--/fig--> s on one core at
-the default floor with BLAKE3, and in <!--fig:sigtx_slhdsa_level3_blake2b_s-->9.66<!--/fig--> s at
+Kishu proves with zero knowledge in <!--fig:sigtx_slhdsa_147_s-->7.28<!--/fig--> s on one core at
+the default floor with BLAKE3, and in <!--fig:sigtx_slhdsa_level3_blake2b_s-->10.4<!--/fig--> s at
 this floor with BLAKE2b-384. With leanSPHINCS over BLAKE3 as the signature those
-are <!--fig:sigtx_leansphincs_147_s-->0.0990<!--/fig--> s
-and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.158<!--/fig--> s.</p>
+are <!--fig:sigtx_leansphincs_147_s-->0.345<!--/fig--> s
+and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.453<!--/fig--> s.</p>
 <h2 id="how-much-to-trust-the-module-sis-parameters"><a class="header" href="#how-much-to-trust-the-module-sis-parameters">How much to trust the Module-SIS parameters</a></h2>
 <p>Akita’s advantage over the hash-based route rests on Module-SIS, where that route rests on a random
 oracle alone and Pedersen-IPA on the discrete logarithm. This section states what the parameters

@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -211,11 +211,11 @@ verifier’s count is an expectation, since the chains’ lengths depend on the 
 <p>A Zoodles transaction of two spends by SLH-DSA-SHAKE-192s and two outputs
 is <!--fig:app_zoodles_slhdsa192s_kishu-->283 million<!--/fig--> of Kishu’s digits. At the frontier
 page’s default floor, with zero knowledge and a BLAKE3 transcript, Kishu proves it
-in <!--fig:sigtx_slhdsa_147_s-->6.70<!--/fig--> s on one core,
-in <!--fig:sigtx_slhdsa_147_steps-->7<!--/fig--> steps of a step
-of <!--fig:sigtx_slhdsa_147_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. The same transaction with
-leanSPHINCS over BLAKE3 takes <!--fig:sigtx_leansphincs_147_s-->0.0990<!--/fig--> s. BitZ with zero
-knowledge proves the SLH-DSA transaction
+in <!--fig:sigtx_slhdsa_147_s-->7.28<!--/fig--> s on one core,
+in <!--fig:sigtx_slhdsa_147_steps-->11<!--/fig--> steps of a step
+of <!--fig:sigtx_slhdsa_147_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. The same transaction
+with leanSPHINCS over BLAKE3 takes <!--fig:sigtx_leansphincs_147_s-->0.345<!--/fig--> s. BitZ with
+zero knowledge proves the SLH-DSA transaction
 in <!--fig:tx_zoodles_slhdsa192s_bitz_zk_s-->4.99<!--/fig--> s, and Flock
 in <!--fig:tx_zoodles_slhdsa192s_flock_s-->9.33<!--/fig--> s. The frontier page’s transaction list
 has it, so that its cost can be seen under any family and floor.</p>
@@ -236,10 +236,10 @@ comparison. The factor in brackets is against the first cell: leanSPHINCS over B
 <tr><th>Kishu</th><th>leanSPHINCS over BLAKE3</th><th>SLH-DSA-SHAKE-192s</th></tr>
 </thead>
 <tbody>
-<tr><td>147 bits, BLAKE3</td><td><!--fig:sigtx_leansphincs_147_s-->0.0990<!--/fig--> s (×<!--fig:sigtx_leansphincs_147_x-->1.0<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_147_s-->6.70<!--/fig--> s (×<!--fig:sigtx_slhdsa_147_x-->68<!--/fig-->)</td></tr>
-<tr><td>170 bits, BLAKE2b-384</td><td><!--fig:sigtx_leansphincs_level3_blake2b_s-->0.158<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake2b_x-->1.6<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake2b_s-->9.66<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake2b_x-->98<!--/fig-->)</td></tr>
-<tr><td>170 bits, BLAKE3</td><td><!--fig:sigtx_leansphincs_level3_blake3_s-->0.124<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.3<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake3_s-->9.30<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->94<!--/fig-->)</td></tr>
-<tr><td>170 bits, SHA3-384</td><td><!--fig:sigtx_leansphincs_level3_sha3_384_s-->0.322<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_sha3_384_x-->3.3<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_sha3_384_s-->11.2<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_sha3_384_x-->110<!--/fig-->)</td></tr>
+<tr><td>147 bits, BLAKE3</td><td><!--fig:sigtx_leansphincs_147_s-->0.345<!--/fig--> s (×<!--fig:sigtx_leansphincs_147_x-->1.0<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_147_s-->7.28<!--/fig--> s (×<!--fig:sigtx_slhdsa_147_x-->21<!--/fig-->)</td></tr>
+<tr><td>170 bits, BLAKE2b-384</td><td><!--fig:sigtx_leansphincs_level3_blake2b_s-->0.453<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake2b_x-->1.3<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake2b_s-->10.4<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake2b_x-->30<!--/fig-->)</td></tr>
+<tr><td>170 bits, BLAKE3</td><td><!--fig:sigtx_leansphincs_level3_blake3_s-->0.391<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.1<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_blake3_s-->9.97<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->29<!--/fig-->)</td></tr>
+<tr><td>170 bits, SHA3-384</td><td><!--fig:sigtx_leansphincs_level3_sha3_384_s-->0.689<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_sha3_384_x-->2.0<!--/fig-->)</td><td><!--fig:sigtx_slhdsa_level3_sha3_384_s-->11.9<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_sha3_384_x-->35<!--/fig-->)</td></tr>
 </tbody>
 </table>
 </div>

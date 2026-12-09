@@ -1,7 +1,7 @@
 (function (DATA) {
 if (!DATA) { document.getElementById('selfcheck').textContent = 'The page\'s data, pareto-data.js, did not load.'; return; }
 const COLORS = { ragu_pedersen: 'var(--c-pedersen)', akita_fp128: 'var(--c-fp128)', akita_fp64: 'var(--c-gold)', akita_pasta_q64: 'var(--c-q64)', akita_pasta_sis: 'var(--c-sis)', akita_pasta: 'var(--c-pasta)', whir_pasta_arc: 'var(--c-whir)', whir_gold_arc: 'var(--c-whirgold)', whir_pasta_gold_arc: 'var(--c-whirhybrid)', plonky3_gold_arc: 'var(--c-plonky3)', flock_arc: 'var(--c-flock)',
-  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_conventional: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)', plonk_fri_pasta: 'var(--c-plonkfri)' };
+  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_conventional: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)', plonk_fri_pasta: 'var(--c-plonkfri)', hinoki_pasta: 'var(--c-hinoki)' };
 const css = getComputedStyle(document.querySelector('#pareto .top'));  // the plot's theme, live; in the book the plot and controls keep the dark one
 const color = f => css.getPropertyValue(COLORS[f].slice(4, -1)).trim();
 let plotResizer = null;
@@ -11,7 +11,7 @@ const OFF_BY_DEFAULT = ['ragu_pedersen', 'whir_pasta_arc', 'whir_gold_arc', 'whi
 const GROUPS = [  // heading, the section it links to, families
   ['Pre-quantum (126 bits)', '#pedersen-ipa', ['ragu_pedersen']],
   ['Lattice-based', '#lattice-based-families', ['akita_fp128', 'akita_fp64', 'akita_pasta_q64', 'akita_pasta_sis', 'akita_pasta', 'kishu_fp64_conventional', 'kishu_fp64_poseidon', 'flock_akita_q128']],
-  ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec', 'plonk_fri_pasta']],
+  ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec', 'plonk_fri_pasta', 'hinoki_pasta']],
 ];
 const order = GROUPS.flatMap(([, , fams]) => fams);
 const famBox = document.getElementById('families');
@@ -90,7 +90,7 @@ const hashesChoice = () => document.querySelector('input[name=hashes]:checked').
 // BLAKE2b-384, or SHA3-384 with its box ticked; conventional hashes only is BLAKE3 there too.
 const level3Policy = hashes => hashes !== 'matching' ? 'level3_blake3' : document.getElementById('sha3_384').checked ? 'level3_sha3_384' : 'level3_blake2b';
 const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_conventional: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
-  plonk_fri_pasta: 'random oracle', whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
+  plonk_fri_pasta: 'random oracle', hinoki_pasta: 'random oracle', whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
   whir_pasta_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_pasta_gold_rec: 'random oracle', plonky3_gold_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
 const hashBased = family => ASSUMPTION[family] === 'random oracle';
 const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
@@ -589,8 +589,8 @@ function workOf(p, kind, units, piop, count, nopcd) {
   // With no proof-carrying data the transaction is one proof: none unless one step holds it,
   // and none for an application whose leaf is handed over or taken in. It pays no merge. A
   // configuration that prices a step alone (nopcd_step, BitZ and the binary-field family) pays
-  // that, whose prover's time includes the opening, and its own masks; Kishu pays Akita's
-  // opening by the digit (opening_unit). The others are priced as with proof-carrying data.
+  // that, whose prover's time includes the opening, and its own masks. The others are priced as
+  // with proof-carrying data.
   if (nopcd && (steps !== 1 || DATA.leaf_handoff.includes(kind) || DATA.wallet_handoff.includes(kind))) return null;
   const alone = nopcd && p.nopcd_step !== undefined;
   if (alone && p.nopcd_step === null) return null;
@@ -599,7 +599,13 @@ function workOf(p, kind, units, piop, count, nopcd) {
   const inUse = packed === 1 ? total : stepCapacity(p, kind);
   const unfolded = merges && !DATA.wallet_handoff.includes(kind) ? 1 : 0;
   const base = p.unit_cost != null ? total * p.unit_cost + unfolded * p.accumulation_first + (merges - unfolded) * (p.accumulation_own + p.sumcheck_rate * inUse) : alone ? p.nopcd_step : steps * (p.step_prover + p.accumulation_prover);
-  const opening = nopcd && p.opening_unit != null ? total * p.opening_unit : 0;
+  // A configuration with a measured opening (Kishu and Akita's two fields) pays it once, for the
+  // opening that makes the transaction's proof succinct; it has no transaction where that
+  // opening is outside the measured shapes (null). A leaf that is handed over is not opened by
+  // the party that makes it.
+  const opens = p.opening !== undefined && !DATA.leaf_handoff.includes(kind);
+  if (opens && p.opening === null) return null;
+  const opening = opens ? p.opening : 0;
   const work = base + opening + (DATA.has_mults[kind] ? (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0) : 0) + (alone ? p.nopcd_fold : DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + piop * count;
   return { work, steps };
 }
@@ -805,7 +811,7 @@ function render() {
   // holds (step_units, the same unit), rounded up, at the family's per-step commitment cost, or at
   // the configuration's cost per unit where it has one (txWork); one merge per step at the
   // configuration's accumulation prover; and, for the zero-knowledge configurations, the masking
-  // work at the handoff to the public aggregator (Akita's masking fold; the hash-based families'
+  // work, once a transaction (Akita's masking fold; the hash-based families'
   // masked prover extra).
   // The policy for a configuration with no hashing of its own. Those are at the two lower
   // floors, where a hash that matches the floor is BLAKE3.
@@ -838,7 +844,7 @@ function render() {
   // is left out and the other is named for what it is; a configuration that exists only for
   // such a proof (nopcd_only) is shown only then.
   const famBox = document.querySelector('#fam-bitz_rec');
-  if (famBox) famBox.parentElement.lastElementChild.textContent = famName('bitz_rec');
+  if (famBox) famBox.parentElement.lastElementChild.innerHTML = famName('bitz_rec');
   const inMode = p => noPcd ? p.family !== 'bitz_arc' : !p.nopcd_only;
   for (const side of SIDES) {
     const [txKind, txCount] = txSelect(side).value.split(':');

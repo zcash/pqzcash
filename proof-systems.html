@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8367a8e4.js"></script>
@@ -194,6 +194,38 @@ name for different objects. The chapters here use one vocabulary throughout, whi
 in <a href="proof-systems/naming-survey.html#implications-for-this-studys-names"><span class="title-ref">Implications for this study’s
 names</span></a>, at the end of a
 survey of the schemes’ own names.</p>
+<h2 id="where-split-accumulation-is-used"><a class="header" href="#where-split-accumulation-is-used">Where split accumulation is used</a></h2>
+<p>Ragu’s accumulation is split accumulation, after
+<a href="https://eprint.iacr.org/2020/1618">Bünz, Chiesa, Lin, Mishra, and Spooner</a>. An accumulator is an
+instance, which is short, and a witness, which is as long as a step. Whoever folds an accumulator
+needs its witness. So an accumulator is not a succinct proof, and to pass one on is to pass
+megabytes.</p>
+<p>That suits a prover that folds the steps of its own transaction. It also suits provers that share a
+fast local network, such as an exchange that aggregates its own outgoing transactions. It does not
+suit a wide-area network. Megabytes in transit are more exposed to a stall or to congestion than
+kilobytes are, and the concern is reliability more than bandwidth. So a transaction is sent with a
+succinct proof, which its prover makes by opening the final accumulator’s commitment. An
+aggregator’s merge then takes in succinct proofs, not accumulators. The chapters here count that
+opening as part of every transaction’s cost.</p>
+<p>With zero knowledge the opening must not reveal the witness, and an opening sends a short vector
+computed from what it opens. So what the prover opens is the masked accumulator of the
+<a href="proof-systems/kishu/zk-fiat-shamir-with-aborts.html">zero-knowledge note</a>: the response of its masking
+fold, which is independent of the witness.</p>
+<p>A prover could hand the masked accumulator to a helper that opens it faster. Write <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> for the
+masked accumulator’s bytes, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> for the proof’s, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> for the time that the opening takes the prover,
+and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span> for how many times as fast the helper is. Handing over saves time only where the reliable
+upload bandwidth exceeds <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mclose">))</span></span></span></span>. For <a href="interim-pq-protocol/shielded/ironwood-joinsplit.html">the
+IronwoodJoinSplit</a> in one Kishu step, the masked
+accumulator is <!--fig:split_response_mb-->19 Mbytes<!--/fig--> and the opening
+takes <!--fig:split_opening_s-->0.295<!--/fig--> s at the 147-bit floor. Even a helper that takes no
+time then needs more than <!--fig:split_threshold_mbit-->510<!--/fig--> Mbit/s. At the 170-bit floor
+the figures
+are <!--fig:split_level3_response_mb-->25 Mbytes<!--/fig-->, <!--fig:split_level3_opening_s-->0.314<!--/fig--> s,
+and <!--fig:split_level3_threshold_mbit-->630<!--/fig--> Mbit/s.</p>
+<p>A <a href="zoodles/spend-authorization/hardware-wallets.html">hardware wallet</a> is the other case of a handoff. Its link to
+its host is slow, and it hands over a masked response all the same: the response of its one small
+step is smaller than a succinct proof of that step would be, and the device cannot afford the
+opening.</p>
 <script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>

@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8367a8e4.js"></script>
@@ -190,7 +190,7 @@
   Akita is considered under five field and modulus choices. Kishu, an experimental scheme, expresses
   circuits using an arithmetization in the style of BitZ and commits witness values over Akita. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/a838768cff970964b0154b5191ad771b3d198c82"><code>a838768</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/5295ee84ce836c3fcc53118477b0c7a4205ba77d"><code>5295ee8</code></a> of the model.</p>
 
   
 <div class="top">
@@ -295,7 +295,7 @@
       <label><select id="txapp3"></select></label>
     </div>
 
-    <label class="nopcd"><input type="checkbox" id="nopcd"><span><a href="#no-pcd">no proof-carrying data</a> (only one-step configurations; charge for opening proof if applicable)</span></label>
+    <label class="nopcd"><input type="checkbox" id="nopcd"><span><a href="#no-pcd">no proof-carrying data</a> (only one-step configurations)</span></label>
     </div>
 
     
@@ -558,8 +558,8 @@
   a transaction in one proof, with no accumulation, has only three of the eight: the transaction
   prover, decider work, and peak fuse memory. It has no coordinate on any other, so the page shows
   it only where both chosen measures are among those three. The
-  <a href="#plonk-fri">PLONK with FRI prototype</a> is such a configuration, and choosing the
-  accumulation prover, say, as a measure hides it.</p>
+  <a href="#plonk-fri">PLONK with FRI prototype</a> and <a href="#hinoki">Hinoki</a> are such
+  configurations, and choosing the accumulation prover, say, as a measure hides them.</p>
 
   
 <p>The transaction prover may be both measures, each with its
@@ -636,7 +636,8 @@
 <p>The application is costed in each family's own arithmetization, so it takes more steps where
   Pallas arithmetic must be emulated. The measure charges each step at the family's per-step
   commitment cost and one merge per step at the configuration's accumulation prover. The zero-knowledge configurations
-  also pay the masking work at the handoff to the public aggregator.
+  also pay the masking work, once a transaction, and the lattice configurations whose opening is
+  measured pay <a href="#tx-opening">the opening</a> that makes the transaction's proof succinct.
   The <a href="#transaction-prover">Transaction prover section</a> below gives each application's
   cost in each arithmetization.</p>
 
@@ -957,6 +958,16 @@
     measured opening of a binary source at one size, extrapolated, and taken as ten times
     slower on one thread than on the threads it ran on</td><td>Akita's implementation's</td></tr>
 
+    
+<tr><td>The PLONK with FRI prototype</td><td><!--fig:time_basis_plonk_fri-->measured<!--/fig--></td><td>the
+    prototype's own benchmark, on one thread of the machine that measured Ragu's fuse</td><td>the
+    prototype's; its field arithmetic is portable code</td></tr>
+
+    
+<tr><td>Hinoki</td><td><!--fig:time_basis_hinoki-->measured<!--/fig--></td><td>the prototype's own
+    benchmark, on one thread of the same machine</td><td>the prototype's, with portable field
+    arithmetic; the processor's carry-less multiplication</td></tr>
+
   </tbody>
 </table>
 </div>
@@ -1017,7 +1028,7 @@
   the second round's: half the accumulator's digits at the checking field's width, 16 bytes for Kishu's
   extension, the 128‑bit field, and the 64‑bit field's extension, 32 at Pasta's modulus. Third, under zero
   knowledge, the mask: the accumulator's digits at the configuration's own coordinate
-  width, <!--fig:mask_bits_min-->26<!--/fig--> to <!--fig:mask_bits_max-->32<!--/fig--> bits across
+  width, <!--fig:mask_bits_min-->25<!--/fig--> to <!--fig:mask_bits_max-->31<!--/fig--> bits across
   the lattice configurations, a masked coordinate stored compactly, with the response written over it. The new
   step's witness and the commitment's working set are small beside these. The other configurations hold two
   accumulators, the output over one of them.</p>
@@ -1356,7 +1367,7 @@
 <h4 id="kishu-status"><a class="header" href="#kishu-status">Zero knowledge and status</a></h4>
 
   
-<p><!--guard:kishu_projection_no_zk:36aaf5-->The projection form of the Booleanity check reveals
+<p><!--guard:kishu_projection_no_zk:36aaf5-->The Booleanity projection reveals
   coordinates of the committed table, so no configuration that uses it has zero knowledge. The zero-knowledge
   configurations use the sum-check form, masked as the <a href="#zero-knowledge">zero-knowledge section</a>
   describes.<!--/guard--></p>
@@ -1808,6 +1819,65 @@
   its FFTs were not timed by themselves in a benchmark.</p>
 
   
+<h3 id="hinoki"><a class="header" href="#hinoki">Hinoki, a measured prototype</a></h3>
+
+  
+<p>Hinoki is a second prototype by Tal Derei
+  (<a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>): BitZ's commitment
+  and reduction, with BEEP for the opening, behind Halo 2's circuits. It compiles a circuit's
+  gates, lookups, and copy constraints into equations over the Pallas base field, on variables
+  that are intervals of one committed string of bits. It proves those equations by sum-checks
+  over Pallas, and a circuit's hashes by a sum-check over the binary field on the same bits.
+  Like the <a href="#plonk-fri">PLONK with FRI prototype</a> it is one proof with no accumulation,
+  and the page shows it on the same terms. Its proof is not zero-knowledge, so it is shown only
+  where zero knowledge is not required.</p>
+
+  
+<p>Its circuit for the IronwoodJoinSplit
+  (<a href="https://github.com/zcash/orchard/pull/605">zcash/orchard#605</a>, at
+  revision <!--fig:hinoki_orchard_rev-->05a7fc3<!--/fig-->) has one signed net value, as the
+  statement has, and its anchor is public in two limbs. Its tree is BLAKE3, of <!--fig:hinoki_tree_levels-->32<!--/fig--> levels where the
+  statement's has <!--fig:recovery_tree_height-->27<!--/fig-->, and its BLAKE2b computations are
+  checked in the binary field. The compiled relation
+  is <!--fig:hinoki_equations-->40,719<!--/fig--> equations
+  with <!--fig:hinoki_products-->72,691<!--/fig--> products,
+  on <!--fig:hinoki_witness_bits_m-->8.23 million<!--/fig--> witness bits,
+  of which <!--fig:hinoki_binary_bits_m-->2.20 million<!--/fig--> are the hashes'. The opening is at
+  rates <!--fig:hinoki_rate_first-->1/32<!--/fig--> and <!--fig:hinoki_rate_second-->1/256<!--/fig-->,
+  with <!--fig:hinoki_queries_first-->47<!--/fig-->
+  and <!--fig:hinoki_queries_second-->30<!--/fig--> queries
+  and <!--fig:hinoki_query_grinding_bits-->16<!--/fig--> bits of grinding on them, for a target of
+  128 bits at the Johnson bound, which is the
+  <a href="#hash-based-soundness">hash-based soundness</a> level that it is shown at. The backend's
+  own documentation says that it still needs a soundness analysis, and the frontier ranks it with
+  the configurations derived from BEEP.</p>
+
+  
+<p>Its figures are measured, on one thread of an Apple M4 Max, by the revision's own benchmark.
+  A proof takes <!--fig:hinoki_prove_s-->0.594<!--/fig--> s, the median of ten that agree to
+  within <!--fig:hinoki_prove_spread_pct-->2.8<!--/fig-->%,
+  and <!--fig:hinoki_prove_asm_s-->0.546<!--/fig--> s with the Pallas field's arithmetic in
+  assembly. The proof is <!--fig:hinoki_proof_kb-->75 kbytes<!--/fig-->, its verifier
+  takes <!--fig:hinoki_verify_ms-->130<!--/fig--> ms. The process's peak
+  is <!--fig:hinoki_peak_mb-->1,776<!--/fig--> Mbytes, which its preparation of the key sets, a
+  check of the circuit by a mock prover among it; the proofs that follow do not exceed that, so the
+  prover's own peak is at most this and is not measured. Synthesis of the circuit's advice,
+  <!--fig:hinoki_synthesis_ms-->47.3<!--/fig--> ms, is not in the prover's
+  time; the benchmark is patched to time the two apart. <!--guard:hinoki_against_prototypes:4d500c-->That is under a hundredth of the PLONK with FRI
+  prototype's time, for a proof under a third of the size.<!--/guard--> The two circuits are not the
+  same: this one hashes its tree and its BLAKE2b in the binary field, where the other's tree is
+  Poseidon.</p>
+
+  
+<p>Ten traced proofs give the stages'
+  shares, by their medians. <!--guard:hinoki_stages:18d057-->The largest is the product trees of the opening, by which
+  BitZ lifts a claim over Pallas into the binary field, at <!--fig:hinoki_product_trees_pct-->30<!--/fig-->%.
+  The commitment is <!--fig:hinoki_commitment_pct-->6<!--/fig-->%.<!--/guard--> The two sum-checks over
+  Pallas are <!--fig:hinoki_sumchecks_pct-->24<!--/fig-->% and the hashes' sum-check over the binary
+  field <!--fig:hinoki_binary_pct-->21<!--/fig-->%. So the code's rate, which sets the commitment's
+  cost, matters little to the prover, and a low rate buys a small proof cheaply.</p>
+
+  
 <h3 id="bitz"><a class="header" href="#bitz">BitZ</a></h3>
 
   
@@ -2034,9 +2104,9 @@
   note's <a href="kishu/zk-fiat-shamir-with-aborts.html#52-the-module-sis-bound">extraction argument</a> needs that matrix
   binding at the masked bound, and every accumulator is committed under it. On the coefficient ℓ∞
   route that Akita's estimator certifies, the masked bound is the extraction's slack times the
-  response's width, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span>, with σ at each configuration's own
-  accumulator: <!--fig:mask_extra_bits_min-->18<!--/fig-->
-  to <!--fig:mask_extra_bits_max-->24<!--/fig--> bits above the unmasked bound, a fold's
+  response's width, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span>, with σ at each configuration's own
+  accumulator: <!--fig:mask_extra_bits_min-->17<!--/fig-->
+  to <!--fig:mask_extra_bits_max-->23<!--/fig--> bits above the unmasked bound, a fold's
   output. <!--guard:mask_cost_factor:6493d1-->The table answers with one more module rank, or the larger
   degree, or both: a factor of <!--fig:mask_cost_factor_min-->1.0<!--/fig-->
   to <!--fig:mask_cost_factor_max-->1.54<!--/fig--> on the commitment
@@ -2049,7 +2119,16 @@
   (its <a href="kishu/zk-fiat-shamir-with-aborts.html#55-checking-the-ranks-with-akitas-estimator">§5.5</a>).</p>
 
   
-<p>The length stays at the zero-knowledge layer. The aggregator's first fold on a masked
+<p>The response's bound of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> is a cut that the prover makes. It rejects a response with a
+  coordinate beyond the bound, which is a test on the response alone, so an accepted response's
+  distribution stays independent of the witness. <!--guard:mask_tail_cut_rare:60086a-->The cut rejects
+  under one response in fifty at every lattice configuration, and under one in five thousand at
+  every Kishu configuration.<!--/guard--> Its greatest chance
+  is <!--fig:mask_tail_cut_max_pct-->1.2<!--/fig-->%, at the longest accumulators of the Akita
+  variants over Pasta. The mask's expected attempts count it.</p>
+
+  
+<p>The length stays at the zero-knowledge layer. A fold that takes in a masked
   accumulator range-checks its nine digit planes and folds them back to the ordinary length with its
   other inputs, as every lattice fold decomposes and folds. So the merges above that layer and the
   decider's opening see witnesses of the usual size. The extra module rank or degree stays with the
@@ -2068,8 +2147,8 @@
 
   
 <p>The accumulator memory measure counts the ordinary accumulator, stored at the handoff's norm
-  bound. The masked accumulator is not in it, since it passes from the user to the aggregator rather
-  than into any proof: as base-8 digit planes it is
+  bound. The masked accumulator is not in it, since the prover that makes it opens it and
+  does not keep it: as base-8 digit planes it is
   about <!--fig:masked_accumulator_mb-->14 Mbytes<!--/fig-->,
   against <!--fig:accumulator_mb-->1.6 Mbytes<!--/fig--> for the ordinary accumulator's digits
   packed the same way. The first level's extra auxiliary digits are not modelled either. Three
@@ -2119,8 +2198,8 @@
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> and halving per doubling.</p>
 
   
-<p>Zero knowledge is paid once per transaction, at the handoff from the user's private
-  accumulation to the public aggregator. Under ARC the final accumulator carries the users' masked
+<p>Zero knowledge is paid once per transaction, where the user's private
+  accumulation ends and the transaction's proof is made. Under ARC the final accumulator carries the users' masked
   configurations. So the configurations add 73 kbytes, scaled with the floor, to the decider's proof and about 1,300
   hash checks to its verifier. They put the masked prover's extra work, a few percent of one step at
   these sizes, in the transaction measure's fold. Under recursion the public merges and the
@@ -2128,8 +2207,8 @@
 
   
 <p>That difference between the two accumulation styles is structural, not an artefact of the
-  model. Recursion seals the private witness at the handoff, since the aggregator verifies the
-  user's proof and discards it. Accumulation carries the users' oracles onward, as a random
+  model. Recursion seals the private witness in the user's proof, since the aggregator verifies
+  that proof and discards it. Accumulation carries the users' oracles onward, as a random
   combination with everyone else's, until the decider opens the final accumulator, so the masks must
   still be there then. Akita's accumulation has the same shape, and more: the masked bound sizes the
   accumulation matrix that every step shares, which is why every Akita step pays the masked matrix's
@@ -2196,34 +2275,36 @@
 
   
 <p>Kishu's sum-check configurations carry Akita's mask as the lattice configurations do: the masked matrix's rate on
-  every step's digits, 18 more atoms in the zk-layer merge, and the user's masking fold at the
-  handoff. The fold's rejection sampling runs over the accumulator's digits: the whole step,
+  every step's digits, 18 more atoms in the zk-layer merge, and the user's masking fold, once a
+  transaction. The fold's rejection sampling runs over the accumulator's digits: the whole step,
   since the mask has to hide which application the step holds, and the
   stages' <!--fig:kishu_stage_digits-->26,000<!--/fig-->. For the recovery circuit Kishu's
   zero-knowledge optimum is
-  a step of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s per note against <!--fig:tx_recovery_kishu_s-->0.0214<!--/fig--> s
+  a step of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, <!--fig:tx_recovery_kishu_zk_s-->0.319<!--/fig--> s per note against <!--fig:tx_recovery_kishu_s-->0.169<!--/fig--> s
   without, <!--fig:tx_recovery_kishu_zk_sampling_s-->0.0214<!--/fig--> s of it the sampling
   at <!--fig:mask_sample_ns-->7.1<!--/fig--> ns a
-  sample. <!--guard:kishu_projection_no_zk,drop_out_at_147:5ecce2-->Its projection configurations reveal
+  sample. <!--guard:kishu_projection_no_zk,drop_out_at_147:5ecce2-->Its configurations that use the Booleanity projection reveal
   coordinates and drop out, as the Flock-Akita family does at the 147‑bit lattice floor.<!--/guard--></p>
 
   
-<p>Where that cost goes. Of the <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s, the fold
+<p>Where that cost goes. Of the <!--fig:tx_recovery_kishu_zk_s-->0.319<!--/fig--> s, the fold
   is <!--fig:tx_recovery_kishu_zk_fold_s-->0.0422<!--/fig--> s: the
   sampling <!--fig:tx_recovery_kishu_zk_sampling_s-->0.0214<!--/fig--> s, the masks' commitments
   under the masked matrix <!--fig:tx_recovery_kishu_zk_masks_s-->0.0192<!--/fig--> s
   (<!--fig:kishu_mask_passes-->2<!--/fig--> passes of the 16‑bit product for each coordinate, <!--fig:kishu_mask_coordinate_mults-->18.8<!--/fig--> word multiplications) and the
-  handoff's merge <!--fig:tx_recovery_kishu_zk_fold_merge_s-->0.00157<!--/fig--> s. <!--guard:kishu_zk_fold_over_step,kishu_zk_rank_below_plain:3c92ae-->The fold is about half.
+  handoff's merge <!--fig:tx_recovery_kishu_zk_fold_merge_s-->0.00157<!--/fig--> s. <!--guard:kishu_recovery_opening_most,kishu_recovery_same_steps:6b57d2-->The fold is <!--fig:tx_recovery_kishu_zk_fold_pct-->13<!--/fig-->% of the transaction.
+  The opening of the masked accumulator, which makes the proof succinct, is <!--fig:tx_recovery_kishu_zk_opening_s-->0.234<!--/fig--> s,
+  <!--fig:tx_recovery_kishu_zk_opening_pct-->73<!--/fig-->% of it; without zero knowledge the accumulator is opened unmasked,
+  in <!--fig:tx_recovery_kishu_opening_s-->0.129<!--/fig--> s of that transaction's <!--fig:tx_recovery_kishu_s-->0.169<!--/fig--> s.
   The rest, <!--fig:tx_recovery_kishu_zk_step_part_s-->0.0431<!--/fig--> s, is the steps themselves: their digits' commitment, their
-  constraints, and their range checks. That alone is more than the whole transaction takes without
-  zero knowledge, <!--fig:tx_recovery_kishu_s-->0.0214<!--/fig--> s. What zero knowledge adds to a step is the masked
+  constraints, and their range checks. Without zero knowledge they take <!--fig:tx_recovery_kishu_step_part_s-->0.0399<!--/fig--> s.
+  What zero knowledge adds to a step is the masked
   matrix, module rank 2 at degree 1,024 in place of module rank 1 at 512, which raises the
   commitment rate from <!--fig:kishu_digit_mults-->5.62<!--/fig-->
-  to <!--fig:kishu_digit_mults_masked-->7.83<!--/fig--> word multiplications a digit, and the Booleanity
-  sum-check, where the plain configuration uses the projection. The fold and the masked rate together move
-  the optimum down: with zero knowledge the best configuration is <!--fig:tx_recovery_kishu_zk_steps-->2<!--/fig--> steps
-  of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, where without it the best is a single step
-  of <!--fig:tx_recovery_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.<!--/guard--> The constraint
+  to <!--fig:kishu_digit_mults_masked-->7.83<!--/fig--> word multiplications a digit. The opening sets the step's
+  length either way, since a shorter accumulator is cheaper to open: with zero knowledge and without it the best
+  configuration is <!--fig:tx_recovery_kishu_zk_steps-->2<!--/fig--> steps
+  of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.<!--/guard--> The constraint
   PIOP is <!--fig:tx_recovery_kishu_zk_piop_ms-->13.0<!--/fig--> ms.</p>
 
   
@@ -2248,17 +2329,17 @@
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">73</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">33</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">177</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">600</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> coordinates. At this width that is
   below <!--fig:mask_rounded_divergence--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">179</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->, so the rejection-sampling argument
   carries over unchanged. What double precision cannot do is round exactly. A coordinate's error is
-  its size times <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">53</span></span></span></span></span></span></span></span></span></span></span></span>, which leaves about <!--fig:mask_double_undecided--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+  its size times <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">53</span></span></span></span></span></span></span></span></span></span></span></span>, which leaves about <!--fig:mask_double_undecided--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">26</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
   of the coordinates undecided between two integers, one coordinate
-  in <!--fig:mask_double_undecided_folds--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> folds. That fraction is also the
+  in <!--fig:mask_double_undecided_folds--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> folds. That fraction is also the
   worst-case bound of <a href="#ref-hls18">[HLS18]</a> on the divergence the error would
   leave.<!--/guard--> Refining those few coordinates in higher precision makes the rounding exact.
   The exact alternative, Karney's method <a href="#ref-kar16">[Kar16]</a>, costs
   about <!--fig:mask_karney_sample_ns-->300<!--/fig--> ns a coordinate, measured
   at <!--fig:karney_ns_min-->290<!--/fig--> to <!--fig:karney_ns_max-->470<!--/fig--> ns by Du, Fan
   and Wei <a href="#ref-dfw20">[DFW20]</a>. With it the recovery would
-  take <!--fig:tx_recovery_kishu_zk_karney_s-->0.950<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_zk_karney_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, and
-  at <!--fig:mask_fast_sample_ns-->100<!--/fig--> ns <!--fig:tx_recovery_kishu_zk_fast_s-->0.370<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_zk_fast_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.</p>
+  take <!--fig:tx_recovery_kishu_zk_karney_s-->1.18<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_zk_karney_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, and
+  at <!--fig:mask_fast_sample_ns-->100<!--/fig--> ns <!--fig:tx_recovery_kishu_zk_fast_s-->0.604<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_zk_fast_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.</p>
 
   
 <h5 id="zk-width"><a class="header" href="#zk-width">The width of the mask</a></h5>
@@ -2284,19 +2365,19 @@
 </thead>
 <tbody>
     
-<tr><td class="num">6</td><td class="num"><!--fig:mask_attempts_alpha6-->7.5<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha6-->30.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha6-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha6-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha6-->24<!--/fig--></td><td class="num"><!--fig:mask_length_alpha6-->8<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha6_s-->0.282<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha6_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td class="num">6</td><td class="num"><!--fig:mask_attempts_alpha6-->7.5<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha6-->29.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha6-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha6-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha6-->23<!--/fig--></td><td class="num"><!--fig:mask_length_alpha6-->8<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha6_s-->0.506<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha6_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
 
     
-<tr><td class="num">12</td><td class="num"><!--fig:mask_attempts_alpha12-->2.7<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha12-->31.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha12-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha12-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha12-->25<!--/fig--></td><td class="num"><!--fig:mask_length_alpha12-->9<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha12_s-->0.131<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha12_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td class="num">12</td><td class="num"><!--fig:mask_attempts_alpha12-->2.7<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha12-->30.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha12-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha12-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha12-->24<!--/fig--></td><td class="num"><!--fig:mask_length_alpha12-->8<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha12_s-->0.355<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha12_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
 
     
-<tr><td class="num">24</td><td class="num"><!--fig:mask_attempts_alpha24-->1.7<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha24-->32.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha24-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha24-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha24-->26<!--/fig--></td><td class="num"><!--fig:mask_length_alpha24-->9<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha24_s-->0.0969<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha24_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td class="num">24</td><td class="num"><!--fig:mask_attempts_alpha24-->1.7<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha24-->31.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha24-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha24-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha24-->25<!--/fig--></td><td class="num"><!--fig:mask_length_alpha24-->9<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha24_s-->0.331<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha24_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
 
     
-<tr><td class="num">48</td><td class="num"><!--fig:mask_attempts_alpha48-->1.3<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha48-->33.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha48-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha48-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha48-->27<!--/fig--></td><td class="num"><!--fig:mask_length_alpha48-->9<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha48_s-->0.0853<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha48_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td class="num">48</td><td class="num"><!--fig:mask_attempts_alpha48-->1.3<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha48-->32.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha48-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha48-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha48-->26<!--/fig--></td><td class="num"><!--fig:mask_length_alpha48-->9<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha48_s-->0.319<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha48_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
 
     
-<tr><td class="num">96</td><td class="num"><!--fig:mask_attempts_alpha96-->1.1<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha96-->34.8<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha96-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha96-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha96-->28<!--/fig--></td><td class="num"><!--fig:mask_length_alpha96-->10<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha96_s-->0.0790<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha96_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td class="num">96</td><td class="num"><!--fig:mask_attempts_alpha96-->1.1<!--/fig--></td><td class="num"><!--fig:mask_log_beta_alpha96-->33.6<!--/fig--></td><td class="num"><!--fig:mask_matrix_alpha96-->2 × 1,024<!--/fig--></td><td class="num"><!--fig:kishu_digit_mults_alpha96-->7.83<!--/fig--></td><td class="num"><!--fig:mask_bits_alpha96-->27<!--/fig--></td><td class="num"><!--fig:mask_length_alpha96-->9<!--/fig--></td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha96_s-->0.314<!--/fig--> s</td><td class="num"><!--fig:tx_recovery_kishu_zk_alpha96_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
 
   </tbody>
 </table>
@@ -2304,7 +2385,7 @@
 
   
 <p><!--guard:kishu_zk_falls_with_alpha:4646d0-->The time falls at each doubling across the table,
-  by <!--fig:kishu_zk_alpha_48_to_96_pct-->7.4<!--/fig--> percent from 48 to 96, since the matrix
+  by <!--fig:kishu_zk_alpha_48_to_96_pct-->1.5<!--/fig--> percent from 48 to 96, since the matrix
   does not move and only the attempts do.<!--/guard--> Each attempt samples and commits the
   accumulator's digits, the merge's worth and the stages', so the fewer attempts of a wide mask are
   the whole gain within the measure. <!--guard:alpha_optimum_above_page:9a5e36-->The transaction
@@ -2312,26 +2393,25 @@
   application except those
   using <a href="../zoodles/spend-authorization/blincs.html">BLINCS</a>
   or <a href="../zoodles/spend-authorization/slh-dsa.html">SLH-DSA at NIST Level 3</a>,
-  the least is at a width of <!--fig:kishu_zk_alpha_least_min-->860<!--/fig--> or more at every
+  the least is at a width of <!--fig:kishu_zk_alpha_least_min-->430<!--/fig--> or more at every
   sampler rate, and for the recovery circuit at the grid's
   top, <!--fig:kishu_zk_alpha_grid_top-->1,024<!--/fig--> (the device's statement alone, one
   compression, is left out too, since its transaction is its merges).<!--/guard--> The minimum is shallow: the recovery circuit is within
-  two percent of it from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> = <!--fig:kishu_zk_alpha_recovery_band_min-->300<!--/fig--> up.
-  What a wider mask costs is outside the measure: the coordinate
-  width, <!--fig:mask_bits_alpha48-->27<!--/fig--> bits at 48
-  and <!--fig:mask_bits_alpha1024-->31<!--/fig--> at 1,024, which sets the handed-over accumulator's
-  size and the peak memory's mask; a tenth digit plane
-  from <!--fig:mask_tenth_slice_alpha-->91<!--/fig-->, which the transfer and the aggregator's range
-  checks pay; and the rate of the public merges, which does not move
+  two percent of it from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> = <!--fig:kishu_zk_alpha_recovery_band_min-->110<!--/fig--> up.
+  What a wider mask costs is partly in the measure: the opening is of the masked accumulator and is
+  charged by its digit planes, a tenth from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> = <!--fig:mask_tenth_slice_alpha-->180<!--/fig-->. Outside the measure are the coordinate
+  width, <!--fig:mask_bits_alpha48-->26<!--/fig--> bits at 48
+  and <!--fig:mask_bits_alpha1024-->30<!--/fig--> at 1,024, which sets the masked accumulator's
+  size and the peak memory's mask, and the rate of the public merges, which does not move
   here. <!--guard:alpha_page_excess:915bef-->The page keeps <!--fig:mask_alpha-->48<!--/fig-->, nine
   digit planes a coordinate and <!--fig:mask_attempts-->1.3<!--/fig--> attempts,
-  within <!--fig:kishu_zk_alpha_page_excess_pct-->23<!--/fig--> percent of the measure's least for
+  within <!--fig:kishu_zk_alpha_page_excess_pct-->5.5<!--/fig--> percent of the measure's least for
   every transaction-sized application except those
   using <a href="../zoodles/spend-authorization/blincs.html">BLINCS</a>
   or <a href="../zoodles/spend-authorization/slh-dsa.html">SLH-DSA at NIST Level 3</a>,
   at the page's sampler.<!--/guard--> Nine digit planes hold up to a width
-  of <!--fig:mask_nine_slices_alpha-->76<!--/fig-->, where the attempts
-  are <!--fig:mask_attempts_nine_slices-->1.17<!--/fig-->, so a wider mask within nine digit planes is
+  of <!--fig:mask_nine_slices_alpha-->150<!--/fig-->, where the attempts
+  are <!--fig:mask_attempts_nine_slices-->1.08<!--/fig-->, so a wider mask within nine digit planes is
   open.</p>
 
   
@@ -2339,7 +2419,7 @@
 
   
 <p>The fold is paid once per transaction, so a transaction with four recovery inputs
-  takes <!--fig:tx_recovery4_kishu_zk_note_s-->0.0563<!--/fig--> s per note in a step of <!--fig:tx_recovery4_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. What does not help: the two-matrix design
+  takes <!--fig:tx_recovery4_kishu_zk_note_s-->0.130<!--/fig--> s per note in a step of <!--fig:tx_recovery4_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. What does not help: the two-matrix design
   of the zk note's <a href="kishu/zk-fiat-shamir-with-aborts.html#59-two-matrices-confining-the-rank-to-the-zero-knowledge-layer-and-where-that-stalls">§5.9</a>, whose switch costs an
   in-circuit opening; the bimodal variant, which needs a structure that hides a sign (the zk
   note's <a href="kishu/zk-fiat-shamir-with-aborts.html#7-open-points">open point 9</a>); and masking in blocks
@@ -2611,19 +2691,16 @@
   
 <p>The checkbox under the application lists selects such a deployment. It keeps only the
   configurations that prove each chosen transaction in one step. With no later step there is no
-  merge to pay for. There is also no aggregator to open the commitment, so the transaction prover
-  is charged the opening proof, where the configuration's own measure does not already include
-  it.</p>
+  merge to pay for.</p>
 
   
 <p>The model has a proof of a step alone for three families. Kishu's first step holds no merge
-  already, and is charged Akita's opening proof by the committed digit, which is an extrapolation
-  from one measurement of Akita's opening prover on a dense polynomial. BitZ and the
+  already, and its transaction pays <a href="#tx-opening">the opening</a> as every Kishu transaction does. BitZ and the
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family are priced at a proof of the step's own witness, whose prover's time
   includes the opening, and are plotted at that proof's size. The
   <a href="#plonk-fri">PLONK with FRI prototype</a> is such a proof as it is. For every other family
   the model has no proof of a step alone, so the checkbox only selects their one-step
-  configurations, priced with a merge and without an opening proof.</p>
+  configurations, priced with a merge.</p>
 
   
 <p>With the checkbox ticked BitZ has one family, without ARC, in place of its two: a proof alone
@@ -2631,12 +2708,10 @@
   configuration all the same. BitZ's prover times are probably optimistic. They
   rest on its proof of concept's measured commitment and opening, with the PIOP's share taken from
   its paper's table for SHA-256 and multiplications modulo <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span>, where these circuits are
-  arithmetic in a field of 255 bits. Hinoki, an implementation of BitZ with BEEP
-  (<a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>),
-  reports <!--fig:hinoki_reported_lo_s-->0.705<!--/fig-->
-  to <!--fig:hinoki_reported_hi_s-->0.785<!--/fig--> s for the IronwoodJoinSplit on one thread of
-  another machine, without zero knowledge, and a proof
-  of <!--fig:hinoki_reported_kb-->76 kbytes<!--/fig-->.</p>
+  arithmetic in a field of 255 bits. <a href="#hinoki">Hinoki</a>, an implementation of BitZ with
+  BEEP, takes <!--fig:hinoki_prove_s-->0.594<!--/fig--> s for the IronwoodJoinSplit on one thread of
+  the same machine, without zero knowledge, which
+  is <!--fig:hinoki_over_bitz_x-->5.5<!--/fig--> times the model's figure for BitZ with it.</p>
 
   
 <p>An application that hands over a hardware wallet's leaf, or takes one in, has no configuration
@@ -2671,15 +2746,15 @@
   windows of the circuits as written, and their circuits are not optimized again here.</p>
 
   
-<p><!--guard:window_choice_gains:9a1a0c-->Of
+<p><!--guard:window_choice_gains:451437-->Of
   the <!--fig:window_choice_apps-->15<!--/fig--> applications with such multiplications,
-  <!--fig:window_choice_wider_zk-->7<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
-  up to <!--fig:window_choice_gain_zk_pct_max-->3.3<!--/fig-->% over the circuit's own windows. Without zero
-  knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->0.85<!--/fig-->%. The single recovery
+  <!--fig:window_choice_wider_zk-->9<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
+  up to <!--fig:window_choice_gain_zk_pct_max-->2.7<!--/fig-->% over the circuit's own windows. Without zero
+  knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->5.4<!--/fig-->%. The single recovery
   transaction keeps the circuit's own windows.<!--/guard--> Two recovery inputs proved separately
   take <!--fig:window_choice_recovery2_windows-->24<!--/fig--> windows for a full-width
   scalar, <!--fig:window_choice_recovery2_widths-->15 of 11 bits and 9 of 10 bits<!--/fig-->, in a step
-  of <!--fig:window_choice_recovery2_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, <!--fig:window_choice_recovery2_gain_pct-->1.8<!--/fig-->% less
+  of <!--fig:window_choice_recovery2_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, <!--fig:window_choice_recovery2_gain_pct-->2.1<!--/fig-->% less
   work than at the circuit's own windows. Four notes under one key
   take <!--fig:window_choice_recovery4_shared_windows-->29<!--/fig-->, <!--fig:window_choice_recovery4_shared_widths-->23 of 9 bits and 6 of 8 bits<!--/fig-->,
   in two steps of <!--fig:window_choice_recovery4_shared_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
@@ -2794,13 +2869,13 @@
   
 <p>In Kishu the preimage transaction is <!--fig:app_zoodles_preimage_kishu-->238,715<!--/fig--> digits and the signature one with
   BLAKE3 <!--fig:app_zoodles_leansphincs_blake3_kishu-->3.66 million<!--/fig-->, the two verifiers
-  being most of it. <!--guard:zoodles_preimage_quarter:0c2754-->With zero knowledge Kishu proves the
-  preimage transaction in <!--fig:tx_zoodles_preimage_kishu_zk_s-->0.0335<!--/fig--> s on one core
+  being most of it. <!--guard:zoodles_preimage_quarter:2e5acc-->With zero knowledge Kishu proves the
+  preimage transaction in <!--fig:tx_zoodles_preimage_kishu_zk_s-->0.252<!--/fig--> s on one core
   in a step of <!--fig:tx_zoodles_preimage_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits and the BLAKE3 signature one
-  in <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.0990<!--/fig--> s in a step of <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, so the preimage route is
-  about a third of the signature route;<!--/guard--> without zero knowledge they
-  are <!--fig:tx_zoodles_preimage_kishu_s-->0.00170<!--/fig-->
-  and <!--fig:tx_zoodles_leansphincs_blake3_kishu_s-->0.0260<!--/fig--> s. In the other families,
+  in <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.345<!--/fig--> s in a step of <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, so the preimage route is
+  about three quarters of the signature route;<!--/guard--> without zero knowledge they
+  are <!--fig:tx_zoodles_preimage_kishu_s-->0.121<!--/fig-->
+  and <!--fig:tx_zoodles_leansphincs_blake3_kishu_s-->0.193<!--/fig--> s. In the other families,
   preimage then BLAKE3 signature: BitZ with zero
   knowledge <!--fig:tx_zoodles_preimage_bitz_zk_s-->0.386<!--/fig-->
   and <!--fig:tx_zoodles_leansphincs_blake3_bitz_zk_s-->0.443<!--/fig--> s; Boolean over
@@ -2808,19 +2883,19 @@
   and <!--fig:tx_zoodles_leansphincs_blake3_flock_akita_s-->0.0794<!--/fig--> s at its 128‑bit floor;
   Flock <!--fig:tx_zoodles_preimage_flock_s-->0.322<!--/fig-->
   and <!--fig:tx_zoodles_leansphincs_blake3_flock_s-->0.322<!--/fig--> s; and Akita over its 64‑bit field
-  with a Poseidon tree <!--fig:tx_zoodles_preimage_fp64_s-->0.241<!--/fig-->
-  and <!--fig:tx_zoodles_leansphincs_blake3_fp64_s-->3.94<!--/fig--> s. <!--guard:zoodles_preimage_beats_tachyon:db8cb2-->Tachyon's own four tachyactions, with their
-  curve arithmetic, take <!--fig:tx_tachyon4_kishu_zk_s-->0.0840<!--/fig--> s in Kishu with zero
-  knowledge and <!--fig:tx_tachyon4_kishu_s-->0.0467<!--/fig--> without,
+  with a Poseidon tree <!--fig:tx_zoodles_preimage_fp64_s-->0.364<!--/fig-->
+  and <!--fig:tx_zoodles_leansphincs_blake3_fp64_s-->4.06<!--/fig--> s. <!--guard:zoodles_preimage_beats_tachyon:db8cb2-->Tachyon's own four tachyactions, with their
+  curve arithmetic, take <!--fig:tx_tachyon4_kishu_zk_s-->0.306<!--/fig--> s in Kishu with zero
+  knowledge and <!--fig:tx_tachyon4_kishu_s-->0.165<!--/fig--> without,
   and <!--fig:tx_tachyon4_bitz_zk_s-->1.18<!--/fig--> s in BitZ, so Zoodles by preimage costs less
-  in each, <!--fig:zoodles_preimage_of_tachyon_pct-->40<!--/fig--> percent of Tachyon with zero
+  in each, <!--fig:zoodles_preimage_of_tachyon_pct-->82<!--/fig--> percent of Tachyon with zero
   knowledge.<!--/guard--> <!--guard:zoodles_merkle_beats_tachyon:6c09f8-->A simpler Zoodles that
   proves a 32-level Merkle path in each spend, opening the note there and deriving one nullifier,
   with no set polynomials, is <!--fig:app_zoodles_merkle_preimage_kishu-->918,431<!--/fig--> digits
-  by preimage and <!--fig:tx_zoodles_merkle_preimage_kishu_zk_s-->0.0405<!--/fig--> s with zero
-  knowledge, <!--fig:zoodles_merkle_of_tachyon_pct-->48<!--/fig--> percent of Tachyon, and still
+  by preimage and <!--fig:tx_zoodles_merkle_preimage_kishu_zk_s-->0.259<!--/fig--> s with zero
+  knowledge, <!--fig:zoodles_merkle_of_tachyon_pct-->85<!--/fig--> percent of Tachyon, and still
   costs less than Tachyon in Kishu and BitZ;<!--/guard--> by leanSPHINCS with BLAKE3 it
-  is <!--fig:tx_zoodles_merkle_leansphincs_blake3_kishu_zk_s-->0.106<!--/fig--> s. <!--guard:zoodles_merkle_paths_most:00acfc-->Its two paths are most of its digits.<!--/guard-->
+  is <!--fig:tx_zoodles_merkle_leansphincs_blake3_kishu_zk_s-->0.351<!--/fig--> s. <!--guard:zoodles_merkle_paths_most:00acfc-->Its two paths are most of its digits.<!--/guard-->
   The Pasta-native families reverse the order: with Pedersen-IPA under the arithmetic-hash option
   Tachyon is <!--fig:tx_tachyon4_pedersen_s-->5.91<!--/fig--> s and the Merkle
   variant <!--fig:tx_zoodles_merkle_pedersen_s-->35.2<!--/fig-->, since a path's hashes cost a prime
@@ -2852,17 +2927,17 @@
   The tree's size is a choice, <!--fig:zoodles_epoch_per_block-->256<!--/fig--> tachygrams a block
   over the epoch, between the bucket's <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span> and a busy chain's <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span>. Each doubling adds one
   hash to the step, and a shorter epoch adds steps a day. Kishu
-  takes <!--fig:tx_zoodles_epoch_kishu_s-->0.00177<!--/fig--> s a note an epoch on one core in a step of <!--fig:tx_zoodles_epoch_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, without zero knowledge, since the
+  takes <!--fig:tx_zoodles_epoch_kishu_s-->0.121<!--/fig--> s a note an epoch on one core in a step of <!--fig:tx_zoodles_epoch_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits, without zero knowledge, since the
   lineage never leaves the wallet. BitZ takes <!--fig:tx_zoodles_epoch_bitz_s-->0.385<!--/fig--> s,
   Flock <!--fig:tx_zoodles_epoch_flock_s-->0.322<!--/fig--> s, Akita over its
-  64‑bit field <!--fig:tx_zoodles_epoch_fp64_s-->0.0268<!--/fig--> s, and
+  64‑bit field <!--fig:tx_zoodles_epoch_fp64_s-->0.150<!--/fig--> s, and
   Pedersen-IPA <!--fig:tx_zoodles_epoch_pedersen_s-->4.39<!--/fig--> s at its 128‑bit
-  floor. <!--guard:zoodles_lineage_own_length:bfe19f-->The lineage step's length is set
-  apart from the spend's, since the two would not choose the same one. The spend's own best step
-  with zero knowledge is <!--fig:zoodles_spend_own_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. In a step
-  of <!--fig:zoodles_shared_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits Zoodles by preimage would
-  take <!--fig:tx_zoodles_preimage_kishu_zk_lineage_rank_s-->0.121<!--/fig--> s with zero
-  knowledge, <!--fig:zoodles_spend_at_lineage_step_factor-->3.6<!--/fig--> times its
+  floor. <!--guard:zoodles_lineage_own_length:c95344-->The lineage step's length is set
+  apart from the spend's, since the two would not choose the same one, though sharing one would
+  cost the spend little. The spend's own best step with zero knowledge is <!--fig:zoodles_spend_own_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. In a step
+  of <!--fig:zoodles_shared_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits Zoodles by preimage would
+  take <!--fig:tx_zoodles_preimage_kishu_zk_lineage_rank_s-->0.263<!--/fig--> s with zero
+  knowledge, <!--fig:zoodles_spend_at_lineage_step_pct-->4.3<!--/fig-->% more than its
   least.<!--/guard--></p>
 
   
@@ -2874,8 +2949,8 @@
   plus the handoff's merge. That merge is the small one that the zk
   note's <a href="kishu/zk-fiat-shamir-with-aborts.html#58-the-users-online-cost">§5.8</a> deferral leaves the user. It derives
   the challenge from the mask's commitments and its evaluations at the evaluation claims' points, checks the commitment identity on those images, and folds the evaluation claims, in whole slices of the step rank. The
-  decomposition of the response and the range and norm proofs are the aggregator's first fold's,
-  which the zero-knowledge-layer merge that the accumulation prover prices already carries. Each
+  decomposition of the response into digit planes and their range proofs are
+  in <a href="#tx-opening">the opening</a>. Each
   attempt is a commitment of a mask the size of the accumulator under the masked accumulation
   matrix, and as many Gaussian samples at about <!--fig:mask_sample_ns-->7.1<!--/fig--> nanoseconds
   a sample as a <a href="#zero-knowledge">rounded Gaussian with exact
@@ -2889,17 +2964,48 @@
   transaction; under recursion that is their only zero-knowledge cost, since the public merges and
   the decider's proof are of public data. Pedersen-IPA's blinding is free. This is total work, not
   latency: the zk note's <a href="kishu/zk-fiat-shamir-with-aborts.html#58-the-users-online-cost">§5.8</a> precomputes candidate
-  masks in idle time and defers the decomposition to the aggregator, which leaves the device a
-  sparse ring product and the transfer of the masked witness. An Orchard-style action has the
+  masks in idle time, which leaves the device a sparse ring product before the opening. An Orchard-style action has the
   recovery circuit's mix, with one path check and no BLAKE2b.</p>
+
+  
+<h4 id="tx-opening"><a class="header" href="#tx-opening">The opening</a></h4>
+
+  
+<p>A transaction is sent with a succinct proof, so whoever proves it opens its final accumulator
+  (<a href="../proof-systems.html#where-split-accumulation-is-used">where split accumulation is
+  used</a>). For Kishu and for Akita over its 64‑bit and 128‑bit fields the measure charges that
+  opening once a transaction, from Akita's opening prover timed on one thread at
+  <!--fig:opening_shapes-->72<!--/fig--> shapes of polynomial, and interpolated between them: linearly in the number of
+  coefficients between two measured lengths, and linearly in the digit planes between two measured
+  counts. <!--guard:opening_fill_does_not_matter:9507d0-->How full the polynomial's digit planes are does
+  not change the time: one filled uniformly over its range and one filled as a rounded Gaussian
+  agree to within a twentieth.<!--/guard--> A Kishu step is opened as it is, one plane of 3‑bit digits, and Akita's own fields at
+  their dense presets. With zero knowledge what is opened is the masked accumulator, the response
+  of the masking fold, at the mask's width in planes: the opening sends a short vector computed
+  from what it opens, so it must open something that does not depend on the witness.
+  <!--guard:opening_most_of_ironwood_joinsplit:9694bd-->For the IronwoodJoinSplit in one Kishu step with zero knowledge the opening
+  is <!--fig:tx_ironwood_joinsplit_one_step_opening_s-->0.295<!--/fig--> s of <!--fig:tx_ironwood_joinsplit_one_step_s-->0.459<!--/fig--> s at the 147‑bit floor,
+  and <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.314<!--/fig--> s of <!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.540<!--/fig--> s at the 170‑bit floor: more than
+  half.<!--/guard--></p>
+
+  
+<p>The model does not extrapolate. <!--guard:opening_measured_for_kishu:3eca8b-->Every Kishu
+  configuration's opening is between measured shapes. A masked accumulator of Akita's own fields
+  has a coordinate for each digit of each coefficient, 22 or 43 times the accumulator's length, and
+  <!--fig:opening_unpriced_zk-->28<!--/fig--> of those families' <!--fig:opening_akita_zk-->52<!--/fig--> zero-knowledge configurations are past
+  the longest measured polynomial, as are <!--fig:opening_unpriced_plain-->3<!--/fig--> of their longest without zero
+  knowledge.<!--/guard--> Such a configuration has no transaction prover, and is not plotted under that measure.
+  Akita over Pasta has no modulus profile in Akita and cannot be measured, so its configurations
+  carry no opening, which flatters them. The opening is Akita's as planned for the smallest proof:
+  its chain of folds could be planned shallower, for a faster opening and a larger proof.</p>
 
   
 <h4 id="tx-results"><a class="header" href="#tx-results">Results</a></h4>
 
   
 <p><!--guard:bitz_recovery_one_step,pasta_q64_recovery_sumchecks:58afac-->For the recovery circuit, per
-  note on one core, Kishu takes <!--fig:tx_recovery_kishu_s-->0.0214<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
-  in <!--fig:tx_recovery_kishu_steps-->1<!--/fig--> merges by
+  note on one core, Kishu takes <!--fig:tx_recovery_kishu_s-->0.169<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
+  in <!--fig:tx_recovery_kishu_steps-->2<!--/fig--> merges by
   the <!--fig:tx_recovery_kishu_route-->fingerprint<!--/fig--> route, and BitZ with
   ARC <!--fig:tx_recovery_bitz_s-->0.504<!--/fig--> s at
   step rank <!--fig:tx_recovery_bitz_rank-->23<!--/fig-->, where one step holds the circuit; Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> takes about <!--fig:tx_recovery_pasta_q64_s-->24.4<!--/fig--> s at
@@ -2907,7 +3013,7 @@
   sum-checks over the accumulator's <!--fig:digits_pasta_q64-->85<!--/fig--> digits per coefficient in
   Pasta's field, and <!--fig:tx_recovery_pasta_q64_blake3_s-->1,410<!--/fig--> s at
   step rank <!--fig:tx_recovery_pasta_q64_blake3_rank-->17<!--/fig--> under the default BLAKE3 trees; Akita
-  over its 64‑bit field <!--fig:tx_recovery_fp64_s-->13.5<!--/fig--> s with Poseidon; and
+  over its 64‑bit field <!--fig:tx_recovery_fp64_s-->13.6<!--/fig--> s with Poseidon; and
   Pedersen-IPA, at its 128‑bit floor and the checked-in configuration,
   about <!--fig:tx_recovery_pedersen_minutes-->5.06<!--/fig--> minutes,
   in <!--fig:tx_recovery_pedersen_steps-->276<!--/fig--> steps of step rank 13,
@@ -2917,7 +3023,7 @@
 
   
 <p><!--guard:bitz_recovery_zk_unchanged:84fbf1-->With zero knowledge Kishu's best
-  is <!--fig:tx_recovery_kishu_zk_s-->0.0853<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits by
+  is <!--fig:tx_recovery_kishu_zk_s-->0.319<!--/fig--> s in a step of <!--fig:tx_recovery_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.125</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits by
   the <!--fig:tx_recovery_kishu_zk_route-->fingerprint<!--/fig--> route, and Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> about <!--fig:tx_recovery_pasta_q64_zk_s-->24.9<!--/fig--> s at
   step rank <!--fig:tx_recovery_pasta_q64_zk_rank-->17<!--/fig-->. BitZ stays
   at <!--fig:tx_recovery_bitz_zk_s-->0.505<!--/fig--> s, having no rejection-sampling fold,
@@ -3002,14 +3108,14 @@
   step rank <!--fig:tx_tachyon2_pasta_q64_rank-->15<!--/fig--> with Poseidon;
   BitZ <!--fig:tx_tachyon2_bitz_s-->1.17<!--/fig--> s at
   step rank <!--fig:tx_tachyon2_bitz_rank-->19<!--/fig-->;
-  Kishu <!--fig:tx_tachyon2_kishu_s-->0.0405<!--/fig--> s in a step of <!--fig:tx_tachyon2_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
+  Kishu <!--fig:tx_tachyon2_kishu_s-->0.159<!--/fig--> s in a step of <!--fig:tx_tachyon2_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
   with <!--fig:tx_tachyon2_kishu_hash-->BLAKE3<!--/fig--> by
   the <!--fig:tx_tachyon2_kishu_route-->limbs<!--/fig--> route; Akita over its
-  64‑bit field <!--fig:tx_tachyon2_fp64_s-->1.39<!--/fig--> s
+  64‑bit field <!--fig:tx_tachyon2_fp64_s-->1.52<!--/fig--> s
   in <!--fig:tx_tachyon2_fp64_steps-->52<!--/fig--> steps with Poseidon; and the
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family <!--fig:tx_tachyon2_f2_s-->4.18<!--/fig--> s
   in <!--fig:tx_tachyon2_f2_steps-->13<!--/fig-->. <!--guard:bitz_tachyon2_zk_unchanged:9728d1-->With zero knowledge Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> takes <!--fig:tx_tachyon2_pasta_q64_zk_s-->4.28<!--/fig--> s and
-  Kishu <!--fig:tx_tachyon2_kishu_zk_s-->0.0746<!--/fig--> s, and BitZ is unchanged.<!--/guard--></p>
+  Kishu <!--fig:tx_tachyon2_kishu_zk_s-->0.293<!--/fig--> s, and BitZ is unchanged.<!--/guard--></p>
 
   
 <p>Sixteen tachyactions take: Pedersen-IPA <!--fig:tx_tachyon16_pedersen_s-->38.5<!--/fig--> s
@@ -3017,8 +3123,8 @@
   or <!--fig:tx_tachyon16_pedersen15_s-->13.3<!--/fig--> s
   in <!--fig:tx_tachyon16_pedersen15_steps-->9<!--/fig--> steps at step rank 15; Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> <!--fig:tx_tachyon16_pasta_q64_s-->5.42<!--/fig--> s;
   BitZ <!--fig:tx_tachyon16_bitz_s-->1.32<!--/fig--> s;
-  Kishu <!--fig:tx_tachyon16_kishu_s-->0.0789<!--/fig--> s;
-  Akita over its 64‑bit field <!--fig:tx_tachyon16_fp64_s-->8.87<!--/fig--> s.</p>
+  Kishu <!--fig:tx_tachyon16_kishu_s-->0.231<!--/fig--> s;
+  Akita over its 64‑bit field <!--fig:tx_tachyon16_fp64_s-->8.99<!--/fig--> s.</p>
 
   
 <p>For scale, Orchard's Halo 2 prover, measured on the same machine with assembly,

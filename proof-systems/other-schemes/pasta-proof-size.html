@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -710,8 +710,9 @@ are <!--fig:whir_sweep_1_2_kb-->250 kbytes<!--/fig-->, <!--fig:whir_sweep_1_4_k
 and <!--fig:whir_sweep_1_8_kb-->126 kbytes<!--/fig--> at rates 1/2, 1/4 and 1/8,
 with <!--fig:whir_sweep_1_2_khashes-->2.7k<!--/fig-->, <!--fig:whir_sweep_1_4_khashes-->2.0k<!--/fig-->
 and <!--fig:whir_sweep_1_8_khashes-->1.7k<!--/fig--> verifier hashes. A hash commitment is not
-homomorphic, so split accumulation does not apply. ARC’s verifier checks <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal">λ</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span>
-Merkle openings per
+homomorphic, so split accumulation (<a href="../../proof-systems.html#where-split-accumulation-is-used">where it is
+used</a>) does not apply. ARC’s verifier
+checks <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal">λ</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span> Merkle openings per
 input, <!--fig:arc_openings_1_2-->256<!--/fig-->, <!--fig:arc_openings_1_4-->128<!--/fig-->
 and <!--fig:arc_openings_1_8-->86<!--/fig--> at those rates, each a path through the accumulator’s
 tree. At one Poseidon permutation per node that makes a merge
@@ -820,9 +821,9 @@ of <!--fig:kishu21_blake3_prover-->2.2e7<!--/fig--> word multiplications for the
 commitments, and a merge of <!--fig:kishu21_blake3_digits-->1.2 million<!--/fig--> digits in the
 sum-check form; with
 Poseidon <!--fig:kishu21_poseidon_kb-->74 kbytes<!--/fig-->, <!--fig:kishu21_poseidon_prover-->1.3e7<!--/fig-->
-and <!--fig:kishu21_poseidon_digits-->0.72 million<!--/fig--> digits. The projection form’s verifier
-scans <!--fig:bool_projection_scan-->3.1 million<!--/fig--> public coefficients, which recursion
-cannot afford. So against BitZ at step rank 17 its proof
+and <!--fig:kishu21_poseidon_digits-->0.72 million<!--/fig--> digits. The Booleanity projection’s
+verifier scans <!--fig:bool_projection_scan-->3.1 million<!--/fig--> public coefficients, which
+recursion cannot afford. So against BitZ at step rank 17 its proof
 is <!--fig:kishu_vs_bitz_bytes-->7.3<!--/fig--> times smaller and its merge
 prover <!--fig:kishu_vs_bitz_prover_min-->51<!--/fig-->
 to <!--fig:kishu_vs_bitz_prover_max-->87<!--/fig-->

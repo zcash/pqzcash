@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -221,8 +221,9 @@ leave the verification to the host, which proves the verifier inside its own tra
 signature and the public key as witnesses, so the spends stay unlinkable.</p>
 <h3 id="a-kishu-leaf"><a class="header" href="#a-kishu-leaf">A Kishu leaf</a></h3>
 <p>The handoff is the whole question. The host folds the wallet’s leaf into the transaction’s
-accumulator, and split accumulation needs the witness of whatever it folds. So the wallet hands over
-a masked witness: the response <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">cs</span></span></span></span> of the <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html">zero-knowledge
+accumulator, and split accumulation needs the witness of whatever it folds (<a href="../../proof-systems.html#where-split-accumulation-is-used">where split
+accumulation is used</a>). So the wallet
+hands over a masked witness: the response <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">cs</span></span></span></span> of the <a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html">zero-knowledge
 note</a> (the zk note), a Gaussian mask <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> added to the leaf’s digits
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> under a challenge <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span>. Rejection sampling makes the accepted <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span> independent of the secret. The
 mask covers the leaf’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">step rank</span></span></span></span></span></span></span></span></span></span></span></span></span> digits alone, since the wallet hands over no
@@ -269,8 +270,7 @@ squared norm at a value that it exceeds with probability at most <span class="ka
 from the exact distribution of a coefficient’s digits.<!--/guard--> The wallet checks that its
 randomness is within the bound, but if it is not, this should be reported as a likely implementation
 error rather than resampling. In any case, this adds a term of less than <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span> to the
-statistical error of the zero-knowledge argument, as the cut at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> in the zk note’s
-<a href="../../proof-systems/kishu/zk-fiat-shamir-with-aborts.html#32-steps">§3.2</a> does.</p>
+statistical error of the zero-knowledge argument.</p>
 <p>The base is chosen for the response’s size. <!--guard:device_element_digit_sets:78e71a-->Each
 coefficient is written in the base that gives the least response among those that keep the vector’s
 matrix at the padding sweep’s rows: <!--fig:qk_device_element_digits-->28<!--/fig--> digits in
@@ -314,9 +314,9 @@ response:</p>
 <tr><th>Floor</th><th>Matrix rows</th><th>Padding</th><th>Cheapest attack</th><th>Handoff</th></tr>
 </thead>
 <tbody>
-<tr><td>128 bits</td><td><!--fig:hiding_padding_table_rows_128-->1,024<!--/fig--></td><td><!--fig:hiding_padding_table_padding_128-->4,400 bits<br>(550 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_128--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128.3</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_128-->50.1 kbytes<!--/fig--></td></tr>
-<tr><td>147 bits, the default</td><td><!--fig:hiding_padding_table_rows_147-->1,024<!--/fig--></td><td><!--fig:hiding_padding_table_padding_147-->4,800 bits<br>(600 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_147--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">148.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_147-->51.2 kbytes<!--/fig--></td></tr>
-<tr><td>170 bits</td><td><!--fig:hiding_padding_table_rows_170-->2,048<!--/fig--></td><td><!--fig:hiding_padding_table_padding_170-->6,240 bits<br>(780 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_170--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">170.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_170-->55.6 kbytes<!--/fig--></td></tr>
+<tr><td>128 bits</td><td><!--fig:hiding_padding_table_rows_128-->1,024<!--/fig--></td><td><!--fig:hiding_padding_table_padding_128-->4,400 bits<br>(550 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_128--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">128.3</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_128-->47.8 kbytes<!--/fig--></td></tr>
+<tr><td>147 bits, the default</td><td><!--fig:hiding_padding_table_rows_147-->1,024<!--/fig--></td><td><!--fig:hiding_padding_table_padding_147-->4,800 bits<br>(600 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_147--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">148.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_147-->48.8 kbytes<!--/fig--></td></tr>
+<tr><td>170 bits</td><td><!--fig:hiding_padding_table_rows_170-->2,048<!--/fig--></td><td><!--fig:hiding_padding_table_padding_170-->6,240 bits<br>(780 bytes)<!--/fig--></td><td><!--fig:hiding_padding_table_attack_170--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">170.9</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:hiding_padding_table_handoff_170-->53.1 kbytes<!--/fig--></td></tr>
 </tbody>
 </table>
 </div>
@@ -325,8 +325,8 @@ commits <!--fig:qk_device_digits-->19,504<!--/fig--> digits. <!--guard:qk_devic
 is <!--fig:qk_device_online_ms-->0.187<!--/fig--> ms of online work on one M4
 core, <!--fig:qk_device_share_pct-->9<!--/fig--> percent of the handoff fold that the measure
 charges the user,<!--/guard--> with <!--fig:qk_device_idle_ms-->0.276<!--/fig--> ms in idle time,
-and a response of <!--fig:qk_device_z_kbytes-->51 kbytes<!--/fig-->
-at <!--fig:qk_device_z_bits-->21<!--/fig--> bits a coordinate. No merge circuit and no accumulator
+and a response of <!--fig:qk_device_z_kbytes-->49 kbytes<!--/fig-->
+at <!--fig:qk_device_z_bits-->20<!--/fig--> bits a coordinate. No merge circuit and no accumulator
 sit on the device, and the witness is <!--fig:qk_device_witness_kbytes-->3.0 kbytes<!--/fig-->
 packed.</p>
 <p>That amount of prover work, apart from being quoted for a much more powerful device than a typical
@@ -341,7 +341,7 @@ devices, in the memory that each has.</p>
 <tr><th>What the wallet holds</th><th style="text-align: right">Size</th></tr>
 </thead>
 <tbody>
-<tr><td>the mask, which the response overwrites</td><td style="text-align: right"><!--fig:qk_device_z_kbytes-->51 kbytes<!--/fig--></td></tr>
+<tr><td>the mask, which the response overwrites</td><td style="text-align: right"><!--fig:qk_device_z_kbytes-->49 kbytes<!--/fig--></td></tr>
 <tr><td>the witness, packed</td><td style="text-align: right"><!--fig:qk_device_witness_kbytes-->3.0 kbytes<!--/fig--></td></tr>
 <tr><td>its two commitments while they are accumulated</td><td style="text-align: right"><!--fig:wallet_commitments_kbytes-->16.4 kbytes<!--/fig--></td></tr>
 <tr><td>working buffers for the matrix products</td><td style="text-align: right"><!--fig:wallet_buffers_kbytes-->24.6 kbytes<!--/fig--></td></tr>
@@ -354,8 +354,8 @@ three vectors of that size. The tables are the largest part. The wallet’s two 
 the vector’s padded length, <!--fig:wallet_rounds-->15<!--/fig--> rounds each, and a prover with
 memory to spare keeps <!--fig:wallet_sumcheck_tables-->3<!--/fig--> tables of half that length after
 its first round, with an element of the extension in each entry. Without the tables the wallet
-needs <!--fig:wallet_fixed_kbytes-->95 kbytes<!--/fig-->, and with
-them <!--fig:wallet_full_kbytes-->882 kbytes<!--/fig-->.</p>
+needs <!--fig:wallet_fixed_kbytes-->93 kbytes<!--/fig-->, and with
+them <!--fig:wallet_full_kbytes-->879 kbytes<!--/fig-->.</p>
 <p>A device with less memory streams the sum-checks’ first rounds. A streamed round keeps no table and
 recomputes its sums in one pass over the whole vector, and the prover switches to tables at the
 first round whose tables fit. Each streamed round costs a pass, where a round with tables costs half
@@ -378,12 +378,12 @@ a stored mask. So a mask from a seed costs two sampling passes more than a store
 fragments read by a phone camera from the wallet’s screen. Keystone’s firmware sends fragments
 of <!--fig:qr_fragment_bytes-->200<!--/fig--> bytes at <!--fig:qr_frames_per_s-->5<!--/fig--> frames
 a second, <!--fig:qr_kbytes_per_s-->1<!--/fig--> kbyte a second. So the response
-takes <!--fig:qk_qr_current_s-->51<!--/fig--> s with no frame missed, and the fountain code’s
+takes <!--fig:qk_qr_current_s-->49<!--/fig--> s with no frame missed, and the fountain code’s
 redundancy after missed frames can double or treble that. Denser codes would cut it: a fragment
 of <!--fig:qr_dense_fragment_bytes-->800<!--/fig--> bytes at the same rate
-gives <!--fig:qk_qr_dense_s-->13<!--/fig--> s, and the format’s ceiling, a version-40 symbol holding
+gives <!--fig:qk_qr_dense_s-->12<!--/fig--> s, and the format’s ceiling, a version-40 symbol holding
 about <!--fig:qr_max_fragment_bytes-->2,100<!--/fig--> bytes of
-fragment, <!--fig:qk_qr_max_s-->4.9<!--/fig--> s. Whether a camera reads the denser codes reliably
+fragment, <!--fig:qk_qr_max_s-->4.6<!--/fig--> s. Whether a camera reads the denser codes reliably
 depends on the screen, the light, and the camera, and gets worse toward the ceiling. So the transfer
 is slow at today’s settings and within reach with denser codes on some devices.</p>
 <p>The response cannot be made much
@@ -392,7 +392,7 @@ accepted <span class="katex"><span class="katex-html" aria-hidden="true"><span c
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mord mathnormal">e</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewbox="0 0 400000 1080" preserveaspectratio="xMinYMin slice"><path d="M95,702 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10 s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429 c69,-144,104.5,-217.7,106.5,-221 l0 -0 c5.3,-9.3,12,-14,20,-14 H400000v40H845.2724 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z M834 80h400000v40h-400000z" /></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mclose">)</span></span></span></span> bits of information each. It is secret-dependent, so it cannot be
 regenerated from a seed as the mask can. With no padding and no masking elements the leaf’s
 own <!--fig:app_qk_bits-->11,344<!--/fig--> coordinates still
-make <!--fig:qk_z_floor_kbytes-->30 kbytes<!--/fig-->. A succinct Kishu proof of the leaf in place
+make <!--fig:qk_z_floor_kbytes-->28 kbytes<!--/fig-->. A succinct Kishu proof of the leaf in place
 of the response would be about <!--fig:qk_succinct_proof_kbytes-->72 kbytes<!--/fig-->, whatever the
 step rank from <!--fig:qk_min_rank-->14<!--/fig--> up, since nearly all of it is the opening’s fixed
 parts, the compression levels and the terminal.<!--/guard--> A narrower mask saves two or three bits
@@ -414,7 +414,7 @@ a Cortex-M35P clocked at 63 MHz, with <!--fig:st33_user_ram_kib-->64<!--/fig--> 
 found, so the table gives the least that the wallet could do with. A Ledger
 device transfers the response over USB, at the benchmark’s
 measured <!--fig:device_link_kbytes_s-->21<!--/fig--> kbytes a second, or
-in <!--fig:qk_device_link_pipelined_s-->0.88<!--/fig--> s with a pipelined transport; its Bluetooth
+in <!--fig:qk_device_link_pipelined_s-->0.84<!--/fig--> s with a pipelined transport; its Bluetooth
 and NFC are not priced here.</p>
 <p>The Keystone 3 Pro’s firmware runs on a Megahunt MH1903 microcontroller, and its secure elements
 hold keys and run no application code <a href="#ref-key3">[Key3]</a>. The MCU-class rate is taken for it.
@@ -436,9 +436,9 @@ the Safe 7’s Bluetooth is not priced here.</p>
 <tr><th>Device</th><th>Wallet<br>memory</th><th style="text-align: right">Rounds<br>streamed</th><th style="text-align: right">Memory used</th><th style="text-align: right">Online</th><th style="text-align: right">Idle time</th><th>Transfer of the response</th></tr>
 </thead>
 <tbody>
-<tr><td>Keystone 3 Pro</td><td><!--fig:keystone_ram_kbytes-->200 kbytes<!--/fig-->, assumed</td><td style="text-align: right"><!--fig:keystone_streamed-->3<!--/fig--></td><td style="text-align: right"><!--fig:keystone_memory_kbytes-->193 kbytes<!--/fig--></td><td style="text-align: right"><!--fig:keystone_online_s-->0.075<!--/fig--> s</td><td style="text-align: right"><!--fig:qk_device_idle_mcu_s-->0.083<!--/fig--> s</td><td><!--fig:qk_qr_current_s-->51<!--/fig--> s by<br>QR code</td></tr>
-<tr><td>Trezor Safe 3, 5, or 7</td><td><!--fig:trezor_ram_kbytes-->200 kbytes<!--/fig-->, assumed</td><td style="text-align: right"><!--fig:trezor_streamed-->3<!--/fig--></td><td style="text-align: right"><!--fig:trezor_memory_kbytes-->193 kbytes<!--/fig--></td><td style="text-align: right"><!--fig:trezor_online_s-->0.099<!--/fig--> s</td><td style="text-align: right"><!--fig:trezor_idle_s-->0.11<!--/fig--> s</td><td><!--fig:qk_device_link_s-->2.4<!--/fig--> s<br>over USB</td></tr>
-<tr><td>Ledger Nano Gen5 or S+</td><td>least the<br>wallet needs</td><td style="text-align: right">all but<br>the last</td><td style="text-align: right"><!--fig:wallet_least_kbytes-->44 kbytes<!--/fig--></td><td style="text-align: right"><!--fig:ledger_least_online_s-->1.1<!--/fig--> s</td><td style="text-align: right"><!--fig:qk_device_idle_secure_element_s-->0.28<!--/fig--> s</td><td><!--fig:qk_device_link_s-->2.4<!--/fig--> s<br>over USB</td></tr>
+<tr><td>Keystone 3 Pro</td><td><!--fig:keystone_ram_kbytes-->200 kbytes<!--/fig-->, assumed</td><td style="text-align: right"><!--fig:keystone_streamed-->3<!--/fig--></td><td style="text-align: right"><!--fig:keystone_memory_kbytes-->191 kbytes<!--/fig--></td><td style="text-align: right"><!--fig:keystone_online_s-->0.075<!--/fig--> s</td><td style="text-align: right"><!--fig:qk_device_idle_mcu_s-->0.083<!--/fig--> s</td><td><!--fig:qk_qr_current_s-->49<!--/fig--> s by<br>QR code</td></tr>
+<tr><td>Trezor Safe 3, 5, or 7</td><td><!--fig:trezor_ram_kbytes-->200 kbytes<!--/fig-->, assumed</td><td style="text-align: right"><!--fig:trezor_streamed-->3<!--/fig--></td><td style="text-align: right"><!--fig:trezor_memory_kbytes-->191 kbytes<!--/fig--></td><td style="text-align: right"><!--fig:trezor_online_s-->0.099<!--/fig--> s</td><td style="text-align: right"><!--fig:trezor_idle_s-->0.11<!--/fig--> s</td><td><!--fig:qk_device_link_s-->2.3<!--/fig--> s<br>over USB</td></tr>
+<tr><td>Ledger Nano Gen5 or S+</td><td>least the<br>wallet needs</td><td style="text-align: right">all but<br>the last</td><td style="text-align: right"><!--fig:wallet_least_kbytes-->44 kbytes<!--/fig--></td><td style="text-align: right"><!--fig:ledger_least_online_s-->1.1<!--/fig--> s</td><td style="text-align: right"><!--fig:qk_device_idle_secure_element_s-->0.28<!--/fig--> s</td><td><!--fig:qk_device_link_s-->2.3<!--/fig--> s<br>over USB</td></tr>
 </tbody>
 </table>
 </div>
@@ -461,10 +461,10 @@ is a step of its own, which holds only the merge that takes in the wallet’s le
 accumulator, and the handoff’s fold beside the fold of the host’s own accumulator. A merge in the
 circuit’s first step instead would lengthen the step that the mask covers, and costs more.</p>
 <p>The frontier page has this as an application. With zero knowledge it
-takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.130<!--/fig--> s in Kishu,
+takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.381<!--/fig--> s in Kishu,
 in <!--fig:tx_recovery_wallet_kishu_zk_steps-->2<!--/fig--> steps
-of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:6376cb-->That
-is <!--fig:tx_recovery_wallet_over_alone_pct-->52<!--/fig--> percent more than the recovery
+of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:611950-->That
+is <!--fig:tx_recovery_wallet_over_alone_pct-->20<!--/fig--> percent more than the recovery
 transaction alone.<!--/guard--> Most of the difference is the merge, whose sum-checks run over the
 recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0423<!--/fig--> s of that,
 and the handoff’s fold <!--fig:tx_recovery_wallet_fold_leaf_s-->0.00213<!--/fig--> s. The handoff’s

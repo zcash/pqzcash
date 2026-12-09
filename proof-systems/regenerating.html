@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-4d1ac495.js";
+            window.path_to_searchindex_js = "../searchindex-836b81a7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8367a8e4.js"></script>
@@ -419,6 +419,24 @@ digit, to a transaction proved with no proof-carrying data; the working notes re
 shows.</p>
 </li>
 <li>
+<p><strong>The opening of a polynomial of bounded coefficients</strong>
+(<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/akita-bounded-opening.tsv"><code>estimates/akita-bounded-opening.tsv</code></a>):
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/akita-bounded-opening.sh"><code>scripts/akita-bounded-opening.sh</code></a>, in the
+clone, on one core of an otherwise idle machine. Patch <code>0009</code> adds presets whose coefficients are
+bounded: for the 64-bit field, signed values of 3, 15, 21, 27, and 30 bits, which are one, five,
+seven, nine, and ten balanced base-8 digits; and for the 128-bit field, 27 and 30 bits. It also
+adds a benchmark that commits one polynomial of a named preset and opens it. The script’s <code>plan</code>
+mode plans a schedule for each preset and length, from a quarter of a minute to a few minutes
+each, and its <code>bench</code> mode runs the benchmark, some minutes in all. The bounded presets of the
+64-bit field run at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">19</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">26</span></span></span></span></span></span></span></span></span></span></span></span> coefficients, those of the 128-bit field at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span> to
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">26</span></span></span></span></span></span></span></span></span></span></span></span>, and the two dense presets at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span>. The one-digit and nine-digit presets
+are filled three ways: uniformly over the range, and as a rounded Gaussian with a range of 14
+standard deviations and of
+7. The others are filled uniformly. The file has, for each preset, length, and fill, the share of
+coefficients whose top digit is nonzero, the times to commit, to prove, and to verify, and the
+proof’s bytes.</p>
+</li>
+<li>
 <p><strong>The commitment’s rate at the 64-bit modulus</strong> (<code>AKITA_MATVEC_US</code>): Akita’s <code>ntt_matvec</code>
 benchmark in the clone, on one core of an otherwise idle machine. The “narrow” entries are the
 times named <code>i16_l8_…</code> in the group that patch <code>0006</code> adds, and the “sixteen” entries the
@@ -525,6 +543,51 @@ MEASURE_SAMPLES=1 RAYON_NUM_THREADS=1 caffeinate -i -s /usr/bin/time -l \
 in the prose alone.</p>
 </li>
 </ul>
+<h2 id="hinoki"><a class="header" href="#hinoki">Hinoki</a></h2>
+<p>The measured configuration (<code>HINOKI</code> in the model) is of a second prototype, a BitZ with BEEP
+backend for Halo 2, zcash/halo2#1021, on its circuit of the IronwoodJoinSplit in zcash/orchard#605.
+The model names the orchard revision and the halo2 revision that were measured.</p>
+<p>The prototype’s benchmark times synthesis and proving together, and synthesis is a private step of
+the backend. Two patches time them apart, as the model’s other families are timed:
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/halo2"><code>scripts/patches/halo2/0001-*</code></a> makes the backend’s two
+steps public and has the key print the binary relation’s size, and
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0002-*</code></a> has the benchmark
+time the two steps, report the process’s peak memory after the key is prepared and again after the
+proofs, and build against a halo2 checkout beside the orchard one. Neither changes what is proved.</p>
+<ul>
+<li>
+<p><strong>The times, the proof’s size, and the circuit’s counts.</strong> With a clone of zcash/halo2 at the
+model’s halo2 revision, named <code>halo2</code>, beside a clone of the orchard pull request’s branch at the
+model’s orchard revision, each with its patch applied, and Rust 1.97.1, on mains with nothing else
+running, in the orchard clone:</p>
+<pre><code>RUSTFLAGS='-C target-cpu=native' cargo +1.97.1 bench \
+    --features recovery-circuit --bench recovery --no-run
+RAYON_NUM_THREADS=1 caffeinate -i -s /usr/bin/time -l target/release/deps/recovery-* --bench
+</code></pre>
+<p>The benchmark builds the key, which prints the compiled relation’s counts and the binary
+relation’s, and then makes a warm-up proof and ten measured ones, printing each one’s bytes and
+its times to synthesize, to prove, and to decode and verify. The model has the ten measured
+proofs’ times.</p>
+</li>
+<li>
+<p><strong>The peak memory</strong> is the benchmark’s line for the peak footprint, which <code>time</code> also gives. It
+is the same after the key’s preparation as after the proofs: the preparation sets it, a mock
+prover’s check of the circuit among it, and the proofs do not exceed it. So the figure bounds the
+prover’s own peak and does not measure it.</p>
+</li>
+<li>
+<p><strong>The times with the field’s arithmetic in assembly</strong> are the same with
+<code>--features pasta_curves/asm</code> added to the build.</p>
+</li>
+<li>
+<p><strong>The stages’ times</strong> are from one more run, traced, read by
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-stages.py"><code>scripts/hinoki-stages.py</code></a>, which takes the time at
+which each stage’s line arrives and prints the medians over the ten measured proofs:</p>
+<pre><code>RAYON_NUM_THREADS=1 HALO2_FULL_BITZ_TRACE=1 HALO2_BITZ_OPENING_TIMINGS=1 \
+    target/release/deps/recovery-* --bench 2&gt;&amp;1 | python hinoki-stages.py
+</code></pre>
+</li>
+</ul>
 <h2 id="the-𝔽₂-family"><a class="header" href="#the-𝔽₂-family">The 𝔽₂ family</a></h2>
 <p><a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/frib_optimizer.py"><code>frib_optimizer.py</code></a> is the tracked port of Ulrich Haböck’s
 FRI-Binius proof-size optimizer and runs inside the model. Its calibration (<code>FRIB_MEASURED_MS</code>) and
@@ -555,8 +618,8 @@ lines of the proof of concept, which is MIT-licensed, and of its vendored flock-
 or Apache-2.0.</p>
 <h2 id="kishu"><a class="header" href="#kishu">Kishu</a></h2>
 <p><code>BOOL_CHECK</code> holds the Booleanity draft’s measured reduction (prover and verifier times, payloads,
-the projection’s scan). <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/spike"><code>spike/</code></a> models the protocol and is not a source
-of page numbers.</p>
+the Booleanity projection’s scan). <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/spike"><code>spike/</code></a> models the protocol and is
+not a source of page numbers.</p>
 <p>The figure of a transaction’s nodes, steps, merges, and fold, on the page <a href="kishu/made-of.html"><span class="title-ref">What Kishu Is Made
 Of</span></a>, is an inline SVG that
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/structure-figure.py"><code>scripts/structure-figure.py</code></a> draws. Its layout,
