@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
+            window.path_to_searchindex_js = "../../searchindex-1814e5cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -842,11 +842,11 @@ beside two Sinsemilla commitments, two full-width Pallas scalar multiplications,
 a BLAKE3 compression in the quantum-key signature. In Kishu a Boolean hash costs one bit per wire,
 and the integer arithmetic simulates <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.975em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> without a bit decomposition per operation, with
 range checks free. Costed component by component in this arithmetization, the recovery circuit
-is <!--fig:app_recovery_kishu_limbs-->4.3 million<!--/fig--> digits by the limb route
-or <!--fig:app_recovery_kishu_fingerprint-->2.3 million<!--/fig--> by the fingerprint route, since a
+is <!--fig:app_recovery_kishu_limbs-->1.9 million<!--/fig--> digits by the limb route
+or <!--fig:app_recovery_kishu_fingerprint-->1.2 million<!--/fig--> by the fingerprint route, since a
 Pasta multiplication cannot be checked modulo one fixed field alone, so either its limbs’ carries
 are committed or BitZ’s random-prime fingerprint runs in three instances whose column sums are
-committed per step, against <!--fig:app_recovery_pasta_poseidon-->560,000<!--/fig--> Pasta gates,
+committed per step, against <!--fig:app_recovery_pasta_poseidon-->550,000<!--/fig--> Pasta gates,
 which the page’s transaction measure uses.</p>
 <p><strong>What is not modeled.</strong> Verifier and prover time, which the byte formula does not touch. The
 accumulation step’s exact message count, for which the fold-level proxy stands in. And of the two

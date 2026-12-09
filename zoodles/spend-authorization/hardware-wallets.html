@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
+            window.path_to_searchindex_js = "../../searchindex-1814e5cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -461,12 +461,12 @@ is a step of its own, which holds only the merge that takes in the wallet’s le
 accumulator, and the handoff’s fold beside the fold of the host’s own accumulator. A merge in the
 circuit’s first step instead would lengthen the step that the mask covers, and costs more.</p>
 <p>The frontier page has this as an application. With zero knowledge it
-takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.381<!--/fig--> s in Kishu,
+takes <!--fig:tx_recovery_wallet_kishu_zk_s-->0.314<!--/fig--> s in Kishu,
 in <!--fig:tx_recovery_wallet_kishu_zk_steps-->2<!--/fig--> steps
-of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:611950-->That
-is <!--fig:tx_recovery_wallet_over_alone_pct-->20<!--/fig--> percent more than the recovery
+of <!--fig:tx_recovery_wallet_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits. <!--guard:wallet_handoff_costs:611950-->That
+is <!--fig:tx_recovery_wallet_over_alone_pct-->13<!--/fig--> percent more than the recovery
 transaction alone.<!--/guard--> Most of the difference is the merge, whose sum-checks run over the
-recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0423<!--/fig--> s of that,
+recovery circuit’s digits: it is <!--fig:tx_recovery_wallet_merge_s-->0.0338<!--/fig--> s of that,
 and the handoff’s fold <!--fig:tx_recovery_wallet_fold_leaf_s-->0.00213<!--/fig--> s. The handoff’s
 fold is taken over a whole step’s digits, as the device statement’s is, which is more than the
 wallet’s vector. So the figure is an upper estimate.</p>

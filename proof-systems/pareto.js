@@ -95,9 +95,9 @@ const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp
 const hashBased = family => ASSUMPTION[family] === 'random oracle';
 const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
 const CHANGE = { none: 'parameters only', code: 'code changes', design: 'design changes' };
-// Pareto dominance on six axes: bytes, the chosen second and third measures, native support for
-// the Pasta base field (more is better), the security assumption, and the changes needed (both
-// less is better). For each chosen measure that is a transaction prover there is one more
+// Pareto dominance on seven axes: bytes, the chosen second and third measures, native support for
+// the Pasta base field (more is better), the security assumption, how well the figures are
+// founded, and the changes needed (all three, less is better). For each chosen measure that is a transaction prover there is one more
 // requirement, which the page does not show as an axis: 1 for a configuration that proves that
 // transaction in one step and 2 for any other, so that taking more steps never beats taking one. The assumption ranks a random oracle alone below Module-SIS with a random
 // oracle, below the open security ledger; the changes rank parameters only below code below
@@ -111,7 +111,7 @@ function frontierAmong(pts, second, third) {
   const eps = +document.querySelector('input[name=tolerance]:checked').value;
   const measures = p => [p.bytes, p[second], p[third]];
   const stepKeys = [second, third].filter(k => k.startsWith('transaction_')).map(k => 'steps_' + k.slice('transaction_'.length));
-  const requirements = p => [-p.pasta, p.assumption, DATA.change_level[p.change], ...stepKeys.map(k => p[k] === 1 ? 1 : 2)];
+  const requirements = p => [-p.pasta, p.assumption, p.confidence, DATA.change_level[p.change], ...stepKeys.map(k => p[k] === 1 ? 1 : 2)];
   const configurations = pts.map((p, i) => {
     const m = measures(p);
     return { p, i, m, r: requirements(p), product: m.reduce((sum, v) => sum + (v > 0 ? Math.log(v) : -Infinity), 0) };
@@ -859,7 +859,8 @@ function render() {
   // is shown only where a transaction prover is a chosen measure, for an application that it has
   // a circuit for, and the other measure is one that it has.
   const ONE_PROOF_MEASURES = ['transaction', 'verify', 'peak_memory'];
-  const hasMeasures = p => !p.measured || (sides.length > 0 && SIDES.every(side => ONE_PROOF_MEASURES.includes(measureOf(side))));
+  // An estimated configuration lists the measures it has, which are fewer.
+  const hasMeasures = p => !p.measured || (sides.length > 0 && SIDES.every(side => (p.measures || ONE_PROOF_MEASURES).includes(measureOf(side))));
   const all = selected().filter(p => inMode(p) && hasMeasures(p) && (sides.length === 0 || (p.step_prover !== null && sides.every(side => p[`transaction_${side}`] !== null) && inOneStep(p))));
   // With the per-family box ticked, each family's frontier is taken on its own,
   // so that a family dominated by another still shows its best configurations.
@@ -1034,7 +1035,7 @@ function render() {
   const configurations = [...front, ...familyOnly].sort((a, b) => a.bytes - b.bytes);
   for (const p of configurations) {
     const tr = document.createElement('tr'); tr.className = 'frontier';
-    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${famName(p.family)}</td><td>${powers(labelOf(p))}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${p.measured ? '' : `${fmtWork(val(p, 'accumulation_prover'))} ${uname}`}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${p.measured ? '' : `${fmt(p.memory)} bytes`}</td><td class="num">${fmt(p.peak_memory)} bytes</td><td class="num">${p.measured ? '' : `${p.accumulation} atoms`}</td><td class="num">${p.measured ? '' : `${fmt(p.gates)} ${mergeUnitPadded(p.family)}`}</td><td class="num">${p.measured ? '' : p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${DATA.time_basis[p.family]}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
+    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${famName(p.family)}</td><td>${powers(labelOf(p))}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${p.measured ? '' : `${fmtWork(val(p, 'accumulation_prover'))} ${uname}`}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${p.measured ? '' : `${fmt(p.memory)} bytes`}</td><td class="num">${p.measures && !p.measures.includes('peak_memory') ? '' : `${fmt(p.peak_memory)} bytes`}</td><td class="num">${p.measured ? '' : `${p.accumulation} atoms`}</td><td class="num">${p.measured ? '' : `${fmt(p.gates)} ${mergeUnitPadded(p.family)}`}</td><td class="num">${p.measured ? '' : p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${p.basis}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
     tbody.appendChild(tr);
   }
   if (!configurations.length) tbody.innerHTML = '<tr><td colspan="16">No family selected.</td></tr>';

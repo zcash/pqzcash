@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-836b81a7.js";
+            window.path_to_searchindex_js = "../searchindex-1814e5cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8367a8e4.js"></script>
@@ -585,6 +585,39 @@ prover’s own peak and does not measure it.</p>
 which each stage’s line arrives and prints the medians over the ten measured proofs:</p>
 <pre><code>RAYON_NUM_THREADS=1 HALO2_FULL_BITZ_TRACE=1 HALO2_BITZ_OPENING_TIMINGS=1 \
     target/release/deps/recovery-* --bench 2&gt;&amp;1 | python hinoki-stages.py
+</code></pre>
+</li>
+<li>
+<p><strong>The census of the circuits by region</strong>
+(<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-census.tsv"><code>estimates/hinoki-census.tsv</code></a>) needs two more
+patches, the second of each directory:
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/halo2"><code>scripts/patches/halo2/0002-*</code></a> has the compiler
+write what each gate and lookup row adds to the relation, by the advice cell that owns it, where
+<code>HALO2_BITZ_COUNTS</code> names a file; and
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0003-*</code></a> adds two tests
+that compile a key for the Action circuit and for the IronwoodJoinSplit and sum those counts by
+region. <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-census.sh"><code>scripts/hinoki-census.sh</code></a> builds and
+runs them. It proves and times nothing:</p>
+<pre><code>scripts/hinoki-census.sh ORCHARD_CLONE DIRECTORY &gt; estimates/hinoki-census.tsv
+</code></pre>
+</li>
+<li>
+<p><strong>The check of the rates</strong> is a replay of the prototype’s archived benchmark, at the orchard and
+halo2 revisions that <code>HINOKI_REPLAY</code> in the model names:
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-replay.sh"><code>scripts/hinoki-replay.sh</code></a>. Its <code>build</code> exports
+the archived revision from a clone of the pull request’s branch into a new directory, pins Halo 2
+as the prototype’s own replay does, and compiles. Its <code>bench</code>, on mains with nothing else
+running, proves the Action circuit and the earlier recovery circuit at their own profiles on one
+thread, prints the relations’ counts and the medians of the stages, and compares every proof with
+the prototype’s reference table of lengths and digests. Its <code>sweep</code> proves the two at other
+opening profiles, ten measured proofs each, and writes
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-profiles.tsv"><code>estimates/hinoki-profiles.tsv</code></a> through
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-profiles.py"><code>scripts/hinoki-profiles.py</code></a>; the model reads
+that table, and takes the IronwoodJoinSplit’s own rates from its record (<code>hinoki_rates</code>):</p>
+<pre><code>scripts/hinoki-replay.sh build ORCHARD_CLONE DIRECTORY
+caffeinate -i -s scripts/hinoki-replay.sh bench ORCHARD_CLONE DIRECTORY
+caffeinate -i -s scripts/hinoki-replay.sh sweep ORCHARD_CLONE DIRECTORY \
+    &gt; estimates/hinoki-profiles.tsv
 </code></pre>
 </li>
 </ul>

@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-836b81a7.js";
+            window.path_to_searchindex_js = "../../searchindex-1814e5cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-8367a8e4.js"></script>
@@ -248,17 +248,17 @@ tribit <!--fig:projection_tribit_mults-->20<!--/fig-->
 against <!--fig:sumcheck_tribit_mults-->28<!--/fig-->. At a step
 of <!--fig:projection_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits a merge costs
 about <!--fig:projection_merge_mults-->210 million<!--/fig-->, <!--fig:projection_merge_over_sumcheck-->2.8<!--/fig-->
-times the sum-check form’s.<!--/guard--> <!--guard:projection_break_even:a4557f-->The difference,
+times the sum-check form’s.<!--/guard--> <!--guard:projection_break_even:3b900b-->The difference,
 about <!--fig:projection_merge_more_mults-->130 million<!--/fig--> word multiplications, hardly
 moves with the step’s length, while the saving grows with the circuits’ digits. So the Booleanity
 projection is the dearer form for a small transaction and the cheaper one for a large one. Without
 zero knowledge, a recovery transaction of two
-inputs, <!--fig:projection_recovery2_digits-->4.4 million<!--/fig--> digits,
-is <!--fig:projection_recovery2_pct-->5.4<!--/fig-->% dearer by it; one of four
-inputs, <!--fig:projection_recovery4_digits-->8.9 million<!--/fig--> digits,
-is <!--fig:projection_recovery4_pct-->4.5<!--/fig-->% cheaper; and one of 32
-inputs, <!--fig:projection_recovery32_digits-->72 million<!--/fig--> digits,
-is <!--fig:projection_recovery32_pct-->13<!--/fig-->% cheaper.<!--/guard--> The saving has a
+inputs, <!--fig:projection_recovery2_digits-->2.3 million<!--/fig--> digits,
+is <!--fig:projection_recovery2_pct-->35<!--/fig-->% dearer by it; one of eight
+inputs, <!--fig:projection_recovery8_digits-->9.2 million<!--/fig--> digits,
+is <!--fig:projection_recovery8_pct-->4.7<!--/fig-->% cheaper; and one of 32
+inputs, <!--fig:projection_recovery32_digits-->37 million<!--/fig--> digits,
+is <!--fig:projection_recovery32_pct-->8.4<!--/fig-->% cheaper.<!--/guard--> The saving has a
 ceiling, since a constraint’s terms cost the same by either form: for a circuit of hashes it is
 about <!--fig:projection_blake3_saving_pct-->25<!--/fig-->% of a BLAKE3 compression’s cost.</p>
 <p>The reason to leave the Booleanity projection out of <a href="#a-rough-cost-model">the rule of thumb</a>, and
@@ -380,7 +380,7 @@ takes the same time for digits of 1, 3, and 8 bits, to within 1%
 commits more bits of a value for the same work.</p>
 <p><strong>Nor does the mask, nearly.</strong> With zero knowledge, the masking fold samples and commits one
 coordinate for each digit of the accumulator. That is the larger part of a digit’s
-cost: <!--fig:mask_share_ns-->17.9<!--/fig--> ns a digit in the recovery transaction,
+cost: <!--fig:mask_share_ns-->18.1<!--/fig--> ns a digit in the recovery transaction,
 against <!--fig:bit_image_ns-->3.26<!--/fig--> ns for a product. A wider digit makes the coordinate
 a little wider, which the comparison below leaves out, in the wider digit’s favour.</p>
 <p><strong>The range check grows with the alphabet.</strong> Akita’s range check has a path for bases 4 and 8 whose
@@ -404,12 +404,12 @@ the three table sizes measured.</p>
 <tr><th>Digit</th><th style="text-align: center">Bits</th><th style="text-align: center">Range check, a digit</th><th style="text-align: center">A value bit</th><th style="text-align: center">A value bit of the<br>last step, zk</th></tr>
 </thead>
 <tbody>
-<tr><td>a bit</td><td style="text-align: center">1</td><td style="text-align: center">none</td><td style="text-align: center"><!--fig:per_bit_ns_2-->5.13<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_2_zk-->23.8<!--/fig--> ns</td></tr>
-<tr><td>base 4</td><td style="text-align: center">2</td><td style="text-align: center"><!--fig:range_ns_4-->2.22 to 2.31<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_4-->2.04 to 2.09<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_4_zk-->11.4<!--/fig--> ns</td></tr>
-<tr><td>base 8, a tribit</td><td style="text-align: center">3</td><td style="text-align: center"><!--fig:range_ns_8-->4.73 to 9.05<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_8-->2.20 to 3.64<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_8_zk-->8.41 to 9.86<!--/fig--> ns</td></tr>
+<tr><td>a bit</td><td style="text-align: center">1</td><td style="text-align: center">none</td><td style="text-align: center"><!--fig:per_bit_ns_2-->5.13<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_2_zk-->23.9<!--/fig--> ns</td></tr>
+<tr><td>base 4</td><td style="text-align: center">2</td><td style="text-align: center"><!--fig:range_ns_4-->2.22 to 2.31<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_4-->2.04 to 2.09<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_4_zk-->11.5<!--/fig--> ns</td></tr>
+<tr><td>base 8, a tribit</td><td style="text-align: center">3</td><td style="text-align: center"><!--fig:range_ns_8-->4.73 to 9.05<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_8-->2.20 to 3.64<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_8_zk-->8.47 to 9.91<!--/fig--> ns</td></tr>
 <tr><td>base 16</td><td style="text-align: center">4</td><td style="text-align: center"><!--fig:range_ns_16-->20.6 to 21.8<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_16-->5.62 to 5.91<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_16_zk-->10.3 to 10.6<!--/fig--> ns</td></tr>
 <tr><td>base 32</td><td style="text-align: center">5</td><td style="text-align: center"><!--fig:range_ns_32-->51.6 to 54.0<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_32-->10.7 to 11.2<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_32_zk-->14.4 to 14.9<!--/fig--> ns</td></tr>
-<tr><td>base 64</td><td style="text-align: center">6</td><td style="text-align: center"><!--fig:range_ns_64-->106<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_64-->17.9 to 18.0<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_64_zk-->21.0 to 21.1<!--/fig--> ns</td></tr>
+<tr><td>base 64</td><td style="text-align: center">6</td><td style="text-align: center"><!--fig:range_ns_64-->106<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_64-->17.9 to 18.0<!--/fig--> ns</td><td style="text-align: center"><!--fig:per_bit_ns_64_zk-->21.1 to 21.2<!--/fig--> ns</td></tr>
 </tbody>
 </table>
 </div>
@@ -668,8 +668,8 @@ is <!--fig:blake3_bits-->11,344<!--/fig--> digits, one per bit, and a Pasta
 multiplication <!--fig:mult_fingerprint_digits-->170<!--/fig-->
 or <!--fig:mult_limbs_digits-->374<!--/fig--> digits by relation, since the field is not Pasta’s.
 That is why the recovery circuit
-is <!--fig:app_recovery_kishu_fingerprint-->2.3 million<!--/fig--> digits
-against <!--fig:app_recovery_pasta_poseidon-->560,000<!--/fig--> Pasta gates, and why Zoodles,
+is <!--fig:app_recovery_kishu_fingerprint-->1.2 million<!--/fig--> digits
+against <!--fig:app_recovery_pasta_poseidon-->550,000<!--/fig--> Pasta gates, and why Zoodles,
 with no Pasta arithmetic, suits it. Kishu is not specialized to Pasta at all. Given that, it does
 well on Pasta in prover time, as the frontier page’s transaction measure shows, and it would do as
 well on any large-field arithmetic.</li>
