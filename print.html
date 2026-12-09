@@ -29,7 +29,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="custom-9e0acc74.css">
+        <link rel="stylesheet" href="custom-ca733b26.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-1814e5cf.js";
+            window.path_to_searchindex_js = "searchindex-761f62ce.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-8367a8e4.js"></script>
+        <script src="toc-b4f4541c.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -323,7 +323,7 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
   Akita is considered under five field and modulus choices. Kishu, an experimental scheme, expresses
   circuits using an arithmetization in the style of BitZ and commits witness values over Akita. For hash-based schemes, we consider: WHIR over Pasta, over Goldilocks, and over Pasta with commitments over Goldilocks; a Plonky3-style FRI over Goldilocks; the
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
-  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/bfe5b8866f029ea949927eeef11756d03a6c501c"><code>bfe5b88</code></a> of the model.</p>
+  recursion. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/65b854e5fb934ef75dcdbbb67472d8a5a8a242b5"><code>65b854e</code></a> of the model.</p>
 
   
 <div class="top">
@@ -682,8 +682,8 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
 <p>How well the figures are founded is a separate requirement from the assumption. Its levels
   are the bases of <a href="#time-basis">Where the times come from</a>, in their order: measured,
   calibrated, modelled, and last estimated, which is a configuration priced from another's measured
-  rates and not from a run or a count of its own, as <a href="#hinoki-estimate">Hinoki's estimated
-  configurations</a> are. A configuration is dominated only by one whose figures are at least as
+  rates and not from a run or a count of its own, as <span class="noteref" data-note="hinoki-measurements" data-section="#estimating-another-circuit">Hinoki's estimated
+  configurations</span> are. A configuration is dominated only by one whose figures are at least as
   well founded. So a modelled configuration never removes a measured one from a frontier, however
   much cheaper it claims to be, and an estimate removes nothing but another estimate.</p>
 
@@ -1966,324 +1966,45 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
   
 <p>Hinoki is a second prototype by Tal Derei
   (<a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>): BitZ's commitment
-  and reduction, with BEEP for the opening, behind Halo 2's circuits. It compiles a circuit's
-  gates, lookups, and copy constraints into equations over the Pallas base field, on variables
-  that are intervals of one committed string of bits. It proves those equations by sum-checks
-  over Pallas, and a circuit's hashes by a sum-check over the binary field on the same bits.
-  Like the <a href="#plonk-fri">PLONK with FRI prototype</a> it is one proof with no accumulation,
-  and the page shows it on the same terms. Its proof is not zero-knowledge, so it is shown only
-  where zero knowledge is not required.</p>
+  and reduction, with BEEP for the opening, behind Halo 2's circuits.
+  <a href="#hinokis-arithmetization">Hinoki's Arithmetization</a> describes the relation that it
+  proves, and <a href="#hinokis-measurements-and-estimates">Hinoki's Measurements and Estimates</a> its measured
+  circuit, what its stages follow, and how another circuit is estimated. Like
+  the <a href="#plonk-fri">PLONK with FRI prototype</a> it is one proof with no accumulation, and
+  the page shows it on the same terms. Its proof is not zero-knowledge, so it is shown only where
+  zero knowledge is not required.</p>
 
   
-<p>Its circuit for the IronwoodJoinSplit
+<p>Its measured configurations are of its circuit for the IronwoodJoinSplit
   (<a href="https://github.com/zcash/orchard/pull/605">zcash/orchard#605</a>, at
-  revision <!--fig:hinoki_orchard_rev-->05a7fc3<!--/fig-->) has one signed net value, as the
-  statement has, and its anchor is public in two limbs. Its tree is BLAKE3, of <!--fig:hinoki_tree_levels-->32<!--/fig--> levels where the
-  statement's has <!--fig:recovery_tree_height-->27<!--/fig-->, and its BLAKE2b computations are
-  checked in the binary field. The compiled relation
-  is <!--fig:hinoki_equations-->40,719<!--/fig--> equations
-  with <!--fig:hinoki_products-->72,691<!--/fig--> products,
-  on <!--fig:hinoki_witness_bits_m-->8.23 million<!--/fig--> witness bits,
-  of which <!--fig:hinoki_binary_bits_m-->2.20 million<!--/fig--> are the hashes'. The opening is at
-  rates <!--fig:hinoki_rate_first-->1/32<!--/fig--> and <!--fig:hinoki_rate_second-->1/256<!--/fig-->,
-  with <!--fig:hinoki_queries_first-->47<!--/fig-->
-  and <!--fig:hinoki_queries_second-->30<!--/fig--> queries
-  and <!--fig:hinoki_query_grinding_bits-->16<!--/fig--> bits of grinding on them, for a target of
-  128 bits at the Johnson bound, which is the
-  <a href="#hash-based-soundness">hash-based soundness</a> level that it is shown at. The backend's
-  own documentation says that it still needs a soundness analysis, and the frontier ranks it with
-  the configurations derived from BEEP.</p>
+  revision <!--fig:hinoki_orchard_rev-->05a7fc3<!--/fig-->), on one thread of an Apple M4 Max. A proof
+  takes <!--fig:hinoki_prove_s-->0.594<!--/fig--> s and is <!--fig:hinoki_proof_kb-->75 kbytes<!--/fig-->, and its verifier
+  takes <!--fig:hinoki_verify_ms-->130<!--/fig--> ms. The opening's target is 128 bits at the Johnson bound,
+  which is the <a href="#hash-based-soundness">hash-based soundness</a> level that it is shown at.
+  The backend's own documentation says that it still needs a soundness analysis, and the frontier
+  ranks it with the configurations derived from BEEP. There is one measured configuration for each
+  <a href="#the-shape-of-the-grid-of-bits">shape of its grid of bits</a> whose
+  product of time and size is within <!--fig:hinoki_shape_threshold_pct-->15<!--/fig-->% of the least:
+  <!--fig:hinoki_shape_plotted-->4<!--/fig--> shapes, from <!--fig:hinoki_shape_plotted_min_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+  to <!--fig:hinoki_shape_plotted_max_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows.</p>
 
   
-<p>Its figures are measured, on one thread of an Apple M4 Max, by the revision's own benchmark.
-  A proof takes <!--fig:hinoki_prove_s-->0.594<!--/fig--> s, the median of ten that agree to
-  within <!--fig:hinoki_prove_spread_pct-->2.8<!--/fig-->%,
-  and <!--fig:hinoki_prove_asm_s-->0.546<!--/fig--> s with the Pallas field's arithmetic in
-  assembly. The proof is <!--fig:hinoki_proof_kb-->75 kbytes<!--/fig-->, its verifier
-  takes <!--fig:hinoki_verify_ms-->130<!--/fig--> ms. The process's peak
-  is <!--fig:hinoki_peak_mb-->1,776<!--/fig--> Mbytes, which its preparation of the key sets, a
-  check of the circuit by a mock prover among it; the proofs that follow do not exceed that, so the
-  prover's own peak is at most this and is not measured. Synthesis of the circuit's advice,
-  <!--fig:hinoki_synthesis_ms-->47.3<!--/fig--> ms, is not in the prover's
-  time; the benchmark is patched to time the two apart. <!--guard:hinoki_against_prototypes:4d500c-->That is under a hundredth of the PLONK with FRI
-  prototype's time, for a proof under a third of the size.<!--/guard--> The two circuits are not the
-  same: this one hashes its tree and its BLAKE2b in the binary field, where the other's tree is
-  Poseidon.</p>
-
-  
-<p>Ten traced proofs give the stages'
-  shares, by their medians. <!--guard:hinoki_stages:18d057-->The largest is the product trees of the opening, by which
-  BitZ lifts a claim over Pallas into the binary field, at <!--fig:hinoki_product_trees_pct-->30<!--/fig-->%.
-  The commitment is <!--fig:hinoki_commitment_pct-->6<!--/fig-->%.<!--/guard--> The two sum-checks over
-  Pallas are <!--fig:hinoki_sumchecks_pct-->23<!--/fig-->% and the hashes' sum-check over the binary
-  field <!--fig:hinoki_binary_pct-->21<!--/fig-->%. So the code's rate, which sets the commitment's
-  cost, matters little to the prover, and a low rate buys a small proof cheaply.</p>
-
-  
-<h4 id="hinoki-census"><a class="header" href="#hinoki-census">What the circuit is made of</a></h4>
-
-  
-<p>The prototype's compiler can be made to record what each gate and lookup row adds to the
-  relation, and those counts summed by the Halo 2 region that holds the
-  gate. <!--guard:hinoki_census:41bef3-->The regions' sums are the compiled relation's totals
-  exactly. Of the IronwoodJoinSplit's <!--fig:hinoki_census_bits_m-->6.03 million<!--/fig--> witness bits
-  outside the binary relation, <!--fig:hinoki_census_additions_bits_pct-->80<!--/fig-->% are in
-  its <!--fig:hinoki_census_additions-->2,565<!--/fig--> complete point additions,
-  with <!--fig:hinoki_census_additions_products_pct-->71<!--/fig-->% of its products:
-  about <!--fig:hinoki_census_addition_bits-->1,881<!--/fig--> bits
-  and <!--fig:hinoki_census_addition_products-->20<!--/fig--> products an addition. The prototype's
-  circuit adds by complete additions throughout: in its <!--fig:hinoki_census_windows-->576<!--/fig-->
-  fixed-base windows, which are of four bits, in its two variable-base multiplications, and in
-  Sinsemilla. The Action circuit uses the Orchard circuit's gadgets, whose additions are
-  incomplete where that is sound. There a variable-base multiplication
-  is <!--fig:hinoki_census_variable_bits-->320,459<!--/fig--> bits
-  and <!--fig:hinoki_census_variable_products-->2,937<!--/fig--> products, and a full-width fixed-base
-  one about <!--fig:hinoki_census_fixed_bits-->109,200<!--/fig--> bits
-  and <!--fig:hinoki_census_fixed_products-->1,120<!--/fig--> products.<!--/guard--> <!--guard:hinoki_binary_census:0c78e5-->The binary relation is the two inputs' paths,
-  <!--fig:hinoki_binary_path_bits-->605,648<!--/fig--> bits each for the leaf and 32 levels of BLAKE3,
-  about <!--fig:hinoki_binary_blake3_bits-->18,400<!--/fig--> a compression, and
-  the <!--fig:hinoki_binary_blake2b_compressions-->16<!--/fig--> BLAKE2b compressions of the keys,
-  inputs, and outputs, about <!--fig:hinoki_binary_blake2b_bits-->61,800<!--/fig--> bits
-  each.<!--/guard--> So the measured
-  configuration is of a circuit that would shrink
-  with the additions that the IronwoodJoinSplit's statement allows, as the model's other families' circuits have.</p>
-
-  
-<h4 id="hinoki-estimate"><a class="header" href="#hinoki-estimate">Estimating another circuit</a></h4>
-
-  
-<p>The stages give rates for another circuit. <!--guard:hinoki_rates_hold:c46fb1-->A proof costs
-  about <!--fig:hinoki_rate_bit_ns-->44<!--/fig--> ns for each witness bit, in the bit sum-check
-  and in the opening's product trees, folds, and BEEP;
-  <!--fig:hinoki_rate_product_us-->0.44<!--/fig--> μs for each product over
-  Pallas; <!--fig:hinoki_rate_binary_gate_ns-->59<!--/fig--> ns for each gate of the binary
-  relation, and <!--fig:hinoki_rate_binary_bit_ns-->16<!--/fig--> ns for each of its bits in
-  packing the witness; <!--fig:hinoki_rate_codeword_ns-->0.13<!--/fig--> ns for each bit of the
-  codeword, in the commitment; and <!--fig:hinoki_rate_profile_ms-->11<!--/fig--> ms of grinding
-  at this profile. These are the measured IronwoodJoinSplit's rates alone. To check that they are
-  rates, the prototype's archived benchmark was replayed at an earlier revision
-  (orchard <!--fig:hinoki_replay_orchard_rev-->5050d27<!--/fig-->,
-  halo2 <!--fig:hinoki_replay_halo2_rev-->a88d251<!--/fig-->): its Action circuit, which
-  has <!--fig:hinoki_replay_action_bits_m-->4.16 million<!--/fig--> witness
-  bits, <!--fig:hinoki_replay_action_products-->44,613<!--/fig--> products, and no binary relation, and
-  an earlier recovery circuit, each at first rates of 1/16, 1/32, and 1/64. The rates give
-  those <!--fig:hinoki_sweep_checked-->6<!--/fig--> proofs
-  between <!--fig:hinoki_sweep_off_pct_min-->2.2<!--/fig-->%
-  and <!--fig:hinoki_sweep_off_pct_max-->4.6<!--/fig-->% low.<!--/guard--></p>
-
-  
-<p>The replay also shows what each stage
-  follows. <!--guard:hinoki_profile_sweep:844c3d-->The commitment is proportional to the
-  codeword: <!--fig:hinoki_commit_ns_min-->0.12<!--/fig-->
-  to <!--fig:hinoki_commit_ns_max-->0.14<!--/fig--> ns for each of its bits, over codewords
-  of <!--fig:hinoki_codeword_log_min--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">26</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
-  to <!--fig:hinoki_codeword_log_max--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">29</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> bits. BEEP's own work follows the witness and not
-  the codeword: <!--fig:hinoki_beep_work_ns_min-->2.4<!--/fig-->
-  to <!--fig:hinoki_beep_work_ns_max-->2.8<!--/fig--> ns a witness bit at every rate. The rest of
-  BEEP is grinding, which grows as the rate falls: on the Action circuit
-  from <!--fig:hinoki_grinding_high_rate_ms-->9.1<!--/fig--> ms at a first rate
-  of <!--fig:hinoki_grinding_high_rate-->1/16<!--/fig-->
-  to <!--fig:hinoki_grinding_low_rate_ms-->28<!--/fig--> ms
-  at <!--fig:hinoki_grinding_low_rate-->1/128<!--/fig-->. The grinding on the queries is cheap: at a
-  first rate of 1/32, 16 bits of it cost <!--fig:hinoki_query_grinding_ms-->3.0<!--/fig--> ms,
-  <!--fig:hinoki_query_grinding_pct-->1.3<!--/fig-->% of the Action circuit's proof, and
-  save <!--fig:hinoki_query_grinding_saved-->4.9 kbytes<!--/fig-->.<!--/guard--></p>
-
-  
-<p><!--guard:hinoki_rate_knee:8f80d4-->The first rate trades the proof's size against the
-  commitment's time. For the earlier recovery circuit a traced proof
-  takes <!--fig:hinoki_recovery_r4_ms-->554<!--/fig--> ms
-  for <!--fig:hinoki_recovery_r4_kb-->79.7<!--/fig--> kbytes at
-  1/16, <!--fig:hinoki_recovery_r5_ms-->574<!--/fig--> ms
-  for <!--fig:hinoki_recovery_r5_kb-->75.7<!--/fig--> kbytes at 1/32,
-  and <!--fig:hinoki_recovery_r6_ms-->619<!--/fig--> ms
-  for <!--fig:hinoki_recovery_r6_kb-->72.5<!--/fig--> kbytes at 1/64. The product of the two is
-  least at 1/32, the prototype's choice.<!--/guard--> <!--guard:hinoki_size_by_length:4adbba-->A
-  proof grows with the witness's length. At one profile the earlier recovery circuit's proof,
-  whose witness is padded to twice the Action circuit's,
-  has <!--fig:hinoki_doubling_bytes_min-->6,600<!--/fig-->
-  to <!--fig:hinoki_doubling_bytes_max-->7,100<!--/fig--> bytes more of opening and arithmetic
-  reduction at each of the three rates. Its sum-check messages are fewer bytes, since its products
-  have a lower degree.<!--/guard--></p>
-
-  
-<p><!--guard:hinoki_inventory:4fbd29-->A circuit that the prototype does not build is priced
-  by its inventory of gadgets, each at what the census shows it to compile to. The model's
-  inventory of the IronwoodJoinSplit agrees with the census of the prototype's circuit in every
-  kind of gadget: its fixed-base and variable-base multiplications, its Sinsemilla chunks, its
-  Poseidon permutations, its BLAKE2b compressions, and its paths. The gadgets account
-  for <!--fig:hinoki_inventory_bits_pct-->96<!--/fig-->% of its witness bits outside the binary
-  relation and <!--fig:hinoki_inventory_products_pct-->97<!--/fig-->% of its products.<!--/guard-->
-  The rest, range checks and reductions and the like, is taken
-  as <!--fig:hinoki_rest_bits-->60,000<!--/fig--> bits
-  and <!--fig:hinoki_rest_products-->510<!--/fig--> products for each note that a circuit handles.
-  Two designs are priced: a circuit as the prototype builds it, with complete additions
-  throughout; and one with the Orchard circuit's scalar multiplications, as the Action circuit
-  compiles them, and Orchard's Sinsemilla with the checks that exclude exceptional cases, whose
-  cost is an estimate. The estimated configurations are plotted where zero knowledge is not
-  required, against the transaction's time and the verifier's alone. Their figures are estimated, the last
-  level of <a href="#requirements">how well a configuration's figures are founded</a>, so they remove no
+<p>Its other configurations are
+  <a href="#estimating-another-circuit">estimated</a>: one for each design of
+  a circuit and padded length of its witness, priced by the measured circuit's rates. They are
+  plotted where zero knowledge is not required, against the transaction's time and the verifier's
+  alone. Their figures are estimated, the last level of
+  <a href="#requirements">how well a configuration's figures are founded</a>, so they remove no
   other configuration from a frontier.</p>
-
-  
-<table>
-  
-<thead>
-<tr><th>Circuit</th><th>Design</th><th>Witness bits</th><th>Products</th><th>Proof</th><th>Proof size</th><th>Verifier</th></tr>
-</thead>
-
-  
-<tbody><!--fig:hinoki_estimate_rows-->
-<tr><td>The IronwoodJoinSplit</td><td>as built, measured</td><td style="text-align: right">8.23 million</td><td style="text-align: right">72,691</td><td style="text-align: right">0.594 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">130 ms</td></tr>
-
-<tr><td>The IronwoodJoinSplit</td><td>Orchard's gadgets</td><td style="text-align: right">5.26 million</td><td style="text-align: right">26,400</td><td style="text-align: right">0.445 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">80 ms</td></tr>
-
-<tr><td>A recovery transaction of one input</td><td>as built</td><td style="text-align: right">3.66 million</td><td style="text-align: right">33,800</td><td style="text-align: right">0.272 s</td><td style="text-align: right">68 kbytes</td><td style="text-align: right">53 ms</td></tr>
-
-<tr><td>A recovery transaction of one input</td><td>Orchard's gadgets</td><td style="text-align: right">2.33 million</td><td style="text-align: right">12,400</td><td style="text-align: right">0.205 s</td><td style="text-align: right">68 kbytes</td><td style="text-align: right">36 ms</td></tr>
-
-<tr><td>A Bonsai verifier</td><td>hashes alone</td><td style="text-align: right">26.8 million</td><td style="text-align: right">0</td><td style="text-align: right">3.26 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">716 ms</td></tr>
-
-<tr><td>A Bonsai verifier with BLAKE3 for BLAKE2s</td><td>hashes alone</td><td style="text-align: right">23.4 million</td><td style="text-align: right">0</td><td style="text-align: right">2.86 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">625 ms</td></tr>
-
-<tr><td>A leanSPHINCS verifier with BLAKE3</td><td>hashes alone</td><td style="text-align: right">5.38 million</td><td style="text-align: right">0</td><td style="text-align: right">0.670 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">144 ms</td></tr>
-
-<tr><td>A leanSPHINCS verifier with BLAKE2s</td><td>hashes alone</td><td style="text-align: right">7.68 million</td><td style="text-align: right">0</td><td style="text-align: right">0.937 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">205 ms</td></tr>
-
-<tr><td>A leanSPHINCS verifier with SHA-3</td><td>hashes alone</td><td style="text-align: right">17.4 million</td><td style="text-align: right">0</td><td style="text-align: right">2.17 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">466 ms</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by preimage</td><td>hashes alone</td><td style="text-align: right">1.46 million</td><td style="text-align: right">0</td><td style="text-align: right">0.190 s</td><td style="text-align: right">61 kbytes</td><td style="text-align: right">39 ms</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by Bonsai</td><td>hashes alone</td><td style="text-align: right">28.3 million</td><td style="text-align: right">0</td><td style="text-align: right">3.43 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">756 ms</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE3)</td><td>hashes alone</td><td style="text-align: right">6.88 million</td><td style="text-align: right">0</td><td style="text-align: right">0.844 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">184 ms</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE2s)</td><td>hashes alone</td><td style="text-align: right">9.18 million</td><td style="text-align: right">0</td><td style="text-align: right">1.15 s</td><td style="text-align: right">82 kbytes</td><td style="text-align: right">245 ms</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by leanSPHINCS (SHA-3)</td><td>hashes alone</td><td style="text-align: right">18.9 million</td><td style="text-align: right">0</td><td style="text-align: right">2.35 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">506 ms</td></tr>
-<!--/fig--></tbody>
-
-  </table>
-
-  
-<p>The same estimates by what each part of the time follows, in milliseconds: the witness's
-  bits, in the bit sum-check over Pallas and the opening; the products over Pallas; the binary
-  relation's gates, in its sum-check; its bits, in packing the witness; the codeword, in the
-  commitment; and the profile's grinding.</p>
-
-  
-<table>
-  
-<thead>
-<tr><th>Circuit</th><th>Design</th><th>Witness bits</th><th>Products</th><th>Binary sum-check</th><th>Packing</th><th>Commitment</th><th>Grinding</th><th>Proof</th></tr>
-</thead>
-
-  
-<tbody><!--fig:hinoki_parts_rows-->
-<tr><td>The IronwoodJoinSplit</td><td>as built, measured</td><td style="text-align: right">357</td><td style="text-align: right">32</td><td style="text-align: right">126</td><td style="text-align: right">34</td><td style="text-align: right">35</td><td style="text-align: right">11</td><td style="text-align: right">594</td></tr>
-
-<tr><td>The IronwoodJoinSplit</td><td>Orchard's gadgets</td><td style="text-align: right">228</td><td style="text-align: right">11</td><td style="text-align: right">126</td><td style="text-align: right">34</td><td style="text-align: right">35</td><td style="text-align: right">11</td><td style="text-align: right">445</td></tr>
-
-<tr><td>A recovery transaction of one input</td><td>as built</td><td style="text-align: right">159</td><td style="text-align: right">15</td><td style="text-align: right">55</td><td style="text-align: right">15</td><td style="text-align: right">17</td><td style="text-align: right">11</td><td style="text-align: right">272</td></tr>
-
-<tr><td>A recovery transaction of one input</td><td>Orchard's gadgets</td><td style="text-align: right">101</td><td style="text-align: right">5</td><td style="text-align: right">55</td><td style="text-align: right">15</td><td style="text-align: right">17</td><td style="text-align: right">11</td><td style="text-align: right">205</td></tr>
-
-<tr><td>A Bonsai verifier</td><td>hashes alone</td><td style="text-align: right">1,162</td><td style="text-align: right">0</td><td style="text-align: right">1,535</td><td style="text-align: right">413</td><td style="text-align: right">138</td><td style="text-align: right">11</td><td style="text-align: right">3,259</td></tr>
-
-<tr><td>A Bonsai verifier with BLAKE3 for BLAKE2s</td><td>hashes alone</td><td style="text-align: right">1,013</td><td style="text-align: right">0</td><td style="text-align: right">1,339</td><td style="text-align: right">361</td><td style="text-align: right">138</td><td style="text-align: right">11</td><td style="text-align: right">2,862</td></tr>
-
-<tr><td>A leanSPHINCS verifier with BLAKE3</td><td>hashes alone</td><td style="text-align: right">233</td><td style="text-align: right">0</td><td style="text-align: right">308</td><td style="text-align: right">83</td><td style="text-align: right">35</td><td style="text-align: right">11</td><td style="text-align: right">670</td></tr>
-
-<tr><td>A leanSPHINCS verifier with BLAKE2s</td><td>hashes alone</td><td style="text-align: right">333</td><td style="text-align: right">0</td><td style="text-align: right">440</td><td style="text-align: right">119</td><td style="text-align: right">35</td><td style="text-align: right">11</td><td style="text-align: right">937</td></tr>
-
-<tr><td>A leanSPHINCS verifier with SHA-3</td><td>hashes alone</td><td style="text-align: right">756</td><td style="text-align: right">0</td><td style="text-align: right">998</td><td style="text-align: right">269</td><td style="text-align: right">138</td><td style="text-align: right">11</td><td style="text-align: right">2,172</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by preimage</td><td>hashes alone</td><td style="text-align: right">63</td><td style="text-align: right">0</td><td style="text-align: right">84</td><td style="text-align: right">23</td><td style="text-align: right">9</td><td style="text-align: right">11</td><td style="text-align: right">190</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by Bonsai</td><td>hashes alone</td><td style="text-align: right">1,227</td><td style="text-align: right">0</td><td style="text-align: right">1,621</td><td style="text-align: right">437</td><td style="text-align: right">138</td><td style="text-align: right">11</td><td style="text-align: right">3,433</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE3)</td><td>hashes alone</td><td style="text-align: right">298</td><td style="text-align: right">0</td><td style="text-align: right">394</td><td style="text-align: right">106</td><td style="text-align: right">35</td><td style="text-align: right">11</td><td style="text-align: right">844</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE2s)</td><td>hashes alone</td><td style="text-align: right">398</td><td style="text-align: right">0</td><td style="text-align: right">526</td><td style="text-align: right">142</td><td style="text-align: right">69</td><td style="text-align: right">11</td><td style="text-align: right">1,146</td></tr>
-
-<tr><td>Zoodles with Merkle paths, by leanSPHINCS (SHA-3)</td><td>hashes alone</td><td style="text-align: right">821</td><td style="text-align: right">0</td><td style="text-align: right">1,084</td><td style="text-align: right">292</td><td style="text-align: right">138</td><td style="text-align: right">11</td><td style="text-align: right">2,346</td></tr>
-<!--/fig--></tbody>
-
-  </table>
-
-  
-<p><!--guard:hinoki_hash_rows_pallas_side:d72e07-->The first column is charged on every bit of the
-  witness, those of the binary relation among them, because the prototype carries all of them
-  through the Pallas side of the proof. For a circuit of hashes alone that is
-  about <!--fig:hinoki_hash_bits_share_pct-->35<!--/fig-->% of the time, spent on bits that take part
-  in no Pallas arithmetic, and the binary sum-check is the largest part.<!--/guard--> So those rows
-  price the prototype as it is. A system for circuits with no Pallas arithmetic would not need the
-  first column's work, and the prototype is not such a system: it is a prover for circuits that are
-  mostly Pallas arithmetic with some hashing.</p>
-
-  
-<p><!--guard:hinoki_estimates:dbb211-->With the Orchard circuit's gadgets the IronwoodJoinSplit's
-  estimated proof takes <!--fig:hinoki_orchard_joinsplit_less_pct-->25<!--/fig-->% less time than the
-  measured one. The verifier's time does not move with the opening's profile:
-  it is <!--fig:hinoki_verify_action_ms-->35<!--/fig--> ms for the Action circuit
-  and <!--fig:hinoki_verify_recovery_ms-->110<!--/fig--> ms for the earlier recovery circuit at
-  every profile of the replay. It is taken to follow the products and the binary relation's
-  gates, at <!--fig:hinoki_verify_product_us-->0.79<!--/fig--> μs
-  and <!--fig:hinoki_verify_gate_ns-->27<!--/fig--> ns, which gives the measured
-  IronwoodJoinSplit's verifier <!--fig:hinoki_verify_off_pct-->11<!--/fig-->% low.<!--/guard--> An
-  estimated proof's size is the measured one's, with the measured growth for each doubling of the
-  padded witness. A circuit of hashes alone, such as a signature's verifier, is priced by the AND
-  gates of its Boolean circuit, which the model counts for every hash: the prototype's binary
-  relation takes <!--fig:hinoki_and_bits_blake3-->1.76<!--/fig--> bits for each AND gate of BLAKE3
-  and <!--fig:hinoki_and_bits_blake2b-->1.70<!--/fig--> for each of BLAKE2b, and their mean is taken
-  for any hash. Such a circuit is priced where its witness pads
-  to <!--fig:hinoki_priced_log_min--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
-  to <!--fig:hinoki_priced_log_max--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> bits. The measured lengths are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span> and
-  <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span>, so a longer one extrapolates the rates, by up to two doublings,
-  and <!--fig:hinoki_hash_apps_unpriced-->7<!--/fig--> of the page's applications of that kind lie
-  outside the range and have no estimate.</p>
-
-  
-<p>An estimate by these rates has limits, which the replay does not remove:</p>
-
-  
-<ul>
-  
-<li>The binary relation's rate is the least sure. The earlier recovery circuit's binary sum-check
-  takes <!--fig:hinoki_replay_binary_gate_ns-->49<!--/fig--> ns a gate, and the rates
-  overestimate it by <!--fig:hinoki_replay_binary_over_pct-->21<!--/fig-->%. Each revision has one
-  circuit with a binary relation, so a rate that differs between the revisions cannot be told
-  from a relation that changed between them.</li>
-
-  
-<li>The grinding is taken as the measured profile's. It is a random search, so its time varies
-  from proof to proof, and it is longer at a lower rate: the rates give the Action circuit's proof
-  at a first rate of 1/128 <!--fig:hinoki_sweep_low_rate_off_pct-->7.6<!--/fig-->% low.</li>
-
-  
-<li>All three circuits fill <!--fig:hinoki_fill_pct_min-->93<!--/fig-->%
-  to <!--fig:hinoki_fill_pct_max-->99<!--/fig-->% of the power of two that their witness is padded to.
-  So the measurements do not say whether a cost follows the bits in use or the padded length, and a
-  circuit just over a power of two may cost up to twice its estimate.</li>
-
-  
-<li>The rates are of traced proofs, which take <!--fig:hinoki_trace_overhead_pct-->1.3<!--/fig-->%
-  longer than untraced ones. They are for one thread, leave out synthesis, and say nothing of memory
-  or of a proof with zero knowledge, which Hinoki does not have. Runs in different sessions have
-  differed by up to 4% in every stage.</li>
-
-  
-<li>A circuit's counts come from the prototype's compiler. Counts taken from this study's own
-  accounting of bits and multiplications would be a further approximation.</li>
-
-  </ul>
 
   
 <h3 id="bitz"><a class="header" href="#bitz">BitZ</a></h3>
 
   
-<p>BitZ <a href="#ref-bgk26">[BGK+26]</a> removes that price. It is a hash-based commitment for
-  multilinears over any finitely generated ring. The witness is bit-decomposed and committed packed
+<p>BitZ <a href="#ref-bgk26">[BGK+26]</a> is a hash-based commitment for multilinears over any
+  finitely generated ring. So it does not pay the price that
+  <a href="#binary-field-systems">the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> family</a> pays for an application in Pasta
+  arithmetic, which is to embed and simulate that arithmetic in a Boolean circuit. The witness is bit-decomposed and committed packed
   over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8665em;vertical-align:-0.1776em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1776em;"><span></span></span></span></span></span></span></span></span></span> with Flock's Ligerito. An evaluation claim over a ring R is lifted to
   the integers, through a random prime where R is large, and proved in the exponent of
   <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8665em;vertical-align:-0.1776em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1776em;"><span></span></span></span></span></span></span></span></span></span> by batched GKR grand products. So its cost is per committed bit and does
@@ -5914,9 +5635,462 @@ Theorem B′, and the Booleanity projection certificate only by B′.</li>
 </ol>
 <script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 <div style="break-before: page; page-break-before: always;"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="hinoki-1"><a class="header" href="#hinoki-1">Hinoki</a></h1>
+<p>Hinoki is a prototype by Tal Derei of a hash-based proof system for Halo 2 circuits: BitZ’s
+commitment and reduction, from <a href="https://eprint.iacr.org/2026/2141">BitZ</a>, with BEEP for the
+opening, as a backend in <a href="https://github.com/zcash/halo2/pull/1021">zcash/halo2#1021</a>. It compiles
+a circuit’s gates, lookups, and copy constraints into equations over the Pallas base field, on
+variables that are intervals of one committed string of bits. It proves those equations by
+sum-checks over Pallas, and a circuit’s hashes by a sum-check over the binary field on the same
+bits. It is one proof with no accumulation, and it is not zero-knowledge.</p>
+<p>Unlike every other family in the comparison but one, Hinoki exists and is measured, on its circuit
+for the IronwoodJoinSplit in <a href="https://github.com/zcash/orchard/pull/605">zcash/orchard#605</a>. Its
+own documentation says that it still needs a soundness analysis.</p>
+<p><a href="#hinokis-arithmetization"><span class="title-ref">Hinoki’s Arithmetization</span></a> describes the relation that it proves, and
+how a Halo 2 circuit becomes one. <a href="#hinokis-measurements-and-estimates"><span class="title-ref">Hinoki’s Measurements and Estimates</span></a> has
+the measured circuit, what each stage of a proof follows, the opening’s profile and the shape of
+its grid of bits, and the model’s estimates for circuits that the prototype does not build. The
+frontier page’s <a href="#hinoki">Hinoki section</a> says which configurations it plots, and on
+what terms.</p>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<div style="break-before: page; page-break-before: always;"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="hinokis-arithmetization"><a class="header" href="#hinokis-arithmetization">Hinoki’s Arithmetization</a></h1>
+<p>Hinoki takes a Halo 2 circuit and does not prove it in its Plonkish form. A compiler turns the
+circuit into a relation of Hinoki’s own, over a witness of bits, and the prover proves that
+relation. This page describes the relation as the prototype’s source has it, at the halo2 revision
+that the model names. The backend is experimental, and this is a description of what it does, not a
+specification. <a href="#hinokis-measurements-and-estimates"><span class="title-ref">Hinoki’s Measurements and Estimates</span></a> has what the relation
+costs to prove.</p>
+<h2 id="the-witness"><a class="header" href="#the-witness">The witness</a></h2>
+<p>The witness is one string of bits. It is committed packed, 128 bits to an element of the binary
+field <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8665em;vertical-align:-0.1776em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1776em;"><span></span></span></span></span></span></span></span></span></span>, under a hash-based code.</p>
+<p>A <em>slot</em> is an interval of those bits, read as a little-endian integer and reduced into the Pallas
+base field. Its width is fixed when the circuit is compiled. A slot may be a view of bits that
+another slot already holds, so one bit of a wider slot is a slot too.</p>
+<p>Every variable of the relation is a slot. So a value that the circuit confines to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> bits needs no
+range check: a slot of width <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> holds nothing else. The one exception is a slot of the field’s
+full width, 255 bits, which can hold an integer that is not below the modulus. Where such a slot
+must be the canonical representative, the compiler adds a comparison with the modulus, one product
+for each bit.</p>
+<h2 id="from-a-halo-2-circuit"><a class="header" href="#from-a-halo-2-circuit">From a Halo 2 circuit</a></h2>
+<p>The compiler reads the circuit by static synthesis, with no witness. It does three things that the
+Plonkish form leaves to the prover.</p>
+<ul>
+<li>It specializes each gate at each row where the gate is active, with the selectors and the fixed
+cells substituted. The relation has an equation for each such row and no selector.</li>
+<li>It resolves each copy cycle to a single wire, its fixed and instance endpoints included. Cells
+that Halo 2 constrains to be equal are one slot, so there is no permutation argument.</li>
+<li>It infers each cell’s width: from the gates that it recognizes as range checks or as the
+Boolean check of a running sum, from the bounds declared for the public inputs, and by
+propagation through equalities. A gate that only confines a cell to a power of two’s range is
+then dropped, since the slot’s width enforces it.</li>
+</ul>
+<h2 id="equations-over-pallas"><a class="header" href="#equations-over-pallas">Equations over Pallas</a></h2>
+<p>An <em>equation</em> says that a constant, plus a linear combination of slots, plus a sum of products, is
+zero in the Pallas base field. A <em>product</em> is a coefficient times two or more linear forms in the
+slots. A gate of degree <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> compiles to products of up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> forms, with no intermediate
+variables, so the relation’s degree is the circuit’s.</p>
+<p>The measured IronwoodJoinSplit compiles
+to <!--fig:hinoki_equations-->40,719<!--/fig--> equations
+with <!--fig:hinoki_products-->72,691<!--/fig--> products,
+on <!--fig:hinoki_witness_bits_m-->8.23 million<!--/fig--> witness bits.</p>
+<p>The prover batches the equations by random weights into one. Its linear part is a linear claim on
+the slots. Its products are proved by one sum-check over Pallas, grouped by their degree, which
+ends in the evaluations of the linear forms: more linear claims on the slots.</p>
+<h2 id="lookups"><a class="header" href="#lookups">Lookups</a></h2>
+<p>A lookup is into a fixed table by an index. The argument is LogUp over Pallas. The multiplicities
+are slots of the same witness. A GKR reduction over Pallas checks the sum of reciprocals on the
+side of the queries, and the table’s side is a public linear form in the multiplicities.</p>
+<p>The compiler recognizes two formats of table, of a row’s index with two values and of the same
+with an enabling flag, which are the formats of Sinsemilla’s table of generators in the Orchard
+circuit. A lookup into any other table is compiled to gates that select the row.</p>
+<h2 id="the-binary-relation"><a class="header" href="#the-binary-relation">The binary relation</a></h2>
+<p>A circuit may hand part of its work to a <em>binary relation</em> on further bits of the same witness:
+the hashes, in the measured circuit, which
+take <!--fig:hinoki_binary_bits_m-->2.20 million<!--/fig--> of its bits. Its bits are inputs and
+the outputs of gates. A gate’s output is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">ℓ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>,
+and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> are affine forms in earlier bits. So an XOR is free, and an AND is one gate and one bit.</p>
+<p>The two relations meet in <em>bindings</em>. A binding names a contiguous group of the binary relation’s
+bits and a cell of the Halo 2 circuit, and compiles to an equation over Pallas: the slot that views
+those bits equals the cell’s value. A group of the field’s full width must be canonical.</p>
+<p>The gates are batched and proved by a sum-check over the binary field, whose final claims are on
+the same committed bits.</p>
+<h2 id="one-opening"><a class="header" href="#one-opening">One opening</a></h2>
+<p>Every claim above is in the end a linear claim on the witness’s bits. A claim on slots is one,
+since a slot is a sum of its bits weighted by powers of two. A sum-check over Pallas, on the bits,
+reduces the batch of these claims to one evaluation of the witness’s multilinear extension at a
+point of Pallas.</p>
+<p>That evaluation has weights in Pallas and a commitment in the binary field. BitZ’s exponent lift
+joins them. The bits are laid out in a grid of rows and columns. For each column the prover sends
+the integer sum of the rows’ weights over the column’s set bits. It proves that sum by a product
+tree in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8665em;vertical-align:-0.1776em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">128</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1776em;"><span></span></span></span></span></span></span></span></span></span>: the leaf for a bit <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> in a row of weight <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord mathnormal">b</span></span></span></span>,
+so the root is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span></span></span></span> to the sum. A row’s weight is an element of Pallas, too wide for the sum to stay
+below the group’s order. So it is split into three digits of 86 bits, with a tree for each. GKR runs
+down the trees and ends in a claim on the bits over the binary field. That claim and the binary
+relation’s share one opening of the commitment, by BEEP. <a href="#the-shape-of-the-grid-of-bits">The shape of the
+grid</a> is a parameter of the opening, and the
+product trees are the largest stage of a proof.</p>
+<h2 id="beside-bitzs-paper-and-beside-kishu"><a class="header" href="#beside-bitzs-paper-and-beside-kishu">Beside BitZ’s paper and beside Kishu</a></h2>
+<p>BitZ as its paper gives it works over the integers. A multiplication in a field is an integer
+relation with a quotient. A claim is taken modulo a random prime of about 113 bits before the
+exponent lift, which then needs one tree for each column. Hinoki commits no quotients and opens over
+Pallas itself, with three trees.</p>
+<p><a href="#kishus-arithmetization">Kishu</a> has the same shape as Hinoki in outline: a witness of small
+digits, and constraints over them. The differences are in what is native. Kishu’s commitment and
+its constraints share a field of 64 bits, so it needs no lift. But its digits’ ranges are proved by
+a sum-check, its constraints have degree two, and Pallas arithmetic is emulated in limbs. Hinoki’s
+constraints are native to Pallas at the circuit’s own degree and its ranges are free, and it pays
+for the lift between the field of its constraints and the field of its commitment.</p>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<div style="break-before: page; page-break-before: always;"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="hinokis-measurements-and-estimates"><a class="header" href="#hinokis-measurements-and-estimates">Hinoki’s Measurements and Estimates</a></h1>
+<p>Hinoki is measured on one circuit, the IronwoodJoinSplit, and a replay of its archived benchmark
+gives two more. This page has those measurements, what each stage of a proof follows, and how the
+model estimates a circuit that the prototype does not build.
+<a href="#hinokis-arithmetization"><span class="title-ref">Hinoki’s Arithmetization</span></a> describes the relation that is proved, and the
+<a href="#hinoki">frontier page</a> says which configurations it plots.
+<a href="#regenerating-the-studys-numbers"><span class="title-ref">Regenerating the Study’s Numbers</span></a> has the recipe for
+every figure here.</p>
+<h2 id="the-measured-circuit"><a class="header" href="#the-measured-circuit">The measured circuit</a></h2>
+<p>Hinoki’s circuit for the IronwoodJoinSplit
+(<a href="https://github.com/zcash/orchard/pull/605">zcash/orchard#605</a>, at
+revision <!--fig:hinoki_orchard_rev-->05a7fc3<!--/fig-->) has one signed net value, as the statement
+has, and its anchor is public in two limbs. Its tree is BLAKE3,
+of <!--fig:hinoki_tree_levels-->32<!--/fig--> levels where the statement’s
+has <!--fig:recovery_tree_height-->27<!--/fig-->, and its BLAKE2b computations are checked in the
+binary field. The compiled relation is <!--fig:hinoki_equations-->40,719<!--/fig--> equations
+with <!--fig:hinoki_products-->72,691<!--/fig--> products,
+on <!--fig:hinoki_witness_bits_m-->8.23 million<!--/fig--> witness bits, of
+which <!--fig:hinoki_binary_bits_m-->2.20 million<!--/fig--> are the hashes’. The opening is at
+rates <!--fig:hinoki_rate_first-->1/32<!--/fig--> and <!--fig:hinoki_rate_second-->1/256<!--/fig-->,
+with <!--fig:hinoki_queries_first-->47<!--/fig--> and <!--fig:hinoki_queries_second-->30<!--/fig-->
+queries and <!--fig:hinoki_query_grinding_bits-->16<!--/fig--> bits of grinding on them, for a
+target of 128 bits at the Johnson bound, which is the <a href="#hash-based-soundness">hash-based
+soundness</a> level that it is shown at. The backend’s own
+documentation says that it still needs a soundness analysis, and the frontier ranks it with the
+configurations derived from BEEP.</p>
+<p>Its figures are measured, on one thread of an Apple M4 Max, by the revision’s own benchmark. A proof
+takes <!--fig:hinoki_prove_s-->0.594<!--/fig--> s, the median of ten that agree to
+within <!--fig:hinoki_prove_spread_pct-->2.8<!--/fig-->%,
+and <!--fig:hinoki_prove_asm_s-->0.546<!--/fig--> s with the Pallas field’s arithmetic in assembly.
+The proof is <!--fig:hinoki_proof_kb-->75 kbytes<!--/fig-->, its verifier
+takes <!--fig:hinoki_verify_ms-->130<!--/fig--> ms. The process’s peak memory
+is <!--fig:hinoki_peak_mb-->1,776<!--/fig--> Mbytes. That peak is reached while the key is prepared,
+a step that includes a mock prover’s check of the circuit, and the proofs that follow do not exceed
+it. So the prover’s own peak is at most this figure, and is not measured separately. Synthesis of
+the circuit’s advice, <!--fig:hinoki_synthesis_ms-->47.3<!--/fig--> ms, is not in the prover’s time;
+the benchmark is patched to time the two apart. <!--guard:hinoki_against_prototypes:4d500c-->That is
+under a hundredth of the <a href="#plonk-fri">PLONK with FRI prototype</a>’s time, for a
+proof under a third of the size.<!--/guard--> The two circuits are not the same: this one hashes its
+tree and its BLAKE2b in the binary field, where the other’s tree is Poseidon.</p>
+<p>Ten traced proofs give the stages’ shares, by their medians. <!--guard:hinoki_stages:18d057-->The
+largest is the product trees of the opening, by which BitZ lifts a claim over Pallas into the binary
+field, at <!--fig:hinoki_product_trees_pct-->30<!--/fig-->%. The commitment
+is <!--fig:hinoki_commitment_pct-->6<!--/fig-->%.<!--/guard--> The two sum-checks over Pallas
+are <!--fig:hinoki_sumchecks_pct-->23<!--/fig-->% and the hashes’ sum-check over the binary
+field <!--fig:hinoki_binary_pct-->21<!--/fig-->%. So the code’s rate, which sets the commitment’s
+cost, matters little to the prover, and a low rate buys a small proof cheaply.</p>
+<h2 id="what-the-circuits-are-made-of"><a class="header" href="#what-the-circuits-are-made-of">What the circuits are made of</a></h2>
+<p>The prototype’s compiler can be made to record what each gate and lookup row adds to the relation,
+and those counts summed by the Halo 2 region that holds the gate. That was done for two circuits
+that the prototype builds: the measured IronwoodJoinSplit, and Orchard’s Action circuit (a separate
+circuit, not part of the IronwoodJoinSplit). <!--guard:hinoki_census:41bef3-->The regions’ sums are
+the compiled relation’s totals exactly.</p>
+<p>Of the IronwoodJoinSplit’s <!--fig:hinoki_census_bits_m-->6.03 million<!--/fig--> witness bits
+outside the binary relation, <!--fig:hinoki_census_additions_bits_pct-->80<!--/fig-->% are in
+its <!--fig:hinoki_census_additions-->2,565<!--/fig--> complete point additions,
+with <!--fig:hinoki_census_additions_products_pct-->71<!--/fig-->% of its products:
+about <!--fig:hinoki_census_addition_bits-->1,881<!--/fig--> bits
+and <!--fig:hinoki_census_addition_products-->20<!--/fig--> products an addition. The prototype
+builds this circuit with a chip of its own that adds by complete additions throughout: in
+its <!--fig:hinoki_census_windows-->576<!--/fig--> fixed-base windows, which are of four bits, in
+its two variable-base multiplications, and in Sinsemilla. The IronwoodJoinSplit’s statement <a href="#elliptic-curve-operations">allows
+cheaper additions</a>: incomplete ones
+inside a scalar multiplication, and in Sinsemilla ones that exclude the exceptional cases. The model
+prices the other families’ circuits with those, so the measured circuit is larger than it need be.</p>
+<p>The Action circuit is built from Orchard’s gadgets, whose additions are incomplete inside the scalar
+multiplications. The IronwoodJoinSplit could be built from the same gadgets, and the
+<a href="#estimating-another-circuit">estimates</a> price it so. In the Action circuit a variable-base
+multiplication is <!--fig:hinoki_census_variable_bits-->320,459<!--/fig--> bits
+and <!--fig:hinoki_census_variable_products-->2,937<!--/fig--> products, and a full-width fixed-base
+one about <!--fig:hinoki_census_fixed_bits-->109,200<!--/fig--> bits
+and <!--fig:hinoki_census_fixed_products-->1,120<!--/fig--> products.<!--/guard--></p>
+<p>The <!--guard:hinoki_binary_census:0c78e5-->binary relation is the two
+inputs’ paths, <!--fig:hinoki_binary_path_bits-->605,648<!--/fig--> bits each for the leaf and 32
+levels of BLAKE3, about <!--fig:hinoki_binary_blake3_bits-->18,400<!--/fig--> a compression, and
+the <!--fig:hinoki_binary_blake2b_compressions-->16<!--/fig--> BLAKE2b compressions of the keys,
+inputs, and outputs, about <!--fig:hinoki_binary_blake2b_bits-->61,800<!--/fig--> bits
+each.<!--/guard--></p>
+<h2 id="rates"><a class="header" href="#rates">Rates</a></h2>
+<p>The stages give rates for another circuit. <!--guard:hinoki_rates_hold:c46fb1-->A proof costs
+about <!--fig:hinoki_rate_bit_ns-->44<!--/fig--> ns for each witness bit, in the bit sum-check and
+in the opening’s product trees, folds, and BEEP; <!--fig:hinoki_rate_product_us-->0.44<!--/fig--> μs
+for each product over Pallas; <!--fig:hinoki_rate_binary_gate_ns-->59<!--/fig--> ns for each gate of
+the binary relation, and <!--fig:hinoki_rate_binary_bit_ns-->16<!--/fig--> ns for each of its bits
+in packing the witness; <!--fig:hinoki_rate_codeword_ns-->0.13<!--/fig--> ns for each bit of the
+codeword, in the commitment; and <!--fig:hinoki_rate_profile_ms-->11<!--/fig--> ms of grinding at
+this profile. These are the measured IronwoodJoinSplit’s rates alone. To check that they are rates,
+the prototype’s archived benchmark was replayed at an earlier revision
+(orchard <!--fig:hinoki_replay_orchard_rev-->5050d27<!--/fig-->,
+halo2 <!--fig:hinoki_replay_halo2_rev-->a88d251<!--/fig-->): its Action circuit, which
+has <!--fig:hinoki_replay_action_bits_m-->4.16 million<!--/fig--> witness
+bits, <!--fig:hinoki_replay_action_products-->44,613<!--/fig--> products, and no binary relation,
+and an earlier recovery circuit, each at first rates of 1/16, 1/32, and 1/64. Estimated from the
+rates, each of those <!--fig:hinoki_sweep_checked-->6<!--/fig--> proofs takes less time than was
+measured, by between <!--fig:hinoki_sweep_off_pct_min-->2.2<!--/fig-->%
+and <!--fig:hinoki_sweep_off_pct_max-->4.6<!--/fig-->%.<!--/guard--></p>
+<h2 id="the-openings-profile"><a class="header" href="#the-openings-profile">The opening’s profile</a></h2>
+<p>The replay also shows what each stage follows. <!--guard:hinoki_profile_sweep:844c3d-->The
+commitment is proportional to the codeword: <!--fig:hinoki_commit_ns_min-->0.12<!--/fig-->
+to <!--fig:hinoki_commit_ns_max-->0.14<!--/fig--> ns for each of its bits, over codewords
+of <!--fig:hinoki_codeword_log_min--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">26</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+to <!--fig:hinoki_codeword_log_max--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">29</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> bits. BEEP’s own work follows the witness
+and not the codeword: <!--fig:hinoki_beep_work_ns_min-->2.4<!--/fig-->
+to <!--fig:hinoki_beep_work_ns_max-->2.8<!--/fig--> ns a witness bit at every rate. The rest of BEEP
+is grinding, which grows as the rate falls: on the Action circuit
+from <!--fig:hinoki_grinding_high_rate_ms-->9.1<!--/fig--> ms at a first rate
+of <!--fig:hinoki_grinding_high_rate-->1/16<!--/fig-->
+to <!--fig:hinoki_grinding_low_rate_ms-->28<!--/fig--> ms
+at <!--fig:hinoki_grinding_low_rate-->1/128<!--/fig-->. The grinding on the queries is cheap: at a
+first rate of 1/32, 16 bits of it
+cost <!--fig:hinoki_query_grinding_ms-->3.0<!--/fig--> ms, <!--fig:hinoki_query_grinding_pct-->1.3<!--/fig-->%
+of the Action circuit’s proof, and
+save <!--fig:hinoki_query_grinding_saved-->4.9 kbytes<!--/fig-->.<!--/guard--></p>
+<p>The <!--guard:hinoki_rate_knee:8f80d4-->first rate trades the proof’s size against the commitment’s
+time. For the earlier recovery circuit a traced proof
+takes <!--fig:hinoki_recovery_r4_ms-->554<!--/fig--> ms
+for <!--fig:hinoki_recovery_r4_kb-->79.7<!--/fig--> kbytes at
+1/16, <!--fig:hinoki_recovery_r5_ms-->574<!--/fig--> ms
+for <!--fig:hinoki_recovery_r5_kb-->75.7<!--/fig--> kbytes at 1/32,
+and <!--fig:hinoki_recovery_r6_ms-->619<!--/fig--> ms
+for <!--fig:hinoki_recovery_r6_kb-->72.5<!--/fig--> kbytes at 1/64. The product of the two is least
+at 1/32, the prototype’s choice.<!--/guard--> <!--guard:hinoki_size_by_length:4adbba-->A proof grows
+with the witness’s length. At one profile the earlier recovery circuit’s proof, whose witness is
+padded to twice the Action circuit’s, has <!--fig:hinoki_doubling_bytes_min-->6,600<!--/fig-->
+to <!--fig:hinoki_doubling_bytes_max-->7,100<!--/fig--> bytes more of opening and arithmetic
+reduction at each of the three rates. Its sum-check messages are fewer bytes, since its products
+have a lower degree.<!--/guard--></p>
+<h3 id="the-shape-of-the-grid-of-bits"><a class="header" href="#the-shape-of-the-grid-of-bits">The shape of the grid of bits</a></h3>
+<p>The shape of the grid of bits is a parameter of the profile too. The witness is laid out in rows and
+columns, and the opening treats the two directions differently. Down a column it proves: a product
+tree shows that an integer, sent in the proof, is the sum of the rows’ weights over the column’s set
+bits. Across the columns the verifier combines those integers itself. So a column costs bytes of
+proof, <!--fig:hinoki_shape_fold_bytes-->16<!--/fig--> for each integer, and a row costs work in the
+trees. Hinoki builds a tree for each of <!--fig:hinoki_shape_digits-->3<!--/fig--> digits of a row’s
+weight over Pallas. A digit has 86 bits, so that its sum over a column stays below the order of the
+128-bit field’s multiplicative group. The BitZ proof of concept, which is the paper’s own
+implementation and what the model’s BitZ rests on, opens at a random prime
+of <!--fig:bitz_shape_prime_bits-->113<!--/fig--> bits instead and has one tree a column.</p>
+<p>For <!--guard:hinoki_shape_gap:06d09a--><!--fig:hinoki_shape_bits--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> bits on one
+thread the proof of concept’s trees take <!--fig:bitz_shape_wide_ms-->20.7<!--/fig--> ms in its own
+shape of <!--fig:hinoki_shape_wide_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows, and the earlier recovery
+circuit’s take <!--fig:hinoki_shape_trees_ms-->189<!--/fig--> ms in Hinoki’s shape
+of <!--fig:hinoki_shape_own_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+rows: <!--fig:hinoki_shape_over_bitz_x-->9.1<!--/fig--> times.<!--/guard--> The digits account for
+three of that, and the shape for the
+rest. <!--guard:bitz_shape_tall:0af160-->In <!--fig:hinoki_shape_own_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows
+the proof of concept’s trees
+take <!--fig:bitz_shape_own_ms-->86.7<!--/fig--> ms, <!--fig:bitz_shape_tall_x-->4.2<!--/fig-->
+times what they take in its own shape, and more than
+the <!--fig:hinoki_shape_digit_ms-->63<!--/fig--> ms of one of Hinoki’s
+digits.<!--/guard--> <!--guard:hinoki_shape_flat:336e17-->Hinoki’s trees take the same time in any
+shape of up to <!--fig:hinoki_shape_flat_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+rows, <!--fig:hinoki_shape_digit_wide_ms-->55<!--/fig--> ms a digit
+at <!--fig:hinoki_shape_wide_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->, and longer in each taller one.<!--/guard-->
+So neither is slow: the proof of concept is built for a wide grid, where Hinoki gains little.</p>
+<p>The table gives both of Hinoki’s circuits by shape, with the proof of concept’s
+trees. <!--guard:hinoki_shape_bytes:7ec466-->A proof grows with each halving of the rows, by nearly
+the bytes of the further columns’
+integers.<!--/guard--> <!--guard:hinoki_shape_knee_recovery:fd87fe-->For the earlier recovery
+circuit the product of a proof’s time and its size is least
+at <!--fig:hinoki_shape_knee_recovery_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows,
+with <!--fig:hinoki_shape_own_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows close
+behind.<!--/guard--> <!--guard:hinoki_shape_plotted:71a7e6-->The IronwoodJoinSplit’s proof takes the
+same time within <!--fig:hinoki_shape_js_spread_pct-->3.8<!--/fig-->%
+from <!--fig:hinoki_shape_js_level_min_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+to <!--fig:hinoki_shape_own_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows,
+and <!--fig:hinoki_shape_js_tall_pct-->13<!--/fig-->% longer
+at <!--fig:hinoki_shape_js_tall_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->, so its product is least at the
+prototype’s own shape. Each shape whose product is
+within <!--fig:hinoki_shape_threshold_pct-->15<!--/fig-->% of the least is a measured configuration
+of the family: the <!--fig:hinoki_shape_plotted-->4<!--/fig--> shapes
+from <!--fig:hinoki_shape_plotted_min_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+to <!--fig:hinoki_shape_plotted_max_rows--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> rows.<!--/guard--> The estimated
+configurations keep the prototype’s shape.</p>
+<table>
+<thead>
+<tr><th rowspan="2">Rows</th><th colspan="2">Earlier recovery circuit</th><th colspan="5">The IronwoodJoinSplit</th><th rowspan="2">Proof of concept's trees</th></tr>
+
+<tr><th>Proof</th><th>Proof size</th><th>Proof</th><th>Verifier</th><th>Proof size</th><th>Time × size</th><th>Plotted</th></tr>
+</thead>
+
+<tbody><!--fig:hinoki_shape_table_rows-->
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">536 ms</td><td style="text-align: right">120 kbytes</td><td style="text-align: right"></td><td style="text-align: right"></td><td style="text-align: right"></td><td style="text-align: right"></td><td style="text-align: right"></td><td style="text-align: right">20.7 ms</td></tr>
+
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">538 ms</td><td style="text-align: right">96.1 kbytes</td><td style="text-align: right">578 ms</td><td style="text-align: right">121 ms</td><td style="text-align: right">95.8 kbytes</td><td style="text-align: right">+24%</td><td style="text-align: right">no</td><td style="text-align: right">25.9 ms</td></tr>
+
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">537 ms</td><td style="text-align: right">83.8 kbytes</td><td style="text-align: right">593 ms</td><td style="text-align: right">125 ms</td><td style="text-align: right">84.3 kbytes</td><td style="text-align: right">+12%</td><td style="text-align: right">yes</td><td style="text-align: right">36.8 ms</td></tr>
+
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">545 ms</td><td style="text-align: right">78.1 kbytes</td><td style="text-align: right">600 ms</td><td style="text-align: right">126 ms</td><td style="text-align: right">78.2 kbytes</td><td style="text-align: right">+5.4%</td><td style="text-align: right">yes</td><td style="text-align: right">50.8 ms</td></tr>
+
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">574 ms</td><td style="text-align: right">75.7 kbytes</td><td style="text-align: right">595 ms</td><td style="text-align: right">130 ms</td><td style="text-align: right">74.8 kbytes</td><td style="text-align: right">least</td><td style="text-align: right">yes</td><td style="text-align: right">86.7 ms</td></tr>
+
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span></td><td style="text-align: right">611 ms</td><td style="text-align: right">73.9 kbytes</td><td style="text-align: right">672 ms</td><td style="text-align: right">148 ms</td><td style="text-align: right">74.4 kbytes</td><td style="text-align: right">+12%</td><td style="text-align: right">yes</td><td style="text-align: right">175 ms</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<h2 id="estimating-another-circuit"><a class="header" href="#estimating-another-circuit">Estimating another circuit</a></h2>
+<p>A <!--guard:hinoki_inventory:4fbd29-->circuit that the prototype does not build is priced by its
+inventory of gadgets, each at what the census shows it to compile to. The model’s inventory of the
+IronwoodJoinSplit agrees with the census of the prototype’s circuit in every kind of gadget: its
+fixed-base and variable-base multiplications, its Sinsemilla chunks, its Poseidon permutations, its
+BLAKE2b compressions, and its paths. The gadgets account
+for <!--fig:hinoki_inventory_bits_pct-->96<!--/fig-->% of its witness bits outside the binary
+relation and <!--fig:hinoki_inventory_products_pct-->97<!--/fig-->% of its products.<!--/guard-->
+The rest, range checks and reductions and the like, is taken
+as <!--fig:hinoki_rest_bits-->60,000<!--/fig--> bits
+and <!--fig:hinoki_rest_products-->510<!--/fig--> products for each note that a circuit handles. Two
+designs are priced: a circuit as the prototype builds it, with complete additions throughout; and
+one with the Orchard circuit’s scalar multiplications, as the Action circuit compiles them, and
+Orchard’s Sinsemilla with the checks that exclude exceptional cases, whose cost is an estimate. The
+estimated configurations are plotted where zero knowledge is not required, against the transaction’s
+time and the verifier’s alone. Their figures are estimated, the last level of <a href="#requirements">how well a
+configuration’s figures are founded</a>, so they remove no other
+configuration from a frontier.</p>
+<table>
+<thead>
+<tr><th>Circuit</th><th>Design</th><th>Witness bits</th><th>Products</th><th>Proof</th><th>Proof size</th><th>Verifier</th></tr>
+</thead>
+
+<tbody><!--fig:hinoki_estimate_rows-->
+<tr><td>The IronwoodJoinSplit</td><td>as built, measured</td><td style="text-align: right">8.23 million</td><td style="text-align: right">72,691</td><td style="text-align: right">0.594 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">130 ms</td></tr>
+
+<tr><td>The IronwoodJoinSplit</td><td>Orchard's gadgets</td><td style="text-align: right">5.26 million</td><td style="text-align: right">26,400</td><td style="text-align: right">0.445 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">80 ms</td></tr>
+
+<tr><td>A recovery transaction of one input</td><td>as built</td><td style="text-align: right">3.66 million</td><td style="text-align: right">33,800</td><td style="text-align: right">0.272 s</td><td style="text-align: right">68 kbytes</td><td style="text-align: right">53 ms</td></tr>
+
+<tr><td>A recovery transaction of one input</td><td>Orchard's gadgets</td><td style="text-align: right">2.33 million</td><td style="text-align: right">12,400</td><td style="text-align: right">0.205 s</td><td style="text-align: right">68 kbytes</td><td style="text-align: right">36 ms</td></tr>
+
+<tr><td>A Bonsai verifier</td><td>hashes alone</td><td style="text-align: right">26.8 million</td><td style="text-align: right">0</td><td style="text-align: right">3.26 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">716 ms</td></tr>
+
+<tr><td>A Bonsai verifier with BLAKE3 for BLAKE2s</td><td>hashes alone</td><td style="text-align: right">23.4 million</td><td style="text-align: right">0</td><td style="text-align: right">2.86 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">625 ms</td></tr>
+
+<tr><td>A leanSPHINCS verifier with BLAKE3</td><td>hashes alone</td><td style="text-align: right">5.38 million</td><td style="text-align: right">0</td><td style="text-align: right">0.670 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">144 ms</td></tr>
+
+<tr><td>A leanSPHINCS verifier with BLAKE2s</td><td>hashes alone</td><td style="text-align: right">7.68 million</td><td style="text-align: right">0</td><td style="text-align: right">0.937 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">205 ms</td></tr>
+
+<tr><td>A leanSPHINCS verifier with SHA-3</td><td>hashes alone</td><td style="text-align: right">17.4 million</td><td style="text-align: right">0</td><td style="text-align: right">2.17 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">466 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by preimage</td><td>hashes alone</td><td style="text-align: right">1.46 million</td><td style="text-align: right">0</td><td style="text-align: right">0.190 s</td><td style="text-align: right">61 kbytes</td><td style="text-align: right">39 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by Bonsai</td><td>hashes alone</td><td style="text-align: right">28.3 million</td><td style="text-align: right">0</td><td style="text-align: right">3.43 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">756 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE3)</td><td>hashes alone</td><td style="text-align: right">6.88 million</td><td style="text-align: right">0</td><td style="text-align: right">0.844 s</td><td style="text-align: right">75 kbytes</td><td style="text-align: right">184 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE2s)</td><td>hashes alone</td><td style="text-align: right">9.18 million</td><td style="text-align: right">0</td><td style="text-align: right">1.15 s</td><td style="text-align: right">82 kbytes</td><td style="text-align: right">245 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (SHA-3)</td><td>hashes alone</td><td style="text-align: right">18.9 million</td><td style="text-align: right">0</td><td style="text-align: right">2.35 s</td><td style="text-align: right">88 kbytes</td><td style="text-align: right">506 ms</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>The same estimates by what each part of the time follows: the witness’s bits, in
+the bit sum-check over Pallas and the opening; the products over Pallas; the binary relation’s
+gates, in its sum-check; its bits, in packing the witness; the codeword, in the commitment; and the
+profile’s grinding.</p>
+<table class="compact">
+<thead>
+<tr><th>Circuit</th><th>Design</th><th>Witness bits</th><th>Products</th><th>Binary sum-check</th><th>Packing</th><th>Commit-<br>ment</th><th>Grinding</th><th>Proof</th></tr>
+</thead>
+
+<tbody><!--fig:hinoki_parts_rows-->
+<tr><td>The IronwoodJoinSplit</td><td>as built, measured</td><td style="text-align: right">357 ms</td><td style="text-align: right">32 ms</td><td style="text-align: right">126 ms</td><td style="text-align: right">34 ms</td><td style="text-align: right">35 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">594 ms</td></tr>
+
+<tr><td>The IronwoodJoinSplit</td><td>Orchard's gadgets</td><td style="text-align: right">228 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">126 ms</td><td style="text-align: right">34 ms</td><td style="text-align: right">35 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">445 ms</td></tr>
+
+<tr><td>A recovery transaction of one input</td><td>as built</td><td style="text-align: right">159 ms</td><td style="text-align: right">15 ms</td><td style="text-align: right">55 ms</td><td style="text-align: right">15 ms</td><td style="text-align: right">17 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">272 ms</td></tr>
+
+<tr><td>A recovery transaction of one input</td><td>Orchard's gadgets</td><td style="text-align: right">101 ms</td><td style="text-align: right">5 ms</td><td style="text-align: right">55 ms</td><td style="text-align: right">15 ms</td><td style="text-align: right">17 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">205 ms</td></tr>
+
+<tr><td>A Bonsai verifier</td><td>hashes alone</td><td style="text-align: right">1,162 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">1,535 ms</td><td style="text-align: right">413 ms</td><td style="text-align: right">138 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">3,259 ms</td></tr>
+
+<tr><td>A Bonsai verifier with BLAKE3 for BLAKE2s</td><td>hashes alone</td><td style="text-align: right">1,013 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">1,339 ms</td><td style="text-align: right">361 ms</td><td style="text-align: right">138 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">2,862 ms</td></tr>
+
+<tr><td>A leanSPHINCS verifier with BLAKE3</td><td>hashes alone</td><td style="text-align: right">233 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">308 ms</td><td style="text-align: right">83 ms</td><td style="text-align: right">35 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">670 ms</td></tr>
+
+<tr><td>A leanSPHINCS verifier with BLAKE2s</td><td>hashes alone</td><td style="text-align: right">333 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">440 ms</td><td style="text-align: right">119 ms</td><td style="text-align: right">35 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">937 ms</td></tr>
+
+<tr><td>A leanSPHINCS verifier with SHA-3</td><td>hashes alone</td><td style="text-align: right">756 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">998 ms</td><td style="text-align: right">269 ms</td><td style="text-align: right">138 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">2,172 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by preimage</td><td>hashes alone</td><td style="text-align: right">63 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">84 ms</td><td style="text-align: right">23 ms</td><td style="text-align: right">9 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">190 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by Bonsai</td><td>hashes alone</td><td style="text-align: right">1,227 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">1,621 ms</td><td style="text-align: right">437 ms</td><td style="text-align: right">138 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">3,433 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE3)</td><td>hashes alone</td><td style="text-align: right">298 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">394 ms</td><td style="text-align: right">106 ms</td><td style="text-align: right">35 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">844 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE2s)</td><td>hashes alone</td><td style="text-align: right">398 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">526 ms</td><td style="text-align: right">142 ms</td><td style="text-align: right">69 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">1,146 ms</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (SHA-3)</td><td>hashes alone</td><td style="text-align: right">821 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">1,084 ms</td><td style="text-align: right">292 ms</td><td style="text-align: right">138 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">2,346 ms</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>The <!--guard:hinoki_hash_rows_pallas_side:d72e07-->first column is charged on every bit of the
+witness, those of the binary relation among them, because the prototype carries all of them through
+the Pallas side of the proof. For a circuit of hashes alone that is
+about <!--fig:hinoki_hash_bits_share_pct-->35<!--/fig-->% of the time, spent on bits that take part
+in no Pallas arithmetic, and the binary sum-check is the largest part.<!--/guard--> So those rows
+price the prototype as it is. A system for circuits with no Pallas arithmetic would not need the
+first column’s work, and the prototype is not such a system: it is a prover for circuits that are
+mostly Pallas arithmetic with some hashing.</p>
+<p>With <!--guard:hinoki_estimates:56f56b-->the Orchard circuit’s gadgets the IronwoodJoinSplit’s
+estimated proof takes <!--fig:hinoki_orchard_joinsplit_less_pct-->25<!--/fig-->% less time than the
+measured one. The verifier’s time does not move with the opening’s rates, arity, or grinding: it
+is <!--fig:hinoki_verify_action_ms-->35<!--/fig--> ms for the Action circuit
+and <!--fig:hinoki_verify_recovery_ms-->110<!--/fig--> ms for the earlier recovery circuit at every
+such profile of the replay. It is taken to follow the products and the binary relation’s gates,
+at <!--fig:hinoki_verify_product_us-->0.79<!--/fig--> μs
+and <!--fig:hinoki_verify_gate_ns-->27<!--/fig--> ns, which gives the measured IronwoodJoinSplit’s
+verifier <!--fig:hinoki_verify_off_pct-->11<!--/fig-->% low.<!--/guard--> An estimated proof’s size
+is the measured one’s, with the measured growth for each doubling of the padded witness. A circuit
+of hashes alone, such as a signature’s verifier, is priced by the AND gates of its Boolean circuit,
+which the model counts for every hash: the prototype’s binary relation
+takes <!--fig:hinoki_and_bits_blake3-->1.76<!--/fig--> bits for each AND gate of BLAKE3
+and <!--fig:hinoki_and_bits_blake2b-->1.70<!--/fig--> for each of BLAKE2b, and their mean is taken
+for any hash. Such a circuit is priced where its witness pads
+to <!--fig:hinoki_priced_log_min--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->
+to <!--fig:hinoki_priced_log_max--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">25</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> bits. The measured lengths are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span></span></span></span></span></span></span></span> and
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span>, so a longer one extrapolates the rates, by up to two doublings,
+and <!--fig:hinoki_hash_apps_unpriced-->7<!--/fig--> of the page’s applications of that kind lie
+outside the range and have no estimate.</p>
+<h3 id="limitations"><a class="header" href="#limitations">Limitations</a></h3>
+<p>An estimate by these rates has limitations, which the replay does not remove:</p>
+<ul>
+<li>The binary relation’s rate is the least sure. The earlier recovery circuit’s binary sum-check
+takes <!--fig:hinoki_replay_binary_gate_ns-->49<!--/fig--> ns a gate, and the rates overestimate
+it by <!--fig:hinoki_replay_binary_over_pct-->21<!--/fig-->%. Each revision has one circuit with a
+binary relation, so a rate that differs between the revisions cannot be told from a relation that
+changed between them.</li>
+<li>The grinding is taken as the measured profile’s. It is a random search, so its time varies from
+proof to proof, and it is longer at a lower rate: the rates give the Action circuit’s proof at a
+first rate of 1/128 <!--fig:hinoki_sweep_low_rate_off_pct-->7.6<!--/fig-->% low.</li>
+<li>All three circuits fill <!--fig:hinoki_fill_pct_min-->93<!--/fig-->%
+to <!--fig:hinoki_fill_pct_max-->99<!--/fig-->% of the power of two that their witness is padded
+to. So the measurements do not say whether a cost follows the bits in use or the padded length,
+and a circuit just over a power of two may cost up to twice its estimate.</li>
+<li>The rates are of traced proofs, which take <!--fig:hinoki_trace_overhead_pct-->1.3<!--/fig-->%
+longer than untraced ones. They are for one thread, leave out synthesis, and say nothing of memory
+or of a proof with zero knowledge, which Hinoki does not have. Runs in different sessions have
+differed by up to 4% in every stage.</li>
+<li>A circuit’s counts come from the prototype’s compiler. Counts taken from this study’s own
+accounting of bits and multiplications would be a further approximation.</li>
+</ul>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<div style="break-before: page; page-break-before: always;"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="other-schemes"><a class="header" href="#other-schemes">Other Schemes</a></h1>
 <p>The frontier page prices every candidate on the same measures; this section holds the longer
-write-ups on the ones other than Kishu. <a href="#akita-proof-sizes-at-a-pasta-modulus-what-can-be-computed-now-and-how"><span class="title-ref">Akita Proof Sizes at a Pasta
+write-ups on the ones other than Kishu and Hinoki. <a href="#akita-proof-sizes-at-a-pasta-modulus-what-can-be-computed-now-and-how"><span class="title-ref">Akita Proof Sizes at a Pasta
 Modulus</span></a> asks what an Akita opening would cost if the commitment
 modulus were Pallas’s base field, which Tachyon and the Ironwood recovery circuit want, and what a
 native Pasta profile of Akita would need. The knowledge-soundness theorem that Akita over Pasta with
@@ -7127,7 +7301,7 @@ MEASURE_SAMPLES=1 RAYON_NUM_THREADS=1 caffeinate -i -s /usr/bin/time -l \
 in the prose alone.</p>
 </li>
 </ul>
-<h2 id="hinoki-1"><a class="header" href="#hinoki-1">Hinoki</a></h2>
+<h2 id="hinoki-2"><a class="header" href="#hinoki-2">Hinoki</a></h2>
 <p>The measured configuration (<code>HINOKI</code> in the model) is of a second prototype, a BitZ with BEEP
 backend for Halo 2, zcash/halo2#1021, on its circuit of the IronwoodJoinSplit in zcash/orchard#605.
 The model names the orchard revision and the halo2 revision that were measured.</p>
@@ -7169,6 +7343,18 @@ prover’s own peak and does not measure it.</p>
 which each stage’s line arrives and prints the medians over the ten measured proofs:</p>
 <pre><code>RAYON_NUM_THREADS=1 HALO2_FULL_BITZ_TRACE=1 HALO2_BITZ_OPENING_TIMINGS=1 \
     target/release/deps/recovery-* --bench 2&gt;&amp;1 | python hinoki-stages.py
+</code></pre>
+</li>
+<li>
+<p><strong>The other shapes of the witness’s grid</strong> (<code>HINOKI_SHAPES</code>) are the first of these commands
+again with the row count’s logarithm set, after one more patch,
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0004-*</code></a>, which reads it
+from the environment. Unset, the proof is the pinned one, and the run at 17 is a control that
+reproduces it:</p>
+<pre><code>for rows in 14 15 16 17 18; do
+    RAYON_NUM_THREADS=1 HINOKI_ROW_LOG=$rows caffeinate -i -s \
+        target/release/deps/recovery-* --bench
+done
 </code></pre>
 </li>
 <li>
@@ -7229,6 +7415,13 @@ pool of every core unless that variable is set. The script also refuses to start
 where it can tell. <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/bitz-pcs-sweep.sh"><code>scripts/bitz-pcs-sweep.sh</code></a> and
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/bitz-overnight.sh"><code>scripts/bitz-overnight.sh</code></a> are earlier sweeps of
 the same benchmark that do not set the variable; their times are not used.</p>
+<p><code>BITZ_SHAPE_ROWS</code> is the same benchmark at one length in several shapes of its grid of bits, for
+the comparison of its product trees with Hinoki’s:
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/bitz-shape.sh"><code>scripts/bitz-shape.sh</code></a> writes
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/bitz-shapes.tsv"><code>estimates/bitz-shapes.tsv</code></a>, which the model reads.
+Hinoki’s side of that comparison is the rows of its own sweep with fewer rows in the matrix.</p>
+<pre><code>scripts/bitz-shape.sh run 23 18 17 16 15 14 13 &gt; estimates/bitz-shapes.tsv
+</code></pre>
 <p>The patch is a diagnostic, not a sound configuration: it lets the Johnson profile run at a 128-bit
 target by dropping three checks, which the model’s comment on <code>BITZ_MEASURED</code> lists. It quotes
 lines of the proof of concept, which is MIT-licensed, and of its vendored flock-mod, which is MIT

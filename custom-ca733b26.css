@@ -574,3 +574,13 @@ li.chapter-item > .chapter-link-wrapper > a {
 :root, .light, .rust, .coal, .navy, .ayu {
     --sidebar-non-existant: color-mix(in srgb, var(--sidebar-fg) 70%, var(--sidebar-bg));
 }
+
+/* A table too wide for the page at the body's size: smaller type and less padding in its cells.
+   Written as `<table class="compact">` in a chapter. */
+table.compact {
+    font-size: 0.98em;
+}
+table.compact td,
+table.compact thead th {
+    padding: 3px 8px;
+}

@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-9e0acc74.css">
+        <link rel="stylesheet" href="../custom-ca733b26.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-1814e5cf.js";
+            window.path_to_searchindex_js = "../searchindex-761f62ce.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-8367a8e4.js"></script>
+        <script src="../toc-b4f4541c.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -588,6 +588,18 @@ which each stage’s line arrives and prints the medians over the ten measured p
 </code></pre>
 </li>
 <li>
+<p><strong>The other shapes of the witness’s grid</strong> (<code>HINOKI_SHAPES</code>) are the first of these commands
+again with the row count’s logarithm set, after one more patch,
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0004-*</code></a>, which reads it
+from the environment. Unset, the proof is the pinned one, and the run at 17 is a control that
+reproduces it:</p>
+<pre><code>for rows in 14 15 16 17 18; do
+    RAYON_NUM_THREADS=1 HINOKI_ROW_LOG=$rows caffeinate -i -s \
+        target/release/deps/recovery-* --bench
+done
+</code></pre>
+</li>
+<li>
 <p><strong>The census of the circuits by region</strong>
 (<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-census.tsv"><code>estimates/hinoki-census.tsv</code></a>) needs two more
 patches, the second of each directory:
@@ -645,6 +657,13 @@ pool of every core unless that variable is set. The script also refuses to start
 where it can tell. <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/bitz-pcs-sweep.sh"><code>scripts/bitz-pcs-sweep.sh</code></a> and
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/bitz-overnight.sh"><code>scripts/bitz-overnight.sh</code></a> are earlier sweeps of
 the same benchmark that do not set the variable; their times are not used.</p>
+<p><code>BITZ_SHAPE_ROWS</code> is the same benchmark at one length in several shapes of its grid of bits, for
+the comparison of its product trees with Hinoki’s:
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/bitz-shape.sh"><code>scripts/bitz-shape.sh</code></a> writes
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/bitz-shapes.tsv"><code>estimates/bitz-shapes.tsv</code></a>, which the model reads.
+Hinoki’s side of that comparison is the rows of its own sweep with fewer rows in the matrix.</p>
+<pre><code>scripts/bitz-shape.sh run 23 18 17 16 15 14 13 &gt; estimates/bitz-shapes.tsv
+</code></pre>
 <p>The patch is a diagnostic, not a sound configuration: it lets the Johnson profile run at a 128-bit
 target by dropping three checks, which the model’s comment on <code>BITZ_MEASURED</code> lists. It quotes
 lines of the proof of concept, which is MIT-licensed, and of its vendored flock-mod, which is MIT
