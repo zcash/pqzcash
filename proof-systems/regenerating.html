@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-d95ef459.js";
+            window.path_to_searchindex_js = "../searchindex-7f714a8a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-f4a63645.js"></script>
@@ -543,27 +543,35 @@ and times nothing:</p>
 <p><code>HINOKI_HYBRID_VARIANTS</code> is
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-hybrid.tsv"><code>estimates/hinoki-hybrid.tsv</code></a>, by the same script
 at the revisions that <code>HINOKI_HYBRID_REVISIONS</code> names, with the patches for those revisions:
-<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0006-*</code></a> and
-<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/halo2"><code>scripts/patches/halo2/0006-*</code></a>. They do what the
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0008-*</code></a> and
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/halo2"><code>scripts/patches/halo2/0008-*</code></a>. They do what the
 patches above do, and add the timers to the hybrid’s prover and verifier. Each applies to an
 unpatched clone, not on top of the patches above. The script’s <code>hybrid</code> profiles are that prover,
 and two of the earlier prover’s profiles are run beside them as controls:</p>
 <pre><code>scripts/hinoki-variants.sh run DIRECTORY target/release/deps/recovery-* \
     hybrid hybrid-joined plain masked-compact
-scripts/hinoki-variants.sh table DIRECTORY &gt; estimates/hinoki-hybrid.tsv
+scripts/hinoki-variants.sh table DIRECTORY \
+    hybrid hybrid-joined plain masked-compact &gt; estimates/hinoki-hybrid.tsv
 </code></pre>
-<p>The census at these revisions is the table above unchanged.</p>
+<p>No census is taken at these revisions. The relation has changed since the census above, which is
+of the record’s revision.</p>
 <h3 id="the-first-codes-rate"><a class="header" href="#the-first-codes-rate">The first code’s rate</a></h3>
 <p><code>HINOKI_RATE_VARIANTS</code> is
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-rates.tsv"><code>estimates/hinoki-rates.tsv</code></a>, by the same script at
 the hybrid’s revisions with their patches. The script’s <code>rate</code> profiles are the hybrid’s two
 profiles and the earlier prover with no masking at first rates 1/16, 1/32, and 1/128, and each
-prover’s own profile is run beside them for 1/64:</p>
+prover’s own profile is run beside them for 1/64. Its <code>slack</code> profiles are the hybrid with an
+explicit slack below the Johnson bound, at three rates:</p>
 <pre><code>scripts/hinoki-variants.sh run DIRECTORY target/release/deps/recovery-* \
     hybrid hybrid-rate16 hybrid-rate32 hybrid-rate128 \
     hybrid-joined hybrid-joined-rate16 hybrid-joined-rate32 hybrid-joined-rate128 \
-    plain plain-rate16 plain-rate32 plain-rate128
-scripts/hinoki-variants.sh table DIRECTORY &gt; estimates/hinoki-rates.tsv
+    plain plain-rate16 plain-rate32 plain-rate128 \
+    hybrid-slack hybrid-slack-rate16 hybrid-slack-rate32
+scripts/hinoki-variants.sh table DIRECTORY \
+    hybrid hybrid-rate16 hybrid-rate32 hybrid-rate128 \
+    hybrid-joined hybrid-joined-rate16 hybrid-joined-rate32 hybrid-joined-rate128 \
+    plain plain-rate16 plain-rate32 plain-rate128 \
+    hybrid-slack hybrid-slack-rate16 hybrid-slack-rate32 &gt; estimates/hinoki-rates.tsv
 </code></pre>
 <h3 id="the-tanuki-experiment"><a class="header" href="#the-tanuki-experiment">The Tanuki experiment</a></h3>
 <p><code>TANUKI_EXPERIMENT</code> is
