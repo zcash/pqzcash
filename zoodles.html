@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-b4f4541c.js"></script>
+        <script src="toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -308,7 +308,7 @@ tachygrams, <!--fig:zoodles_epoch_per_block-->256<!--/fig--> a block. The exclus
 nullifier’s two neighbours as one leaf with its path of <!--fig:zoodles_epoch_hashes-->22<!--/fig-->
 hashes, two 256-bit comparisons, and the epoch range
 check: <!--fig:app_zoodles_epoch_kishu-->250,000<!--/fig--> Kishu digits. That
-takes <!--fig:tx_zoodles_epoch_kishu_s-->0.121<!--/fig--> s a note an epoch in a step
+takes <!--fig:tx_zoodles_epoch_kishu_s-->0.123<!--/fig--> s a note an epoch in a step
 of <!--fig:tx_zoodles_epoch_kishu_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.875</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits on one core,
 without zero knowledge, since the lineage never leaves the wallet. On that count the tree is well
 ahead. The bucket route as Tachyon folds it, at a capacity chosen for digits, is still to be priced
@@ -316,17 +316,17 @@ beside it, and <a href="zoodles/epoch-set.html"><span class="title-ref">The epoc
 <h2 id="cost"><a class="header" href="#cost">Cost</a></h2>
 <p>On one core, in Kishu, for two inputs and two outputs: a transaction authorized by preimage
 is <!--fig:app_zoodles_preimage_kishu-->238,715<!--/fig--> committed digits and
-takes <!--fig:tx_zoodles_preimage_kishu_zk_s-->0.252<!--/fig--> s with zero knowledge in a step
+takes <!--fig:tx_zoodles_preimage_kishu_zk_s-->0.255<!--/fig--> s with zero knowledge in a step
 of <!--fig:tx_zoodles_preimage_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
-or <!--fig:tx_zoodles_preimage_kishu_s-->0.121<!--/fig--> s without. One authorized by leanSPHINCS
+or <!--fig:tx_zoodles_preimage_kishu_s-->0.123<!--/fig--> s without. One authorized by leanSPHINCS
 with BLAKE3 is <!--fig:app_zoodles_leansphincs_blake3_kishu-->3.66 million<!--/fig--> digits
-and <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.345<!--/fig--> s with zero knowledge in a
+and <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_s-->0.381<!--/fig--> s with zero knowledge in a
 step
 of <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_rank--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits,
 in <!--fig:tx_zoodles_leansphincs_blake3_kishu_zk_steps-->2<!--/fig--> steps; the frontier page has
 the BLAKE2s and Keccak variants. Tachyon’s own four tachyactions in Kishu with zero knowledge
-take <!--fig:tx_tachyon4_kishu_zk_s-->0.306<!--/fig--> s, so Zoodles by preimage
-is <!--fig:zoodles_preimage_of_tachyon_pct-->82<!--/fig--> percent of them; on Pedersen-IPA they
+take <!--fig:tx_tachyon4_kishu_zk_s-->0.333<!--/fig--> s, so Zoodles by preimage
+is <!--fig:zoodles_preimage_of_tachyon_pct-->77<!--/fig--> percent of them; on Pedersen-IPA they
 take <!--fig:tx_tachyon4_pedersen_s-->5.91<!--/fig--> s. At these step ranks a step commits
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">step rank</span></span></span></span></span></span></span></span></span></span></span></span></span> bits, between a quarter and the whole of Ragu’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span> Pallas coefficients
 in bits, which is the fifth bullet above. The <a href="proof-systems/pcs-frontier.html#transaction-prover">frontier

@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "../searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b4f4541c.js"></script>
+        <script src="../toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -209,16 +209,16 @@ catalog’s geometry its first map, at ring dimension 16 and width 4,096, certif
 at the <a href="#the-170-bit-floor">170-bit floor</a>.</p>
 <p>The <!--guard:matrix_moves_147_blake3_wide,kishu_masked_matrix_same_at_150,matrix_moves_150_unmasked:0f0c57-->accumulation
 matrix agrees about where the floor’s cost begins. Of
-the <!--fig:matrix_configurations_both_floors-->574<!--/fig--> lattice configurations shown at both
-floors, <!--fig:matrix_moves_147-->153<!--/fig--> take a larger matrix at 147 bits than at 128:
+the <!--fig:matrix_configurations_both_floors-->532<!--/fig--> lattice configurations shown at both
+floors, <!--fig:matrix_moves_147-->147<!--/fig--> take a larger matrix at 147 bits than at 128:
 BLAKE3 configurations of the Akita variants, whose merges’ many slices make wide accumulators,
-and <!--fig:matrix_moves_147_kishu-->144<!--/fig--> Kishu configurations of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span> digits or more
+and <!--fig:matrix_moves_147_kishu-->138<!--/fig--> Kishu configurations of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span> digits or more
 without zero knowledge, the longest accumulators of all. At
-150 bits <!--fig:matrix_moves_150-->27<!--/fig--> more would move. One is a masked matrix, that of
+150 bits <!--fig:matrix_moves_150-->15<!--/fig--> more would move. One is a masked matrix, that of
 Akita over Pasta with commitments over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9248em;vertical-align:-0.236em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5224em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">64</span></span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">59</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.236em;"><span></span></span></span></span></span></span></span></span></span> and BLAKE3 at step rank 17. The
-other <!--fig:matrix_moves_150_unmasked-->26<!--/fig--> are unmasked matrices, each from degree 512
+other <!--fig:matrix_moves_150_unmasked-->14<!--/fig--> are unmasked matrices, each from degree 512
 to 1,024: those of the configurations of Akita over Pasta with those commitments,
-and <!--fig:matrix_moves_150_kishu-->24<!--/fig--> of Kishu’s configurations without zero knowledge,
+and <!--fig:matrix_moves_150_kishu-->12<!--/fig--> of Kishu’s configurations without zero knowledge,
 from a step of <!--fig:matrix_moves_150_kishu_from--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.375</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits.
 Kishu’s masked matrices are the same at 147 and 150 bits.<!--/guard--></p>
 <p>The planner does not give the prover’s rows term or the verifier’s inner-image share. For those the
@@ -401,7 +401,7 @@ is <!--fig:level3_kishu_merge_digits_m-->2.7<!--/fig--> million digits,
 against <!--fig:kishu_merge_digits_m-->1.2<!--/fig--> million at 147 bits, so its shortest step
 is <!--fig:level3_kishu_shortest_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> digits
 against <!--fig:kishu_shortest_step--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.625</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig-->. The merge’s commitments
-cost <!--fig:level3_kishu_prover_x-->3.5<!--/fig--> times as much and the
+cost <!--fig:level3_kishu_prover_x-->3.0<!--/fig--> times as much and the
 proof <!--fig:level3_kishu_bytes_pct-->18<!--/fig-->% larger.<!--/guard--> In Kishu’s cubic
 extension a multiplication is six field products with three values of output. Its sum-checks’
 prover, measured in the quadratic extension, is taken at twice that rate, for the six field products
@@ -441,11 +441,11 @@ field and cannot reach this floor, and Pedersen-IPA and the Flock-Akita configur
 only, the frontier page’s transaction list has a Zoodles transaction whose two spends are authorized
 by one SLH-DSA-SHAKE-192s signature, which the <a href="../zoodles/spend-authorization/slh-dsa.html">SLH-DSA page</a>
 describes: <!--fig:app_zoodles_slhdsa192s_kishu-->283 million<!--/fig--> of Kishu’s digits, which
-Kishu proves with zero knowledge in <!--fig:sigtx_slhdsa_147_s-->7.28<!--/fig--> s on one core at
-the default floor with BLAKE3, and in <!--fig:sigtx_slhdsa_level3_blake2b_s-->10.4<!--/fig--> s at
+Kishu proves with zero knowledge in <!--fig:sigtx_slhdsa_147_s-->10.9<!--/fig--> s on one core at
+the default floor with BLAKE3, and in <!--fig:sigtx_slhdsa_level3_blake2b_s-->14.1<!--/fig--> s at
 this floor with BLAKE2b-384. With leanSPHINCS over BLAKE3 as the signature those
-are <!--fig:sigtx_leansphincs_147_s-->0.345<!--/fig--> s
-and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.453<!--/fig--> s.</p>
+are <!--fig:sigtx_leansphincs_147_s-->0.381<!--/fig--> s
+and <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.488<!--/fig--> s.</p>
 <h2 id="how-much-to-trust-the-module-sis-parameters"><a class="header" href="#how-much-to-trust-the-module-sis-parameters">How much to trust the Module-SIS parameters</a></h2>
 <p>Akita’s advantage over the hash-based route rests on Module-SIS, where that route rests on a random
 oracle alone and Pedersen-IPA on the discrete logarithm. This section states what the parameters

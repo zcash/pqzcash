@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "../searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b4f4541c.js"></script>
+        <script src="../toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,14 +183,16 @@ opening, as a backend in <a href="https://github.com/zcash/halo2/pull/1021">zcas
 a circuit’s gates, lookups, and copy constraints into equations over the Pallas base field, on
 variables that are intervals of one committed string of bits. It proves those equations by
 sum-checks over Pallas, and a circuit’s hashes by a sum-check over the binary field on the same
-bits. It is one proof with no accumulation, and it is not zero-knowledge.</p>
+bits. It is one proof with no accumulation. It has a masking of the proof for zero knowledge, which
+is experimental. Its latest revision adds a second prover, which runs the bit sum-check over a
+64-bit field.</p>
 <p>Unlike every other family in the comparison but one, Hinoki exists and is measured, on its circuit
 for the IronwoodJoinSplit in <a href="https://github.com/zcash/orchard/pull/605">zcash/orchard#605</a>. Its
 own documentation says that it still needs a soundness analysis.</p>
 <p><a href="hinoki/arithmetization.html"><span class="title-ref">Hinoki’s Arithmetization</span></a> describes the relation that it proves, and
 how a Halo 2 circuit becomes one. <a href="hinoki/measurements.html"><span class="title-ref">Hinoki’s Measurements and Estimates</span></a> has
-the measured circuit, what each stage of a proof follows, the opening’s profile and the shape of
-its grid of bits, and the model’s estimates for circuits that the prototype does not build. The
+the measured circuit at several profiles of its opening, what each stage of a proof follows, and
+the model’s estimates for circuits that the prototype does not build. The
 frontier page’s <a href="pcs-frontier.html#hinoki">Hinoki section</a> says which configurations it plots, and on
 what terms.</p>
 <script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>

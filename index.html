@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-b4f4541c.js"></script>
+        <script src="toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -189,11 +189,10 @@ part of the designs described here, and doing so would require community consens
 comparative analyses. Not all of them are practically deployable, and the
 fast-moving situation wrt knowledge about potential discrete-logarithm
 vulnerabilities inevitably means that the trade-offs between approaches will change.</p>
-<p>In particular, there may currently be an over-emphasis on a particular lattice-based
-proof system, Kishu. Although the model of Kishu exhibits very favourable performance
-and proof size characteristics, it is unimplemented and it is not known whether it
-could be analysed and deployed on the schedule required. Additional work on hash-based
-schemes will be added.</p>
+<p>Three proof system variants are leading candidates: Kishu is lattice-based, and
+Hinoki and Tanuki are hash-based. Hinoki has a prototype implementation; Kishu and
+Tanuki are performance models only. The prose may currently over-emphasize Kishu,
+which will be fixed.</p>
 <p>The book is the primary document. The models, data and notes that it draws on live
 beside it in this repository. This repo will eventually include formal verification
 of the claims made about candidate designs.</p>

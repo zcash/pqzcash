@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-b4f4541c.js"></script>
+        <script src="toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -214,14 +214,15 @@ fold, which is independent of the witness.</p>
 <p>A prover could hand the masked accumulator to a helper that opens it faster. Write <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> for the
 masked accumulator’s bytes, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> for the proof’s, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> for the time that the opening takes the prover,
 and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span> for how many times as fast the helper is. Handing over saves time only where the reliable
-upload bandwidth exceeds <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mclose">))</span></span></span></span>. For <a href="interim-pq-protocol/shielded/ironwood-joinsplit.html">the
-IronwoodJoinSplit</a> in one Kishu step, the masked
-accumulator is <!--fig:split_response_mb-->13 Mbytes<!--/fig--> and the opening
-takes <!--fig:split_opening_s-->0.269<!--/fig--> s at the 147-bit floor. Even a helper that takes no
-time then needs more than <!--fig:split_threshold_mbit-->380<!--/fig--> Mbit/s. At the 170-bit floor
+upload bandwidth exceeds <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mclose">))</span></span></span></span>. For example, for <a href="interim-pq-protocol/shielded/ironwood-joinsplit.html">the
+IronwoodJoinSplit</a> in one
+<a href="proof-systems/kishu.html">Kishu</a> step, the masked accumulator
+is <!--fig:split_response_mb-->7.8 Mbytes<!--/fig--> and the opening
+takes <!--fig:split_opening_s-->0.234<!--/fig--> s at the 147-bit floor. Even a helper that takes no
+time then needs more than <!--fig:split_threshold_mbit-->260<!--/fig--> Mbit/s. At the 170-bit floor
 the figures
-are <!--fig:split_level3_response_mb-->21 Mbytes<!--/fig-->, <!--fig:split_level3_opening_s-->0.301<!--/fig--> s,
-and <!--fig:split_level3_threshold_mbit-->560<!--/fig--> Mbit/s.</p>
+are <!--fig:split_level3_response_mb-->14 Mbytes<!--/fig-->, <!--fig:split_level3_opening_s-->0.275<!--/fig--> s,
+and <!--fig:split_level3_threshold_mbit-->410<!--/fig--> Mbit/s.</p>
 <p>A <a href="zoodles/spend-authorization/hardware-wallets.html">hardware wallet</a> is the other case of a handoff. Its link to
 its host is slow, and it hands over a masked response all the same: the response of its one small
 step is smaller than a succinct proof of that step would be, and the device cannot afford the

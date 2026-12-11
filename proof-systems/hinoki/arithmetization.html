@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "../../searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-b4f4541c.js"></script>
+        <script src="../../toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -195,8 +195,8 @@ full width, 255 bits, which can hold an integer that is not below the modulus. 
 must be the canonical representative, the compiler adds a comparison with the modulus, one product
 for each bit.</p>
 <h2 id="from-a-halo-2-circuit"><a class="header" href="#from-a-halo-2-circuit">From a Halo 2 circuit</a></h2>
-<p>The compiler reads the circuit by static synthesis, with no witness. It does three things that the
-Plonkish form leaves to the prover.</p>
+<p>The compiler reads the circuit by static synthesis, with no witness. It does four things that the
+Plonkish form leaves to the prover or does not do.</p>
 <ul>
 <li>It specializes each gate at each row where the gate is active, with the selectors and the fixed
 cells substituted. The relation has an equation for each such row and no selector.</li>
@@ -206,6 +206,9 @@ that Halo 2 constrains to be equal are one slot, so there is no permutation argu
 Boolean check of a running sum, from the bounds declared for the public inputs, and by
 propagation through equalities. A gate that only confines a cell to a power of two’s range is
 then dropped, since the slot’s width enforces it.</li>
+<li>It removes a private advice cell that an equation defines as a linear combination of other cells,
+where nothing else restricts the cell, and substitutes that combination wherever the cell is
+used. So such a cell takes no bits of the witness.</li>
 </ul>
 <h2 id="equations-over-pallas"><a class="header" href="#equations-over-pallas">Equations over Pallas</a></h2>
 <p>An <em>equation</em> says that a constant, plus a linear combination of slots, plus a sum of products, is
@@ -213,9 +216,9 @@ zero in the Pallas base field. A <em>product</em> is a coefficient times two or 
 slots. A gate of degree <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> compiles to products of up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> forms, with no intermediate
 variables, so the relation’s degree is the circuit’s.</p>
 <p>The measured IronwoodJoinSplit compiles
-to <!--fig:hinoki_equations-->40,719<!--/fig--> equations
-with <!--fig:hinoki_products-->72,691<!--/fig--> products,
-on <!--fig:hinoki_witness_bits_m-->8.23 million<!--/fig--> witness bits.</p>
+to <!--fig:hinoki_equations-->18,836<!--/fig--> equations
+with <!--fig:hinoki_products-->33,668<!--/fig--> products,
+on <!--fig:hinoki_witness_bits_m-->3.70 million<!--/fig--> witness bits.</p>
 <p>The prover batches the equations by random weights into one. Its linear part is a linear claim on
 the slots. Its products are proved by one sum-check over Pallas, grouped by their degree, which
 ends in the evaluations of the linear forms: more linear claims on the slots.</p>
@@ -229,7 +232,7 @@ circuit. A lookup into any other table is compiled to gates that select the row.
 <h2 id="the-binary-relation"><a class="header" href="#the-binary-relation">The binary relation</a></h2>
 <p>A circuit may hand part of its work to a <em>binary relation</em> on further bits of the same witness:
 the hashes, in the measured circuit, which
-take <!--fig:hinoki_binary_bits_m-->2.20 million<!--/fig--> of its bits. Its bits are inputs and
+take <!--fig:hinoki_binary_bits_m-->1.30 million<!--/fig--> of its bits. Its bits are inputs and
 the outputs of gates. A gate’s output is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">ℓ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>,
 and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> are affine forms in earlier bits. So an XOR is free, and an AND is one gate and one bit.</p>
 <p>The two relations meet in <em>bindings</em>. A binding names a contiguous group of the binary relation’s
@@ -249,9 +252,11 @@ tree in <span class="katex"><span class="katex-html" aria-hidden="true"><span cl
 so the root is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span></span></span></span> to the sum. A row’s weight is an element of Pallas, too wide for the sum to stay
 below the group’s order. So it is split into three digits of 86 bits, with a tree for each. GKR runs
 down the trees and ends in a claim on the bits over the binary field. That claim and the binary
-relation’s share one opening of the commitment, by BEEP. <a href="measurements.html#the-shape-of-the-grid-of-bits">The shape of the
+relation’s share one opening of the commitment, by BEEP. <a href="measurements.html#the-openings-profiles">The shape of the
 grid</a> is a parameter of the opening, and the
 product trees are the largest stage of a proof.</p>
+<p>The prototype can also mask the proof for zero knowledge. That part is experimental, and this page
+does not describe it.</p>
 <h2 id="beside-bitzs-paper-and-beside-kishu"><a class="header" href="#beside-bitzs-paper-and-beside-kishu">Beside BitZ’s paper and beside Kishu</a></h2>
 <p>BitZ as its paper gives it works over the integers. A multiplication in a field is an integer
 relation with a quotient. A claim is taken modulo a random prime of about 113 bits before the

@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-761f62ce.js";
+            window.path_to_searchindex_js = "../../searchindex-d95ef459.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-b4f4541c.js"></script>
+        <script src="../../toc-f4a63645.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -565,13 +565,13 @@ the <!--fig:mask_attempts_alpha6-->7.5<!--/fig--> of <span class="katex"><span c
 nanoseconds. These are costs at Pasta’s modulus. What a post-quantum Zcash would prove with such a
 fold is a migration, which <a href="../pcs-frontier.html#transaction-prover">the frontier page</a> prices
 with Kishu, whose commitments are at a 64-bit modulus. Recovering one or four Tachyon or Ironwood
-notes into a Zoodles note takes <!--fig:zk_note_migration_min_s-->0.142<!--/fig-->
-to <!--fig:zk_note_migration_max_s-->0.247<!--/fig--> s of prover there without zero knowledge,
-and <!--fig:zk_note_migration_zk_min_s-->0.291<!--/fig-->
-to <!--fig:zk_note_migration_zk_max_s-->0.405<!--/fig--> s with
+notes into a Zoodles note takes <!--fig:zk_note_migration_min_s-->0.153<!--/fig-->
+to <!--fig:zk_note_migration_max_s-->0.299<!--/fig--> s of prover there without zero knowledge,
+and <!--fig:zk_note_migration_zk_min_s-->0.302<!--/fig-->
+to <!--fig:zk_note_migration_zk_max_s-->0.485<!--/fig--> s with
 it. <!--guard:kishu_migration_zk_overhead:b6f488-->So zero knowledge
-adds <!--fig:zk_note_zk_over_plain_pct_min-->63<!--/fig-->
-to <!--fig:zk_note_zk_over_plain_pct_max-->100<!--/fig--> percent to such a transaction: the mask,
+adds <!--fig:zk_note_zk_over_plain_pct_min-->54<!--/fig-->
+to <!--fig:zk_note_zk_over_plain_pct_max-->98<!--/fig--> percent to such a transaction: the mask,
 and an opening of the masked accumulator, whose coordinates are several times as wide as the
 unmasked digits.<!--/guard--> <a href="#58-the-users-online-cost">§5.8</a> moves the attempts and the
 obligations off the device’s critical path. The merge circuit sees only the accepted attempt.</li>
@@ -742,7 +742,7 @@ take a tenth digit plane. The page’s transaction measure prices the user’s w
 each attempt commits the whole mask. On the page’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">∞</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> route
 (<a href="#55-checking-the-ranks-with-akitas-estimator">§5.5</a>) the matrix does not move across these widths,
 so that measure alone prefers a far wider mask, and 48 is
-within <!--fig:kishu_zk_alpha_page_excess_pct-->5.4<!--/fig--> percent of its least (<a href="../pcs-frontier.html#zero-knowledge">its
+within <!--fig:kishu_zk_alpha_page_excess_pct-->5.8<!--/fig--> percent of its least (<a href="../pcs-frontier.html#zero-knowledge">its
 zero-knowledge section</a>); what a wider mask costs there is
 outside the measure, the coordinates’ bits and digit planes in the transfer and the aggregator’s
 range checks, and the public merges’ rate. On this section’s Euclidean route a wider mask costs rank

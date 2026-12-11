@@ -1,0 +1,629 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Tanuki - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../custom-ca733b26.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../searchindex-d95ef459.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-f4a63645.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="tanuki"><a class="header" href="#tanuki">Tanuki</a></h1>
+<p>Tanuki is a paper variant of <a href="hinoki.html">Hinoki</a>, taking some ideas from
+<a href="kishu.html">Kishu</a>, that we have priced. Hinoki’s author has since built
+his own version of it, from an earlier description, which is <a href="#an-implementation">reported below</a>.
+“Tanuki” (named after the Japanese raccoon dog associated with legends of shape-changing) is a
+codename, pending a decision of whether to merge these changes into Hinoki. It keeps Hinoki’s
+commitment and opening and changes the checking field.</p>
+<p>Tanuki is priced here from parts that are measured or counted elsewhere, to see whether it is worth
+building. Like Hinoki it is one proof with no accumulation. For zero knowledge it would take
+Hinoki’s masking, which is experimental; the estimates are without it but where they say otherwise.</p>
+<p>Its comparison is mainly with Hinoki. Both are hash-based and rest on no lattice assumption, and
+they make different trades. Hinoki proves Pallas arithmetic natively and keeps a relation over the
+binary field for its hashes. Tanuki has one small checking field for everything, and pays to emulate
+Pallas and to have its hashes as constraints. Kishu is a
+different kind of candidate. Its opening is Akita’s, which rests on lattice assumptions, and for one
+who accepts those it reaches a higher security floor efficiently.</p>
+<h2 id="what-it-is"><a class="header" href="#what-it-is">What it is</a></h2>
+<ul>
+<li><strong>Variables.</strong> A variable is an integer of a declared width, as in the arithmetization that
+Kishu offers the writer of a circuit. Tanuki commits it as its bits, an interval of one committed
+string, as Hinoki’s slots are. So no range check is proved, and nothing is split into tribits.</li>
+<li><strong>Constraints.</strong> Kishu’s: of degree two, over the quadratic extension of the 64-bit field. A
+Pallas value enters by limbs or by its residue, which are Kishu’s
+<a href="kishu/circuits.html#pasta-multiplication-by-two-routes">two routes</a> for a multiplication.</li>
+<li><strong>Hashes.</strong> In the same arithmetization, as bits under constraints of degree two, where Hinoki
+has a relation over the binary field for them.</li>
+<li><strong>Circuits.</strong> A Halo 2 circuit can be compiled to this arithmetization, as Hinoki compiles one to
+its own. A gate of higher degree is split into products of two, each with a slot for its
+result, and a product over Pallas is an integer relation with a quotient, checked by the
+fingerprint route, on which a circuit’s products
+<a href="kishu/circuits.html#the-fingerprint-route">share one quotient</a>. A circuit written for the
+arithmetization needs fewer multiplications than one compiled so, and the estimates here are of
+circuits written for it.</li>
+<li><strong>Commitment and opening.</strong> Hinoki’s: the bits packed into the binary field under a hash-based
+code, and opened by BEEP. The exponent lift carries a claim over the extension, which is two
+coordinates of 64 bits, so it needs <!--fig:tanuki_digits-->2<!--/fig--> product trees for each
+column, as Hinoki’s hybrid prover does. The earlier prover’s Pallas element
+needed <!--fig:hinoki_shape_digits-->3<!--/fig-->.</li>
+</ul>
+<h2 id="its-price"><a class="header" href="#its-price">Its price</a></h2>
+<p>Every part of the price is taken from somewhere else.</p>
+<ul>
+<li>The witness’s bits are Kishu’s digits for the circuit, read as bits. Kishu holds a value of
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> bits as <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mord">/3</span><span class="mclose">⌋</span></span></span></span> tribits and a bit for each bit left over, so the two designs
+count the same bits.</li>
+<li>Building the witness is at the rate that <a href="#an-implementation">the experiment below</a> measures for
+it, <!--fig:tanuki_witness_ns-->3.2<!--/fig--> ns a bit. Synthesis, which is running the circuit,
+is not included in any family’s time here.</li>
+<li>The product trees are at the time that Hinoki’s
+<a href="hinoki/measurements.html#the-hybrid-prover">hybrid prover</a> measures for its own, which are of two
+digits, for each column of the grid that the witness fills. That measurement is of a masked
+proof.</li>
+<li>The bit sum-check is at the rate that the hybrid prover measures for its own, which is over the
+same 64-bit field: <!--fig:tanuki_bit_sumcheck_ns-->10<!--/fig--> ns for each bit of the padded
+witness.</li>
+<li>The rest of the opening, BEEP, the commitment, and the grinding are at Hinoki’s measured rates.</li>
+<li>A circuit with Pallas multiplications also commits the fingerprint route’s <a href="kishu/circuits.html#the-fingerprint-route">column
+sums</a> for its witness. Tanuki is one proof and its digits
+are bits, so a sum has up to <!--fig:column_terms_bits--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">19</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> terms and the sums
+are few: <!--fig:tanuki_route_bits-->5,500<!--/fig--> bits for the IronwoodJoinSplit, with the
+shared quotient. Its verifier computes a weight for each term of a sum,
+which <!--guard:column_sum_verifier_share:923ca3-->is <!--fig:tanuki_verify_sums_ms-->1.4<!--/fig--> ms
+for that circuit, a small part of its time.<!--/guard--></li>
+<li>The constraints are Kishu’s own count for the circuit, less its range checks’ products, with
+each product term at the bit sum-check’s rate for a bit, as <a href="kishu/made-of.html#digits-and-constraints">Kishu charges
+one</a>. A
+Tanuki variable is one variable where Kishu recomposes a value from its digits, so this is an
+upper estimate.</li>
+</ul>
+<p>The circuits and the profile are taken as they are. The circuits are Kishu’s, which were chosen
+for Akita’s costs, where a digit’s size matters and not only the count of bits. The opening’s
+profile is the measured Hinoki circuit’s. Neither has been chosen again for Tanuki, so its
+estimates can probably be improved on.</p>
+<p>The table gives the estimates for a proof on one thread, by part.</p>
+<table class="compact">
+<thead>
+<tr><th>Circuit</th><th>Pallas by</th><th>Witness bits</th><th>Building the witness</th><th>Trees</th><th>Bit sum-check</th><th>Rest of opening</th><th>Commit-<br>ment</th><th>Grinding</th><th>Constraints</th><th>Proof</th><th>Proof size</th></tr>
+</thead>
+
+<tbody><!--fig:tanuki_rows-->
+<tr><td>The IronwoodJoinSplit</td><td>limbs</td><td style="text-align: right">10.8 million</td><td style="text-align: right">34 ms</td><td style="text-align: right">200 ms</td><td style="text-align: right">170 ms</td><td style="text-align: right">91 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">34 ms</td><td style="text-align: right">675 ms</td><td style="text-align: right">76 kbytes</td></tr>
+
+<tr><td>The IronwoodJoinSplit</td><td>fingerprint</td><td style="text-align: right">3.98 million</td><td style="text-align: right">13 ms</td><td style="text-align: right">74 ms</td><td style="text-align: right">43 ms</td><td style="text-align: right">34 ms</td><td style="text-align: right">33 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">23 ms</td><td style="text-align: right">234 ms</td><td style="text-align: right">65 kbytes</td></tr>
+
+<tr><td>A recovery transaction of one input</td><td>limbs</td><td style="text-align: right">4.51 million</td><td style="text-align: right">14 ms</td><td style="text-align: right">84 ms</td><td style="text-align: right">85 ms</td><td style="text-align: right">38 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">13 ms</td><td style="text-align: right">315 ms</td><td style="text-align: right">71 kbytes</td></tr>
+
+<tr><td>A recovery transaction of one input</td><td>fingerprint</td><td style="text-align: right">1.59 million</td><td style="text-align: right">5 ms</td><td style="text-align: right">30 ms</td><td style="text-align: right">21 ms</td><td style="text-align: right">13 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">8 ms</td><td style="text-align: right">110 ms</td><td style="text-align: right">59 kbytes</td></tr>
+
+<tr><td>A Bonsai verifier</td><td>none in it</td><td style="text-align: right">16.5 million</td><td style="text-align: right">52 ms</td><td style="text-align: right">305 ms</td><td style="text-align: right">170 ms</td><td style="text-align: right">140 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">147 ms</td><td style="text-align: right">960 ms</td><td style="text-align: right">76 kbytes</td></tr>
+
+<tr><td>A Bonsai verifier with BLAKE3 for BLAKE2s</td><td>none in it</td><td style="text-align: right">14.4 million</td><td style="text-align: right">46 ms</td><td style="text-align: right">266 ms</td><td style="text-align: right">170 ms</td><td style="text-align: right">122 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">128 ms</td><td style="text-align: right">878 ms</td><td style="text-align: right">76 kbytes</td></tr>
+
+<tr><td>A leanSPHINCS verifier with BLAKE3</td><td>none in it</td><td style="text-align: right">3.41 million</td><td style="text-align: right">11 ms</td><td style="text-align: right">64 ms</td><td style="text-align: right">43 ms</td><td style="text-align: right">29 ms</td><td style="text-align: right">33 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">30 ms</td><td style="text-align: right">225 ms</td><td style="text-align: right">65 kbytes</td></tr>
+
+<tr><td>A leanSPHINCS verifier with BLAKE2s</td><td>none in it</td><td style="text-align: right">4.83 million</td><td style="text-align: right">15 ms</td><td style="text-align: right">90 ms</td><td style="text-align: right">85 ms</td><td style="text-align: right">41 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">43 ms</td><td style="text-align: right">355 ms</td><td style="text-align: right">71 kbytes</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE3)</td><td>none in it</td><td style="text-align: right">4.36 million</td><td style="text-align: right">14 ms</td><td style="text-align: right">81 ms</td><td style="text-align: right">85 ms</td><td style="text-align: right">37 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">39 ms</td><td style="text-align: right">337 ms</td><td style="text-align: right">71 kbytes</td></tr>
+
+<tr><td>Zoodles with Merkle paths, by leanSPHINCS (BLAKE2s)</td><td>none in it</td><td style="text-align: right">5.77 million</td><td style="text-align: right">18 ms</td><td style="text-align: right">108 ms</td><td style="text-align: right">85 ms</td><td style="text-align: right">49 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">52 ms</td><td style="text-align: right">393 ms</td><td style="text-align: right">71 kbytes</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>The <!--guard:tanuki_route:faa497-->limb route takes <!--fig:tanuki_limbs_bits_x-->2.7<!--/fig-->
+times the bits of the fingerprint route for the IronwoodJoinSplit, and every cost but the grinding
+follows the bits. So Tanuki’s configurations take the fingerprint route.<!--/guard--> In Kishu the
+two routes are closer, because Akita’s cost follows a digit’s size and not only the count.</p>
+<p>For <!--guard:tanuki_parts:287583-->the IronwoodJoinSplit by the fingerprint route the product trees
+are the largest part, at <!--fig:tanuki_trees_pct-->32<!--/fig-->%, even at two
+digits.<!--/guard--> <!--guard:tanuki_sumchecks:c1a7b7-->The bit sum-check and the constraints
+together are <!--fig:tanuki_sumchecks_pct-->28<!--/fig-->%.<!--/guard--> Both are at one rate, and
+that rate is transplanted. The hybrid’s bit sum-check is a weighted sum-check over the same field,
+but its words have weights in geometric progression. A hash’s single bits and a constraint’s
+products do not, so this part of the estimate may be generous.</p>
+<p>That <!--guard:tanuki_against_others:8c8bff-->estimate, <!--fig:tanuki_ijs_ms-->234<!--/fig--> ms,
+is <!--fig:tanuki_under_hinoki_pct-->34<!--/fig-->% under
+the <!--fig:hinoki_prove_s-->0.353<!--/fig--> s that Hinoki’s earlier prover is measured at for the
+same statement with no masking.<!--/guard--> That is the only measurement of Hinoki with none. Its
+proof is <!--fig:tanuki_ijs_kb-->65 kbytes<!--/fig-->, and its assumptions are a hash function’s, as
+Hinoki’s are.</p>
+<p>Against <!--guard:tanuki_against_kishu:24404e-->Kishu, the estimate
+is <!--fig:tanuki_over_kishu_pct-->34<!--/fig-->% above
+the <!--fig:tanuki_kishu_ijs_ms-->174<!--/fig--> ms that the model gives one proof with no zero
+knowledge.<!--/guard--> <!--guard:tanuki_against_kishu_recovery:bae790-->For a recovery transaction
+of one input it is <!--fig:tanuki_recovery_ms-->110<!--/fig--> ms against
+Kishu’s <!--fig:tanuki_kishu_recovery_ms-->134<!--/fig--> ms.<!--/guard--> Kishu’s opening has a
+part that does not shrink with the circuit, and Tanuki’s cost is nearly proportional to the witness,
+so Tanuki does relatively better on a smaller circuit. Kishu has no bit sum-check: Akita opens its
+digits directly.</p>
+<h2 id="against-hinoki-part-by-part"><a class="header" href="#against-hinoki-part-by-part">Against Hinoki, part by part</a></h2>
+<p>The table sets Tanuki’s estimate for the IronwoodJoinSplit, with Hinoki’s masking, against the
+measured proof of Hinoki’s <a href="hinoki/measurements.html#the-hybrid-prover">hybrid prover</a>, which is
+masked.</p>
+<table class="compact">
+<thead>
+<tr><th>Part</th><th>Hinoki's hybrid, measured</th><th>Tanuki, estimated</th><th>Saving</th></tr>
+</thead>
+
+<tbody><!--fig:tanuki_against_hinoki_rows-->
+<tr><td>Building the witness</td><td style="text-align: right">42 ms</td><td style="text-align: right">13 ms</td><td style="text-align: right">30 ms</td></tr>
+
+<tr><td>The commitment</td><td style="text-align: right">41 ms</td><td style="text-align: right">42 ms</td><td style="text-align: right">-1 ms</td></tr>
+
+<tr><td>The reductions over Pallas, or the constraints</td><td style="text-align: right">18 ms</td><td style="text-align: right">23 ms</td><td style="text-align: right">-5 ms</td></tr>
+
+<tr><td>The bit sum-check</td><td style="text-align: right">43 ms</td><td style="text-align: right">43 ms</td><td style="text-align: right">0 ms</td></tr>
+
+<tr><td>The product trees</td><td style="text-align: right">53 ms</td><td style="text-align: right">74 ms</td><td style="text-align: right">-21 ms</td></tr>
+
+<tr><td>The binary relation's claim, and the ring switch</td><td style="text-align: right">76 ms</td><td style="text-align: right">0 ms</td><td style="text-align: right">76 ms</td></tr>
+
+<tr><td>The rest of the opening, with its grinding</td><td style="text-align: right">47 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">-12 ms</td></tr>
+
+<tr><td>A proof</td><td style="text-align: right">319 ms</td><td style="text-align: right">253 ms</td><td style="text-align: right">66 ms</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>Each <!--guard:tanuki_against_hinoki_sums:b77eea-->column sums to its proof’s time.<!--/guard-->
+Tanuki’s estimate is <!--fig:tanuki_saving_ms-->66<!--/fig--> ms under the
+hybrid’s, <!--fig:tanuki_saving_pct-->21<!--/fig-->% of it.
+The <!--guard:tanuki_against_hinoki:2852e5-->largest saving is that there is no binary relation to
+open.<!--/guard--> Building <!--guard:tanuki_against_hinoki_witness:4c8f5b-->the witness saves the
+next most, since the hybrid’s stage also evaluates and packs the binary relation’s.<!--/guard-->
+The <!--guard:tanuki_against_hinoki_bits:eafc88-->bit sum-check is level: Tanuki’s is charged at the
+hybrid’s own rate.<!--/guard--> The <!--guard:tanuki_against_hinoki_trees:7ee2b4-->product trees go
+the other way.<!--/guard--> The hybrid’s cover its arithmetic columns alone, and Tanuki’s cover the
+whole witness, the hashes’ bits among them.
+The <!--guard:tanuki_against_hinoki_constraints:27ed34-->constraints take longer than the hybrid’s
+reductions over Pallas.<!--/guard--></p>
+<p>The hybrid has adopted most of what this page argued for: the small field for the bit sum-check,
+and the hashes out of the lift. What is left of Tanuki’s estimated lead is the one thing that the
+hybrid kept, its binary relation, against what Tanuki pays to be rid of it, which is trees over the
+hashes’ bits. That lead rests on the rate of Tanuki’s sum-checks, which <a href="#an-implementation">the experiment
+below</a> does not bear out.</p>
+<p>The <!--guard:tanuki_more_bits:dc1e8c-->two witnesses are nearly the same size: Tanuki’s
+has <!--fig:tanuki_bits_over_hinoki_x-->1.1<!--/fig--> times the bits of the hybrid’s, and pads to
+the same length.<!--/guard--> Hinoki’s curve arithmetic is native, a slot for each field element.
+Tanuki’s commits a result of 255 bits for each product, and one quotient for all of them.</p>
+<p>Hinoki’s <a href="hinoki/measurements.html#the-hybrid-prover">hybrid prover</a> keeps the binary relation’s bits
+out of the lift, in columns of their own, and
+measures <!--fig:hinoki_hybrid_separate_ms-->32<!--/fig--> ms for
+that. <!--guard:tanuki_binary_lift:711037-->The earlier prover’s stages had predicted a saving
+between <!--fig:hinoki_binary_lift_min_ms-->32<!--/fig-->
+and <!--fig:hinoki_binary_lift_max_ms-->65<!--/fig--> ms, the less if the bit sum-check and the rest
+of the opening follow the padded length.<!--/guard--> Tanuki does not use the change: its hashes are
+bits of the one witness and go through the lift.</p>
+<h2 id="with-zero-knowledge"><a class="header" href="#with-zero-knowledge">With zero knowledge</a></h2>
+<p>Tanuki’s commitment and opening are Hinoki’s, so its zero knowledge is taken to be Hinoki’s compact
+masking. Hinoki’s circuit is measured at one profile with that masking and without, and the two
+traces time the same parts. <!--guard:tanuki_zk_masking:25fa30-->The masking
+adds <!--fig:hinoki_masking_commitment_pct-->28<!--/fig-->% to the
+commitment, <!--fig:hinoki_masking_sumcheck_pct-->18<!--/fig-->% to the bit sum-check,
+and <!--fig:hinoki_masking_beep_pct-->62<!--/fig-->% to BEEP’s work less its grinding. The rest of a
+proof, which a masked trace times as one stage, changes
+by <!--fig:hinoki_masking_rest_pct-->2.0<!--/fig-->%.<!--/guard--> Tanuki’s commitment and the rest
+of its opening are scaled so. Its two sum-checks and its trees are not. Their rates are measured on
+the hybrid’s proof, which is masked, so the estimate with no zero knowledge already pays for
+masking them. The proof and the verifier have what the masking adds to Hinoki’s.</p>
+<p>That <!--guard:tanuki_zk:812d86-->gives <!--fig:tanuki_zk_ijs_ms-->253<!--/fig--> ms for the
+IronwoodJoinSplit, <!--fig:tanuki_zk_over_pct-->8<!--/fig-->% more than with
+none.<!--/guard--> <!--guard:tanuki_zk_against_hinoki:db0061-->Hinoki’s hybrid prover, which is
+masked, is measured at <!--fig:tanuki_zk_hinoki_ms-->319<!--/fig--> ms for
+it.<!--/guard--> <!--guard:tanuki_zk_against_kishu:d299ce-->The model gives one proof by Kishu with
+zero knowledge <!--fig:tanuki_zk_kishu_ijs_ms-->324<!--/fig--> ms.<!--/guard--> Its proof
+is <!--fig:tanuki_zk_ijs_kb-->71 kbytes<!--/fig--> and its
+verifier <!--fig:tanuki_zk_ijs_verify_ms-->27<!--/fig--> ms. A recovery transaction of one input
+is <!--fig:tanuki_zk_recovery_ms-->120<!--/fig--> ms. <!--guard:tanuki_zk_points:ef6da0-->Each of
+Tanuki’s configurations has one with zero knowledge beside it.<!--/guard--></p>
+<p>Three cautions go with these figures. The masking has no security analysis that this study has seen.
+It is one implementation, measured before any tuning, so its cost is probably an upper estimate. And
+a part of what is measured is over Pallas: Hinoki hides the products of its sum-check over Pallas
+with committed multiplication triples. Tanuki would need the same kind of mask for its constraints,
+with triples in the 64-bit field’s extension, and that is not what was measured. It is a small
+part. <!--guard:tanuki_zk_pallas_layers:5dbc26-->Hinoki’s masking was also measured <a href="hinoki/measurements.html#the-masking-by-layer">layer by
+layer</a>, and the two layers over Pallas
+add <!--fig:hinoki_layers_pallas_ms-->6.5<!--/fig--> ms of
+the <!--fig:hinoki_layers_total_ms-->102<!--/fig--> ms that full masking adds.<!--/guard--> Tanuki’s
+estimate has no separate figure for masking its own two sum-checks, since their rate is the masked
+hybrid’s. The rest of the masking is in the commitment and the opening, which Tanuki has as Hinoki
+has them.</p>
+<h2 id="circuits-of-hashes-alone"><a class="header" href="#circuits-of-hashes-alone">Circuits of hashes alone</a></h2>
+<p>The table has the applications that are hashes alone, each from Kishu’s count of its digits, which
+for a hash are bits. <!--guard:tanuki_hash_apps:696ee7-->A Bonsai verifier is estimated
+at <!--fig:tanuki_bonsai_ms-->960<!--/fig--> ms and a leanSPHINCS verifier with BLAKE3
+at <!--fig:tanuki_leansphincs_blake3_ms-->225<!--/fig--> ms, where Hinoki’s estimates
+are <!--fig:tanuki_hinoki_bonsai_s-->2.21<!--/fig--> s
+and <!--fig:tanuki_hinoki_leansphincs_blake3_s-->0.463<!--/fig--> s. For each of
+the <!--fig:tanuki_hash_apps-->6<!--/fig--> such applications that both price, Tanuki’s estimate is
+between <!--fig:tanuki_hash_min_pct-->43<!--/fig-->%
+and <!--fig:tanuki_hash_max_pct-->58<!--/fig-->% of Hinoki’s.<!--/guard--> The two commit about the
+same number of bits for these hashes. The difference is that each of Hinoki’s bits pays for the
+binary sum-check and its packing, and for the Pallas side as well, where Tanuki’s pays for a
+sum-check over a small field. <!--guard:tanuki_hash_sha3:590e49-->SHA-3 is the exception. It is all
+bit logic and so suits a binary relation best: Tanuki’s witness for a circuit hashed with it
+is <!--fig:tanuki_sha3_bits_x-->2.7<!--/fig--> times Hinoki’s, and pads beyond the lengths that are
+priced, so Tanuki has no estimate there.<!--/guard--> As for Hinoki, a circuit is priced only where
+its witness pads to a length from half the measured circuit’s to four times it, and the longer ones
+extrapolate the rates.</p>
+<h2 id="its-verifier"><a class="header" href="#its-verifier">Its verifier</a></h2>
+<p>Hinoki’s verifier was timed by stage for the IronwoodJoinSplit, and
+<a href="hinoki/measurements.html#the-verifiers-stages">most of it</a> is work that Tanuki does not have: the
+binary relation and the products over Pallas. What Tanuki keeps is the opening’s verification,
+which is taken from that measurement with the part that the lift’s digits set at two digits of
+three: <!--fig:tanuki_verify_opening_ms-->8.57<!--/fig--> ms. To that is added the evaluation of
+the constraints at a point, as one pass over Kishu’s coefficients for the circuit and a
+multiplication for each product term, <!--fig:tanuki_verify_constraints_ms-->12<!--/fig--> ms
+for the IronwoodJoinSplit. That is a verifier that evaluates the constraints itself, as Hinoki’s
+does, with no commitment to them.</p>
+<p>So <!--guard:tanuki_verify:67cd72-->the estimate is <!--fig:tanuki_verify_ms-->21<!--/fig--> ms for
+the IronwoodJoinSplit, under a third of Hinoki’s
+measured <!--fig:hinoki_verify_ms-->85.3<!--/fig--> ms, and the evaluation of the constraints is the
+larger part of it.<!--/guard--> For a recovery transaction of one input it
+is <!--fig:tanuki_verify_recovery_ms-->14<!--/fig--> ms.</p>
+<p>With no proof-carrying data the frontier page takes a decider to be <a href="pcs-frontier.html#no-pcd">the whole verification of the
+one proof</a>, so Kishu’s then has the same evaluation of its constraints
+added to its check of the opening. The model has no such count for BitZ, the 𝔽₂ family, or Akita’s
+own fields, whose deciders stay the check of an opening and are low by that much.</p>
+<h2 id="an-implementation"><a class="header" href="#an-implementation">An implementation</a></h2>
+<p>Tal Derei, Hinoki’s author, built a version of this arithmetization and <a href="https://github.com/zcash/halo2/pull/1021#issuecomment-7598960535">reported
+it</a> on Hinoki’s pull request. It
+is his reading of a description that was sent to him before this page had its present primes and
+column sums. A compiler of his own lowers the same Halo 2 circuit of the IronwoodJoinSplit, with
+masking, to constraints over the small field. The products over Pallas share one quotient, and are
+checked modulo three sampled primes. Its code is the branch <code>tanuki-experiment-recovery</code> of
+zcash/halo2 at <!--fig:tanuki_experiment_halo2_rev-->a65706e<!--/fig-->, with its benchmark on the
+branch <code>tanuki-experiment</code> of zcash/orchard
+at <!--fig:tanuki_experiment_orchard_rev-->54bd775<!--/fig-->.</p>
+<p>On one worker of an Apple M3 Pro he reported about 1.02 s as first compiled, 751 ms with the XORs
+inlined and more advice eliminated, and 515 ms for his hybrid, which he kept.</p>
+<h3 id="measured-here"><a class="header" href="#measured-here">Measured here</a></h3>
+<p>The experiment was measured for this page as Hinoki is, on one thread of the study’s machine, the
+median of ten proofs, with synthesis left out (<a href="regenerating.html">how</a>).
+The experiment has four variants, and the same build runs the hybrid.</p>
+<table class="compact">
+<thead>
+<tr><th>Prover</th><th>Proof</th><th>Verifier</th><th>Proof size</th><th>Prover's peak</th></tr>
+</thead>
+
+<tbody><!--fig:tanuki_experiment_rows-->
+<tr><td>Hinoki's hybrid, from the same build</td><td style="text-align: right">320 ms</td><td style="text-align: right">85 ms</td><td style="text-align: right">69.6 kbytes</td><td style="text-align: right">57 Mbytes</td></tr>
+
+<tr><td>the experiment, the hashes kept in Hinoki's binary relation</td><td style="text-align: right">442 ms</td><td style="text-align: right">94 ms</td><td style="text-align: right">76.6 kbytes</td><td style="text-align: right">66 Mbytes</td></tr>
+
+<tr><td>the experiment, the hashes as words over the small field, each XOR committed</td><td style="text-align: right">678 ms</td><td style="text-align: right">128 ms</td><td style="text-align: right">78.8 kbytes</td><td style="text-align: right">223 Mbytes</td></tr>
+
+<tr><td>the same, with the XORs inlined into the word additions</td><td style="text-align: right">592 ms</td><td style="text-align: right">121 ms</td><td style="text-align: right">76.7 kbytes</td><td style="text-align: right">199 Mbytes</td></tr>
+
+<tr><td>the same, with the gates' advice substituted, up to degree five</td><td style="text-align: right">505 ms</td><td style="text-align: right">117 ms</td><td style="text-align: right">70.5 kbytes</td><td style="text-align: right">189 Mbytes</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>The <!--guard:tanuki_experiment_control:deee38-->hybrid agrees with <a href="hinoki/measurements.html#the-hybrid-prover">its own
+table</a>.<!--/guard--> <!--guard:tanuki_experiment_slower:34d2a0-->Every
+variant of the experiment is slower than
+it.<!--/guard--> <!--guard:tanuki_experiment_binary_fastest:cbda56-->The fastest keeps the hashes in
+Hinoki’s binary relation, at <!--fig:tanuki_experiment_binary_over_pct-->38<!--/fig-->%
+more.<!--/guard--> <!--guard:tanuki_experiment_best:5c72cf-->Of the three with the hashes in the
+small field, which are the ones like Tanuki, the last is the fastest,
+at <!--fig:tanuki_experiment_best_over_pct-->58<!--/fig-->% more.<!--/guard--></p>
+<h3 id="where-its-time-goes"><a class="header" href="#where-its-time-goes">Where its time goes</a></h3>
+<p>The table has the stages of the hybrid and of two variants, from traced proofs, beside this page’s
+estimate with Hinoki’s masking. The experiment’s proofs are masked, as the hybrid’s are.</p>
+<table class="compact">
+<thead>
+<tr><th>Stage</th><th>Hinoki's hybrid</th><th>The experiment, hashes in the binary relation</th><th>The experiment, hashes in the small field, its fastest such variant</th><th>The estimate</th></tr>
+</thead>
+
+<tbody><!--fig:tanuki_experiment_stage_rows-->
+<tr><td>Building the witness</td><td style="text-align: right">42 ms</td><td style="text-align: right">44 ms</td><td style="text-align: right">12 ms</td><td style="text-align: right">13 ms</td></tr>
+
+<tr><td>The commitment</td><td style="text-align: right">41 ms</td><td style="text-align: right">83 ms</td><td style="text-align: right">43 ms</td><td style="text-align: right">42 ms</td></tr>
+
+<tr><td>The reductions over Pallas, or the constraints</td><td style="text-align: right">18 ms</td><td style="text-align: right">45 ms</td><td style="text-align: right">146 ms</td><td style="text-align: right">23 ms</td></tr>
+
+<tr><td>The bit sum-check</td><td style="text-align: right">43 ms</td><td style="text-align: right">54 ms</td><td style="text-align: right">174 ms</td><td style="text-align: right">43 ms</td></tr>
+
+<tr><td>The opening</td><td style="text-align: right">184 ms</td><td style="text-align: right">220 ms</td><td style="text-align: right">135 ms</td><td style="text-align: right">133 ms</td></tr>
+
+<tr><td>A proof</td><td style="text-align: right">331 ms</td><td style="text-align: right">445 ms</td><td style="text-align: right">509 ms</td><td style="text-align: right">253 ms</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>A <!--guard:tanuki_experiment_stages_sum:3b5a48-->variant’s stages sum to its proof.<!--/guard-->
+The estimate’s opening is its product trees, the rest of its opening, and its grinding.</p>
+<p>The <!--guard:tanuki_experiment_opening_side:dbf879-->experiment’s commitment and its opening agree
+with the estimate’s.<!--/guard--> <!--guard:tanuki_experiment_opening_faster:eca075-->Its opening is
+faster than the hybrid’s, since it has no binary relation to open.<!--/guard--> The estimate took
+those parts from Hinoki’s two provers, and the experiment is a third program, so that agreement is
+evidence for them.</p>
+<p>The two sum-checks are where the experiment and the estimate
+part. <!--guard:tanuki_experiment_sumchecks:ab5713-->Together they
+take <!--fig:tanuki_experiment_sumchecks_ms-->320<!--/fig--> ms in the experiment, where the
+estimate charges <!--fig:tanuki_estimate_sumchecks_ms-->65<!--/fig--> ms.<!--/guard--> Each has one
+cause that the measurements isolate.</p>
+<ul>
+<li><strong>The bit sum-check.</strong> <!--guard:tanuki_experiment_bits:74ecfe-->It
+takes <!--fig:tanuki_experiment_bits_ms-->174<!--/fig--> ms where the hashes are words over the
+small field, and <!--fig:tanuki_experiment_bits_binary_ms-->54<!--/fig--> ms where they are kept
+in the binary relation.<!--/guard--> The difference is the hashes’ bits. Each is a variable of its
+own with a weight of its own, and the prover’s routine is fast only for a word whose bits have
+weights in geometric progression.</li>
+<li><strong>The constraints.</strong> <!--guard:tanuki_experiment_native:8d0f69-->Of
+their <!--fig:tanuki_experiment_constraints_ms-->146<!--/fig--> ms, <!--fig:tanuki_experiment_native_ms-->105<!--/fig--> ms
+is one sum-check for the hashes.<!--/guard--> It
+has <!--fig:tanuki_experiment_native_products-->902,144<!--/fig--> products of two bits,
+at <!--fig:tanuki_experiment_product_ns-->116<!--/fig--> ns each. The quotient over the integers
+is <!--fig:tanuki_experiment_quotient_ms-->14<!--/fig--> ms and the sum-checks modulo the
+primes <!--fig:tanuki_experiment_projections_ms-->25<!--/fig--> ms.</li>
+</ul>
+<p>So the experiment bears out the estimate’s commitment and opening, and does not bear out its
+sum-checks. The estimate charges a bit of the bit sum-check, and a product term, at the hybrid’s
+rate for a word’s bit. The experiment measures about ten times that for a hash’s bit and for a
+product of two. Its prover has no path made for either. Whether one can be made, as Akita makes one
+for its range check, is the open question, and it is <a href="kishu/made-of.html#digits-and-constraints">Kishu’s
+too</a>.</p>
+<p>The two also differ in the circuit:</p>
+<ul>
+<li>His is compiled from a Halo 2 circuit and keeps that circuit’s products, of up to five factors
+after substitution. So his quotient
+is <!--fig:tanuki_experiment_quotient_bits-->2,428<!--/fig--> bits wide. The estimates assume a
+circuit written directly as constraints of degree two. Their counts are Kishu’s, and a circuit
+written so may need fewer multiplications than a compiled one.</li>
+<li>Both share one quotient among the relations. He draws a weight of 128 bits for each relation and
+three primes of 64 bits, and his claims modulo them reach the bit sum-check through columns of
+limb products. The estimates have weights that are a tensor of challenges, four primes of 45 bits,
+and column sums that a native verifier lets be few. These parts are a small share of his time.</li>
+<li>His hashes are in the small field, as the estimates’ are. His first variant commits each XOR’s
+result with a check of its own. The others put an XOR’s expression into the word addition that
+takes it, with no bit committed for it, which is how Kishu’s count, and so the estimates, have an
+XOR.</li>
+</ul>
+<p>A way to test the estimates further is to lower the circuit’s gates to degree two by hand and
+reoptimize them, after which a simpler compiler suffices.</p>
+<h2 id="what-is-not-priced"><a class="header" href="#what-is-not-priced">What is not priced</a></h2>
+<ul>
+<li><strong>A lookup argument.</strong> Kishu’s constraints select a table’s entry with a coefficient for every
+entry, so each selection pays for the whole table, in the prover and again in this verifier.
+Hinoki has a lookup argument, and Tanuki could have one.</li>
+<li><strong>Hashes in a binary relation.</strong> Hinoki’s hybrid carries the hashes in its relation over the
+binary field, with their bits in columns of their own, out of the lift. Of <a href="#measured-here">the experiment’s
+variants</a>, <!--guard:tanuki_experiment_binary_fastest:cbda56-->the one that keeps
+the hashes there is the fastest.<!--/guard--> So as measured, the binary relation is the cheaper
+home for the hashes. Whether a sum-check made for single bits would change that is open.</li>
+<li><strong>Padding.</strong> As for Hinoki, the measurements do not say whether a cost follows the bits in use
+or the length that they are padded to.</li>
+</ul>
+<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../proof-systems/hinoki/measurements.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../proof-systems/other-schemes.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../proof-systems/hinoki/measurements.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../proof-systems/other-schemes.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../todo-550cf3bc.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,7 +1,7 @@
 (function (DATA) {
 if (!DATA) { document.getElementById('selfcheck').textContent = 'The page\'s data, pareto-data.js, did not load.'; return; }
 const COLORS = { ragu_pedersen: 'var(--c-pedersen)', akita_fp128: 'var(--c-fp128)', akita_fp64: 'var(--c-gold)', akita_pasta_q64: 'var(--c-q64)', akita_pasta_sis: 'var(--c-sis)', akita_pasta: 'var(--c-pasta)', whir_pasta_arc: 'var(--c-whir)', whir_gold_arc: 'var(--c-whirgold)', whir_pasta_gold_arc: 'var(--c-whirhybrid)', plonky3_gold_arc: 'var(--c-plonky3)', flock_arc: 'var(--c-flock)',
-  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_conventional: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)', plonk_fri_pasta: 'var(--c-plonkfri)', hinoki_pasta: 'var(--c-hinoki)' };
+  whir_pasta_rec: 'var(--c-whirrec)', whir_gold_rec: 'var(--c-whirgoldrec)', whir_pasta_gold_rec: 'var(--c-whirhybridrec)', plonky3_gold_rec: 'var(--c-plonky3rec)', flock_rec: 'var(--c-flockrec)', bitz_arc: 'var(--c-bitz)', bitz_rec: 'var(--c-bitzrec)', kishu_fp64_conventional: 'var(--c-bitsq64)', kishu_fp64_poseidon: 'var(--c-bitsq64pos)', flock_akita_q128: 'var(--c-bitsakita)', hinoki_pasta: 'var(--c-hinoki)', tanuki: 'var(--c-tanuki)' };
 const css = getComputedStyle(document.querySelector('#pareto .top'));  // the plot's theme, live; in the book the plot and controls keep the dark one
 const color = f => css.getPropertyValue(COLORS[f].slice(4, -1)).trim();
 let plotResizer = null;
@@ -11,7 +11,7 @@ const OFF_BY_DEFAULT = ['ragu_pedersen', 'whir_pasta_arc', 'whir_gold_arc', 'whi
 const GROUPS = [  // heading, the section it links to, families
   ['Pre-quantum (126 bits)', '#pedersen-ipa', ['ragu_pedersen']],
   ['Lattice-based', '#lattice-based-families', ['akita_fp128', 'akita_fp64', 'akita_pasta_q64', 'akita_pasta_sis', 'akita_pasta', 'kishu_fp64_conventional', 'kishu_fp64_poseidon', 'flock_akita_q128']],
-  ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec', 'plonk_fri_pasta', 'hinoki_pasta']],
+  ['Hash-based', '#hash-based-families', ['bitz_arc', 'bitz_rec', 'flock_arc', 'flock_rec', 'whir_pasta_arc', 'whir_pasta_rec', 'whir_gold_arc', 'whir_gold_rec', 'whir_pasta_gold_arc', 'whir_pasta_gold_rec', 'plonky3_gold_arc', 'plonky3_gold_rec', 'hinoki_pasta', 'tanuki']],
 ];
 const order = GROUPS.flatMap(([, , fams]) => fams);
 const famBox = document.getElementById('families');
@@ -90,7 +90,7 @@ const hashesChoice = () => document.querySelector('input[name=hashes]:checked').
 // BLAKE2b-384, or SHA3-384 with its box ticked; conventional hashes only is BLAKE3 there too.
 const level3Policy = hashes => hashes !== 'matching' ? 'level3_blake3' : document.getElementById('sha3_384').checked ? 'level3_sha3_384' : 'level3_blake2b';
 const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_conventional: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
-  plonk_fri_pasta: 'random oracle', hinoki_pasta: 'random oracle', whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
+  hinoki_pasta: 'random oracle', tanuki: 'random oracle', whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
   whir_pasta_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_pasta_gold_rec: 'random oracle', plonky3_gold_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
 const hashBased = family => ASSUMPTION[family] === 'random oracle';
 const SYMBOL = { none: 'circle', code: 'square', design: 'square' };
@@ -555,7 +555,13 @@ const leafExtra = (p, kind) => (p.leaf_units == null || DATA.leaf_handoff.includ
 const secondExtra = (p, kind) => (DATA.leaf_handoff.includes(kind) || DATA.wallet_handoff.includes(kind)) ? 0 : (p.second_extra || 0);
 // [steps, packed steps] of a sizing's units: the steps in all, and those of them that hold the
 // application's units.
-function packingOf(p, kind, units, count) {
+function packingOf(p, kind, units, count, nopcd) {
+  // One proof with no merge above it: the whole step is the application's (nopcd_units).
+  if (nopcd && p.nopcd_units !== undefined) {
+    const room = DATA.has_mults[kind] ? p.nopcd_units_mults : p.nopcd_units;
+    const total = Array.isArray(units) ? units.reduce((a, b) => a + b, 0) : units * count;
+    return total <= room ? [1, 1] : null;
+  }
   const cap = stepCapacity(p, kind);
   if (cap == null) return null;
   const extra = leafExtra(p, kind), extra2 = secondExtra(p, kind);
@@ -583,7 +589,7 @@ let NO_PCD = false;
 const famName = f => NO_PCD && f === 'bitz_rec' ? 'BitZ over ℤ without ARC' : DATA.labels[f];
 const labelOf = p => NO_PCD && p.nopcd_label ? p.nopcd_label : p.label;
 function workOf(p, kind, units, piop, count, nopcd) {
-  const packing = packingOf(p, kind, units, count);
+  const packing = packingOf(p, kind, units, count, nopcd);
   if (packing == null) return null;
   const [steps, packed] = packing;
   // With no proof-carrying data the transaction is one proof: none unless one step holds it,
@@ -606,7 +612,7 @@ function workOf(p, kind, units, piop, count, nopcd) {
   const opens = p.opening !== undefined && !DATA.leaf_handoff.includes(kind);
   if (opens && p.opening === null) return null;
   const opening = opens ? p.opening : 0;
-  const work = base + opening + (DATA.has_mults[kind] ? (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0) : 0) + (alone ? p.nopcd_fold : DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + piop * count;
+  const work = base + opening + (DATA.has_mults[kind] ? (nopcd && p.nopcd_route_step !== undefined ? p.nopcd_route_step : (DATA.wallet_handoff.includes(kind) ? packed : steps) * (p.route_step || 0)) : 0) + (alone ? p.nopcd_fold : DATA.wallet_handoff.includes(kind) ? p.fold + p.fold_leaf : DATA.leaf_handoff.includes(kind) ? p.fold_leaf : p.fold) + piop * count;
   return { work, steps };
 }
 // The configuration's transaction at the sizing of least work, the first of equals, as {work,
@@ -661,12 +667,13 @@ let pinListening = false;
 // Which way the pin's box lies from its point, chosen when the point is pinned.
 let pinSide = { right: true, up: true };
 // The box's colours as Plotly's own hover box has them: the family's colour, a little
-// transparent, with the text light or dark to contrast.
+// transparent, with the text light or dark to contrast. The threshold is Plotly's, a brightness
+// of 128, so that a family's pinned text has the ink of its hover text.
 function pinColours(c) {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
   if (!m) return { bg: c, ink: '#444' };
   const [r, g, b] = m.slice(1).map(h => parseInt(h, 16));
-  return { bg: `rgba(${r},${g},${b},0.9)`, ink: 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#444' : '#fff' };
+  return { bg: `rgba(${r},${g},${b},0.9)`, ink: 0.299 * r + 0.587 * g + 0.114 * b >= 128 ? '#444' : '#fff' };
 }
 // Pins a configuration, or with no configuration removes the pin. While a pin is up the plot shows
 // no hover text (the stylesheet hides it), so the pinned text is the only one on the plot.
@@ -853,6 +860,20 @@ function render() {
       p[`steps_${side}`] = p.step_prover === null ? null : txStepsFor(p, txKind, txCount ? +txCount : 1, txPolicy, noPcd);
     }
   }
+  // The decider for an application. A one-proof configuration's is of the circuit it carries
+  // (verify_by_app). With no proof-carrying data any other decider is the whole verification
+  // of the one proof: where the configuration's own decider is the check of a commitment's
+  // opening and the model has the application's constraints (DATA.verify_piop, Kishu), their
+  // evaluation is added. Otherwise the decider does not depend on the application.
+  const deciderFor = (p, kind) => p.verify_by_app ? (p.verify_by_app[kind] ?? null)
+    : p.verify + (noPcd && p.unit_cost != null ? ((((DATA.verify_piop[kind] || {})[p.arith] || {})[appPolicy(p, txPolicy)]) || 0) : 0);
+  const txKinds = sides.map(side => txSelect(side).value.split(':')[0]);
+  for (const p of DATA.points) {
+    // One value for each application selected, in the sides' order; the plotted decider is
+    // the first, which is the only one where the decider is itself a measure.
+    p.verify_apps = txKinds.map(kind => deciderFor(p, kind));
+    if (p.verify_apps.length && p.verify_apps[0] != null) p.verify = p.verify_apps[0];
+  }
   // The no-proof-carrying-data checkbox keeps the configurations that prove each chosen transaction in one step.
   const inOneStep = p => !noPcd || sides.every(side => p[`steps_${side}`] === 1);
   // A configuration with measured transactions is one proof, with none of a merge's measures. It
@@ -1035,7 +1056,7 @@ function render() {
   const configurations = [...front, ...familyOnly].sort((a, b) => a.bytes - b.bytes);
   for (const p of configurations) {
     const tr = document.createElement('tr'); tr.className = 'frontier';
-    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${famName(p.family)}</td><td>${powers(labelOf(p))}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${p.measured ? '' : `${fmtWork(val(p, 'accumulation_prover'))} ${uname}`}</td><td class="num">${fmtWork(val(p, 'verify'))} ${uname}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${p.measured ? '' : `${fmt(p.memory)} bytes`}</td><td class="num">${p.measures && !p.measures.includes('peak_memory') ? '' : `${fmt(p.peak_memory)} bytes`}</td><td class="num">${p.measured ? '' : `${p.accumulation} atoms`}</td><td class="num">${p.measured ? '' : `${fmt(p.gates)} ${mergeUnitPadded(p.family)}`}</td><td class="num">${p.measured ? '' : p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${p.basis}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
+    tr.innerHTML = `<td><span class="swatch ${SYMBOL[p.change]}" style="background:${COLORS[p.family]}"></span> ${famName(p.family)}</td><td>${powers(labelOf(p))}</td><td class="num">${fmt(p.bytes)} bytes</td><td class="num">${fmtWork(val(p, 'prover'))} ${uname}</td><td class="num">${p.measured ? '' : `${fmtWork(val(p, 'accumulation_prover'))} ${uname}`}</td><td class="num">${!sides.length && p.verify_by_app ? 'needs an application to be selected' : p.verify_apps.length === 2 && p.verify_apps[0] !== p.verify_apps[1] ? p.verify_apps.map(v => v == null ? '' : `${fmtWork(v * unitFactor())} ${uname}`).join(' / ') : `${fmtWork(val(p, 'verify'))} ${uname}`}</td><td class="num">${p.step_prover === null ? '' : sides.map(side => p[`transaction_${side}`] === null ? '' : `${fmtWork(val(p, `transaction_${side}`))} ${uname}<br>(${stepsText(p, side)})`).join(' / ')}</td><td class="num">${p.measured ? '' : `${fmt(p.memory)} bytes`}</td><td class="num">${p.measures && !p.measures.includes('peak_memory') ? '' : `${fmt(p.peak_memory)} bytes`}</td><td class="num">${p.measured ? '' : `${p.accumulation} atoms`}</td><td class="num">${p.measured ? '' : `${fmt(p.gates)} ${mergeUnitPadded(p.family)}`}</td><td class="num">${p.measured ? '' : p.folded}</td><td>${p.pasta_arith}</td><td>${ASSUMPTION[p.family]}</td><td>${CHANGE[p.change]}</td><td>${p.basis}</td><td>${front.has(p) ? 'overall' : 'family'}</td>`;
     tbody.appendChild(tr);
   }
   if (!configurations.length) tbody.innerHTML = '<tr><td colspan="16">No family selected.</td></tr>';
