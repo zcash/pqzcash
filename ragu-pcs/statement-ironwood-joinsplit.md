@@ -121,9 +121,10 @@ auxiliary input on it.
 
 ### Note commitment tree
 
-The commitment tree is the Ironwood pool's, rehashed. It is not frozen, since notes are still added
-to it. So none of its levels can be selected from a static cap, as a frozen pool's highest levels
-can, and $\mathsf{MerkleRehashDepth}$ has to leave room for the notes to come. So we choose it to
+The commitment tree is the Ironwood pool's, rehashed. It is not closed to note creation, since notes
+are still added to it. So none of its levels can be selected from a static cap, as the highest
+levels of a pool that is closed to note creation can, and $\mathsf{MerkleRehashDepth}$ has to leave
+room for the notes to come. So we choose it to
 be <!--fig:ironwood_joinsplit_tree_height-->32<!--/fig-->, the same depth as the Orchard and
 Ironwood commitment trees.
 

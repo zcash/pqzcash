@@ -7470,7 +7470,7 @@ proofs and signatures could then be forged.
 
 The user's requirements: balance must not
 depend on an adversary not knowing their own notes; for spend authority that is only
-desirable; an adversary with discrete logarithms who knows an address knows its notes.
+desirable; a discrete-logarithm-breaking adversary who knows an address knows its notes.
 
 **The mechanism** (the user's): a Merkle tree whose leaves hold a note commitment with its
 note ciphertext; the statement witnesses the incoming viewing key, decrypts with it, and
@@ -9073,3 +9073,152 @@ in the lump and an input's one addition fewer.
 **Open**: the two hash variants that are still written as one compression less another
 (`NONFINAL_PIOP`); the recovery page's own description of the key's part, which is
 by hand; and what the entries above list.
+
+## 2026-12-11, night: the recovery statements for the older pools, as first drafts
+
+zcash/pqzcash#54 is merged. Branch `recovery-statements`, from the merged main, local.
+
+**Three pages** under the shielded protocol in the book: recovery from Orchard, from Sapling, and
+from Sprout. Each is a first draft from the entries of 2026-12-06, in the specification's notation,
+with its own list of what is not settled. None is in the model.
+
+- **Sprout**: the JoinSplit statement's conditions for an input, which are all hashes; no
+  decryption.
+- **Sapling**: the note is taken from its ciphertext, decrypted in the circuit; the keys by one ZIP
+  32 step from the parent's key.
+- **Orchard**: the IronwoodJoinSplit's input with Orchard's derivations, and a second form with the
+  ciphertext and two ways of pinning the diversified base. Which form is undecided.
+
+**An output's rho** (the user): the input's nullifier truncated, plus an offset, so that each
+pool's values have a range of their own in the 255-bit encoding of a field element. Sapling:
+$(\mathsf{LEOS2IP}_{256}(\mathsf{nf}) \bmod 2^{252}) + 5 \cdot 2^{252}$. Sprout:
+$(\mathsf{LEOS2IP}_{256}(\mathsf{nf}) \bmod 2^{253}) + 6 \cdot 2^{252}$. Sapling's truncation is
+covered by the specification's assumption on BLAKE2s truncated to 251 bits, since collision
+resistance at 251 bits implies it at a longer truncation that keeps those bits. Sprout's makes an
+additional assumption, on truncated SHA256Compress.
+
+**The specification types a Sprout nullifier as bits**, and encodes it as bytes without giving the
+order. That is an error there, which the user will correct; the Sprout page says so, and its last
+two sentences on it come out when the specification is corrected.
+
+**Next** (the user): write the recovery circuits for Orchard, Sapling, and Sprout.
+
+**Open, beyond the pages' own lists**: a rho at or above the field's modulus is not a canonical
+encoding, and the IronwoodJoinSplit types an input's rho as a field element, so a later spend of a
+recovered note needs that statement changed or another one.
+
+## 2026-12-11, afternoon: the shielded protocol's overview and the commitment trees' rehashing
+
+Branch `recovery-statements`, draft zcash/pqzcash#55, pushed up to the statements' first commit.
+
+**The user's edits**, reviewed and built here: the interim protocol's and the shielded protocol's
+overview pages, which name the statements SproutToIronwood, SaplingToIronwood, OrchardToIronwood,
+and IronwoodJoinSplit, and say that the Ironwood pool is retained and why; and a new page,
+"Commitment tree rehashing", in the book under the shielded protocol.
+
+**Rehashing** (the user agreed): for Sapling, Orchard, and Ironwood it is needed for soundness,
+since a Pedersen hash and Sinsemilla are not collision-resistant against a
+discrete-logarithm-breaking adversary. For Sprout it is an optimization.
+
+**The tree hash is not yet chosen** (the user). Its output length is a parameter,
+$\ell^{\mathsf{pool}}_{\mathsf{MerkleRehash}}$. If BLAKE3 is chosen, the page gives how: keyed, with
+a 32-byte key of a prefix, the pool's name, the layer, and the position, so that every hash in
+every tree has a key of its own. A leaf's layer is a tag, and a leaf's input is each statement's.
+
+**The leaves**: Sprout's holds the note commitment alone, with no ciphertext (the user). Sapling's,
+and Orchard's with the ciphertext, hold the commitment, the ephemeral key, the ciphertext's first
+52 bytes, and a digest of its other bytes by a hash that is not yet chosen. Orchard's by the
+derivations alone holds the commitment.
+
+**Review findings left open**, for the user to rule on:
+
+- The IronwoodJoinSplit's page and the model take BLAKE2b-384 for the tree at the 170-bit floor;
+  the tree page's BLAKE3 form has no counterpart for it.
+- The shielded page says that inputs share spend authority; the Sprout statement has a spending
+  key for each input.
+- The pool names in the tree hash's key have no entry for Ironwood, whose tree is rehashed too.
+- The pages are titled "Recovery from ..." where the overview says "...ToIronwood".
+- Three terms for one event: "closed to note creation", "the Sapling pool commitment freeze", and
+  "the freeze".
+- The overview links ZIP 273, which the local copy of the ZIPs does not have.
+- The Sapling and Orchard statements' digest of the ciphertext's other bytes has no definition.
+
+**Next** (the user): the recovery circuits for Orchard, Sapling, and Sprout, as records of
+operations in the model.
+
+## 2026-12-11, evening: the statements' names, the leaves, and the tree hash's two forms
+
+Branch `recovery-statements`, draft zcash/pqzcash#55, pushed; its description is up to date with
+the pages.
+
+**Two terms, consistently** (the user): "the ⟨pool⟩ToIronwood statement" for the three statements,
+in titles, text, and the book's contents; and "closed to note creation" for a pool that takes no
+more notes, in place of "the freeze" and "frozen". "ZIP 2005's Recovery Statement" is that ZIP's own
+name and stays. The Zoodles section's page on recovery from Ironwood still says "frozen", of a
+different event, and was left.
+
+**The tree hash** (the user) is expected to be BLAKE3 or BLAKE2b-384. Each hash is addressed by its
+pool, layer, and position: in BLAKE3's key, or in BLAKE2b's 16-byte personalization. Depths are
+assumed to be at most 32, so a position takes 32 bits and a layer one byte. The pool names include
+Ironwood. $\textsf{LEAF\_TAG}$ is $\mathtt{0xFF}$.
+
+**A leaf** is a byte sequence chosen by each statement, zero-padded to the hash's output length if
+shorter. Sprout's, and Orchard's by the derivations alone, is the note commitment itself. A leaf
+that holds a ciphertext is compressed with the leaf tag.
+
+**The plaintext's fields** (the user) are auxiliary inputs in the Sapling and Orchard statements,
+and the decrypted bytes are checked to equal their encoding. Orchard's lead byte is the constant.
+
+**Sprout** (the user) was closed to note creation at NU7, by ZIP 2003, which disallowed version 4
+transactions. Sprout transfers can only be in version 4 transactions, so the ZIP also ended the
+spending of Sprout notes by JoinSplits (the user confirmed). The Sprout page no longer lists either
+as unsettled.
+
+**Of the review's findings above**, these are closed: BLAKE2b-384's counterpart on the tree page,
+the pool name for Ironwood, the pages' titles, and the terms for the closing. Still open: shared
+spend authority against Sprout's key for each input; the digest of a ciphertext's
+other bytes; and the two forms' different spellings of the ZIP prefix.
+
+**Next** (the user): the recovery circuits for Orchard, Sapling, and Sprout, as records of
+operations in the model.
+
+## 2026-12-12: an output's ρ by a hash to the twist, and the argument's sketch
+
+Branch `recovery-statements`, draft zcash/pqzcash#55, pushed; its description is up to date, merged
+into the user's own edits of it.
+
+**The attack that set this off** needs no discrete logarithm. The Ironwood Action circuit does not
+enforce the derivations of $\mathsf{rcm}$ and $\text{ψ}$, so it accepts a note with an Orchard
+note's contents, which has that note's nullifier. One spent by an Action and the other by
+OrchardToIronwood would give two valid outputs with one $\text{ρ}$ if $\text{ρ}$ were the nullifier.
+Between the IronwoodJoinSplit and OrchardToIronwood there is no such case, since the two derive
+$\mathsf{rcm}$ with different first bytes (the user's reason for leaving the lead byte out of
+ZIP 2005's hash).
+
+**The decision** (the user): an output's $\text{ρ}$ in the three ToIronwood statements is
+$\mathsf{HashToTwist}_x(\mathsf{pool^{old}}, \mathsf{nf}^{\mathsf{old}})$: a hash to the field, the
+simplified SWU map's other candidate on iso-Pallas, and the isogeny's x-coordinate. It is never a
+Pallas x-coordinate, so never an Ironwood nullifier, with no assumption. It is an encoding in RFC
+9380's terms, at most 24 values of the field element give one $\text{ρ}$, and it avoids its
+exceptional cases by a constant as $\mathsf{DiversifyHash^{Orchard}}$ avoids the identity (the
+user). The truncations and offsets are gone. The new page has the alternatives and why each lost:
+ranges (the pools' nullifiers do not fit the field), a map from the curve to its twist (the curve
+has more points, and no rational map exists), an offset or a negation (a new assumption), a hash to
+the field (reduces to a discrete logarithm), and a beacon (depends on when the Action circuit
+stops).
+
+**The diversified base** in OrchardToIronwood is pinned by $\mathsf{DiversifyHash}$ (the user),
+which shares the map and the isogeny with the hash to the twist. Pinned, a note is a function of the
+key, the ciphertext, and $\text{ρ}$; free, an opening is a claw that needs an assumption about
+Sinsemilla.
+
+**A second new page** sketches the security argument, recapping ZIP 2005. Its Sapling and Sprout
+parts were not discussed with the user and are the thinnest. The user's terms: a note is
+*Orchard-valid* or *Ironwood-valid* if it passes § 4.20.2's checks; Faerie Gold needs two valid
+notes, and a roadblock is between a valid note and the adversary's note in the same pool.
+
+**Open**: the hash to the field and the constant; whether OrchardToIronwood's form by the
+derivations alone is dropped; a proof; the term for nullifiers that Action circuits revealed.
+
+**Next** (the user): the recovery circuits for Orchard, Sapling, and Sprout, as records of
+operations in the model. The gadgets now include the simplified SWU map with its isogeny.
