@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-7f714a8a.js";
+            window.path_to_searchindex_js = "../../searchindex-23f2a00d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-f4a63645.js"></script>
@@ -218,15 +218,14 @@ most <!--fig:hinoki_prove_peak_mb-->128<!--/fig--> Mbytes beyond what is held b
 which is <!--fig:hinoki_held_mb-->166<!--/fig--> Mbytes and mostly the key. Synthesis of the
 circuit’s advice, <!--fig:hinoki_synthesis_ms-->13.7<!--/fig--> ms, is not in the prover’s time; the
 benchmark is patched to time the two apart, and to count the allocated bytes.</p>
-<p>The prototype has an experimental masking of the proof for zero
-knowledge. <!--guard:hinoki_masking_cost:2a57e3-->With its compact form at the same profile, a proof
+<p>Hinoki implements zero-knowledge masking. <!--guard:hinoki_masking_cost:2a57e3-->With its compact
+form at the same profile, a proof
 takes <!--fig:hinoki_masked_prove_s-->0.386<!--/fig--> s, which
 is <!--fig:hinoki_masking_time_pct-->9.5<!--/fig-->% longer, and
 is <!--fig:hinoki_masked_proof_kb-->72 kbytes<!--/fig-->,
 about <!--fig:hinoki_masking_bytes-->5,400<!--/fig--> bytes larger. Its verifier
-takes <!--fig:hinoki_masked_verify_ms-->91.0<!--/fig--> ms.<!--/guard--> The masking has no
-security analysis that this study has seen, so the masked configurations are labelled as
-experimental.</p>
+takes <!--fig:hinoki_masked_verify_ms-->91.0<!--/fig--> ms.<!--/guard--> The end-to-end
+zero-knowledge analysis remains open.</p>
 <p>Ten traced proofs with no masking give the stages’ shares, by their
 medians. <!--guard:hinoki_stages:0a2c56-->The largest is the product trees of the opening, by which
 BitZ lifts a claim over Pallas into the binary field,

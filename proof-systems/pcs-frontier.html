@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-7f714a8a.js";
+            window.path_to_searchindex_js = "../searchindex-23f2a00d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-f4a63645.js"></script>
@@ -192,7 +192,7 @@
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
   recursion. Two hash-based schemes are one proof with no accumulation: Hinoki, a measured prototype
   of BitZ with BEEP behind Halo 2's circuits, and Tanuki, an estimated variant of it with Kishu's
-  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/8efdb254c81b467c5ca337c3a34b566c62c33691"><code>8efdb25</code></a> of the model.</p>
+  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/04d4c32336f7f77931b6e56ba1676be4f5a1dd3e"><code>04d4c32</code></a> of the model.</p>
 
   
 <div class="top">
@@ -1787,8 +1787,7 @@
   is <!--fig:hinoki_proof_kb-->66 kbytes<!--/fig-->, and its verifier
   takes <!--fig:hinoki_verify_ms-->85.3<!--/fig--> ms. A later revision (<!--fig:hinoki_hybrid_orchard_rev-->b869a8b<!--/fig-->) has a
   second prover, a hybrid that keeps Pallas for the gates and runs the bit sum-check over a
-  64-bit field. It is masked for zero knowledge, experimentally, and a proof by it
-  takes <!--fig:hinoki_hybrid_prove_s-->0.272<!--/fig--> s and
+  64-bit field. A proof with zero-knowledge masking takes <!--fig:hinoki_hybrid_prove_s-->0.272<!--/fig--> s and
   is <!--fig:hinoki_hybrid_proof_kb-->63 kbytes<!--/fig-->. The opening's target is 128 bits at the
   Johnson bound, which is the <a href="#hash-based-soundness">hash-based soundness</a> level that it
   is shown at. The backend's own documentation says that it still needs a soundness analysis, and
@@ -1819,8 +1818,8 @@
   from Hinoki's measured rates and Kishu's counts for a circuit, one for each padded length of the
   witness, with a Pallas multiplication by the fingerprint route. They have a transaction's time, a
   proof's size, and a verifier's time, so they are plotted against the transaction prover and the
-  decider alone. Where zero knowledge is required they are priced with Hinoki's experimental
-  masking, from what it adds to Hinoki's measured proof. Their figures are estimated, the
+  decider alone. Where zero knowledge is required they include the measured overhead of
+  Hinoki's masking. Their figures are estimated, the
   last level of <a href="#requirements">how well a configuration's figures are founded</a>, so they
   remove no other configuration from a frontier. Hinoki's author has built his own version of it from an earlier description, compiled from a
   Halo 2 circuit, which took longer than his hybrid of the two; the
@@ -2663,7 +2662,7 @@
   its paper's table for SHA-256 and multiplications modulo <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span>, where these circuits are
   arithmetic in a field of 255 bits. <a href="#hinoki">Hinoki</a>, an implementation of BitZ with
   BEEP, takes <!--fig:hinoki_hybrid_prove_s-->0.272<!--/fig--> s for the IronwoodJoinSplit on
-  one thread of the same machine, with its experimental masking, which
+  one thread of the same machine, with zero-knowledge masking, which
   is <!--fig:hinoki_over_bitz_x-->3.7<!--/fig--> times the model's figure for BitZ with zero
   knowledge.</p>
 
