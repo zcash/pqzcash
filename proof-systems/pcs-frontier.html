@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-ca733b26.css">
+        <link rel="stylesheet" href="../custom-3a01e058.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-2301f84b.js";
+            window.path_to_searchindex_js = "../searchindex-ac734626.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-21509724.js"></script>
+        <script src="../toc-573c4ebe.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,7 +192,7 @@
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
   recursion. Two hash-based schemes are one proof with no accumulation: Hinoki, a measured prototype
   of BitZ with BEEP behind Halo 2's circuits, and Tanuki, an estimated variant of it with Kishu's
-  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/fe5b1c7feb1c35479829c80e0a192b56e625003d"><code>fe5b1c7</code></a> of the model.</p>
+  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/707341860ddd11569f3f3774645870f215caa063"><code>7073418</code></a> of the model.</p>
 
   
 <div class="top">
@@ -251,6 +251,9 @@
         <option value="recovery_shared2">a transaction with 2 Ironwood recovery inputs under one key</option>
         <option value="recovery_shared4">a transaction with 4 Ironwood recovery inputs under one key</option>
         <option value="ironwood_joinsplit" selected="">an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
+        <option value="sprout_to_ironwood">a SproutToIronwood: 2 Sprout notes in, 2 Ironwood notes out</option>
+        <option value="sapling_to_ironwood">a SaplingToIronwood: 2 Sapling notes in, 2 Ironwood notes out</option>
+        <option value="orchard_to_ironwood">an OrchardToIronwood: 2 Orchard notes in, 2 Ironwood notes out</option>
         <option value="tachyon_zoodles1">a migration: 1 Tachyon recovery input, 1 Zoodles output</option>
         <option value="tachyon_zoodles4">a migration: 4 Tachyon recovery inputs, 1 Zoodles output</option>
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
@@ -603,6 +606,10 @@
 <ul>
     
 <li>an IronwoodJoinSplit, the default: two Ironwood notes in under one key, and two out;</li>
+
+    
+<li>a SproutToIronwood, a SaplingToIronwood, or an OrchardToIronwood: two notes of that pool
+    in, and two Ironwood notes out;</li>
 
     
 <li>the Ironwood recovery circuit, or a transaction with four recovery inputs, or with two or
@@ -2713,7 +2720,7 @@
 
   
 <p><!--guard:window_choice_gains:e457c9-->Of
-  the <!--fig:window_choice_apps-->15<!--/fig--> applications with such multiplications,
+  the <!--fig:window_choice_apps-->18<!--/fig--> applications with such multiplications,
   <!--fig:window_choice_wider_zk-->6<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
   up to <!--fig:window_choice_gain_zk_pct_max-->3.1<!--/fig-->% over the circuit's own windows. Without zero
   knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->6.0<!--/fig-->%. With zero knowledge the single recovery
@@ -2951,7 +2958,7 @@
   from what it opens, so it must open something that does not depend on the witness.
   <!--guard:opening_most_of_ironwood_joinsplit:9694bd-->For the IronwoodJoinSplit in one Kishu step with zero knowledge the opening
   is <!--fig:tx_ironwood_joinsplit_one_step_opening_s-->0.234<!--/fig--> s of <!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig--> s at the 147‑bit floor,
-  and <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.275<!--/fig--> s of <!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.439<!--/fig--> s at the 170‑bit floor: more than
+  and <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.263<!--/fig--> s of <!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.384<!--/fig--> s at the 170‑bit floor: more than
   half.<!--/guard--></p>
 
   
@@ -3225,7 +3232,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js" integrity="sha512-2yjH2FQFIKp1XQ8nSWes+7/zWAPc9qfDolxFGJV1BUO7/+YIAPh1jICUN6TaA+VVlfabERCqo1Hji0yYTFtDew==" crossorigin="anonymous"></script>
 <script src="pareto-data.js"></script>
 <script src="pareto.js"></script>
-<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

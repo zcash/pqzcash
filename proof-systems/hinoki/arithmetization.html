@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-ca733b26.css">
+        <link rel="stylesheet" href="../../custom-3a01e058.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-2301f84b.js";
+            window.path_to_searchindex_js = "../../searchindex-ac734626.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-21509724.js"></script>
+        <script src="../../toc-573c4ebe.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -262,12 +262,14 @@ relation with a quotient. A claim is taken modulo a random prime of about 113 b
 exponent lift, which then needs one tree for each column. Hinoki commits no quotients and opens over
 Pallas itself, with three trees.</p>
 <p><a href="../kishu/arithmetization.html">Kishu</a> has the same shape as Hinoki in outline: a witness of small
-digits, and constraints over them. The differences are in what is native. Kishu’s commitment and
-its constraints share a field of 64 bits, so it needs no lift. But its digits’ ranges are proved by
-a sum-check, its constraints have degree two, and Pallas arithmetic is emulated in limbs. Hinoki’s
+digits, and constraints over them. The differences are in what is native. Kishu’s commitment and its
+constraints share a field of 64 bits, so it needs no lift. But its digits’ ranges are proved by a
+sum-check, its constraints have degree two, and Pallas arithmetic is not native to it. It checks a
+Pallas multiplication by one of two routes: coefficient by coefficient over limbs, or as one integer
+relation tested against random primes, with a quotient that a step’s multiplications share. Hinoki’s
 constraints are native to Pallas at the circuit’s own degree and its ranges are free, and it pays
 for the lift between the field of its constraints and the field of its commitment.</p>
-<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

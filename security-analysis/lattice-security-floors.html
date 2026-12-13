@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-ca733b26.css">
+        <link rel="stylesheet" href="../custom-3a01e058.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-2301f84b.js";
+            window.path_to_searchindex_js = "../searchindex-ac734626.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-21509724.js"></script>
+        <script src="../toc-573c4ebe.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -324,11 +324,13 @@ absorbs <!--fig:blake2b_block_bytes-->128<!--/fig--> bytes where BLAKE3’s abs
 transcript is hashed by BLAKE2b as specified: the <a href="../proof-systems/pcs-frontier.html#hashes-in-circuits">chain of keyed
 calls</a> is BLAKE3’s arrangement alone.</li>
 </ul>
-<p>In an application, the hashes that this study chooses are this floor’s hash: the rehashed commitment
-tree and its static cap, everything in Zoodles, the migrations’ trees, and the hash that stands in
-for Tachyon’s Poseidon. A digest is then 48 bytes. The hashes that a statement inherits are
-unchanged: ZIP 2005’s key hash, Ironwood’s BLAKE2b calls and Sinsemilla, a hardware wallet’s
-statement, and a signature scheme’s own hash.</p>
+<p>In an application, the hashes that this study chooses are this floor’s hash: everything in Zoodles,
+its trees in a migration among them, and the hash that stands in for Tachyon’s Poseidon. A digest is
+then 48 bytes. The rehashed commitment trees of the existing pools are an exception. Their hash is
+BLAKE3 at every floor, since a longer digest would protect nothing that their leaves can use, as
+<a href="../interim-pq-protocol/shielded/commitment-tree-hash.html">their page</a> explains. The hashes that a statement inherits are unchanged:
+ZIP 2005’s key hash, Ironwood’s BLAKE2b calls and Sinsemilla, a hardware wallet’s statement, and a
+signature scheme’s own hash.</p>
 <p>The frontier page’s <a href="../proof-systems/pcs-frontier.html#hashes-in-circuits">choice of hashes</a> gives two other
 readings of this floor, for comparison with that one. With the box “SHA3-384 as 192-bit hash”
 ticked, the hash is SHA3-384. Its capacity is 768 bits, and in Kishu its permutation
@@ -575,7 +577,7 @@ for module lattices. Des. Codes Cryptogr. 75(3), 2015.
 <li><a id="ref-matzov22"></a>[MATZOV22] MATZOV. Report on the security of LWE: improved dual lattice
 attack. Zenodo, 2022.</li>
 </ul>
-<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

@@ -9,7 +9,7 @@
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
   recursion. Two hash-based schemes are one proof with no accumulation: Hinoki, a measured prototype
   of BitZ with BEEP behind Halo 2's circuits, and Tanuki, an estimated variant of it with Kishu's
-  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/fe5b1c7feb1c35479829c80e0a192b56e625003d"><code>fe5b1c7</code></a> of the model.</p>
+  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/707341860ddd11569f3f3774645870f215caa063"><code>7073418</code></a> of the model.</p>
   <div class="top">
   <div id="plot"></div>
   <div class="controls">
@@ -49,6 +49,9 @@
         <option value="recovery_shared2">a transaction with 2 Ironwood recovery inputs under one key</option>
         <option value="recovery_shared4">a transaction with 4 Ironwood recovery inputs under one key</option>
         <option value="ironwood_joinsplit" selected>an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
+        <option value="sprout_to_ironwood">a SproutToIronwood: 2 Sprout notes in, 2 Ironwood notes out</option>
+        <option value="sapling_to_ironwood">a SaplingToIronwood: 2 Sapling notes in, 2 Ironwood notes out</option>
+        <option value="orchard_to_ironwood">an OrchardToIronwood: 2 Orchard notes in, 2 Ironwood notes out</option>
         <option value="tachyon_zoodles1">a migration: 1 Tachyon recovery input, 1 Zoodles output</option>
         <option value="tachyon_zoodles4">a migration: 4 Tachyon recovery inputs, 1 Zoodles output</option>
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
@@ -303,6 +306,8 @@
   applications are:</p>
   <ul>
     <li>an IronwoodJoinSplit, the default: two Ironwood notes in under one key, and two out;</li>
+    <li>a SproutToIronwood, a SaplingToIronwood, or an OrchardToIronwood: two notes of that pool
+    in, and two Ironwood notes out;</li>
     <li>the Ironwood recovery circuit, or a transaction with four recovery inputs, or with two or
     four under one key;</li>
     <li>a migration to Zoodles, with one or four Tachyon or Ironwood recovery inputs and one Zoodles
@@ -1857,7 +1862,7 @@
   prices those units alike, which it does. The families whose witness values are field elements keep the three-bit
   windows of the circuits as written, and their circuits are not optimized again here.</p>
   <p><!--guard:window_choice_gains:e457c9-->Of
-  the <!--fig:window_choice_apps-->15<!--/fig--> applications with such multiplications,
+  the <!--fig:window_choice_apps-->18<!--/fig--> applications with such multiplications,
   <!--fig:window_choice_wider_zk-->6<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
   up to <!--fig:window_choice_gain_zk_pct_max-->3.1<!--/fig-->% over the circuit's own windows. Without zero
   knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->6.0<!--/fig-->%. With zero knowledge the single recovery
@@ -2069,7 +2074,7 @@
   from what it opens, so it must open something that does not depend on the witness.
   <!--guard:opening_most_of_ironwood_joinsplit:9694bd-->For the IronwoodJoinSplit in one Kishu step with zero knowledge the opening
   is <!--fig:tx_ironwood_joinsplit_one_step_opening_s-->0.234<!--/fig-->&nbsp;s of <!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig-->&nbsp;s at the 147‑bit floor,
-  and <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.275<!--/fig-->&nbsp;s of <!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.439<!--/fig-->&nbsp;s at the 170‑bit floor: more than
+  and <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.263<!--/fig-->&nbsp;s of <!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.384<!--/fig-->&nbsp;s at the 170‑bit floor: more than
   half.<!--/guard--></p>
   <p>The model does not extrapolate. <!--guard:opening_measured_for_kishu:3eca8b-->Every Kishu
   configuration's opening is between measured shapes. A masked accumulator of Akita's own fields

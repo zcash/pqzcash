@@ -61,7 +61,7 @@ function txShort(side) {
 // alone or as a migration's input (the migrations' names start with their pool's).
 let userHeader = 2, lastForced = false;  // the header chosen on the control, kept through a forced spell
 function forcedHeader() {
-  return txSides().some(side => { const app = txSelect(side).value; return app.startsWith('tachyon') || app.startsWith('recovery') || app.startsWith('ironwood'); });
+  return txSides().some(side => { const app = txSelect(side).value; return app.startsWith('tachyon') || app.startsWith('recovery') || app.startsWith('ironwood') || app.startsWith('sprout') || app.startsWith('sapling') || app.startsWith('orchard'); });
 }
 // A step-rank box covers the step lengths from 2^rank up to, but not including, 2^(rank + 1):
 // Kishu's configurations are at eight lengths to a doubling, so their step ranks are not whole.

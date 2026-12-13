@@ -584,3 +584,9 @@ table.compact td,
 table.compact thead th {
     padding: 3px 8px;
 }
+
+/* Items of a list in a page's text are set a little apart, so that an item whose first or last
+   line holds math with stacked subscripts and superscripts does not touch its neighbour. */
+.content main li + li {
+    margin-block-start: 0.3em;
+}

@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-ca733b26.css">
+        <link rel="stylesheet" href="../custom-3a01e058.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-2301f84b.js";
+            window.path_to_searchindex_js = "../searchindex-ac734626.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-21509724.js"></script>
+        <script src="../toc-573c4ebe.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -263,6 +263,16 @@ estimates can probably be improved on.</p>
 <tr><td>A recovery transaction of one input</td><td>limbs</td><td style="text-align: right">4.51 million</td><td style="text-align: right">14 ms</td><td style="text-align: right">74 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">38 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">10 ms</td><td style="text-align: right">277 ms</td><td style="text-align: right">71 kbytes</td></tr>
 
 <tr><td>A recovery transaction of one input</td><td>fingerprint</td><td style="text-align: right">1.58 million</td><td style="text-align: right">5 ms</td><td style="text-align: right">27 ms</td><td style="text-align: right">15 ms</td><td style="text-align: right">13 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">7 ms</td><td style="text-align: right">99 ms</td><td style="text-align: right">59 kbytes</td></tr>
+
+<tr><td>A SproutToIronwood</td><td>limbs</td><td style="text-align: right">2.99 million</td><td style="text-align: right">9 ms</td><td style="text-align: right">50 ms</td><td style="text-align: right">30 ms</td><td style="text-align: right">25 ms</td><td style="text-align: right">33 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">12 ms</td><td style="text-align: right">174 ms</td><td style="text-align: right">65 kbytes</td></tr>
+
+<tr><td>A SproutToIronwood</td><td>fingerprint</td><td style="text-align: right">1.47 million</td><td style="text-align: right">5 ms</td><td style="text-align: right">25 ms</td><td style="text-align: right">15 ms</td><td style="text-align: right">12 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">11 ms</td><td style="text-align: right">99 ms</td><td style="text-align: right">59 kbytes</td></tr>
+
+<tr><td>A SaplingToIronwood</td><td>fingerprint</td><td style="text-align: right">6.05 million</td><td style="text-align: right">19 ms</td><td style="text-align: right">100 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">51 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">14 ms</td><td style="text-align: right">324 ms</td><td style="text-align: right">71 kbytes</td></tr>
+
+<tr><td>An OrchardToIronwood</td><td>limbs</td><td style="text-align: right">14.6 million</td><td style="text-align: right">46 ms</td><td style="text-align: right">240 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">123 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">31 ms</td><td style="text-align: right">705 ms</td><td style="text-align: right">76 kbytes</td></tr>
+
+<tr><td>An OrchardToIronwood</td><td>fingerprint</td><td style="text-align: right">4.91 million</td><td style="text-align: right">16 ms</td><td style="text-align: right">81 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">41 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">20 ms</td><td style="text-align: right">298 ms</td><td style="text-align: right">71 kbytes</td></tr>
 
 <tr><td>A Bonsai verifier</td><td>none in it</td><td style="text-align: right">16.5 million</td><td style="text-align: right">52 ms</td><td style="text-align: right">271 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">140 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">113 ms</td><td style="text-align: right">841 ms</td><td style="text-align: right">76 kbytes</td></tr>
 
@@ -568,7 +578,7 @@ home for the hashes. Whether a sum-check made for single bits would change that 
 <li><strong>Padding.</strong> As for Hinoki, the measurements do not say whether a cost follows the bits in use
 or the length that they are padded to.</li>
 </ul>
-<script class="todo-data" type="application/json">["interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
