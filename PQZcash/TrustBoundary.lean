@@ -1,9 +1,8 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
-import PQZcash.Hinoki.Blake3
+import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
-import PQZcash.Oracle.Random
 import PQZcash.Polynomial.SchwartzZippel
 
 /-!
@@ -102,3 +101,20 @@ assert_computable PQZcash.Oracle.Collision.mono
 
 assert_axioms PQZcash.Hinoki.blake3Input_injective
 assert_axioms PQZcash.Hinoki.getElem_bindingWeightBytes
+assert_axioms PQZcash.Hinoki.Transcript.Valid.absorb
+assert_axioms PQZcash.Hinoki.Transcript.Valid.sample
+assert_axioms PQZcash.Hinoki.Transcript.digestQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.sampleQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.digestQuery_ne_sampleQuery
+assert_axioms PQZcash.Hinoki.Transcript.workQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.circuitWorkQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.of_checkWork
+assert_axioms PQZcash.Hinoki.Transcript.of_checkCircuitWork
+assert_axioms PQZcash.Hinoki.Transcript.leadingZeros_prob
+assert_axioms PQZcash.Hinoki.Transcript.work_prob_le
+assert_axioms PQZcash.Hinoki.Transcript.checkWork_prob_le
+assert_axioms PQZcash.Hinoki.Transcript.checkCircuitWork_prob_le
+assert_computable PQZcash.Hinoki.Transcript.collisionOfContexts +choice
+assert_axioms PQZcash.Hinoki.Transcript.ncard_half_fibre
+assert_axioms PQZcash.Hinoki.Transcript.runTables_chainGame
+assert_axioms PQZcash.Hinoki.Transcript.chain_prob_le
