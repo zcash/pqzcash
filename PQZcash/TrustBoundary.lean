@@ -2,6 +2,7 @@ import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
 import PQZcash.Meta.AxiomCheck
+import PQZcash.Polynomial.SchwartzZippel
 
 /-!
 # Trust boundary, build-checked
@@ -71,3 +72,11 @@ assert_axioms BF128Ghash.toQuot_mul
 
 -- The Pallas base field is CompElliptic's `PallasBaseField`, the integers modulo this prime.
 assert_axioms CompElliptic.Fields.Pasta.PALLAS_BASE_is_prime
+
+/-! ## Multilinear extensions (`PQZcash/Polynomial/`) -/
+
+assert_axioms PQZcash.Polynomial.degreeOf_extension_le
+assert_axioms PQZcash.Polynomial.eval_extension
+assert_axioms PQZcash.Polynomial.eval_vertex
+assert_axioms PQZcash.Polynomial.multilinear_vanishing_prob_le
+assert_axioms PQZcash.Polynomial.extension_agreement_prob_le
