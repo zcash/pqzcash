@@ -102,6 +102,7 @@ assert_computable PQZcash.Oracle.Collision.mono
 
 assert_axioms PQZcash.Hinoki.blake3Input_injective
 assert_axioms PQZcash.Hinoki.getElem_bindingWeightBytes
+assert_axioms PQZcash.Hinoki.Transcript.absorbAll_eq_foldl
 assert_axioms PQZcash.Hinoki.Transcript.Valid.absorb
 assert_axioms PQZcash.Hinoki.Transcript.Valid.sample
 assert_axioms PQZcash.Hinoki.Transcript.digestQuery_inj
