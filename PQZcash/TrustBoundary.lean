@@ -1,6 +1,7 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
+import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
 import PQZcash.Polynomial.SchwartzZippel
@@ -118,3 +119,6 @@ assert_computable PQZcash.Hinoki.Transcript.collisionOfContexts +choice
 assert_axioms PQZcash.Hinoki.Transcript.ncard_half_fibre
 assert_axioms PQZcash.Hinoki.Transcript.runTables_chainGame
 assert_axioms PQZcash.Hinoki.Transcript.chain_prob_le
+assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
+assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
+assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
