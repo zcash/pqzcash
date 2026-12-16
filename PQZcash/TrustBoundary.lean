@@ -1,3 +1,6 @@
+import CompElliptic.Fields.Pasta
+import PQZcash.Fields.Binary128
+import PQZcash.Fields.Fp64
 import PQZcash.Meta.AxiomCheck
 
 /-!
@@ -46,6 +49,25 @@ markers `_error_bound`, `_finite_security`, `_prob_le` (or its other spellings `
 `_probability_bound`), or `_capstone`. A marker counts in any position, so qualifying a claim —
 `_prob_le_of_<premise>`, `_prob_le_at_<instance>`, `_measure_le_for` — never retires its pin.
 
-No entry is recorded yet, because no theorem is proved yet. Entries are grouped under a heading for
-the layer they belong to as that layer lands.
+Entries are grouped under a heading for the layer they belong to as that layer lands.
 -/
+
+/-! ## Fields (`PQZcash/Fields/`) -/
+
+assert_axioms PQZcash.Fields.Fp64.modulus_prime
+assert_axioms PQZcash.Fields.Fp64.two_not_isSquare
+assert_axioms PQZcash.Fields.Fp64.extensionParams_poly_irreducible
+assert_axioms PQZcash.Fields.Fp64.card_Fq2
+assert_axioms PQZcash.Fields.Fp64.ofCoordinates_mul
+
+assert_axioms PQZcash.Fields.F128.reduction
+assert_axioms PQZcash.Fields.F128.card
+-- CompPoly's field laws for `F128`, which rest on its certificate that the polynomial is
+-- irreducible. Pinned here so that a change of the CompPoly revision cannot weaken them.
+assert_axioms BF128Ghash.instFieldConcreteBF128Ghash
+assert_axioms BF128Ghash.toQuot_injective
+assert_axioms BF128Ghash.toQuot_add
+assert_axioms BF128Ghash.toQuot_mul
+
+-- The Pallas base field is CompElliptic's `PallasBaseField`, the integers modulo this prime.
+assert_axioms CompElliptic.Fields.Pasta.PALLAS_BASE_is_prime
