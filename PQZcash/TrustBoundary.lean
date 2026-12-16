@@ -1,6 +1,7 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
+import PQZcash.Hinoki.Blake3
 import PQZcash.Meta.AxiomCheck
 import PQZcash.Oracle.Random
 import PQZcash.Polynomial.SchwartzZippel
@@ -96,3 +97,8 @@ assert_axioms PQZcash.Oracle.MultiOracleComp.projCollision_prob_le
 assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_projCollision
 assert_computable PQZcash.Oracle.ProjCollision.mono
 assert_computable PQZcash.Oracle.Collision.mono
+
+/-! ## Hinoki's transcripts and Merkle trees (`PQZcash/Hinoki/`) -/
+
+assert_axioms PQZcash.Hinoki.blake3Input_injective
+assert_axioms PQZcash.Hinoki.getElem_bindingWeightBytes
