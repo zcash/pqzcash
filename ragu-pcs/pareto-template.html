@@ -364,7 +364,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   <h3 id="tolerance">Tolerance</h3>
   <p>Dominance is taken to a tolerance, <!--fig:frontier_tolerance_pct-->2<!--/fig-->% by default.
   This is ε-dominance <a href="#ref-ltdz02">[LTDZ02]</a>: a configuration ε-dominates another when
-  it is no more than the tolerance worse on every measure, and no worse on the three requirements.
+  it is no more than the tolerance worse on every measure, and no worse on the requirements.
   So a step rank that buys a hair less proof is not thereby a different choice. The tolerance is
   selectable under Frontier: exact, 2%, or 5%.</p>
   <p>The frontier is built without a grid, which would keep two configurations that are within the
@@ -478,7 +478,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   The <a href="#transaction-prover">Transaction prover section</a> below gives each application's
   cost in each arithmetization.</p>
   <h3 id="changes">Parameter changes against design changes</h3>
-  <p>The changes a configuration needs are the third requirement and work the same way, in the order
+  <p>The changes a configuration needs are the fourth requirement and work the same way, in the order
   of <a href="#frontier-table">the table's Changes needed column</a>: parameters only, then changes
   to Ragu's code, then changes to its design. A configuration is dominated only by one that needs no
   more, so a design change never removes a parameter-only configuration from the frontier, for
@@ -1946,7 +1946,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   <p>A deployment may do without proof-carrying data. A transaction is then one proof,
   so only the configurations that prove it in one step can be used. Such a configuration may take
   longer than one with shorter steps. So that it is not hidden, the dominance test counts taking
-  one step as a requirement, beside the other three: a configuration that proves the chosen
+  one step as a requirement, beside the other four: a configuration that proves the chosen
   transaction in one step is not dominated by one that takes more.</p>
   <p>The checkbox under the application lists selects such a deployment, and is ticked by default. It
   keeps only the
