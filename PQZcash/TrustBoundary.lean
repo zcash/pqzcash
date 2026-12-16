@@ -2,6 +2,7 @@ import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
 import PQZcash.Meta.AxiomCheck
+import PQZcash.Oracle.Random
 import PQZcash.Polynomial.SchwartzZippel
 
 /-!
@@ -80,3 +81,18 @@ assert_axioms PQZcash.Polynomial.eval_extension
 assert_axioms PQZcash.Polynomial.eval_vertex
 assert_axioms PQZcash.Polynomial.multilinear_vanishing_prob_le
 assert_axioms PQZcash.Polynomial.extension_agreement_prob_le
+
+/-! ## Random oracles (`PQZcash/Oracle/`) -/
+
+assert_axioms PQZcash.Oracle.MultiOracleComp.QueryBound.mono
+assert_axioms PQZcash.Oracle.MultiOracleComp.QueryBound.bind
+assert_axioms PQZcash.Oracle.MultiOracleComp.runTables_of_mem_support
+assert_axioms PQZcash.Oracle.MultiOracleComp.exists_tables_of_mem_support
+assert_axioms PQZcash.Oracle.MultiOracleComp.hits_prob_le
+assert_axioms PQZcash.Oracle.MultiOracleComp.collision_prob_le
+assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_collision
+assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_hit
+assert_axioms PQZcash.Oracle.MultiOracleComp.projCollision_prob_le
+assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_projCollision
+assert_computable PQZcash.Oracle.ProjCollision.mono
+assert_computable PQZcash.Oracle.Collision.mono
