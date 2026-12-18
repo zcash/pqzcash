@@ -1,0 +1,96 @@
+# Provenance of the fixtures
+
+Every `Fixture.lean` under this directory is generated. None is edited by hand, and
+`scripts/check_fixture_manifest.sh` checks each against its digest in `MANIFEST.tsv`.
+
+## Pins
+
+The pins are in `scripts/regenerate-fingerprint-fixtures.sh`, and nowhere else.
+
+| Source | Commit | Branch |
+| --- | --- | --- |
+| [zcash/orchard](https://github.com/zcash/orchard) | `f2df96c35ab5dd72b5dcd371097825218b8e736b` | `recovery-fingerprint-verifier` |
+| [zcash/halo2](https://github.com/zcash/halo2) | `2c083931f40ab48c20822eb5be45ec69685f28e2` | `hinoki-fingerprint-verifier` |
+
+Orchard pins the three Halo 2 crates to that commit in its `Cargo.toml`, and the script asserts
+that orchard's `Cargo.lock` resolves `halo2_proofs` to it through the canonical URL. The Halo 2
+commit is the capture tooling on top of the gadgets branch that the Recovery circuit needs.
+
+The branches are movable and the commits are not. The script fetches a pin by its SHA when its
+branch has moved past it.
+
+## How a capture is made
+
+Orchard's `recovery-fingerprint` feature gates the test drivers in
+`src/circuit/recovery/fingerprint.rs`, one for each capture. Each builds the Recovery key, which
+fails unless the key has the digest in `src/circuit_data/circuit_description_ironwood_recovery`,
+and reads the stored test case `src/circuit_data/circuit_proof_test_case_ironwood_recovery.bin`:
+an anchor, the public inputs and an honest proof. It then calls a Halo 2 exporter on the proof.
+
+| Capture | Driver | Proof |
+| --- | --- | --- |
+| `Recovery/Honest` | `recovery_fingerprint_capture` | The stored proof. |
+| `Recovery/RejectedInstance` | `recovery_fingerprint_capture_rejected_instance` | The stored proof, on the stored public inputs with the first limb of the anchor set to `2^128`. |
+| `Recovery/RejectedWork` | `recovery_fingerprint_capture_rejected_work` | The stored proof with byte 96, the first byte of the nonce, changed in its lowest bit. |
+| `Recovery/RejectedPallasReduction` | `recovery_fingerprint_capture_rejected_pallas_reduction` | The stored proof with the first byte that the Pallas reduction reads changed in its lowest bit. |
+| `Recovery/RejectedBitSumcheck` | `recovery_fingerprint_capture_rejected_bit_sumcheck` | The same for the bit sumcheck. |
+| `Recovery/RejectedFp64Reduction` | `recovery_fingerprint_capture_rejected_fp64_reduction` | The same for the BitZ reduction. |
+| `Recovery/RejectedRingSwitch` | `recovery_fingerprint_capture_rejected_ring_switch` | The same for the ring switch. |
+| `Recovery/RejectedEncoding` | `recovery_fingerprint_capture_rejected_encoding` | The stored proof with the top bit set in the last byte of the Pallas reduction's first field element. |
+| `Recovery/RejectedRange` | `recovery_fingerprint_capture_rejected_range` | The stored proof with the top bit set in the last byte of the bit sumcheck's first column. |
+| `Recovery/RejectedTrace` | `recovery_fingerprint_capture_rejected_trace` | The stored proof with the top bit changed in the last byte of the first value of the ring switch's trace packing. The driver finds the value from the end of the ring switch's part. |
+| `Recovery/RejectedEquation` | `recovery_fingerprint_capture_rejected_equation` | The stored proof with the first byte of the last element of BEEP's final message changed in its lowest bit. The driver finds the final message from the end of the proof, and checks that every hash check of the run passes. |
+| `Recovery/RejectedOpening` | `recovery_fingerprint_capture_rejected_opening` | The stored proof with its last byte, which is in a salt, changed in its lowest bit. |
+
+The drivers of the middle stages take their offsets from Halo 2's `HinokiProof::stage_offset`.
+Each checks that its run stops in its stage: the four that change a first message at a proof of
+work, and the three that change the top bit of a value with no hash check failed. One more
+driver, `recovery_fingerprint_key`, writes the Recovery key itself, which is too large to commit.
+See "The key" below.
+
+The exporter decodes the proof, checks that it encodes back to the same bytes, runs the verifier
+under a recording session, and renders what was recorded. It fails unless the run has the mode of
+the exporter, accepted or rejected, and unless the `blake3` crate reproduces every recorded hash
+from the recorded inputs.
+
+## Why regeneration is exact
+
+No driver proves anything. The verifier is a function of the key, the public inputs and the
+proof, and it draws no randomness, so a capture is too. The stored proof is a file in orchard's
+tree, the key is pinned by its digest, and the exporter emits its fields in a fixed order. A
+difference between a regenerated capture and the committed one therefore means that the committed
+file or a pin changed.
+
+## Regenerating
+
+```sh
+scripts/regenerate-fingerprint-fixtures.sh              # regenerate and compare
+scripts/regenerate-fingerprint-fixtures.sh --check-set  # only the repo-local checks
+scripts/regenerate-fingerprint-fixtures.sh --update     # write the captures in place
+scripts/regenerate-fingerprint-fixtures.sh --key .lake/recovery.key  # and write the key
+```
+
+Set `REGEN_WORK_DIR` to keep the orchard checkout and its build between runs, and `ORCHARD_SRC`
+to clone orchard from a local checkout that has the pinned commit. The script builds into that
+checkout's own target directory, and empties its output directory before each run, so a run
+compares only what it built and wrote itself. A relative `--key` path is taken from the directory
+that the script is run from, and `.gitignore` leaves out any `*.key` file.
+
+To move a pin, change it in the script, run the script with `--update`, write the new digests and
+commits into `MANIFEST.tsv` (`shasum -a 256`), update the table above, and build `FixtureCheck`.
+A capture whose exporter output changed shape needs `PQZcash/Hinoki/Capture.lean` changed with it.
+
+## The key
+
+The key holds the compiled Recovery circuit, 292 MB, so the fixtures carry its two digests and
+the key is generated, never committed. `--key PATH` writes it from the same pinned run, as halo2's
+`HinokiKey::export_key` lays it out: what the key digest hashes, then what the circuit digest
+hashes, each behind its length. The driver checks that the first hashes to the digest that orchard
+pins, and halo2's exporter that each hashes to its digest.
+
+`lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean PATH` then loads it in Lean and checks
+that it is the key of every fixture: the domain, the circuit digest, the grid and the frame are the
+fixtures', and the compiled circuit has their instance columns and fits their grid. CI runs both
+after regenerating the fixtures. Until Lean computes BLAKE3, nothing in Lean checks that the
+compiled circuit in the file hashes to the circuit digest; the Rust side checks it when it writes
+the file.
