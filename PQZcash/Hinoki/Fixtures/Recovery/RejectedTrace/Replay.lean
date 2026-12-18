@@ -1,0 +1,71 @@
+import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedTrace.Fixture
+import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
+
+/-!
+# The model against a Recovery proof with a value whose trace is not zero
+
+`Fixture.lean` is the Rust verifier's run on the stored Recovery proof with the top bit changed in
+the first value of the ring switch's trace packing. The ring switch ends with 128 such values, and
+each must have trace zero over the field of two elements. The changed value has trace one
+(`capture_refused`), where each value of the accepted run has trace zero
+(`Honest.capture_traceZero`). The ring switch absorbs it and refuses it, with every hash check
+passed.
+
+The run gets through the binary circuit, the batching and the ring switch's sumcheck, so it has the
+binary and the batched claim and the binding weights, which the run with a wrong ring-switch message
+does not get to. No hash check records the refusal: the ring switch's transcript ends with the value
+that it absorbed.
+-/
+
+namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedTrace
+
+open PQZcash.Hinoki PQZcash.Hinoki.Capture
+
+/-- The run is of the pinned Recovery key. -/
+theorem capture_key : capture.key.keyDigest = pinnedKeyDigest := rfl
+
+/-- **The model replays the run.** The three transcripts of the model hash the bytes that the Rust
+hashed, the model accepts every proof of work on the same hash input, and it reads the binding
+weights as the Rust did. -/
+theorem capture_replays : capture.replays = true := by native_decide
+
+/-- **The run is bound to its statement.** The circuit transcript starts with the header that the
+key, the public inputs and the proof give, both reductions start with the context that the circuit
+transcript sampled last, the proof's commitment and the key's grid and parameters, and the binding
+weights expand the seed that the ring switch sampled for them. -/
+theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
+
+/-- **The stages agree with the run**: it stopped in the ring switch with no failed hash check, with
+every claim up to the batched one and nothing of the opening. -/
+theorem capture_stagesAgree : capture.stagesAgree = true := by decide +kernel
+
+/-- **The tables of the sum claims agree with their fingerprints, and the arithmetic claim with its
+evaluation.** The column tables are held in full, and each evaluates to its fingerprint. -/
+theorem capture_tablesAgree : capture.tablesAgree = true := by native_decide
+
+/-- **The batched claim is the arithmetic claim plus the binary one**, scaled by the challenge that
+the ring switch sampled after it absorbed their two targets: in the target, the evaluation and the
+mask weights. The binary claim has no table, so the batched claim has the terms of the arithmetic
+one. -/
+theorem capture_batchAgrees : capture.batchAgrees = true := by native_decide
+
+/-- The run ended in the ring switch after the batching: three transcripts, whose proofs of work all
+passed, the batched claim and the binding weights, the 12 tables of the arithmetic and the batched
+claim, and no packed claim. The binary claim has no table. -/
+theorem capture_stages :
+    capture.rejectedIn = some .ringSwitch
+      ∧ capture.transcripts.map (·.domain) =
+        [Context.circuitProof, .fp64Reduction, .ringSwitch].map Context.string
+      ∧ capture.transcripts.all (!·.rejectsWork) = true
+      ∧ capture.claims.batched.isSome = true ∧ capture.bindingWeights.isSome = true
+      ∧ capture.claims.packed.isNone = true ∧ capture.tables.length = 12 := by
+  decide +kernel
+
+/-- **The refused value.** The last message that the ring switch absorbed is a field element whose
+trace is one. -/
+theorem capture_refused :
+    ((capture.transcript? .ringSwitch).bind (·.absorbedLast?)).bind traceOf? = some 1 := by
+  native_decide
+
+end PQZcash.Hinoki.Fixtures.Recovery.RejectedTrace

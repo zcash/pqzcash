@@ -143,8 +143,9 @@ jobs:
       # can drift alone.
       #
       # `PQZcash` imports the top-level trust census. `MetaCheck` runs the census machinery's
-      # own negative regression suite, and `CensusCheck` asserts from the elaborated
-      # environment that every endpoint in the census files' import closure is pinned.
+      # own negative regression suite, `FixtureCheck` checks the model against the captured
+      # runs of the Rust verifier, and `CensusCheck` asserts from the elaborated environment
+      # that every endpoint in the census files' import closure is pinned.
       #
       # `--no-cache` stops Lake from trying to download a prebuilt archive of a dependency.
       # Clean sets `preferReleaseBuild` and is pinned to a revision that has no release, so
@@ -154,7 +155,7 @@ jobs:
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
         id: lake
         with:
-          build-args: "--wfail --no-cache PQZcash MetaCheck CensusCheck"
+          build-args: "--wfail --no-cache PQZcash MetaCheck FixtureCheck CensusCheck"
           # Caching is handled by the explicit layered restore/save steps
           # around this action; see the caching comment above.
           use-github-cache: "false"

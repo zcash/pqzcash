@@ -1,4 +1,16 @@
 import PQZcash.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.Honest.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedEncoding.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedRange.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedTrace.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedEquation.TrustBoundary
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedOpening.TrustBoundary
 
 /-!
 # Endpoint-census completeness at the elaborated environment

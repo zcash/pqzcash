@@ -1,0 +1,62 @@
+import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedEquation.Fixture
+import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
+
+/-!
+# The model against a Recovery proof with a wrong final message
+
+`Fixture.lean` is the Rust verifier's run on the stored Recovery proof with one bit of BEEP's final
+message changed. At its last level BEEP checks that the inner product of its weights with the
+final message is its running claim, which is an equation and not a hash check. The verifier gets
+through every transcript, every proof of work and the first Merkle check, and rejects at that
+equation.
+
+The run is one of the five rejections that no hash check records, and the only one of them in the
+opening. A Lean verifier has to reject it at the same stage, and the transcripts here say how far
+the run got: the BEEP transcript ends with the final message that it absorbed
+(`capture_finalMessage`).
+-/
+
+namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedEquation
+
+open PQZcash.Hinoki PQZcash.Hinoki.Capture
+
+/-- The run is of the pinned Recovery key. -/
+theorem capture_key : capture.key.keyDigest = pinnedKeyDigest := rfl
+
+/-- **The model replays the run.** Every transcript of the model hashes the bytes that the Rust
+hashed, and the model accepts every proof of work and the first Merkle check, on the same
+inputs. -/
+theorem capture_replays : capture.replays = true := by native_decide
+
+/-- **The run is bound to its statement**, as the accepted run is. -/
+theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
+
+/-- **The stages agree with the run**: it stopped in the opening. -/
+theorem capture_stagesAgree : capture.stagesAgree = true := by decide +kernel
+
+/-- **The tables of the sum claims agree with their fingerprints, and the arithmetic claim with its
+evaluation.** -/
+theorem capture_tablesAgree : capture.tablesAgree = true := by native_decide
+
+/-- **The batched claim is the arithmetic claim plus the binary one**, scaled by the challenge that
+the ring switch sampled, as in the accepted run. -/
+theorem capture_batchAgrees : capture.batchAgrees = true := by native_decide
+
+/-- The run stopped in the opening with no hash check failed: every proof of work passed, the one
+Merkle check that it made passed, and only the first level handed on its claim. -/
+theorem capture_stages :
+    capture.rejectedIn = some .opening
+      ∧ capture.transcripts.all (!·.rejectsWork) = true
+      ∧ capture.openings.map (·.accepted) = [true]
+      ∧ capture.claims.levels.length = 1 := by
+  decide +kernel
+
+/-- The run stopped at BEEP's check of its final message: the last thing that the BEEP transcript
+did was to absorb the 256 elements of that message. The accepted run goes on from there to a proof
+of work. -/
+theorem capture_finalMessage :
+    (capture.transcript? .opening).bind (·.events.getLast?) = some (.absorbs 16 256) := by
+  decide +kernel
+
+end PQZcash.Hinoki.Fixtures.Recovery.RejectedEquation
