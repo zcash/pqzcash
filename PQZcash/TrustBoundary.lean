@@ -1,9 +1,12 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
+import PQZcash.Hinoki.Capture.Fingerprint
+import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
+import PQZcash.Polynomial.MultilinearFold
 import PQZcash.Polynomial.SchwartzZippel
 
 /-!
@@ -123,3 +126,41 @@ assert_axioms PQZcash.Hinoki.Transcript.chain_prob_le
 assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
 assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
 assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
+
+/-! ## Captures of the Rust verifier (`PQZcash/Hinoki/Capture/`) -/
+
+-- The checks that the fixtures under `PQZcash/Hinoki/Fixtures/` run by `native_decide`. Each
+-- fixture's own `TrustBoundary.lean` accounts for that compiler trust. These entries bound what
+-- the compiled code is: definitions of this library, with none of them replaced.
+assert_computable PQZcash.Hinoki.Capture.replays +choice
+assert_computable PQZcash.Hinoki.Capture.bindsStatement +choice
+assert_computable PQZcash.Hinoki.Capture.openedWeights
+assert_computable PQZcash.Hinoki.Capture.stagesAgree
+assert_computable PQZcash.Hinoki.Capture.tablesAgree +choice
+assert_computable PQZcash.Hinoki.Capture.batchAgrees +choice
+
+-- What the fixtures read a refused value with.
+assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
+assert_computable PQZcash.Hinoki.Capture.firstColumn?
+assert_computable PQZcash.Hinoki.Capture.traceOf?
+assert_computable PQZcash.Hinoki.Capture.reductionStream?
+assert_computable PQZcash.Hinoki.Capture.TranscriptCapture.absorbedLast?
+assert_computable PQZcash.Hinoki.Capture.TranscriptCapture.run?
+
+-- The fingerprint of a table is the evaluation of its multilinear extension
+-- (`PQZcash/Hinoki/Capture/Fingerprint.lean`), so the Schwartz–Zippel bound above is a bound on
+-- fingerprints: over any finite field of characteristic two, and with the size of Hinoki's field
+-- written out.
+assert_axioms PQZcash.Polynomial.multilinear_eq_eval
+assert_axioms PQZcash.Polynomial.multilinear_agreement_prob_le
+assert_axioms PQZcash.Hinoki.Capture.fingerprint_agreement_prob_le
+
+-- The evaluation of a sum claim's weights over the grid is taken term by term
+-- (`PQZcash/Polynomial/MultilinearFold.lean`): a term's is the product of its two tables'
+-- evaluations, and the evaluation is additive over terms.
+assert_axioms PQZcash.Polynomial.multilinear_grid
+assert_axioms PQZcash.Polynomial.multilinear_zipWith_add
+
+-- A capture that is not well formed does not replay. A fixture's test of a malformed capture
+-- gets the second fact from the first by this, in place of a second computation.
+assert_axioms PQZcash.Hinoki.Capture.replays_eq_false_of_not_wellFormed
