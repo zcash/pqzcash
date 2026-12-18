@@ -76,7 +76,7 @@ of that order, or concurrently, where it makes sense.
   copy of them.
 - [x] Port the trust discipline: `assert_axioms` and `assert_computable`, a `TrustBoundary`
   census, the census scripts, and CI.
-- [ ] A fixtures workflow, as in Ironwood: CI regenerates every Rust-to-Lean fixture from the
+- [x] A fixtures workflow, as in Ironwood: CI regenerates every Rust-to-Lean fixture from the
   pinned revisions and fails on any difference.
 - [x] Fields and polynomials: $\mathbb{F}_{2^{128}}$, $\mathbb{F}_{q^2}$ with $q = 2^{64} - 59$,
   and the Pallas base field; multilinear extensions and the Schwartz–Zippel lemma.
@@ -97,6 +97,9 @@ of that order, or concurrently, where it makes sense.
 - [ ] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
+  `Capture.circuitHeader` states this header, and the fixtures compare it with the Rust on every
+  captured run, where it is all that the transcript absorbs before its first challenge. The Lean
+  verifier that absorbs it is not written.
 - [ ] A soundness lemma for each reduction, bottom-up:
   - [ ] sumcheck (the Pallas gate, fp64 bit, and binary instances);
   - [ ] split lookups;
@@ -122,6 +125,23 @@ of that order, or concurrently, where it makes sense.
 - [ ] Rust-to-Lean fingerprint fixtures on captured proofs, both honest and negative. These also
   have to cover what no proof can check in the transcripts and Merkle trees: the context strings
   and the order of the bytes.
+  - [x] Captures of the Rust verifier on the recovery proof, one accepted and eleven rejected,
+    regenerated in CI. The model replays each: the bytes that every transcript hashes, in order,
+    and the inputs and the decision of every proof of work and Merkle check. Each capture records
+    the stage at which its run stopped. Between them the rejected runs stop in every stage, and
+    five are rejected with every hash check passed: at public inputs that the key does not take,
+    a field element that is not canonical, a column out of range, a trace that is not zero, and
+    an equation.
+  - [ ] The context strings. A replay reads its hashes from the capture, so comparing them needs
+    BLAKE3 computed in Lean.
+  - [ ] The key file checked against the two digests that the captures carry. The Lean loader
+    compares what it reads of the file with a capture's key, and checking the digests needs BLAKE3
+    computed in Lean.
+  - [ ] The key loader reading the whole compiled circuit, so that it also compares the flag for
+    compact proofs of work and the numbers of packed and data words with the captures.
+  - [ ] The claims of each stage, compared with the Lean verifier. The captures carry them, down
+    to the packed claim that BEEP opens, with each table of a sum claim by its multilinear
+    fingerprint and the weights of each sum claim by their evaluation at the same point.
 
 ### Circuit track
 
