@@ -78,11 +78,16 @@ of that order, or concurrently, where it makes sense.
   census, the census scripts, and CI.
 - [ ] A fixtures workflow, as in Ironwood: CI regenerates every Rust-to-Lean fixture from the
   pinned revisions and fails on any difference.
-- [ ] Fields and polynomials: $\mathbb{F}_{2^{128}}$, $\mathbb{F}_{q^2}$ with $q = 2^{64} - 59$,
+- [x] Fields and polynomials: $\mathbb{F}_{2^{128}}$, $\mathbb{F}_{q^2}$ with $q = 2^{64} - 59$,
   and the Pallas base field; multilinear extensions and the Schwartz–Zippel lemma.
-- [ ] BLAKE3 modelled as independent random oracles, one for the transcript and grinding and one
+- [x] BLAKE3 modelled as independent random oracles, one for the transcript and grinding and one
   for each Merkle domain (leaf, node, and salted leaf); a Fiat–Shamir transcript with grinding;
-  Merkle trees, with a collision returned as computed break data.
+  Merkle trees, with a collision returned as computed break data. The verifier never uses the
+  oracle for unsalted leaves, which only Hinoki's tests hash.
+- [x] A fifth oracle, for the random weights that tie the Pallas circuit to the binary circuit.
+  The verifier samples a 32-byte seed from the transcript and expands it with BLAKE3's keyed mode,
+  into 16 bytes for each bound bit (`binary_sumcheck.rs`). It then checks all the bound bits with
+  one weighted sum, which is sound only if the weights are random.
 - [ ] Supporting lemmas for the pen-and-paper proofs: any standalone arguments that it is easier
   just to formalize immediately without blocking on the rest of the framework.
 
@@ -114,7 +119,9 @@ of that order, or concurrently, where it makes sense.
 - [ ] A concrete bound, as Ironwood's budgets are: $\varepsilon$ evaluated at the recovery
   `PROFILE`'s parameters (the BEEP rate and query count, the Johnson list bounds, the grinding
   bits, and the field sizes) and proved to meet a stated security level.
-- [ ] Rust-to-Lean fingerprint fixtures on captured proofs, both honest and negative.
+- [ ] Rust-to-Lean fingerprint fixtures on captured proofs, both honest and negative. These also
+  have to cover what no proof can check in the transcripts and Merkle trees: the context strings
+  and the order of the bytes.
 
 ### Circuit track
 

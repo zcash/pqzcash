@@ -24,6 +24,13 @@ git = "https://github.com/daira/CompElliptic"
 # CompElliptic main, at the merge of the module-system port (PR #41).
 rev = "0e4ea9b77811f0e1996a8105ec021a37ad275b26"
 
+[[require]]
+name = "CompPoly"
+git = "https://github.com/Verified-zkEVM/CompPoly.git"
+# The `v4.35.0` release, which is the revision that CompElliptic requires. It is named here as well
+# because `PQZcash/Fields/` builds directly on its definitions, so a bump should show in this file.
+rev = "06686e4c70939af82203af21516f8ab8a21a8051"
+
 # mathlib last, so that its pinned versions of the common transitive dependencies
 # (batteries, aesop, Qq, proofwidgets, ...) take precedence over CompPoly's.
 [[require]]

@@ -1,4 +1,10 @@
+import CompElliptic.Fields.Pasta
+import PQZcash.Fields.Binary128
+import PQZcash.Fields.Fp64
+import PQZcash.Hinoki.Merkle
+import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
+import PQZcash.Polynomial.SchwartzZippel
 
 /-!
 # Trust boundary, build-checked
@@ -46,6 +52,73 @@ markers `_error_bound`, `_finite_security`, `_prob_le` (or its other spellings `
 `_probability_bound`), or `_capstone`. A marker counts in any position, so qualifying a claim —
 `_prob_le_of_<premise>`, `_prob_le_at_<instance>`, `_measure_le_for` — never retires its pin.
 
-No entry is recorded yet, because no theorem is proved yet. Entries are grouped under a heading for
-the layer they belong to as that layer lands.
+Entries are grouped under a heading for the layer they belong to as that layer lands.
 -/
+
+/-! ## Fields (`PQZcash/Fields/`) -/
+
+assert_axioms PQZcash.Fields.Fp64.modulus_prime
+assert_axioms PQZcash.Fields.Fp64.two_not_isSquare
+assert_axioms PQZcash.Fields.Fp64.extensionParams_poly_irreducible
+assert_axioms PQZcash.Fields.Fp64.card_Fq2
+assert_axioms PQZcash.Fields.Fp64.ofCoordinates_mul
+
+assert_axioms PQZcash.Fields.F128.reduction
+assert_axioms PQZcash.Fields.F128.card
+-- CompPoly's field laws for `F128`, which rest on its certificate that the polynomial is
+-- irreducible. Pinned here so that a change of the CompPoly revision cannot weaken them.
+assert_axioms BF128Ghash.instFieldConcreteBF128Ghash
+assert_axioms BF128Ghash.toQuot_injective
+assert_axioms BF128Ghash.toQuot_add
+assert_axioms BF128Ghash.toQuot_mul
+
+-- The Pallas base field is CompElliptic's `PallasBaseField`, the integers modulo this prime.
+assert_axioms CompElliptic.Fields.Pasta.PALLAS_BASE_is_prime
+
+/-! ## Multilinear extensions (`PQZcash/Polynomial/`) -/
+
+assert_axioms PQZcash.Polynomial.degreeOf_extension_le
+assert_axioms PQZcash.Polynomial.eval_extension
+assert_axioms PQZcash.Polynomial.eval_vertex
+assert_axioms PQZcash.Polynomial.multilinear_vanishing_prob_le
+assert_axioms PQZcash.Polynomial.extension_agreement_prob_le
+
+/-! ## Random oracles (`PQZcash/Oracle/`) -/
+
+assert_axioms PQZcash.Oracle.MultiOracleComp.QueryBound.mono
+assert_axioms PQZcash.Oracle.MultiOracleComp.QueryBound.bind
+assert_axioms PQZcash.Oracle.MultiOracleComp.runTables_of_mem_support
+assert_axioms PQZcash.Oracle.MultiOracleComp.exists_tables_of_mem_support
+assert_axioms PQZcash.Oracle.MultiOracleComp.hits_prob_le
+assert_axioms PQZcash.Oracle.MultiOracleComp.collision_prob_le
+assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_collision
+assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_hit
+assert_axioms PQZcash.Oracle.MultiOracleComp.projCollision_prob_le
+assert_axioms PQZcash.Oracle.MultiOracleComp.event_prob_le_of_projCollision
+assert_computable PQZcash.Oracle.ProjCollision.mono
+assert_computable PQZcash.Oracle.Collision.mono
+
+/-! ## Hinoki's transcripts and Merkle trees (`PQZcash/Hinoki/`) -/
+
+assert_axioms PQZcash.Hinoki.blake3Input_injective
+assert_axioms PQZcash.Hinoki.getElem_bindingWeightBytes
+assert_axioms PQZcash.Hinoki.Transcript.Valid.absorb
+assert_axioms PQZcash.Hinoki.Transcript.Valid.sample
+assert_axioms PQZcash.Hinoki.Transcript.digestQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.sampleQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.digestQuery_ne_sampleQuery
+assert_axioms PQZcash.Hinoki.Transcript.workQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.circuitWorkQuery_inj
+assert_axioms PQZcash.Hinoki.Transcript.of_checkWork
+assert_axioms PQZcash.Hinoki.Transcript.of_checkCircuitWork
+assert_axioms PQZcash.Hinoki.Transcript.leadingZeros_prob
+assert_axioms PQZcash.Hinoki.Transcript.work_prob_le
+assert_axioms PQZcash.Hinoki.Transcript.checkWork_prob_le
+assert_axioms PQZcash.Hinoki.Transcript.checkCircuitWork_prob_le
+assert_computable PQZcash.Hinoki.Transcript.collisionOfContexts +choice
+assert_axioms PQZcash.Hinoki.Transcript.ncard_half_fibre
+assert_axioms PQZcash.Hinoki.Transcript.runTables_chainGame
+assert_axioms PQZcash.Hinoki.Transcript.chain_prob_le
+assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
+assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
+assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
