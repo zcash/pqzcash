@@ -19,6 +19,43 @@ repeated. [What is not argued](#what-is-not-argued) lists the gaps.
   [hash to the twist](output-rho.md) are modelled as random oracles, independent of each other
   where their inputs are separated.
 
+### What closing a pool has to mean
+
+The assumption about time is about when a note was made. So the tree that a ToIronwood statement
+spends from has to hold only notes that were made while the assumption held. It is not enough for
+a later note to have zero value.
+
+To see why, suppose that a note could still be added to a pool after the adversary can find discrete
+logarithms, provided that the earlier circuit shows its value to be zero. What the earlier circuit
+constrains is its witness. For that to say anything about the note commitment on the chain, the
+commitment has to bind the witness. For that, the commitment scheme must be binding, and the proof
+system must be knowledge sound. Neither holds against a discrete-logarithm-breaking adversary in the
+earlier protocol. It does not matter which of them fails, since the argument is the same either way:
+the commitment does not bind the witness in which the value was zero.
+
+A ToIronwood statement is designed so that both hold against such an adversary. It takes the note
+by decrypting the ciphertext, requires $\mathsf{rcm}$ to be derived from the note's seed, and is
+proved in a proof system that does not rely on discrete logarithms. But it applies that to the
+commitment as it finds it. So the note that it accepts need not be the note that the earlier
+circuit's witness held.
+
+For example, the adversary can make two notes, $n$ and $n'$, with one commitment:
+
+1. It chooses $n'$ with a value of its choice, and with $\mathsf{rcm}$ derived from the note's
+   seed. It computes the commitment of $n'$, and puts an encryption of $n'$ in the ciphertext.
+2. It shows the earlier circuit a note $n$ of value zero for that commitment. It can solve for an
+   $\mathsf{rcm}$ that opens the commitment as $n$, since the earlier circuit did not enforce how
+   $\mathsf{rcm}$ is derived. Or it can forge the proof, without any such $n$.
+
+Later, a ToIronwood statement decrypts the ciphertext to $n'$, finds that $n'$ opens the
+commitment and that its $\mathsf{rcm}$ is derived correctly, and accepts $n'$ at its value.
+
+So what the earlier circuit established about a later note says nothing about the note that a
+ToIronwood statement takes it to be. Closing a pool to note creation therefore has to mean that a
+note made afterward cannot be spent at all, and not only that it has zero value. For the Sapling
+pool, no outputs are allowed after closure. For the Orchard pool, an Action still appends a
+commitment, and so anchors are restricted to trees from before closure.
+
 ## What has to hold
 
 Three properties, each stated here informally.

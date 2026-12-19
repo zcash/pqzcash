@@ -83,11 +83,17 @@ for step 5. The other four hold for every $u$, by facts about Pallas's field and
   x-coordinate, so $\text{ρ}$ must not be $0$ either. $X(x)$ is a cubic over a square, and for
   Pallas's constants the cubic has no root in the field.
 
-The second and the fourth follow from the curves' orders. The other three are facts about
-particular constants: that $13$ is a nonsquare, that no $u$ gives $x_0$, and that the cubic has no
-root. A script checks them numerically
-([`scripts/hash-to-twist-check.py`](scripts/hash-to-twist-check.py)), with controls
-that its two searches find what is known to be there. They are not yet proved.
+Every one of these is proved in Lean, for every $u$ other than $0$. The theorem is in
+[`PQZcash/ToIronwood/HashToTwist.lean`](https://github.com/zcash/pqzcash/blob/main/PQZcash/ToIronwood/HashToTwist.lean),
+and the book's chapter [The Hash to the Twist](../book/src/formal-verification/hash-to-twist.md)
+says what it rests on. The second and the fourth are that neither curve has a point with
+y-coordinate $0$. The other three are facts about particular constants: that $13$ is a nonsquare,
+that no $u$ gives $x_0$, and that the cubic has no root.
+
+A script also checks the three numerically
+([`scripts/hash-to-twist-check.py`](scripts/hash-to-twist-check.py)), with controls that its two
+searches find what is known to be there. It is a second implementation's agreement with the
+proofs, and the book's build runs it.
 
 ### The constant
 
@@ -113,6 +119,50 @@ the map to be few-to-one.
 In a circuit, step 3 is checked by a witnessed $z$ with
 $z^2 = Z_{\mathsf{iso}} \cdot g_{\mathsf{iso}}(x)$.
 
+### How much of the twist it reaches
+
+The map does not reach every x-coordinate of Pallas's twist. It reaches about a quarter of them, in
+two steps.
+
+**Step 3's candidate reaches about $3/8$ of the x-coordinates of iso-Pallas's twist.** That is the
+proportion of iso-Pallas's own x-coordinates that the group hash's candidate reaches, and for the
+same reason ([Group-Hash
+Indifferentiability](https://zcash.github.io/ironwood/formal-verification/group-hash-indifferentiability.html)
+derives it for the curve). Whether some $u$ gives an $x$ is decided by a quadratic equation in $t$,
+whose coefficients depend on $x$ and not on whether $g_{\mathsf{iso}}(x)$ is a square. An $x$ that
+is reached is the candidate for 4 values of $u$, or for 8.
+
+**The isogeny then takes three x-coordinates to one.** On the curves it is a bijection on points,
+because its kernel's points are not on iso-Pallas. They are on iso-Pallas's twist, as
+[The cases to exclude](#the-cases-to-exclude) says of $x_0$. So on the twists the isogeny is
+three-to-one on points, and its image is a subgroup of index 3 in the group of Pallas's twist.
+Whatever $u$ is, $\text{ρ}'$ is the x-coordinate of a point of that subgroup.
+
+Write $N$ for the number of x-coordinates of iso-Pallas's twist, which is also the number for
+Pallas's twist. The isogeny sorts them into $N/3$ *fibres* of three, one fibre for each
+x-coordinate in its image. Step 3 reaches about $3N/8$ of them, and the number of values of
+$\text{ρ}'$ is the number of fibres that hold at least one of those.
+
+- If they filled whole fibres, that would be $N/8$ fibres, the least it can be.
+- If they were spread as thinly as possible, it would be every fibre, $N/3$, the most it can be.
+- If each x-coordinate is reached independently, a fibre is hit with probability
+  $1 - (5/8)^3 = 387/512$, which is about $0.756$. That gives about $0.252 \cdot N$ values, or
+  $129/512$ of the x-coordinates of Pallas's twist.
+
+The count on small curves agrees with the third: a little over a quarter.
+
+**The values are not equally likely.** One $\text{ρ}$ has between 4 and 24 values of $u$. With the
+proportions above, two random values of $u$ give the same $\text{ρ}$ with probability about
+$10/q_{\mathbb{P}}$. So the map is as hard to collide as a uniform hash onto a tenth of the field,
+which is about $2^{125.3}$ work. A hash to the field alone would need about $2^{127}$, and a
+collision between two nullifiers of the Ironwood pool about $2^{126.5}$. For comparison, Sapling's
+$\mathsf{CRH^{ivk}}$ has an output of 251 bits, which is about $2^{125.5}$.
+
+These proportions come from a heuristic argument, that the conditions above are independent. A
+script counts them exactly on small curves that have such an isogeny
+([`scripts/hash-to-twist-coverage.py`](scripts/hash-to-twist-coverage.py)), and the book's build
+runs it. They are not proved.
+
 ## What it gives
 
 - **Against the Ironwood pool's nullifiers.** A nullifier of the Ironwood pool is the x-coordinate
@@ -125,9 +175,10 @@ $z^2 = Z_{\mathsf{iso}} \cdot g_{\mathsf{iso}}(x)$.
   hash uses to choose a point or its negation is not used here. In all, at most 24 values of $u$
   give one $\text{ρ}$: the isogeny's x-coordinate has degree 3, each $x$ is a candidate for at most
   4 values of $Z_{\mathsf{iso}} \cdot u^2$, and each of those is at most 2 values of $u$. So the
-  bound for a collision is at most 24 times the hash's own. Finding discrete logarithms does not
-  help to meet one of these values, since the twist is used only as a set of x-coordinates, and
-  every input passes through $\mathsf{H^{twist}}$.
+  bound for a collision is at most 24 times the hash's own, and about 10 times it by the proportions
+  under [How much of the twist it reaches](#how-much-of-the-twist-it-reaches). Finding discrete
+  logarithms does not help to meet one of these values, since the twist is used only as a set of
+  x-coordinates, and every input passes through $\mathsf{H^{twist}}$.
 - **A field element.** $\text{ρ}$ is a canonical element of $\mathbb{F}_{q_{\mathbb{P}}}$, as the
   IronwoodJoinSplit requires of an input's $\text{ρ}$ when the note is spent later.
 - **The whole nullifier.** A Sapling or Sprout nullifier is 256 bits, which is more than a field
@@ -181,13 +232,22 @@ the same nullifier.
   an addition on the twist. The encoding's lift is for a relation in which each value has at most 24
   partners.
 
+- **The rest of the twist**, by a value of three from the hash that chooses which coset of the
+  isogeny's image to land in. The cosets are the image translated by the twist's points of order 3,
+  which have x-coordinate $0$. That would triple the values of $\text{ρ}$, and add about $0.8$ bits
+  to the work for a collision. But a translation needs the point's y-coordinate, and the two signs
+  give different cosets. So a circuit would have to pin the sign of a square root, by a canonical
+  decomposition into bits, where the map as defined never takes a y-coordinate at all.
+
 The hash to the twist rests on less than each of these, for the cost of the simplified SWU map's
 candidates and the isogeny's x-coordinate.
 
 ## What is not settled
 
-- **The facts about Pallas's constants** that exclude three of the cases above, which are
-  checked numerically and not proved.
+- **The three constants**, which are fixed only when the ZIP's number is. The proof takes as a
+  hypothesis that the hash to the field of each pool's identifier is not $0$.
+- **The proportions of the twist that the map reaches**, and the collision bound that follows
+  from them, which are heuristic and counted on small curves only.
 - **The gadget.** The simplified SWU map's candidates and the isogeny are also what
   $\mathsf{DiversifyHash^{Orchard}}$ needs in a circuit, with the other candidate taken. One gadget
   is to serve both.

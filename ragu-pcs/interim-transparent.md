@@ -1,19 +1,18 @@
 # Transparent protocol
 
-Transparent funds are protected only by ECDSA over secp256k1, which a large enough quantum computer
-breaks. The interim protocol's transparent part lets a transparent output be spent with a
-post-quantum signature. It is specified in draft ZIPs that are under review:
+Transparent funds were protected only by ECDSA over secp256k1, which a large enough quantum computer
+breaks. Since NU8, deployed by [ZIP 280](https://zips.z.cash/zip-0280), a transparent output can
+be spent with a post-quantum signature. That is the interim protocol's transparent part. It is
+specified in:
 
-- [zcash/zips#1520](https://github.com/zcash/zips/pull/1520), "Bonsai, a post-quantum transparent
-  signature scheme". Bonsai is the hash-based signature scheme that post-quantum transparent outputs
-  are spent with. It keeps the structure of SLH-DSA, with parameters sized so that a hardware wallet
-  can set up a key and sign within seconds.
-- [zcash/zips#1521](https://github.com/zcash/zips/pull/1521), "Post-Quantum Transparent Key and
-  Address Derivation". It specifies how a signer derives Bonsai keys through ZIP 32, the receivers
+- [ZIP 273](https://zips.z.cash/zip-0273), "Post-Quantum Transparent Protocol".
+- [ZIP 274](https://zips.z.cash/zip-0274), "Bonsai: A Post-Quantum Transparent Signature Scheme".
+  Bonsai is the hash-based signature scheme that post-quantum transparent outputs are spent with.
+  It keeps the structure of SLH-DSA, with BLAKE2s and BLAKE2b-512 as its hashes, and with
+  parameters sized so that a hardware wallet can set up a key and sign within seconds.
+- [ZIP 333](https://zips.z.cash/zip-0333), "Post-Quantum Transparent Key and Address
+  Derivation". It specifies how a signer derives Bonsai keys through ZIP 32, the receivers
   and addresses of those keys, and the window of key indices that a wallet issues and watches.
 
-Both build on the draft "Post-Quantum Transparent Protocol",
-[zcash/zips#1518](https://github.com/zcash/zips/pull/1518).
-
-This page is a draft, and so far only points to those drafts. The study's page on
-[Bonsai](auth-bonsai.md) prices a Bonsai verifier as a circuit.
+This page so far only points to those documents. The study's page on [Bonsai](auth-bonsai.md)
+prices a Bonsai verifier as a circuit.

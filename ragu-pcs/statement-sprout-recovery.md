@@ -11,15 +11,17 @@ settled](#what-is-not-settled) lists the points that are open.
 
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash).
 $\mathsf{PRF^{addr}}$, $\mathsf{PRF^{nfSprout}}$, and $\mathsf{NoteCommit^{Sprout}}$ are as
-it defines them. Inputs are indexed by $i \in \{1, 2\}$ and outputs by $j \in \{1, 2\}$. The
+it defines them. Inputs are indexed by $i \in \{0, 1\}$ and outputs by $j \in \{0, 1\}$. The
 outputs are Ironwood notes, and their part of the statement is the output side of the
 [IronwoodJoinSplit](statement-ironwood-joinsplit.md).
 
 The Sprout pool was *closed to note creation* at NU7, which disallowed version 4 transactions
 [\[ZIP-2003\]](#ref-zip2003), the last format that could hold a JoinSplit. So its note commitment
-tree is static, and no JoinSplit proof is accepted any longer. It is
-[rehashed once](commitment-tree-hash.md). A leaf of the rehashed tree holds a 32-byte note
-commitment alone, since the statement reads nothing of a Sprout note's ciphertext.
+tree is static, and no JoinSplit proof is accepted any longer. It is [rehashed
+once](commitment-tree-hash.md). A leaf of the rehashed tree holds a 32-byte note commitment alone,
+since the statement reads nothing of a Sprout note's ciphertext. The commitment tree's page [defines
+a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is
+$\bot$ where the node on the path has no sibling.
 
 ## The statement
 
@@ -33,9 +35,10 @@ A valid instance of a SproutToIronwood statement assures that given a primary in
 $$
 \begin{array}{rl}
   ( \mathsf{rt^{Sprout}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sprout}}, \\
-    \mathsf{nf}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
-    \mathsf{cm}^{\mathsf{new}}_{x,1..2} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
-    \mathsf{v^{net}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
+    \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
+    \mathsf{v}^{\textit{SproutPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
 \end{array}
 $$
@@ -44,12 +47,12 @@ the prover knows an auxiliary input:
 
 $$
 \begin{array}{rl}
-  ( \mathsf{path}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sprout}}^{[\mathsf{MerkleRehashDepth^{Sprout}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{1..2} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sprout}}}-1 \}^{[2]}, \\
-    \mathsf{a_{sk}}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{a_{sk}}}]}\big)^{[2]}, \\
-    \mathsf{v}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\ell_{\mathsf{value}}}-1 \}^{[2]}, \\
-    \text{ρ}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{PRFSprout}}]}\big)^{[2]}, \\
-    \mathsf{rcm}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \mathsf{NoteCommit^{Sprout}.Trapdoor}^{[2]} )
+  ( \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Sprout}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Sprout}}]}\big)^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sprout}}}-1 \}^{[2]}, \\
+    \mathsf{a_{sk}}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{a_{sk}}}]}\big)^{[2]}, \\
+    \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\ell_{\mathsf{value}}}-1 \}^{[2]}, \\
+    \text{ρ}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{PRFSprout}}]}\big)^{[2]}, \\
+    \mathsf{rcm}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \mathsf{NoteCommit^{Sprout}.Trapdoor}^{[2]} )
 \end{array}
 $$
 
@@ -57,7 +60,7 @@ and the IronwoodJoinSplit's auxiliary inputs for its outputs,
 
 such that the following conditions hold.
 
-For each input $i \in \{1, 2\}$:
+For each input $i \in \{0, 1\}$:
 
 $$
 \begin{array}{l}
@@ -69,7 +72,7 @@ $$
 \end{array}
 $$
 
-For each output $j \in \{1, 2\}$: the conditions of the IronwoodJoinSplit for an output, with its
+For each output $j \in \{0, 1\}$: the conditions of the IronwoodJoinSplit for an output, with its
 $\text{ρ}$ made from the input's nullifier by a [hash to the twist of Pallas](output-rho.md):
 
 $$
@@ -79,8 +82,17 @@ $$
 For balance, over the integers:
 
 $$
-\mathsf{v}^{\mathsf{old}}_1 + \mathsf{v}^{\mathsf{old}}_2 = \mathsf{v^{net}} + \mathsf{v}^{\mathsf{new}}_1 + \mathsf{v}^{\mathsf{new}}_2
+\begin{array}{l}
+\{\;\,   \mathsf{v}^{\textit{SproutPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1 \\
+\wedge\; \mathsf{v}^{\textit{IronwoodPoolBalance}} = -(\mathsf{v}^{\mathsf{new}}_0 + \mathsf{v}^{\mathsf{new}}_1)
+\;\}
+\end{array}
 $$
+
+A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
+$\mathsf{v}^{\textit{SproutPoolBalance}}$ is the value that leaves the Sprout pool, which is not
+negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
+the Ironwood pool here. Their sum is the value that leaves the shielded pools altogether.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
@@ -142,7 +154,8 @@ Three of these charges are not final:
   a count by hand from the specification's algorithm, with no gadget written. The hash to the field
   is two BLAKE2b compressions, since its second element is not used.
 - **The values' range checks** are five, as in the IronwoodJoinSplit. An input's value is already
-  64 bits of the note commitment's message, so its check may be saved.
+  64 bits of the note commitment's message, so its check may be saved. The statement now has two
+  public balance values where the count has one, so a sixth range check is not counted.
 
 ## What is not settled
 

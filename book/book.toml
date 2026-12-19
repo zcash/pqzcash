@@ -1,5 +1,5 @@
 [book]
-authors = ["Daira-Emma Hopwood"]
+authors = ["Daira-Emma Hopwood", "Tal Derei", "Jack Grigg"]
 description = "Design work towards post-quantum security for Zcash."
 language = "en"
 src = "src"

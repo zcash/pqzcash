@@ -1,11 +1,44 @@
 name = "PQZcash"
 version = "0.1.0"
 keywords = ["cryptography", "math", "protocols"]
+license = "MIT OR Apache-2.0"
+licenseFiles = ["LICENSE-MIT", "LICENSE-APACHE"]
+reservoir = true
 defaultTargets = ["PQZcash"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 autoImplicit = false
+
+[[require]]
+name = "CompElliptic"
+git = "https://github.com/daira/CompElliptic"
+# Its main branch, which has the map to the x-coordinates of Pallas's twist.
+rev = "591847ab73459b64f1098f3205fd3b5e8b43f64f"
+
+# The halo2 Lean library, for the Pallas curve and the specifications of Sinsemilla and
+# Poseidon that the Orchard package's statements are written over. It is the revision that
+# the Orchard package below requires, on the branch of zcash/halo2#1036.
+[[require]]
+name = "Halo2"
+git = "https://github.com/zcash/halo2"
+rev = "b5794258ee7be15ada6ae6aca6e2b2274ef73a12"
+subDir = "lean"
+
+# The Orchard Lean package, for the Action statement's definitions (`Orchard.Spec`), which
+# the IronwoodJoinSplit statement shares. It is a revision of zcash/orchard#614.
+[[require]]
+name = "Orchard"
+git = "https://github.com/zcash/orchard"
+rev = "5c6375ee42c5cc0c6b1ebc3494d08fb442de73c6"
+subDir = "lean"
+
+# mathlib last, so that its pinned versions of the common transitive dependencies
+# (batteries, aesop, Qq, proofwidgets, ...) take precedence over CompPoly's.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
 # `PQZcash.lean` is this library's only import root, so the root glob alone builds exactly its
 # transitive closure.

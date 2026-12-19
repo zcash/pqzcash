@@ -30,6 +30,11 @@ designs.
 - [The Post-Quantum Zcash Book](https://zcash.github.io/pqzcash/), built from `book/` and
   published by the book workflow.
 
+## Contributors
+
+Major contributors to the book and/or the Lean formalization are listed in the `authors`
+field of [`book/book.toml`](book/book.toml).
+
 ## License
 
 Copyright 2026 Zcash Protocol Developers.

@@ -19,8 +19,10 @@ The pool's tree is [rehashed once](commitment-tree-hash.md), after the Sapling p
 to note creation*. A leaf of the rehashed tree holds a note commitment with its ciphertext:
 
 $$
-\mathsf{MerkleLeafHash^{Sapling}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}, \mathsf{rest}) =
-    \mathsf{MerkleRehash^{Sapling}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C} \;||\; \mathsf{rest})
+\begin{array}{l}
+\mathsf{MerkleLeafHash^{Sapling}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}, \mathsf{rest}) = \\
+\qquad \mathsf{MerkleRehash^{Sapling}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C} \;||\; \mathsf{rest})
+\end{array}
 $$
 
 Here $\mathsf{C}$ is the first 52 bytes of the note's ciphertext, and $\mathsf{rest}$ is a
@@ -45,15 +47,24 @@ is not a proof:
 - So the commitment does the committing, and the ciphertext only selects the opening. No binding
   property of the encryption is needed, and the authentication tag is not checked: one ciphertext
   can be made to verify under several keys. What is needed is that the key's ChaCha20 block behaves
-  as a random function of the key, when the adversary knows the key.
+  as a random function of the key, when an adversary knows and can influence the key. That is not an
+  assumption about discrete logarithms, so this argument is not excluded for a
+  discrete-logarithm-breaking adversary. The block of a given key is a particular function and not a
+  random one, so a proof has to model it, for example as a random oracle.
+
+The first two points rely on what it means for the pool to be closed to note creation: a note made
+afterward cannot be spent at all. It is not enough for such a note to have zero value, as [What
+closing a pool has to mean](toironwood-security.md#what-closing-a-pool-has-to-mean) explains.
 
 ## The statement
 
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash), and the key
-derivation is ZIP 32's [\[ZIP-32\]](#ref-zip32). Inputs are indexed by $i \in \{1, 2\}$ and outputs
-by $j \in \{1, 2\}$. The outputs are Ironwood notes, and their part of the statement is the
+derivation is ZIP 32's [\[ZIP-32\]](#ref-zip32). Inputs are indexed by $i \in \{0, 1\}$ and outputs
+by $j \in \{0, 1\}$. The outputs are Ironwood notes, and their part of the statement is the
 [IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s. $\mathsf{MerkleRehashNode^{Sapling}}$ is the
-type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth.
+type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
+commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
+tree. An entry of a path is $\bot$ where the node on the path has no sibling.
 $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an all-zero
 nonce, and counter $c$.
 
@@ -62,9 +73,10 @@ A valid instance of a SaplingToIronwood statement assures that given a primary i
 $$
 \begin{array}{rl}
   ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sapling}}, \\
-    \mathsf{nf}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
-    \mathsf{cm}^{\mathsf{new}}_{x,1..2} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
-    \mathsf{v^{net}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
+    \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
+    \mathsf{v}^{\textit{SaplingPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
 \end{array}
 $$
@@ -76,15 +88,15 @@ $$
   ( \mathsf{ask_{par}}, \mathsf{nsk_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
     \mathsf{ovk_{par}}, \mathsf{dk_{par}}, \mathsf{c_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}, \\
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
-    \mathsf{path}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sapling}}^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{1..2} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleDepth^{Sapling}}}-1 \}^{[2]}, \\
-    \mathsf{epk}_{1..2} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
-    \mathsf{C}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
-    \mathsf{rest}_{1..2} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sapling}}^{[2]}, \\
-    \mathsf{leadByte}_{1..2} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[2]}, \\
-    \mathsf{d}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[88]}\big)^{[2]}, \\
-    \mathsf{v}^{\mathsf{old}}_{1..2} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{64}-1 \}^{[2]}, \\
-    \mathsf{r}_{1..2} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]} )
+    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Sapling}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleDepth^{Sapling}}}-1 \}^{[2]}, \\
+    \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
+    \mathsf{C}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
+    \mathsf{rest}_{0..1} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sapling}}^{[2]}, \\
+    \mathsf{leadByte}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[2]}, \\
+    \mathsf{d}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[88]}\big)^{[2]}, \\
+    \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{64}-1 \}^{[2]}, \\
+    \mathsf{r}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]} )
 \end{array}
 $$
 
@@ -109,7 +121,7 @@ $$
 \end{array}
 $$
 
-For each input $i \in \{1, 2\}$:
+For each input $i \in \{0, 1\}$:
 
 $$
 \begin{array}{l}
@@ -130,7 +142,7 @@ $$
 \end{array}
 $$
 
-For each output $j \in \{1, 2\}$: the conditions of the IronwoodJoinSplit for an output, with its
+For each output $j \in \{0, 1\}$: the conditions of the IronwoodJoinSplit for an output, with its
 $\text{ρ}$ made from the input's nullifier by a [hash to the twist of Pallas](output-rho.md):
 
 $$
@@ -140,8 +152,17 @@ $$
 For balance, over the integers:
 
 $$
-\mathsf{v}^{\mathsf{old}}_1 + \mathsf{v}^{\mathsf{old}}_2 = \mathsf{v^{net}} + \mathsf{v}^{\mathsf{new}}_1 + \mathsf{v}^{\mathsf{new}}_2
+\begin{array}{l}
+\{\;\,   \mathsf{v}^{\textit{SaplingPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1 \\
+\wedge\; \mathsf{v}^{\textit{IronwoodPoolBalance}} = -(\mathsf{v}^{\mathsf{new}}_0 + \mathsf{v}^{\mathsf{new}}_1)
+\;\}
+\end{array}
 $$
+
+A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
+$\mathsf{v}^{\textit{SaplingPoolBalance}}$ is the value that leaves the Sapling pool, which is not
+negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
+the Ironwood pool here. Their sum is the value that leaves the shielded pools altogether.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
@@ -278,8 +299,9 @@ The counts are first ones, and several rest on choices that are not final:
 - **The hash to the twist** is a count by hand, as on the
   [SproutToIronwood statement's page](statement-sprout-recovery.md#what-the-model-charges).
 - **Not counted**: the key derivation's two additions modulo $r_{\mathbb{J}}$; the selection of
-  $\mathsf{rcm}$ by the lead byte; and the check that a note from before Canopy has $\mathsf{rcm}$
-  below $r_{\mathbb{J}}$.
+  $\mathsf{rcm}$ by the lead byte; the check that a note from before Canopy has $\mathsf{rcm}$ below
+  $r_{\mathbb{J}}$; and a sixth range check, since the statement has two public balance values where
+  the count has one.
 
 ## What is not settled
 
@@ -293,13 +315,14 @@ The counts are first ones, and several rest on choices that are not final:
 - **A wallet that holds an account's key without its parent.** The key binding above needs the
   parent's key. Whether such a wallet can be served at all is open.
 - **The leaf's hash and the tree's**, and the tree's depth.
-- **Closing the pool to note creation.** What consensus must enforce for the Sapling pool before
-  this statement is used: that no note is added to its tree, and that the old protocol's spends are
-  no longer accepted once their proofs and signatures can be forged.
+- **Closing the pool to note creation.** The Sapling pool is closed to deposits and still allows
+  payments within it, which add notes. What consensus must enforce before this statement is used:
+  that no note is added to the tree, and that the old protocol's spends are no longer accepted once
+  their proofs and signatures can be forged.
 - **The argument.** It is to have the shape of ZIP 2005's [\[ZIP-2005\]](#ref-zip2005) informal
   argument for the binding of note commitments, with decryption under a fresh key in the place of
-  its hash, and the ChaCha permutation modelled directly, since the adversary knows the key. Before
-  any argument, more attempts to break the mechanism.
+  its hash, and the ChaCha permutation modelled directly, since an adversary knows and can influence
+  the key. Before any argument, more attempts to break the mechanism.
 - **Small-order points.** The Spend statement checks that $\mathsf{g_d}$ and $\mathsf{ak}$ are not
   of small order. What this statement needs of $\mathsf{epk}$, $\mathsf{g_d}$, and $\mathsf{ak}$ is
   not worked out.

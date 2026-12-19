@@ -94,11 +94,11 @@ of that order, or concurrently, where it makes sense.
 - [ ] A soundness lemma for each reduction, bottom-up:
   - [ ] sumcheck (the Pallas gate, fp64 bit, and binary instances);
   - [ ] split lookups;
-  - [ ] the [BitZ](https://opencryptology.org/2026/2141) bridge (20-bit digits, integer folds, and
+  - [ ] the [BitZ](https://eprint.iacr.org/2026/2141) bridge (20-bit digits, integer folds, and
     three-prime fingerprints);
   - [ ] the GKR product tree;
   - [ ] ring switching and trace packing;
-  - [ ] the [BEEP](https://opencryptology.org/2026/2930) opening.
+  - [ ] the [BEEP](https://eprint.iacr.org/2026/2930) opening.
 
     **The formalization of BEEP's analysis is nontrivial.** Its pen-and-paper analysis dates
     from November 2026 and rests on list decoding of the relevant code; for Reed–Solomon
@@ -123,8 +123,8 @@ of that order, or concurrently, where it makes sense.
   intermediate security property (e.g. ZIP 2005 key binding).
 - [ ] Specifications of the primitives: BLAKE2b, BLAKE3, and $\mathsf{PRF^{expand}}$, reusing
   Ironwood's specifications of Sinsemilla and Pallas.
-- [ ] Gadget soundness: complete addition, scalar multiplication, Sinsemilla over complete
-  addition, the 512-bit limb reduction, and the binary hash circuits.
+- [ ] Gadget soundness: complete addition, scalar multiplication, Sinsemilla with
+  exception-excluding additions, the 512-bit limb reduction, and the binary hash circuits.
 - [ ] Binding between the Pallas circuit and the binary circuit: each bound field cell equals the
   value of its binary slots, read least-significant bit first and below the modulus at full
   width, and every cell of a column marked with `require_binary_binding`, such as a delegated

@@ -1,16 +1,20 @@
 # Bonsai
 
-Bonsai [\[Bonsai\]](#ref-bonsai) is an experimental stateless hash-based signature proposed for
-Zcash's transparent outputs. It would authorize a spend exactly as
-[leanSPHINCS](auth-leansphincs.md) does: the signature is made outside the proof over the same
-[transaction digest](auth-leansphincs.md#the-message), and is verified inside the transaction's
-proof. This page gives what its verifier costs there.
+Bonsai [\[Bonsai\]](#ref-bonsai) is the stateless hash-based signature that Zcash's transparent
+outputs can be spent with since NU8 [\[ZIP-280\]](#ref-zip280). In a shielded protocol it would
+authorize a spend exactly as [leanSPHINCS](auth-leansphincs.md) does: the signature is made outside
+the proof over the same [transaction digest](auth-leansphincs.md#the-message), and is verified
+inside the transaction's proof. This page gives what its verifier costs there.
 
-Bonsai's authors state that its parameter set has no security proof and no outside review. Its
-specification, at revision <!--fig:bonsai_rev-->1459046<!--/fig--> of its repository, has SHA-256
-and SHA-512 as its hashes, under the name ZPQ-SHA2-160. The preferred candidate has BLAKE2s in place
-of SHA-256 and BLAKE2b-512 in place of SHA-512, and it is what this page calls Bonsai. Its messages
-and its truncation of digests are taken here to be the specification's.
+Bonsai is specified in ZIP 274 [\[ZIP-274\]](#ref-zip274), with BLAKE2s and BLAKE2b-512 as its
+hashes. It has been audited by OtterSec and by Zellic.
+
+This page's counts were made from revision <!--fig:bonsai_rev-->1459046<!--/fig--> of the scheme's
+repository, before the ZIP. That revision's specification had SHA-256 and SHA-512 as its hashes,
+under the name ZPQ-SHA2-160, and its authors stated there that the parameter set had no security
+proof. The counts here are for the hashes that the ZIP has: BLAKE2s in place of SHA-256, and
+BLAKE2b-512 in place of SHA-512. The messages and the truncation of digests are taken to be that
+revision's. They have not been compared with the ZIP.
 
 ## The signature
 
@@ -146,6 +150,10 @@ proof-carrying data.<!--/guard--> A difference in Flock is in whole steps.
 
 ## References
 
+- <a id="ref-zip274"></a>[ZIP-274] Dev Ojha, Roman Akhtariev. ZIP 274: Bonsai: A Post-Quantum
+  Transparent Signature Scheme. <https://zips.z.cash/zip-0274>
+- <a id="ref-zip280"></a>[ZIP-280] Jack Grigg. ZIP 280: Deployment of the NU8 Network Upgrade.
+  <https://zips.z.cash/zip-0280>
 - <a id="ref-bonsai"></a>[Bonsai] Valar Group. Bonsai (ZPQ-SHA2-160): experimental hash-based
   signatures for Zcash transparent outputs. 2026. <https://github.com/valargroup/bonsai>. Its
   specification, `docs/spec.md`, for the hash calls.

@@ -4,12 +4,6 @@
 - [Proof Systems](proof-systems.md)
   - [Commitment Schemes for Ragu](proof-systems/ragu-commitments.md)
   - [The PCS Frontier](proof-systems/pcs-frontier.md)
-  - [Kishu](proof-systems/kishu.md)
-    - [Kishu's Arithmetization](proof-systems/kishu/arithmetization.md)
-    - [What Kishu Is Made Of](proof-systems/kishu/made-of.md)
-    - [Writing Kishu Circuits](proof-systems/kishu/circuits.md)
-    - [Zero Knowledge for a Lattice Accumulation Step](proof-systems/kishu/zk-fiat-shamir-with-aborts.md) <!-- todo -->
-    - [Kishu's Soundness Obligations](proof-systems/kishu/kishu-soundness.md) <!-- todo -->
   - [Hinoki](proof-systems/hinoki.md)
     - [Hinoki's Arithmetization](proof-systems/hinoki/arithmetization.md)
     - [Hinoki's Measurements and Estimates](proof-systems/hinoki/measurements.md)
@@ -25,6 +19,12 @@
       - [Zero Knowledge](proof-systems/hinoki/protocol/zero-knowledge.md)
       - [Security](proof-systems/hinoki/protocol/security.md)
   - [Tanuki](proof-systems/tanuki.md)
+  - [Kishu](proof-systems/kishu.md)
+    - [Kishu's Arithmetization](proof-systems/kishu/arithmetization.md)
+    - [What Kishu Is Made Of](proof-systems/kishu/made-of.md)
+    - [Writing Kishu Circuits](proof-systems/kishu/circuits.md)
+    - [Zero Knowledge for a Lattice Accumulation Step](proof-systems/kishu/zk-fiat-shamir-with-aborts.md) <!-- todo -->
+    - [Kishu's Soundness Obligations](proof-systems/kishu/kishu-soundness.md) <!-- todo -->
   - [Other Schemes](proof-systems/other-schemes.md)
     - [Akita Proof Sizes at a Pasta Modulus](proof-systems/other-schemes/pasta-proof-size.md) <!-- todo -->
   - [Regenerating the Study's Numbers](proof-systems/regenerating.md)
@@ -43,6 +43,9 @@
     - [The SproutToIronwood Statement](interim-pq-protocol/shielded/sprout-recovery.md) <!-- todo -->
     - [ρ for Outputs of the ToIronwood Statements](interim-pq-protocol/shielded/output-rho.md) <!-- todo -->
     - [Security Argument for the ToIronwood Statements](interim-pq-protocol/shielded/toironwood-security.md) <!-- todo -->
+- [Formal Verification](formal-verification.md)
+  - [Formalizing the Hinoki Verifier, Recovery Circuits, and Ledger Security](formal-verification/verification-plan.md)
+  - [The Hash to the Twist](formal-verification/hash-to-twist.md)
 - [Zoodles](zoodles.md) <!-- todo -->
   - [What Zoodles Hashes](zoodles/messages.md) <!-- todo -->
   - [The Epoch's Tachygram Set](zoodles/epoch-set.md) <!-- todo -->
@@ -57,5 +60,3 @@
     - [Recovery from Tachyon](zoodles/spend-authorization/recovery-tachyon.md) <!-- todo -->
     - [Hardware Wallets](zoodles/spend-authorization/hardware-wallets.md)
   - [Soundness under Recursion](zoodles/recursion-soundness.md) <!-- todo -->
-- [Formal Verification](formal-verification.md) <!-- todo -->
-  - [Formalizing the Hinoki Verifier, Recovery Circuits, and Ledger Security](formal-verification/verification-plan.md)

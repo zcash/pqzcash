@@ -22,8 +22,10 @@ to note creation*. A leaf of the rehashed tree holds a note commitment with its 
 Sapling:
 
 $$
-\mathsf{MerkleLeafHash^{Orchard}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}, \mathsf{rest}) =
-    \mathsf{MerkleRehash^{Orchard}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C} \;||\; \mathsf{rest})
+\begin{array}{l}
+\mathsf{MerkleLeafHash^{Orchard}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}, \mathsf{rest}) = \\
+\qquad \mathsf{MerkleRehash^{Orchard}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C} \;||\; \mathsf{rest})
+\end{array}
 $$
 
 Here $\mathsf{C}$ is the first 52 bytes of the note's ciphertext, and $\mathsf{rest}$ is a
@@ -34,28 +36,79 @@ The statement derives the ciphertext's key from an incoming viewing key, decrypt
 computes the diversified base from the diversifier that they hold, and accepts only if the note that
 they encode opens the commitment. The reasoning is on the [SaplingToIronwood
 statement](statement-sapling-recovery.md#the-mechanism)'s page. As there, the authentication tag and
-the memo are not checked.
+the memo are not checked. The same argument applies to what closing the Orchard pool to note
+creation has to mean: a note made afterward cannot be spent at all, as [What closing a pool has to
+mean](toironwood-security.md#what-closing-a-pool-has-to-mean) explains.
 
 ## The statement
 
-The notation, the types, and the inputs are the IronwoodJoinSplit's, and so are its conditions for
-the keys, for each output, and for balance, with these changes.
+The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash), and the
+functions $\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, and
+$\mathsf{H^{rivk\_int}_{rivk\_ext}}$ are those that ZIP 2005 defines or imports. Inputs are indexed
+by $i \in \{0, 1\}$ and outputs by $j \in \{0, 1\}$. The outputs are Ironwood notes, and their part
+of the statement is the [IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s.
+$\mathsf{MerkleRehashNode^{Orchard}}$ is the type of the rehashed tree's hashes and
+$\mathsf{MerkleRehashDepth^{Orchard}}$ its depth. The commitment tree's page [defines a valid Merkle
+path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is $\bot$ where the
+node on the path has no sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of
+key $\mathsf{K}$, an all-zero nonce, and counter $c$.
 
-- The outputs are Ironwood notes, and an output's $\text{ρ}$ is made from the input's nullifier by a
-  [hash to the twist of Pallas](output-rho.md),
-  $\text{ρ}^{\mathsf{new}}_j = \mathsf{HashToTwist}_x(\texttt{“Orchard”}, \mathsf{nf}^{\mathsf{old}}_j)$.
-- Each input has the further auxiliary inputs
-  $\mathsf{epk}_i \;{\small ⦂}\; \mathbb{P}^*$,
-  $\mathsf{C}_i \;{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}$,
-  $\mathsf{rest}_i \;{\small ⦂}\; \mathsf{MerkleRehashNode^{Orchard}}$, and
-  $\mathsf{d}_i \;{\small ⦂}\; \mathbb{B}^{[88]}$.
-- An input's diversified base $\mathsf{g_d}^{\mathsf{old}}_i$ is computed, and is not an auxiliary
-  input.
+A valid instance of an OrchardToIronwood statement assures that given a primary input:
 
-$\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an all-zero
-nonce, and counter $c$.
+$$
+\begin{array}{rl}
+  ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Orchard}}, \\
+    \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{q_{\mathbb{P}}}^{[2]}, \\
+    \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
+    \mathsf{v}^{\textit{OrchardPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
+\end{array}
+$$
 
-For each input $i \in \{1, 2\}$:
+the prover knows an auxiliary input:
+
+$$
+\begin{array}{rl}
+  ( \mathsf{sk} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[\ell_{\mathsf{sk}}]}, \\
+    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Orchard}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Orchard}}]}\big)^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleDepth^{Orchard}}}-1 \}^{[2]}, \\
+    \mathsf{internal}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[2]}, \\
+    \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; {\mathbb{P}^*}^{[2]}, \\
+    \mathsf{C}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
+    \mathsf{rest}_{0..1} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Orchard}}^{[2]}, \\
+    \mathsf{d}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[88]}\big)^{[2]}, \\
+    \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\ell_{\mathsf{value}}}-1 \}^{[2]}, \\
+    \mathsf{rseed}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
+    \text{ρ}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{q_{\mathbb{P}}}^{[2]} )
+\end{array}
+$$
+
+and the IronwoodJoinSplit's auxiliary inputs for its outputs,
+
+such that the following conditions hold.
+
+For the keys, once:
+
+$$
+\begin{array}{l}
+\{\;\,   \text{let } \mathsf{ak}^{\mathbb{P}} = [\mathsf{H^{ask}}(\mathsf{sk})]\, \mathcal{G}^{\mathsf{Orchard}} \\
+\wedge\; \mathsf{ak}^{\mathbb{P}} \neq \mathcal{O}_{\mathbb{P}} \\
+\wedge\; \text{let } \mathsf{ak} = \mathsf{Extract}_{\mathbb{P}}(\mathsf{ak}^{\mathbb{P}}) \\
+\wedge\; \text{let } \mathsf{nk} = \mathsf{H^{nk}}(\mathsf{sk}) \\
+\wedge\; \text{let } \mathsf{rivk\_ext} = \mathsf{H^{rivk\_legacy}}(\mathsf{sk}) \\
+\wedge\; \text{let } \mathsf{rivk\_int} = \mathsf{H^{rivk\_int}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
+\wedge\; \text{let } \mathsf{ivk\_ext} = \mathsf{Commit^{ivk}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
+\wedge\; \text{let } \mathsf{ivk\_int} = \mathsf{Commit^{ivk}_{rivk\_int}}(\mathsf{ak}, \mathsf{nk}) \\
+\wedge\; \mathsf{ivk\_ext} \neq 0 \\
+\wedge\; \mathsf{ivk\_int} \neq 0
+\;\}
+\end{array}
+$$
+
+These are the IronwoodJoinSplit's conditions for the keys.
+
+For each input $i \in \{0, 1\}$:
 
 $$
 \begin{array}{l}
@@ -77,11 +130,69 @@ $$
 \end{array}
 $$
 
+For each output $j \in \{0, 1\}$: the conditions of the IronwoodJoinSplit for an output, with its
+$\text{ρ}$ made from the input's nullifier by a [hash to the twist of Pallas](output-rho.md):
+
+$$
+\text{ρ}^{\mathsf{new}}_j = \mathsf{HashToTwist}_x(\texttt{“Orchard”}, \mathsf{nf}^{\mathsf{old}}_j)
+$$
+
+For balance, over the integers:
+
+$$
+\begin{array}{l}
+\{\;\,   \mathsf{v}^{\textit{OrchardPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1 \\
+\wedge\; \mathsf{v}^{\textit{IronwoodPoolBalance}} = -(\mathsf{v}^{\mathsf{new}}_0 + \mathsf{v}^{\mathsf{new}}_1)
+\;\}
+\end{array}
+$$
+
+A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
+$\mathsf{v}^{\textit{OrchardPoolBalance}}$ is the value that leaves the Orchard pool, which is not
+negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
+the Ironwood pool here. Their sum is the value that leaves the shielded pools altogether.
+
+The types carry some of the conditions. Each $\mathsf{epk}$ is in $\mathbb{P}^*$, so it is a point
+of the curve other than the identity. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its
+encoding is the canonical one. Each value is in its range.
+
+An input's diversified base $\mathsf{g_d}^{\mathsf{old}}_i$ is computed, and is not an auxiliary
+input as it is in the IronwoodJoinSplit. $\mathsf{DiversifyHash^{Orchard}}$ does not give $\bot$ or
+the identity, so the statement needs no condition for that.
+
+$\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
+auxiliary input on it.
+
 The auxiliary inputs $\mathsf{rseed}^{\mathsf{old}}_i$ and $\mathsf{v}^{\mathsf{old}}_i$ are the
 IronwoodJoinSplit's, and here they are checked against the decrypted plaintext, so they and the
 diversifier are not free. The derivations of $\text{ψ}$ and $\mathsf{rcm}$ are Orchard's. The
 nullifier is the Orchard pool's own, so that a note spent before the pool was closed to note
 creation cannot be recovered as well.
+
+## Why each condition is there
+
+- **The keys.** Orchard's $\mathsf{Commit^{ivk}}$ is not binding against a
+  discrete-logarithm-breaking adversary. So a witnessed $\mathsf{ak}$ and $\mathsf{nk}$ would not
+  fix a note's nullifier: another $\mathsf{nk}$ with the same $\mathsf{ivk}$ would spend the note
+  again. The statement derives the keys from $\mathsf{sk}$ by hashing, as ZIP 2005's Recovery
+  Statement and the IronwoodJoinSplit do. It derives both incoming viewing keys, so that an input
+  can be a note at an external or an internal address.
+- **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
+  that encode the note, as under [The mechanism](#the-mechanism). The lead byte is
+  $\mathtt{0x02}$, which every note of the Orchard pool has.
+- **The diversified base.** $\mathsf{g_d}$ is computed from the plaintext's diversifier, for the
+  reason under [Pinning the diversified base](#pinning-the-diversified-base).
+- **$\text{ρ}$.** An Orchard note's $\text{ρ}$ is not in its ciphertext: it is the nullifier that
+  the note's action revealed. So it is an auxiliary input. It is in the commitment's message, and
+  in the hashes that give $\text{ψ}$ and $\mathsf{rcm}$.
+- **The commitment's randomness.** $\text{ψ}$ and $\mathsf{rcm}$ are derived from
+  $\mathsf{rseed}$ and $\text{ρ}$ as Orchard derives them, and not as ZIP 2005 does.
+- **The path.** An input of value zero needs no path, as in the IronwoodJoinSplit.
+- **The nullifier** is the Orchard pool's own, in the pool's own nullifier set, so that a note
+  spent before the pool was closed to note creation cannot be recovered as well.
+- **Not checked**: the authentication tag, the memo, and the ephemeral key's derivation. The
+  statement's checks are meant to be a subset of what recipients' wallets checked, as on the
+  [SaplingToIronwood statement's page](statement-sapling-recovery.md#why-each-condition-is-there).
 
 ## Pinning the diversified base
 
@@ -123,13 +234,57 @@ and so has a derived $\mathsf{esk}$. The
 such choice: a Sapling note from before Canopy has no derived $\mathsf{esk}$, so that
 statement pins the base by the diversifier.
 
-With the base pinned by the diversifier, this equation binds nothing more: the
-ephemeral key is in the leaf, and the diversifier gives the base. So the statement does not check
-it, though a recipient's wallet does. A note that fails it alone is accepted, as the
-SaplingToIronwood statement's page discusses for [notes that a receiver would
-reject](statement-sapling-recovery.md#notes-that-a-receiver-would-reject). Computing the shared
-secret as $[\mathsf{esk}]\, \mathsf{pk_d}$ without this check does not work: the shared secret
-becomes free.
+With the base pinned by the diversifier, this equation binds nothing more: the ephemeral key is in
+the leaf, and the diversifier gives the base. So the statement does not check it, though a
+recipient's wallet does. A note that fails it alone is accepted, as discussed in [the next
+section](#notes-that-a-receiver-would-reject). Computing the shared secret as
+$[\mathsf{esk}]\, \mathsf{pk_d}$ without this check does not work: the shared secret becomes free.
+
+## Notes that a receiver would reject
+
+The statement accepts some notes that an honest receiver's wallet would reject on decrypting them,
+by § 4.20.2 of the protocol specification. They are notes whose commitment the statement can open
+from the leaf's bytes, and which fail a check that the statement does not make:
+
+- a ciphertext whose authentication tag does not verify;
+- a note whose ephemeral key was not derived from its $\mathsf{rseed}$.
+
+Accepting them is not meant to weaken the statement. The argument below is a sketch, as the
+[argument for the statement](toironwood-security.md) is, and it follows the SaplingToIronwood
+statement's argument for [its own such
+notes](statement-sapling-recovery.md#notes-that-a-receiver-would-reject).
+
+**Balance.** A note's commitment was made by an Action statement that also committed its value, so
+the value that the commitment opens to was taken from the sender. While notes could be added,
+nobody could open the commitment in two ways, so the opening that the sender knew is the only one
+that any ciphertext made then can decrypt to. After that the leaf's bytes are fixed, and another
+opening needs a candidate key and a candidate $\text{ρ}$ whose one note happens to open the
+commitment. None of this uses a check that a receiver makes and the statement does not. So a note
+that the statement accepts is spent for the value that was committed, whether a receiver would
+have accepted it or not.
+
+It is spent once, and here the argument differs from Sapling's. The opening fixes
+$\mathsf{pk_d}$ and $\mathsf{g_d}$ and so $\mathsf{ivk}$. That does not fix $\mathsf{nk}$ by a
+property of $\mathsf{Commit^{ivk}}$, which a discrete-logarithm-breaking adversary can open in
+other ways. It is the derivation of the keys from $\mathsf{sk}$ that has to fix it: a second
+nullifier for the note needs another $\mathsf{sk}$ whose derived keys commit to the same
+$\mathsf{ivk}$.
+
+**Spend authority.** The statement requires the keys derived from $\mathsf{sk}$, for the
+$\mathsf{ivk}$ of the address in the commitment. That is the same for a note that a receiver would
+reject. Its sender knows the note and not the recipient's $\mathsf{sk}$.
+
+**Spendability.** Faerie Gold needs two notes that a receiver accepted, and a note that the
+receiver rejected is not one of them. A roadblock needs the adversary's note to have the nullifier
+of a receiver's valid note. An Orchard note's $\text{ρ}$ is the nullifier that its action
+revealed, and consensus kept those distinct, so two leaves hold notes of different $\text{ρ}$. A
+collision between their nullifiers had to be arranged when the notes were made, while discrete
+logarithms were hard, against Orchard's own argument for its nullifiers. The same leaf under
+another key or another $\text{ρ}$ is a second opening, which is Balance's case above.
+
+What does change is that a recipient can spend a note that their wallet never counted. The value
+is theirs: it was committed to their address. The pool's balance is unaffected, since the value
+was in the pool from the time the note was made.
 
 ## An alternative that was not taken: the derivations alone
 
@@ -183,7 +338,8 @@ The counts are first ones, and several rest on choices that are not final:
 - **The ChaCha20 block**, **the leaf's hash**, and **the path** are as on the
   [SaplingToIronwood statement's page](statement-sapling-recovery.md#what-the-model-charges).
 - **Not counted**: a point's encoding beyond its coordinate's bits, which is the sign of its other
-  coordinate.
+  coordinate; and a sixth range check, since the statement has two public balance values where the
+  count has one.
 
 ## What is not settled
 
@@ -206,6 +362,10 @@ The counts are first ones, and several rest on choices that are not final:
   be checked for notes that the Orchard circuit made.
 - **The argument.** It is to have the shape of ZIP 2005's informal argument for the binding of note
   commitments. Before any argument, more attempts to break the mechanism.
+- **Notes that a receiver would reject.** The sketch [above](#notes-that-a-receiver-would-reject)
+  was adapted from the SaplingToIronwood statement's. Its steps that are particular to Orchard
+  have not been checked: that the keys' derivation gives a note one nullifier, and that two
+  leaves' nullifiers differ.
 
 ## References
 
