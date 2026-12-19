@@ -1,13 +1,55 @@
 name = "PQZcash"
 version = "0.1.0"
 keywords = ["cryptography", "math", "protocols"]
-defaultTargets = ["PQZcash"]
+defaultTargets = ["PQZcash", "MetaCheck", "CensusCheck"]
+# Mathlib and Clean declare that they require the Lean module system, so Lake warns when a file
+# without a `module` header imports one of their modules. The files here are ported from Ironwood,
+# which does not use the module system, so the mixture is deliberate.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 autoImplicit = false
 
+[[require]]
+name = "Clean"
+git = "https://github.com/Verified-zkEVM/clean"
+# Clean main, at the merge of the module docstring cleanup (PR #535). The `v4.35.0` release tag
+# predates the Halo 2 library.
+rev = "5555f218821b9c0555d63a8710a03141282a87de"
+
+[[require]]
+name = "CompElliptic"
+git = "https://github.com/daira/CompElliptic"
+# CompElliptic main, at the merge of the module-system port (PR #41).
+rev = "0e4ea9b77811f0e1996a8105ec021a37ad275b26"
+
+# mathlib last, so that its pinned versions of the common transitive dependencies
+# (batteries, aesop, Qq, proofwidgets, ...) take precedence over CompPoly's.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
 # `PQZcash.lean` is this library's only import root, so the root glob alone builds exactly its
 # transitive closure.
 [[lean_lib]]
 name = "PQZcash"
+
+# Test-only adversarial declarations for `PQZcash.Meta.AxiomCheck`. This is a separate library so
+# forged axioms used to exercise the rejection paths never enter the production `PQZcash` import
+# graph, while the default build still runs the regression checks in CI.
+[[lean_lib]]
+name = "MetaCheck"
+globs = ["PQZcash.Meta.Tests.+"]
+
+# `PQZcash/CensusCheck.lean` — the endpoint census enforced a second time, from the elaborated
+# environment: it imports every census (TrustBoundary) file and asserts that each endpoint-named
+# declaration in that closure carries a direct pin recorded by an elaborated
+# `assert_axioms`/`assert_computable` entry (`PQZcash.Meta.EndpointCensus`). This closes the
+# surface-syntax evasions `scripts/check_endpoint_census.sh`'s line parser cannot see — custom
+# declaration commands, unrecognized modifiers, multiline syntax, declaration-emitting
+# metaprogramming — while the script keeps the wider file-tree scope.
+[[lean_lib]]
+name = "CensusCheck"
+globs = ["PQZcash.CensusCheck"]

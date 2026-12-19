@@ -69,11 +69,12 @@ of that order, or concurrently, where it makes sense.
   These can have documented gaps that we know we need to fill in. This will inform any design
   changes that are needed to the statements in order to make their knowledge soundness
   sufficient for their intended roles in the protocol.
-- [ ] Decide which Lean and Mathlib toolchain version to pin.
-- [ ] Add the dependencies on that toolchain: Mathlib, CompElliptic, Clean for the Halo 2 gadgets,
-  and Ironwood's `Zcash` package for the specifications that the Circuit track reuses, or a copy
-  of them.
-- [ ] Port the trust discipline: `assert_axioms` and `assert_computable`, a `TrustBoundary`
+- [x] Decide which Lean and Mathlib toolchain version to pin.
+- [x] Add the dependencies on that toolchain: Mathlib, CompElliptic, and Clean for the Halo 2
+  gadgets.
+- [ ] Add Ironwood's `Zcash` package for the specifications that the Circuit track reuses, or a
+  copy of them.
+- [x] Port the trust discipline: `assert_axioms` and `assert_computable`, a `TrustBoundary`
   census, the census scripts, and CI.
 - [ ] A fixtures workflow, as in Ironwood: CI regenerates every Rust-to-Lean fixture from the
   pinned revisions and fails on any difference.

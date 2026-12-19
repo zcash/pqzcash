@@ -13,38 +13,45 @@ Lean *trusts*.
 
 ## 1. Census — every new trust-bearing declaration gets a direct pin that actually runs
 
-A pin that exists but never elaborates is the worst outcome: CI stays green over a `sorry`. The
-census is the set of these pins: one direct axiom check per trust-bearing declaration. Nothing
-in CI checks axioms yet, so each pin is a `#print axioms` that this audit runs and reports.
+A pin that exists but never elaborates is the worst outcome: CI stays green over a `sorry`.
 Check all six failure modes.
 
 1. **Direct pin exists.** Every new endpoint (a capstone, a soundness or knowledge-soundness
    theorem, an error, security, or probability bound, and any theorem that the book or a
-   docstring cites as a result) gets its own axiom check. Transitive coverage through a
-   dependent's pin is not coverage — it vanishes when the dependent is refactored.
-2. **The pinned module is reachable from some default target.** A theorem in a module nothing
-   builds is never elaborated. For each new `.lean` file, confirm it is reachable from the
-   lakefile's `defaultTargets` — that is, in the import cone of `PQZcash.lean`, the library's
-   only root. Run `scripts/check_build_coverage.sh`, which asserts exactly this for every module
-   in the package. A file with no consumer and no target membership is checked by nothing,
-   however many theorems it contains.
-3. **Fully qualified names.** `open A` does not bring `A.B.foo` into scope as bare `foo`; an
-   unqualified name in an axiom check can silently resolve to the wrong homonym. Axiom checks
-   write the full path.
-4. **No `sorry`, no silenced warnings.** `--wfail` turns a `sorry` into a failure only if the
-   warning reaches the build: no file-wide `set_option` that disables a linter or warning. A
-   `set_option … in` scoped to one declaration, with a reason, is acceptable.
+   docstring cites as a result) has its own `assert_axioms` / `assert_computable` entry in
+   `PQZcash/TrustBoundary.lean` or another census file (a `TrustBoundary.lean` under `PQZcash/`,
+   which `PQZcash/CensusCheck.lean` must import). Transitive coverage through a dependent's pin
+   is not coverage — it vanishes when the dependent is refactored.
+2. **The pinned module is reachable from some default target.** A census entry in a module
+   nothing builds never runs. For each new `.lean` file, confirm it is reachable from one of
+   the lakefile's `defaultTargets` — either in an import cone or matched directly by a lakefile
+   glob (`PQZcash.Meta.Tests.+`), which covers a module no import reaches. Run
+   `scripts/check_build_coverage.sh`, which asserts exactly this for every module in the
+   package. A file with no consumer and no target membership is checked by nothing, however
+   many assertions it contains.
+3. **Fully qualified names.** `open A` does not bring `A.B.foo` into scope as bare `foo`, so an
+   entry written `foo` can resolve to a same-named declaration in an opened namespace and pin
+   the wrong theorem. The census commands reject an entry or a `+native(...)` owner that is not
+   written fully qualified, so the build settles this one: write the full path.
+4. **Endpoint names fit the census regex.** `scripts/check_endpoint_census.sh` only sees the
+   semantic markers (`_prob_le`, `_error_bound`, `_finite_security`, `_capstone`, and the other
+   two probability spellings `_measure_le` and `_probability_bound`), matched in any position —
+   a qualified name such as `_prob_le_of_<premise>` or `_prob_le_at_<instance>` is demanded,
+   not exempt. A new endpoint is renamed to fit the pattern — the regex is not widened ad hoc.
+   Refine the regex only when genuinely needed.
 5. **Rebases drop entries silently.** After any rebase or merge, read
-   `git diff main...HEAD -- PQZcash.lean lakefile.toml` and account for every *deleted* line by
-   name, and for every deleted theorem. A consolidation that loses another PR's theorem passes
-   CI and loses the guarantee.
-6. **The tier claim is not automatic.** `#print axioms` only prints: an unexpected axiom fails
-   nothing under `--wfail`, so a `#print axioms` left in a file is not a pin. Compare each set
-   against the tier and report it. The expected theorem tier is `propext`, `Classical.choice`,
-   and `Quot.sound`; any broader set is a trust-surface change (§2) that the PR argues for
-   explicitly.
+   `git diff main...HEAD -- '*TrustBoundary.lean'` and account for every *deleted* line by name.
+   A consolidation that loses another PR's pins passes CI and loses the guarantee.
+6. **The flags are automatic; the tier claim is not.** Don't audit flag minimality by hand — a
+   missing `+choice` / `+native` fails, and so does a redundant one, so the build settles the
+   flag set either way. A narrowing elsewhere in the PR that makes a flag unnecessary surfaces
+   as a census error rather than as silent over-permission. What does need judgment: never
+   `assert_no_sorry` — both census commands imply it and we always want an axiom assertion.
+   `#guard_msgs`-pinned `#print axioms` is weaker than `assert_axioms +native(...)`, not
+   stricter; don't describe or use it as the stronger check except where the exact axiom set
+   is the claim.
 
-Run `scripts/check_build_coverage.sh` before handing over.
+Run `scripts/check_endpoint_census.sh` and `scripts/check_csimp_census.sh` before handing over.
 
 ## 2. Trust surface — every extension of the trusted base is argued for
 
@@ -76,16 +83,17 @@ For each `native_decide` the diff adds, in order:
    only category where a new native axiom is legitimate. Correctness properties of objects the
    repo derives itself are proved by construction or generically, not natively.
 
-A survivor has to earn the trust it adds. It needs its census pin showing the axiom it adds, plus
-a justification in the PR that says which rungs above were tried and why each failed — "it was
-easier" and "it is only a constant" are not that.
+A survivor has to earn the trust it adds. It needs its census pin with the `+native(decl)`
+origin, plus a justification in the PR that says which rungs above were tried and why each
+failed — "it was easier" and "it is only a constant" are not that.
 
 The same tier logic bans bespoke axioms outright: when the fact is proven upstream, remove the
 axiom rather than pin it, and anything else is a theorem or a named hypothesis.
 
 There should be no uses of `@[extern]`, `@[implemented_by]`, `@[csimp]`, `unsafe`, `partial`, or
-`opaque` (outside deliberately forged declarations used to check CI's ability to detect them,
-potentially), so any other appearance is a review item by itself. `@[csimp]` pulls in a
+`opaque` (outside the deliberately forged declarations under `PQZcash/Meta/Tests/`, which check
+that the census commands detect them), so any other appearance is a review item by itself.
+`@[csimp]` pulls in a
 [large trust surface](https://github.com/daira/CompElliptic/blob/main/design/lean-native-trust-research.md#appendix-a-extern-vs-implemented_by-vs-csimp),
 which is not worth the potential performance improvement. The equivalence proof it requires
 prevents only a limited class of mistakes; it does not address this expansion of the trusted
@@ -105,10 +113,9 @@ only inside theorems) may be `noncomputable` freely.
 
 For each `noncomputable` the diff adds, and for each new reduction:
 
-- A reduction producer is a plain `def`, outside any `noncomputable section` (inside one, Lean
-  marks a `def` noncomputable silently whenever it fails to compile). `Classical.choice`
-  entering only through erased `Prop` certificate fields shows in its census pin, and is not a
-  reason to mark the def noncomputable.
+- A reduction producer is a plain `def` pinned `assert_computable`. `Classical.choice` entering
+  only through erased `Prop` certificate fields is the `+choice` flag, not a reason to mark the
+  def noncomputable.
 - A `noncomputable` marker is acceptable only when inert — the declaration appears inside
   theorems and never feeds a def. If in doubt, drop the marker and let the compiler object.
 - Don't forget computed witnesses to `∃` or `Nonempty`: a reduction that computes an opening
@@ -117,10 +124,9 @@ For each `noncomputable` the diff adds, and for each new reduction:
   witness, return the data. `Nonempty` is basically equivalent to `∃` in introducing
   non-extractability.
 - Each surviving exception is documented in the book, and un-marking one later obliges the
-  book-paragraph deletion in the same PR.
+  census-tier upgrade and the book-paragraph deletion in the same PR.
 
-Enforcement is the build, not a grep: a reduction that is a plain `def` fails to compile as soon
-as it reaches a noncomputable dependency.
+Enforcement is the build, not a grep: the census is the guarantee.
 
 ## 4. Break events — can you fabricate an inhabitant standalone?
 
@@ -230,7 +236,7 @@ For every touched docstring, module doc, book sentence, and the PR body:
   instance. Final capstone statements, which are not generic, state the deployed literals
   instead: `2 ^ 64 - 59` is the actual number that is trusted, where a parameter `q` could a
   priori be anything, and a reviewer should not have to chase another definition to check a
-  capstone. Tie the two ends together with one explicit, pinned bridge equation
+  capstone. Tie the two ends together with one explicit censused bridge equation
   (`q = 2 ^ 64 - 59`), so the literal cannot drift from the model and the correspondence has a
   single place to check. No raised `maxHeartbeats` — seal the concrete def (`@[irreducible]`)
   instead.
@@ -238,7 +244,7 @@ For every touched docstring, module doc, book sentence, and the PR body:
   `linter.unusedSectionVars`); `omit` the unused instances instead. The reason is
   census-relevant rather than cosmetic: an unused instance argument is still a subterm that
   axiom collection traverses, so a concrete consumer passing an axiom-carrying instance
-  propagates that axiom into its census pin. `omit` removes the argument outright.
+  propagates that axiom into its census footprint. `omit` removes the argument outright.
 - `@[simp]` only where the RHS is a genuine normal form wanted everywhere; otherwise consumers
   invoke the lemma explicitly.
 - No unearned wrappers or generality; check Mathlib before deriving anything that smells
@@ -283,9 +289,11 @@ For every touched docstring, module doc, book sentence, and the PR body:
 
 ## Final sweep
 
-Before handing over: `scripts/check_no_umbrella_imports.sh`, `scripts/check_build_coverage.sh`,
-and `lake build --wfail` — the default-target build, the one CI runs, not a single-module build,
-which elaborates less than the reachability property in §1 item 2 demands — plus
-`scripts/build-book.sh` when a book page changed. Then the census pins of §1, and one pass over
-the full diff with the census, trust-surface, `noncomputable`, break-event, and claims questions
-above, reporting per file what was fixed, what is compliant, and what needs author judgment.
+Before handing over: `scripts/check_endpoint_census.sh`, `scripts/check_csimp_census.sh`,
+`scripts/check_no_umbrella_imports.sh`, `scripts/check_build_coverage.sh`, and
+`lake build --wfail` — the default-target build, the one CI runs, not `lake build PQZcash`,
+which touches neither the `MetaCheck` nor the `CensusCheck` cone and so elaborates less than the
+coverage property in §1 item 2 demands — plus `scripts/build-book.sh` when a book page changed.
+Then one pass over the full diff with the census, trust-surface, `noncomputable`, break-event,
+and claims questions above, reporting per file what was fixed, what is compliant, and what needs
+author judgment.

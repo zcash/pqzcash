@@ -12,7 +12,7 @@
 # This script asserts the end-to-end property such globs exist to maintain: EVERY module
 # file in the package is covered by some default target, however the import graph shifts.
 #
-# The check mirrors Lake's own semantics (Lake.Glob, v4.30.0):
+# The check mirrors Lake's own semantics (Lake.Glob, v4.35.0):
 #   * `"A.B"`   selects exactly the module A.B;
 #   * `"A.B.+"` selects all submodules of A.B (the files under A/B/), not A.B itself;
 #   * `"A.B.*"` selects A.B and all submodules;
