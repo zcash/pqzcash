@@ -1,0 +1,159 @@
+name: Fixtures
+
+# Enforces that every checked-in verifier-fingerprint fixture, the captures of Hinoki's Rust
+# verifier under `PQZcash/Hinoki/Fixtures/`, is byte for byte what the pinned public sources
+# regenerate, by running `scripts/regenerate-fingerprint-fixtures.sh`. The fixtures stay
+# checked in: they are what the Lean checks are about, the `FixtureCheck` target imports
+# them, and a self-contained `lake build` needs them. This workflow removes the need to trust
+# that a person ran the capture correctly, by regenerating them in CI and comparing.
+#
+# Determinism: a capture is a run of the verifier on a proof that Orchard stores, so no
+# driver proves anything or draws randomness, and the exporter emits its fields in a fixed
+# order. A difference therefore means that a fixture or a pin changed, not run-to-run noise.
+#
+# The pins are single-sourced in `scripts/regenerate-fingerprint-fixtures.sh`: exact commits
+# of zcash/orchard and zcash/halo2. The script fetches Orchard at its pin and asserts that
+# its Cargo.lock entry resolves the pinned zcash/halo2 commit through the canonical URL
+# before it runs Cargo `--locked`.
+
+# Always triggers, so the `Fixtures CI` gate always reports (a workflow skipped by
+# `on.paths` would leave a required check pending). The heavy regeneration is instead
+# gated on a path filter computed inside the run, so it only builds Rust when the
+# fixtures or the pins (the regeneration script, or this workflow) actually change.
+# Two cheap guards run on every event regardless of the filter: the committed captures
+# must equal the script's pinned regeneration list with the exporter's header on each
+# (`--check-set` below), and each must match its digest in the manifest.
+#
+# The weekly schedule and manual dispatch bypass the filter and regenerate
+# unconditionally: pin rot, such as a commit that is no longer served or a toolchain
+# drift, then surfaces on a clock, attributed to the pin, instead of failing the next
+# pull request that happens to touch a filtered path.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1" # weekly pin canary (Mondays 05:23 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  changes:
+    name: Detect fixture-relevant changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists changed files through the pull request API
+    outputs:
+      # Scheduled and manually dispatched runs bypass the filter (the filter step is
+      # skipped, and this expression then forces regeneration).
+      fixtures: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'true' || steps.filter.outputs.fixtures }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+          # On a push, paths-filter diffs against the previous push's commit, which a depth-1
+          # checkout lacks.
+          fetch-depth: 0
+      # Repo-local guards that do not depend on the filter: the committed captures equal the
+      # script's pinned regeneration list, every capture carries the exporter's header, and
+      # any Lean file with that header outside the pinned list fails whatever its name. A new
+      # or renamed fixture fails here on the pull request that adds it, instead of sitting in
+      # the tree as a "capture" that nothing regenerates.
+      - name: Check the committed captures against the pinned list
+        run: ./scripts/regenerate-fingerprint-fixtures.sh --check-set
+      # Provenance by digest, also independent of the filter: every committed capture must
+      # match its manifest entry (path, sha256, generator, source, invocation), and any
+      # generated-looking file without an entry fails. This binds the committed bytes to
+      # their recorded provenance on every run, not only when a full regeneration executes.
+      - name: Check the fixture provenance manifest
+        run: ./scripts/check_fixture_manifest.sh
+      # Regeneration builds Orchard and Halo 2 in release mode, so only run it when a
+      # committed capture or a pin changes.
+      #
+      # Deliberately absent from the list: what the captures import on the Lean side
+      # (`PQZcash/Hinoki/Capture.lean`, the lakefile globs). Regeneration cannot observe it.
+      # The `import` line and the data under it both come from the pinned Rust exporter, so a
+      # Lean-side change gives byte-identical output. Its risk is that a capture stops
+      # elaborating, and that is caught where the captures elaborate: `FixtureCheck`, in
+      # `lean.yml`. Anything that changes what the exporter emits must move a pin in the
+      # script, which is filtered.
+      - uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590 # v3.0.3
+        id: filter
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          filters: |
+            fixtures:
+              - 'PQZcash/Hinoki/Fixtures/**/Fixture.lean'
+              - 'PQZcash/Hinoki/Fixtures/Recovery/PinnedKey.lean'
+              - 'PQZcash/Hinoki/Fixtures/KeyCheck.lean'
+              - 'PQZcash/Hinoki/Capture/Key.lean'
+              - 'scripts/regenerate-fingerprint-fixtures.sh'
+              - '.github/workflows/fixtures.yml'
+
+  verify:
+    name: Regenerate and compare the captured fixtures
+    needs: changes
+    if: needs.changes.outputs.fixtures == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Check out PQZcash (the fixtures under test)
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      # The script checks out the pinned Orchard commit through the canonical URL, installs
+      # Orchard's pinned toolchain (`rustup show` against its `rust-toolchain.toml`),
+      # regenerates every capture, and compares each committed file byte for byte, exiting
+      # non-zero on any mismatch. Uncached: the job only runs when the path filter above
+      # fires. The same run writes the Recovery key, which is too large to commit.
+      - name: Regenerate every fixture, and the key, from the pinned upstream commits
+        run: ./scripts/regenerate-fingerprint-fixtures.sh --key "$RUNNER_TEMP/recovery.key"
+      # Load the key in Lean and check that it is the key of every fixture. The loader imports
+      # only the capture types and the fixtures' data, so it needs few of the dependencies; the
+      # restored cache is the Lean workflow's, under the same key.
+      - name: Restore dependency cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .lake/packages
+          key: lake-deps-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}
+          restore-keys: |
+            lake-deps-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
+        with:
+          build-args: "--no-cache PQZcash.Hinoki.Fixtures.KeyCheck"
+          use-github-cache: "false"
+      - name: Load the key in Lean
+        run: lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean "$RUNNER_TEMP/recovery.key"
+
+  fixtures-ci:
+    # The single stable check to mark as a required status check. It always runs, so it
+    # always reports; it fails only if regeneration actually diverged.
+    name: Fixtures CI
+    needs: [changes, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gate on the verification result
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "The changes-detection job did not succeed."
+            exit 1
+          fi
+          case "$VERIFY_RESULT" in
+            success|skipped)
+              echo "Fixtures matched the pinned capture, or regeneration was not required for this change." ;;
+            *)
+              echo "Fixture verification result: $VERIFY_RESULT."
+              exit 1 ;;
+          esac

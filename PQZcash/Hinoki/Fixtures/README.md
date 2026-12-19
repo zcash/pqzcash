@@ -1,0 +1,178 @@
+# Verifier-fingerprint fixtures
+
+These are captures of Hinoki's Rust verifier, with the checks of the Lean model against them. A
+capture is one run of `HinokiKey::verify` in Halo 2, recorded by its `unstable-hinoki-fingerprint`
+tooling and exported as a Lean term of type `PQZcash.Hinoki.Capture`.
+[`../Capture.lean`](../Capture.lean) says what a capture holds, and
+[`../Capture/Replay.lean`](../Capture/Replay.lean) defines the checks.
+
+## What a capture is
+
+Ironwood's fixtures compare the multi-scalar multiplication that the Halo 2 verifier assembles.
+Hinoki's verifier has no group elements, so it has none. It hashes, and the rest of what it does
+is field arithmetic on what it hashed. Its fingerprint is therefore in two parts.
+
+- **The hash log.** Every byte that each transcript fed to BLAKE3 and read back, the input, hash
+  and decision of each proof of work, the rows, salts, siblings and node hashes of each Merkle
+  check, and the seeds of the streams that BLAKE3 expanded.
+- **The claims** that each stage handed to the next: the claim of the Pallas reduction, the
+  terminal claim of the bit sumcheck, the sum claims of the opening, the packed claim that BEEP
+  opens, and what BEEP derived at each level. The packed claim is the counterpart of the
+  multi-scalar multiplication: one linear claim about the commitment, which the whole proof
+  reduces to. The tables of the sum claims are too large to carry, about a megabyte each, so each
+  is carried by its fingerprint: the evaluation of its multilinear extension at a fixed point,
+  with a few of its entries, and all of them for a table of at most 256. Not every weight of a
+  sum claim is in a table: the verifier evaluates the weights of the binary circuit only where the
+  opening's sumcheck ends. So each sum claim also carries the evaluation of all its weights at
+  the fixed point, over the whole witness grid.
+- **The stages** that the run entered, in order. A rejected run ends in the stage that rejected
+  it. A failed proof of work or Merkle check is in the hash log, but a failed equation leaves no
+  record of its own, so the stage is where such a run stopped.
+
+A capture also carries the proof bytes, the public inputs and what verification takes from the
+key, so that the Lean side can derive from them instead of reading the log.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `Recovery/PinnedKey.lean` | The digest of the Recovery key, which orchard pins. |
+| `Recovery/Honest/` | The verifier's run on orchard's stored Recovery proof, which it accepts. |
+| `Recovery/RejectedInstance/` | That proof on public inputs that the key does not take: the first limb of the anchor is `2^128`, above its declared 128 bits. The verifier rejects before it hashes anything. |
+| `Recovery/RejectedWork/` | That proof with one bit of the nonce changed. The run ends at the first proof of work. |
+| `Recovery/RejectedPallasReduction/` | That proof with one bit of the Pallas reduction's first message changed. The run ends at a proof of work of that reduction. |
+| `Recovery/RejectedBitSumcheck/` | That proof with one bit of the bit sumcheck's first message changed. The run ends at a proof of work of that sumcheck. |
+| `Recovery/RejectedFp64Reduction/` | That proof with one bit of the BitZ reduction's first message changed. The run ends at a proof of work of that reduction. |
+| `Recovery/RejectedRingSwitch/` | That proof with one bit changed at the start of what the ring switch reads. The run ends at the ring switch's first proof of work. |
+| `Recovery/RejectedEncoding/` | That proof with the top bit of the Pallas reduction's first field element set, so that the element is not canonical. The reduction refuses it as it decodes it, with no hash check failed. |
+| `Recovery/RejectedRange/` | That proof with the top bit of the bit sumcheck's first column set, so that the column is out of range. The sumcheck refuses it before it absorbs anything, with no hash check failed. |
+| `Recovery/RejectedTrace/` | That proof with the top bit changed in the first value of the ring switch's trace packing, so that its trace is one. The ring switch absorbs it and refuses it, with no hash check failed. |
+| `Recovery/RejectedEquation/` | That proof with one bit of BEEP's final message changed. Every hash check passes, and the run ends at BEEP's check of the final message against its running claim, an equation. |
+| `Recovery/RejectedOpening/` | That proof with one bit of its last salt changed. The run ends at the second Merkle check. |
+| `MANIFEST.tsv` | The digest, generator, source and invocation of each generated file. |
+| `PROVENANCE.md` | The pinned commits, and how to regenerate. |
+
+Each directory of a capture has the generated `Fixture.lean`, a hand-written `Replay.lean` with
+the checks, and a `TrustBoundary.lean` that accounts for the `native_decide` in them. Hinoki's
+verifier stops at the first check that fails, so a rejected capture is a prefix of a run, and it
+ends with the check that failed. Between them the rejected captures stop in every stage, so
+each rule that ties a transcript or a claim to a stage is checked on a run that stops on either
+side of it. Six of them stop at a proof of work or a Merkle check. The other five stop at a check
+that hashes nothing: public inputs that the key does not take, a field element that is not
+canonical, a column out of range, a trace that is not zero, and BEEP's equation on its final
+message.
+
+## What the checks show
+
+For each capture:
+
+- `capture_replays`. The model of `PQZcash/Hinoki/` follows the run. Each transcript of the model
+  hashes exactly the bytes that the Rust hashed, in order. Each proof of work and each Merkle
+  check hashes the same inputs, in the same order, and is decided the same way. This is where the
+  framing of messages and samples, the order of the calls, the encoding of rows and the order of
+  the nodes are compared with the Rust. Every string of the capture is hexadecimal, of the length
+  that its field says.
+- `capture_bindsStatement`. The circuit transcript starts with the header that Lean derives from
+  the key, the public inputs and the proof: the domain, the circuit's digest, the row count, each
+  column of public inputs behind its length, the root, and the parameters of the opening. That
+  header is all that the transcript absorbs before its first challenge. Each transcript of the
+  opening starts with the context that the one before it sampled last, and the two reductions
+  with the proof's commitment, the key's grid and parameters, and their tags. After that header
+  the BitZ reduction absorbs the first message of its part of the proof, and the ring switch that
+  whole part. The mixer and the binding weights expand the seeds that the proof and the ring
+  switch give. The Merkle checks are against the roots and at the positions of the levels' claims.
+- `capture_stagesAgree`. The transcripts are the verifier's, each once and in its order. They and
+  the claims are those of the stages that the run entered, and a failed proof of work or Merkle
+  check is in the stage that the run stopped in. A run with the claim of a level has the mixer's
+  stream and the transcript of the witness binding, and an accepted run has a level and the Merkle
+  check of every level. So an accepted capture cannot pass the other checks by lacking a part
+  that they would check.
+- `capture_tablesAgree`. Every table of a sum claim has a weight for each row or each column of
+  the key's grid, and a table carried in full evaluates to its fingerprint. The arithmetic claim
+  holds all its weights in tables, and its evaluation is that of its terms: for each term, the
+  fingerprint of the row table times the evaluation of the column table at the rest of the point.
+  That product is the evaluation of the term's weights over the grid
+  (`Polynomial.multilinear_grid`), and the evaluation is additive over the terms
+  (`Polynomial.multilinear_zipWith_add`). This checks the conventions of the fingerprint and of
+  the evaluation against the Rust now, before a Lean verifier relies on them.
+- `capture_batchAgrees`, for a run that got to the batched claim. The batched claim is the
+  arithmetic claim plus the binary one, scaled by the challenge that the ring switch sampled after
+  it absorbed their two targets: in the target, the evaluation and the mask weights. The binary
+  claim has no table, so the batched claim has the terms of the arithmetic one.
+- `capture_refused`, for a run that stops at a value which the verifier refuses without a hash.
+  Lean reads the value from the capture and shows that it breaks the verifier's rule: the public
+  input is `2^128`, the element is not below the modulus of the Pallas base field, the column is
+  not below `2^63`, or the trace is one.
+  `capture_canonical`, `capture_inRange` and `capture_traceZero` show the opposite of the
+  accepted run: there the same element is canonical, the same column is in range, and all
+  128 values of the trace packing have trace zero.
+- `capture_key`. The run is of the key whose digest orchard pins.
+- `Negative.lean`. A capture changed in one place fails the check that covers that place, so the
+  checks do not hold of every capture.
+
+## What they do not show
+
+- **Nothing here computes BLAKE3.** The model asks its oracles, and a replay answers from the
+  capture. So the checks show that the model hashes what the Rust hashed, and not that the
+  answers are BLAKE3's. On the Rust side, the exporter refuses a capture unless the `blake3` crate
+  reproduces every recorded hash from the recorded inputs. The context strings of the proofs of
+  work and of the Merkle tree are checked only there, until BLAKE3 is computed in Lean.
+- **There is no Lean verifier yet.** The claims are carried for it, and nothing rederives them.
+  The same holds for the query positions and for the mixer of the opening's mask. A Lean verifier
+  that derives a table of a sum claim compares the fingerprint of its own at the fixture's point,
+  and one that derives the weights of the binary circuit compares their evaluation with the binary
+  claim's. Until then that evaluation is tied only to the batched claim's, and the fingerprint of
+  a row table only to the evaluation of its claim: the fixture has no entries to check either
+  against.
+  Two different tables of `2^n` entries have the same fingerprint at no more than an `n / 2^128`
+  fraction of the points (`Capture.fingerprint_agreement_prob_le`, which rests on
+  `Polynomial.multilinear_eq_eval`: a fingerprint is the evaluation of the table's multilinear
+  extension). The fixture's point is not random: it is the expansion of a constant, the same for
+  every fixture. So the comparison guards against a mistake in a derived table, and is no bound
+  against tables chosen to agree at that point.
+- **The key's flag for compact proofs of work is not checked against the key file.** The headers
+  of the two reductions are checked against `KeyCapture.compactWork`, which the Rust exporter
+  reads from the compiled circuit. The Lean loader reads only the head of the compiled circuit,
+  so it compares neither that flag nor the numbers of packed and data words. The verification
+  plan lists this, and the check of the key file against its digests, as open items.
+- **The proof is not decoded**, beyond what the checks above read of it: its first 108 bytes,
+  which are the root, the mixer seed, the binding values, the nonce and the length of the Pallas
+  reduction's part, then the first field element of that part and the first column of the bit
+  sumcheck, and the BitZ reduction's part as bytes.
+- A capture is one run. The checks are about that run, and are not a proof about the verifier.
+
+## What the proofs trust
+
+The facts about the stages of a run are proved by `decide`, which the kernel evaluates:
+`capture_stagesAgree`, `capture_stages`, `capture_finalMessage`, and the tests of `stagesAgree` in
+`Negative.lean`. Every other check is proved by `native_decide`. Lean compiles the check and runs
+it, so such a proof trusts the compiler and the compiled code as well as the kernel. Each
+`TrustBoundary.lean` names every theorem that does, and the build fails if one is missing there.
+For each of them:
+
+- **`decide` does not close it.** These checks decode the strings of a capture, megabytes of
+  hexadecimal for a full run, and replay the transcripts over the bytes. The kernel evaluates
+  that by unfolding definitions, and it has no arrays, so it reads each digit of a string by
+  walking a list. `decide` on `capture_replays` of the two smallest captures, and on
+  `capture_bindsStatement` of one, was stopped after a few minutes without a result.
+- **It does not follow from other lemmas.** Each is a fact about the bytes of one capture. One
+  did follow: a capture that is not well formed does not replay, which
+  `Capture.replays_eq_false_of_not_wellFormed` now proves for `changed_claim_not_replays`.
+- **It is one fact.** A theorem proved by `native_decide` states one equation, and no conjunction.
+- **It is a closed fact about fixed data.** The capture is a file in this directory, and the fact
+  is one that any implementation of the transcript's framing and of the checks can test again.
+
+## The key
+
+A Lean verifier needs the key, and the Recovery key is the compiled circuit, 292 MB. The fixtures
+carry its digests, and the key is generated, not committed:
+`scripts/regenerate-fingerprint-fixtures.sh --key PATH` writes it, and
+`PQZcash/Hinoki/Fixtures/KeyCheck.lean` loads it in Lean and checks that it is the key of every
+fixture. Once BLAKE3 is in Lean, the same program will check the file against the digests. See
+[`PROVENANCE.md`](PROVENANCE.md).
+
+## Regenerating
+
+`scripts/regenerate-fingerprint-fixtures.sh` regenerates every capture from the pinned orchard
+and Halo 2 commits and compares them with the committed files byte for byte. CI runs it
+(`.github/workflows/fixtures.yml`). See [`PROVENANCE.md`](PROVENANCE.md).
