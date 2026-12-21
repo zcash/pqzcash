@@ -132,11 +132,14 @@ of that order, or concurrently, where it makes sense.
     five are rejected with every hash check passed: at public inputs that the key does not take,
     a field element that is not canonical, a column out of range, a trace that is not zero, and
     an equation.
-  - [ ] The context strings. A replay reads its hashes from the capture, so comparing them needs
-    BLAKE3 computed in Lean.
-  - [ ] The key file checked against the two digests that the captures carry. The Lean loader
-    compares what it reads of the file with a capture's key, and checking the digests needs BLAKE3
-    computed in Lean.
+  - [x] The context strings. BLAKE3 is computed in Lean, with known answers that the kernel
+    checks. Each capture replays through the model with every hash computed, in the mode and
+    under the context string that the model gives it, and the hashes that a capture records for
+    its proofs of work, its Merkle checks, its key digest and its mixer are BLAKE3's.
+  - [ ] The compiled circuit checked against the circuit digest that the captures carry. Each
+    capture's key digest is checked against the key that it records. The Lean loader compares
+    what it reads of the key file with a capture's key, and does not hash the compiled circuit,
+    which is 292 MB.
   - [ ] The key loader reading the whole compiled circuit, so that it also compares the flag for
     compact proofs of work and the numbers of packed and data words with the captures.
   - [ ] The claims of each stage, compared with the Lean verifier. The captures carry them, down
