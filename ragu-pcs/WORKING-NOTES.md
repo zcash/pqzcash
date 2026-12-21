@@ -10356,15 +10356,86 @@ does not imply the public property, which is why it was restated here.
 
 ### Next
 
-1. Post the replies to the review. The drafts are current.
-2. The description of zcash/pqzcash#60 does not have the fee model, the statement of balance
-   integrity for each block, or the two changes to the statements. It says "after a prefix of the
-   ledger", which is no longer how balance integrity is stated.
-3. Once the rest of the stack that zcash/pqzcash#59 began has merged, rebase zcash/pqzcash#60 onto
-   main.
-4. In a later pull request: factor the Ironwood pool's composition over what a statement supplies,
+1. Once the rest of the stack that zcash/pqzcash#59 began has merged, rebase zcash/pqzcash#60 onto
+   main again. It is rebased onto main as of the merge of zcash/pqzcash#70.
+2. In a later pull request: factor the Ironwood pool's composition over what a statement supplies,
    and then the three ToIronwood statements.
+
+The replies to the review are posted, and the description of zcash/pqzcash#60 is current.
 
 Still open with the user: closed em-dashes in the Lean sources; the five decisions for Epoch; and a
 branch and a fetch for the two proofs owed in CompElliptic. The proof-comment-style skill italicizes
 the either and or of a reduction's dichotomy, and the bulleted lists here do not.
+
+## 2026-12-21, later: what reconciling zcash/pqzcash#60 with the stack of zcash/pqzcash#63 needs
+
+The stack is zcash/pqzcash#63, zcash/pqzcash#64, and zcash/pqzcash#67. Its first pull request ports
+Ironwood's trust discipline. zcash/pqzcash#60 has its own census, on CompElliptic's commands. This
+entry lists what the rebase of zcash/pqzcash#60 onto the stack has to settle. The comparisons are
+with zcash/ironwood's main at the merge of zcash/ironwood#225, and with CompElliptic's main at the
+merge of daira/CompElliptic#42.
+
+### What differs
+
+- **Three copies of the census commands.** Ironwood has `Zcash/Meta/AxiomCheck.lean`, CompElliptic
+  has `CompElliptic/Meta/AxiomCheck.lean`, and zcash/pqzcash#63 adds `PQZcash/Meta/AxiomCheck.lean`.
+  The third is nearer to Ironwood's than to CompElliptic's. zcash/pqzcash#60 imports CompElliptic's.
+- **The module system.** CompElliptic's copy is a module, and so is every file of zcash/pqzcash#60.
+  The files of the stack have no module header, and its lakefile sets `allowNonModules`.
+- **The flags.** In zcash/pqzcash#63 the flags `+native(…)` and `+choice` are a `+` followed by a
+  keyword. In the other two copies each is one atom, which is then a reserved token in every file
+  that imports the commands, so that `decide +native` does not parse there. An entry is written
+  the same way under either.
+- **The endpoint census.** zcash/pqzcash#63 has Ironwood's: `scripts/check_endpoint_census.sh`,
+  `PQZcash/Meta/EndpointCensus.lean`, and the `CensusCheck` target. Its pattern keeps only the
+  semantic markers, and drops Ironwood's name prefixes. CompElliptic has no endpoint census.
+- **The csimp census.** All three have `scripts/check_csimp_census.sh`, with the same logic. The
+  stack keeps its forged test declarations under `PQZcash/Meta/Tests/`, as Ironwood does, where
+  CompElliptic has a top-level `MetaCheck/` directory.
+- **The ambient roots.** CompElliptic's list has `CompPoly`, and the list of zcash/pqzcash#63 does
+  not. Neither has `Halo2`, `Orchard`, or `Clean`.
+- **The dependencies.** zcash/pqzcash#63 requires Clean, CompElliptic at the merge of its port to
+  the module system, and Mathlib. No file of the stack imports Clean. zcash/pqzcash#60 requires
+  CompElliptic's main at the merge of daira/CompElliptic#42, the halo2 Lean library, the Orchard
+  Lean package, and Mathlib.
+- **The targets.** zcash/pqzcash#63 adds the default targets `MetaCheck` and `CensusCheck`, and CI
+  builds them with `--no-cache`.
+- **Headers.** No Lean file of the stack has a copyright header. The files of zcash/pqzcash#60
+  have one.
+
+### What to do at the rebase
+
+1. **Choose the commands.** Either the package imports CompElliptic's commands and keeps only the
+   endpoint census of its own, or it keeps the stack's copy. The user's ruling so far is that the
+   module differences are fine and are fixed at the rebase. With the stack's copy, that means
+   giving its files module headers, since a module cannot import a file that is not one. That
+   last point is to be confirmed by building.
+2. **One census file.** Both add `PQZcash/TrustBoundary.lean`. The entries of zcash/pqzcash#60 go
+   into the stack's file, under a heading for each layer, and its docstring is merged with the
+   stack's.
+3. **The compiled check across packages.** The entries of zcash/pqzcash#60 with
+   `+native(CompElliptic.Fields.Pasta.pallasBase)` need the owner's private declaration ranges,
+   for which its census has `import all CompElliptic.Fields.Pasta`. Check that the stack's copy
+   of the commands accepts those entries.
+4. **The ambient roots.** Decide whether `CompPoly` joins the stack's list, as in CompElliptic's.
+   Then build the census with the halo2 and Orchard packages in an entry's import closure, and
+   classify whatever the sweep for compiled-body overrides reports.
+5. **The dependencies.** One revision of CompElliptic, the later one. Clean stays only if
+   something imports it. The manifest is regenerated by Lake and is not merged by hand.
+6. **The lakefile and the workflow.** Keep the stack's default targets and its build arguments.
+   `allowNonModules` goes once every file is a module.
+7. **The endpoint and csimp scripts.** No declaration of zcash/pqzcash#60 has an endpoint marker
+   in its name, and none uses `@[csimp]`, `@[implemented_by]`, or `@[extern]`. So both scripts
+   should pass as they are, and the build confirms it.
+8. **The text that both change**: the verification plan, the root module `PQZcash.lean`, and the
+   version of Lake that the coverage script names.
+
+### Outside the rebase
+
+- **The flags' fix goes to the other two copies.** The docstring of the stack's copy says that a
+  change to the commands should be reflected in CompElliptic's and Ironwood's.
+- **The commands under-report some axioms** at this toolchain, in all three copies.
+  leanprover/lean4#15226 was closed on 2026-12-11, and Lean v4.35.0 was published before that.
+  zcash/ironwood#238 and daira/CompElliptic#39 track the audit, and whichever copy this package
+  uses needs the same care.
+- **Copyright headers** for the stack's files are the user's call.
