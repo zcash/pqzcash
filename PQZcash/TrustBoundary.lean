@@ -2,6 +2,7 @@ import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
+import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Merkle
@@ -145,6 +146,8 @@ assert_axioms PQZcash.Hash.Blake3.Prefixes.root_eq
 -- fixture's own `TrustBoundary.lean` accounts for that compiler trust. These entries bound what
 -- the compiled code is: definitions of this library, with none of them replaced.
 assert_computable PQZcash.Hinoki.Capture.replays +choice
+assert_computable PQZcash.Hinoki.Capture.replaysBlake3 +choice
+assert_computable PQZcash.Hinoki.Capture.hashesAreBlake3 +choice
 assert_computable PQZcash.Hinoki.Capture.bindsStatement +choice
 assert_computable PQZcash.Hinoki.Capture.openedWeights
 assert_computable PQZcash.Hinoki.Capture.stagesAgree
@@ -172,6 +175,19 @@ assert_axioms PQZcash.Hinoki.Capture.fingerprint_agreement_prob_le
 -- evaluations, and the evaluation is additive over terms.
 assert_axioms PQZcash.Polynomial.multilinear_grid
 assert_axioms PQZcash.Polynomial.multilinear_zipWith_add
+
+-- The oracles answered by BLAKE3 (`PQZcash/Hinoki/Blake3.lean`), which the checks against BLAKE3
+-- compute. The functions that hash under another context string are for the fixtures' tests of
+-- those checks.
+assert_computable PQZcash.Hinoki.blake3Tables
+assert_computable PQZcash.Hinoki.Capture.tablesWithContext
+assert_computable PQZcash.Hinoki.Capture.tablesWithNodeString
+
+-- The replay against BLAKE3 hashes every prefix of a stream. The fixtures evaluate it with the
+-- work of each stream shared between its prefixes (`Hash.Blake3.Prefixes.root_eq` above), and
+-- these say that the sharing changes nothing: the answers of the oracles, and the replay.
+assert_axioms PQZcash.Hinoki.Capture.sharingTables_eq
+assert_axioms PQZcash.Hinoki.Capture.replaysBlake3_eq
 
 -- A capture that is not well formed does not replay. A fixture's test of a malformed capture
 -- gets the second fact from the first by this, in place of a second computation.
