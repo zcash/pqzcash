@@ -181,14 +181,27 @@ auxiliary input on it.
 
 ## Why each condition is there
 
-- **The keys.** Sapling's $\mathsf{ivk}$ is a BLAKE2s hash of $\mathsf{ak}$ and $\mathsf{nk}$, so a
-  witnessed $\mathsf{ak}$ and $\mathsf{nk}$ would already fix a note's nullifier, and balance would
-  hold. But a holder of the full viewing key could then find $\mathsf{ask}$ as a discrete logarithm
-  and spend. So the statement derives $\mathsf{ask}$ and $\mathsf{nsk}$ by hashing, in one of two
-  ways. The first is the protocol specification's, from a spending key (§ 4.2.2). ZIP 32 derives
-  a master key's $\mathsf{ask}$ and $\mathsf{nsk}$ in the same way. The second is one ZIP 32 step
+- **The keys.** Sapling's $\mathsf{ivk}$ is a BLAKE2s hash of $\mathsf{ak}$ and $\mathsf{nk}$. That
+  hash does not rest on discrete logarithms, so a witnessed $\mathsf{ak}$ and $\mathsf{nk}$ would
+  already fix a note's nullifier, and balance would hold. Spend authority needs more. A holder of
+  the full viewing key has $\mathsf{ak}$ and $\mathsf{nk}$, and could find $\mathsf{ask}$ and
+  $\mathsf{nsk}$ as discrete logarithms. The binding of $\mathsf{CRH^{ivk}}$ does not help against
+  a party that already has the values that it binds. So the statement derives $\mathsf{ask}$ and
+  $\mathsf{nsk}$ by hashing, from a secret that a viewing key does not give, in one of two ways.
+  The first is the protocol specification's, from a spending key (§ 4.2.2). ZIP 32 derives a
+  master key's $\mathsf{ask}$ and $\mathsf{nsk}$ in the same way. The second is one ZIP 32 step
   from a parent's key: a child's $\mathsf{ask}$ is its parent's plus a hash output. So the key
   binding is a proof of one of the two derivations.
+- **Why the ZIP 32 step pins the keys.** In that derivation $\mathsf{ask_{par}}$ and
+  $\mathsf{nsk_{par}}$ are witnesses that nothing else constrains, and what is added to them comes
+  from hashing twice. $I$ commits to them: it is $\mathsf{PRF^{expand}}$ of the parent's parts and
+  the index, under the chain code. Then $I_L$, the first 32 bytes of $I$, is expanded again into
+  the two values that are added, with $\mathsf{PRF^{expand}}$ as a random oracle. So an adversary
+  that aims at a given $\mathsf{ask}$ and $\mathsf{nsk}$ has to fix $\mathsf{ask_{par}}$ and
+  $\mathsf{nsk_{par}}$ before it learns what will be added to them. If $I$ did not take
+  $\mathsf{ask_{par}}$ and $\mathsf{nsk_{par}}$, the adversary could choose them last, as whatever
+  makes the two sums come out. Nothing would then tie $\mathsf{ask}$ and $\mathsf{nsk}$ to each
+  other or to a secret.
 - **One hash for both derivations.** In each, $\mathsf{ask}$ comes from one output of
   $\mathsf{PRF^{expand}}$, and so does $\mathsf{nsk}$. The derivations differ in the key and the
   input of that call, and in what is added to its result. So a circuit can use the same instance
