@@ -10439,3 +10439,70 @@ merge of daira/CompElliptic#42.
   zcash/ironwood#238 and daira/CompElliptic#39 track the audit, and whichever copy this package
   uses needs the same care.
 - **Copyright headers** for the stack's files are the user's call.
+
+## 2026-12-21: a first review of the stack of zcash/pqzcash#63
+
+The user asked for a review of the stack for readiness, with a review for soundness to come later.
+What was read: all of zcash/pqzcash#63 against the two other copies of the census, the Lean files
+of zcash/pqzcash#64 in full, and of zcash/pqzcash#67 its README, its provenance, its workflow, its
+two scripts, one fixture, and the outline of its replay code. CI passes on all three.
+
+### What was checked against the Rust
+
+The comparison is with zcash/halo2 at the commit that the fixtures of zcash/pqzcash#67 pin, on the
+branch `hinoki-fingerprint-verifier`. A first pass had used an older state of that branch, which
+has since been rewritten, so the comparison was redone at the pin.
+
+- The fp64 field's modulus, and its quadratic extension by a square root of 2.
+- The 128-bit binary field's polynomial and bit order, and the product that pins both.
+- The context strings of BLAKE3: the ten of the model, and the tag of the binary cell bindings.
+- The transcript's framing of messages and samples.
+- What each of the two proofs of work hashes and tests.
+- What a salted Merkle leaf and a Merkle node hash.
+
+All of them agree.
+
+### Findings
+
+- **zcash/pqzcash#63 requires Clean, and no file of the stack imports it.** Its presence is also
+  the stated reason for the `--no-cache` build argument. The notes of 2026-12-16 record that the
+  circuit proofs do not use Clean, and the verification plan still lists it for the Halo 2 gadgets.
+- **The Lean files cite the Rust and its specification by path, with no revision.** The fixtures of
+  zcash/pqzcash#67 do pin their commits.
+- **The random-oracle bounds are for classical queries**, and no file says so.
+- **The context strings name the wrong things** (the user): "Halo2" should be "Hinoki", and "BitZ"
+  should name the technique, such as fingerprinting. "BEEP" stays, since it is the name of what is
+  reused directly. This is not blocking. It is a change to the Rust first, and the Lean table and
+  the fixtures follow.
+- **The fixtures are 9.1 Mbytes of generated text**, rewritten whenever a pin moves. A capture
+  carries every byte that the transcripts hashed, as hexadecimal, because Lean has neither BLAKE3
+  nor the verifier yet. In a full run, most of it is the transcript of the BEEP opening, which
+  absorbs 32,769 values of 16 bytes that are not in the proof.
+- **The regeneration script resets and cleans the checkout under `REGEN_WORK_DIR`**, and empties
+  its output directory there. It refuses a symbolic link, and nothing else marks the directory as
+  the script's own.
+- **Nothing was found that blocks the merge**, apart from the question about Clean, which is the
+  user's.
+
+### For the later review
+
+- The lift of the random-oracle bounds to quantum queries.
+- What the model of BLAKE3 assumes: that its modes and its contexts are independent oracles, and
+  that each 64-byte block of output is uniform. The model's own docstring says that a bound below
+  about q²/2²⁵⁶ says nothing about the real hash.
+- The uses of BLAKE3 that are not modelled: the key's digests, the mixer of the masks, and the
+  prover's keyed streams under secret seeds.
+- What a proof of work buys the challenge after it, which is not proved, and the binding of a
+  chain of four transcripts as one statement, which is not stated.
+- Merkle binding is about two openings. The rows that a prover committed to and did not open are
+  left to the proof of BEEP.
+- The replay code, `PQZcash/Hinoki/Capture/Replay.lean`. Every fact about a fixture means what
+  that file's checks mean. Its decoders fall back to a default on bad input (an empty list, zero
+  bytes), and a check of well-formedness is what guards them.
+- A fixture is one run of one circuit at one pinned revision. The fingerprint's point is a
+  constant, so it guards against mistakes and is no bound against chosen tables.
+- The key file is not checked against its digests in Lean.
+- The facts proved by `native_decide`, together with the census commands' under-reporting at
+  this toolchain (leanprover/lean4#15226).
+- What the 32,769 values are that the opening's transcript absorbs. Their count matches the
+  weights of the packed claim and its target, and that was not traced in the Rust.
