@@ -85,16 +85,21 @@ def hexDigit (c : UInt8) : Option UInt8 :=
   else if 97 ≤ c ∧ c ≤ 102 then some (c - 87)
   else none
 
-/-- The bytes that a string of lowercase hexadecimal digits spells, or `none` if it is not one. -/
-def unhex? (s : String) : Option (List UInt8) := Id.run do
-  let chars := s.toUTF8
-  if chars.size % 2 ≠ 0 then return none
-  let mut bytes : Array UInt8 := #[]
-  for i in [0:chars.size / 2] do
-    match hexDigit chars[2 * i]!, hexDigit chars[2 * i + 1]! with
-    | some high, some low => bytes := bytes.push (high * 16 + low)
-    | _, _ => return none
-  return some bytes.toList
+/-- The bytes that lowercase hexadecimal digits spell, two digits to a byte, after the bytes of
+`done` in reverse. The digits are given as their character codes. It is `none` if a code is not
+of such a digit, or if one digit is left over. -/
+def unhexFrom : List UInt8 → List UInt8 → Option (List UInt8)
+  | [], done => some done.reverse
+  | [_], _ => none
+  | high :: low :: rest, done =>
+    match hexDigit high, hexDigit low with
+    | some h, some l => unhexFrom rest ((h * 16 + l) :: done)
+    | _, _ => none
+
+/-- The bytes that a string of lowercase hexadecimal digits spells, or `none` if it is not one.
+It is by structural recursion on the bytes of the string, so that the kernel can evaluate it as
+well as compiled code. -/
+def unhex? (s : String) : Option (List UInt8) := unhexFrom s.toUTF8.data.toList []
 
 /-- The bytes that a string of hexadecimal digits spells, and no bytes if it is not one.
 `Capture.WellFormed` checks that every string of a fixture is one. -/
