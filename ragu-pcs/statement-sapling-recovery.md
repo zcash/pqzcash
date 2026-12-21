@@ -16,22 +16,22 @@ settled](#what-is-not-settled) lists the points that are open.
 ## The mechanism
 
 The pool's tree is [rehashed once](commitment-tree-hash.md), after the Sapling pool has been *closed
-to note creation*. A leaf of the rehashed tree holds a note commitment with its ciphertext:
+to note creation*. A leaf of the rehashed tree holds a note commitment, with the note's ephemeral
+key and the first 52 bytes of its ciphertext:
 
 $$
 \begin{array}{l}
-\mathsf{MerkleLeafHash^{Sapling}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}, \mathsf{rest}) = \\
-\qquad \mathsf{MerkleRehash^{Sapling}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C} \;||\; \mathsf{rest})
+\mathsf{MerkleLeafHash^{Sapling}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}) = \\
+\qquad \mathsf{MerkleRehash^{Sapling}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C})
 \end{array}
 $$
 
-Here $\mathsf{C}$ is the first 52 bytes of the note's ciphertext, and $\mathsf{rest}$ is a
-digest of its other bytes, by a hash that is not yet chosen. $\mathsf{MerkleRehash}$ and
+Here $\mathsf{C}$ is the first 52 bytes of the note's ciphertext. $\mathsf{MerkleRehash}$ and
 $\textsf{LEAF\_TAG}$ are as on the [commitment tree's page](commitment-tree-hash.md).
 
 Only the first 52 bytes of the ciphertext carry the note: its lead byte, its diversifier, its
 value, and its $\mathsf{rseed}$ or $\mathsf{rcm}$. The rest is the memo and the authentication tag,
-which the statement does not read, so the leaf holds a digest of them.
+which the statement does not read, so the leaf does not hold them.
 
 The statement witnesses an incoming viewing key, derives the ciphertext's key from it, decrypts the
 52 bytes, and accepts only if the note that they encode opens the commitment. The reasoning, which
@@ -96,7 +96,6 @@ $$
     \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sapling}}}-1 \}^{[2]}, \\
     \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
     \mathsf{C}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
-    \mathsf{rest}_{0..1} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sapling}}^{[2]}, \\
     \mathsf{leadByte}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[2]}, \\
     \mathsf{d}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[88]}\big)^{[2]}, \\
     \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{64}-1 \}^{[2]}, \\
@@ -147,7 +146,7 @@ $$
 \wedge\; \text{let } \mathsf{pk_d}_i = [\mathsf{ivk}]\, \mathsf{g_d}_i \\
 \wedge\; \text{let } \mathsf{rcm}_i = \mathsf{LEOS2IP}_{256}(\mathsf{r}_i) \text{ if } \mathsf{leadByte}_i = \mathtt{0x01}, \text{ otherwise } \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{r_\mathit{i}}}([\mathtt{0x04}])) \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Sapling}_{rcm_\mathit{i}}}\big(\mathsf{repr}_{\mathbb{J}}(\mathsf{g_d}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{pk_d}_i), \mathsf{v}^{\mathsf{old}}_i\big) \\
-\wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Sapling}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{J}^{(r)}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i), \mathsf{C}_i, \mathsf{rest}_i\big) \\
+\wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Sapling}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{J}^{(r)}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
 \wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sapling}} \textsf{ from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
 \wedge\; \text{let } \text{ρ}{\star}_i = \mathsf{repr}_{\mathbb{J}}\big(\mathsf{MixingPedersenHash}(\mathsf{cm}^{\mathsf{old}}_i, \mathsf{pos}_i)\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{PRF^{nfSapling}_{nk{\star}}}(\text{ρ}{\star}_i)
@@ -280,16 +279,16 @@ each.
 | Part | Operations | Digits |
 |---|---|---|
 | The keys, once | <!--fig:sapling_ironwood_ops_keys-->four BLAKE2b compressions (two for $I$, and one for each of $\mathsf{ask}$ and $\mathsf{nsk}$); one BLAKE2s compression ($\mathsf{CRH^{ivk}}$); two reductions of hash outputs; two fixed-base multiplications on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$ and $[\mathsf{nsk}]\, \mathcal{H}$); two other multiplications over Jubjub's base field; two field elements' bits (the encodings of $\mathsf{ak}$ and $\mathsf{nk}$)<!--/fig--> | <!--fig:sapling_ironwood_keys_digits-->223,255<!--/fig--> |
-| An input, but for its path (each of two) | <!--fig:sapling_ironwood_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); two BLAKE2s compressions ($\mathsf{DiversifyHash}$'s and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; six single doublings on Jubjub; 19 other multiplications over Jubjub's base field; seven field elements' bits (six points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_ironwood_input_digits-->836,271<!--/fig--> |
+| An input, but for its path (each of two) | <!--fig:sapling_ironwood_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); two BLAKE2s compressions ($\mathsf{DiversifyHash}$'s and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; six single doublings on Jubjub; 19 other multiplications over Jubjub's base field; seven field elements' bits (six points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_ironwood_input_digits-->825,055<!--/fig--> |
 | An input's path (each of two) | <!--fig:sprout_ironwood_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_ironwood_path_digits-->158,993<!--/fig--> |
 | An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sapling_ironwood_rho_digits-->81,293<!--/fig--> |
 | An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sapling_ironwood_output_digits-->223,242<!--/fig--> |
 | Balance | a range check of each of the five values | <!--fig:sapling_ironwood_balance_digits-->110<!--/fig--> |
 | Points of the curve | <!--fig:sapling_ironwood_check_mults-->12<!--/fig--> field multiplications, three for each of the outputs' four points | <!--fig:sapling_ironwood_checks_digits-->1,020<!--/fig--> |
-| **Total** | | <!--fig:sapling_ironwood_total_digits-->2,823,983<!--/fig--> |
+| **Total** | | <!--fig:sapling_ironwood_total_digits-->2,801,551<!--/fig--> |
 
 In digits <!--guard:sapling_to_ironwood_larger:f6f840-->the circuit is larger than the
-IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_ironwood_over_ijs_pct-->125<!--/fig-->% of its
+IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_ironwood_over_ijs_pct-->124<!--/fig-->% of its
 digits.
 
 An input has <!--fig:sapling_ironwood_input_mults-->7,481<!--/fig--> multiplications over Jubjub's
@@ -312,9 +311,9 @@ The counts are first ones, and several rest on choices that are not final:
   counted from the model's BLAKE2s compression, which
   is <!--fig:sapling_ironwood_blake2s_digits-->16,096<!--/fig-->: a quarter-round is BLAKE2's G
   function without its two additions of message words. No circuit for it has been written.
-- **The leaf's hash** is charged as a message of the tree's hash: the commitment, the ephemeral
-  key, 52 bytes, and the digest. That is <!--fig:ciphertext_leaf_blake3_calls-->three<!--/fig-->
-  compressions of BLAKE3.
+- **The leaf's hash** is charged as a message of the tree's hash: the commitment, the ephemeral key,
+  and 52 bytes. That is <!--fig:ciphertext_leaf_blake3_calls-->two<!--/fig--> compressions of
+  BLAKE3.
 - **The path** is charged as the model's tree for a pool that takes no more notes.
 - **The hash to the twist** is a count by hand, as on the
   [SproutToIronwood statement's page](statement-sprout-recovery.md#what-the-model-charges).

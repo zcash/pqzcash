@@ -28,9 +28,10 @@ that is the root of its static tree.
 A rehashed tree is well defined at the end of each earlier block as well, but a full node has no
 index of those roots. Computing one would take $O(n)$ hashes for the $n$ leaves, and up to
 $\mathsf{MerkleRehashDepth^{pool}}$ more for each earlier block. A full node also need not have kept
-the earlier note commitments, or the note ciphertexts that the leaves of the Sapling and Orchard
-pools' rehashed trees hold. Without those commitments and ciphertexts, it could not compute the
-index at all. The index could be downloaded, but it would be undesirable to need that.
+the earlier note commitments, or what else the leaves of the Sapling and Orchard pools' rehashed
+trees hold: each note's ephemeral key and the first 52 bytes of its ciphertext. Without those, it
+could not compute the index at all. The index could be downloaded, but it would be undesirable to
+need that.
 
 The Merkle tree hash is BLAKE3, at every security level. It is the most efficient well-trusted hash
 function to prove in a circuit, and its keyed mode takes a key with no additional compression,

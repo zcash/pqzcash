@@ -159,8 +159,9 @@ took notes, which is what rules out Faerie Gold there.
 
 ### SaplingToIronwood
 
-A Pedersen commitment does not bind a note for this adversary, so the statement takes the note
-from its ciphertext, which is in the leaf with the commitment.
+A Pedersen commitment does not bind a note for this adversary, so the statement takes the note from
+the first 52 bytes of its ciphertext, which are in the leaf with the commitment and the ephemeral
+key.
 
 - **Note binding.** The keys are derived by hashing, so each incoming viewing key that the
   adversary can use is an oracle output. It gives one decryption key and so one plaintext, which

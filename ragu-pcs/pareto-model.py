@@ -2635,7 +2635,7 @@ class Op(enum.Enum):
     JUBJUB_ADDITION = "a single complete addition on Jubjub"
     JUBJUB_DOUBLING = "a single doubling on Jubjub"
     JUBJUB_MULT = "a multiplication over Jubjub's base field"
-    CIPHERTEXT_LEAF = "the hash of a leaf that holds a commitment with its ciphertext"
+    CIPHERTEXT_LEAF = "the hash of a leaf that holds a commitment with the start of its ciphertext"
     FROZEN_PATH = "a Merkle path in a frozen tree"
     FROZEN_PATH_BARE = "a Merkle path in a frozen tree, from a leaf that is not hashed"
     LIVE_PATH = "a Merkle path in a tree that still grows"
@@ -3450,11 +3450,12 @@ MESSAGES = {
     "payment_key": (1, 1, 0, 0),  # the nullifier key and the quantum key, a digest
     "nullifier": (0, 1, EPOCH_BYTES, KEY_BYTES),  # rho and the epoch; the nullifier key
     "note": (1, 2, 8, 0),  # the payment key; rho and the randomness; the value
-    # A rehashed tree's leaf that holds a note commitment with its ciphertext: a digest of the
-    # ciphertext's other bytes; the commitment and the ephemeral key; and the 52 bytes that
-    # encode the note. That is 148 bytes and three compressions of BLAKE3, and 164 bytes and
-    # two of BLAKE2b-384, whose digest is longer and whose block is twice as long.
-    "ciphertext_leaf": (1, 2, 52, 0),
+    # A rehashed tree's leaf that holds a note commitment with the start of its ciphertext: the
+    # commitment and the ephemeral key, and the 52 bytes that encode the note. That is 116
+    # bytes: two compressions of BLAKE3, and one of BLAKE2b-384, whose block is twice as long.
+    # The leaf does not hold a digest of the ciphertext's other bytes, which would be a third
+    # compression of BLAKE3.
+    "ciphertext_leaf": (0, 2, 52, 0),
 }
 
 # Zoodles's own messages: all but the rehashed tree's leaf with a ciphertext, which the
@@ -3506,8 +3507,8 @@ def study_piop(hp, *names, times=1):
 
 
 assert [study_calls(HashPolicy.BLAKE3, name) for name in ZOODLES_MESSAGES] == [1, 1, 1, 1, 2]
-assert study_calls(HashPolicy.BLAKE3, "ciphertext_leaf") == 3
-assert study_calls(LEVEL3_BLAKE2B, "ciphertext_leaf") == 2
+assert study_calls(HashPolicy.BLAKE3, "ciphertext_leaf") == 2
+assert study_calls(LEVEL3_BLAKE2B, "ciphertext_leaf") == 1
 
 
 def cap_limbs(hp):
@@ -4317,7 +4318,7 @@ def sprout_to_ironwood_cost(field, hp):
 # not of small order; and the dummy note's condition. Seven values are a field
 # element's bits: the encodings of epk, the shared secret, g_d, pk_d, and the nullifier's
 # point; DiversifyHash's decoding; and the commitment's coordinate in the leaf. The leaf
-# holds the commitment, the ephemeral key, 52 bytes, and a digest, and its hash is a message
+# holds the commitment, the ephemeral key, and 52 bytes, and its hash is a message
 # of the tree's hash, with as many compressions as that hash needs. The path is the model's
 # frozen tree from that leaf.
 SAPLING_NOTE_COMMIT_BITS = 6 + 2 * 256 + 64
