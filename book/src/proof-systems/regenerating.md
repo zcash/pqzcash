@@ -594,3 +594,14 @@ script in CI, and
 committed file against its digest in `MANIFEST.tsv`.
 [`PROVENANCE.md`](../../../PQZcash/Hinoki/Fixtures/PROVENANCE.md) has the pins, the driver of each
 capture, and how to move a pin.
+
+## The BLAKE3 known answers
+
+The known answers in [`PQZcash/Hash/Blake3.lean`](../../../PQZcash/Hash/Blake3.lean) are not
+generated. They are an example of the BLAKE3 Internet-Draft, test vectors of the reference
+implementation, and one output of the `blake3` crate, written into the file, where the kernel
+compares them with what the Lean BLAKE3 computes.
+[`scripts/check-blake3-known-answers.py`](../../../scripts/check-blake3-known-answers.py) computes
+each of them again with a transcription of the draft's pseudocode into Python, and CI runs it.
+With `--official` and the path of the reference implementation's `test_vectors.json`, it also
+checks that transcription against every one of those test vectors.

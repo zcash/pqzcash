@@ -83,6 +83,12 @@ jobs:
       # outside that set is not elaborated at all, and nothing else fails when one falls out.
       - name: Verify build coverage of every module
         run: scripts/check_build_coverage.sh
+      # The known answers of PQZcash/Hash/Blake3.lean are bytes written in that file, which the
+      # kernel compares with what the Lean BLAKE3 computes. This computes each of them again with
+      # a transcription of the specification's pseudocode into Python, so that the bytes have a
+      # second source in the tree: a changed byte fails here as well as in the build.
+      - name: Verify the BLAKE3 known answers
+        run: python3 scripts/check-blake3-known-answers.py
       # ── Caching ──────────────────────────────────────────────────────────
       # lean-action's built-in cache is disabled below: it archives the entire
       # `.lake` directory (gigabytes once Mathlib is a dependency) under a

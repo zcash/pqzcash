@@ -1,6 +1,7 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
+import PQZcash.Hash.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Merkle
@@ -126,6 +127,17 @@ assert_axioms PQZcash.Hinoki.Transcript.chain_prob_le
 assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
 assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
 assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
+
+/-! ## BLAKE3 (`PQZcash/Hash/Blake3.lean`) -/
+
+-- BLAKE3 itself, computed: what the checks of the captures against BLAKE3 evaluate.
+assert_computable PQZcash.Hash.Blake3.Mode.root
+
+-- The root of BLAKE3's tree is `finish` on the stack of the chunks before the last, which is the
+-- form that the statements of the tree's shape are about. The prefixes of a stream share that
+-- stack, and hashing a prefix from what is shared gives the same root.
+assert_axioms PQZcash.Hash.Blake3.rootFrom_eq
+assert_axioms PQZcash.Hash.Blake3.Prefixes.root_eq
 
 /-! ## Captures of the Rust verifier (`PQZcash/Hinoki/Capture/`) -/
 
