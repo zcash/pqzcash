@@ -10506,3 +10506,80 @@ All of them agree.
   this toolchain (leanprover/lean4#15226).
 - What the 32,769 values are that the opening's transcript absorbs. Their count matches the
   weights of the packed claim and its target, and that was not traced in the Rust.
+
+## 2026-12-21, later: the review posted, and what zcash/pqzcash#60 takes on
+
+### What was done
+
+- **The three reviews are posted**, on zcash/pqzcash#63, zcash/pqzcash#64, and zcash/pqzcash#67.
+  One point blocks zcash/pqzcash#67: with `REGEN_WORK_DIR` set, the regeneration script resets and
+  cleans a checkout named `orchard` there, and removes a directory named `out`, which can be a
+  person's own.
+- **Issues are filed** for what does not block: zcash/pqzcash#75 (citing the Rust by revision),
+  zcash/pqzcash#76 (the context strings' names), zcash/pqzcash#77 (the fixtures' size),
+  zcash/pqzcash#78 (the manifest's digests), and zcash/pqzcash#79 (uses of `native_decide`).
+- **An issue for the analysis under quantum queries is drafted.** It waits for the user to check
+  its references against the papers.
+- **The SaplingToIronwood page explains its key derivation.** It says why the keys are tied to a
+  hashed secret, and why one ZIP 32 step pins them.
+
+### Rulings (the user)
+
+- Clean is removed, in zcash/pqzcash#60.
+- Citing the Rust by path is fine for now, since revisions would go stale often. The docstrings
+  point to the fixtures' provenance file, and they cite revisions once the code is more stable.
+- The bounds that are for the classical random-oracle model say so.
+- The regeneration script may treat a subdirectory of `REGEN_WORK_DIR` as its own, to reset and
+  to clean, if the subdirectory is clearly named for its purpose with "temp" in its name. It must
+  not do so for `REGEN_WORK_DIR` itself.
+- The SaplingToIronwood statement keeps the tie of `ask` and `nsk` to a spending key or a parent's
+  key. `CRH^ivk` binds `ak` and `nk`, which is enough for balance. But a holder of the full
+  viewing key has both, and could find `ask` and `nsk` as discrete logarithms.
+- On the ZIP 32 branch, the argument depends on `I` committing to the parent's `ask` and `nsk`,
+  and on `I_L` being expanded again as a random oracle before the sums. Without the first, an
+  adversary could choose the parent's values last.
+
+### Next, in zcash/pqzcash#60 once it is rebased onto the stack
+
+1. Remove the dependency on Clean.
+2. Say in the docstrings which bounds are for the classical random-oracle model.
+3. Make the docstrings that cite the Rust point to the fixtures' provenance file.
+
+The entry above on reconciling the census has the rest of what the rebase has to settle.
+
+### Sapling keys in zcashd's wallet
+
+The user asked whether a person with only zcashd's wallet export files could lose Sapling funds
+under the SaplingToIronwood statement. This is from zcashd's own history.
+
+- **v2.0.0** made a Sapling key from a random spending key, as § 4.2.2 of the protocol
+  specification derives it. It did not create Sapling addresses on mainnet: only regtest could, or
+  testnet with two developer options. Sapling activated on mainnet at height 419200, and the
+  end-of-support height of v2.0.0 was 441512.
+- **v2.0.1**, tagged on 2018-10-14, enabled Sapling on mainnet with ZIP 32 keys at
+  `m/32'/133'/k'`, from the wallet's seed. So on mainnet the wallet's own Sapling keys have always
+  been ZIP 32 keys.
+- **From v4.7.0** the seed is a mnemonic phrase, and a legacy Sapling key is derived from it under
+  the legacy account.
+- **A wallet export**, by `z_exportwallet` or `dumpwallet`, has the seed. It has each Sapling key
+  as an extended spending key, with its key path and seed fingerprint where the wallet has them.
+  `z_exportkey` gives one extended spending key.
+
+So a full export gives the ZIP 32 derivation its witness, since the parent's key is rederived from
+the seed. An extended spending key alone does not: it has the child's parts and not the parent's.
+Neither does a key that the wallet imported from elsewhere. That is the case that the
+SaplingToIronwood page lists as not settled.
+
+### ZecWallet, not finished
+
+The user also asked for the history of ZcashFoundation/zecwallet. What was read, through the API:
+
+- Its releases run from v0.1.5 on 2018-10-16 to v1.8.7 on 2023-04-10. It was a Qt application
+  until the 0.9 releases, and is an Electron one from 1.4.
+- Its first release creates addresses by zcashd's `z_getnewaddress`. Its main branch calls
+  `z_getnewaddress` with `sapling`, `z_importkey`, and `z_exportkey`. It has no code for a
+  mnemonic phrase.
+
+Not read yet: the releases between 0.2 and 0.9, which zcashd each release bundled, and what the
+main branch's mention of a paper wallet is. So it is not yet established that no release made
+Sapling keys by itself.
