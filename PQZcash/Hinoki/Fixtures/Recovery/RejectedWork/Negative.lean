@@ -1,17 +1,22 @@
+import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.Fixture
 
 /-!
 # The checks refuse changes to a transcript
 
-`Capture.replays` and `Capture.bindsStatement` hold of the capture in `Fixture.lean`. These
-theorems change that capture in one place and show that the check then fails, so the checks do
-not hold of every capture. The capture is small, which keeps each of these cheap.
+`Capture.replays`, `Capture.bindsStatement` and the checks against BLAKE3 hold of the capture in
+`Fixture.lean`. These theorems change that capture in one place and show that the check then
+fails, so the checks do not hold of every capture. The capture is small, which keeps each of these
+cheap.
 
-The oracle of a replay answers from the capture, so a changed absorbed byte with the lengths
-unchanged is not refused by `replays`: nothing here computes BLAKE3. What `replays` refuses is a
-change to the framing, to the calls, or to what a proof of work hashes and decides.
-`bindsStatement` refuses a change to the bytes that the statement gives.
+The oracle of `replays` answers from the capture, so `replays` does not refuse a changed absorbed
+byte with the lengths unchanged (`changed_message_replays`). What it refuses is a change to the
+framing, to the calls, or to what a proof of work hashes and decides. `bindsStatement` refuses a
+change to the bytes that the statement gives.
+
+The replay against BLAKE3 itself does refuse the changed byte, and it refuses another context
+string for the transcript. `hashesAreBlake3` refuses a changed hash.
 -/
 
 namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedWork
@@ -89,6 +94,36 @@ fails for the count of the absorbed messages and not for their bytes. -/
 theorem added_message_starts_with_header :
     (addedMessage.transcript? .circuitProof).map
       (·.startsWith addedMessage.circuitHeader) = some true := by
+  native_decide
+
+/-- The capture with one byte of an absorbed message changed and every length unchanged. Digit 19
+of the stream is in the first byte of the first message, after the 9 bytes of its frame. -/
+def changedMessage : Capture :=
+  capture.mapFirstTranscript fun t => { t with stream := flipDigit t.stream 19 }
+
+/-- The capture with a changed message replays against its own answers: `replays` reads every
+hash from the capture, and the changed capture is consistent with itself. -/
+theorem changed_message_replays : changedMessage.replays = true := by native_decide
+
+/-- With BLAKE3 computed, the changed message is refused: the model samples another seed than the
+one that the proof of work hashed. -/
+theorem changed_message_not_replaysBlake3 :
+    changedMessage.replaysWith blake3Tables = false := by
+  native_decide
+
+/-- Under another context string for the circuit transcript, the model does not replay the run:
+it samples another seed than the one that the proof of work hashed. So the replay depends on the
+string. -/
+theorem renamed_context_not_replaysBlake3 :
+    capture.replaysWith (tablesWithContext .circuitProof "Halo2 BitZ circuit proof v2") =
+      false := by
+  native_decide
+
+/-- With one digit of the hash that the proof of work records changed, the hash is not BLAKE3's
+of the recorded input. -/
+theorem changed_hash_not_blake3 :
+    (capture.mapFirstTranscript fun t => t.mapCircuitWork fun nonce input hash accepted =>
+      .circuitWork nonce input (flipDigit hash 0) accepted).hashesAreBlake3 = false := by
   native_decide
 
 /-- A run that its circuit's proof of work rejected did not stop in the Pallas reduction. -/

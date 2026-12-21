@@ -91,6 +91,6 @@ pins, and halo2's exporter that each hashes to its digest.
 `lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean PATH` then loads it in Lean and checks
 that it is the key of every fixture: the domain, the circuit digest, the grid and the frame are the
 fixtures', and the compiled circuit has their instance columns and fits their grid. CI runs both
-after regenerating the fixtures. Until Lean computes BLAKE3, nothing in Lean checks that the
-compiled circuit in the file hashes to the circuit digest; the Rust side checks it when it writes
-the file.
+after regenerating the fixtures. Lean checks the key digest of each fixture against the key that
+the fixture records (`capture_keyDigest`). Nothing in Lean checks yet that the compiled
+circuit in the file hashes to the circuit digest; the Rust side checks it when it writes the file.

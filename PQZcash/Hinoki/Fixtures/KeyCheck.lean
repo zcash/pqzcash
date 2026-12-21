@@ -25,8 +25,9 @@ lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean PATH
 
 It checks that the file is a key file, that its key is the key of every Recovery fixture, and that
 its compiled circuit fits them (`PQZcash/Hinoki/Capture/Key.lean`). It exits with 1 if a check
-fails. Lean does not compute BLAKE3 yet, so it does not check that the file hashes to the
-fixtures' digests. CI runs it after regenerating the fixtures (`.github/workflows/fixtures.yml`).
+fails. It does not hash the file: each fixture's `capture_keyDigest` checks its key digest
+against its key, and nothing yet checks the compiled circuit against the circuit digest. CI runs
+it after regenerating the fixtures (`.github/workflows/fixtures.yml`).
 -/
 
 open PQZcash.Hinoki PQZcash.Hinoki.Capture

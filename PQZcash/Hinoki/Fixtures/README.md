@@ -3,8 +3,9 @@
 These are captures of Hinoki's Rust verifier, with the checks of the Lean model against them. A
 capture is one run of `HinokiKey::verify` in Halo 2, recorded by its `unstable-hinoki-fingerprint`
 tooling and exported as a Lean term of type `PQZcash.Hinoki.Capture`.
-[`../Capture.lean`](../Capture.lean) says what a capture holds, and
-[`../Capture/Replay.lean`](../Capture/Replay.lean) defines the checks.
+[`../Capture.lean`](../Capture.lean) says what a capture holds,
+[`../Capture/Replay.lean`](../Capture/Replay.lean) defines the checks, and
+[`../Capture/Blake3.lean`](../Capture/Blake3.lean) the ones that compute BLAKE3.
 
 ## What a capture is
 
@@ -72,6 +73,22 @@ For each capture:
   framing of messages and samples, the order of the calls, the encoding of rows and the order of
   the nodes are compared with the Rust. Every string of the capture is hexadecimal, of the length
   that its field says.
+- `capture_replaysBlake3`. The model follows the run with BLAKE3 itself. `capture_replays` reads
+  the answer to each hash from the capture. Here [`../../Hash/Blake3.lean`](../../Hash/Blake3.lean)
+  computes each answer, in the mode and under the context string that the model gives that hash.
+  So the model has to arrive at every byte that a transcript sampled, at the digest and the
+  decision of every proof of work, at the decision of every Merkle check, and at the binding
+  weights. This is where the context strings and the modes of BLAKE3 are compared with the Rust.
+  `capture_replays` stays beside it. It needs no BLAKE3, so it tells a failure of the framing or
+  of the order of the calls from a failure of a hash, and the tests of `Negative.lean` that
+  change the framing run against it.
+- `capture_hashesAreBlake3`. The hashes that the capture records and that a replay does not read
+  back are BLAKE3's as well: the hash of each proof of work, and of each leaf and each recorded
+  node of a Merkle check, with a hash for every opened row. So are two uses of BLAKE3 that the
+  model has no oracle for: the start of the mixer's stream, and the point of the table
+  fingerprints.
+- `capture_keyDigest`. The key digest is BLAKE3's hash of the key that the capture records: the
+  domain, the circuit digest, the grid and the frame. The kernel checks it.
 - `capture_bindsStatement`. The circuit transcript starts with the header that Lean derives from
   the key, the public inputs and the proof: the domain, the circuit's digest, the row count, each
   column of public inputs behind its length, the root, and the parameters of the opening. That
@@ -108,15 +125,21 @@ For each capture:
   128 values of the trace packing have trace zero.
 - `capture_key`. The run is of the key whose digest orchard pins.
 - `Negative.lean`. A capture changed in one place fails the check that covers that place, so the
-  checks do not hold of every capture.
+  checks do not hold of every capture. A changed absorbed byte replays against the capture's own
+  answers and not against BLAKE3, and the replay against BLAKE3 fails under another context
+  string.
 
 ## What they do not show
 
-- **Nothing here computes BLAKE3.** The model asks its oracles, and a replay answers from the
-  capture. So the checks show that the model hashes what the Rust hashed, and not that the
-  answers are BLAKE3's. On the Rust side, the exporter refuses a capture unless the `blake3` crate
-  reproduces every recorded hash from the recorded inputs. The context strings of the proofs of
-  work and of the Merkle tree are checked only there, until BLAKE3 is computed in Lean.
+- **Nothing is proved about BLAKE3.** The Lean BLAKE3 is tested: against known answers, and
+  against the hashes of these runs. It is not proved to agree with the `blake3` crate on any other
+  input, and the statements about the model are about random oracles and not about it. The
+  `blake3` crate has an implementation for each of several processors, and the captures exercise
+  the ones that the machine that made them and CI's runner select. On the Rust side, the exporter
+  refuses a capture unless the `blake3` crate reproduces every recorded hash from the recorded
+  inputs.
+- **The circuit digest is not recomputed.** It is the hash of the compiled circuit, 292 MB, which
+  a capture does not hold.
 - **There is no Lean verifier yet.** The claims are carried for it, and nothing rederives them.
   The same holds for the query positions and for the mixer of the opening's mask. A Lean verifier
   that derives a table of a sum claim compares the fingerprint of its own at the fixture's point,
@@ -134,7 +157,8 @@ For each capture:
   of the two reductions are checked against `KeyCapture.compactWork`, which the Rust exporter
   reads from the compiled circuit. The Lean loader reads only the head of the compiled circuit,
   so it compares neither that flag nor the numbers of packed and data words. The verification
-  plan lists this, and the check of the key file against its digests, as open items.
+  plan lists this, and the check of the compiled circuit against the circuit digest, as open
+  items.
 - **The proof is not decoded**, beyond what the checks above read of it: its first 108 bytes,
   which are the root, the mixer seed, the binding values, the nonce and the length of the Pallas
   reduction's part, then the first field element of that part and the first column of the bit
@@ -143,24 +167,37 @@ For each capture:
 
 ## What the proofs trust
 
-The facts about the stages of a run are proved by `decide`, which the kernel evaluates:
-`capture_stagesAgree`, `capture_stages`, `capture_finalMessage`, and the tests of `stagesAgree` in
-`Negative.lean`. Every other check is proved by `native_decide`. Lean compiles the check and runs
-it, so such a proof trusts the compiler and the compiled code as well as the kernel. Each
-`TrustBoundary.lean` names every theorem that does, and the build fails if one is missing there.
-For each of them:
+The facts about the stages of a run and about its key digest are proved by `decide`, which the
+kernel evaluates: `capture_stagesAgree`, `capture_stages`, `capture_finalMessage`,
+`capture_keyDigest`, and the tests of `stagesAgree` in `Negative.lean`. Every other check is
+proved by `native_decide`. Lean compiles the check and runs it, so such a proof trusts the
+compiler and the compiled code as well as the kernel. Each `TrustBoundary.lean` names the
+theorems of its directory, with `+native` on the ones that do, and its build fails if a theorem
+that it names uses `native_decide` without that. For each of them:
 
 - **`decide` does not close it.** These checks decode the strings of a capture, megabytes of
   hexadecimal for a full run, and replay the transcripts over the bytes. The kernel evaluates
   that by unfolding definitions, and it has no arrays, so it reads each digit of a string by
-  walking a list. `decide` on `capture_replays` of the two smallest captures, and on
-  `capture_bindsStatement` of one, was stopped after a few minutes without a result.
+  walking a list. On the smallest capture, whose run hashes nothing, `decide` fails on
+  `WellFormed` alone, and so on the replays and on `hashesAreBlake3`, which ask for it first, and
+  it fails on `bindsStatement`. The kernel stops with `deep recursion` within a minute, at
+  several gigabytes: the longest string of that capture is the 61,806 bytes of the proof in
+  hexadecimal. With the limit on recursion raised, it had no result on `WellFormed` after five
+  minutes. A full run also takes more than 15,000 compressions of BLAKE3, and the kernel takes a
+  noticeable fraction of a second for one. What reads only short strings, the kernel does check:
+  the key digest, and the known answers of `PQZcash/Hash/Blake3.lean`.
 - **It does not follow from other lemmas.** Each is a fact about the bytes of one capture. One
   did follow: a capture that is not well formed does not replay, which
-  `Capture.replays_eq_false_of_not_wellFormed` now proves for `changed_claim_not_replays`.
+  `Capture.replays_eq_false_of_not_wellFormed` now proves for `changed_claim_not_replays`. So
+  does a part of `capture_replaysBlake3`. A transcript hashes all that it has absorbed for each
+  challenge, so the replay against BLAKE3 hashes every prefix of each stream, hundreds of
+  megabytes for the accepted run. `Capture.replaysBlake3_eq` turns it into the same replay with
+  the work of each stream shared between its prefixes (`Hash.Blake3.Prefixes.root_eq`), and
+  `native_decide` evaluates only that.
 - **It is one fact.** A theorem proved by `native_decide` states one equation, and no conjunction.
 - **It is a closed fact about fixed data.** The capture is a file in this directory, and the fact
-  is one that any implementation of the transcript's framing and of the checks can test again.
+  is one that any implementation of BLAKE3, of the transcript's framing and of the checks can
+  test again.
 
 ## The key
 
@@ -168,8 +205,9 @@ A Lean verifier needs the key, and the Recovery key is the compiled circuit, 292
 carry its digests, and the key is generated, not committed:
 `scripts/regenerate-fingerprint-fixtures.sh --key PATH` writes it, and
 `PQZcash/Hinoki/Fixtures/KeyCheck.lean` loads it in Lean and checks that it is the key of every
-fixture. Once BLAKE3 is in Lean, the same program will check the file against the digests. See
-[`PROVENANCE.md`](PROVENANCE.md).
+fixture. It does not hash the file. `capture_keyDigest` checks the key digest of each fixture
+against the key that the fixture records, and nothing yet checks the compiled circuit in the file
+against the circuit digest. See [`PROVENANCE.md`](PROVENANCE.md).
 
 ## Regenerating
 

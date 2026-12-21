@@ -59,11 +59,14 @@ The specification does not give what the two digests of the key hash, so
 
 ## The oracle
 
-The model asks BLAKE3 through the oracles of `PQZcash/Hinoki/Blake3.lean`, and nothing here
-computes BLAKE3. `Capture.Answers.tables` answers instead from the capture: a query gets the bytes
-that the Rust read back for it. So these checks show that the model hashes what the Rust hashed
-and does with the answers what the Rust did. They do not show that the answers are BLAKE3's, and
-a capture with other absorbed bytes and the same lengths would replay as well.
+The model asks BLAKE3 through the oracles of `PQZcash/Hinoki/Blake3.lean`, and
+`Capture.replaysWith` replays a capture against any functions for them. `Capture.replays` takes
+the functions from the capture itself: `Capture.Answers.tables` gives a query the bytes that the
+Rust read back for it, and nothing in this file computes BLAKE3. So `Capture.replays` shows that
+the model hashes what the Rust hashed and does with the answers what the Rust did. It does not
+show that the answers are BLAKE3's, and a capture with other absorbed bytes and the same lengths
+would replay as well. `PQZcash/Hinoki/Capture/Blake3.lean` replays a capture against BLAKE3
+itself, which does show it.
 
 An answer that the capture does not have is all zeros, which a proof of work accepts and a Merkle
 check rejects. So no check here relies on the answer to a query that the Rust did not make: each
@@ -85,16 +88,21 @@ def hexDigit (c : UInt8) : Option UInt8 :=
   else if 97 ≤ c ∧ c ≤ 102 then some (c - 87)
   else none
 
-/-- The bytes that a string of lowercase hexadecimal digits spells, or `none` if it is not one. -/
-def unhex? (s : String) : Option (List UInt8) := Id.run do
-  let chars := s.toUTF8
-  if chars.size % 2 ≠ 0 then return none
-  let mut bytes : Array UInt8 := #[]
-  for i in [0:chars.size / 2] do
-    match hexDigit chars[2 * i]!, hexDigit chars[2 * i + 1]! with
-    | some high, some low => bytes := bytes.push (high * 16 + low)
-    | _, _ => return none
-  return some bytes.toList
+/-- The bytes that lowercase hexadecimal digits spell, two digits to a byte, after the bytes of
+`done` in reverse. The digits are given as their character codes. It is `none` if a code is not
+of such a digit, or if one digit is left over. -/
+def unhexFrom : List UInt8 → List UInt8 → Option (List UInt8)
+  | [], done => some done.reverse
+  | [_], _ => none
+  | high :: low :: rest, done =>
+    match hexDigit high, hexDigit low with
+    | some h, some l => unhexFrom rest ((h * 16 + l) :: done)
+    | _, _ => none
+
+/-- The bytes that a string of lowercase hexadecimal digits spells, or `none` if it is not one.
+It is by structural recursion on the bytes of the string, so that the kernel can evaluate it as
+well as compiled code. -/
+def unhex? (s : String) : Option (List UInt8) := unhexFrom s.toUTF8.data.toList []
 
 /-- The bytes that a string of hexadecimal digits spells, and no bytes if it is not one.
 `Capture.WellFormed` checks that every string of a fixture is one. -/
@@ -494,22 +502,24 @@ def WellFormed (c : Capture) : Bool :=
     && c.bindingWeights.all (·.WellFormed) && c.mixer.all (·.WellFormed)
     && c.claims.WellFormed
 
-/-- **The model replays the capture.** Every transcript, every Merkle check and the binding
-weights replay against the capture's own answers, and every transcript has a context that the
-model knows. -/
-def replays (c : Capture) : Bool :=
-  let O := c.answers.tables
+/-- **The model replays the capture against the functions `O`.** The capture is well formed,
+every transcript, every Merkle check and the binding weights replay with the answers of `O`, and
+every transcript has a context that the model knows. -/
+def replaysWith (c : Capture) (O : blake3.Tables) : Bool :=
   c.WellFormed
     && c.transcripts.all (fun t => (context? t.domain).isSome && t.replays O)
     && c.openings.all (·.replays O)
     && (c.bindingWeights.map (·.replaysWeights O)).getD true
+
+/-- **The model replays the capture**, against the capture's own answers. -/
+def replays (c : Capture) : Bool := c.replaysWith c.answers.tables
 
 /-- A capture that is not well formed does not replay: `replays` asks for `WellFormed` first. A
 fixture's test of a malformed capture proves the first by computation and gets the second from
 this. -/
 theorem replays_eq_false_of_not_wellFormed (c : Capture) (h : c.WellFormed = false) :
     c.replays = false := by
-  simp [replays, h]
+  simp [replays, replaysWith, h]
 
 /-! ## Changing a capture
 

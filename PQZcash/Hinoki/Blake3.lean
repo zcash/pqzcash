@@ -1,4 +1,5 @@
 import CompPoly.Data.Bytes.Bias
+import PQZcash.Hash.Blake3
 import PQZcash.Oracle.Comp
 
 /-!
@@ -42,6 +43,14 @@ of the Merkle leaves (`pcs/commitment.rs`) and into the random values of its mas
 (`pcs/beep/mod.rs`). These are queries to the function that `bindingWeights` models, under other
 keys, and no definition here says how the prover makes them. They serve hiding, which nothing here
 proves.
+
+## BLAKE3 itself
+
+`PQZcash/Hash/Blake3.lean` computes BLAKE3, and `blake3Tables` answers each oracle with it: a
+query gets the output that `blake3Input` says that it stands for. No statement about the oracles
+uses `blake3Tables`, since those are about random functions. It is there to compare a run of the
+model with a run of the Rust verifier, hash for hash, which is what tests that `blake3Input` has
+the modes and the context strings of the Rust.
 -/
 
 namespace PQZcash.Hinoki
@@ -224,5 +233,35 @@ theorem blake3Input_injective : Function.Injective blake3Input := by
     first
     | obtain ⟨-, hx⟩ := Prod.mk.inj h; obtain ⟨rfl, -⟩ := Prod.mk.inj hx; rfl
     | exact absurd (Prod.mk.inj h).1 (by simp)
+
+/-! ## BLAKE3 itself -/
+
+/-- The mode of BLAKE3 that a `Blake3Mode` is. A context string is hashed as its bytes in UTF-8,
+as the `blake3` crate hashes it (`Hasher::new_derive_key`). -/
+def Blake3Mode.mode : Blake3Mode → Hash.Blake3.Mode
+  | .derive context => .deriveKey context.toUTF8.toList
+  | .keyed key => .keyed key
+
+/-- What BLAKE3 answers to a query of the transcript oracle or of the keyed mode: the block of
+output that `blake3Input` names, in its mode and on its input. -/
+def blake3Block (query : blake3.Query) : Block :=
+  match blake3Input query with
+  | (mode, input, index) => (mode.mode.root input).outputBlock index
+
+/-- What BLAKE3 answers to a query of an oracle of the Merkle tree: the hash, which is the first
+32 bytes of the output, in the mode and on the input that `blake3Input` names. -/
+def blake3Digest (query : blake3.Query) : Digest :=
+  match blake3Input query with
+  | (mode, input, _) => (mode.mode.root input).digest
+
+/-- **The oracles, answered by BLAKE3.** Each query gets what `blake3Input` says that it stands
+for, computed by `PQZcash/Hash/Blake3.lean`. -/
+def blake3Tables : blake3.Tables := fun i =>
+  match i with
+  | .transcript => fun asked => blake3Block ⟨.transcript, asked⟩
+  | .merkleLeaf => fun input => blake3Digest ⟨.merkleLeaf, input⟩
+  | .merkleSaltedLeaf => fun input => blake3Digest ⟨.merkleSaltedLeaf, input⟩
+  | .merkleNode => fun input => blake3Digest ⟨.merkleNode, input⟩
+  | .bindingWeights => fun asked => blake3Block ⟨.bindingWeights, asked⟩
 
 end PQZcash.Hinoki

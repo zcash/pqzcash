@@ -1,3 +1,4 @@
+import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
@@ -22,6 +23,26 @@ theorem capture_key : capture.key.keyDigest = pinnedKeyDigest := rfl
 /-- **The model replays the run.** The model's transcript hashes the bytes that the Rust hashed,
 and its proof of work hashes the same input and is rejected. -/
 theorem capture_replays : capture.replays = true := by native_decide
+
+/-- **The model replays the run with BLAKE3 itself.** The oracles are answered by `blake3Tables`,
+which computes BLAKE3 in the modes and under the context strings of `blake3Input`, where
+`capture_replays` reads the answers from the capture. So the model arrives by itself at every
+byte that a transcript sampled, and at the decision of every proof of work and of every Merkle
+check. `Capture.replaysBlake3_eq` turns the statement into the same replay with the work of each
+stream shared, which is what `native_decide` evaluates. -/
+theorem capture_replaysBlake3 : capture.replaysWith blake3Tables = true := by
+  rw [← replaysBlake3_eq]
+  native_decide
+
+/-- **The hashes that the run records are BLAKE3's**: every hash that the capture records for a
+proof of work or for a Merkle check, the start of the mixer's stream if the run got to it, and the
+point of the table fingerprints. -/
+theorem capture_hashesAreBlake3 : capture.hashesAreBlake3 = true := by native_decide
+
+/-- **The key digest is BLAKE3's hash of the run's key**: of the domain, the circuit digest, the
+grid and the frame that the capture records. These strings are short, and the kernel checks
+it. -/
+theorem capture_keyDigest : capture.key.digestIsBlake3 = true := by decide +kernel
 
 /-- **The run is bound to its statement.** The circuit transcript starts with the circuit's
 digest, the public inputs and the proof's commitment, and the rejected proof of work is on the
