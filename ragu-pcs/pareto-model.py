@@ -4296,10 +4296,13 @@ def sprout_to_ironwood_cost(field, hp):
 
 # The SaplingToIronwood circuit: two Sapling notes in and two Ironwood notes out.
 #
-# The keys, once, are one ZIP 32 step from a parent's key: PRF^expand for I, whose message of
-# 165 bytes is two BLAKE2b compressions, and for each of the two child scalars, with their
-# reductions; [ask] G and [nsk] H; the encodings of ak and nk, each a field element's bits;
-# CRH^ivk, a BLAKE2s compression; and that ivk is not zero.
+# The keys, once, are derived from a spending key as the specification's § 4.2.2 has it, or by
+# one ZIP 32 step from a parent's key. Each derivation has one call of PRF^expand for ask and
+# one for nsk, and the circuit shares those two calls between the derivations. The selection
+# between the derivations is not counted. So the count is: PRF^expand for I, whose message of
+# 165 bytes is two BLAKE2b compressions, and for each of ask and nsk, with their reductions;
+# [ask] G and [nsk] H; the encodings of ak and nk, each a field element's bits; CRH^ivk, a
+# BLAKE2s compression; and that ivk is not zero.
 #
 # An input decrypts its ciphertext and opens its commitment: the shared secret [ivk] epk and
 # the transmission key [ivk] g_d; KDF^Sapling and PRF^expand for rcm, a BLAKE2b compression
@@ -4367,7 +4370,7 @@ SAPLING_TO_IRONWOOD_PARTS = {
 SAPLING_TO_IRONWOOD = ops_sum(*SAPLING_TO_IRONWOOD_PARTS.values())
 SAPLING_TO_IRONWOOD_PART_NOTES = {
     "keys": {
-        Op.BLAKE2B: r"two for $I$, and one for each child scalar",
+        Op.BLAKE2B: r"two for $I$, and one for each of $\mathsf{ask}$ and $\mathsf{nsk}$",
         Op.BLAKE2S: r"$\mathsf{CRH^{ivk}}$",
         Op.FIXED_BASE_JUBJUB: r"$[\mathsf{ask}]\, \mathcal{G}$ and $[\mathsf{nsk}]\, \mathcal{H}$",
         Op.RANGE_FIELD: r"the encodings of $\mathsf{ak}$ and $\mathsf{nk}$",

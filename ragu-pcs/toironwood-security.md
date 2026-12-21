@@ -89,7 +89,7 @@ the ways in which a valid note could fail to be spendable. Among the others:
 - the note's leaf cannot be opened in the rehashed tree, or the bytes that the leaf holds are not
   the ones that the statement needs;
 - the recipient's keys were not derived as the statement requires, which for SaplingToIronwood is
-  by ZIP 32;
+  by § 4.2.2 of the protocol specification or by ZIP 32;
 - the pool's value has been taken by notes that were never paid for, so that a turnstile refuses
   the spend, which is a failure of Balance first.
 
@@ -171,7 +171,8 @@ from its ciphertext, which is in the leaf with the commitment.
 - **What a sender could have planted.** A ciphertext that decrypts under a second key to a note of
   another value needed that note to open the same commitment, which needed a discrete logarithm
   when the note was made.
-- **Key binding.** One ZIP 32 step from the parent's key, by hashing.
+- **Key binding.** The specification's derivation from a spending key, or one ZIP 32 step from the
+  parent's key. Both are by hashing.
 - **Notes that a receiver would reject.** The statement accepts some, and its
   [page](statement-sapling-recovery.md#notes-that-a-receiver-would-reject) argues that this
   breaks none of Balance, spend authority, and Spendability.
@@ -251,8 +252,8 @@ same pool.
   by a term in their number.
 - **The two checks on receipt.** § 4.20.2 and § 4.20.3 of the specification might not accept the
   same notes. Validity is taken by § 4.20.2 here.
-- **SaplingToIronwood's key binding** for wallets whose keys were not derived by ZIP 32, and its
-  small-order points.
+- **SaplingToIronwood's key binding** for wallets whose keys were derived in neither of the
+  statement's two ways, and its small-order points.
 - **The independence of the oracles**, where two of them are one function with different first
   bytes or personalizations.
 - **The exceptional cases** of Sinsemilla's incomplete additions, for notes that the Orchard

@@ -58,9 +58,11 @@ closing a pool has to mean](toironwood-security.md#what-closing-a-pool-has-to-me
 
 ## The statement
 
-The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash), and the key
-derivation is ZIP 32's [\[ZIP-32\]](#ref-zip32). Inputs are indexed by $i \in \{0, 1\}$ and outputs
-by $j \in \{0, 1\}$. The outputs are Ironwood notes, and their part of the statement is the
+The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash). The key
+derivation is that of its § 4.2.2, or ZIP 32's [\[ZIP-32\]](#ref-zip32). The auxiliary input
+$\mathsf{derivation}$ says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$
+are encoded as 0 and 1. Inputs are indexed by $i \in \{0, 1\}$ and outputs by $j \in \{0, 1\}$. The
+outputs are Ironwood notes, and their part of the statement is the
 [IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s. $\mathsf{MerkleRehashNode^{Sapling}}$ is the
 type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
@@ -85,7 +87,9 @@ the prover knows an auxiliary input:
 
 $$
 \begin{array}{rl}
-  ( \mathsf{ask_{par}}, \mathsf{nsk_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
+  ( \mathsf{derivation} \!\!\!\!&{\small ⦂}\; \{ \textsf{ZIP32}, \textsf{PROTOCOL\_SPEC\_422} \}, \\
+    \mathsf{sk} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[\ell_{\mathsf{sk}}]}, \\
+    \mathsf{ask_{par}}, \mathsf{nsk_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
     \mathsf{ovk_{par}}, \mathsf{dk_{par}}, \mathsf{c_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}, \\
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
     \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Sapling}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
@@ -110,8 +114,14 @@ $$
 \begin{array}{l}
 \{\;\,   \text{let } I = \mathsf{PRF^{expand}_{c_{par}}}\big([\mathtt{0x11}] \,||\, \mathsf{EncodeExtSKParts}(\mathsf{ask_{par}}, \mathsf{nsk_{par}}, \mathsf{ovk_{par}}, \mathsf{dk_{par}}) \,||\, \mathsf{I2LEOSP}_{32}(\mathsf{index})\big) \\
 \wedge\; \text{let } I_L \text{ be the first 32 bytes of } I \\
-\wedge\; \text{let } \mathsf{ask} = \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x13}])) + \mathsf{ask_{par}}\big) \bmod r_{\mathbb{J}} \\
-\wedge\; \text{let } \mathsf{nsk} = \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x14}])) + \mathsf{nsk_{par}}\big) \bmod r_{\mathbb{J}} \\
+\wedge\; \text{let } \mathsf{ask} = \begin{cases}
+  \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x13}])) + \mathsf{ask_{par}}\big) \bmod r_{\mathbb{J}}, &\text{if } \mathsf{derivation} = \textsf{ZIP32} \\
+  \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{sk}}([\mathtt{0x00}])), &\text{otherwise}
+\end{cases} \\
+\wedge\; \text{let } \mathsf{nsk} = \begin{cases}
+  \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x14}])) + \mathsf{nsk_{par}}\big) \bmod r_{\mathbb{J}}, &\text{if } \mathsf{derivation} = \textsf{ZIP32} \\
+  \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{sk}}([\mathtt{0x01}])), &\text{otherwise}
+\end{cases} \\
 \wedge\; \text{let } \mathsf{ak} = [\mathsf{ask}]\, \mathcal{G}^{\mathsf{Sapling}} \\
 \wedge\; \text{let } \mathsf{nk} = [\mathsf{nsk}]\, \mathcal{H}^{\mathsf{Sapling}} \\
 \wedge\; \text{let } \mathsf{ak}{\star} = \mathsf{repr}_{\mathbb{J}}(\mathsf{ak}) \text{ and } \mathsf{nk}{\star} = \mathsf{repr}_{\mathbb{J}}(\mathsf{nk}) \\
@@ -120,6 +130,9 @@ $$
 \;\}
 \end{array}
 $$
+
+If $\mathsf{derivation} = \textsf{ZIP32}$, no condition depends on $\mathsf{sk}$. Otherwise, no
+condition depends on the parent's key, $\mathsf{c_{par}}$, or $\mathsf{index}$.
 
 For each input $i \in \{0, 1\}$:
 
@@ -172,10 +185,17 @@ auxiliary input on it.
 - **The keys.** Sapling's $\mathsf{ivk}$ is a BLAKE2s hash of $\mathsf{ak}$ and $\mathsf{nk}$, so a
   witnessed $\mathsf{ak}$ and $\mathsf{nk}$ would already fix a note's nullifier, and balance would
   hold. But a holder of the full viewing key could then find $\mathsf{ask}$ as a discrete logarithm
-  and spend. So the statement derives $\mathsf{ask}$ and $\mathsf{nsk}$ by hashing. ZIP 32's
-  Sapling keys are not derived as the protocol specification's key components are: a child's
-  $\mathsf{ask}$ is its parent's plus a hash output. So the key binding is a proof of one ZIP 32
-  step from the parent's key.
+  and spend. So the statement derives $\mathsf{ask}$ and $\mathsf{nsk}$ by hashing, in one of two
+  ways. The first is the protocol specification's, from a spending key (§ 4.2.2). ZIP 32 derives
+  a master key's $\mathsf{ask}$ and $\mathsf{nsk}$ in the same way. The second is one ZIP 32 step
+  from a parent's key: a child's $\mathsf{ask}$ is its parent's plus a hash output. So the key
+  binding is a proof of one of the two derivations.
+- **One hash for both derivations.** In each, $\mathsf{ask}$ comes from one output of
+  $\mathsf{PRF^{expand}}$, and so does $\mathsf{nsk}$. The derivations differ in the key and the
+  input of that call, and in what is added to its result. So a circuit can use the same instance
+  of BLAKE2b-512 for both, with those selected by $\mathsf{derivation}$. The inputs differ between
+  the derivations, $[\mathtt{0x00}]$ and $[\mathtt{0x01}]$ against $[\mathtt{0x13}]$ and
+  $[\mathtt{0x14}]$, so no call of one derivation is a call of the other.
 - **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
   that encode the note, as under [The mechanism](#the-mechanism).
 - **The diversified base.** $\mathsf{g_d}$ is computed from the plaintext's diversifier. If it were
@@ -230,10 +250,10 @@ not. It is spent once: the opening fixes $\mathsf{pk_d}$ and $\mathsf{g_d}$ and 
 which fixes $\mathsf{ak}$ and $\mathsf{nk}$ by the collision resistance of $\mathsf{CRH^{ivk}}$,
 and the nullifier is a function of $\mathsf{nk}$, the commitment, and the position.
 
-**Spend authority.** The statement requires $\mathsf{ask}$ and $\mathsf{nsk}$ derived by hashing
-from a parent's key, for the $\mathsf{ivk}$ of the address in the commitment. That is the same for
-a note that a receiver would reject. Its sender knows the note and not the recipient's keys, and
-cannot spend it. Only the holder of the address's spending key can.
+**Spend authority.** The statement requires $\mathsf{ask}$ and $\mathsf{nsk}$ derived by hashing,
+from a spending key or from a parent's key, for the $\mathsf{ivk}$ of the address in the commitment.
+That is the same for a note that a receiver would reject. Its sender knows the note and not the
+recipient's keys, and cannot spend it. Only the holder of the address's spending key can.
 
 **Spendability.** Faerie Gold needs two notes that a receiver accepted, and a note that the
 receiver rejected is not one of them. A roadblock needs the adversary's note to have the nullifier
@@ -259,7 +279,7 @@ each.
 
 | Part | Operations | Digits |
 |---|---|---|
-| The keys, once | <!--fig:sapling_ironwood_ops_keys-->four BLAKE2b compressions (two for $I$, and one for each child scalar); one BLAKE2s compression ($\mathsf{CRH^{ivk}}$); two reductions of hash outputs; two fixed-base multiplications on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$ and $[\mathsf{nsk}]\, \mathcal{H}$); two other multiplications over Jubjub's base field; two field elements' bits (the encodings of $\mathsf{ak}$ and $\mathsf{nk}$)<!--/fig--> | <!--fig:sapling_ironwood_keys_digits-->223,255<!--/fig--> |
+| The keys, once | <!--fig:sapling_ironwood_ops_keys-->four BLAKE2b compressions (two for $I$, and one for each of $\mathsf{ask}$ and $\mathsf{nsk}$); one BLAKE2s compression ($\mathsf{CRH^{ivk}}$); two reductions of hash outputs; two fixed-base multiplications on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$ and $[\mathsf{nsk}]\, \mathcal{H}$); two other multiplications over Jubjub's base field; two field elements' bits (the encodings of $\mathsf{ak}$ and $\mathsf{nk}$)<!--/fig--> | <!--fig:sapling_ironwood_keys_digits-->223,255<!--/fig--> |
 | An input, but for its path (each of two) | <!--fig:sapling_ironwood_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); two BLAKE2s compressions ($\mathsf{DiversifyHash}$'s and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; six single doublings on Jubjub; 19 other multiplications over Jubjub's base field; seven field elements' bits (six points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_ironwood_input_digits-->836,271<!--/fig--> |
 | An input's path (each of two) | <!--fig:sprout_ironwood_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_ironwood_path_digits-->158,993<!--/fig--> |
 | An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sapling_ironwood_rho_digits-->81,293<!--/fig--> |
@@ -298,7 +318,8 @@ The counts are first ones, and several rest on choices that are not final:
 - **The path** is charged as the model's tree for a pool that takes no more notes.
 - **The hash to the twist** is a count by hand, as on the
   [SproutToIronwood statement's page](statement-sprout-recovery.md#what-the-model-charges).
-- **Not counted**: the key derivation's two additions modulo $r_{\mathbb{J}}$; the selection of
+- **Not counted**: the key derivation's two additions modulo $r_{\mathbb{J}}$; the selection
+  between the two key derivations; the selection of
   $\mathsf{rcm}$ by the lead byte; the check that a note from before Canopy has $\mathsf{rcm}$ below
   $r_{\mathbb{J}}$; and a sixth range check, since the statement has two public balance values where
   the count has one.
@@ -312,8 +333,9 @@ The counts are first ones, and several rest on choices that are not final:
 - **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
 - **Notes at internal addresses**, which need one more ZIP 32 step of the kind.
-- **A wallet that holds an account's key without its parent.** The key binding above needs the
-  parent's key. Whether such a wallet can be served at all is open.
+- **A wallet that holds an account's key without its parent.** For a key that ZIP 32 derived as a
+  child, the key binding above needs the parent's key. Whether such a wallet can be served at all
+  is open.
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Sapling pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:
