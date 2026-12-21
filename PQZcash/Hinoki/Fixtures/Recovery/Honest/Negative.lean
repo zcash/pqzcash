@@ -1,3 +1,4 @@
+import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Fixtures.Recovery.Honest.Fixture
 
@@ -8,7 +9,9 @@ import PQZcash.Hinoki.Fixtures.Recovery.Honest.Fixture
 held of every capture would say nothing, so these theorems change the capture in one place and
 show that the check then fails. The changes here are to the parts that only a full run has: the
 Merkle checks, the chain of contexts, the seeds of the expanded streams, the binary and the
-batched claim, and the parts that an accepted run must have.
+batched claim, and the parts that an accepted run must have. One changes the model and not the
+capture: with another context string for the nodes of the Merkle trees, the checks against BLAKE3
+fail. Another leaves out the hash of an opened row, which `hashesAreBlake3` refuses.
 `RejectedWork/Negative.lean` changes the circuit transcript, and `RejectedRingSwitch/Negative.lean`
 the reductions and the claims.
 -/
@@ -36,6 +39,26 @@ theorem changed_row_not_replays :
 theorem changed_decision_not_replays :
     (capture.openings.map fun o =>
       ({ o with accepted := false }).replays capture.answers.tables) = [false, false] := by
+  native_decide
+
+/-- Under another context string for the inner nodes of the Merkle trees, with every hash
+computed by BLAKE3, neither Merkle check replays: the model's nodes are not the run's. So the
+checks depend on the string. -/
+theorem renamed_node_context_not_replays :
+    (capture.openings.map fun o =>
+      o.replays (tablesWithNodeString "Halo2 BitZ codeword Merkle node v2")) =
+        [false, false] := by
+  native_decide
+
+/-- With the salt and the hash of the last opened row of the first Merkle check left out, an
+opened row has no hash, and the recorded hashes are not accepted. A string of the capture has two
+digits for each byte. -/
+theorem missing_leaf_not_blake3 :
+    ({ capture with openings := capture.openings.modifyHead fun o =>
+        { o with
+          salts := String.ofList (o.salts.toList.take (o.salts.length - 64))
+          leafHashes := String.ofList (o.leafHashes.toList.take (o.leafHashes.length - 64)) }
+      }).hashesAreBlake3 = false := by
   native_decide
 
 /-- The capture with one digit of the packed claim's context changed. -/

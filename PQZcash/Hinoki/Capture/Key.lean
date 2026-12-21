@@ -18,8 +18,10 @@ digest, the base-two logarithms of the numbers of rows and of bits of the witnes
 each, and the 6-byte frame of the opening parameters. The circuit digest's input is the compiled
 circuit, which starts with eight numbers of 8 bytes each: `CircuitHeader`.
 
-This file reads a key file and compares it with a capture's key. It does not compute BLAKE3, so
-it does not check that the inputs hash to the digests: that check comes with BLAKE3 in Lean.
+This file reads a key file and compares it with a capture's key. It does not hash.
+`KeyCapture.digestIsBlake3` (`PQZcash/Hinoki/Capture/Blake3.lean`) says that a capture's key
+digest is the hash of the key that the capture records, which is the key digest's input, and each
+fixture proves it. Nothing yet checks that the compiled circuit hashes to the circuit digest.
 
 The specification, `writeups/PIOP.md` of halo2, gives neither this layout nor what the two digests
 hash. So this file follows the Rust alone: `export_key` in
