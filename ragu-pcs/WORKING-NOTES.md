@@ -20,13 +20,13 @@ word multiplications). The Akita paper is ePrint 2026/1983; `work/akita.txt` is 
   split (`terminal_response_planner_bytes_split`) routed into the planner's suffix search and
   the catalog estimate. Build: `RUSTUP_TOOLCHAIN=1.96.0 cargo build --release -p akita-planner
   --features catalog-security --bin gen_schedule_artifacts --examples`.
-- Ragu (a local checkout of `tachyon-zcash/ragu`, branch main at 8109a41c, 2026-11-13, clean):
+- Ragu (a local checkout of `tachyon-zcash/ragu`, branch main at 8109a41cc6b5, 2026-11-13, clean):
   upstream's wire format (`crates/ragu_pcd/src/wire/`, PR #875) gives
   `CompressedProof::<Pasta>::encoded_len::<R, HEADER_SIZE>()`, the exact encoded length with its
   28-byte envelope. Our earlier uncommitted `encoded_len` (which pinned 7,460 at the fork's
-  526b0e3e) was superseded by it and dropped on 2026-11-14 (commits 1cdfcb90 and 9a2388fa, in the
-  reflog only). Measure by appending a scratch test to `tests/compress.rs` (compiled into the lib's
-  tests) that prints the values with `std::println!`, run with
+  526b0e3ecdc1) was superseded by it and dropped on 2026-11-14 (commits 1cdfcb90db21 and
+  9a2388faa0aa, in the reflog only). Measure by appending a scratch test to `tests/compress.rs`
+  (compiled into the lib's tests) that prints the values with `std::println!`, run with
   `cargo test -p ragu_pcd --lib <name> -- --nocapture`, and revert; only ranks 7, 13 and 14 have
   `Rank` instances.
 
@@ -62,7 +62,7 @@ word multiplications). The Akita paper is ePrint 2026/1983; `work/akita.txt` is 
 ## Key numbers
 
 - Pedersen-IPA compressed proof: 7,908 B of payload (rank 13, 4 endoscalings/step, 5 binders,
-  header 4; 7,936 with the wire format's 28-byte envelope, measured at ragu 8109a41c on
+  header 4; 7,936 with the wire format's 28-byte envelope, measured at ragu 8109a41cc6b5 on
   2026-11-14; 7,460 before Ragu's online polynomials added six (point, value) openings and two
   commitments, 448 B, to every compressed proof). The figures below are from before that change.
   5,892 B, the figure from the other agent's search, is exactly rank 14, 16 endoscalings/step,
@@ -253,7 +253,7 @@ word multiplications). The Akita paper is ePrint 2026/1983; `work/akita.txt` is 
   rate 1/8, so it costs two to seven times ARC's hashing, and ARC stays the better row for
   Flock and BitZ.
 - BITZ MEASURED (the user, 2026-10-15: "do BitZ first"): the paper's PoC,
-  github.com/albert-garreta/BitZ-PoC (MIT, run only), cloned to `work/bitz-poc` at 8ced3b98
+  github.com/albert-garreta/BitZ-PoC (MIT, run only), cloned to `work/bitz-poc` at 8ced3b985a18
   (2026-10-04); rustup auto-installed its pinned toolchain 1.98.1; built with
   `RUSTFLAGS="-C target-cpu=native" cargo build --release --features unchecked,span-metrics
   --bin bitz` (`parallel` is a default feature of the crate, so `--threads 1` sets a
@@ -314,7 +314,7 @@ word multiplications). The Akita paper is ePrint 2026/1983; `work/akita.txt` is 
   rate-1/8 cell.
 - ZERO KNOWLEDGE FOR WHIR (the user, 2026-10-15: "zk is not free for WHIR/Zook at the PCS
   level"; "Plonky3 does have zk for WHIR so it should be possible to quantify the difference"):
-  Plonky3 cloned to `work/plonky3-src` (commit f98331687, 2026-10-13, MIT or Apache-2.0, run
+  Plonky3 cloned to `work/plonky3-src` (commit f98331687e47, 2026-10-13, MIT or Apache-2.0, run
   only, no dependency taken); its `whir/src/pcs/zk/` composes 2026/391 into `HidingWhirPcs`
   and `whir/benches/zk_overhead.rs` measures it. Run on battery (57%), single core, filter
   `whir_zk_overhead`, log `work/plonky3-zk-overhead.log`: KoalaBear with a quintic extension,
@@ -968,19 +968,19 @@ or assumed Poseidon; it assumed Poseidon 1.1 everywhere but the 𝔽₂ family a
 ruling: arithmetic hashes on the merits (Tachyon uses Poseidon 1.1; no attack near a break at
 large fields and our widths), but conventional hashes by default for future-proofing (decisive
 for long-term storage), with an "arithmetic allowed" option. Done, six commits on main (the user
-pushes): ad39215 licence headers (Ulrich agreed MIT or Apache-2.0 for frib_optimizer.sage,
-2026-11-11; the port the same, extensions as the repo), c6f24db the hash-policy setting
+pushes): 1341eadb513d licence headers (Ulrich agreed MIT or Apache-2.0 for frib_optimizer.sage,
+2026-11-11; the port the same, extensions as the repo), eaac5f684603 the hash-policy setting
 (`HASH_POLICIES`, points carry `hashes` in blake3/poseidon/any; Akita's transcript at 14,900
 gates per 64 bytes absorbed, `akita_absorbed_bytes` = sum-check elements and claims at the claim
 width + K × 128; `hv(variant, hp)` swaps the WHIR-type trees to BLAKE3 at one compression per
 node and the leaf's bytes in 64-byte blocks; Pedersen rows hashes="poseidon"; `akita_circuits`
 returns None where a circuit's claim costs more to absorb than the budget: ranks 13-14, and 15
-for Pasta claims, under BLAKE3), 06623b8 pruning (rows dominated within their family on every
+for Pasta claims, under BLAKE3), 4327503ee148 pruning (rows dominated within their family on every
 plottable measure among rows selectable only together: rates, and the post-quantum header-4
 twins; the header knob now acts on Pedersen only; family_label dropped from the JSON; the
 table's assumption column covers the _rec, bitz and bits_q64 families; page 21 → 8.7 MB),
-5a16e26 marker sizes on a log scale over the plotted points (5-22 px; the 50-px cap had every
-hash-based marker at the cap), 22d1292 prose (lede's four third measures, per-circuit claims in
+1be960f4a112 marker sizes on a log scale over the plotted points (5-22 px; the 50-px cap had every
+hash-based marker at the cap), a96599eff72d prose (lede's four third measures, per-circuit claims in
 the bytes and atoms bullets, docstring), then ranks 12 and 17 (RANKS 12-17; HASH_RANKS 13-16 for
 the WHIR-type rows; Pedersen skips ranks where no binder challenge fits). Verified: each of the
 first five commits runs the model on its own (git archive + run). Numbers at 128 bits, header
@@ -998,17 +998,17 @@ circuits assumed free), the Rank paragraph (12 and 17), and policy qualifiers wh
 Poseidon figures are quoted. Artifact republished to the same URL. The screenshot script
 work/pup/default-shot.mjs shoots the default view under both policies.
 
-Ulrich's updated optimizer (github.com/ulrich-haboeck/scripts, ada1e779, 2026-11-10; revisions
+Ulrich's updated optimizer (github.com/ulrich-haboeck/scripts, ada1e7792154, 2026-11-10; revisions
 saved under work/ulrich-scripts/): automatic list size (his counts the codeword in elements,
 w − 8 + rate_bits, where the original and our port count bits: 8 bits of slack); zk restructured
 (CORRECTED, see the 2026-11-12 entry: the first version of this paragraph said his model charged
 MORE than ours; it charges much less): the separate opening round of the original (witness and a
 witness-size mask opened at t positions of the full tree, which our rows used) is gone; since
-c5bef266 "corrected leaf blinders" the FIRST round's leaves carry one mask row (a field element)
+c5bef266357d "corrected leaf blinders" the FIRST round's leaves carry one mask row (a field element)
 plus a 32-byte blinder, the recursion passes zk='false' so later rounds carry neither, and a
 schedule with no reduction opens witness, mask and blinder before the reveal; the header
 comment still says "dense mask of the same size as the witness", which is the state before
-c5bef266 (2^ell mask rows); a constant 2 KiB Galois-orbit overhead; verifier hashes = pruned
+c5bef266357d (2^ell mask rows); a constant 2 KiB Galois-orbit overhead; verifier hashes = pruned
 paths + opened leaves (our port counted unpruned paths). He says the full-entropy mask in a
 batching step before FRI is the only secure randomization for FRI-Binius, which contradicts our
 derived Zook-style rows. Questions sent to him (keep/ulrich-zk-question-2026-11-12.txt): one
@@ -1047,42 +1047,42 @@ per component (older).
 
 ## 2026-11-11 23:49 UTC: the optimizer port and fewer knobs
 
-Commits 2f8a28a (port) and ccb2921 (knobs) on main, unpushed. `frib_optimizer.py` is now his
-ada1e779 with our three extensions (`field_bits`, `first_bytes`, `first_trees`) and an optional
-`list_bits` (automatic by default, as his). The mask row is charged at FIELD_BYTES + HASH_BYTES
-per opened leaf of the first round, times `first_trees` under ARC; `frib_at` no longer searches
-the list (F2_LIST_CAP gone), takes `out["list_bits"]`, counts the verifier's auth hashes over
-pruned paths, and returns `mask_share` = 2^-ell1, the mask row's commitment as a fraction of the
-witness's, which `f2_prover` uses instead of doubling. Results (192-bit design, best grinding,
+Commits 3e2402942c9f (port) and bba3d6478bde (knobs) on main, unpushed. `frib_optimizer.py` is now
+his ada1e7792154 with our three extensions (`field_bits`, `first_bytes`, `first_trees`) and an
+optional `list_bits` (automatic by default, as his). The mask row is charged at FIELD_BYTES +
+HASH_BYTES per opened leaf of the first round, times `first_trees` under ARC; `frib_at` no longer
+searches the list (F2_LIST_CAP gone), takes `out["list_bits"]`, counts the verifier's auth hashes
+over pruned paths, and returns `mask_share` = 2^-ell1, the mask row's commitment as a fraction of
+the witness's, which `f2_prover` uses instead of doubling. Results (192-bit design, best grinding,
 rates 1/4..1/64; rate 1/2 rows are pruned as dominated by 1/4): ARC plain 235/169/138/119/105 KiB
 (unchanged within 1 KiB; lists 2^8-2^9 instead of 2^7; 256-bit lists 2^20-2^21 instead of the old
-2^15 cap, queries equal), mask +19/+12/+9/+8/+6 KiB at x1.07-1.13 (was +143..+63 KiB at
-x1.27-1.52), Zook unchanged (+35..+27 KiB), now above the mask rows everywhere; recursive plain
-165/123/98/92/75 KiB with provers 1.05e9..4.2e9 (was 177..79 KiB, 1.6e9..5.2e9: the in-circuit
-verifier hashes pruned paths, merge 85M bits at 1/8 instead of 116M), mask +7..+2 KiB at
-x1.06-1.10 (was +64..+29 at x1.5-2.1); 𝔽₂ verifier 0.1-0.4 ms (was 0.2-1.4). Page text updated
-(binary-field paragraph: lists, margins, ranges, verifier; recursion paragraph: merge bits and
-prover ratio; zk paragraph: his model, the question, the Zook rows' status; verifier bullet).
-Knobs: Header + Fixed circuits merged into a "Pedersen-IPA" group; Grinding select = best per
-row, none, 16, 20, 24 (GRIND_OPTIONS filters the other measured settings out of the data after
-the best-per-row choice); Axes + Scale + Camera = one "View" group; Transaction size under the
-transaction-prover radio. Page 4.3 MB, 9,363 points. Artifact republished (version 81).
-Pending: Ulrich's answers (then drop or keep the Zook rows; revisit the mask row's prover charge);
-the Flock-style-over-Akita-binary-groups family; the 150-bit re-plan (staged, ~1 h on mains,
-expected single-digit percent); BitZ reruns on mains; the recovery circuit per component.
+2^15 cap, queries equal), mask +19/+12/+9/+8/+6 KiB at x1.07-1.13 (was +143..+63 KiB at x1.27-1.52),
+Zook unchanged (+35..+27 KiB), now above the mask rows everywhere; recursive plain 165/123/98/92/75
+KiB with provers 1.05e9..4.2e9 (was 177..79 KiB, 1.6e9..5.2e9: the in-circuit verifier hashes pruned
+paths, merge 85M bits at 1/8 instead of 116M), mask +7..+2 KiB at x1.06-1.10 (was +64..+29 at
+x1.5-2.1); 𝔽₂ verifier 0.1-0.4 ms (was 0.2-1.4). Page text updated (binary-field paragraph: lists,
+margins, ranges, verifier; recursion paragraph: merge bits and prover ratio; zk paragraph: his
+model, the question, the Zook rows' status; verifier bullet). Knobs: Header + Fixed circuits merged
+into a "Pedersen-IPA" group; Grinding select = best per row, none, 16, 20, 24 (GRIND_OPTIONS filters
+the other measured settings out of the data after the best-per-row choice); Axes + Scale + Camera =
+one "View" group; Transaction size under the transaction-prover radio. Page 4.3 MB, 9,363 points.
+Artifact republished (version 81). Pending: Ulrich's answers (then drop or keep the Zook rows;
+revisit the mask row's prover charge); the Flock-style-over-Akita-binary-groups family; the 150-bit
+re-plan (staged, ~1 h on mains, expected single-digit percent); BitZ reruns on mains; the recovery
+circuit per component.
 
 ## 2026-11-12 00:42 UTC: zero knowledge paid at the handoff
 
 The user: in our model the cost of zk is paid when moving from private to public accumulation; the
 port does not change that. Fixed what did not match it: the hash-based zk rows charged the masked
-prover per merge (𝔽₂ x1.07-1.13, WHIR's Plonky3 factor). Now (commit after 5c1234a): per-merge
+prover per merge (𝔽₂ x1.07-1.13, WHIR's Plonky3 factor). Now (commit after 02ef54952d03): per-merge
 prover of a zk row = plain; fold = the masked prover's extra (𝔽₂ ARC at 1/8: 4.1e7 against a
 4.45e8 step; WHIR Goldilocks ARC: 3.1e7); under ARC the masks stay in the decider's bytes and
 verify (𝔽₂ +12 KiB, WHIR +91 KiB at 128 bits); under recursion the zk rows equal plain but for
 the fold (the decider verifies a public proof). The dedup key (meant for Pedersen's E variants)
 had folded the now-identical rec zk rows into their plain twins; it keys on zk/zkv/grind/rate/
 field now. Page text: the zk paragraph (WHIR and 𝔽₂ parts), Which third measure, Transaction
-prover. Also earlier today: the held camera is passed back explicitly in the 3D view (5c1234a;
+prover. Also earlier today: the held camera is passed back explicitly in the 3D view (02ef54952d03;
 the user's report that toggling zk turned the camera; a second report for the floor was a stale
 page). The binary-groups family: data gathered (specs under work/akita-binary/, the measurement
 table of binary-p64-root.md: 2^22/2^23 carriers, P128/P64, 79-85 KB, prove 0.65-1.65 s, verify
@@ -1091,7 +1091,7 @@ table of binary-p64-root.md: 2^22/2^23 carriers, P128/P64, 79-85 KB, prove 0.65-
 ## 2026-11-12 01:10 UTC: the two-matrix design written up
 
 The user asked whether Akita can avoid every step paying the masked rows term. Written up as
-§5.9 of zk-fiat-shamir-with-aborts.md (commit f1f2b99; §5.2 and §5.4 point to it; open point
+§5.9 of zk-fiat-shamir-with-aborts.md (commit 6823a20bcd68; §5.2 and §5.4 point to it; open point
 10; the page's zk paragraph refers to it): a second matrix A' for the zero-knowledge layer,
 with the user's chain and the public merges under the ordinary A, would confine the rank, but
 the change of matrix at the handoff must be PROVED (the claims do not bind the witness: a
@@ -1109,7 +1109,7 @@ structured A' appears or an in-circuit opening becomes cheap. Artifact at versio
 
 ## 2026-11-12 01:22 UTC: STATE for resumption (context low)
 
-Everything through 6f8740d is pushed and CI is green (book, Lean, zizmor). Artifact version 85
+Everything through 745cb56e0730 is pushed and CI is green (book, Lean, zizmor). Artifact version 85
 (https://claude.ai/artifact/CrW3rrJ8D7gUAk27y92LLm; this session published it, so a publish with
 that url updates it). Page: 4.3 MB, ~9,400 points. Pending Ulrich's answers to
 keep/ulrich-zk-question-2026-11-12.txt (sent on Signal, attributed to Claude): then drop or keep
@@ -1162,12 +1162,13 @@ the recovery circuit per component in the bit arithmetization.
 
 ## 2026-11-12 03:30 UTC: the binary-groups family, the transaction's application, the bit arithmetizations
 
-Six commits on main after 74362f3, unpushed: 9933707 (the 𝔽₂ decider absorbs its proof), c90fad1
-(the transaction's application in each arithmetization), fad0db7 (the draft frontend's merge in
-digits), f376237 (Flock-style circuits over Akita's binary groups), 7b1835d (the measure is called
-decider work), 6f799fb (ranks to 24 for BitZ and 23 for the frontend). Each runs the model on its
-own (git archive + run, work/verify/). The split was done by work/split-commits.py with per-line
-pairing for the template's adjacent paragraphs (PAIR_BY_POSITION). Artifact republished.
+Six commits on main after 590383032d4c, unpushed: 9933707 (the 𝔽₂ decider absorbs its proof),
+15f9b41ee879 (the transaction's application in each arithmetization), 8609bc050246 (the draft
+frontend's merge in digits), 4790353b1308 (Flock-style circuits over Akita's binary groups),
+78d9db4c2c34 (the measure is called decider work), 77a0fa7f4908 (ranks to 24 for BitZ and 23 for the
+frontend). Each runs the model on its own (git archive + run, work/verify/). The split was done by
+work/split-commits.py with per-line pairing for the template's adjacent paragraphs
+(PAIR_BY_POSITION). Artifact republished.
 
 - FAMILY `bits_akita` ("Flock/Binius-style over Akita's binary groups, lattice (experimental)",
   brown): P128 root measurements (82,764 B at 2^29 bits, commit 174 + prove 648 ms, verify 8.5 ms,
@@ -1240,8 +1241,8 @@ pairing for the template's adjacent paragraphs (PAIR_BY_POSITION). Artifact repu
 
 ## 2026-11-12 03:40 UTC: zero-knowledge rows for the draft frontend; four recovery inputs
 
-The user pushed everything through c604d95. Then f629ddd (zk rows) and 2a01e16 (the option),
-unpushed, each verified from git archive; artifact v87.
+The user pushed everything through aa652aa2f9d2. Then 0dd8ef711279 (zk rows) and fd79a3a42f2f (the
+option), unpushed, each verified from git archive; artifact v87.
 
 - ZK ROWS (`bits_q64`, sum-check form only; the projection form reveals coordinates and has
   none): Akita's mask as the lattice rows have it. The per-digit price at the masked rank (23.7
@@ -1274,8 +1275,8 @@ unpushed, each verified from git archive; artifact v87.
 
 ## 2026-11-12 04:06 UTC: BitZ's zero-knowledge rows; the hash option adds rows
 
-Pushed through e0d9202 by the user. Then d514dc9 (BitZ zk rows) and 6972628 (the hash option adds
-rows), unpushed; artifact v89.
+Pushed through 22e0619ec939 by the user. Then aae91d6980b0 (BitZ zk rows) and 6972628 (the hash
+option adds rows), unpushed; artifact v89.
 
 - BITZ ZK ROWS (the user: the hash-based BitZ options dropped out under zk; "yes please"):
   derived, since the paper offers succinctness only. Ligero's random row per Ligerito level
@@ -1325,9 +1326,9 @@ work/akita-150-out/replan/): every planner step failed at once, for two reasons.
 
 ## 2026-11-14 02:40 UTC: the floor is 147 bits and re-planned; Ulrich's answer; the slopes
 
-Three commits on main after 068f61b, unpushed: 02d519d (Ulrich's mask correction), 56b31d3
-(the opening slope over ten doublings), 0ba0035 (the 147-bit floor, re-planned). Separate by
-the user's request. Artifact to republish.
+Three commits on main after dcb83afc2cd8, unpushed: 6ef6bea76388 (Ulrich's mask correction),
+4d47199403e5 (the opening slope over ten doublings), 9792ba767528 (the 147-bit floor, re-planned).
+Separate by the user's request. Artifact to republish.
 
 - THE USER'S DECISION on the compression maps: neither rank 2 nor the split; "change 150 bits
   to 147 bits", the most the rank-one maps allow (the d=16 map at width 4,096 certifies at
@@ -1337,13 +1338,13 @@ the user's request. Artifact to republish.
   Rank 2 and splitting are equal in bytes (both double the images at both levels, since the
   second map's input doubles too) and splitting halves the maps' arithmetic; recorded for later.
 - THE PIPELINE work/akita-147-pipeline.sh (run under `caffeinate -i`): commits the 150-bit
-  state in the worktree (branch pasta-widths-150, 81a489e), branches pasta-widths-147, renames
+  state in the worktree (branch pasta-widths-150, 81a489e585f4), branches pasta-widths-147, renames
   Quantum150BitADPS16 → Quantum147BitADPS16 everywhere (the generated tables' module names it
   too, which the first run missed), sets minimum_log2_rop and the Euclidean target to 147,
   regenerates the runtime tables (the certified infinity table took 11,164 s, three hours, not
   the hour of 2026-10-15), re-sizes the six compression cells from the "(d, 1)" rows (q128 d=8
   302, d=16 4,138; q64 d=16 151, d=32 2,069; q32 d=32 75, d=64 1,034), rebuilds, commits
-  (2478c43), and runs the re-plan without `--catalog-report` (work/akita-147-replan.sh,
+  (2478c43f24ce), and runs the re-plan without `--catalog-report` (work/akita-147-replan.sh,
   outputs work/akita-147-out/replan/, 21 minutes, every step ok). Resumable with
   SKIP_TABLES=1. The commit inside the background script waited an hour on a permission
   prompt, which the log cannot show.
@@ -1367,13 +1368,13 @@ the user's request. Artifact to republish.
   allow; the catalog re-planned)", the Security floor paragraph, the margin paragraph, the
   zk and binary-groups mentions; pasta-proof-size.md §9's margin paragraph rewritten with the
   history (150 tried, blocked by the maps, 147 planned).
-- THE SLOPES (56b31d3): the page's per-doubling opening slope was the 2^14 → 2^16 rows
+- THE SLOPES (4d47199403e5): the page's per-doubling opening slope was the 2^14 → 2^16 rows
   (steepest; fp128's 563 was even half of that pair's 1,126). Now the 2^14 → 2^24 rows at
   both floors: 128: fp128 592, goldilocks 555 (scaled), pasta_q64 953, pasta_sis 1,112,
   pasta 1,371; 147: 584, 662 (2^14 → 2^26), 1,104, 1,118, 1,175. Rows with many circuits
   lose a few KB (pasta_q64 rank 17 BLAKE3 94 → 88 KB; the frontend 82 → 81, 84 → 83; the
   Hashes paragraph's per-claim growth 3 to 4 KB / 9 to 12 KB).
-- ULRICH'S ANSWER (02d519d; keep/ulrich-zk-answer-2026-11-12.txt; his commit 1187ef3c
+- ULRICH'S ANSWER (6ef6bea76388; keep/ulrich-zk-answer-2026-11-12.txt; his commit 1187ef3cfb4a
   "corrected zk mask size", saved as work/ulrich-scripts/frib_optimizer-1187ef3c.sage): the
   mask must be as large as the witness (double rows in the first round; one row was a slip),
   the full-entropy mask lets later rounds run non-zk, the leaf blinders could be dropped but
@@ -1388,37 +1389,36 @@ the user's request. Artifact to republish.
   zk-fold levers for the frontend; the 128-bit slopes' effect on older notes' figures (notes
   keep history).
 
-## 2026-11-14 13:24 UTC: Ragu upstream at 8109a41c; the online polynomials; the TSVs; BitZ scripts
+## 2026-11-14 13:24 UTC: Ragu upstream at 8109a41cc6b5; the online polynomials; the TSVs; BitZ scripts
 
 - The nine root TSVs (older copies of estimates/) moved to work/.
-- RAGU UPSTREAM (the checkout's main fast-forwarded 526b0e3e → 8109a41c, 2026-11-13; 268 commits;
-  udon unchanged at zakura-udon 0.1.0). Our uncommitted `encoded_len` was superseded by upstream's
-  wire format (PR #875: `crates/ragu_pcd/src/wire/`, a 28-byte versioned envelope,
+- RAGU UPSTREAM (the checkout's main fast-forwarded 526b0e3ecdc1 → 8109a41cc6b5, 2026-11-13; 268
+  commits; udon unchanged at zakura-udon 0.1.0). Our uncommitted `encoded_len` was superseded by
+  upstream's wire format (PR #875: `crates/ragu_pcd/src/wire/`, a 28-byte versioned envelope,
   `CompressedProof::encoded_len::<R, HEADER_SIZE>()`, fuse fixtures pinning payload bytes) and
-  dropped; the user keeps branch `encoded-len-probe` (1e75f342 over 8109a41c) with a test that
-  prints the sizes (`cargo test -p ragu_pcd --lib probe_sizes_for_the_study -- --nocapture`; the
-  crate is no_std, so `std::println!`). MEASURED: compressed r13 h4 7,936 B (7,908 payload), r13
-  h2 7,808, r14 h4 8,064, r14 h2 7,936; uncompressed Proof r13 h4 26,480,800 B; Standard profile
-  50 native + 45 nested components; Derived 5, OPENED 4, NUM_ONLINE_POLYNOMIALS 2. The +448 B over
+  dropped; the user keeps branch `encoded-len-probe` (1e75f342bf44 over 8109a41cc6b5) with a test
+  that prints the sizes (`cargo test -p ragu_pcd --lib probe_sizes_for_the_study -- --nocapture`;
+  the crate is no_std, so `std::println!`). MEASURED: compressed r13 h4 7,936 B (7,908 payload), r13
+  h2 7,808, r14 h4 8,064, r14 h2 7,936; uncompressed Proof r13 h4 26,480,800 B; Standard profile 50
+  native + 45 nested components; Derived 5, OPENED 4, NUM_ONLINE_POLYNOMIALS 2. The +448 B over
   7,460 is exactly the ONLINE POLYNOMIALS (PRs #944, #961 "polynomial oracles"): two unblinded
-  polynomial slots per proof, six (point, value) openings per step at ζ (left, right, output
-  slots), one opening each, Schwartz–Zippel identities between committed polynomials without
-  coefficients in the circuit; Tachyon (research/tachyon at 73031f7, 2026-11-13) uses them for
-  tachygram set polynomials (relations/enforce.rs: poly_equal, poly_product, poly_roots). This
-  is the commit-then-challenge mechanism keep/lookups-in-ragu.md assumed. Model: ragu-size-model.py
-  gained ONLINE_POLYS = 2 and the `online` term (7,908 at CHECKED_IN; minima 6,436 at rank 14
-  packed, 6,148 at rank 15; the 1,120 B and 288 B endoscaling savings unchanged); prose updated in
-  pareto-model.py, pareto-template.html (Proof bytes bullet), pasta-proof-size.md §8 and §8.1.
-  STILL STALE: the circuit-budget constants (NATIVE_FIXED, NESTED_FIXED, STEP_*): upstream's
+  polynomial slots per proof, six (point, value) openings per step at ζ (left, right, output slots),
+  one opening each, Schwartz–Zippel identities between committed polynomials without coefficients in
+  the circuit; Tachyon (research/tachyon at 73031f7a57bd, 2026-11-13) uses them for tachygram set
+  polynomials (relations/enforce.rs: poly_equal, poly_product, poly_roots). This is the
+  commit-then-challenge mechanism keep/lookups-in-ragu.md assumed. Model: ragu-size-model.py gained
+  ONLINE_POLYS = 2 and the `online` term (7,908 at CHECKED_IN; minima 6,436 at rank 14 packed, 6,148
+  at rank 15; the 1,120 B and 288 B endoscaling savings unchanged); prose updated in
+  pareto-model.py, pareto-template.html (Proof bytes bullet), pasta-proof-size.md §8 and §8.1. STILL
+  STALE: the circuit-budget constants (NATIVE_FIXED, NESTED_FIXED, STEP_*): upstream's
   internal/tests.rs pins them now: native Hashes1 1793, Hashes2 1874, Collapse 1455 (the two
   collapses merged), ComputeV 1948, BindChallenges 2032–2048 (FOUR binders), BindBeta 1889,
   BindEndoscalar 940, EndoscalingStep 1995; nested EndoscalingStep 2016, Collapse 1598 (Export
-  merged in), ComputeV 1504, Loading 566; stage sizes: native OuterError 186 → 20, InnerError
-  399 → 42 (quotient folding, PR #921), PointsWalk 89 → 144; nested inner_error 254 → 37,
-  outer_error 73 → 11. ProductionRank still R<13>, 4 endoscalings per step; R<14> added
-  2026-10-28 for the extension profiles (the user and Tal found 14 optimal). Refreshing the
-  constants is an hour and a separate commit; it moves the Pedersen rows' feasibility at ranks
-  14–16 by a few percent.
+  merged in), ComputeV 1504, Loading 566; stage sizes: native OuterError 186 → 20, InnerError 399 →
+  42 (quotient folding, PR #921), PointsWalk 89 → 144; nested inner_error 254 → 37, outer_error 73 →
+  11. ProductionRank still R<13>, 4 endoscalings per step; R<14> added 2026-10-28 for the extension
+  profiles (the user and Tal found 14 optimal). Refreshing the constants is an hour and a separate
+  commit; it moves the Pedersen rows' feasibility at ranks 14–16 by a few percent.
 - THE ACCUMULATION-PROOF PROXY (the user asked): the page prices a fold from first principles
   (SUMCHECK_ATOMS 120 + K images + claims), not from the 4.4 KB level figure, which is a
   cross-check within ~20%; the real uncertainty (whether Ragu's step under Akita needs exactly a
@@ -1432,25 +1432,25 @@ the user's request. Artifact to republish.
 
 ## 2026-11-14 14:45 UTC: header 9, the spike, Ragu against Halo 2 measured, BitZ reruns
 
-Commits on main after 5747218: aed6141 (Pedersen header 9, Tachyon's HEADER_SIZE; 8,228 B at rank
-13; artifact v91), 5411a14 (spike/: the Python spike of the Booleanity-by-projection frontend,
-tracked at the user's request; README.md maps it to the page's bits_q64 row). All pushed? No: the
-user pushes.
+Commits on main after 5747218: aed6141ba036 (Pedersen header 9, Tachyon's HEADER_SIZE; 8,228 B at
+rank 13; artifact v91), 5411a14a1c42 (spike/: the Python spike of the Booleanity-by-projection
+frontend, tracked at the user's request; README.md maps it to the page's bits_q64 row). All pushed?
+No: the user pushes.
 
-- RAGU AGAINST HALO 2, MEASURED ON THIS M4 MAX (16 cores, mains). Ragu 8109a41c, zakura-udon 0.1.0,
-  `cargo bench -p ragu_pcd --features multicore --bench criterion_fuse` (the nontrivial Merge2 step
-  at the production rank; logs ragu/work/bench-fuse*.log): one worker 1.45 s (1.46 on rustc
-  1.100.0), 16 workers 0.65 s (0.63–0.70); the accelerated backend equals the reference one. So
-  the page's 1.81 s per Pedersen step (pedersen_per_coefficient 6,905 at rank 13) is 24% high, not
-  the 3–6× the notes once guessed; a calibration would be ~5,630 word mults per coefficient (NOT
+- RAGU AGAINST HALO 2, MEASURED ON THIS M4 MAX (16 cores, mains). Ragu 8109a41cc6b5, zakura-udon
+  0.1.0, `cargo bench -p ragu_pcd --features multicore --bench criterion_fuse` (the nontrivial
+  Merge2 step at the production rank; logs ragu/work/bench-fuse*.log): one worker 1.45 s (1.46 on
+  rustc 1.100.0), 16 workers 0.65 s (0.63–0.70); the accelerated backend equals the reference one.
+  So the page's 1.81 s per Pedersen step (pedersen_per_coefficient 6,905 at rank 13) is 24% high,
+  not the 3–6× the notes once guessed; a calibration would be ~5,630 word mults per coefficient (NOT
   applied yet). Ragu's capacity chapter's 0.2 s per fuse was another machine. Orchard
-  (research/orchard at be4f6594 = 0.15.5, halo2_proofs 0.3.5, halo2_gadgets 0.5.0, pasta_curves
-  0.5.2 glv; and crates.io 0.16.0 with halo2_proofs 0.4.1, halo2_gadgets 0.6.0, pasta_curves
-  0.6.1), its benches/circuit.rs proving group with the recipients widened to 1, 2, 4, 8, 16 in
-  scratch projects orchard/work/bench-0.15 and bench-0.16 (the checkout untouched; 0.16's own bench
-  copied from the registry for its rand 0.10 `UnwrapErr<SysRng>`; rustc 1.100.0 via
-  RUSTUP_TOOLCHAIN=stable since aes 0.9.4 needs 1.89 and the checkout pins 1.88; logs bench-*.log
-  there). Seconds per bundle (a 1-recipient bundle is padded to 2 actions):
+  (research/orchard at be4f65946733 = 0.15.5, halo2_proofs 0.3.5, halo2_gadgets 0.5.0, pasta_curves
+  0.5.2 glv; and crates.io 0.16.0 with halo2_proofs 0.4.1, halo2_gadgets 0.6.0, pasta_curves 0.6.1),
+  its benches/circuit.rs proving group with the recipients widened to 1, 2, 4, 8, 16 in scratch
+  projects orchard/work/bench-0.15 and bench-0.16 (the checkout untouched; 0.16's own bench copied
+  from the registry for its rand 0.10 `UnwrapErr<SysRng>`; rustc 1.100.0 via RUSTUP_TOOLCHAIN=stable
+  since aes 0.9.4 needs 1.89 and the checkout pins 1.88; logs bench-*.log there). Seconds per bundle
+  (a 1-recipient bundle is padded to 2 actions):
 
   | actions | 0.15.5 all cores | 0.16.0 all cores | 0.15.5 one thread | 0.16.0 one thread |
   |---|---|---|---|---|
@@ -1507,7 +1507,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 
 - THE STATEMENTS (the user: "write the circuit in the same style it is written in the protocol
   spec and ZIP 2005 ... the high-level statement, with algorithms spelled out"):
-  keep/tachyon-statements.md, from tachyon 73031f7's stamp/proof/{output,spend,stamp}.rs,
+  keep/tachyon-statements.md, from tachyon 73031f7a57bd's stamp/proof/{output,spend,stamp}.rs,
   digest/poseidon.rs, gadgets/, keys/, value.rs, primitives/sets.rs, relations/enforce.rs:
   Notation (tagged Poseidon sponge, generators, fixed-base scalar forms, amounts, value
   commitments, notes and keys, epochs and nullifier groups, actions, set polynomials and their
@@ -1528,7 +1528,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   commitments under Ragu's host generators (Vesta), carried as the two online polynomials;
   BridgeHash(C) = [x(C)]G_x + [y(C)]G_y (nested generators of the bridge stage).
 - TACHYON RUNS RAGU'S MOCK. crates/tachyon/Cargo.toml depends on the `ragu` facade crate (git
-  rev a1395401) with features ["mock"] (dev: + "test-utils"); the facade's `mock` feature
+  rev a1395401ae97) with features ["mock"] (dev: + "test-utils"); the facade's `mock` feature
   re-exports src/mock/ (1,675 lines), "an API-level mock of ragu_pcd ... so downstream
   consumers can integrate against it ahead of the real implementation". Its Application::fuse
   commits the online polynomials with real Pedersen generators and checks them, derives zeta by
@@ -1543,7 +1543,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   question whether the project has compared with Orchard: the project could not have measured
   transaction proving on Tachyon itself yet.
 - GATE-COUNT PROBE (the user: "measure the gate counts"), BLOCKED by the above. Built:
-  worktree ~/olddaira/research/ragu-tachyon-pin (branch tachyon-pin-probe at a1395401, the rev
+  worktree ~/olddaira/research/ragu-tachyon-pin (branch tachyon-pin-probe at a1395401ae97, the rev
   Tachyon pins) with `pub fn step_synthesis_counts<C, S: Step<C>, R, const HEADER_SIZE>(step,
   stage_size) -> Result<(gates, constraints)>` appended to crates/ragu_pcd/src/lib.rs
   (uncommitted; uses step::internal::adapter::Adapter::with_stage and
@@ -1559,44 +1559,44 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   gates and linear constraints as the Simulator executes `witness`) — simplest and faithful to
   what the real Adapter would synthesize, since gadgets are the same; (c) ask the Tachyon team.
   Not pursued further (context low).
-- STATE: pqzcash main has 7 commits after 539ccca unpushed (through 0896b50); the artifact is
-  v91; the Ragu checkout is clean on main 8109a41c with branch encoded-len-probe (1e75f342) and
-  the worktree above; the Orchard checkout is clean with scratch projects under work/; Tachyon
-  is clean on main 73031f7 with work/gates. PENDING: calibrate the Pedersen step to the measured
-  fuse (1.46 s one core; pedersen_per_coefficient ~5,630); Tachyon-transaction application
-  options on the page; refresh the circuit-budget constants from ragu's internal/tests.rs; the
-  gate-count probe via (b); the zk-fold levers; the Pallas factor at 147.
+- STATE: pqzcash main has 7 commits after 539cccacbf0f unpushed (through 0896b50b579c); the artifact
+  is v91; the Ragu checkout is clean on main 8109a41cc6b5 with branch encoded-len-probe
+  (1e75f342bf44) and the worktree above; the Orchard checkout is clean with scratch projects under
+  work/; Tachyon is clean on main 73031f7a57bd with work/gates. PENDING: calibrate the Pedersen step
+  to the measured fuse (1.46 s one core; pedersen_per_coefficient ~5,630); Tachyon-transaction
+  application options on the page; refresh the circuit-budget constants from ragu's
+  internal/tests.rs; the gate-count probe via (b); the zk-fold levers; the Pallas factor at 147.
 
 ## 2026-11-14 17:28 UTC: gate counts measured through the mock; the Pedersen step calibrated; Tachyon transactions on the page
 
-- GATE COUNTS (the user: "measure the gate counts") DONE, through a counting adapter added to
-  Ragu's mock in the worktree ~/olddaira/research/ragu-tachyon-pin (branch tachyon-pin-probe over
-  a1395401, the rev Tachyon pins): ff0e4eba adds ragu_pcd's own check, the adapter's counts for
-  its test step (11 gates, 28 constraints: SYSTEM gate, zeta and bridge hash, the step's packed
-  pair, one query and five openings at zeta; 27 instance elements and ONE); 8ad598ed adds
+- GATE COUNTS (the user: "measure the gate counts") DONE, through a counting adapter added to Ragu's
+  mock in the worktree ~/olddaira/research/ragu-tachyon-pin (branch tachyon-pin-probe over
+  a1395401ae97, the rev Tachyon pins): ff0e4eba12a9 adds ragu_pcd's own check, the adapter's counts
+  for its test step (11 gates, 28 constraints: SYSTEM gate, zeta and bridge hash, the step's packed
+  pair, one query and five openings at zeta; 27 instance elements and ONE); 8ad598ed2c9a adds
   `ragu::counting::step_synthesis_counts` (feature `test-utils`, which now also enables
   ragu_circuits/test-utils): a `Circuit` that mirrors ragu_pcd's adapter over the mock's types
   (stage block, staged values bound by equalities, the mock Oracles, the step's `witness`, the
-  unqueried slots opened at zeta by a new `Oracles::finish`, the instance of zeta, twelve
-  opening elements, bridge hash and three padded headers) run through ragu_circuits' Counter;
-  its test gets the same 11/28 for the same step, so the two adapters agree. The probe crate is
-  tachyon/work/gates (ragu by git rev with features mock,test-utils, every ragu crate patched to
-  the worktree; `cargo run`; run.log). The earlier ragu_pcd-side helper was dropped.
-  BUDGET at rank 13: 2,048 gates (n = 2^(rank-2)) and 8,191 constraints; Tachyon's HEADER_SIZE
-  9, stage 5. ALL 39 STEPS FIT, and all compile under the Empty counting driver, so they are
-  written against the driver abstraction as the real Ragu needs. Gates/constraints: FeeFuse
-  1934/3910 (94% of the budget), SpendAction 1649/3329, FeeSeed 1639/3316, SpendBind 1630/3270,
-  OutputBind 1467/2948, NullifierDerive 1378/2767, OutputAction 1351/2739, EvidenceTreeDescend
-  1226/2432, EvidenceTreeLeafPair 1221/2433, NoteSeed 987/1984, QrBucketSeal 656/1321,
-  EvidenceTreeOpen 616/1238, UnspentLift 454/878, QrUnspentInit 409/792, SpendableInit 366/743,
-  EvidenceTreeFuse 353/705, SummaryAdvance 326/665, EvidenceTreeCap 326/660, QrStampIntakeSeed
-  325/663, AnchorSpanSeed 325/665, SummarySeed 324/663, QrSpendableInit 126/253, UnspentFuse
-  102/212, UnspentBind 101/210, NullifierFuse 100/212, SpendableLift 81/169, QrSideDescend 81/160,
+  unqueried slots opened at zeta by a new `Oracles::finish`, the instance of zeta, twelve opening
+  elements, bridge hash and three padded headers) run through ragu_circuits' Counter; its test gets
+  the same 11/28 for the same step, so the two adapters agree. The probe crate is tachyon/work/gates
+  (ragu by git rev with features mock,test-utils, every ragu crate patched to the worktree;
+  `cargo run`; run.log). The earlier ragu_pcd-side helper was dropped. BUDGET at rank 13: 2,048
+  gates (n = 2^(rank-2)) and 8,191 constraints; Tachyon's HEADER_SIZE 9, stage 5. ALL 39 STEPS FIT,
+  and all compile under the Empty counting driver, so they are written against the driver
+  abstraction as the real Ragu needs. Gates/constraints: FeeFuse 1934/3910 (94% of the budget),
+  SpendAction 1649/3329, FeeSeed 1639/3316, SpendBind 1630/3270, OutputBind 1467/2948,
+  NullifierDerive 1378/2767, OutputAction 1351/2739, EvidenceTreeDescend 1226/2432,
+  EvidenceTreeLeafPair 1221/2433, NoteSeed 987/1984, QrBucketSeal 656/1321, EvidenceTreeOpen
+  616/1238, UnspentLift 454/878, QrUnspentInit 409/792, SpendableInit 366/743, EvidenceTreeFuse
+  353/705, SummaryAdvance 326/665, EvidenceTreeCap 326/660, QrStampIntakeSeed 325/663,
+  AnchorSpanSeed 325/665, SummarySeed 324/663, QrSpendableInit 126/253, UnspentFuse 102/212,
+  UnspentBind 101/210, NullifierFuse 100/212, SpendableLift 81/169, QrSideDescend 81/160,
   QrIntakeMerge 66/133, EvidenceTreePairFuse 63/129, QrSideSelect 42/86, QrIntakeSplit 41/89,
-  QrSummaryIntake 37/85, QrEmptyIntakeSeed 36/85, StampMerge 21/50, StampUnmerge 21/50,
-  StampLift 19/48, AnchorSpanFuse 18/47, ActionMerge 17/50, ActionLift 17/48. The adapter's
-  share at stage 5 and header 9 is about 13 gates and 43 constraints.
-- CALIBRATION (commit ba52493): pedersen_per_coefficient is now the measured fuse, 1.46 s x
+  QrSummaryIntake 37/85, QrEmptyIntakeSeed 36/85, StampMerge 21/50, StampUnmerge 21/50, StampLift
+  19/48, AnchorSpanFuse 18/47, ActionMerge 17/50, ActionLift 17/48. The adapter's share at stage 5
+  and header 9 is about 13 gates and 43 constraints.
+- CALIBRATION (commit ba52493d1482): pedersen_per_coefficient is now the measured fuse, 1.46 s x
   3e9 / (96 commitments x 2^13) x 13/rank, about 5,570 at rank 13 (was 6,905, +24%); an
   assertion holds the checked-in row's step and merge to 1.46 s; the knob text, the
   Transaction paragraph and pasta-proof-size.md's prover table say so. Pedersen for the
@@ -1604,23 +1604,23 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   70 endoscalings. The paragraph's Goldilocks (17 s) and zero-knowledge Pasta-claims (29 s at
   rank 15) figures no longer matched the model and were corrected: the prose figures are hand
   maintained; a table generated from the model would stop the drift (TO DO).
-- TACHYON TRANSACTIONS (commits 3956b76 and c5807b6; artifact v93): txapp options tachyon2, 4,
-  8, 16 (half spends, half outputs; placed before the Merkle paths at the user's request).
-  APPLICATIONS["tachyonN"] is a per-node list in each arithmetization and policy: nodes
-  SpendBind + SpendAction per spend, OutputBind + OutputAction per output, ActionMerge per
-  action after the first, FeeFuse, Rerandomize (20 gates, the adapter's); the page sums
-  ceil(node / step_units) over the nodes. A node costs perms x hash(policy) + windows x (2 in
-  Ragu's Pasta gates, 4 bit monomials elsewhere) + the rest x mult(arith), the rest taken as
-  Pallas multiplications (an overstatement where a gate checks a bit). Figures at floor 128 on
-  one core: 2 tachyactions, 7 nodes: Pedersen checked-in 10.2 s (7 fuses), Akita Pasta claims
-  64-bit 0.54 s (rank 13), BitZ 0.70 s (rank 20), frontend 0.20 s (rank 19, BLAKE3), Goldilocks
-  5.2 s in 153 steps, F2 20 s in 130 steps; zk: Pasta claims 3.7 s, frontend 1.4 s, BitZ
-  unchanged. 16 tachyactions, 49 nodes: 71.5 / 3.8 / 4.9 / 1.4 / 35 s. The range of step counts
-  is the emulation of Pallas arithmetic: 27-36 Goldilocks steps of rank 17 or 23-30 Boolean
-  steps per node. HEADER RULE (c5807b6, the user's point): a Tachyon application needs header
-  9, so the page then shows the Pedersen rows at header 9 only and adds 7 x 64 bytes to the
-  post-quantum rows (every family prices a header element at 2 x 32 bytes; the model exports
-  TACHYON_HEADER and HEADER_ELEMENT_BYTES); the 2 and 4 boxes are disabled meanwhile.
+- TACHYON TRANSACTIONS (commits 3956b76b8d5e and c5807b6fc4d8; artifact v93): txapp options
+  tachyon2, 4, 8, 16 (half spends, half outputs; placed before the Merkle paths at the user's
+  request). APPLICATIONS["tachyonN"] is a per-node list in each arithmetization and policy: nodes
+  SpendBind + SpendAction per spend, OutputBind + OutputAction per output, ActionMerge per action
+  after the first, FeeFuse, Rerandomize (20 gates, the adapter's); the page sums ceil(node /
+  step_units) over the nodes. A node costs perms x hash(policy) + windows x (2 in Ragu's Pasta
+  gates, 4 bit monomials elsewhere) + the rest x mult(arith), the rest taken as Pallas
+  multiplications (an overstatement where a gate checks a bit). Figures at floor 128 on one core: 2
+  tachyactions, 7 nodes: Pedersen checked-in 10.2 s (7 fuses), Akita Pasta claims 64-bit 0.54 s
+  (rank 13), BitZ 0.70 s (rank 20), frontend 0.20 s (rank 19, BLAKE3), Goldilocks 5.2 s in 153
+  steps, F2 20 s in 130 steps; zk: Pasta claims 3.7 s, frontend 1.4 s, BitZ unchanged. 16
+  tachyactions, 49 nodes: 71.5 / 3.8 / 4.9 / 1.4 / 35 s. The range of step counts is the emulation
+  of Pallas arithmetic: 27-36 Goldilocks steps of rank 17 or 23-30 Boolean steps per node. HEADER
+  RULE (c5807b6fc4d8, the user's point): a Tachyon application needs header 9, so the page then
+  shows the Pedersen rows at header 9 only and adds 7 x 64 bytes to the post-quantum rows (every
+  family prices a header element at 2 x 32 bytes; the model exports TACHYON_HEADER and
+  HEADER_ELEMENT_BYTES); the 2 and 4 boxes are disabled meanwhile.
 - ANSWERED IN CHAT: Qr in Tachyon's step names is quadratic residuosity (qr.rs: an epoch's
   tachygrams partitioned by the residue side of x + R_j); Ragu's fuse samples its blindings
   (application stage blinded, eval-stage blindings rejection-sampled) but fuse/mod.rs says the
@@ -1628,20 +1628,20 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   so the measured fuse is the only fuse and the rerandomization is counted as a node; the
   Recovery Statement's primary input (ZIP 2005: rt, rk, nf, SigHash) is 5-6 field elements,
   so its header is 6-7 with the suffix and fits Tachyon's 9, which header 2 or 4 does not.
-- STATE: pqzcash main at c5807b6 plus this entry, unpushed after f642051; the Ragu worktree
-  ragu-tachyon-pin clean at 8ad598ed; the Ragu checkout clean on main; Tachyon clean (the probe
-  under work/). PENDING: refresh the circuit-budget constants from ragu's internal/tests.rs;
-  the zk-fold levers for the frontend; the Pallas factor at 147; generate the Transaction
-  paragraph's figures from the model; a header for the recovery application as for Tachyon's;
-  keep/tachyon-statements.md's cost table now carries the measured counts (its HTML render is
-  stale).
+- STATE: pqzcash main at c5807b6fc4d8 plus this entry, unpushed after f6420514abb0; the Ragu
+  worktree ragu-tachyon-pin clean at 8ad598ed2c9a; the Ragu checkout clean on main; Tachyon clean
+  (the probe under work/). PENDING: refresh the circuit-budget constants from ragu's
+  internal/tests.rs; the zk-fold levers for the frontend; the Pallas factor at 147; generate the
+  Transaction paragraph's figures from the model; a header for the recovery application as for
+  Tachyon's; keep/tachyon-statements.md's cost table now carries the measured counts (its HTML
+  render is stale).
 
 ## 2026-11-14 18:14 UTC: the recovery header; the circuit budget refreshed; the Tachyon tree re-packed per rank; a 3D unit fix
 
 - HEADER (the user): the recovery-circuit options force header 9 as the Tachyon ones do
-  (2c80e92), since the Recovery Statement's primary input (ZIP 2005: rt, rk, nf, SigHash) needs
+  (2c80e9228af2), since the Recovery Statement's primary input (ZIP 2005: rt, rk, nf, SigHash) needs
   six or seven elements with the suffix.
-- CIRCUIT BUDGET REFRESHED (c78874c) from ragu 8109a41c's internal/tests.rs: native fixed
+- CIRCUIT BUDGET REFRESHED (c78874c169c8) from ragu 8109a41cc6b5's internal/tests.rs: native fixed
   circuits Hashes1 1793, Hashes2 1874, Collapse 1455 (the two collapses merged), ComputeV 1948,
   BindBeta 1889, BindEndoscalar 940; nested Collapse 1598 (Export merged in), ComputeV 1504,
   Loading 566; an endoscaling step of four points 1995 gates / 3502 constraints (nested 2016),
@@ -1659,10 +1659,10 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   pasta-proof-size.md (§8: 50 + 45 components, 54 steps, 4 binders; 6,372 at rank 14 E16 1
   binder H2; floor about 6.2 KB; smallest 6,468 / 6,244 against 7,780). The PEDERSEN_FUSE_
   COMMITMENTS = 96 assertion still holds (91 circuits + 4 + the step).
-- 3D UNIT FIX (da24f36, the user's report): with the view held and transaction prover as the
+- 3D UNIT FIX (da24f3632825, the user's report): with the view held and transaction prover as the
   third measure, a unit change rescaled the points but not the held z range (only the decider
   measure carried it): now both work-unit measures carry it.
-- TACHYON TREE RE-PACKED PER RANK (166e65e, the user: "the proof tree should be automatically
+- TACHYON TREE RE-PACKED PER RANK (166e65e9c6fa, the user: "the proof tree should be automatically
   optimized per-rank"): the page bins the nodes' circuits first-fit decreasing into the rank's
   step capacity (a node larger than a step takes whole steps, its remainder joins the rest; the
   rerandomization is its own step). Two tachyactions: rank 13 six steps (the 17-gate merge
@@ -1676,13 +1676,13 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   Artifact v94. Both intermediate commits of the split were checked by running the model from
   git archive (the first split put two line-for-line constants lines in the wrong commit; the
   class regexes were widened and the split redone).
-- STATE: pqzcash main at 166e65e plus this entry, unpushed after aedc6a2. PENDING: the zk-fold
-  levers for the frontend; the Pallas factor at 147; generate the Transaction paragraph's
+- STATE: pqzcash main at 166e65e9c6fa plus this entry, unpushed after aedc6a21a62a. PENDING: the
+  zk-fold levers for the frontend; the Pallas factor at 147; generate the Transaction paragraph's
   figures from the model; re-render keep/tachyon-statements.md.
 
 ## 2026-11-14 18:26 UTC: the second and third measures chosen independently
 
-- (the user) The page's vertical axis was always prover work. Commit b1a58a0: a "Second
+- (the user) The page's vertical axis was always prover work. Commit b1a58a03b16d: a "Second
   measure" radio group (prover work by default) beside the third (merge gates by default), both
   over the same five measures (prover, merge gates, accumulation atoms, decider work,
   transaction prover); the choice on one side is greyed out on the other. `frontierAmong(pts,
@@ -1694,12 +1694,12 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   default third measure since every family has an estimate of them", the user's wording).
   Artifact v95. The model's pruning is unchanged (PRUNE_MEASURES plus step+merge prover and
   fold, so a row better on any shown measure survives).
-- STATE: pqzcash main at b1a58a0 plus this entry, unpushed after aedc6a2 (seven commits).
+- STATE: pqzcash main at b1a58a03b16d plus this entry, unpushed after aedc6a21a62a (seven commits).
   PENDING unchanged: the zk-fold levers for the frontend; the Pallas factor at 147; generate
   the Transaction paragraph's figures from the model; re-render keep/tachyon-statements.md.
 - 18:32 UTC, addendum: the two measure groups share one full-width group laid out in two columns
-  (bbd7dbe), since the two-column controls grid had put them diagonally; artifact v96. Main at
-  bbd7dbe plus this line.
+  (bbd7dbe6bef3), since the two-column controls grid had put them diagonally; artifact v96. Main at
+  bbd7dbe6bef3 plus this line.
 
 ## 2026-11-14 19:22 UTC: the accumulation prover measure (the fold's sum-checks were missing)
 
@@ -1714,7 +1714,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   caught). Fold prover (the accumulation argument's native prover) vs merge prover (committing
   the merge circuits): clarified in chat; the page's `fold` field is the zk mask handoff, so the
   new term is called the ACCUMULATION PROVER.
-- COMMIT c2a9cf6 (artifact v97): accumulation_prover = prover + accumulation_sumchecks(variant,
+- COMMIT c2a9cf6a5b59 (artifact v97): accumulation_prover = prover + accumulation_sumchecks(variant,
   K, rank, digits): (2 sum-check passes x 5 field mults + 1 for the fold's linear combination)
   x WORD_MULTS[variant] x K x 2^rank x digits (DIGITS[variant], or 1 per bit for the
   frontend); the 5 field mults per digit a pass come from the frontend's measured Booleanity
@@ -1747,18 +1747,18 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   digits x 8 B = 535 MB per accumulator; the frontend at rank 21: 100 MB; Pedersen 25 MB), a
   phone constraint the page does not show; native transcript hashing (tiny); phone
   parallelism (the fuse's 2.2x on 16 cores). Not changed.
-- STATE: pqzcash main at c2a9cf6 plus this entry, unpushed after aedc6a2. PENDING unchanged:
-  the zk-fold levers; the Pallas factor at 147; generate the prose figures from the model;
-  re-render keep/tachyon-statements.md; maybe a memory column or note.
-- 19:44 UTC, addendum: a crosshair pointer over the plot in both views (ad78671, CSS on Plotly's
-  drag layer and 3D canvas), since the arrow covered the hover box; artifact v98. Main at ad78671
-  plus this line.
+- STATE: pqzcash main at c2a9cf6a5b59 plus this entry, unpushed after aedc6a21a62a. PENDING
+  unchanged: the zk-fold levers; the Pallas factor at 147; generate the prose figures from the
+  model; re-render keep/tachyon-statements.md; maybe a memory column or note.
+- 19:44 UTC, addendum: a crosshair pointer over the plot in both views (ad78671c4c0d, CSS on
+  Plotly's drag layer and 3D canvas), since the arrow covered the hover box; artifact v98. Main at
+  ad78671c4c0d plus this line.
 - 20:00 UTC, addendum: the measure radio labels are "accumulation prover" and "prover work
-  (commitments only)" (3e2e255); artifact v99. Main at 3e2e255 plus this line.
+  (commitments only)" (3e2e2551e8f1); artifact v99. Main at 3e2e2551e8f1 plus this line.
 
 ## 2026-11-14 20:07 UTC: accumulator memory as a measure
 
-- (the user) Commit 31f4a07, artifact v100: `memory` per row, bytes the prover holds between
+- (the user) Commit 31f4a07c0003, artifact v100: `memory` per row, bytes the prover holds between
   fuses, a seventh measure for either axis, in the table (Accumulator bytes column) and the
   hover, and in PRUNE_MEASURES. Lattice rows: accumulator_bytes(variant, K, rank, digits) =
   K x 2^rank x digits x DIGIT_BYTES[variant] (the commitment field's element: 8 B at 64 bits
@@ -1778,16 +1778,17 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   step's witness and one or two accumulators: two with two real children, one when the other
   child is the bootstrap proof (the fixed base case, recognised by its dummy suffix), as in a
   chain or Tachyon's SpendAction/OutputAction (the user asked; answered in chat).
-- STATE: pqzcash main at 31f4a07 plus this entry, unpushed after aedc6a2. PENDING unchanged:
-  the zk-fold levers; the Pallas factor at 147; generate the prose figures from the model;
-  re-render keep/tachyon-statements.md.
+- STATE: pqzcash main at 31f4a07c0003 plus this entry, unpushed after aedc6a21a62a. PENDING
+  unchanged: the zk-fold levers; the Pallas factor at 147; generate the prose figures from the
+  model; re-render keep/tachyon-statements.md.
 - 20:15 UTC, addendum: the memory knob's "packed storage a quarter or less" was wrong for the 64-bit
-  rows; corrected in 904d78e (32-bit integers: half at 64 bits, a quarter at 128, an eighth at
+  rows; corrected in 904d78e759a2 (32-bit integers: half at 64 bits, a quarter at 128, an eighth at
   Pasta's modulus; the field form made on the fly per sum-check pass), artifact v101. The Akita and
   frontend rows' memory is the same under either hash policy (K x 2^rank digits); WHIR + ARC at rank
-  16 rate 1/8 is 74 GB with BLAKE3 and 1.2 GB with Poseidon. The user pushed main through 50ddcfc.
+  16 rate 1/8 is 74 GB with BLAKE3 and 1.2 GB with Poseidon. The user pushed main through
+  50ddcfc6eab0.
 - 20:23 UTC, addendum: the memory measure now counts the lattice rows' accumulator at the packed
-  width of its norm bound (65f58f7, artifact v102; the user: a known per-level bound lets each
+  width of its norm bound (65f58f7fd0b5, artifact v102; the user: a known per-level bound lets each
   accumulator be stored at its exact width): 21 bits a digit at the handoff, the certified l2 bound
   of about 2^19 plus a sign, five bits fewer per level below the top, the measure being of the top
   level; the field form (8/16/32 B) is computation. Figures: Akita Pasta claims rank 17 175 MB (was
@@ -1801,7 +1802,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 ## 2026-11-14 21:13 UTC: BitZ's prover in two phases; the family named Kishu; the review of Ulrich's and Quang's statements begun
 
 - BITZ PROVER (the user: check the GKR handling; then "price the two phases separately"; commit
-  da6d65f, artifact v103): the rows scaled Table 10's whole prover by 1.25 at rate 1/8, a ratio
+  da6d65f0ea03, artifact v103): the rows scaled Table 10's whole prover by 1.25 at rate 1/8, a ratio
   measured at 2^27. The reruns' phase timings (work/bitz-out/rerun/summary.txt, one thread,
   mains) show the grand-product GKR, which lifts the integer claims into the exponent of a
   generator of F_2^128 and does not depend on the rate, at 79-85% of the prover from 2^25 to
@@ -1816,7 +1817,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   100 and 128 bits); this M4 Max is 1.25-1.3x the paper's M5 on one thread; the GKR
   parallelizes 3x (2^25) to 6.5x (2^28) on ten threads, not shown by the one-core figures.
 - KISHU (the user chose the name; "Shiba" has no prior use among proof systems but is the
-  memecoin; commit 2a7e271, artifact v104): the BitZ-over-Akita family is Kishu, a Japanese
+  memecoin; commit 2a7e271b6c52, artifact v104): the BitZ-over-Akita family is Kishu, a Japanese
   breed like Akita and Hachi (the lattice PCS names are dog breeds: Greyhound, Hachi, Akita,
   Grand Danois, Maltese, Jindo); the label, the page's prose, pasta-proof-size.md and the spike
   README say Kishu; the key bits_q64 and the frontend_* identifiers stay.
@@ -1848,12 +1849,12 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   Booleanity certificate replaces what the binary field gave for free), and it beats BitZ on the
   transaction measure through its merge (2.0M digits against 28M bits), not per bit (26-33
   against 9 word multiplications). TO CHECK NEXT: (1), (3), (4), (6)-(9), (11)-(13).
-- STATE: pqzcash main at 2a7e271 plus this entry, unpushed after 50ddcfc (nine commits).
+- STATE: pqzcash main at 2a7e271b6c52 plus this entry, unpushed after 50ddcfc6eab0 (nine commits).
   PENDING: the review's remaining checks and its record under keep/; Kishu's application PIOP;
   the zk-fold levers; the Pallas factor at 147; generate the prose figures from the model;
   re-render keep/tachyon-statements.md.
-- 21:19 UTC, addendum: Kishu's application digits now pay Zinc+'s constraint PIOP (4cfc722, artifact
-  v105): ZINC_PIOP_PER_DIGIT = 1.6 x BitZ's Table 10 prover per bit at 2^25 = 11.4 word
+- 21:19 UTC, addendum: Kishu's application digits now pay Zinc+'s constraint PIOP (4cfc722438d3,
+  artifact v105): ZINC_PIOP_PER_DIGIT = 1.6 x BitZ's Table 10 prover per bit at 2^25 = 11.4 word
   multiplications a digit, on the step's digits only (the merge circuit's own PIOP is not charged,
   as for BitZ). Effect about 5%, since the fold's sum-checks dominate Kishu's step at ranks 19-21:
   recovery 0.43 s (was 0.41), zk 2.6 s, two tachyactions 0.22 s, sixteen 0.88 s; the earlier "a
@@ -1863,7 +1864,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   keep/ulrich-quang-review.md (fourteen statements with verdicts and evidence; all hold or are
   judgements except the Akita QROM proof, still future work, and "86 openings is more than needed",
   true only up to the refuted capacity regime; the 2026-10-21 sweep had settled U1-U3). Main at
-  fede238 plus this line, unpushed after 50ddcfc.
+  fede238cdf62 plus this line, unpushed after 50ddcfc6eab0.
 - 21:49 UTC, addendum: EVIDENCE PLAN agreed with the user (pen and paper with computational checks
   first, Lean once the statements hold still; the decoupled modulus first). The statements are
   drafted in keep/kishu-soundness-note.md for review before any proof. Findings while writing them:
@@ -1881,7 +1882,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 
 ## 2026-11-14 21:54 UTC: STATE for resumption (context low); the Pasta-claims sum-check field fixed
 
-- PASTA-CLAIMS FIX (c8aa330, artifact v106): accumulation_sumchecks takes the CLAIM field's
+- PASTA-CLAIMS FIX (c8aa3302edbb, artifact v106): accumulation_sumchecks takes the CLAIM field's
   multiplication cost (CLAIM_WORD_MULTS: 32 for the Pasta variants, 8 fp128, 1.5 Goldilocks);
   Kishu passes the 64-bit rate explicitly (its claims live in F_q = 2^64 - 59, E-extension,
   Pasta values from 32-bit limbs). pasta_q64 figures: recovery about 140 s at rank 16 (was 12),
@@ -1908,7 +1909,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 - ASK QUANG (the user will): the QROM proof of Akita (future work as of the 2026-10-15
   revision); whether the composed-chain certificate is on CertifiedJL's roadmap; whether a
   tighter analysis of the rows term exists.
-- STATE: pqzcash main at c8aa330 plus this entry, unpushed after e822512 (two commits plus
+- STATE: pqzcash main at c8aa3302edbb plus this entry, unpushed after e822512dd264 (two commits plus
   this). Untracked: keep/kishu-soundness-note.md, keep/ulrich-quang-review.md (both to keep),
   the scratch extraction of the session logs is in the session scratchpad only. Artifact v106.
   PENDING: the review-record items above; the zk-fold levers; the Pallas factor at 147; generate
@@ -1920,7 +1921,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 
 - THE SOUNDNESS NOTE is tracked as ragu-pcs/kishu-soundness-note.md (2644176), updated to
   record that the PCS frontier page's Kishu paragraph and the sum-check pricing were corrected
-  in c8aa330, with the draft cited by title and date in place of its local path. The statements
+  in c8aa3302edbb, with the draft cited by title and date in place of its local path. The statements
   themselves are unchanged and still await the user's review (Lemma L, Lemma B3, Theorem B,
   Theorem A; Theorem B first). The review of Ulrich's and Quang's statements stays under keep/
   (the user's decision): keep/ulrich-quang-review.md.
@@ -1929,15 +1930,15 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   paragraph's Kishu figures (88 KB at rank 15, 6.6e8 or 8.4e8, "the 64-bit Akita variant
   dominates it") predate the accumulation prover measure and the Pasta-field sum-check fix, so
   they belong to the pending "generate the prose figures from the model" item.
-- STATE: pqzcash main at 6f030d0 plus this entry, unpushed after c8aa330 (e1f8fd1, 2644176,
-  6f030d0 and this). Untracked and kept: keep/ulrich-quang-review.md. Artifact v106. PENDING:
-  unchanged from the 21:54 entry, less the note.
+- STATE: pqzcash main at 6f030d0dccca plus this entry, unpushed after c8aa3302edbb (e1f8fd1d8038,
+  2644176, 6f030d0dccca and this). Untracked and kept: keep/ulrich-quang-review.md. Artifact v106.
+  PENDING: unchanged from the 21:54 entry, less the note.
 
 ## 2026-11-15 02:17 UTC: the prose figures generated from the model; claims guard the wording; sizes in kbytes
 
 - PROSE FIGURES (the user: "please do the generation of figures from the model"; commits
-  7588e3a, 58f2f77, 95da46e, 09d379d; artifact v108): every model-derived figure in
-  pareto-template.html and pasta-proof-size.md sits between markers,
+  7588e3ad48a9, 58f2f77ef334, 95da46e6d79d, 09d379daef59; artifact v108): every model-derived figure
+  in pareto-template.html and pasta-proof-size.md sits between markers,
   <!--fig:NAME-->value<!--/fig-->, invisible when rendered. The model fills them when it writes
   pareto.html; `python pareto-model.py --fill` writes the values back into the tracked files;
   the default run (and so the book build) FAILS when a tracked value is stale or a claim no
@@ -1981,12 +1982,13 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   200 to 386 KiB -> 205 to 395 kbytes, LaBinius under 100 KiB -> under 103 kbytes, 8 KiB ->
   8192 bytes). The user's other wording fixes: "between BLAKE3 which is the default, and
   Poseidon 1.1"; "Japanese dog breed"; the transaction-prover description in short sentences.
-- STATE: pqzcash main at 09d379d plus this entry, unpushed after c8aa330 (e1f8fd1, 2644176,
-  6f030d0, a763ce7, 95da46e, 7588e3a, 7f08ab5, 58f2f77, 09d379d and this). Each commit was
-  checked by running the model from its archive. Artifact v108. PENDING: the user's review of
-  the soundness statements (ragu-pcs/kishu-soundness-note.md), then Theorem B; the zk-fold
-  levers; the Pallas factor at 147; re-render keep/tachyon-statements.md; the Transaction
-  paragraph's BLAKE3 figure for the Pasta-claims recovery row (now easy as a figure).
+- STATE: pqzcash main at 09d379daef59 plus this entry, unpushed after c8aa3302edbb (e1f8fd1d8038,
+  2644176, 6f030d0dccca, a763ce7d7e59, 95da46e6d79d, 7588e3ad48a9, 7f08ab52ee9e, 58f2f77ef334,
+  09d379daef59 and this). Each commit was checked by running the model from its archive. Artifact
+  v108. PENDING: the user's review of the soundness statements (ragu-pcs/kishu-soundness-note.md),
+  then Theorem B; the zk-fold levers; the Pallas factor at 147; re-render
+  keep/tachyon-statements.md; the Transaction paragraph's BLAKE3 figure for the Pasta-claims
+  recovery row (now easy as a figure).
 - 02:37 UTC, addendum: CLAIMS for ARC against recursion (the user asked whether ARC rows are now
   dominated by recursive ones: not under BLAKE3, nor BitZ's or the F2 family's under either hash;
   with Poseidon trees the rate-1/2 recursive rows of WHIR over either field and the limb hybrid
@@ -1995,26 +1997,27 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   user: "the negative claims also need to be guarded"). Two caught stale text: under BLAKE3 the
   small fields have Akita rows from rank 14 (1,740 circuits) and the Pasta variants from 15
   (1,471), not 15 and 16; zero knowledge moves Akita's decider by up to 7% where the 18 atoms
-  need one more circuit (edb7659). LAYOUT (the user: walls of text; narrow margins; 70-80
+  need one more circuit (edb7659af69a). LAYOUT (the user: walls of text; narrow margins; 70-80
   characters too narrow; tables full width, the budget table may stay in the column; the
   Configuration column wider): bold lead-ins -> h3, the axes list -> headed paragraphs, long
   paragraphs split at topic changes (27 headings, 137 paragraphs), text in a centred column of
   64em at 16px (about 120 characters); the tables sit in the column too, the frontier table
-  scrolling sideways, and only the plot keeps the full width (04320b3). Artifact v111.
-  STATE: main at 04320b3 plus this line, unpushed after c8aa330.
+  scrolling sideways, and only the plot keeps the full width (04320b31cac0). Artifact v111.
+  STATE: main at 04320b31cac0 plus this line, unpushed after c8aa3302edbb.
 
 ## 2026-11-15 09:34 UTC: the Pallas factor at 147 computed; WHIR measured at 147; the width shrink recovered and recomputed; the regeneration document; one family per paragraph
 
-- PALLAS AT 147 (8828a4f): the Pallas infinity-norm width table at 147 bits ran overnight in the
-  147 worktree (`infinity_width_table --policy Quantum147BitADPS16 --profiles pallas --format csv
-  --profile local-minimum`, work/akita-147-out/linf-width-table-147-pallas.csv and .log): 19,834 s,
-  5.5 hours, since the pipeline's estimator build lacks the `parallel` feature (the 150-bit run
-  with it took 58 minutes). rank-scale.py now takes the Pallas CSVs as a third mapping; against
-  the 150 table it reproduces 1.009, and at 147 the result is the same: 117 -> 118, one instance
-  moves, factor 1.009 -> 1.01 (the carried bound stands as computed; rounding up is the
-  conservative side). The model holds RANK_INSTANCES = 115 (one row per catalog schedule: 79
-  fp128, 17 fp64, 19 fp32) and RANK_SUMS_147 per mapping, derives RANK_SCALE_147 from them, and
-  the margin paragraph's sums, factors and moves are figures.
+- PALLAS AT 147 (8828a4fb6090): the Pallas infinity-norm width table at 147 bits ran overnight in
+  the 147 worktree
+  (`infinity_width_table --policy Quantum147BitADPS16 --profiles pallas --format csv --profile local-minimum`,
+  work/akita-147-out/linf-width-table-147-pallas.csv and .log): 19,834 s, 5.5 hours, since the
+  pipeline's estimator build lacks the `parallel` feature (the 150-bit run with it took 58 minutes).
+  rank-scale.py now takes the Pallas CSVs as a third mapping; against the 150 table it reproduces
+  1.009, and at 147 the result is the same: 117 -> 118, one instance moves, factor 1.009 -> 1.01
+  (the carried bound stands as computed; rounding up is the conservative side). The model holds
+  RANK_INSTANCES = 115 (one row per catalog schedule: 79 fp128, 17 fp64, 19 fp32) and RANK_SUMS_147
+  per mapping, derives RANK_SCALE_147 from them, and the margin paragraph's sums, factors and moves
+  are figures.
 - WHIR AT 147 (same commit; scripts/whir-sweep-147.sh, work/whir-sweep-147.log): the reference
   binary at 2^17, both fields, rates 1/2 to 1/8, pow 20, Johnson, --reps 3, at 128 and 147 bits:
   proof ratios 1.164/1.156/1.161 (Field256) and 1.154/1.151/1.152 (Goldilocks3), mean 1.156 ->
@@ -2023,7 +2026,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   user was confused by the margin paragraph running the WHIR sentence after the Module-SIS rank
   growth (and by my message implying the WHIR change depended on the overnight table); the
   hash-based rows' lambda-only adjustments now have their own heading.
-- WIDTH SHRINK (961032a): the 150-bit medians' method was not in the notes; recovered from the
+- WIDTH SHRINK (961032ae3dc0): the 150-bit medians' method was not in the notes; recovered from the
   2026-10-15 session log (an inline script: policy_audit.csv at 128 against the 150-bit CSVs,
   cells with w150 < w128, median of w128/w150 by ring dimension). Reviewed: it did not consult
   hit_cap, so a cell capped at 128 but finite at 150 counted as cap/width; with hit_cap excluded
@@ -2034,66 +2037,68 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   12.9-13.3 (q32 5.3); 512: 14.0-15.3 (q32 6.1, pallas 35.8); 1024: 14.7 (q128 36.2, q32 6.3);
   2048: 36.1. WIDTH_SHRINK_147 in the model; the page's and the note's sentences are figures
   (ranges by dimension group, the 32-bit modulus at the low end, the ~36-fold outliers apart).
-- REGENERATING.md (ca65312; the user: "make sure that it is documented how to regenerate all the
-  numbers", current situation only, no history, no mains-power requirement, a one-line
+- REGENERATING.md (ca653123561e; the user: "make sure that it is documented how to regenerate all
+  the numbers", current situation only, no history, no mains-power requirement, a one-line
   `caffeinate -i` note): the figure/claim mechanism, the external checkouts with revisions and
-  patches, and per input group the script, invocation and outputs. The scripts moved from work/
-  to ragu-pcs/scripts/ (copies; work/ keeps the originals) with the checkout directory taken from
+  patches, and per input group the script, invocation and outputs. The scripts moved from work/ to
+  ragu-pcs/scripts/ (copies; work/ keeps the originals) with the checkout directory taken from
   RAGU_PCS_WORK (default ../work); scripts/patches/ has akita-pasta-widths.patch (moved),
-  akita-147-policy.patch (code-only diff 60b82bc..2478c43 of the worktree; the tables are
-  regenerated by the pipeline) and ragu-counting-adapter.patch (a1395401..8ad598ed);
+  akita-147-policy.patch (code-only diff 60b82bc30f4f..2478c43f24ce of the worktree; the tables are
+  regenerated by the pipeline) and ragu-counting-adapter.patch (a1395401ae97..8ad598ed2c9a);
   scripts/tachyon-gates/ is the probe crate (its manifest expects ../../crates/tachyon and the
   worktree ../../../ragu-tachyon-pin).
-- PARAGRAPHS (2a20f4f; the user: "look for other cases where putting different families in the
+- PARAGRAPHS (2a20f4f52623; the user: "look for other cases where putting different families in the
   same paragraph might cause confusion"): a script listed paragraphs naming three or more
   families; the comparisons stay, the walk-throughs split (Rank's tail, Proof bytes, Accumulator
   memory, Prover work, Decider work, Security floor, BitZ's zk tail, the zk section's Pedersen and
   WHIR paragraph, the transaction paragraph's arithmetizations).
-- STATE: pqzcash main at 2a20f4f plus this entry, unpushed after 3ab8793 (the user pushed through
-  it). Artifact v114. PENDING: the user's review of the soundness statements, then Theorem B; the
-  zk-fold levers; re-render keep/tachyon-statements.md; the Pasta-claims recovery row's BLAKE3
-  figure. The Pallas factor at 147 is done.
+- STATE: pqzcash main at 2a20f4f52623 plus this entry, unpushed after 3ab8793f3d72 (the user pushed
+  through it). Artifact v114. PENDING: the user's review of the soundness statements, then Theorem
+  B; the zk-fold levers; re-render keep/tachyon-statements.md; the Pasta-claims recovery row's
+  BLAKE3 figure. The Pallas factor at 147 is done.
 - 09:38 UTC, addendum: the 2D view opened scaled to the whole dataset (the hold box was on from the
   start and its first ranges came from DATA.points), so Pedersen-IPA's hidden rows set the axes; the
   hold box now starts unticked, and ranges taken under the hold come from the plotted points
-  (32e212c). Zero knowledge is on by default (e47747c). Artifact v115. STATE: main at e47747c plus
-  this line, unpushed after 3ab8793.
+  (32e212ca8052). Zero knowledge is on by default (e47747c97624). Artifact v115. STATE: main at
+  e47747c97624 plus this line, unpushed after 3ab8793f3d72.
 - 09:56 UTC, addendum: DEFAULTS and CONTROLS (the user): third measure = transaction prover
-  (recovery circuit), unit = microseconds (ae592ea); controls reordered: families; measures with the
-  transaction selector (now full width); view, unit, frontier; floor, zk, hashes, changes; rank,
-  "PCD headers" (was labelled Pedersen-IPA; it sets every family's headers), Pedersen-IPA's fixed
-  circuits, grinding (936d7d0). Artifact v116.
+  (recovery circuit), unit = microseconds (ae592ea345f9); controls reordered: families; measures
+  with the transaction selector (now full width); view, unit, frontier; floor, zk, hashes, changes;
+  rank, "PCD headers" (was labelled Pedersen-IPA; it sets every family's headers), Pedersen-IPA's
+  fixed circuits, grinding (936d7d01dcfc). Artifact v116.
 - 10:22 UTC, addendum: the WHIR-type families and Plonky3 start unticked (the user; Akita dominates
-  them and their rows crowd the picture), said in the hash-based families paragraph (8afe39b).
+  them and their rows crowd the picture), said in the hash-based families paragraph (8afe39b8e24a).
   Artifact v117.
-- 10:41 UTC, addendum: WHIR-type and Plonky3 unticked by default (8afe39b); the Orchard all-cores
-  sentence reworded (0a0f478); the controls REGROUPED after a headless-Chrome render (the user:
-  look first; `Google Chrome --headless=new --screenshot --window-size=1920,2300` on a copy with the
-  panel's max-height removed, cropped with sips; work/layout-controls*.png): View | unit and
-  frontier; Security (floor, zk) | Allowed changes (hashes, parameter filter); rank boxes wrapped
-  full width; PCD headers | Family knobs (fixed circuits, grinding) (215ddbb). Artifact v120.
+- 10:41 UTC, addendum: WHIR-type and Plonky3 unticked by default (8afe39b8e24a); the Orchard
+  all-cores sentence reworded (0a0f4788d495); the controls REGROUPED after a headless-Chrome render
+  (the user: look first; `Google Chrome --headless=new --screenshot --window-size=1920,2300` on a
+  copy with the panel's max-height removed, cropped with sips; work/layout-controls*.png): View |
+  unit and frontier; Security (floor, zk) | Allowed changes (hashes, parameter filter); rank boxes
+  wrapped full width; PCD headers | Family knobs (fixed circuits, grinding) (215ddbb25835). Artifact
+  v120.
 - 10:45 UTC, addendum: the regrouping revised after the user's look at the render: unit and
   frontier, and fixed circuits and grinding, are separate groups stacked beside View and PCD
   headers; eyebrows simplified and item labels clarified ("conventional hashes only (BLAKE3)" etc.);
-  the ranks a 7-column grid of bare numbers, their meaning in the Rank paragraph (073a408). Artifact
-  v121.
+  the ranks a 7-column grid of bare numbers, their meaning in the Rank paragraph (073a408b12c7).
+  Artifact v121.
 - 10:49 UTC, addendum: the grinding select full width below the headers row with "best per row
   (smallest prover)" (the row's prover, which for the hash-based rows is also the accumulation
-  prover) (1e2a9a9). Artifact v122.
+  prover) (1e2a9a90569c). Artifact v122.
 - 10:52 UTC, addendum: thin rules between the controls sharing a group (View: projection, scale,
-  hold; Security: floor, zk; Allowed changes: hashes, parameter filter) (9f530ce). Artifact v123.
+  hold; Security: floor, zk; Allowed changes: hashes, parameter filter) (9f530ce3de76). Artifact
+  v123.
 - 11:02 UTC, addendum: every heading has an id and the cross-references are fragment links that say
   "section" (the user: the former paragraphs are sections now); links in the accent colour;
-  the Rank section's Pedersen-IPA sentences in their own paragraph (852af0a, 1a84ce4).
+  the Rank section's Pedersen-IPA sentences in their own paragraph (852af0ab76b2, 1a84ce454c72).
   Artifact v125.
 - 11:15 UTC, addendum: the table references link to #frontier-table; the table takes its natural
   width (it was squeezed to the column, wrapping the Assumption and Changes cells and setting
   every row's height), the short text columns nowrap, Family 26-30ch and Configuration 40-46ch,
-  so rows take up to four lines (checked in the headless render) (6ccd8c9). Artifact v127.
+  so rows take up to four lines (checked in the headless render) (6ccd8c965e52). Artifact v127.
 - 12:38 UTC, addendum: the unit option is MILLISECONDS (unitFactor 1/3e6; fmtWork: three significant
   figures below a second, whole ms from a second up; the hold carry uses the same factor); the
   model's secs()/minutes()/decider ms figures are three significant figures; the BitZ "unchanged
-  with zk" claims allow 1% (3456ff3). Artifact v128.
+  with zk" claims allow 1% (3456ff3a7735). Artifact v128.
 
 ## 2026-11-15 12:41 UTC: STATE for resumption (context low)
 
@@ -2109,9 +2114,9 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   references linked, its natural width with Family 26-30ch and Configuration 40-46ch (rows up
   to four lines); milliseconds with three significant figures below a second and whole ms
   above, prose times at three significant figures.
-- STATE: pqzcash main at the notes commit after 3456ff3; the user pushed everything through 3456ff3,
-  so only this entry is unpushed. Artifact v128. Tree clean. Shannon's memory-seed has uncommitted
-  edits to feedback_durable_prose, feedback_git_safety, feedback_external_reports and
+- STATE: pqzcash main at the notes commit after 3456ff3a7735; the user pushed everything through
+  3456ff3a7735, so only this entry is unpushed. Artifact v128. Tree clean. Shannon's memory-seed has
+  uncommitted edits to feedback_durable_prose, feedback_git_safety, feedback_external_reports and
   feedback_readable_prose (the generated-figures rule, the bare-rebase rule, machine details out of
   tracked files, one subject per paragraph).
 - PENDING: the user's review of the soundness statements (ragu-pcs/kishu-soundness-note.md),
@@ -2123,15 +2128,15 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 
 ## 2026-11-15 14:55 UTC: the zero-knowledge note joins the prose files; the decider ranges; the claims' layout; table units
 
-- The user edited REGENERATING.md (pasta_curves 0.6.1 for the Halo 2 benchmark; e8fa64e). The
+- The user edited REGENERATING.md (pasta_curves 0.6.1 for the Halo 2 benchmark; e8fa64ed84df). The
   bench crate's Cargo.lock confirms 0.6.1 (orchard 0.16.0, halo2_proofs 0.4.1); its compiled
   artifacts are gone, so the lock file is the record. The table row now says a crate over the
   orchard release, not an Orchard checkout (0817985).
 - The BitZ "unchanged with zero knowledge" claims lost their `secs(w) == figure or` branch
-  (d5056ce). The user's point: an `or` in a check makes it only as strong as its weaker branch,
+  (d5056cec47eb). The user's point: an `or` in a check makes it only as strong as its weaker branch,
   and nothing had established which that was. A failing assertion is replaced by the intended
   test, never widened.
-- zk-fiat-shamir-with-aborts.md is a PROSE_FILE (5154b04): §5.4's commitment 0.275 s, sampling
+- zk-fiat-shamir-with-aborts.md is a PROSE_FILE (5154b04f3b3f): §5.4's commitment 0.275 s, sampling
   1.26 s at 300 ns a coordinate (4.6 times the commitment), attempt 1.53 s, fold 4.18 s at
   α = 12 and 11.4 s at α = 6 at the note's own parameters (the §5.3 rows in dimension 128,
   N = 2^22); the user proof it is compared with is two to four dozen rank-13 steps over Pasta,
@@ -2140,19 +2145,19 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   assumed ~200 ns sampling and no accumulation prover. Claims guard §5.8's "seconds" and §5.4's
   "noticeable fraction" (4.18 s is a sixth of 23.9 s). pasta-proof-size.md's "about five seconds
   a row" is the planner's runtime, no model figure, left as is.
-- Every claim's predicate on its own line aligned under the text (30217a7). Python layout rule
+- Every claim's predicate on its own line aligned under the text (30217a7e4a4a). Python layout rule
   from the user: blank lines between functions and around compound statements inside one, none
   at the start of a block; ruff format next session.
-- The decider sentence (c907d44): the Pasta variants, Kishu and BitZ 7.09 to 26.7 ms, Pedersen-IPA
-  41.9 to 384, WHIR over Goldilocks with Poseidon 4.76 to 30.8, WHIR over Pasta 22.4 to 158, as
-  figures; a claim holds the 64/128-bit lattice, binary-field and BLAKE3 hash-based deciders
+- The decider sentence (c907d448af3f): the Pasta variants, Kishu and BitZ 7.09 to 26.7 ms,
+  Pedersen-IPA 41.9 to 384, WHIR over Goldilocks with Poseidon 4.76 to 30.8, WHIR over Pasta 22.4 to
+  158, as figures; a claim holds the 64/128-bit lattice, binary-field and BLAKE3 hash-based deciders
   under 10 ms. The "a few milliseconds" at the hashes section was already claimed.
-- The frontier table's units are in each cell (816a30a): headings Proof size, Prover,
+- The frontier table's units are in each cell (816a30aae86d): headings Proof size, Prover,
   Accumulation prover, Decider, Transaction, Accumulator memory, Accumulation, Merge circuit;
   cells "x bytes", "x ms" or "x 64‑bit muls", "x atoms", "x gates"; the JS heading update and
   the `.unit` rule removed. NOT yet looked at in a render.
-- STATE: main at 0817985 plus this entry; unpushed from 0151e0a on. Artifact v129. PENDING: ruff
-  format over pareto-model.py; a look at the table's render; the user's review of the soundness
+- STATE: main at 0817985 plus this entry; unpushed from 0151e0ae0ebb on. Artifact v129. PENDING:
+  ruff format over pareto-model.py; a look at the table's render; the user's review of the soundness
   statements, then Theorem B; the zk-fold levers; re-render keep/tachyon-statements.md; the
   Pasta-claims recovery row's BLAKE3 figure; the user to ask Quang about the QROM proof and
   CertifiedJL's roadmap; whether the prose seconds should be at millisecond resolution.
@@ -2162,10 +2167,10 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 
 ## 2026-11-16 19:27 UTC: ruff at 100; the millisecond formatter; the table render; the PCD-headers eyebrow
 
-- The user pushed through d22b90f.
-- fmtMs keeps a trailing zero (7934d2a): `v.toPrecision(3)` alone below a second. The frontier
+- The user pushed through d22b90fc02be.
+- fmtMs keeps a trailing zero (7934d2a1e4f8): `v.toPrecision(3)` alone below a second. The frontier
   table's render checked in headless Chrome: units in each cell, rows at most four lines.
-- pareto-model.py is formatted with ruff at line length 100 (ragu-pcs/ruff.toml; 719f51b), the
+- pareto-model.py is formatted with ruff at line length 100 (ragu-pcs/ruff.toml; 719f51b365ae), the
   user's choice from 88/100/120/150 with 3,136/2,598/1,984/1,607 changed lines; the page is
   byte-identical before and after. Ruff's choices stand even where odd (a subscript split as
   `CLAIM_BYTES[` / `variant` / `] + K * 128`): the user wants no hand-edits of the formatter's
@@ -2175,7 +2180,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   tried, same result); only the line length does. After editing the model run
   `ruff format pareto-model.py`; `ruff format --check` passes. The other Python files under
   ragu-pcs/ are not formatted yet, though ruff.toml covers them.
-- The PCD-headers eyebrow (61d2681): the post-quantum rows sit at header 2, since the header
+- The PCD-headers eyebrow (61d268112b07): the post-quantum rows sit at header 2, since the header
   boxes select Pedersen-IPA's rows only, so the header-4 post-quantum rows are dominated within
   their families and pruned (9,606 post-quantum rows, all at 2; Pedersen-IPA 178 at each of 2, 4
   and 9), and a Tachyon or recovery transaction reprices them at 9 with 448 bytes more. The
@@ -2185,10 +2190,10 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 - The width question: at 120 ruff would avoid the CLAIM_BYTES split but not a `math.log2(` /
   `circuits` / `)` split caused by a long trailing comment; at 150 neither. The user: leave it
   at 100.
-- STATE: main at 61d2681 plus this entry; unpushed from 7934d2a on. Artifact v132. PENDING: the
-  user's review of the soundness statements, then Theorem B; the zk-fold levers; re-render
-  keep/tachyon-statements.md; the Pasta-claims recovery row's BLAKE3 figure; the user to ask
-  Quang about the QROM proof and CertifiedJL's roadmap; whether the prose seconds should be at
+- STATE: main at 61d268112b07 plus this entry; unpushed from 7934d2a1e4f8 on. Artifact v132.
+  PENDING: the user's review of the soundness statements, then Theorem B; the zk-fold levers;
+  re-render keep/tachyon-statements.md; the Pasta-claims recovery row's BLAKE3 figure; the user to
+  ask Quang about the QROM proof and CertifiedJL's roadmap; whether the prose seconds should be at
   millisecond resolution; the other Python files under ragu-pcs/ through ruff, if wanted.
 
 ## 2026-11-16 19:59 UTC: the PCD header is one application-level setting
@@ -2196,7 +2201,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 - The user: the PCD header is an application-level choice set by its circuit tree, so a row at
   one header is not an alternative to the same row at another and cannot be dominated by it;
   each header entry is a packed Pasta field element for every scheme alike (the native field
-  would not be a fair comparison). Done (77680dd): the rows carry no header and are priced
+  would not be a fair comparison). Done (77680dd0b05f): the rows carry no header and are priced
   without one (every byte formula lost its 2 · H · 32 term; Pedersen-IPA's size() is called with
   H = 0, so it has one row per configuration, 178 instead of 534); the control is a radio of
   PCD_HEADERS = (2, 4, 9), default 2; the page adds the chosen header's bytes to every row
@@ -2211,11 +2216,11 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   header unless they say otherwise, which the note's two least-proof figures do (kept at header
   2, as their sentence says). Three kbytes figures fell by one. PEDERSEN_FUSE_RANK stays (the
   user: fine as is).
-- STATE: main at 77680dd plus this entry; unpushed from 7934d2a on. Artifact v133. PENDING as
-  before: the user's review of the soundness statements, then Theorem B; the zk-fold levers;
-  re-render keep/tachyon-statements.md; the Pasta-claims recovery row's BLAKE3 figure; the user
-  to ask Quang about the QROM proof and CertifiedJL's roadmap; whether the prose seconds should
-  be at millisecond resolution; the other Python files under ragu-pcs/ through ruff, if wanted.
+- STATE: main at 77680dd0b05f plus this entry; unpushed from 7934d2a1e4f8 on. Artifact v133. PENDING
+  as before: the user's review of the soundness statements, then Theorem B; the zk-fold levers;
+  re-render keep/tachyon-statements.md; the Pasta-claims recovery row's BLAKE3 figure; the user to
+  ask Quang about the QROM proof and CertifiedJL's roadmap; whether the prose seconds should be at
+  millisecond resolution; the other Python files under ragu-pcs/ through ruff, if wanted.
 - 20:13 UTC, addendum: the Booleanity draft ("Efficient Booleanity Checking via Structured Modular
   Projections", 2026-09-23) and its extracted text moved from work/ to
   keep/bool-checking-private-main3.pdf and .txt, at the user's request; the 2026-10-15 entry names
@@ -2242,33 +2247,33 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 - The user cut a paragraph naming "a multiple of q in [0, q) is zero" as Lemma L from the
   chapter as trivial ("AIs often have difficulty deciding which things humans will consider
   trivial"); the soundness note still has Lemma L as its own shared lemma.
-- STATE: main at this entry; unpushed: the Booleanity draft's move (1e4cf45) and this entry;
+- STATE: main at this entry; unpushed: the Booleanity draft's move (1e4cf454f1b8) and this entry;
   the branch booleanity-exposition at 3225356 is unpushed too (the user decides where it goes).
   Artifact v133. PENDING as before.
 - 01:42 UTC, addendum: the chapter revised on the branch after the user's reading (its commit
-  amended, now db32ab6): "Composing the layers" is a subsection; it recalls the lower-tail estimate
-  where $z$ is used, explains that $z$ is the argument of $Z_c$'s distribution function (not a
-  chosen ratio: the one-layer bound holds for all $z$ at once, $z = 0$ being the zero-output event
-  of probability $K^c$), defines stochastic dominance with a link and the coupling in plain words
-  (quantile functions of one uniform); a figure of the law of $Z_c$ at widths 43 and 40 (density,
-  and the distribution function on a log scale), drawn by ragu-pcs/scripts/zc-figure.py into
-  book/src/proof-systems/booleanity-zc.svg, with a caption; the Lemma L paragraph cut as trivial;
-  sentences split after the long-sentences check. The user left for a meeting with the chapter open
-  in Firefox. STATE: main at this entry (unpushed from 1e4cf45 on: the draft's move and two notes
-  commits); branch booleanity-exposition at db32ab6, unpushed, the checkout left on it. Artifact
-  v133.
-- 02:01 UTC, addendum: the chapter's commit amended again (now 1033e1f on booleanity-exposition):
-  the composition subsection is four paragraphs with the figure after the one that defines $Z_c$;
-  "the ratio" is named as the energy ratio $E'/Q$; the magnitude paragraph says the zero-ratio atom
-  is the floor of any certificate on this estimate, with the draft's within about a bit of it; the
-  figure's labels have real subscripts and superscripts (shifted tspans from zc-figure.py's fmt());
-  every inline math span is on one source line (my first re-wrap cut spans at spaces; mdbook-katex
-  does not join them; the check is an odd count of `$` on a line without `$$`), and §3's display
-  equations are back on their own lines inside the list items. The user asked, for n = 2^27, the
-  valid range of r (the revealed coordinates) and its prover/verifier trade-off; answered in chat: r
-  ≥ 156 from the terminal atoms alone at 2^-136 (K^r), 160 is near the floor, r barely moves either
-  party's cost; the geometry at fixed r is the trade-off, and n enters through Theorem 1's cap on
-  Q_0.
+  amended, now db32ab67847c): "Composing the layers" is a subsection; it recalls the lower-tail
+  estimate where $z$ is used, explains that $z$ is the argument of $Z_c$'s distribution function
+  (not a chosen ratio: the one-layer bound holds for all $z$ at once, $z = 0$ being the zero-output
+  event of probability $K^c$), defines stochastic dominance with a link and the coupling in plain
+  words (quantile functions of one uniform); a figure of the law of $Z_c$ at widths 43 and 40
+  (density, and the distribution function on a log scale), drawn by ragu-pcs/scripts/zc-figure.py
+  into book/src/proof-systems/booleanity-zc.svg, with a caption; the Lemma L paragraph cut as
+  trivial; sentences split after the long-sentences check. The user left for a meeting with the
+  chapter open in Firefox. STATE: main at this entry (unpushed from 1e4cf454f1b8 on: the draft's
+  move and two notes commits); branch booleanity-exposition at db32ab67847c, unpushed, the checkout
+  left on it. Artifact v133.
+- 02:01 UTC, addendum: the chapter's commit amended again (now 1033e1f555a1 on
+  booleanity-exposition): the composition subsection is four paragraphs with the figure after the
+  one that defines $Z_c$; "the ratio" is named as the energy ratio $E'/Q$; the magnitude paragraph
+  says the zero-ratio atom is the floor of any certificate on this estimate, with the draft's within
+  about a bit of it; the figure's labels have real subscripts and superscripts (shifted tspans from
+  zc-figure.py's fmt()); every inline math span is on one source line (my first re-wrap cut spans at
+  spaces; mdbook-katex does not join them; the check is an odd count of `$` on a line without `$$`),
+  and §3's display equations are back on their own lines inside the list items. The user asked, for
+  n = 2^27, the valid range of r (the revealed coordinates) and its prover/verifier trade-off;
+  answered in chat: r ≥ 156 from the terminal atoms alone at 2^-136 (K^r), 160 is near the floor, r
+  barely moves either party's cost; the geometry at fixed r is the trade-off, and n enters through
+  Theorem 1's cap on Q_0.
 - 02:52 UTC, addendum: KISHU USES THE CONVENTIONAL BOOLEANITY SUM-CHECK, NOT THE PROJECTION (the
   user, after the shares and the recursion trade-off were computed). The Booleanity check is 22% of
   Kishu's step prover, 29% of its merge commitments, 10-15% of the accumulation prover, 12-16% of
@@ -2281,11 +2286,12 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   geometry trades verifier description for prover memory only; one digit per coefficient is generous
   (regeneration and E-arithmetic per coefficient, ~100 digits). Ranks of 21 and up are too slow for
   a Zcash transaction (the user). So formally verifying the projection is NOT a blocker for Zcash's
-  use of Kishu: the model's comment says so (ba6021a); the soundness note's Theorem B is restated
-  for the sum-check form, error (4m+1)/|E| plus Akita's, no integer lift, with the projection form
-  kept as Theorem B′ and its certificate recomputation marked not a blocker (9ca1aa1, amended); the
-  chapter's §7 on the branch says the same (its commit amended). r at n = 2^27: floor 156 from the
-  terminal atoms (K^r) at 2^-136, 160 near it; r barely moves either party's cost.
+  use of Kishu: the model's comment says so (ba6021aa8b94); the soundness note's Theorem B is
+  restated for the sum-check form, error (4m+1)/|E| plus Akita's, no integer lift, with the
+  projection form kept as Theorem B′ and its certificate recomputation marked not a blocker
+  (87d5315ce74f, amended); the chapter's §7 on the branch says the same (its commit amended). r at n
+  = 2^27: floor 156 from the terminal atoms (K^r) at 2^-136, 160 near it; r barely moves either
+  party's cost.
 - 03:17 UTC, addendum: a cheaper Booleanity for Kishu was proposed and REFUTED against the Akita
   paper (ragu-pcs/work/akita.txt): taking the energy bound from Akita's own norm certification and
   checking the unweighted identity Σ s² = Σ s (one evaluation claim at (1/2, …, 1/2)) does not work,
@@ -2297,13 +2303,14 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   floated has the same gap (small field sums do not lift; x² − x − 1 = 0 has roots when 5 is a
   square). The saving left is batching the Booleanity identity into another sum-check over the same
   table (the step's constraint check). The chapter's §7 records both the recursion trade-off and
-  this dead end (branch commit 87aecbc). The pinned Akita checkout's book (mdbook-katex + mermaid)
-  renders with `mdbook build --dest-dir` inside the nix shell to ragu-pcs/work/akita-book/ (opened
-  once in Firefox; the user reloads); its chapters on the fold, the sum-check stages, security and
-  binding are the relevant ones; main's book may be newer, which needs the user's fetch.
+  this dead end (branch commit 87aecbc2234d). The pinned Akita checkout's book (mdbook-katex +
+  mermaid) renders with `mdbook build --dest-dir` inside the nix shell to ragu-pcs/work/akita-book/
+  (opened once in Firefox; the user reloads); its chapters on the fold, the sum-check stages,
+  security and binding are the relevant ones; main's book may be newer, which needs the user's
+  fetch.
 - 03:28 UTC, addendum: the user fetched the Akita checkout; a worktree ragu-pcs/work/akita-main at
-  origin/main (d50f700, 2026-11-12) has its book rendered to ragu-pcs/work/akita-book-main/ (41
-  chapters differ from the pinned 60b82bc; the pinned render is ragu-pcs/work/akita-book/). The
+  origin/main (d50f700fb1a2, 2026-11-12) has its book rendered to ragu-pcs/work/akita-book-main/ (41
+  chapters differ from the pinned 60b82bc30f4f; the pinned render is ragu-pcs/work/akita-book/). The
   book's Jolt chapter is Jolt proving Akita's verifier, not Akita as Jolt's commitment. Answered in
   chat: (1) Akita's "optimized digit range check" (§2.3, §6.1) is not the projection: it is the
   per-entry vanishing check of the alphabet, made cheaper by the involution w -> w(w+1) that halves
@@ -2362,7 +2369,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
 
 - The user agreed: Kishu's claims are in the 64-bit field, so a Pasta multiplication is BitZ's
   integer relation with the value and the quotient committed, 510 digits, not the 255 of the
-  decoupled design (f419f57). The recovery circuit is 8.4 million digits as in BitZ; per note
+  decoupled design (f419f570dd1b). The recovery circuit is 8.4 million digits as in BitZ; per note
   on one core Kishu takes 0.736 s at rank 21 (was 0.426 s at rank 20), 3.40 s with zero
   knowledge (was 2.55 s); two tachyactions 0.326 s (was 0.217 s; BitZ 0.214 s), sixteen
   1.47 s. The page's arithmetization paragraph says so; the model's comment likewise. Checked
@@ -2376,14 +2383,14 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   2.6 million digits under BLAKE3 and 10.0 million under Poseidon, and the claim that Kishu's
   Poseidon merge prover is about half the 64-bit variant's fails (0.65 to 2.5 of BitZ's). For
   the user's decision.
-- The Flock/Binius proof sizes the user remembered were the 2026-11-11 rows (d3c6211): the
+- The Flock/Binius proof sizes the user remembered were the 2026-11-11 rows (d3c6211ab317): the
   recursion rows' zero-knowledge variants then priced the full mask into the final proof
-  (124,480 B at rate 1/64, floor 128, no grinding, against 92,720 plain). Commit 58e60ae
+  (124,480 B at rate 1/64, floor 128, no grinding, against 92,720 plain). Commit 58e60aeebddd
   (2026-11-12, zero knowledge paid once per transaction at the handoff) made the recursion
   rows' zk proofs equal the plain rows, since the public merges and the decider's proof are of
   public data and only the user's handoff is masked, so that row became 89,023 B (now 88,895,
   the header removed). The ARC rows keep the mask in the decider's proof: at rate 1/8 the
-  surcharge is 32 kbytes after Ulrich's witness-size mask (6ef6bea). Otherwise the family's
+  surcharge is 32 kbytes after Ulrich's witness-size mask (6ef6bea76388). Otherwise the family's
   minima have moved by at most 4% since 2026-11-11 (list size 2^7 -> 2^8 from his updated
   optimizer; the header).
 
@@ -2404,7 +2411,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   forced, since its PIOP field is F_q. The user's R1CS analogy (bits only at the inputs and
   outputs) holds for constraints and fails for the commitment, which would hold only for a
   layered, GKR-style PIOP that Kishu does not have.
-- THE MERGE RE-PRICED (f4abfe8; artifact v135): `frontend_merge_digits` charges the sum-check,
+- THE MERGE RE-PRICED (f4abfe822da7; artifact v135): `frontend_merge_digits` charges the sum-check,
   claim and Booleanity-verifier multiplications at E_MULT_DIGITS = 128 (was BITS_PER_VALUE =
   255), and the Poseidon option as Poseidon over F_q at width 12, rate 8, with the x^3 S-box (3
   does not divide q - 1): R_F 8, R_P 42 at 128 bits with the margin from the user's fork of
@@ -2419,7 +2426,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   of 8,192; 10,365 circuits) and at rank 14 under Poseidon (9,300). Claims restated: the ranks;
   "Poseidon merge prover about half the 64-bit variant's" became a figure (4.0) with a claim
   that it is smaller. The recovery paragraph's hand-written "4.7 million digits", missed by
-  f419f57, is now the generated 8.4 million. The comment introducing the family no longer says
+  f419f570dd1b, is now the generated 8.4 million. The comment introducing the family no longer says
   the claims go through the decoupled commitment.
 - BLAKE3 AGAINST POSEIDON FOR KISHU'S MERGE (the user's point): the digit measure charges no
   constraints, and the merge circuit's own PIOP is not charged (as for BitZ), while a BLAKE3
@@ -2432,7 +2439,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   hashes are kept as variants of Kishu, and the arithmetic-hash option must show both; the
   dominance checking and the frontier collapse then do the right thing. The former sentence
   "with a conventional hash the merge is cheaper here" is gone from the page and the comment.
-- EACH VARIANT A FAMILY (8e85e06; artifact v136): the Poseidon rows are the family
+- EACH VARIANT A FAMILY (8e85e0621782; artifact v136): the Poseidon rows are the family
   `bits_q64_poseidon` ("Kishu ..., Poseidon (draft)", gold: #c9a000 light, #ffd740 dark), the
   BLAKE3 rows stay `bits_q64` ("..., BLAKE3 (draft)"), so each has its own colour, checkbox and
   per-family frontier; the page's filter shows the BLAKE3 family under either option and adds
@@ -2449,65 +2456,66 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   a 64-bit decomposition of an F_q element is not canonical for values in [q, 2^64), harmless
   inside field arithmetic, needing a cheap range check where a wire's bits are hashed. For the
   user's decision.
-- STATE: main at 8e85e06 plus this entry, unpushed from 1e4cf45 on (the user pushes); the
-  branch booleanity-exposition at 87aecbc, unpushed. Artifact v136. PENDING as before: the
+- STATE: main at 8e85e0621782 plus this entry, unpushed from 1e4cf454f1b8 on (the user pushes); the
+  branch booleanity-exposition at 87aecbc2234d, unpushed. Artifact v136. PENDING as before: the
   user's review of the soundness statements, then Theorem B; the zk-fold levers; re-render
   keep/tachyon-statements.md; the Pasta-claims recovery row's BLAKE3 figure; ask Quang about
   the QROM proof and CertifiedJL's roadmap; the other Python files through ruff, if wanted.
-- 05:08 UTC, addendum: BitZ and Flock first in the family list's hash-based section (b7a94f2). Then
-  the three items found, in 784d422 (artifact v138): Kishu's transcript and claims at E's 16 bytes
-  (`CLAIM_BYTES["kishu"]`, `ATOMS_PER_COMMITMENT["kishu"]` = 8, a pseudo-variant outside VARIANTS),
-  the Booleanity sum-check's 1,744-byte transcript absorbed with them, and under BLAKE3 a range
-  check against q on every prover-supplied word before hashing (RANGE_CHECK_DIGITS = 63: 57 products
-  for bits 63 to 6, about five for the low six, one constraint; the images are instance data and
-  need none; Poseidon absorbs field elements and needs none). Effects: the per-circuit claim 4,400
-  digits under BLAKE3 and 4,900 under Poseidon (were 8,000 and 9,300), so Kishu has rows from rank
-  13 under both hashes (402 circuits at rank 13 under BLAKE3) and the rank claim is restated;
-  rank-17 proofs 80 kbytes; the Poseidon merge 1.7M digits, prover 6.1e7. The family list's swatch
-  box now takes the label's first line, level with the checkbox (the user's report; checked in a
-  render). FOUND, NOT CHANGED: Kishu's decider is priced with the Pasta-claims factor of four
-  (`akita_verify("pasta_q64")`) although its claims are E values at the 64-bit profile, where the
-  Goldilocks entry applies; and its opening bytes come from the Pasta-claims plan
+- 05:08 UTC, addendum: BitZ and Flock first in the family list's hash-based section (b7a94f2aa506).
+  Then the three items found, in 784d422cb8cc (artifact v138): Kishu's transcript and claims at E's
+  16 bytes (`CLAIM_BYTES["kishu"]`, `ATOMS_PER_COMMITMENT["kishu"]` = 8, a pseudo-variant outside
+  VARIANTS), the Booleanity sum-check's 1,744-byte transcript absorbed with them, and under BLAKE3 a
+  range check against q on every prover-supplied word before hashing (RANGE_CHECK_DIGITS = 63: 57
+  products for bits 63 to 6, about five for the low six, one constraint; the images are instance
+  data and need none; Poseidon absorbs field elements and needs none). Effects: the per-circuit
+  claim 4,400 digits under BLAKE3 and 4,900 under Poseidon (were 8,000 and 9,300), so Kishu has rows
+  from rank 13 under both hashes (402 circuits at rank 13 under BLAKE3) and the rank claim is
+  restated; rank-17 proofs 80 kbytes; the Poseidon merge 1.7M digits, prover 6.1e7. The family
+  list's swatch box now takes the label's first line, level with the checkbox (the user's report;
+  checked in a render). FOUND, NOT CHANGED: Kishu's decider is priced with the Pasta-claims factor
+  of four (`akita_verify("pasta_q64")`) although its claims are E values at the 64-bit profile,
+  where the Goldilocks entry applies; and its opening bytes come from the Pasta-claims plan
   (`akita_bytes("pasta_q64")`), whose extra bytes over the Goldilocks plan are Pasta-width elements.
   For the user's decision. The user asked how a claim's prose is kept in sync with it: it is not,
   mechanically; the claim's text is a label, the sentence has no marker, and the correspondence is
   by reading (answered in chat, with a marker-and-hash mechanism proposed).
-- 05:27 UTC, addendum: CLAIMS TIED TO THEIR SENTENCES (7fc1cf4; the user: "tie claims to a short
-  name in the same way we do for figures"). `claim(name, text, holds)`; the guarded sentence sits
-  between `<!--claim:NAME:HASH-->` and `<!--/claim-->` in the page or a note, HASH the first six hex
-  digits of SHA-256 over the claim's text (several claims on one sentence: names comma-separated,
-  the hash over their texts joined); the run fails on a stale hash, a failed claim, a claim with no
-  marker in any file, a marker naming no claim, or unbalanced markers; `--fill` writes the hashes
-  and prints each reworded claim's text; `--figures` lists the claims too. Sixty-three claims (one
-  was a single-line call the first pass missed), fifty-eight sentences: 41 in the template, 7 in
-  pasta-proof-size.md, 2 in the zk note. The mapping from claim to sentence was made by a scratch
-  keyword-and-neighbouring-figure matcher over the prose, then reviewed by hand; the scratch scripts
-  are not kept. REGENERATING.md describes the markers. FOUND BY THE MAPPING: pasta-proof-size.md's
-  BitZ sentence still said "nothing with Pasta claims has both a smaller proof and a cheaper
-  prover", which Kishu falsified on 2026-11-15 when the page's copy was restricted to the hash-based
-  families; it now matches the page. Then (d2ef4f5; artifact v139): the family list under the
-  headings Pre-quantum, Lattice-based and Hash-based in place of the group's eyebrow and the two
-  rules, and the labels shorn of "(not post-quantum)", ", hash-based" and ", lattice" (the user).
-  Checked in a render.
-- 05:30 UTC, addendum: KISHU ON THE GOLDILOCKS PLAN (9f77d80; artifact v140): its opening bytes and
-  decider follow the Goldilocks variant (`akita_bytes("goldilocks")`, `akita_verify("goldilocks")`,
-  log_len in that variant's 22-digit coefficients, its rank scale and image share), since Kishu's
-  claims are at the 64-bit profile in a small extension as that variant's are; the Pasta-claims plan
-  had Pasta-width elements and the decider the Pasta factor of four. Rank 17: proof 69 kbytes (was
-  80), decider 2.26 ms (was 6.55), 7.1 times smaller than BitZ's proof (was 6.1), the Pasta-group
-  decider range from 2.22 ms; under Poseidon Kishu's proof is 10 kbytes smaller than the 64-bit
-  variant's (new claim kishu_poseidon_proof_smaller on that sentence's marker). The two items found
-  and not changed earlier today are thereby closed. STATE: main at this entry, unpushed from 1e4cf45
-  on; artifact v140. PENDING: constraint costs for the bit arithmetizations (not charged anywhere);
-  the 2026-11-14 open modelling questions; the Pasta-claims recovery row's BLAKE3 figure; the
-  zk-fold levers; the user's review of the soundness statements.
+- 05:27 UTC, addendum: CLAIMS TIED TO THEIR SENTENCES (7fc1cf492df3; the user: "tie claims to a
+  short name in the same way we do for figures"). `claim(name, text, holds)`; the guarded sentence
+  sits between `<!--claim:NAME:HASH-->` and `<!--/claim-->` in the page or a note, HASH the first
+  six hex digits of SHA-256 over the claim's text (several claims on one sentence: names
+  comma-separated, the hash over their texts joined); the run fails on a stale hash, a failed claim,
+  a claim with no marker in any file, a marker naming no claim, or unbalanced markers; `--fill`
+  writes the hashes and prints each reworded claim's text; `--figures` lists the claims too.
+  Sixty-three claims (one was a single-line call the first pass missed), fifty-eight sentences: 41
+  in the template, 7 in pasta-proof-size.md, 2 in the zk note. The mapping from claim to sentence
+  was made by a scratch keyword-and-neighbouring-figure matcher over the prose, then reviewed by
+  hand; the scratch scripts are not kept. REGENERATING.md describes the markers. FOUND BY THE
+  MAPPING: pasta-proof-size.md's BitZ sentence still said "nothing with Pasta claims has both a
+  smaller proof and a cheaper prover", which Kishu falsified on 2026-11-15 when the page's copy was
+  restricted to the hash-based families; it now matches the page. Then (d2ef4f5466d4; artifact
+  v139): the family list under the headings Pre-quantum, Lattice-based and Hash-based in place of
+  the group's eyebrow and the two rules, and the labels shorn of "(not post-quantum)", ",
+  hash-based" and ", lattice" (the user). Checked in a render.
+- 05:30 UTC, addendum: KISHU ON THE GOLDILOCKS PLAN (9f77d802c3fc; artifact v140): its opening bytes
+  and decider follow the Goldilocks variant (`akita_bytes("goldilocks")`,
+  `akita_verify("goldilocks")`, log_len in that variant's 22-digit coefficients, its rank scale and
+  image share), since Kishu's claims are at the 64-bit profile in a small extension as that
+  variant's are; the Pasta-claims plan had Pasta-width elements and the decider the Pasta factor of
+  four. Rank 17: proof 69 kbytes (was 80), decider 2.26 ms (was 6.55), 7.1 times smaller than BitZ's
+  proof (was 6.1), the Pasta-group decider range from 2.22 ms; under Poseidon Kishu's proof is 10
+  kbytes smaller than the 64-bit variant's (new claim kishu_poseidon_proof_smaller on that
+  sentence's marker). The two items found and not changed earlier today are thereby closed. STATE:
+  main at this entry, unpushed from 1e4cf454f1b8 on; artifact v140. PENDING: constraint costs for
+  the bit arithmetizations (not charged anywhere); the 2026-11-14 open modelling questions; the
+  Pasta-claims recovery row's BLAKE3 figure; the zk-fold levers; the user's review of the soundness
+  statements.
 - 05:38 UTC, addendum: the frontier table sorted every column as text since the units moved into the
-  cells (816a30a): the sort now takes the leading number and ignores the unit (bf12dd4; artifact
-  v141; the user's report).
+  cells (816a30aae86d): the sort now takes the leading number and ignores the unit (bf12dd4e3985;
+  artifact v141; the user's report).
 
 ## 2026-11-19 13:06 UTC: constraint costs charged; Kishu's multiplication by two routes; the Pasta arithmetic column; the 3D default view
 
-- THE PASTA COLUMN (ad3a842; the user: "native" conflated support for Pasta claims with the
+- THE PASTA COLUMN (ad3a8427c654; the user: "native" conflated support for Pasta claims with the
   efficiency of Pasta arithmetic, and "claims are over Pasta" overstated it too). Setting
   efficiency aside, every scheme can prove statements about Pasta values, so the dominance
   requirement is a threshold on cost. The table's column is now "Pasta arithmetic", per row:
@@ -2539,7 +2547,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   exactly). The soundness note does not yet state either route's lemmas: the limb route's
   coefficient identities (Lemma L at each coefficient, the carry ranges) and the fingerprint
   route's exactness of the column sums; to add when the user reviews it.
-- CONSTRAINT COSTS CHARGED (0dd5f71; the user: "let's charge the constraint costs"). For Kishu:
+- CONSTRAINT COSTS CHARGED (0dd5f71092e6; the user: "let's charge the constraint costs"). For Kishu:
   a product term of a constraint costs CONSTRAINT_TERM_WORD_MULTS = 9.8 word multiplications
   (the measured Booleanity sum-check's per-entry rate, a degree-2 relation under eq weights;
   asserted equal to BOOL_CHECK), a nonzero of a linear form 2 (small or power-of-two constant)
@@ -2556,7 +2564,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   The application's PIOP work per application and route is PIOP_WORK, exported as DATA.piop
   and added by the page's txWork and the model's tx_work (recovery: 0.0120 s by limbs,
   0.00409 s by fingerprint on one core); ZINC_PIOP_PER_DIGIT is gone. The merge: its own
-  constraints' PIOP (now in the accumulation prover, 88aa22a, after the user's question what
+  constraints' PIOP (now in the accumulation prover, 88aa22a3dfe2, after the user's question what
   "prover work" means: the merge's commitments alone), its own sum-check transcript absorbed
   by the merge above (four E elements a round, log2(digits) + 1 rounds) and the child's
   transcript verified (four multiplications a round); an application step pays its
@@ -2572,13 +2580,13 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   fingerprint (was 0.736 by the single relation), with zero knowledge 3.90 s, two tachyactions
   0.385 s at rank 20 with Poseidon by fingerprint, sixteen 1.56 s; Kishu's merge prover 170x
   the 64-bit variant's under BLAKE3 and 3.5x under Poseidon; 2.9 to 3.3x BitZ's.
-- THE PAGE (5730da6, 0f55a46): the 3D view is the default, camera eye (-1.25, -1.25, 1.0) at
-  the corner where bytes and both measures are smallest, bytes receding to the right and the
-  second measure to the left, perspective (the user: orthographic looked wrong as the default),
-  with an "orthographic projection in 3D" checkbox in the View group; a swap button between
-  the measure groups exchanges the second and third measures. The default axes stay
-  accumulation prover and transaction prover with the recovery circuit, log, milliseconds.
-- STATE: main at the commits above plus this entry, unpushed from ad3a842 on (the user pushes).
+- THE PAGE (5730da6d96cb, 0f55a46fcf3a): the 3D view is the default, camera eye (-1.25, -1.25, 1.0)
+  at the corner where bytes and both measures are smallest, bytes receding to the right and the
+  second measure to the left, perspective (the user: orthographic looked wrong as the default), with
+  an "orthographic projection in 3D" checkbox in the View group; a swap button between the measure
+  groups exchanges the second and third measures. The default axes stay accumulation prover and
+  transaction prover with the recovery circuit, log, milliseconds.
+- STATE: main at the commits above plus this entry, unpushed from ad3a8427c654 on (the user pushes).
   Artifact v145. PENDING: the soundness note's lemmas for the two routes and the user's review
   of it; the 2026-11-14 open modelling questions (the Pasta-claims rows' claim-field sum-check,
   witness generation, the aggregator's opening, phone parallelism); the Pasta-claims recovery
@@ -2586,19 +2594,19 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   (Ragu's PIOP is evaluation-based and in the claims already, but the hash-based rows' PIOP
   verifiers in their merges are not counted, as the BitZ paragraph says).
 - 13:10 UTC, addendum: toggling the orthographic projection carries the live camera, so only the
-  projection changes (0d5b4a4); the measure eyebrows shortened to "2D vertical axis" and "2D marker
-  size, 3D vertical axis" with two lines reserved, since the swap column had made them wrap
+  projection changes (0d5b4a496b05); the measure eyebrows shortened to "2D vertical axis" and "2D
+  marker size, 3D vertical axis" with two lines reserved, since the swap column had made them wrap
   unequally (the user's report). Artifact v146.
 - 13:20 UTC, addendum: the commitments-only measure is "prover commitment work" everywhere it is
-  named (4bceec6; the user), the two rank claims restated with it and their marker refilled;
-  artifact v147; unpushed from 4bceec6.
+  named (4bceec616dda; the user), the two rank claims restated with it and their marker refilled;
+  artifact v147; unpushed from 4bceec616dda.
 - 13:36 UTC, addendum: the user asked why the table never shows "relation, limbs": the two routes
   differ only in the application's cost, so under the transaction measure the fingerprint row
   dominates its limb twin (half the digits on the recovery circuit) and under any other third
   measure the rows are identical and both appear. Found on the way: the fingerprint route's per-step
   cost was charged on every step; now only on applications with multiplications (`route_step`,
   DATA.has_mults), so the routes tie on the path applications. The Pasta classes are a list on the
-  page. Commits 4bceec6, 7c23f5a, b748596 and this one, unpushed; artifact v150.
+  page. Commits 4bceec616dda, 7c23f5aef66c, b748596628d0 and this one, unpushed; artifact v150.
 
 ## 2026-11-20 03:08 UTC: Kishu's zero-knowledge cost; the mask's width and the sampler; rounded Gaussians
 
@@ -2621,7 +2629,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   2.89 s at ranks 17 / 18 / 19 / 19 / 19. Bytes and the decider do not move. A sampler at
   100 ns gives 2.62 s (rank 19) and, with α = 24, 2.28 s. A transaction with four recovery
   inputs pays the fold once: 2.21 s a note at rank 19.
-- THE MODEL (8d7efa7; artifact v151): `kishu_costs(K, circuits, rank, hp, check, floor, zk,
+- THE MODEL (8d7efa746446; artifact v151): `kishu_costs(K, circuits, rank, hp, check, floor, zk,
   route, alpha, sample)` returns a Kishu row's fields and the fold's parts (sampling, masks,
   merge), and the row loop takes its fields from it; `mask_rank`, `mask_length` and
   `mask_attempts` take α, `ajtai_per_coefficient` takes α; `kishu_zk_best(app, alpha, sample,
@@ -2635,7 +2643,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   the claims kishu_zk_steps_over_fold, kishu_zk_rank_below_plain, kishu_zk_falls_with_alpha,
   kishu_zk_sampler_larger_lever, rounded_gaussian_negligible and alpha_choice_near_optimum.
   `th .sym` keeps α and β out of the table headings' uppercase, which rendered them as Latin A
-  and B (the user's report; the µs fix of 96c8748 had gone with the microseconds).
+  and B (the user's report; the µs fix of 96c874866e2a had gone with the microseconds).
 - THE WIDTH THAT MINIMISES EACH APPLICATION'S ZK TRANSACTION (the user's question), with the
   recovery per note and the seconds at the optimum against α = 12:
 
@@ -2697,19 +2705,19 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   note citing Jeudy, and the exact-rounding sampler as implementation work. The note's §5.4
   sentence that Karney's sampler or a high-precision CDT is the standard answer is now out of
   date; not changed, for the user's wording.
-- STATE: main at 8d7efa7 plus this entry, unpushed from 8d7efa7 (everything through 3336531
-  was pushed). Artifact v151. PENDING: whether to set α (80?) on the page and in the note's
-  example; the note's §5.4 sampler sentence and a remark in its §5.6 that the transaction
-  measure prefers a wider mask; then as before: the soundness note's lemmas for the two
-  routes and the user's review; the 2026-11-14 open modelling questions; the Pasta-claims
-  recovery row's BLAKE3 figure; the hash-based rows' PIOP verifiers in their merges.
+- STATE: main at 8d7efa746446 plus this entry, unpushed from 8d7efa746446 (everything through
+  3336531 was pushed). Artifact v151. PENDING: whether to set α (80?) on the page and in the note's
+  example; the note's §5.4 sampler sentence and a remark in its §5.6 that the transaction measure
+  prefers a wider mask; then as before: the soundness note's lemmas for the two routes and the
+  user's review; the 2026-11-14 open modelling questions; the Pasta-claims recovery row's BLAKE3
+  figure; the hash-based rows' PIOP verifiers in their merges.
 - 03:30 UTC, addendum: THE PAGE'S MASK IS NOW α = 48 WITH THE 20 NS ROUNDED-GAUSSIAN SAMPLER
-  (847ec5f; artifact v152; the user: "use α = 48 and 20 ns", after the comparison of 48, 64 and 80:
-  the worst excess over each application's optimum across the four sampler rates is 6.5% at 48, 3.7%
-  at 64 and 2.6% at 80, all at Karney's rate on the path-only shapes, and under 1% at 20 ns or free;
-  48 is the widest of the sweep's widths with nine slices a coordinate, 64 and 80 take ten, and its
-  rows term on the public merges is 3% below 80's). MASK_ALPHA = 48 (rank factor 2.45, log β 42.2,
-  49.3 word multiplications a masked digit, 1.28 attempts), MASK_SAMPLE_WORD_MULTS = 60;
+  (847ec5f982f7; artifact v152; the user: "use α = 48 and 20 ns", after the comparison of 48, 64 and
+  80: the worst excess over each application's optimum across the four sampler rates is 6.5% at 48,
+  3.7% at 64 and 2.6% at 80, all at Karney's rate on the path-only shapes, and under 1% at 20 ns or
+  free; 48 is the widest of the sweep's widths with nine slices a coordinate, 64 and 80 take ten,
+  and its rows term on the public merges is 3% below 80's). MASK_ALPHA = 48 (rank factor 2.45, log β
+  42.2, 49.3 word multiplications a masked digit, 1.28 attempts), MASK_SAMPLE_WORD_MULTS = 60;
   KARNEY_SAMPLE_WORD_MULTS = 900 and NOTE_MASK_ALPHA = 12 keep the zero-knowledge note's §5.3 and
   §5.4 example as it was, under the note's own figure names note_mask_attempts and note_sample_ns
   (its figures did not move). SAMPLER_RATES are now page (20 ns), karney (300), fast (100) and free.
@@ -2731,7 +2739,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   what the page chose. The per-application table of the 03:08 entry stands, with the "20 ns" column
   now the page's.
 - 03:43 UTC, addendum: THE ZERO-KNOWLEDGE NOTE'S WORKED EXAMPLE IS AT THE PAGE'S PARAMETERS
-  (b584a44; the user: "use the new parameters for the zk notes"). §5.3 now assumes weight-20
+  (b584a4422502; the user: "use the new parameters for the zk notes"). §5.3 now assumes weight-20
   challenges in the accumulation matrix's ring dimension of 512 and α = 48: ‖cs‖₂ ≤ 2^17.3, σ ≈
   2^22.9, ‖z‖₂ ≈ 2^34.9, ‖z‖∞ ≈ 2^26.7, J = 9, masked β ≈ 2^42.2, masked rank 350 field elements
   (11.2 kbytes) by the (log β)² rule that §5.5 confirms at its bounds (Akita's estimator at 2^42.2
@@ -2758,21 +2766,21 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   define_figures; NOTE_MASK_ALPHA is gone). The page itself did not change (artifact v152 stands).
   The sentence-length check was run on the rewritten passages and the new sentences split; the
   pre-existing long ones in §5.8 were left.
-- STATE: main at b584a44 plus this entry, unpushed from 8d7efa7 (the user pushes). Artifact v152.
-  PENDING: the estimator's row count at 2^42.2 for §5.3 (above); then as before: the soundness
-  note's lemmas for the two routes and the user's review; the 2026-11-14 open modelling questions;
-  the Pasta-claims recovery row's BLAKE3 figure; the hash-based rows' PIOP verifiers in their
-  merges. A measurement of a rounded-Gaussian sampler on the M4 Max (Box–Muller in doubles with the
-  boundary check) would replace the 20 ns assumption; not started.
-- 03:44 UTC, addendum: the estimator run finished in seconds (726f62b): Pallas needs 349 rows at
-  2^42.2 (the rule's 350), 356 at 2^42.6 and 366 at 2^43.2, all at block 484; §5.3's masked rank row
-  is the estimator's again (NOTE_MASKED_ROWS = 349 in the model, asserted within a percent of the
-  rule), §5.5's ladder has the three new bounds, estimates/pasta-rank.csv was regenerated with them
-  (the earlier rows reproduced exactly) and scripts/akita-pasta-estimates.sh lists them. So nothing
-  is left to run overnight; the one open measurement is the rounded-Gaussian sampler's rate on the
-  M4 Max. STATE: main at this entry, unpushed from 8d7efa7 (the user pushes); artifact v152 (the
-  page did not change after 847ec5f).
-- 03:54 UTC, addendum: SHORTER SENTENCES ON THE PAGE (3eefd98; the user, on the zero-knowledge
+- STATE: main at b584a4422502 plus this entry, unpushed from 8d7efa746446 (the user pushes).
+  Artifact v152. PENDING: the estimator's row count at 2^42.2 for §5.3 (above); then as before: the
+  soundness note's lemmas for the two routes and the user's review; the 2026-11-14 open modelling
+  questions; the Pasta-claims recovery row's BLAKE3 figure; the hash-based rows' PIOP verifiers in
+  their merges. A measurement of a rounded-Gaussian sampler on the M4 Max (Box–Muller in doubles
+  with the boundary check) would replace the 20 ns assumption; not started.
+- 03:44 UTC, addendum: the estimator run finished in seconds (726f62bdf8fa): Pallas needs 349 rows
+  at 2^42.2 (the rule's 350), 356 at 2^42.6 and 366 at 2^43.2, all at block 484; §5.3's masked rank
+  row is the estimator's again (NOTE_MASKED_ROWS = 349 in the model, asserted within a percent of
+  the rule), §5.5's ladder has the three new bounds, estimates/pasta-rank.csv was regenerated with
+  them (the earlier rows reproduced exactly) and scripts/akita-pasta-estimates.sh lists them. So
+  nothing is left to run overnight; the one open measurement is the rounded-Gaussian sampler's rate
+  on the M4 Max. STATE: main at this entry, unpushed from 8d7efa746446 (the user pushes); artifact
+  v152 (the page did not change after 847ec5f982f7).
+- 03:54 UTC, addendum: SHORTER SENTENCES ON THE PAGE (3eefd98cd856; the user, on the zero-knowledge
   section's first sentence: "this is too long; look for other long sentences in existing prose"): a
   scan of the template's paragraphs found 127 sentences of 40 words or more; the zero-knowledge
   section's long ones (about twenty) and every sentence of 60 words or more elsewhere were split at
@@ -2782,21 +2790,21 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   About ninety sentences of 40 to 59 words are left for a later pass. The claim
   bitz_recovery_zk_unchanged's sentence now says "since the masking fold grows with the rank" (it
   said the mask's sampling, which is small now). Artifact v153. STATE: main at this entry, unpushed
-  from 8d7efa7.
+  from 8d7efa746446.
 - 10:11 UTC, addendum: the two parenthetical section links, "prover commitment work (the section
   below)" and "with exact rounding (the zero-knowledge section)", are links on the phrases
-  themselves (0809eb1; the user: "Just link \"prover commitment work\". Look for similar cases");
-  the other in-page links are clauses ("as the Hashes section says") and the controls' "(see text)"
-  is the deliberate pattern, both left; the notes' "(§5.5)" references are section numbers, left.
-  Artifact v154.
+  themselves (0809eb1a67bd; the user: "Just link \"prover commitment work\". Look for similar
+  cases"); the other in-page links are clauses ("as the Hashes section says") and the controls'
+  "(see text)" is the deliberate pattern, both left; the notes' "(§5.5)" references are section
+  numbers, left. Artifact v154.
 - 10:14 UTC, addendum: the controls' "(see text)" and "(see the Rank/Knobs section)" are gone; the
   zero-knowledge checkbox label and the Rank and PCD header eyebrows are the links themselves, with
-  the page's ordinary link underline and colour (ecee0e1; the user: "(see text) can also just make
-  the label a link", "they should have the normal underline and highlight cues"; checked in a render
-  of the three groups). Artifact v155.
-- 10:19 UTC, addendum: EVERY CONTROL EYEBROW IS A LINK (43854d8; the user: "all of the eyebrows have
-  things they can usefully link to", and "can't that just be <a href class=eyebrow>"): second and
-  third measure to #measures, the transaction select to #transaction-prover, view to #axes, work
+  the page's ordinary link underline and colour (ecee0e182f79; the user: "(see text) can also just
+  make the label a link", "they should have the normal underline and highlight cues"; checked in a
+  render of the three groups). Artifact v155.
+- 10:19 UTC, addendum: EVERY CONTROL EYEBROW IS A LINK (43854d8bc939; the user: "all of the eyebrows
+  have things they can usefully link to", and "can't that just be <a href class=eyebrow>"): second
+  and third measure to #measures, the transaction select to #transaction-prover, view to #axes, work
   unit to #prover-work, frontier to #frontiers, security floor to #security-floor and zero knowledge
   to #zero-knowledge, allowed changes to #changes, rank, PCD header to #knobs, the fixed circuits to
   #circuit-budget, grinding to #grinding, and the family headings (GROUPS carries the href now)
@@ -2807,19 +2815,19 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   renders. Artifact v156.
 - 10:20 UTC, addendum: zero knowledge is its own control group with its own linked eyebrow, stacked
   under the security floor in the left column with the allowed changes on the right, as the view row
-  is laid out (4319af9; the user: "make Zero knowledge its own eyebrow"); the checkbox label is
+  is laid out (4319af93337a; the user: "make Zero knowledge its own eyebrow"); the checkbox label is
   plain again. Checked in a render. Artifact v157.
 - 10:25 UTC, addendum: the grinding eyebrow's tail is "(query phase proof-of-work)" so that it fits
-  on one line (7f3429f; the user). Artifact v158.
+  on one line (7f3429f8fe11; the user). Artifact v158.
 - 10:27 UTC, addendum: the limb hybrid is defined at its first mention in the ARC-against-recursion
   section (WHIR with the Pasta witness as four 64-bit limbs a coefficient tested over Goldilocks, a
   Pasta merge circuit; the family list's "Pasta claims, 64-bit limbs" rows), with an id that the
-  later mentions link to, and the Knobs entry calls it the limb hybrid too (8ad075e; the user: "the
-  limb hybrid is not explained"). Artifact v159.
+  later mentions link to, and the Knobs entry calls it the limb hybrid too (8ad075e8535e; the user:
+  "the limb hybrid is not explained"). Artifact v159.
 - 10:27 UTC, addendum: the lede's sentence on the drafts is the user's wording, naming Kishu ("Two
   experimental drafts join them: BitZ's arithmetization over Akita, called Kishu; and Flock-style
-  Boolean circuits over Akita's binary groups.") (39bd038). Artifact v160.
-- 10:32 UTC, addendum: THE SCHEME SECTIONS ARE REGROUPED (08a868d; the user: headings
+  Boolean circuits over Akita's binary groups.") (39bd0385a0fe). Artifact v160.
+- 10:32 UTC, addendum: THE SCHEME SECTIONS ARE REGROUPED (08a868d9ccdb; the user: headings
   "Pedersen-IPA", "Lattice-based" and "Hash-based" at the same level, "families" rather than
   "schemes" for consistency; "Knobs" is "Control knobs"): h2 Pedersen-IPA (h3 Circuit budget, id
   kept), h2 Lattice-based families (h3 Akita: the merge estimate and the circuits fixed point that
@@ -2830,22 +2838,22 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   "binary-field section" links say "𝔽₂ family section"; Kishu's first mention of BitZ links to its
   section, which now follows it. The trust section stays its own h2. Artifact v161.
 - 10:36 UTC, addendum: the Frontiers subsection "Where the hash-based families stand" is gone
-  (47af194; the user): its first sentence, that the WHIR-type and Plonky3 families start unticked
-  since Akita dominates them, is the lede's last sentence, and the rest (Poseidon-tree figures, WHIR
-  with ARC dominated, the decider's three oracles, the lower rates and grinding, Goldilocks and the
-  limb hybrid, what the hash-based route has) opens the Hash-based families section before "WHIR and
-  FRI"; the id hash-based had no other links. Artifact v162.
-- 10:40 UTC, addendum: the Hash-based families section opens with two short paragraphs (bbdaf48; the
-  user: an introduction that reads first, without excessive detail): the families and what the route
-  has that Akita does not, then the Poseidon-tree convention and a one-sentence verdict (WHIR with
-  ARC dominated; the F2 family and BitZ the efficient end). The WHIR and FRI subsection took the
-  detail: the dominance figures, the decider's three oracles, the rates and grinding with the
-  extrapolation, Goldilocks and the limb hybrid, then its merge estimate ("The merge is estimated,
-  as Akita's is", no longer "also"). The claims whir_rate32_third_off and whir_gold_sixth_off moved
-  with their paragraphs. Artifact v163.
-- 11:03 UTC, addendum: THE PAGE IS A NATIVE BOOK CHAPTER (429af2d; the user: the iframe integration
-  was clunky; keep the artifact updating; "the plot and controls should retain the dark background
-  for contrast; the rest can follow the theme of the book"). One template, two outputs:
+  (47af194e083a; the user): its first sentence, that the WHIR-type and Plonky3 families start
+  unticked since Akita dominates them, is the lede's last sentence, and the rest (Poseidon-tree
+  figures, WHIR with ARC dominated, the decider's three oracles, the lower rates and grinding,
+  Goldilocks and the limb hybrid, what the hash-based route has) opens the Hash-based families
+  section before "WHIR and FRI"; the id hash-based had no other links. Artifact v162.
+- 10:40 UTC, addendum: the Hash-based families section opens with two short paragraphs
+  (bbdaf48fe58d; the user: an introduction that reads first, without excessive detail): the families
+  and what the route has that Akita does not, then the Poseidon-tree convention and a one-sentence
+  verdict (WHIR with ARC dominated; the F2 family and BitZ the efficient end). The WHIR and FRI
+  subsection took the detail: the dominance figures, the decider's three oracles, the rates and
+  grinding with the extrapolation, Goldilocks and the limb hybrid, then its merge estimate ("The
+  merge is estimated, as Akita's is", no longer "also"). The claims whir_rate32_third_off and
+  whir_gold_sixth_off moved with their paragraphs. Artifact v163.
+- 11:03 UTC, addendum: THE PAGE IS A NATIVE BOOK CHAPTER (429af2d59483; the user: the iframe
+  integration was clunky; keep the artifact updating; "the plot and controls should retain the dark
+  background for contrast; the rest can follow the theme of the book"). One template, two outputs:
   `pareto.html` as before for the artifact, and for the book `pareto-book.html` (the text, no h1, no
   blank lines, so Markdown sees one HTML block; included by `{{#include}}` in pcs-frontier.md, which
   is now just the heading, a full-width style line and the include), `pareto.css`
@@ -2867,7 +2875,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   data. mdbook-katex sees no `$` since the script is external and the prose has none. Artifact v164.
 - 11:08 UTC, addendum: the plot overlapped the controls after the book's sidebar was toggled (the
   user's screenshot): Plotly's responsive option follows window resizes only, so a ResizeObserver on
-  #plot now calls Plotly.Plots.resize, debounced to a frame, and #plot clips its overflow (07043b2).
+  #plot now calls Plotly.Plots.resize, debounced to a frame, and #plot clips its overflow (07043b27ae85).
   Artifact v165.
 - 11:25 UTC, addendum: the one-column layout is a container query on `.wrap` (container-type:
   inline-size), so it applies at the page's own width in the book's column as in the standalone page
@@ -2875,8 +2883,8 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   max(1, 600 / plot width) at the first render and on width changes, through the ResizeObserver,
   since Plotly's vertical field of view is fixed and a narrow plot crops the scene sideways;
   css_rules skipped no whitespace before a comment, so the rule after a comment came out unscoped,
-  found when the container rule did not fire in the book (bf73221). Checked at 1300 px (one column),
-  1700 px (two) and the standalone at 900 px (one). Artifact v166.
+  found when the container rule did not fire in the book (bf732212ba8e). Checked at 1300 px (one
+  column), 1700 px (two) and the standalone at 900 px (one). Artifact v166.
 - 12:11 UTC, addendum: FIREFOX WHEEL GESTURES OVER THE EMBEDDED PLOT, OPEN. The user (Firefox 158 on
   the MacBook, trackpad): on the book chapter the plot zooms much faster under a two-finger vertical
   scroll than on the artifact, and a horizontal scroll rotates only when zoomed far out; the
@@ -2902,7 +2910,7 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   the plot is narrower in the book (574 px against 890 at a 1400 px window with the sidebar), with
   the eye scaled out by 600/574. The harnesses are ragu-pcs/work/firefox-wheel*.py, firefox-count.py
   and firefox-resize.py (geckodriver and python selenium are now in the user's nix profile; headless
-  Firefox renders WebGL). Everything above 8d7efa7 is unpushed; artifact v166.
+  Firefox renders WebGL). Everything above 8d7efa746446 is unpushed; artifact v166.
 - 12:12 UTC, addendum: the document does not move while scrolling over the plot on either page (the
   user), so page scrolling under the pointer is ruled out too; every measured quantity is now
   identical between the two pages and the Firefox difference stays unexplained. Untested ideas for
@@ -2919,33 +2927,33 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   content column's overflow visible, with the body's horizontal overflow visible, with the sidebar
   and menu bar hidden, with the menu bar alone hidden, and the standalone at the chapter's column
   width (plot 576 px). The original chapter still misbehaved in its own tab; then the user reloaded
-  that tab and the misbehaviour did not reproduce. Nothing had changed: the tree is at 624b213 and
-  the book's copies of pareto.js, pareto.css, pareto-data.js and pareto-book.html are identical to
-  the model's outputs. The four slashes in the user's URL were a red herring (headless Firefox keeps
-  `file:////` as the href and lays the page out the same). Headless probe (work/firefox-compat.py,
-  log work/firefox-compat.log): the only quirks-mode differences are the scrolling element (body
-  against html) and which of the two carries the viewport height. The plot box, the canvas, the
-  camera and the zoom from twenty 8 px wheel events are the same on all four pages. The user's
-  conclusion: something in the browser's state was broken and is no longer broken; closed, not to be
-  pursued unless it recurs (reload first). The variant files are work/pareto-standards.html,
-  work/pareto-standards-narrow.html and pcs-frontier-*.html in the book's output directory, which
-  the next build wipes; the harnesses work/firefox-compat.py, firefox-loadcheck.py and
-  firefox-href.py. STATE: main at this entry, unpushed from 8d7efa7 (the user pushes); artifact
-  v166.
-- 12:51 UTC, addendum: THE BOOK'S TABLES FILL EVERY ROW (647547f; the user: the cells had the page's
-  background, which looked odd, and after a first fix with mdbook's own striping, "I'd mildly prefer
-  alternating between slightly contrasting and slightly more contrasting"). The book stylesheet's
-  extra rules had switched off mdbook's header fill and striping, and `--surface` is the book's
-  `--bg`, so the tables were flat. Now odd rows take `--table-alternate-bg`, even rows
+  that tab and the misbehaviour did not reproduce. Nothing had changed: the tree is at 624b2135b711
+  and the book's copies of pareto.js, pareto.css, pareto-data.js and pareto-book.html are identical
+  to the model's outputs. The four slashes in the user's URL were a red herring (headless Firefox
+  keeps `file:////` as the href and lays the page out the same). Headless probe
+  (work/firefox-compat.py, log work/firefox-compat.log): the only quirks-mode differences are the
+  scrolling element (body against html) and which of the two carries the viewport height. The plot
+  box, the canvas, the camera and the zoom from twenty 8 px wheel events are the same on all four
+  pages. The user's conclusion: something in the browser's state was broken and is no longer broken;
+  closed, not to be pursued unless it recurs (reload first). The variant files are
+  work/pareto-standards.html, work/pareto-standards-narrow.html and pcs-frontier-*.html in the
+  book's output directory, which the next build wipes; the harnesses work/firefox-compat.py,
+  firefox-loadcheck.py and firefox-href.py. STATE: main at this entry, unpushed from 8d7efa746446
+  (the user pushes); artifact v166.
+- 12:51 UTC, addendum: THE BOOK'S TABLES FILL EVERY ROW (647547f9d1e5; the user: the cells had the
+  page's background, which looked odd, and after a first fix with mdbook's own striping, "I'd mildly
+  prefer alternating between slightly contrasting and slightly more contrasting"). The book
+  stylesheet's extra rules had switched off mdbook's header fill and striping, and `--surface` is
+  the book's `--bg`, so the tables were flat. Now odd rows take `--table-alternate-bg`, even rows
   `color-mix(in srgb, var(--table-alternate-bg), var(--fg) 6%)`, the header mdbook's
   `--table-header-bg`, and the page's rule under each row stays in place of mdbook's cell grid.
   Checked in headless Firefox element screenshots (work/firefox-tables.py; rust and navy;
   work/tables-*.png); the user: "significantly better in all themes". The standalone page is
-  byte-identical, so the artifact stays at v166. STATE: main at this entry, unpushed from 8d7efa7
-  (the user pushes).
-- 13:49 UTC, addendum: THE PAGE'S FORMULAS ARE LATEX, RENDERED BY KATEX (18de138; the user: "can we
-  have the math in KaTeX? (not plain numbers…)", "use your judgement about what counts as a plain
-  number"): exponents, Greek symbols, norms, the binary fields (written `\mathbb{F}_{2^n}`
+  byte-identical, so the artifact stays at v166. STATE: main at this entry, unpushed from
+  8d7efa746446 (the user pushes).
+- 13:49 UTC, addendum: THE PAGE'S FORMULAS ARE LATEX, RENDERED BY KATEX (18de1389ff47; the user:
+  "can we have the math in KaTeX? (not plain numbers…)", "use your judgement about what counts as a
+  plain number"): exponents, Greek symbols, norms, the binary fields (written `\mathbb{F}_{2^n}`
   throughout, GF dropped at the user's request), the attempts, openings and BKZ expressions are in
   `$…$`; counts, times, sizes, rates and ranks stay plain, as do the data labels. mdbook-katex
   renders them inside the included HTML block (tested with a marker: katex runs after links). The
@@ -2957,28 +2965,29 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   replaces `th .sym`. The conversion was work/tex-prose.py (a hand list of the composite expressions
   plus patterns); checked by counting formulas and leftover dollar signs on both pages
   (work/firefox-math.py) and by screenshots. A FIGURE MARKER NEVER SITS INSIDE A MATH SPAN
-  (d403159): the zero-knowledge note's thirteen markers inside `$2^{…}$` had rendered the comment
-  text literally since the 03:43 change (the user: "where are the figure markers in $...$?"); the
-  twelve figures that stand as powers of two carry the whole span through tex_pow2 (note_cs_bound,
-  note_sigma, note_z2, note_zinf, note_beta, note_ntts, note_pointwise, note_mults, note_word_mults,
-  mask_rounded_divergence, mask_double_undecided, mask_double_undecided_folds), the note's and the
-  page's markers wrap the span, and the relation sits in its own `$\le$` or `$\approx$`. HEADINGS IN
-  THE BOOK (546c458; the user: clicking a section title gave no link or » cue): the book writer
-  wraps each h2 and h3's text in `<a class="header" href="#id">` as mdbook does for Markdown
-  headings, with `#pareto a.header { color: inherit }`; that also put the section outline in the
-  sidebar (the user: "great"). WORDING (c746056, be37f4f; the user): Kishu's merge paragraph is
-  three (the BLAKE3 accounting with the range check, the arithmetic over the extension, the Poseidon
-  option and the consequence), "Kishu's merge is Akita's", the projection zero-knowledge sentence
-  says what the projection reveals and the draft-certificates remark is its own paragraph, the
-  naming sentence links the breed's Wikipedia article, "the merge prover does 2.9 to 3.3 times less
-  work", the reference to an earlier version of the page is gone, and the Pasta-requirement list has
-  "relation, limbs" and "relation, fingerprint" as separate entries. The user asked where the WHIR
-  zero-knowledge sentence's 30.9 and 37.5 kbytes come from: they are the plain WHIR baseline of
-  Plonky3's zk_overhead benchmark run on 2026-10-15 (entry above; work/plonky3-zk-overhead.log), at
-  100 bits under the capacity bound with 16 bits of grinding over KoalaBear's quintic extension,
-  well below the page's floors; the sentence serves only the additive 73 kbytes. Artifact v167.
-  STATE: main at this entry, unpushed from 8d7efa7 (the user pushes).
-- 14:19 UTC, addendum: CITATIONS AND REFERENCES (bc3d34d; the user: References a level higher;
+  (d403159a4a1e): the zero-knowledge note's thirteen markers inside `$2^{…}$` had rendered the
+  comment text literally since the 03:43 change (the user: "where are the figure markers in
+  $...$?"); the twelve figures that stand as powers of two carry the whole span through tex_pow2
+  (note_cs_bound, note_sigma, note_z2, note_zinf, note_beta, note_ntts, note_pointwise, note_mults,
+  note_word_mults, mask_rounded_divergence, mask_double_undecided, mask_double_undecided_folds), the
+  note's and the page's markers wrap the span, and the relation sits in its own `$\le$` or
+  `$\approx$`. HEADINGS IN THE BOOK (546c4580ecd8; the user: clicking a section title gave no link
+  or » cue): the book writer wraps each h2 and h3's text in `<a class="header" href="#id">` as
+  mdbook does for Markdown headings, with `#pareto a.header { color: inherit }`; that also put the
+  section outline in the sidebar (the user: "great"). WORDING (c7460561b1d4, be37f4feed67; the
+  user): Kishu's merge paragraph is three (the BLAKE3 accounting with the range check, the
+  arithmetic over the extension, the Poseidon option and the consequence), "Kishu's merge is
+  Akita's", the projection zero-knowledge sentence says what the projection reveals and the
+  draft-certificates remark is its own paragraph, the naming sentence links the breed's Wikipedia
+  article, "the merge prover does 2.9 to 3.3 times less work", the reference to an earlier version
+  of the page is gone, and the Pasta-requirement list has "relation, limbs" and "relation,
+  fingerprint" as separate entries. The user asked where the WHIR zero-knowledge sentence's 30.9 and
+  37.5 kbytes come from: they are the plain WHIR baseline of Plonky3's zk_overhead benchmark run on
+  2026-10-15 (entry above; work/plonky3-zk-overhead.log), at 100 bits under the capacity bound with
+  16 bits of grinding over KoalaBear's quintic extension, well below the page's floors; the sentence
+  serves only the additive 73 kbytes. Artifact v167. STATE: main at this entry, unpushed from
+  8d7efa746446 (the user pushes).
+- 14:19 UTC, addendum: CITATIONS AND REFERENCES (bc3d34d1afa9; the user: References a level higher;
   "there are plain text citations such as (ePrint 2026/2583) that should be reference citations";
   "the zero-knowledge note's section references can be made into links (when in the book)"):
   References is an h2; every plain-text citation on the page is a bracketed key in the style of the
@@ -2992,33 +3001,33 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   note's headings (mdbook_id reproduces mdbook's rule, checked against the built ids; ten links, one
   to the chapter itself, which replaced the page's only direct link into the note, dead on the
   standalone); the standalone shows them as text. work/cite-prose.py did the rewrite. Checked: every
-  link's target exists in the built book, a click lands on "5.3 A worked example". WORDING (bc3d34d,
-  fe1c516; the user): "The rule counts the first three (native and the two relation variants)"; the
-  binary-groups paragraph says the 80,000 word multiplications per Pasta gate are the recovery
-  circuit's cost in that family and that the family would suit an application that is a Boolean
-  circuit in its own right, such as Flock's hash batches (the user: "what boolean application?").
-  Artifact v168. STATE: main at this entry, unpushed from 8d7efa7 (the user pushes); about 52
-  commits.
-- 14:29 UTC, addendum: SUBSECTIONS (a0509a1; the user: "the Zero knowledge section should be split
-  into subsections", "in particular, the three things referred to by 'Three things set it.' should
-  be subsections", "paragraph anchors might be needed in some cases, but only where it doesn't make
-  more sense as a subsection"). Zero knowledge (h3) has h4s Akita's mask, Pedersen-IPA, WHIR and
-  FRI, the F2 family, Kishu (with h5s The sampler, The width of the mask, The transaction's shape)
-  and BitZ; "rejection sampling" in its first paragraph is a noteref to the note's §2; "explained
-  below" links to the width subsection. Kishu has h4s Digits and constraints, Pasta multiplication
-  by two routes, The merge, Costs at rank 17, The recovery circuit, Zero knowledge and status,
-  LaBinius; Transaction prover has The application in each arithmetization, The masking fold,
-  Results. The Pasta-as-a-requirement list links each approach to its section (Pedersen-IPA, Akita,
-  WHIR, the limb hybrid, the two routes, BitZ, the application costs, the F2 family, the binary
-  groups; the user: the list "should itself link to the detailed explanations for each approach"),
-  and the Transaction prover's emulation sentence refers to that list (the user). The standalone
-  styles h4 and h5; the book drops those rules and gives the headings header links (write_book_files
-  handles h2 to h5). Checked: every in-page link on both pages has a target, 57 headings with header
-  links in the book, no KaTeX errors. Artifact v169. STATE: main at this entry, unpushed from
-  8d7efa7 (the user pushes).
-- 15:14 UTC, addendum: TACHYON NODES OFF PASTA: BIT-LEVEL GATES PRICED AS BITS (4f44829; the user,
-  on "the remaining gates are taken as Pallas multiplications, an overstatement where a gate only
-  checks a bit": "Isn't that potentially quite a large error?"; yes). A node's gates beyond its
+  link's target exists in the built book, a click lands on "5.3 A worked example". WORDING
+  (bc3d34d1afa9, fe1c51616939; the user): "The rule counts the first three (native and the two
+  relation variants)"; the binary-groups paragraph says the 80,000 word multiplications per Pasta
+  gate are the recovery circuit's cost in that family and that the family would suit an application
+  that is a Boolean circuit in its own right, such as Flock's hash batches (the user: "what boolean
+  application?"). Artifact v168. STATE: main at this entry, unpushed from 8d7efa746446 (the user
+  pushes); about 52 commits.
+- 14:29 UTC, addendum: SUBSECTIONS (a0509a1f89ca; the user: "the Zero knowledge section should be
+  split into subsections", "in particular, the three things referred to by 'Three things set it.'
+  should be subsections", "paragraph anchors might be needed in some cases, but only where it
+  doesn't make more sense as a subsection"). Zero knowledge (h3) has h4s Akita's mask, Pedersen-IPA,
+  WHIR and FRI, the F2 family, Kishu (with h5s The sampler, The width of the mask, The transaction's
+  shape) and BitZ; "rejection sampling" in its first paragraph is a noteref to the note's §2;
+  "explained below" links to the width subsection. Kishu has h4s Digits and constraints, Pasta
+  multiplication by two routes, The merge, Costs at rank 17, The recovery circuit, Zero knowledge
+  and status, LaBinius; Transaction prover has The application in each arithmetization, The masking
+  fold, Results. The Pasta-as-a-requirement list links each approach to its section (Pedersen-IPA,
+  Akita, WHIR, the limb hybrid, the two routes, BitZ, the application costs, the F2 family, the
+  binary groups; the user: the list "should itself link to the detailed explanations for each
+  approach"), and the Transaction prover's emulation sentence refers to that list (the user). The
+  standalone styles h4 and h5; the book drops those rules and gives the headings header links
+  (write_book_files handles h2 to h5). Checked: every in-page link on both pages has a target, 57
+  headings with header links in the book, no KaTeX errors. Artifact v169. STATE: main at this entry,
+  unpushed from 8d7efa746446 (the user pushes).
+- 15:14 UTC, addendum: TACHYON NODES OFF PASTA: BIT-LEVEL GATES PRICED AS BITS (4f44829a56dc; the
+  user, on "the remaining gates are taken as Pallas multiplications, an overstatement where a gate
+  only checks a bit": "Isn't that potentially quite a large error?"; yes). A node's gates beyond its
   permutations and window selections were all priced as Pallas multiplications (1,100 Goldilocks
   gates, 510 Kishu digits, 120,000 AND gates each), yet 55 to 64 percent of every step is that
   remainder and most of it is bit-level: the scalars' bit checks (3 a window), the digest canonicity
@@ -3043,48 +3052,48 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   padding tachygram, Spend Action the proof authorizing key, the randomizer and the action digest,
   Output Action the randomizer and the digest, Fee Fuse the fee blind, the fee digest, the change
   commitment and a fourth not named in the statements note. Artifact v170. STATE: main at this
-  entry, unpushed from 8d7efa7 (the user pushes).
+  entry, unpushed from 8d7efa746446 (the user pushes).
 - 15:23 UTC, addendum: the width subsection's sensitivity sentence quotes Karney's rate alone
-  (70ae607): after the Tachyon change the 100 ns range coincided with Karney's (91 to 260), so the
-  100 ns optimum figures are no longer defined (the fast rate itself stays, for the sampler
+  (70ae607fdfc8): after the Tachyon change the 100 ns range coincided with Karney's (91 to 260), so
+  the 100 ns optimum figures are no longer defined (the fast rate itself stays, for the sampler
   subsection's 2.19 s). The user asked whether "48 keeps nine slices … within 2.8 percent … and
   within 6.5 percent at Karney's" still holds: it does; the claim alpha_page_near_optimum passed and
   `--figures` shows the worst cases are still the path shapes (2 paths at the page's sampler, 1 path
   at Karney's), the Tachyon shapes being within 2 percent at the page's sampler and 6.4 at Karney's
-  (16 tachyactions). Artifact v171. STATE: main at this entry, unpushed from 8d7efa7 (the user
+  (16 tachyactions). Artifact v171. STATE: main at this entry, unpushed from 8d7efa746446 (the user
   pushes).
-- 22:32 UTC, addendum: THE FEE FUSE STEP, READ OFF TACHYON'S CODE (448d899; the user: "please check
-  the fee fuse step"). `FeeFuse::witness` (crates/tachyon/src/stamp/proof/stamp.rs at 73031f7) runs
-  three sponges: `feemax_blind` inside `Note::cv_feemax` (gadgets/note.rs), `fee_digest`, and the
-  change note's `commitment`; Ragu's circuit sponge (ragu_primitives poseidon/mod.rs) permutes only
-  when four absorbed elements are followed by a fifth or by a squeeze, so each tagged hash of at
-  most four elements is one permutation, and a nullifier group (two absorbed, four squeezed) is one
-  too. The step's multiplications are two: `R_BASE.mul_digest` of the derived blind (255 bits,
-  canonical) and `FEE_V_BASE.mul_amount` of the 51-bit slack onto the blind point; the maximum-money
-  term is a constant point. So TACHYON_STEPS["FeeFuse"] is (1934, 3, 102, 4), not (1934, 4, 187, 4),
-  and keep/tachyon-statements.md's cost table row is corrected with a note on the sponge. The other
-  steps' counts match the code (SpendBind two nullifier groups and two multiplications, SpendAction
-  three sponges and one, OutputBind two and two, OutputAction two and one). Results: a node is 6 to
-  8 Goldilocks steps of rank 17 (the bound 27 to 39), 5 to 7 Boolean; two tachyactions 4.53 s over
-  Goldilocks in 35 steps (was 5.30 in 41), the F2 family 4.69 s in 30 (was 5.48 in 35); sixteen over
-  Goldilocks 29.0 s; the Karney-rate zk optima 64 to 260. Artifact v172. STATE: main at this entry;
-  everything through f9e3359 was pushed by the user at about 15:20 UTC; 448d899 and this entry are
-  unpushed.
+- 22:32 UTC, addendum: THE FEE FUSE STEP, READ OFF TACHYON'S CODE (448d89928af4; the user: "please
+  check the fee fuse step"). `FeeFuse::witness` (crates/tachyon/src/stamp/proof/stamp.rs at
+  73031f7a57bd) runs three sponges: `feemax_blind` inside `Note::cv_feemax` (gadgets/note.rs),
+  `fee_digest`, and the change note's `commitment`; Ragu's circuit sponge (ragu_primitives
+  poseidon/mod.rs) permutes only when four absorbed elements are followed by a fifth or by a
+  squeeze, so each tagged hash of at most four elements is one permutation, and a nullifier group
+  (two absorbed, four squeezed) is one too. The step's multiplications are two: `R_BASE.mul_digest`
+  of the derived blind (255 bits, canonical) and `FEE_V_BASE.mul_amount` of the 51-bit slack onto
+  the blind point; the maximum-money term is a constant point. So TACHYON_STEPS["FeeFuse"] is (1934,
+  3, 102, 4), not (1934, 4, 187, 4), and keep/tachyon-statements.md's cost table row is corrected
+  with a note on the sponge. The other steps' counts match the code (SpendBind two nullifier groups
+  and two multiplications, SpendAction three sponges and one, OutputBind two and two, OutputAction
+  two and one). Results: a node is 6 to 8 Goldilocks steps of rank 17 (the bound 27 to 39), 5 to 7
+  Boolean; two tachyactions 4.53 s over Goldilocks in 35 steps (was 5.30 in 41), the F2 family 4.69
+  s in 30 (was 5.48 in 35); sixteen over Goldilocks 29.0 s; the Karney-rate zk optima 64 to 260.
+  Artifact v172. STATE: main at this entry; everything through f9e33597131b was pushed by the user
+  at about 15:20 UTC; 448d89928af4 and this entry are unpushed.
 - 22:42 UTC, addendum: the Rank section's "Mostly the field choice trades" sentence is "The more
   significant trade is the field choice: a smaller field buys fewer bytes and less prover commitment
-  work at the cost of more atoms absorbed per merge" (cf4a779; the user: odd wording). Artifact
-  v173. STATE: main at this entry; 448d899 and after are unpushed.
-- 22:49 UTC, addendum: the book's table headings are in `--fg` (a6c3128; the user: low-contrast in
-  rust, navy and ayu, nearly invisible in coal, since `--muted` maps to mdbook's `--icons`); checked
-  in the four themes with work/firefox-tables-th.py; the standalone is unchanged, artifact v174.
-  STATE: main at this entry; 448d899 and after are unpushed.
+  work at the cost of more atoms absorbed per merge" (cf4a779bf244; the user: odd wording). Artifact
+  v173. STATE: main at this entry; 448d89928af4 and after are unpushed.
+- 22:49 UTC, addendum: the book's table headings are in `--fg` (a6c312843122; the user: low-contrast
+  in rust, navy and ayu, nearly invisible in coal, since `--muted` maps to mdbook's `--icons`);
+  checked in the four themes with work/firefox-tables-th.py; the standalone is unchanged, artifact
+  v174. STATE: main at this entry; 448d89928af4 and after are unpushed.
 - 22:53 UTC, addendum: the frontier table's accent bar on each row's first cell now runs through the
-  header too (64545ee; the user: the header's left edge was a lighter colour; "that's better").
-  Artifact v175. STATE: main at this entry; 448d899 and after are unpushed.
+  header too (64545eeeb7d9; the user: the header's left edge was a lighter colour; "that's better").
+  Artifact v175. STATE: main at this entry; 448d89928af4 and after are unpushed.
 
 ## 2026-11-20 23:20 UTC: the mask sampler measured
 
-- THE SAMPLER'S RATE IS MEASURED (ae3ec50; the user: "sampler first. I'll plug in to mains").
+- THE SAMPLER'S RATE IS MEASURED (ae3ec50ead3f; the user: "sampler first. I'll plug in to mains").
   scripts/sampler-bench.c, plain C with no dependencies: ChaCha20 (RFC 8439, scalar) or, with a
   fourth argument `aes`, AES-128-CTR through CommonCrypto (macOS; the M4's AES instructions); two
   53-bit uniforms a Box–Muller pair in doubles; Sheppard's correction σ' = σ − 1/(24σ); the scaling;
@@ -3106,23 +3115,23 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   sentence); the optimum width for the recovery circuit 91 (was 76), the page's optima 45 to 130,
   the recovery band 27 to 360, 48 within 2.5 percent at the page's sampler. HLS18's 7.7 to 13 ns on
   a 2014 Haswell is quoted beside the measurement. Artifact v176. STATE: main at this entry;
-  everything through b4ab849 pushed; ae3ec50 and this entry unpushed. PENDING: the user's review of
-  the soundness note; the 2026-11-14 open modelling questions; the Pasta-claims recovery row's
-  BLAKE3 figure; the hash-based rows' PIOP verifiers in their merges; the readability pass over the
-  40-to-59-word sentences; classifying the Tachyon nodes' remaining gates from Ragu's synthesis
-  analysis, if the counting adapter can tell a bit check from a multiplication.
+  everything through b4ab849bd3a8 pushed; ae3ec50ead3f and this entry unpushed. PENDING: the user's
+  review of the soundness note; the 2026-11-14 open modelling questions; the Pasta-claims recovery
+  row's BLAKE3 figure; the hash-based rows' PIOP verifiers in their merges; the readability pass
+  over the 40-to-59-word sentences; classifying the Tachyon nodes' remaining gates from Ragu's
+  synthesis analysis, if the counting adapter can tell a bit check from a multiplication.
 - 23:31 UTC, addendum: the Pasta-claims recovery row's BLAKE3 figure, pending since 2026-11-14, is
-  on the page (1523b1f): tx_recovery_q64_blake3_s = 387 s at rank 17 under the default trees, beside
-  the 142 s with Poseidon, from best_for("pasta_q64", "recovery", "blake3", hashes="blake3").
-  Artifact v177. STATE: main at this entry; ae3ec50 and after unpushed.
-- 23:39 UTC, addendum: THE READABILITY PASS (11494ab; the user: "3 first, then your suggested
+  on the page (1523b1f43e4c): tx_recovery_q64_blake3_s = 387 s at rank 17 under the default trees,
+  beside the 142 s with Poseidon, from best_for("pasta_q64", "recovery", "blake3", hashes="blake3").
+  Artifact v177. STATE: main at this entry; ae3ec50ead3f and after unpushed.
+- 23:39 UTC, addendum: THE READABILITY PASS (11494abfd5e4; the user: "3 first, then your suggested
   order"): of the 84 sentences of 40 to 59 words in the prose, 55 that joined a claim to a
   consequence or a qualification were split at the joint by exact fragment edits
   (work/split-sentences.py; one fragment had to carry the limb-hybrid link); the 35 left and the 6
   of 60 or more are enumerations of parallel values or cases, kept whole. The claims' markers wrap
   the split sentences as before and every check passes. Artifact v178. STATE: main at this entry;
-  everything through f426b3f pushed.
-- 00:02 UTC, addendum: THE HASH-BASED MERGES VERIFY THEIR PIOPs (3e24191).
+  everything through f426b3f71d94 pushed.
+- 00:02 UTC, addendum: THE HASH-BASED MERGES VERIFY THEIR PIOPs (3e241918bce0).
   f2_piop_verifier_mults(log_bits) = 4 × (2 log N + 3 log2(BLAKE3_ANDS)) field multiplications an
   input (the zerocheck, the lincheck and a sum-check per base matrix of one compression's R1CS, in
   place of the native verifier's own evaluation of the small matrices, which a circuit should
@@ -3149,19 +3158,19 @@ orchard/work/bench-0.16/bench-*-asm.log, ragu/work/bench-fuse-asm.log.
   bit-level Karatsuba recursion a 35-bit product costs as much as a 64-bit one; with schoolbook on
   the extra bits it is about 444 AND gates and Toom-4 at 128 bits about 2,943, still above
   Karatsuba. The constants stay. Artifact v179. STATE: main at this entry; everything through
-  f426b3f pushed. NEXT (the user): pause ragu-pcs for FROST analysis. PENDING: the user's review of
-  the soundness note; the 2026-11-14 open modelling questions (the Pasta-claims rows' claim-field
-  sum-check, witness generation, the aggregator's opening and compression, phone parallelism);
-  classifying the Tachyon nodes' remaining gates from Ragu's synthesis analysis.
-- 00:06 UTC, addendum: TOOM-3 AT 192 BITS after all (d8f091d; the user: "it's worth accounting for
-  Toom-3 being slightly better at 192-bit"): CLMUL_ANDS (was KARATSUBA_ANDS) prices a 192-bit (and
-  191-bit) carry-less product at 3 × 729 + 2 × (729 + 2 × 2 × 64 + 4) = 4,165 AND gates, Toom-3's
-  five products (three of 64 bits at 0, 1 and ∞, two of 66 bits at x and x + 1) against the
+  f426b3f71d94 pushed. NEXT (the user): pause ragu-pcs for FROST analysis. PENDING: the user's
+  review of the soundness note; the 2026-11-14 open modelling questions (the Pasta-claims rows'
+  claim-field sum-check, witness generation, the aggregator's opening and compression, phone
+  parallelism); classifying the Tachyon nodes' remaining gates from Ragu's synthesis analysis.
+- 00:06 UTC, addendum: TOOM-3 AT 192 BITS after all (d8f091d5c4dc; the user: "it's worth accounting
+  for Toom-3 being slightly better at 192-bit"): CLMUL_ANDS (was KARATSUBA_ANDS) prices a 192-bit
+  (and 191-bit) carry-less product at 3 × 729 + 2 × (729 + 2 × 2 × 64 + 4) = 4,165 AND gates,
+  Toom-3's five products (three of 64 bits at 0, 1 and ∞, two of 66 bits at x and x + 1) against the
   three-limb Karatsuba's six, 4,374; 128 and 256 bits stay Karatsuba. The F2 recursion rows' merges
   fall a little (the 192-bit design 87 million witness bits at rate 1/8, was 89; the 191-bit 133,
-  was 137), two tachyactions 5.05 s. The PIOP commit is 3e24191 after the Pasta note's refreshed
-  figures were folded in. Artifact v180. STATE: main at this entry; everything through f426b3f
-  pushed; the five commits after it unpushed.
+  was 137), two tachyactions 5.05 s. The PIOP commit is 3e241918bce0 after the Pasta note's
+  refreshed figures were folded in. Artifact v180. STATE: main at this entry; everything through
+  f426b3f71d94 pushed; the five commits after it unpushed.
 
 ## 2026-11-21 05:10 UTC: the hardware wallet's part of the recovery statement as applications
 
@@ -3266,7 +3275,7 @@ QR channel, and how the signature of knowledge is argued. New figures: `qk_z_flo
 floor), `leansphincs_pruned_sig_bytes` (4,276), `leansphincs_ethereum_bytes` (7,740),
 `sok_second_preimage_pct` (63) and `sok_loss_factor` (3.2); claims `qk_qr_channel_too_big`
 and `sok_loss_small`. The opening and decider extrapolations are floored at the planner's
-smallest geometry (43a0268): the decider's line, fitted at 2^27 bits, went negative at a
+smallest geometry (43a0268b973a): the decider's line, fitted at 2^27 bits, went negative at a
 one-compression leaf.
 
 The signature-of-knowledge section: a proof of knowledge of a preimage would be replayed, and
@@ -3301,7 +3310,7 @@ commit and open times per bit, the open time standing in for the fold's sum-chec
 accumulation_prover of its own, so it never paid the fold's sum-checks over the K groups that
 the lattice rows pay (accumulation_sumchecks, 11 field multiplications per accumulator digit per
 merge, which for Kishu at rank 22 is 554M of the 708M word multiplications a merge costs,
-against 141M of merge commitments and 14M of merge PIOP). Fixed (830529c): the per-bit cost is
+against 141M of merge commitments and 14M of merge PIOP). Fixed (c87382c62218): the per-bit cost is
 the commit alone (9.7 word multiplications) plus Flock's PIOP, and the accumulation prover
 adds the fold's sum-checks over the six groups at the binary field's multiplication cost.
 
@@ -3365,7 +3374,7 @@ if a degree-2 proof system could express it, and it cannot without the intermedi
 STATE: the model carries UNCOMMITTED edits for two new transaction applications; the template
 has not been edited for them yet, so `python pareto-model.py` will report their figures as
 unused until the paragraph and options below exist. Everything before this entry is committed
-(eb88548 is the last commit; four commits after a49be05 are unpushed).
+(eb885484e6d0 is the last commit; four commits after a49be05e2e2a are unpushed).
 
 The user's sketch, to price for two inputs and two outputs: a spend protocol with no Pasta
 arithmetic. A note commitment is a BLAKE3 hash of the note's four fields (128 bytes, two
@@ -3405,7 +3414,7 @@ figures. The alpha-sweep claim (alpha_page_near_optimum) covers every page appli
 ## 2026-11-21 17:01 UTC: Zoodles named and rebuilt on Tachyon's architecture; the BLAKE3 AND counts split
 
 The user named the Pasta-free sketch Zoodles, after the pasta-free noodle, and the model's
-keys are `zoodles_*` (bc26c38 priced the first cut: two inputs by preimage or leanSPHINCS,
+keys are `zoodles_*` (bc26c38fbcb1 priced the first cut: two inputs by preimage or leanSPHINCS,
 two outputs, a Merkle path in each spend; 1.18M Kishu digits, 0.398 s with zero knowledge at
 rank 19 against 14.1M and 1.77 s).
 
@@ -3415,7 +3424,7 @@ carried 512 finalisation XORs. Flock's paper (§4.1) lays a batch out as a stack
 per-instance blocks of 2^m0 committed bits, and a BLAKE3 compression's 6,944 carries (31 per
 32-bit addition) and 896 input bits fit a block of 2^13, which is where 8,192 came from; the
 paper's 82.1k compressions a second is at that layout, and the 1.5 × 2^14 Keccak batches are
-three permutations packed per block of 2^17. Commit c1d85d5: `BLAKE3_ANDS_PADDED` = 8,192
+three permutations packed per block of 2^17. Commit c1d85d59a7b7: `BLAKE3_ANDS_PADDED` = 8,192
 where the count is Flock's witness or hypercube (the per-bit rate from the measured batches,
 the base matrix's 13 sum-check rounds, the F2 merges' hashes, BitZ's HASH_BITS, the
 Boolean-over-Akita merge's transcript hashing); `BLAKE3_ANDS` = 7 × 8 × 4 × 32 = 7,168 for the
@@ -3427,7 +3436,7 @@ Boolean unit (hash_app_cost leaves them free there), and Flock's block padding o
 applications (4.5 percent for BLAKE3, about one for BLAKE2s at three per 2^15, 8.5 for Keccak
 at three per 2^17).
 
-Tachyon's membership technique, from the source at 73031f7 (stamp/proof/spendable.rs,
+Tachyon's membership technique, from the source at 73031f7a57bd (stamp/proof/spendable.rs,
 evidence.rs): no Merkle path over note commitments in a spend. The spendable header is
 (cm, epoch, anchor); SpendableInit opens the creation stamp's tachygram-set polynomial at cm
 and enforces zero and folds the anchor (a Poseidon hash chain over the stamps' bridge hashes);
@@ -3443,7 +3452,7 @@ in a post-quantum proof system, not a post-quantum protocol.
 
 The user: a post-quantum Tachyon with the set commitments as the PCS's own and BLAKE3 for
 the plain hashes, plus the dynamic fee, is what Zoodles is; the simpler Merkle-path version
-stays as a note that it still beats Tachyon on the transaction prover. Commit 70cd427:
+stays as a note that it still beats Tachyon on the transaction prover. Commit 613210547aea:
 Zoodles is Tachyon's tree without the rerandomization (12 nodes for two spends and two
 outputs), priced per node as BLAKE3 compressions, roots or products of set polynomials,
 openings at the challenge and bits (ZOODLES_NODES): a spend's bind step derives two epoch
@@ -3501,17 +3510,17 @@ segments, bucket openings) is the real price of dropping the path and is not mod
 Zoodles' sighash binding for the preimage route is the signature-of-knowledge argument of the
 hardware-wallets chapter.
 
-STATE: main at this entry's commit; eight commits after a49be05 unpushed (c87382c, 71fa025,
-c6cbbf3, eb88548, 845248c, bc26c38, c1d85d5, 70cd427, and this one). PENDING: as before
-(the soundness note's review, the 2026-11-14 modelling questions, the Tachyon gate
-classification, k-ary merges, Kishu with binary groups, the lattice estimator on the 5,000-bit
-padding, the host's zk-layer merge for the three-way fold, the linking commitment in qk, an
-MPCitH row), plus the Zoodles assumptions above and the Boolean unit's input bits and block
+STATE: main at this entry's commit; eight commits after a49be05e2e2a unpushed (c87382c62218,
+71fa0255222c, c6cbbf343b11, eb885484e6d0, 845248cb29db, bc26c38fbcb1, c1d85d59a7b7, 613210547aea,
+and this one). PENDING: as before (the soundness note's review, the 2026-11-14 modelling questions,
+the Tachyon gate classification, k-ary merges, Kishu with binary groups, the lattice estimator on
+the 5,000-bit padding, the host's zk-layer merge for the three-way fold, the linking commitment in
+qk, an MPCitH row), plus the Zoodles assumptions above and the Boolean unit's input bits and block
 padding.
 
 ## 2026-11-21 17:50 UTC: the lineage step as an application; the frontier collapse checked; leanSPHINCS pruning
 
-The user asked for the wallet's witness update as an application (521490d, `zoodles_epoch`):
+The user asked for the wallet's witness update as an application (eb48d54261c3, `zoodles_epoch`):
 one note's lineage advanced one epoch of 4,096 blocks (3.6 days at 75 s), Tachyon's UnspentLift
 read from stamp/proof/pool.rs and qr.rs. The step takes the epoch's bucket proof as its right
 input (a bucket: one quadratic-residue profile's share of the epoch's tachygrams, at most 2^13
@@ -3576,7 +3585,7 @@ matter far less than the signature: per spend 33 BLAKE3 compressions against 298
 in count and 12.8× in digits; in time the two paths add 0.18 s and the two signatures 1.55 s
 to the Kishu zk transaction; a BLAKE3-based leanSPHINCS would still be 9× the path.
 
-STATE: main at this entry's commit; eleven commits after a49be05 unpushed (through 521490d
+STATE: main at this entry's commit; eleven commits after a49be05e2e2a unpushed (through eb48d54261c3
 and this one). Artifact version 192. PENDING: as the previous entry, plus: the lineage's
 rank coupling with the spend (bucket size as a parameter), the sorted-tree exclusion proof as
 an alternative lineage, the bind/lift/fuse steps per spend, the Boolean unit's input bits and
@@ -3601,7 +3610,7 @@ is unchanged (its measures are bytes, prover and atoms, where no hash-based row 
 by a lattice row). Artifact version 193. The commit's sentence on the ranking was reworded
 at the user's request for its mixed commas.
 
-STATE: main at this entry's commit; thirteen commits after a49be05 unpushed.
+STATE: main at this entry's commit; thirteen commits after a49be05e2e2a unpushed.
 
 ## 2026-11-21 18:18 UTC: the changes needed as the third dominance requirement; Oxford commas
 
@@ -3618,10 +3627,10 @@ frontier table has 58 overall rows (57 with the assumption axis alone) and 8 fam
 model's own printout rose to 9 Pedersen-IPA, 210 post-quantum and 234 zero-knowledge frontier
 points. The user asked for Oxford commas in lists (the commit message's "Pasta support, and the
 assumption"); the earlier commits' lists and this file's were fixed by fixups folded in with an
-autosquash rebase from c1d85d5, and the model's and page's rule comments reworded to shorter
+autosquash rebase from c1d85d59a7b7, and the model's and page's rule comments reworded to shorter
 sentences. Artifact version 194.
 
-STATE: main at this entry's commit; fifteen commits after a49be05 unpushed.
+STATE: main at this entry's commit; fifteen commits after a49be05e2e2a unpushed.
 
 ## 2026-11-21 18:52 UTC: the transaction prover on both measures
 
@@ -3643,13 +3652,13 @@ headless Chrome and Firefox (work/firefox-errors.py, work/firefox-txapps.py, whi
 three states) show no errors. The user: "it's now possible to see which schemes favour
 particular transaction types". Artifact version 196.
 
-STATE: main at this entry's commit; everything through 1388a24 was pushed by the user; the
+STATE: main at this entry's commit; everything through 1388a24e6456 was pushed by the user; the
 two commits after it are unpushed.
 
 ## 2026-11-21 19:33 UTC: prose revisions around the frontier and the measures
 
 A round of wording changes at the user's requests, after the two application lists landed
-(a7993f2), squashed into one commit at the user's request:
+(a7993f221d2e), squashed into one commit at the user's request:
 
 - The lede's paragraph on a point's coordinates, the settings, the two frontiers and the
   unticked families moved under the plot, headed "The frontier plot" (id `frontiers`, so the
@@ -3674,7 +3683,7 @@ A round of wording changes at the user's requests, after the two application lis
 
 Artifact version 204.
 
-STATE: main at this entry's commit; everything through 2f83321 was pushed by the user; the two
+STATE: main at this entry's commit; everything through 2f83321b106a was pushed by the user; the two
 commits after it are unpushed.
 
 ## 2026-11-21 19:47 UTC: the masked accumulator and the memory measure
@@ -3686,7 +3695,7 @@ a digit; the two figures in that sentence are the zero-knowledge note's digit ve
 masked slices packed at 3 bits a base-8 digit, so the sentence now says what the measure counts
 and that both figures are in digit slices (the commit before this one). Artifact version 206.
 
-STATE: main at this entry's commit; everything through dde4643 was pushed by the user; the two
+STATE: main at this entry's commit; everything through dde4643c1618 was pushed by the user; the two
 commits after it are unpushed.
 
 ## 2026-11-21 19:56 UTC: the statements of what is not modelled
@@ -3700,7 +3709,7 @@ estimator's dimensions for free; in the notes files, the planner's two statement
 wrong:
 
 - The Boolean-over-Akita row's merge left out the Flock PIOP verifier "as for the F2 family",
-  but the F2 family's merge has counted it since 3e24191. The merge now counts the two inputs'
+  but the F2 family's merge has counted it since 3e241918bce0. The merge now counts the two inputs'
   verifiers at a fixed point of its own size (bits_akita_merge_parts): 1.5M of 4.1M AND gates
   (was 2.7M), 6.9 times fewer than the F2 ARC merge at rate 1/8 (the "a ninth" claim is now a
   figure with a smaller-than claim); the row's prover 5e7, decider 5.34 ms, proof 85 kbytes,
@@ -3717,7 +3726,7 @@ Also: the Tachyon section's per-note sentence points to the Zoodles lineage step
 counterpart; two sentences describing the Boolean row's fold as a change describe the present.
 Artifact version 207.
 
-STATE: main at this entry's commit; everything through dde4643 was pushed by the user; the four
+STATE: main at this entry's commit; everything through dde4643c1618 was pushed by the user; the four
 commits after it are unpushed.
 
 ## 2026-11-21 21:01 UTC: why zero knowledge is dear in Kishu; the stage groups; Akita's groups; the Neo paper
@@ -3750,7 +3759,7 @@ separately because a challenge is drawn between them, plus one batch of every st
 witness (Akita opens a batch at the cost of one). In Ragu the trace r(X) = a(X) + … + f(X) splits
 by wire position; a stage holds its values at the a and d wires of its reserved gates (two a
 gate, `stage_gates`), zero elsewhere, and bonding circuits enforce the non-overlap; so a stage's
-zeros are structural and public. Sizes from Ragu 8109a41c (`values()` of each native stage), for
+zeros are structural and public. Sizes from Ragu 8109a41cc6b5 (`values()` of each native stage), for
 the Standard profile (2 online polynomials, 6 online queries, 39 unified wires, 4 binders, 23
 fixed and 48 rx polynomials, 28 fixed and 53 internal circuits with the walk's 25 steps, 103
 claims in 15 fold groups of 7, sponge width 5): at header 9, preamble 2 × (3·9 + 12 + 1 + 39) =
@@ -3790,21 +3799,21 @@ accumulator at 27 bits a coordinate as the zk rows' memory, with the text rewrit
 the zero-knowledge figures and claims. Probes: work/zk-parts-probe.py, work/frontier-probe.py;
 the Neo text at work/2026-242.txt.
 
-STATE: main at this entry's commit; everything through dde4643 was pushed by the user; the five
+STATE: main at this entry's commit; everything through dde4643c1618 was pushed by the user; the five
 commits after it are unpushed.
 
 ## 2026-11-21 23:54 UTC: the accumulator's length, the leaf handoff, the digest, peak fuse memory, the width
 
-Nine commits after 385528c, ed01f37 to 737e690, all on main.
+Nine commits after 385528c39bd3, ed01f37998fb to 737e69012e42, all on main.
 
-- **The Akita paper has a reference key**, [DBK+26] (ed01f37).
-- **The stage groups are priced at their support** (fc896ed). A stage holds its values at the
+- **The Akita paper has a reference key**, [DBK+26] (ed01f37998fb).
+- **The stage groups are priced at their support** (fc896ed51e0a). A stage holds its values at the
   wires of its reserved gates and is zero elsewhere, so what is committed and folded is its
   support: 584 values at header 9 (STAGE_VALUES; preamble 2 × (3·9 + 12 + 1 + 39), query 172,
-  eval 122, inner error 90, outer error 42, from Ragu 8109a41c), a claim-field element each (two
+  eval 122, inner error 90, outer error 42, from Ragu 8109a41cc6b5), a claim-field element each (two
   coefficients over Goldilocks, 128 bits in Kishu and the binary groups). Akita's grouped opening
   admits groups of different dimensions ([DBK+26], §5).
-- **The batch group is circuits × 2^rank** (aa2e515). The user asked why Pedersen's accumulator
+- **The batch group is circuits × 2^rank** (aa2e515d6577). The user asked why Pedersen's accumulator
   memory was so high (it is the measured uncompressed proof, 96 polynomials of 2^13), which
   exposed that the batch group was 2^rank in the mask, the sum-checks and the memory but
   circuits × 2^rank in the opening and the merge's one image. The user ruled for circuits ×
@@ -3812,10 +3821,10 @@ Nine commits after 385528c, ed01f37 to 737e690, all on main.
   nearly flat in rank until one circuit holds the merge (rank 21 for Kishu) and double per rank
   beyond. Kishu's recovery 0.399 s plain, 0.743 s zk, both at rank 21 with five merges; Pasta
   claims 26.8 s at rank 17 with Poseidon, 1,980 s under BLAKE3; Zoodles by preimage 0.186 s zk.
-- **The device statement masks its leaf alone** (d6f1616; the user: the wallet proves one
+- **The device statement masks its leaf alone** (d6f1616951fb; the user: the wallet proves one
   circuit). LEAF_HANDOFF = {qk}, a row's fold_leaf over 2^rank digits, DATA.leaf_handoff in the
   page's txWork; qk 0.113 s at rank 16, 56% the host's merge, 38% the fold.
-- **The Zoodles signature's digest** (2b62fce; the user's design). The preimage check needs no
+- **The Zoodles signature's digest** (2b62fcec50d6; the user's design). The preimage check needs no
   digest, being proved inside the spend step that the tree binds. A signature's message must
   bind the effecting data: each spend's two nullifiers, each output's commitment, the change
   commitment, the fee, and the epoch, 235 bytes or 4 compressions, not 8. The prover passes it as
@@ -3823,20 +3832,20 @@ Nine commits after 385528c, ed01f37 to 737e690, all on main.
   the tachygrams as a witness, re-rooted against its children's set products (8
   multiplications). The paddings need not be in it (the user: the digest is never visible outside
   the step). The figures barely moved.
-- **Peak fuse memory** is the eighth measure (b619b23; the user's definition): two accumulators
+- **Peak fuse memory** is the eighth measure (b619b23f52af; the user's definition): two accumulators
   with the output over one, the second-round sum-check table (half the digits as claim-field
   elements, the first round streamed), the mask at 27 bits a coordinate under zk; other rows
   two accumulators. Kishu rank 21: 36 Mbytes zk, 29 plain; Pasta claims rank 17: 238; Pedersen
   rank 13: 50. Radios, hover, table (16 columns), pruning, an axes section.
-- **The width stays 48** (dd91f26). The user asked to re-optimize α. With the accumulator at the
-  merge's size the optima spread from 13 (recovery with four inputs) to 91 (Zoodles by preimage,
+- **The width stays 48** (dd91f267fb63). The user asked to re-optimize α. With the accumulator at
+  the merge's size the optima spread from 13 (recovery with four inputs) to 91 (Zoodles by preimage,
   whose fold is most of its cost); 48 is the minimax of the widths with nine slices: the worst
-  application 2.7% off its least, against 4.3% at 32 and 8.3% at 24 (claim alpha_page_minimax);
-  at Karney's rate 20%. Akita's estimator at the other bounds (work/pasta-rank-alphas.log):
-  40.2 → 317 Pasta rows / 1,257 at q64; 40.6 → 323 / 1,282; 41.2 → 333 / 1,320; 41.6 → 340 /
-  1,346; 42.2 → 349 / 1,385, within 1% of the (log β)² rule throughout.
-- Copy-edits in the Zoodles paragraphs (1f28a3f) and the chapter's correction (737e690): the
-  pruned key's grind is the wallet's, since it is keyed and the key would reveal the kept leaves
+  application 2.7% off its least, against 4.3% at 32 and 8.3% at 24 (claim alpha_page_minimax); at
+  Karney's rate 20%. Akita's estimator at the other bounds (work/pasta-rank-alphas.log): 40.2 → 317
+  Pasta rows / 1,257 at q64; 40.6 → 323 / 1,282; 41.2 → 333 / 1,320; 41.6 → 340 / 1,346; 42.2 → 349
+  / 1,385, within 1% of the (log β)² rule throughout.
+- Copy-edits in the Zoodles paragraphs (1f28a3f041d6) and the chapter's correction (737e69012e42):
+  the pruned key's grind is the wallet's, since it is keyed and the key would reveal the kept leaves
   (the user); a full tree with the host building and storing it has no grind.
 - Explained on the way: the printout's Kishu rows at 17 and 21 only (its frontier is bytes,
   prover and atoms; ranks 18 to 20 chop the same 2^21 digits); the peak estimate and the
@@ -3856,7 +3865,7 @@ NEXT, from the user's remarks:
 Still open: the §5.8 deferral as Kishu's zero-knowledge route; MASK_LOG_N = 22 is the note's N,
 so a per-row N would shave the rank factor for small accumulators; and the older list.
 
-STATE: main at this entry's commit; everything through dde4643 was pushed by the user; the 15
+STATE: main at this entry's commit; everything through dde4643c1618 was pushed by the user; the 15
 commits after it, this one included, are unpushed. Artifact version 208; the book builds.
 
 ## 2026-11-22 00:26 UTC: the hardware-wallet paragraphs move to the chapter
@@ -3872,7 +3881,7 @@ hardware-wallets), so the page links any note's chapter in the book and shows te
 In the chapter the QR-code section is §2.1.1 under the Kishu leaf, since it applies to that
 route alone, and the signature is §2.2 (the user).
 
-STATE: main at this entry's commit; everything through dde4643 was pushed by the user; the 17
+STATE: main at this entry's commit; everything through dde4643c1618 was pushed by the user; the 17
 commits after it, this one included, are unpushed. Artifact version 209.
 
 ## 2026-11-22 01:36 UTC: the lineage as a sorted tree, the masked bound per row, the §5.8 deferral
@@ -3880,27 +3889,27 @@ commits after it, this one included, are unpushed. Artifact version 209.
 Four commits, in the order the user chose: the lineage first, then the deferral, with a digest
 correction and the per-row bound between.
 
-- **The lineage is a sorted Merkle tree** (9fd0791). The user agreed that set polynomials are the
-  wrong tool over digits, so `zoodles_epoch` is the exclusion proof from a sorted tree over the
+- **The lineage is a sorted Merkle tree** (9fd0791872e1). The user agreed that set polynomials are
+  the wrong tool over digits, so `zoodles_epoch` is the exclusion proof from a sorted tree over the
   epoch's tachygrams: the builder hashes consecutive pairs into the leaves, and the proof is one
-  leaf (the nullifier's two neighbours) with its path, plus the nullifier derivation, two
-  256-bit comparisons and the epoch range check. The tree holds 2^20 tachygrams an epoch (the
-  user's choice; 256 a block at Tachyon's 4,096-block epoch), 22 hashes, 332,000 Kishu digits,
-  under a sixth of the bucket's 2.10M, which stays as the comparison. Kishu 0.052 s a note an
-  epoch at rank 19, the zero-knowledge spend's own rank (claim zoodles_lineage_rank_is_spends),
-  so the rank coupling is gone; Goldilocks 0.050, BitZ 0.077, Flock 0.169, Pedersen 6.33 s.
+  leaf (the nullifier's two neighbours) with its path, plus the nullifier derivation, two 256-bit
+  comparisons and the epoch range check. The tree holds 2^20 tachygrams an epoch (the user's choice;
+  256 a block at Tachyon's 4,096-block epoch), 22 hashes, 332,000 Kishu digits, under a sixth of the
+  bucket's 2.10M, which stays as the comparison. Kishu 0.052 s a note an epoch at rank 19, the
+  zero-knowledge spend's own rank (claim zoodles_lineage_rank_is_spends), so the rank coupling is
+  gone; Goldilocks 0.050, BitZ 0.077, Flock 0.169, Pedersen 6.33 s.
   `tree_path_cost(field, hp, levels)` scales the 32-level path by (levels + 1)/33.
-- **The digest without re-rooting** (cabbd77; the user caught the stale sentence). The fee step
+- **The digest without re-rooting** (cabbd7721b38; the user caught the stale sentence). The fee step
   hashes the nullifiers and commitments its children's headers carry, as the Merkle variant's
   did; ZOODLES_SIGHASH_ROOTS went. Built from a saved copy of the model so that it could be a
   commit of its own.
-- **The masked bound at each row's own N** (cd8c4bb). `masked_log_beta`, `mask_rank` and
+- **The masked bound at each row's own N** (cd8c4bb82309). `masked_log_beta`, `mask_rank` and
   `ajtai_per_coefficient` take `log_n`; the Akita rows pass their accumulator in digits, Kishu
   its bits, the width table and the device leaf their rows'. The factor ranges 2.4 to 3.1 over
   the lattice rows (figures mask_rank_min/max); Kishu's accumulator is just under 2^22 bits, so
   its masked rate fell from 49.3 to 48.4 word multiplications a digit and the recovery from
   0.743 to 0.733 s. The note's figures keep MASK_LOG_N = 22.
-- **The §5.8 deferral** (37eaff2). The user's handoff merge is the challenge derivation (the
+- **The §5.8 deferral** (37eaff27e39a). The user's handoff merge is the challenge derivation (the
   mask's K images and its claim evaluations absorbed), the commitment identity on the images, and
   the claims' fold, in whole step circuits of the rank at the masked rate (handoff_merge_cost,
   handoff_merge_digits); the decomposition and the range and norm proofs are the aggregator's
@@ -3923,12 +3932,12 @@ NEXT: Zoodles' header (does it need 9 elements; the recovery circuit's is six or
 node-by-node inventory first; the handoff merge's padding (a smaller rank for the handoff step
 would need a second matrix); the older list.
 
-STATE: main at this entry's commit; everything through 08d9937 was pushed by the user; the 5
+STATE: main at this entry's commit; everything through 08d9937cc144 was pushed by the user; the 5
 commits after it, this one included, are unpushed.
 
-## 2026-11-22 10:49 UTC: the Boolean step size, the accumulation matrix as the catalog has it, Ragu at ef7668fb
+## 2026-11-22 10:49 UTC: the Boolean step size, the accumulation matrix as the catalog has it, Ragu at ef7668fb6bbf
 
-A morning of design discussion with one commit of changes (15a137e); the rest is recorded here
+A morning of design discussion with one commit of changes (15a137ee81aa); the rest is recorded here
 for the work to come.
 
 - **The Boolean step size.** The user: a fixed step of 2^22 AND gates fails to optimize the
@@ -3970,8 +3979,8 @@ for the work to come.
   an ℓ2 ball against a box; the ℓ∞ estimator (fixed β and ζ, LGSA profile) takes the
   probability that a reduced vector's coordinates all fall in the box; for digit witnesses the
   box is the digit size where the ball carries √N, so the ℓ∞ route certifies far fewer rows.
-- **Ragu at ef7668fb** (tachyon-zcash/ragu origin/main, 271 commits past 8109a41c; the user
-  fetched and added a worktree of the checkout at it, beside it). Step 1 done (15a137e): the
+- **Ragu at ef7668fb6bbf** (tachyon-zcash/ragu origin/main, 271 commits past 8109a41cc6b5; the user
+  fetched and added a worktree of the checkout at it, beside it). Step 1 done (15a137ee81aa): the
   note's §1.1 and open points 1 and 3 describe the fuse randomizers (two fold randomizers and a
   batch mask a side, uniform, folded as claims of their own; rerandomization fuses twice with the
   public bootstrap; the IPA unblinded by design; bootstrap linkability; hiding argued per value
@@ -4000,37 +4009,37 @@ NEXT, in order: the catalog re-pricing of the accumulation matrix with the ℓ�
 the page's main comparison); Ragu steps 2 to 4; the Boolean step-size knob; Zoodles' header
 size; the handoff step's padding.
 
-STATE: main at this entry's commit; everything through 46c1d8b was pushed by the user; the 2
-commits after it, this one included, are unpushed. Artifact version 210 (before 15a137e).
+STATE: main at this entry's commit; everything through 46c1d8bdfd3d was pushed by the user; the 2
+commits after it, this one included, are unpushed. Artifact version 210 (before 15a137ee81aa).
 
 ## 2026-11-23 04:39 UTC: the accumulation matrix on Akita's ℓ∞ route, the mask per row, the hiding padding checked, the 147-bit default
 
-Four commits after 9e29be5: 8035755 (the width table and its script), 23d23c4 (the
-re-pricing), 2da6558 (the padding check), and 37e9684 (the 147-bit default). The user's
+Four commits after 9e29be56484f: 8035755 (the width table and its script), 23d23c496d35 (the
+re-pricing), 2da65583c936 (the padding check), and 37e9684597a2 (the 147-bit default). The user's
 thoughts note was checked against the model in chat, before and after.
 
-- **The accumulation matrix is priced as Akita's catalog shapes it** (23d23c4). A module of `rank`
-  rows over a ring of degree 512 or 1,024, the catalog's accumulation degrees, at rank + log2(d)/2
-  field multiplications a digit. The rank and degree are the cheapest that Akita's ℓ∞ estimator
-  certifies at the floor for the row's bound and its accumulator's width (`accumulation_matrix`,
-  `LINF_WIDTHS`). The table, `estimates/linf-accumulation-widths.tsv`, is extracted by
-  `scripts/linf-accumulation-widths.py` from the estimator's own tables: the 64-bit and 128-bit
-  moduli's production tables at 128 and 147 and their CSVs at 150, Pallas's CSVs, and the Goldilocks
-  CSVs, checked to coincide with the 64-bit modulus's to a tenth of a percent. The estimator
-  evaluates only the catalog's own cells, so a bound is rounded up to the ladder. The bounds are the
-  note's extraction argument's on the coefficient ℓ∞ norm. Without the mask the bound is a fold's
-  output, two children at the challenge's weight plus the step's digits, times the slack 2 · 2‖c‖₁ ·
-  2: 2^14.6 for base-8 digits, 2^12.6 for Kishu's bits. With the mask it is the slack times 14σ,
-  with σ = α‖c‖₁‖s‖₂ at the row's own ‖s‖₂ = DIGIT_MAX √N. Before, the rows were the Euclidean
-  estimator's scalar rows at the ℓ2 bound 2^27 spread over degree 64, rows/64 + 3 a digit, times the
-  (log β)² rule under the mask and the planner's rank growth at 147. Now every unmasked row is rank
-  1, 5.5 multiplications a digit at degree 512 or 6.0 at 1,024 (the widest 64-bit-modulus
-  accumulators); the mask costs a factor of 1.0 to 1.33 on the rate, 14/11 for Kishu (rank 2 at
-  1,024 against rank 1 at 512), where the Euclidean route charged 2.4 to 3.1. Per digit in word
-  multiplications, plain and masked: Pasta modulus 167/410 → 176/176; 128-bit 60/146 → 44/48; 64-bit
-  Pasta claims 23.7/58 → 11.0/14.0; Goldilocks 17.8/44 → 8.2/10.5; Kishu per bit 23.7/48.4 →
-  11.0/14.0. The 147-bit floor's rank-growth factor now scales the verifier's inner-image share
-  only.
+- **The accumulation matrix is priced as Akita's catalog shapes it** (23d23c496d35). A module of
+  `rank` rows over a ring of degree 512 or 1,024, the catalog's accumulation degrees, at rank +
+  log2(d)/2 field multiplications a digit. The rank and degree are the cheapest that Akita's ℓ∞
+  estimator certifies at the floor for the row's bound and its accumulator's width
+  (`accumulation_matrix`, `LINF_WIDTHS`). The table, `estimates/linf-accumulation-widths.tsv`, is
+  extracted by `scripts/linf-accumulation-widths.py` from the estimator's own tables: the 64-bit and
+  128-bit moduli's production tables at 128 and 147 and their CSVs at 150, Pallas's CSVs, and the
+  Goldilocks CSVs, checked to coincide with the 64-bit modulus's to a tenth of a percent. The
+  estimator evaluates only the catalog's own cells, so a bound is rounded up to the ladder. The
+  bounds are the note's extraction argument's on the coefficient ℓ∞ norm. Without the mask the bound
+  is a fold's output, two children at the challenge's weight plus the step's digits, times the slack
+  2 · 2‖c‖₁ · 2: 2^14.6 for base-8 digits, 2^12.6 for Kishu's bits. With the mask it is the slack
+  times 14σ, with σ = α‖c‖₁‖s‖₂ at the row's own ‖s‖₂ = DIGIT_MAX √N. Before, the rows were the
+  Euclidean estimator's scalar rows at the ℓ2 bound 2^27 spread over degree 64, rows/64 + 3 a digit,
+  times the (log β)² rule under the mask and the planner's rank growth at 147. Now every unmasked
+  row is rank 1, 5.5 multiplications a digit at degree 512 or 6.0 at 1,024 (the widest
+  64-bit-modulus accumulators); the mask costs a factor of 1.0 to 1.33 on the rate, 14/11 for Kishu
+  (rank 2 at 1,024 against rank 1 at 512), where the Euclidean route charged 2.4 to 3.1. Per digit
+  in word multiplications, plain and masked: Pasta modulus 167/410 → 176/176; 128-bit 60/146 →
+  44/48; 64-bit Pasta claims 23.7/58 → 11.0/14.0; Goldilocks 17.8/44 → 8.2/10.5; Kishu per bit
+  23.7/48.4 → 11.0/14.0. The 147-bit floor's rank-growth factor now scales the verifier's
+  inner-image share only.
 - **Figures that moved.** Kishu's recovery 0.399 → 0.283 s plain and 0.733 → 0.370 s with
   zero knowledge, the same at both floors since the matrices coincide; Zoodles by preimage
   0.154 → 0.0824 s zk; four tachyactions 0.481 → 0.241 s; qk 0.0790 → 0.0456 s; leanSPHINCS
@@ -4056,7 +4065,7 @@ thoughts note was checked against the model in chat, before and after.
   coordinate bits (25 at 48, 29 at 1,024), the tenth slice, and the public merges' rate, which
   does not move. The user may widen within nine slices; the width paragraph and its claims
   (alpha_optimum_at_grid_top, alpha_page_excess) say this.
-- **The hiding padding checked** (2da6558). Aρ pseudorandom is knapsack-LWE, which is LWE of
+- **The hiding padding checked** (2da65583c936). Aρ pseudorandom is knapsack-LWE, which is LWE of
   dimension bits − rows with rows samples and binary secret and error by Micciancio and Mol's
   change of coordinates, with no loss (the note's new §5.10 writes the argument down, with the
   two heuristics shared with Akita's own estimates: the module structure treated as
@@ -4071,7 +4080,7 @@ thoughts note was checked against the model in chat, before and after.
   The dispute over the dual attack's analysis (Ducas and Pulles 2023) is noted; keeping the
   estimator's figure is the conservative choice. The statistical padding is 66 thousand bits
   at 1,024 rows, 4.4 times the statement, still an order of magnitude dearer.
-- **The 147-bit floor is the default** (37e9684; the user). `DEFAULT_FLOOR` is the figure
+- **The 147-bit floor is the default** (37e9684597a2; the user). `DEFAULT_FLOOR` is the figure
   helpers' default; Pedersen-IPA and the binary groups, at 128 alone, are pinned explicitly
   where quoted, and under the default hash policy Pedersen-IPA was not shown anyway. The
   cost-model table carries both floors' block sizes, 484 and 556, with the bits under each
@@ -4093,10 +4102,10 @@ NEXT: the Zoodles lineage priced both ways side by side (the user's decision: Ta
 bucket route with a capacity chosen for digits and the evidence proof folded as Tachyon folds
 it, beside the sorted tree; the lift's shape from Tachyon's proof-tree chapter: QR profile
 tests, the bucket opened at the value, the elapsed product; a per-application folded public
-vector priced at the fold rate); Ragu steps 2 to 4 at ef7668fb; the Boolean step-size knob;
+vector priced at the fold rate); Ragu steps 2 to 4 at ef7668fb6bbf; the Boolean step-size knob;
 Zoodles' header size; the handoff step's padding; the ledger decision above.
 
-STATE: main at this entry's commit; everything through 46c1d8b was pushed by the user; the
+STATE: main at this entry's commit; everything through 46c1d8bdfd3d was pushed by the user; the
 commits after it, this one included, are unpushed. Artifact version 212; the book builds.
 
 ## 2026-11-23 12:41 UTC: the book published, updates by pull request, the note on the ℓ∞ route, the sidebar
@@ -4110,7 +4119,7 @@ commits after it, this one included, are unpushed. Artifact version 212; the boo
 - **Updates go through pull requests from now on** (the user): a branch, the user's push,
   `gh pr create`, as a draft when asked, and the user's merge. Local main lags the remote until
   the user pulls.
-- **PR #2, draft, branch note-page-consistency** (f1b7557). The zero-knowledge note and the
+- **PR #2, draft, branch note-page-consistency** (f1b75575b730). The zero-knowledge note and the
   page share the scheme: the masking fold with α = 48 and weight-20 challenges in degree 512,
   the one-fold statement, the §5.8 deferral. The matrix sizing differs by design, the note's
   own Euclidean analysis beside the page's ℓ∞ route in its §5.5. Two paragraphs still quoted
@@ -4137,7 +4146,7 @@ links to the chapter and its section (the user); the Zoodles lineage both ways; 
 to 4; the Boolean step-size knob; Zoodles' header size; the handoff step's padding; the ledger
 decision; and the user's calls on the mask's width and the sidebar's threshold.
 
-STATE: branch repo-links-and-notes at this entry's commit, on main a672d13, which the user
+STATE: branch repo-links-and-notes at this entry's commit, on main a672d131e4e3, which the user
 pushed; PR #1 merged, PR #2 a draft; artifact version 212; the book builds.
 
 ## 2026-11-23 13:35 UTC: PRs #2 and #3 merged, the branch protection, the Akita checkout script, the patches as series
@@ -4150,7 +4159,7 @@ pushed; PR #1 merged, PR #2 a draft; artifact version 212; the book builds.
   request required with no approvals, the three aggregate checks required (`Post-Quantum
   Zcash book CI`, `Lean CI`, `Workflow CI`, each from the GitHub Actions app), and branches
   must be up to date with main before merging.
-- **The Akita checkout is scripted** (2345bd0). `scripts/akita-checkout.sh` clones the pinned
+- **The Akita checkout is scripted** (bb15f3344175). `scripts/akita-checkout.sh` clones the pinned
   revision, initialises the lattice-estimator submodule, and applies the patches with `git am`:
   the Pasta-widths series in the clone on the branch `pasta-widths`, that and the 147-bit
   policy in the worktree on `pasta-widths-147`, from which the 147-bit pipeline resumes at the
@@ -4159,34 +4168,34 @@ pushed; PR #1 merged, PR #2 a draft; artifact version 212; the book builds.
   per-repository series under `scripts/patches/akita/` and `scripts/patches/ragu/` in
   `git format-patch` form (the user's rule: ordered patches use the `0001-` convention, and
   patches for different repositories go in different subdirectories). The 147-bit patch became
-  the delta over the Pasta-widths patch, derived from the worktree's commit 2478c43 (the 32
+  the delta over the Pasta-widths patch, derived from the worktree's commit 2478c43f24ce (the 32
   files it changes outside the generated tables, checked identical), plus the policy's rename in
   the shipped width tables so that the crates build before the regeneration. The regenerated
   tables stay out of the patch: their diff is 8.3 Mbytes, mostly `policy_audit.csv`, and the
   pipeline regenerates them.
-- **The proof-size note** (2437c17) names the patch, the scripts under `scripts/`, and
+- **The proof-size note** (e64344a7658c) names the patch, the scripts under `scripts/`, and
   `estimates/` instead of paths under the scratch directory (the user: make it reproducible).
   The model's comments still name the scratch logs of the BitZ runs, which are developer-facing,
   and `estimates/summary.txt` is a generated log.
-- **Cross-references are links** (2813c5a, dac2c36, b506373). The repo-links preprocessor resolves
-  an included note's links from the note's own directory and maps a target that is a chapter to the
-  chapter (`pareto-template.html` stands for the frontier chapter, `REGENERATING.md` for the
-  regenerating one), so a note writes its links as neighbours (`scripts/x.py`,
-  `zk-fiat-shamir-with-aborts.md#…`) that work on GitHub and in the book alike, and a link to a file
-  that does not exist fails the build. The regenerating chapter and the two notes link every tracked
-  file they name (`work/link-files.py`); bare section numbers link their headings, a section of
-  another paper staying bare (`work/section-links.py`); the zero-knowledge note is "the zk note"
-  after a first mention in each document, with a link on every reference, noteref spans in the
-  frontier page and links in the notes (the user: abbreviate so that every reference reads "in the
-  zk note"; `work/note-refs.py`); the zk note links the frontier page's sections, the proof-size
-  note, the hardware-wallets chapter, and its open points; the hardware-wallets note's two
-  book-relative links are note-relative. A reference to another page gives the page's title as the
-  link text (the user: not its filename), and the preprocessor sends a link whose text is a code
-  span to the file on GitHub, a title to the chapter. The proof-size note's bare "§5.5", which it
-  has no section for, is read as the zk note's §5.5; the user checked the §5.5 links. The rendered
-  chapters' 555 links were checked by `work/check-links.py` (GitHub paths tracked, pages and ids
-  present).
-- **References give authors' first names in full** (dd9a302; the user's rule, for the reason
+- **Cross-references are links** (52eb295af5c1, d204ed505b04, 336ac58a67de). The repo-links
+  preprocessor resolves an included note's links from the note's own directory and maps a target
+  that is a chapter to the chapter (`pareto-template.html` stands for the frontier chapter,
+  `REGENERATING.md` for the regenerating one), so a note writes its links as neighbours
+  (`scripts/x.py`, `zk-fiat-shamir-with-aborts.md#…`) that work on GitHub and in the book alike, and
+  a link to a file that does not exist fails the build. The regenerating chapter and the two notes
+  link every tracked file they name (`work/link-files.py`); bare section numbers link their
+  headings, a section of another paper staying bare (`work/section-links.py`); the zero-knowledge
+  note is "the zk note" after a first mention in each document, with a link on every reference,
+  noteref spans in the frontier page and links in the notes (the user: abbreviate so that every
+  reference reads "in the zk note"; `work/note-refs.py`); the zk note links the frontier page's
+  sections, the proof-size note, the hardware-wallets chapter, and its open points; the
+  hardware-wallets note's two book-relative links are note-relative. A reference to another page
+  gives the page's title as the link text (the user: not its filename), and the preprocessor sends a
+  link whose text is a code span to the file on GitHub, a title to the chapter. The proof-size
+  note's bare "§5.5", which it has no section for, is read as the zk note's §5.5; the user checked
+  the §5.5 links. The rendered chapters' 555 links were checked by `work/check-links.py` (GitHub
+  paths tracked, pages and ids present).
+- **References give authors' first names in full** (ba1da2f9c5e0; the user's rule, for the reason
   that initials can hide diversity in gender and culture), taken from the papers' own pages
   where the lists had initials: Zinc+, Akita, BitZ, Flock, Zook, the small-field SoK, and the
   leanSPHINCS EIP, cited by its number 8504 now (`work/ref-names.py`).
@@ -4208,7 +4217,7 @@ prover, which the 255-bit arithmetic sets at 15 times fp128's, so it does not ch
 those rows stand; the 64-bit-commitment row already gives native Pasta claims at a twelfth of
 their prover.
 
-STATE: branch akita-checkout-script at this entry's commit, on 94d1383, the tip of #3 before
+STATE: branch akita-checkout-script at this entry's commit, on 94d1383a7118, the tip of #3 before
 its merge; to be rebased onto main after a fetch, then pushed by the user and opened as a
 draft PR; the book builds and its links check.
 
@@ -4216,38 +4225,38 @@ draft PR; the book builds and its links check.
 
 PR #4 (branch akita-checkout-script) is open; this branch is stacked on it.
 
-- **Sections** (8cc5f66, 42028db, 2b786a8): 1.3 Kishu with the zero-knowledge note and Kishu's
-  soundness statements under it, 1.4 Other Schemes with the Pasta proof-size note and the
-  Pasta-claims variant's statement, 2 Zoodles, 3 Hardware Wallets and the Recovery Statement (its
-  page's title); "Working Notes" is gone and its two addresses redirect. Both new sections have
+- **Sections** (8bb28ea39406, c53d607e467f, d05e0113acee): 1.3 Kishu with the zero-knowledge note
+  and Kishu's soundness statements under it, 1.4 Other Schemes with the Pasta proof-size note and
+  the Pasta-claims variant's statement, 2 Zoodles, 3 Hardware Wallets and the Recovery Statement
+  (its page's title); "Working Notes" is gone and its two addresses redirect. Both new sections have
   pages, since a page-less section renders in mdbook's draft colour, which sits near the sidebar's
-  background in every theme (1.6:1 on the rust theme); the colour is now derived from the
-  sidebar's text for any future draft.
-- **The soundness note is two pages** (b39849a; the user's request): `kishu-soundness.md` and
+  background in every theme (1.6:1 on the rust theme); the colour is now derived from the sidebar's
+  text for any future draft.
+- **The soundness note is two pages** (b7e741f896a1; the user's request): `kishu-soundness.md` and
   `pasta-q64-soundness.md`, the statements unchanged, Lemma L on both with a note that it is the
   same.
-- **The Kishu page** (af8a1a4) says what Kishu is made of and carries the acknowledgement
+- **The Kishu page** (9cf14d8af3d5) says what Kishu is made of and carries the acknowledgement
   paragraph in the user's exact words (the designers of Akita and BitZ; Quang Dao, Albert
   Garreta, Tal Derei; Ulrich Haböck's suggestions).
-- **Zoodles** (2b786a8, 7b7a7b6): `ragu-pcs/zoodles.md`, a prose file with figure markers, from
-  the user's thoughts.md text expanded section by section, with the Tachyon team's
-  acknowledgement; marked in progress. The user corrected the tree sentence: Kishu's step holds
-  as many spends and outputs as fit in the same step as the fee, which is what `tx_steps` packs
+- **Zoodles** (d05e0113acee, a89d697f261d): `ragu-pcs/zoodles.md`, a prose file with figure markers,
+  from the user's thoughts.md text expanded section by section, with the Tachyon team's
+  acknowledgement; marked in progress. The user corrected the tree sentence: Kishu's step holds as
+  many spends and outputs as fit in the same step as the fee, which is what `tx_steps` packs
   (first-fit decreasing); Tachyon as built gives each circuit a step at rank 13 (all 39 circuits
   under 2,048 gates), so the packing is the design's, and the packed step's interface is an open
   point on the page. Figures `tx_zoodles_*_kishu_zk_steps`.
-- **A marker never starts a line** (8830f4f). CommonMark starts an HTML block at a line beginning
-  with `<!--`, inside a paragraph too, and renders the rest literally: the zero-knowledge note's
-  §5.8 paragraph began with its claim marker, which is why the user saw `[§3](…)` and `[§5.4](…)`
-  as text. The marker follows the first word now; the model fails on any note line that begins
-  with a marker; `work/rewrap-markers.py` refills a hard-wrapped note with markers glued to the
-  word before.
-- **The zero-knowledge note cites every paper it names** (5810b06; the user: all the papers need
-  to be referenced/linked): links to anchored References entries, five entries added (Dilithium's
-  specification, Hülsing–Lange–Smeets, Jeudy, Karney, Du–Fan–Wei), and §5.2 gives the 147-bit
-  target first (block size 556, log₂ δ 0.00454, against 484 and 0.00502).
-- **Preprocessor** (d86a252): an included note's `../book/src/…` link is written relative to the
-  chapter, so the Zoodles page links the Kishu page.
+- **A marker never starts a line** (5c348faa7fbf). CommonMark starts an HTML block at a line
+  beginning with `<!--`, inside a paragraph too, and renders the rest literally: the zero-knowledge
+  note's §5.8 paragraph began with its claim marker, which is why the user saw `[§3](…)` and
+  `[§5.4](…)` as text. The marker follows the first word now; the model fails on any note line that
+  begins with a marker; `work/rewrap-markers.py` refills a hard-wrapped note with markers glued to
+  the word before.
+- **The zero-knowledge note cites every paper it names** (ebb17f93e9bb; the user: all the papers
+  need to be referenced/linked): links to anchored References entries, five entries added
+  (Dilithium's specification, Hülsing–Lange–Smeets, Jeudy, Karney, Du–Fan–Wei), and §5.2 gives the
+  147-bit target first (block size 556, log₂ δ 0.00454, against 484 and 0.00502).
+- **Preprocessor** (cd0dab3bec62): an included note's `../book/src/…` link is written relative to
+  the chapter, so the Zoodles page links the Kishu page.
 - **Answered in chat.** Akita's committed digits are balanced base 8 catalog-wide (every
   proof-optimized preset has `log_basis = 3`; the compression levels use binary digits), so the
   zk note's sentence holds for every variant. The sampling attempts cannot share the mask or its
@@ -4271,8 +4280,8 @@ open), pushed by the user up to the commit before this one; the book builds, 655
 ## 2026-11-23 21:57 UTC: the epoch-set page; compression, the bucketed table, the QR profile
 
 - **PR #5**, book-reorganization against main, is a draft, opened after #4 merged and the branch
-  was rebased; the two commits of this entry follow its pushed tip aaa9fd2.
-- **The epoch-set page** (48d42d4; `ragu-pcs/zoodles-epoch-set.md`, 2.1 under Zoodles; the
+  was rebased; the two commits of this entry follow its pushed tip 1b8cf9cc8e7d.
+- **The epoch-set page** (29335567fa5c; `ragu-pcs/zoodles-epoch-set.md`, 2.1 under Zoodles; the
   user: a page of its own, not weight on the Zoodles page): the sorted tree against set
   polynomials and the bucketed table of zcash/zcash#4062, whose "to be continued" probability
   analysis is done: the capacity K from the Poisson tail of a bucket's load under a union bound
@@ -4288,7 +4297,7 @@ open), pushed by the user up to the commit before this one; the book builds, 655
   the user wants to keep. So full width everywhere, and the recommendation stands to drop set
   polynomials from the transaction tree for hashed lists when the lineage task redoes the
   Zoodles row's inventory.
-- **"Quadratic-residue profile"** (Tachyon's primitives/qr.rs at 73031f7): the bucket routing
+- **"Quadratic-residue profile"** (Tachyon's primitives/qr.rs at 73031f7a57bd): the bucket routing
   is a binary trie whose split at depth j is whether x + R_0 + j is a square in F_p, R_0 a
   prover-chosen random discriminant threaded through the network, at most 32 deep; a side is
   proved by a square root y² = c(x + s), one squaring and a selection, and a whole class by an
@@ -4304,12 +4313,12 @@ the fold's offline share, Flock's mask split wanted, WHIR's only if cheap; then 
 before.
 
 STATE: branch book-reorganization at this entry's commit, two commits beyond PR #5's pushed tip
-aaa9fd2; the book builds, 682 links check.
+1b8cf9cc8e7d; the book builds, 682 links check.
 
 ## 2026-11-23 23:20 UTC: Spend Authorization under Zoodles, CAPSS, ZIP 2005's qk derivation in all three protocols
 
-PR #5 (book-reorganization, a draft) carries this entry's work; its pushed tip is 9e3bce6, and the
-commits after it are the section, the derivation and binding, CAPSS, and this one.
+PR #5 (book-reorganization, a draft) carries this entry's work; its pushed tip is 14bf95416009, and
+the commits after it are the section, the derivation and binding, CAPSS, and this one.
 
 - **Spend Authorization** (the user's reorganization: most of the hardware-wallets
   chapter was about the two authorization methods, which are not recovery-specific). Section
@@ -4357,7 +4366,7 @@ style of Tachyon's proof-statement section); the online measure; the Tachyon →
 application; the queue as before.
 
 STATE: branch book-reorganization at this entry's commit, five commits beyond PR #5's pushed
-tip 9e3bce6; the book builds, 771 links check.
+tip 14bf95416009; the book builds, 771 links check.
 
 ## 2026-11-24 01:28 UTC: review of the Spend Authorization and Zoodles pages; the commit messages at 72 columns
 
@@ -4442,7 +4451,7 @@ application, the SpendAction compression decision, Kishu's Arithmetization, then
 measure, the Tachyon → Zoodles application, and the queue as before.
 
 STATE: branch book-reorganization at this entry's commit, 27 commits beyond main, history
-rewritten since PR #5's pushed tip 9e3bce6; the book builds, 819 links check.
+rewritten since PR #5's pushed tip 14bf95416009; the book builds, 819 links check.
 
 ## 2026-11-24 02:23 UTC: leanSPHINCS with BLAKE3, Kishu's Arithmetization, pool accounting as a bundle
 
@@ -4510,15 +4519,16 @@ Later in the same session:
   hardware-wallet pages said the false path was not considered, which was about their device
   analysis only, and now say so.
 
-After the push (ced08c7): the SpendAction compression question is settled by the user: a Zoodles
-spend proves knowledge of (nk, qk) opening pk = H(nk, qk) AND knowledge of qsk with qk = H^qk(qsk),
-two BLAKE3 compressions; the model's preimage variant now counts both (`zoodles_node_cost`,
-`zoodles_node_piop`, the Merkle variant likewise), so a preimage spend is 65,533 digits, the
-two-by-two transaction 343,000, and 25 actions fit at rank 21 (was 28); the zk time is 0.0825 s,
-unchanged in effect. The signature variant opens the payment key once. Tachyon's pk is a Poseidon
-commitment over Pallas, which the Tachyon recovery spend in Kishu must open by limbs or
-fingerprint; said on the Recovery from Tachyon page. Linked citations now keep their brackets on
-every note (`[\[KEY\]](#ref-key)`). The hardware wallet is orthogonal to the pool a spend is from.
+After the push (ced08c736e9b): the SpendAction compression question is settled by the user: a
+Zoodles spend proves knowledge of (nk, qk) opening pk = H(nk, qk) AND knowledge of qsk with qk =
+H^qk(qsk), two BLAKE3 compressions; the model's preimage variant now counts both
+(`zoodles_node_cost`, `zoodles_node_piop`, the Merkle variant likewise), so a preimage spend is
+65,533 digits, the two-by-two transaction 343,000, and 25 actions fit at rank 21 (was 28); the zk
+time is 0.0825 s, unchanged in effect. The signature variant opens the payment key once. Tachyon's
+pk is a Poseidon commitment over Pallas, which the Tachyon recovery spend in Kishu must open by
+limbs or fingerprint; said on the Recovery from Tachyon page. Linked citations now keep their
+brackets on every note (`[\[KEY\]](#ref-key)`). The hardware wallet is orthogonal to the pool a
+spend is from.
 
 The user is not sure the hash that produces pk is needed; Zoodles mirrors Tachyon as closely as
 possible with the minimal change for the same quantum recoverability, and this may be optimized
@@ -4561,15 +4571,16 @@ TODO (the user): work out the details of key derivation for leanSPHINCS: how the
 pair is derived from the wallet's seed or quantum spending key, how its public key is committed in
 the Zoodles payment key and in a recovery arm, and what a FROST group does with it.
 
-The user pulled the Tachyon and Ragu checkouts (2026-11-24): Tachyon main is d1f5ffb (2026-11-23),
-15 commits past the 73031f7 the study read, among them "feat: use real proofs" (267a566: the mock
-`ragu` dependency replaced by `ragu_pcd` with the accelerated prover; the `relations` module gone,
-steps checking polynomial identities inline; FixedBase reads 254 bits), "hold rcm nonzero wherever a
-note commitment is derived" (a36788b, #324), the QR and pool refactors, and a parameters appendix in
-the book. Ragu main is 7914b3b8, 315 commits past 8109a41c. So keep/tachyon-statements.md and the
-measured gate counts (TACHYON_STEPS) describe the old revision; re-read the step circuits before the
-Zoodles statements page, and re-measure the counts when Ragu steps 2–4 come up. Every tachyon.z.cash
-link the pages cite resolves (payment-key, pq, pq-rerand, team, the Ragu chapter).
+The user pulled the Tachyon and Ragu checkouts (2026-11-24): Tachyon main is d1f5ffb0ca64
+(2026-11-23), 15 commits past the 73031f7a57bd the study read, among them "feat: use real proofs"
+(267a566be8a2: the mock `ragu` dependency replaced by `ragu_pcd` with the accelerated prover; the
+`relations` module gone, steps checking polynomial identities inline; FixedBase reads 254 bits),
+"hold rcm nonzero wherever a note commitment is derived" (a36788b0d65f, #324), the QR and pool
+refactors, and a parameters appendix in the book. Ragu main is 7914b3b86037, 315 commits past
+8109a41cc6b5. So keep/tachyon-statements.md and the measured gate counts (TACHYON_STEPS) describe
+the old revision; re-read the step circuits before the Zoodles statements page, and re-measure the
+counts when Ragu steps 2–4 come up. Every tachyon.z.cash link the pages cite resolves (payment-key,
+pq, pq-rerand, team, the Ragu chapter).
 
 Kishu's Arithmetization was reworked with the user sentence by sentence (the definition is the
 part a misreading would poison, so it got the time): "Kishu as a Proof-Carrying-Data scheme"
@@ -4600,8 +4611,8 @@ constraints of up to nine products; the fingerprint route avoids limbs altogethe
 
 ## 2026-11-24 17:37 UTC: the arithmetization page reviewed sentence by sentence; relations to CCS, UCS, Ragu
 
-PR #5 (book-reorganization, draft): the user force-pushed through 715f07a; the commits after it are
-this session's review of `kishu-arithmetization.md` with the user, each sentence settled in chat
+PR #5 (book-reorganization, draft): the user force-pushed through 715f07a10075; the commits after it
+are this session's review of `kishu-arithmetization.md` with the user, each sentence settled in chat
 before it was written (the user: a misconception at the definition sends the reader down wrong
 paths; reading is repeatedly asking "do I already understand this?"; an explicit sum is a math
 smell; the same notation should mean the same thing; ask whether each unit can be set down).
@@ -4636,18 +4647,18 @@ smell; the same notation should mean the same thing; ask whether each unit can b
   Kishu is made of" in one-sentence and short paragraphs. Lowercase "boolean" as an adjective;
   "Booleanity" left as the study spells it (a sweep would touch claims; ask before doing it).
 - Ragu's published book has the arithmetization chapter at protocol/construction/, not the
-  checkout's protocol/local/; the page links the former. Tachyon main d1f5ffb (real proofs) and
-  Ragu main 7914b3b8 are pulled; keep/tachyon-statements.md and TACHYON_STEPS predate them.
+  checkout's protocol/local/; the page links the former. Tachyon main d1f5ffb0ca64 (real proofs) and
+  Ragu main 7914b3b86037 are pulled; keep/tachyon-statements.md and TACHYON_STEPS predate them.
 - The user's bignum observation and its assessment are in the entry above.
 
 NEXT: the Zoodles statements page (unique ρ for Faerie gold; Orchard-style actions; the key chain
 qsk → qk → pk with qk as nullifier key; leanSPHINCS key derivation; the preimage spend's two
-compressions, already in the model); re-read Tachyon's step circuits at d1f5ffb first; then the
+compressions, already in the model); re-read Tachyon's step circuits at d1f5ffb0ca64 first; then the
 online measure, the Tachyon → Zoodles application, and the queue as before. The user: some
 redundancy remains on the arithmetization page, left for now; KaTeX kerning elsewhere deferred.
 
-STATE: branch book-reorganization at this entry's commit, pushed through 715f07a; the book builds,
-822 links check.
+STATE: branch book-reorganization at this entry's commit, pushed through 715f07a10075; the book
+builds, 822 links check.
 
 NEXT, first (the user, 2026-11-24): investigate whether one bit per digit is the optimal choice for
 Kishu, or whether the commitment cost improves by keeping closer to Akita, whose digits are
@@ -4659,10 +4670,10 @@ being one term over bits.
 
 ## 2026-11-25 05:49 UTC: every other XOR, tribits, the shared step; PR #5 merged
 
-PR #5 was merged at 8a18caa (merge commit d4ce262). The branch `circuit-improvements` carries
-the next PR, five commits on top of main, with the book built and 823 links checking:
+PR #5 was merged at 8a18caa5a8fd (merge commit d4ce262c31ae). The branch `circuit-improvements`
+carries the next PR, five commits on top of main, with the book built and 823 links checking:
 
-- **Every other XOR word committed** (4a034d1). A value needs committing only where it is a
+- **Every other XOR word committed** (4a034d12535a). A value needs committing only where it is a
   factor; an XOR output consumed by an adder stays the expressions x + y − 2xy, and of each
   chain of two XORs the second's word is committed and certified against both XORs' inputs at
   two products a bit. BLAKE3 11,216 digits (15,072), 11,120 terms (7,904); BLAKE2s 15,968;
@@ -4671,37 +4682,37 @@ the next PR, five commits on top of main, with the book built and 823 links chec
   961 cross products are terms of the two coordinate constraints, with field-constant
   coefficients. Prover work on BLAKE3 −14% plain, −20% zk. The frontier page's lede says which
   commit of the model its figures come from (`<!--model-commit-->`, filled at generation).
-- **Tribits for integer-word data** (2231d86). Bits where the circuit needs bits as factors (the
-  hashes); tribits, Akita's balanced base-8 digits, for limbs, quotients, carries, claim-field
-  values, amounts, hash inputs, with a dibit or a bit for the remainder if needed; the digit
-  bound 4 for Kishu (the matrix stays rank 1 unmasked, rank 2 masked; tribits reach degree
-  1,024 at floor 147 and 2^25). The range check with Akita's paired predicate is b/2 products
-  a digit (b even): one a bit (the Booleanity charge), two a dibit, four a tribit; the products
-  beyond one a digit are a fourth PIOP count (piop_sum pads; piop_range_word_mults). A Pasta
-  multiplication 374 digits by limbs (1,088), 170 by fingerprint (510); an F_q value 22 digits.
-  Recovery 6.1M digits by limbs (17M). Poseidon over F_q now commits 54% of BLAKE3's digits per
-  absorbed byte and its merge is cheaper per 64 bytes. The device statement's vector is priced
-  at its exact ℓ2 norm with mask elements in the widest digits that keep the matrix at the
-  sweep's 1,024 rows: balanced dibits (33 a value) at floor 147, tribits at 128; 19,700 digits,
-  response 54 kbytes (50 at 128). BitZ keeps bits (RANGE_CHECK_BITS, BITZ_CLAIM_MULT_BITS).
+- **Tribits for integer-word data** (2231d86e388a). Bits where the circuit needs bits as factors
+  (the hashes); tribits, Akita's balanced base-8 digits, for limbs, quotients, carries, claim-field
+  values, amounts, hash inputs, with a dibit or a bit for the remainder if needed; the digit bound 4
+  for Kishu (the matrix stays rank 1 unmasked, rank 2 masked; tribits reach degree 1,024 at floor
+  147 and 2^25). The range check with Akita's paired predicate is b/2 products a digit (b even): one
+  a bit (the Booleanity charge), two a dibit, four a tribit; the products beyond one a digit are a
+  fourth PIOP count (piop_sum pads; piop_range_word_mults). A Pasta multiplication 374 digits by
+  limbs (1,088), 170 by fingerprint (510); an F_q value 22 digits. Recovery 6.1M digits by limbs
+  (17M). Poseidon over F_q now commits 54% of BLAKE3's digits per absorbed byte and its merge is
+  cheaper per 64 bytes. The device statement's vector is priced at its exact ℓ2 norm with mask
+  elements in the widest digits that keep the matrix at the sweep's 1,024 rows: balanced dibits (33
+  a value) at floor 147, tribits at 128; 19,700 digits, response 54 kbytes (50 at 128). BitZ keeps
+  bits (RANGE_CHECK_BITS, BITZ_CLAIM_MULT_BITS).
 - **The dibit identities** (the user's): x ⊕ y = x + y + 2xy mod 4; x² mod 4 = x₀; (x² − x) mod 4
   = 2x₁. In F_q each "mod 4" is a committed quotient digit (the −2xy form keeps it a dibit),
   AND = xy − 2c′ follows, AND is not a Z₄ polynomial (mixed second difference 2), XOR has no
   degree-two form mod 8 (checked by enumeration). A dibit XOR's quotient is pinned only by
   committing the reduced result, so dibits cannot leave every other XOR uncommitted; dibits
   "almost everywhere" with bits around the rotation by 7 is 212 digits a G against 196 for bits.
-- **The arithmetization page** (67672ab): the witness is small integers in three alphabets fixed
-  per position; Writing circuits says which width a value takes and what the range check costs;
-  the per-value comparison with a Pedersen coefficient (85 tribits, 935 word multiplications
+- **The arithmetization page** (67672ab246b0): the witness is small integers in three alphabets
+  fixed per position; Writing circuits says which width a value takes and what the range check
+  costs; the per-value comparison with a Pedersen coefficient (85 tribits, 935 word multiplications
   against 5,600) and "Kishu is not specialized to Pasta", from the PR review.
-- **Review comments and the QR channel** (2b76292): the soundness note's obligations (B2 the
+- **Review comments and the QR channel** (2b7629250dd8): the soundness note's obligations (B2 the
   range check, B4 the fingerprint route's random primes, the limb route circuit-level, Lemma B3
   to be redone for tribits); the Tachyon page's opening as suggested; the QR section now takes
   Keystone's firmware rate (200-byte fragments at 5 fps, 1 kbyte/s): 54 s lossless for the
   response, two to three times with losses; 14 s at 800 bytes a fragment, 5.2 s at the
   version-40 ceiling, reliability depending on the screen, the light and the camera; the device
   holds the mask with the response written over it, beside a 2.9-kbyte witness.
-- **The shared step** (ffa2a4c): a Kishu step is the least circuits that hold the merge, the
+- **The shared step** (ffa2a4c7ee47): a Kishu step is the least circuits that hold the merge, the
   step's transcript digits (about 220k at rank 18: twenty BLAKE3 compressions) and one circuit
   for the application (STEP_HEADROOM 1.0), the application's nodes filling the slack too. The
   application's digits are charged exactly (unit_cost); the fold's sum-checks and the mask run
@@ -4735,7 +4746,7 @@ optimizations such as these, with "locally equivalent on all inputs" statements 
 verification (the user, 2026-11-24); Tachyon's comparisons as tribits; the merge's transcript
 words' digits.
 
-STATE: branch circuit-improvements at this entry's commit, five commits past main d4ce262,
+STATE: branch circuit-improvements at this entry's commit, five commits past main d4ce262c31ae,
 unpushed; the book builds, 823 links check.
 
 Addendum (the user's question): the two optimizations' gains alone and together, under the
@@ -4765,8 +4776,8 @@ chosen row, and the gap to the column before it is what Poseidon over F_q buys t
 
 ## 2026-11-25 08:27 UTC: PR #6 merged, PR #7 hard-wraps the prose; what is parked
 
-PR #6 (circuit-improvements, seven commits) was merged as 22eb745. PR #7 (`hard-wrap`, draft,
-06a0200) hard-wraps every note and chapter and the frontier template at 100 columns, with
+PR #6 (circuit-improvements, seven commits) was merged as 22eb745d63ce. PR #7 (`hard-wrap`, draft,
+06a020005b84) hard-wraps every note and chapter and the frontier template at 100 columns, with
 `scripts/wrap-prose.py` (`--write` refills, `--check` fails the build on a prose line it would
 have shortened; build-book.sh runs the check first). The filler keeps figure and claim markers,
 noteref spans, inline math, inline code and HTML tags whole, and glues comments and tags to the
@@ -4803,8 +4814,8 @@ Parked, to take up after #7 merges (rebased onto the wrapped text):
 STATE: `hard-wrap` pushed and open as PR #7; this notes entry is on the local branch
 `notes-2026-11-25` from it, unpushed; `accumulation-paragraph` local, one WIP commit on main.
 
-Addendum (11:52 UTC): PR #7 was merged as f6be1c2 with a second commit (31fa3be) that pins the
-frontier page's three cdnjs scripts (Plotly, KaTeX, and its auto-render) with the SHA-512
+Addendum (11:52 UTC): PR #7 was merged as f6be1c25e5d6 with a second commit (31fa3be614cc) that pins
+the frontier page's three cdnjs scripts (Plotly, KaTeX, and its auto-render) with the SHA-512
 integrity hashes cdnjs publishes and `crossorigin="anonymous"`, after a code-scanning warning. The
 accumulation prover paragraph is no longer parked: it is rebased onto the wrapped text, its claim
 holds and carries its hash, and the book builds with 823 links checking. It sits with this notes
@@ -4813,25 +4824,27 @@ unpushed and without a PR. The other parked items stand.
 
 ## 2026-11-26 09:02 UTC: migrations, whole counts, BitZ on one true thread, BEEP rows, the frontier to a tolerance
 
-PR #7 merged as f6be1c2. PR #8 (branch `accumulation-paragraph`, draft) carries the accumulation
-prover paragraph and, since, five more commits, with the book built and 831 links checking:
+PR #7 merged as f6be1c25e5d6. PR #8 (branch `accumulation-paragraph`, draft) carries the
+accumulation prover paragraph and, since, five more commits, with the book built and 831 links
+checking:
 
-- **Whole counts** (dc169d1). `ceil_div` rounds up the compressions of a merge's whole transcript,
-  the range-checked words, Ligerito's queries, and a Kishu step's capacity on the fingerprint route
-  (a float capacity had made a packed tree's step count `1.0`). A share of a larger transcript stays
-  a quotient. With whole compressions the cost of one more circuit is lumpy, so `circuit_slope`
-  takes it over a block's worth of circuits between two powers of two and asserts it positive; the
-  fixed-point guards and the two per-claim figures use it. An audit of every division in the model
-  found no other count that should be whole.
-- **Migrations** (dd0cf7b). What a post-quantum system proves for the older pools is a migration:
-  1 or 4 recovery spends from Tachyon or from Ironwood and one Zoodles output, in Zoodles' tree
-  (`tachyon_zoodles{1,4}`, `ironwood_zoodles{1,4}`). The user: the page's Tachyon transactions are
-  there to compare with Ragu and are not what Kishu would prove. With Kishu and zero knowledge, one
-  core: 0.113 and 0.226 s for Tachyon, 0.221 and 0.513 s for Ironwood. The zk note's comparison
-  with "two to four dozen rank-13 steps" is replaced by these. Assumptions for the user to rule on:
-  Poseidon over Pallas off Pasta at four Pallas multiplications an S-box (three for the fifth
-  power, one to reduce the linear layer's output); four permutations a Tachyon recovery spend; one
-  epoch's nullifier derived and excluded, the other epochs' needing a lineage that is not priced.
+- **Whole counts** (dc169d1f075f). `ceil_div` rounds up the compressions of a merge's whole
+  transcript, the range-checked words, Ligerito's queries, and a Kishu step's capacity on the
+  fingerprint route (a float capacity had made a packed tree's step count `1.0`). A share of a
+  larger transcript stays a quotient. With whole compressions the cost of one more circuit is lumpy,
+  so `circuit_slope` takes it over a block's worth of circuits between two powers of two and asserts
+  it positive; the fixed-point guards and the two per-claim figures use it. An audit of every
+  division in the model found no other count that should be whole.
+- **Migrations** (dd0cf7b3f064). What a post-quantum system proves for the older pools is a
+  migration: 1 or 4 recovery spends from Tachyon or from Ironwood and one Zoodles output, in
+  Zoodles' tree (`tachyon_zoodles{1,4}`, `ironwood_zoodles{1,4}`). The user: the page's Tachyon
+  transactions are there to compare with Ragu and are not what Kishu would prove. With Kishu and
+  zero knowledge, one core: 0.113 and 0.226 s for Tachyon, 0.221 and 0.513 s for Ironwood. The zk
+  note's comparison with "two to four dozen rank-13 steps" is replaced by these. Assumptions for the
+  user to rule on: Poseidon over Pallas off Pasta at four Pallas multiplications an S-box (three for
+  the fifth power, one to reduce the linear layer's output); four permutations a Tachyon recovery
+  spend; one epoch's nullifier derived and excluded, the other epochs' needing a lineage that is not
+  priced.
 - **BitZ on one true thread** (5033944). The benchmark's `--threads 1` sizes only its main pool;
   the library's Merkle trees (from 8 Mbytes), encoder (from 64 Mbytes), combine step and lincheck
   fold hop onto a second pool of every core unless `RAYON_NUM_THREADS` is set. Every earlier
@@ -4840,7 +4853,7 @@ prover paragraph and, since, five more commits, with the book built and 831 link
   machine's measurements, commitment and opening, 2^22 to 2^29 bits (`BITZ_MEASURED`, by
   `scripts/bitz-st-sweep.sh`); a row outside the measured sizes is not priced (the user: no
   extrapolation). BitZ's transaction figures about double (recovery 0.309 s, was 0.167).
-- **BEEP rows** (6ff01c3). The session with Ulrich Haböck, str4d, and Joseph Johnston asked why
+- **BEEP rows** (6ff01c3850bc). The session with Ulrich Haböck, str4d, and Joseph Johnston asked why
   BitZ's proofs are so large. The rows were in the unique-decoding regime, the only profile the
   proof of concept certifies at 128 bits, where a query is worth under a bit and rates below 1/8
   make the proof larger. Under the Johnson bound squaring the rate halves a level's queries
@@ -4854,7 +4867,7 @@ prover paragraph and, since, five more commits, with the book built and 831 link
   thirteen folds. At the 128-bit floor alone (the user: the 147-bit floor is a hedge against
   lattice attacks), and ranked with the strongest assumption (the user: level 2). Smallest row
   with ARC: 190 kbytes at rate 1/64, against 423 under unique decoding.
-- **The frontier to a tolerance** (7bc9bd8). Epsilon-dominance (Laumanns, Thiele, Deb, and
+- **The frontier to a tolerance** (7bc9bd889574). Epsilon-dominance (Laumanns, Thiele, Deb, and
   Zitzler, 2002), 2% by default with exact and 5% selectable (the user's choices). A grid of cells
   was tried first and dropped: two configurations within the tolerance of each other both stayed
   when a cell boundary fell between them, and the choice of a cell's representative needed a
@@ -4883,7 +4896,7 @@ the mask width α, the online transaction measure, the Zoodles statements page, 
 structural check for constraint programs, Tachyon's comparisons as tribits, the merge's transcript
 words' digits.
 
-Addendum: the binary-field family under BEEP (c9be6be). Its rows were already at the Johnson
+Addendum: the binary-field family under BEEP (c9be6be8c2e9). Its rows were already at the Johnson
 bound, so BEEP buys the field: FRI-Binius's own 128-bit one at the 128-bit floor, through a fourth
 extension of the optimizer (`beep_samples`), with a list of 2^8 and five samples a fold. Against
 the 192-bit design at that floor: 7 to 8 percent fewer bytes, 11 to 25 percent less merge prover.
@@ -4955,7 +4968,7 @@ fewer committed bits. Nothing of it transfers to Kishu, whose constraints are ov
 parity is not free.
 
 STATE: branch accumulation-paragraph at this entry's commit, six commits past the pushed tip
-03aa05a, unpushed; PR #8's description predates them.
+deea75257a46, unpushed; PR #8's description predates them.
 
 ## 2026-11-26 13:14 UTC: state at the end of the session
 
@@ -5013,21 +5026,21 @@ Each of the branch's commits was exported and built on its own: all pass. The op
 condition is written `field_bits < lambda_bits`, with a comment on the one-bit allowance: the
 affine fold's error 2/|F| gives a field of λ bits λ − 1 bits, which the user accepts at 128.
 
-**The BLAKE AND counts were low, and Flock's block was half its size** (4911d9c). The user asked
-whether BitZ's claim line was right. It was, except that it borrowed Kishu's entry in
-`CLAIM_BYTES`, but the count it multiplies by was not. The model took four additions a G function.
-G has four addition statements, two of them of three words, so six additions of two words. Flock's
-own BLAKE3 circuit (`r1cs_hashes/blake3.rs` in its prover crate, vendored by the BitZ proof of
-concept) says so: 7 × 8 × 6 additions of 31 carries, 10,416 AND gates, in a block of 2^14 bits of
-which 15,409 are used (the carries, the b and d words of each G committed to keep the matrices
-sparse, the inputs and outputs). The 2^13 of 2026-11-21 was an inference: the paper gives the
-block for Keccak and not for BLAKE3, and the "(2^13)" in its Table 3 is the batch size of the
-best throughput. Effects: the binary-field family's and BitZ's merges are twice the bits; at rank
-13 and rate 1/8 their proofs are 12 and 10 percent larger and their merge provers 79 and 75 percent
-dearer; a BitZ recovery transaction 59 percent. BitZ's recursion row at the default floor now has
-a merge beyond the measured 2^29 bits and so no row (the user: not deployable anyway; compare at
-128 bits, which the page now does). Kishu's digit counts already had the three-word additions
-(`blake2or3_bits`), except BLAKE2s, by one percent.
+**The BLAKE AND counts were low, and Flock's block was half its size** (4911d9caf9a9). The user
+asked whether BitZ's claim line was right. It was, except that it borrowed Kishu's entry in
+`CLAIM_BYTES`, but the count it multiplies by was not. The model took four additions a G function. G
+has four addition statements, two of them of three words, so six additions of two words. Flock's own
+BLAKE3 circuit (`r1cs_hashes/blake3.rs` in its prover crate, vendored by the BitZ proof of concept)
+says so: 7 × 8 × 6 additions of 31 carries, 10,416 AND gates, in a block of 2^14 bits of which
+15,409 are used (the carries, the b and d words of each G committed to keep the matrices sparse, the
+inputs and outputs). The 2^13 of 2026-11-21 was an inference: the paper gives the block for Keccak
+and not for BLAKE3, and the "(2^13)" in its Table 3 is the batch size of the best throughput.
+Effects: the binary-field family's and BitZ's merges are twice the bits; at rank 13 and rate 1/8
+their proofs are 12 and 10 percent larger and their merge provers 79 and 75 percent dearer; a BitZ
+recovery transaction 59 percent. BitZ's recursion row at the default floor now has a merge beyond
+the measured 2^29 bits and so no row (the user: not deployable anyway; compare at 128 bits, which
+the page now does). Kishu's digit counts already had the three-word additions (`blake2or3_bits`),
+except BLAKE2s, by one percent.
 
 Optimizations considered for the count, none applied: a carry-save first stage for the three-word
 additions saves one AND a word (about one percent); a Merkle node's constant chaining value saves
@@ -5085,12 +5098,12 @@ Left as approximations: a Zoodles node's several compressions are all counted as
 (128 digits too many for each chained one); a Merkle parent's constant chaining value would save
 about four carry bits a node.
 
-STATE: branch accumulation-paragraph, five commits past the pushed e9b19c5 with this entry's, all
-local. PR #8's description does not mention them.
+STATE: branch accumulation-paragraph, five commits past the pushed e9b19c5dd615 with this entry's,
+all local. PR #8's description does not mention them.
 
 ## 2026-11-26 18:16 UTC: a 192-bit option, started (branch security-192)
 
-PR #8 merged (main 772d9cf). The user wants a 192-bit security option on the frontier page, to
+PR #8 merged (main 772d9cf6d209). The user wants a 192-bit security option on the frontier page, to
 show that raising security to 192 bits is not cheap for post-quantum proof systems (a public post
 had called raising security by 64 bits "relatively cheap"). Most hash-based schemes are expected
 to drop out or become impractical, and showing that is the purpose. Where a scheme comes out
@@ -5325,7 +5338,7 @@ over the padded length, online, is not modelled.
 
 ## 2026-11-27, later still: getting the step-length model past its own check
 
-PR #9 holds everything up to the undercount fix (its head f3526a9; the description covers the
+PR #9 holds everything up to the undercount fix (its head f3526a9f6df9; the description covers the
 compression chain, the SLH-DSA page, and the undercount). The step-length work is local, in
 work-in-progress commits that a later entry records as squashed into one.
 
@@ -5459,7 +5472,7 @@ that `scripts/derive-linf-widths.py` extrapolates can be checked against the est
 The pipeline ran overnight without a failed step: the infinity table took 3 h 42 min (about an
 hour at 147 bits), the nine compression cells all cover their maps (15% to 27% of input width to
 spare), and the planner found a schedule for every key it has at 147 bits. The worktree's state
-is committed there as 66eb9dd.
+is committed there as 66eb9dd5fbb5.
 
 What the run showed against the model's extrapolations:
 
@@ -5627,7 +5640,7 @@ transaction. The design the user sketched, which the pages now describe: the aut
 PCD node of its own, proving {(K, M, σ) : σ is a leanSPHINCS signature under K of the digest M}
 or {(qsk, qk) : qk = H^qk(qsk)}, and a higher layer lets steps reuse a child node, so the proof
 is a DAG ([CT10], Definition 3: a directed acyclic multi-graph; keep/CT10.pdf), not a tree.
-Tachyon (d1f5ffb) does not have it: one signature an action, outside the proof, under a
+Tachyon (d1f5ffb0ca64) does not have it: one signature an action, outside the proof, under a
 randomized key.
 
 In the model: `ZOODLES_SIGNING_KEYS = 1` and a `SpendAuth` node. Kishu with zero knowledge:
@@ -5650,7 +5663,7 @@ a signature became "authorized by one signature", since the fact changed.
 ## 2026-11-27, 21:00 UTC: state at the end of the session
 
 Branch `security-192`, tree clean, thirty commits LOCAL past the pushed head (PR #9's
-head is 3a47d3f). PR #9's description covers none of them and still calls the level
+head is 3a47d3f2ec61). PR #9's description covers none of them and still calls the level
 "illustrative"; rewrite it once the user pushes. The book builds and its links check at the tip,
 except that the last commit (a heading) was not built.
 
@@ -5688,7 +5701,7 @@ OPEN, in the order they came up:
    the Kishu page's overstatement of the projection Booleanity check; the commit-comparison view.
 
 Unpushed work in other checkouts: the Akita worktree `work/akita-src-165` (branch `level3-165`)
-holds the level's plan at 66eb9dd, and the branch `level3-165-first-draft` in that clone is a
+holds the level's plan at 66eb9dd5fbb5, and the branch `level3-165-first-draft` in that clone is a
 superseded draft for the user to delete. The Akita test fixes owed are in the entry of 04:40.
 Probes from today are under `work/` (`field-probe.py`, `field-variants-probe.py`,
 `lattice165-probe.py`, `transcript-target-sweep.sh`, `pad-probe.py`).
@@ -5697,9 +5710,9 @@ Probes from today are under `work/` (`field-probe.py`, `field-variants-probe.py`
 
 Since the end-of-session entry, on `security-192` (local, unpushed): "the 165-bit level" in
 comments, claims, and scripts (7457867); the range check's cost by digit width explained on the
-arithmetization page (106e338); a static cap for the recovery circuit's Merkle path (699e406).
-The branch `sapling-recovery` is stacked on `security-192` for the Sapling work below, which the
-user wants as a separate PR.
+arithmetization page (106e3386b174); a static cap for the recovery circuit's Merkle path
+(699e40626304). The branch `sapling-recovery` is stacked on `security-192` for the Sapling work
+below, which the user wants as a separate PR.
 
 **The range check with mixed alphabets was never worked out.** Theorem B covers bits only. A
 draft, `work/mixed-alphabet-range-check.md` (untracked, rendered beside it), has the mechanism:
@@ -5729,7 +5742,7 @@ user will ask Quang Dao and Justin Thaler whether it is known. Its section 6 is 
 stands: it leaves out the multiplication by the eq weight. Counted with weights against
 Akita's kernel, the factoring saves a sixth of the later rounds' products at best.
 
-**Measured in Akita** (branch `packed-range-check` in the 147-bit worktree, commit 47f0bb5: a
+**Measured in Akita** (branch `packed-range-check` in the 147-bit worktree, commit 47f0bb52b3ab: a
 harness `benches/stage1_range.rs`; logs under work/). Stage 1 alone, one thread, the 64-bit
 preset: basis 4 takes 2.15 ns a digit at 2^24 (2.78 at 2^20); basis 8 takes 4.81 ns at 2^24,
 5.70 at 2^22, 9.08 at 2^20. Akita already runs four small-value rounds from class tables and
@@ -5763,7 +5776,7 @@ field, Pasta included.
 
 ## 2026-11-28, 11:30 UTC: PR #9 merged; what its last stretch found
 
-PR #9 merged (main 7cdeaf7). The branch `migration-and-cleanups` starts from it. This entry
+PR #9 merged (main 7cdeaf746940). The branch `migration-and-cleanups` starts from it. This entry
 records what the entry of 01:00 does not have.
 
 **The range check, as the arithmetization page now has it.** No selectors. The balanced
@@ -5858,7 +5871,7 @@ terms, with the user's rulings:
   bare **claim** is what a statement makes. "Claim field" had TWO meanings on the pages, the
   native field and the checking field, which is what had confused the user.
 
-**The model's keys are enumerations** (5d65374 and three commits after): Family,
+**The model's keys are enumerations** (5d653745ab46 and three commits after): Family,
 LatticeVariant, Arithmetization, CostUnit, HashUnit, PastaArithmetic, WhirField, Modulus,
 RankMapping, HashPolicy, TranscriptHash, ApplicationHash, KishuMulRoute, HashVariant. Plain
 enumerations, so a table indexed by the wrong kind of key fails. Where two kinds met there is
@@ -5866,24 +5879,24 @@ now a named mapping. An agent did the conversion and two rename passes, each che
 model passes without a fill, and a script shows the page's data equal to a saved baseline under
 the substitution of names (`work/rename-check.py`, `work/rename2-check.py`).
 
-**Families are named by one pattern** (ce9f83b; the user's names): the scheme, "over" its native
-field, the commitments in parentheses where they are over something else, and "with ARC" or
-"with recursion". Keys: ragu_pedersen, akita_fp128, akita_fp64, akita_pasta_q64,
-akita_pasta_sis, akita_pasta, kishu_fp64_blake3, kishu_fp64_poseidon, flock_akita_q128,
-whir_pasta_arc, whir_gold_arc, whir_pasta_gold_arc, plonky3_gold_arc, flock_arc, bitz_arc, and
-six `_rec`. Labels write a field as 𝔽_{2⁶⁴ − 59} and Pasta's as "Pasta 𝔽_qℙ" (the user's
-notation). Kishu keeps a family for each transcript hash, where every other family has the hash
-as a row setting, because it is useful to see which points are which (the user; a comment in
-the source says so). akita_pasta_sis and akita_pasta are two estimates of one scheme, both kept.
+**Families are named by one pattern** (ce9f83b8f600; the user's names): the scheme, "over" its
+native field, the commitments in parentheses where they are over something else, and "with ARC" or
+"with recursion". Keys: ragu_pedersen, akita_fp128, akita_fp64, akita_pasta_q64, akita_pasta_sis,
+akita_pasta, kishu_fp64_blake3, kishu_fp64_poseidon, flock_akita_q128, whir_pasta_arc,
+whir_gold_arc, whir_pasta_gold_arc, plonky3_gold_arc, flock_arc, bitz_arc, and six `_rec`. Labels
+write a field as 𝔽_{2⁶⁴ − 59} and Pasta's as "Pasta 𝔽_qℙ" (the user's notation). Kishu keeps a
+family for each transcript hash, where every other family has the hash as a row setting, because it
+is useful to see which points are which (the user; a comment in the source says so). akita_pasta_sis
+and akita_pasta are two estimates of one scheme, both kept.
 
-**fp names a native field and q a commitment modulus** (9803fb3), as Akita's presets and tables
+**fp names a native field and q a commitment modulus** (9803fb39ed9b), as Akita's presets and tables
 do. The lattice variant is fp64; the arithmetization and cost unit shared with the rows over
 Goldilocks are field64, and the 128-bit ones field128; Kishu's arithmetizations are kishu_limbs
 and kishu_fingerprint; q64 in a figure's name is now only a modulus.
 
 **Done on the pages:** "claim field" and "challenge field" replaced by native field or checking
-field as each sentence meant (4afa952, 509e20b); a row's description says "a 128-bit checking
-field".
+field as each sentence meant (4afa95216850, 509e20bc16dc); a row's description says "a 128-bit
+checking field".
 
 **STILL TO DO on this branch**, in rough order:
 
@@ -6073,8 +6086,8 @@ test page for the plot.
 
 ## 2026-11-29, 20:50 UTC: doodads, and what is open on dibits
 
-Branch `naming-consistency`, PR #10 (a draft). The user pushed at 24ea50e; four commits are
-local past it (tip b1c4203), tree clean. The PR's description is still the one from the first
+Branch `naming-consistency`, PR #10 (a draft). The user pushed at 24ea50e83125; four commits are
+local past it (tip b1c42038b6cd), tree clean. The PR's description is still the one from the first
 third of the branch; rewrite it after the next push (the live text equalled the posted copy at
 19:27 UTC).
 
@@ -6126,7 +6139,7 @@ corrected to 3 (and 32 dibits a value), the model no longer finds dibits admissi
 falls back to bits, 64 a value: the device's vector goes from 19,840 to 23,312 digits, its
 response from 54.6 to 61.2 kbytes, its QR transfer from 55 to 61 s, and the guard
 `device_element_widths` fails. That change is NOT committed; it is saved as
-`work/wallet-unbalanced-dibits.patch`, and the tree is as at b1c4203. So as committed, the
+`work/wallet-unbalanced-dibits.patch`, and the tree is as at b1c42038b6cd. So as committed, the
 wallet's figures are computed under the old convention while the Kishu pages state the new
 one. The user asked whether there is a workaround for the wallet circuit alone, even an ugly
 one; to answer next.
@@ -6204,8 +6217,8 @@ QR link that is already the constraint. The tribit-position workaround avoids th
 
 ## 2026-11-29, 23:02 UTC: two widths, the wallet at a tail bound, and doodads on the circuits page
 
-Branch `naming-consistency`, PR #10 (a draft). The user pushed at 24ea50e; everything since is
-local, tip d2c7737 before this entry, tree clean. The user is reviewing the dibit removal, so
+Branch `naming-consistency`, PR #10 (a draft). The user pushed at 24ea50e83125; everything since is
+local, tip d2c77378fa94 before this entry, tree clean. The user is reviewing the dibit removal, so
 nothing below it is rewritten: every change is a new commit. The PR's description is still to
 rewrite after the next push.
 
@@ -6287,8 +6300,8 @@ Scratch under `work/`: the scripts of each pass (`drop-dibits-*.py`, `wallet-*.p
 
 ## 2026-11-29, 23:52 UTC: selections costed limb by limb, and wide fixed-base windows
 
-Branch `naming-consistency`, tip 080961b before this entry, tree clean, all local past the
-user's push at 24ea50e.
+Branch `naming-consistency`, tip 080961b73998 before this entry, tree clean, all local past the
+user's push at 24ea50e83125.
 
 **Selecting a fixed point was mis-costed, and is corrected.** A coordinate of a curve point is
 a 255-bit value, which one constraint in the 64-bit field cannot pin. The model had a
@@ -6329,9 +6342,9 @@ no limb constraints, which is not modelled. The items listed in the previous ent
 **Three stacked pull requests, all drafts**, where there was one. No commit was rewritten:
 only branch names moved.
 
-- PR #10, branch `naming-consistency`, 23 commits to a0a14cf: the naming survey, the model's
+- PR #10, branch `naming-consistency`, 23 commits to a0a14cfd3094: the naming survey, the model's
   keys as enumerations, the families renamed, guards, the "claim" sweep. Based on main.
-- PR #11, branch `kishu-arithmetization`, 22 commits to 24ea50e: Kishu's pages split in three,
+- PR #11, branch `kishu-arithmetization`, 22 commits to 24ea50e83125: Kishu's pages split in three,
   the arithmetization redefined, the range check restated, and the model changes with them.
   Based on #10's branch.
 - PR #12, branch `kishu-costs`, the rest: doodads, two widths, selections and wide windows,
@@ -6340,7 +6353,7 @@ only branch names moved.
 They merge in that order. Three late naming edits (the Proof Systems page's link to the
 vocabulary, the native ring's definition) are in #12 by date though they are #10's by subject;
 moving them would have changed the hashes that these notes cite. A local branch `naming-terms`
-at a0a14cf is a leftover of the split.
+at a0a14cfd3094 is a leftover of the split.
 
 **Since the last entry, all in #12.**
 
@@ -6518,7 +6531,7 @@ TransactionMerge and its Zoodles equivalent.
 
 **Done, two commits.**
 
-- Tachyon's steps re-measured. Tachyon now proves with Ragu itself, pinned at 7914b3b8, where
+- Tachyon's steps re-measured. Tachyon now proves with Ragu itself, pinned at 7914b3b86037, where
   the old revision ran a mock. The count goes through a `counting` feature that a tracked patch
   adds to `ragu_pcd` (in the worktree `ragu-tachyon-pin`, branch `tachyon-pin-counting`), and
   the tracked tool `scripts/tachyon-gates`, copied into the Tachyon checkout. SpendAction 1,872
@@ -6551,23 +6564,23 @@ and Sprout were reviewed by the user, as tables of components and costs, not as 
 statements. The transparent P2PKH one was NOT reviewed. All need review again once written
 in the specification's style.
 
-**Ragu's fuse re-benchmarked** (the user's request), at 7914b3b8, one worker, on mains, two
+**Ragu's fuse re-benchmarked** (the user's request), at 7914b3b86037, one worker, on mains, two
 runs: accelerated backend 1.106 s and 1.100 s, reference 1.160 s and 1.127 s. Udon's AArch64
-assembly is on by default there (`ragu_pcd`'s `asm` feature), where at 8109a41c it had to be
-asked for. The model has 1.46 s, at 8109a41c without assembly. NOT applied: the model divides
-the time by a fuse's 96 commitments, counted at 8109a41c, and Ragu's internals have changed
+assembly is on by default there (`ragu_pcd`'s `asm` feature), where at 8109a41cc6b5 it had to be
+asked for. The model has 1.46 s, at 8109a41cc6b5 without assembly. NOT applied: the model divides
+the time by a fuse's 96 commitments, counted at 8109a41cc6b5, and Ragu's internals have changed
 (27 native endoscaling steps where there were 25; profiles), so the count, the proof size,
-and the gate budget are to be re-derived at 7914b3b8 first, and all updated together.
+and the gate budget are to be re-derived at 7914b3b86037 first, and all updated together.
 
 ## 2026-12-01, 03:46 UTC: Ragu re-pinned; where the times come from
 
 Branch `tachyon-current`, continuing the entry above.
 
-**Ragu's facts are read at 7914b3b8**, the revision Tachyon pins (`RAGU_REVISION`; Tachyon's
+**Ragu's facts are read at 7914b3b86037**, the revision Tachyon pins (`RAGU_REVISION`; Tachyon's
 is `TACHYON_REVISION`). What moved:
 
 - The fuse: 1.10 s on one core, with Udon's AArch64 assembly, which is on by default there
-  (1.46 s before, at 8109a41c without it). A fuse is 98 commitments (96).
+  (1.46 s before, at 8109a41cc6b5 without it). A fuse is 98 commitments (96).
 - The compressed proof: 7,268 bytes of payload, 7,296 with the envelope. It no longer carries
   its headers or the six online openings; the instance is 104 points and 17 scalars, with 48
   native and 45 nested rx polynomials (43 nested before). Ragu's own test pins that length
@@ -6621,7 +6634,7 @@ else.
 
 **Three measurements of Akita's code**, all one thread on mains, as tracked patches under
 `scripts/patches/akita/`: 0004 and 0005 apply to the 147-bit worktree (there on the branch
-`packed-range-check`), 0006 to the clone at 60b82bc.
+`packed-range-check`), 0006 to the clone at 60b82bc30f4f.
 
 1. The commitment at the modulus 2^64 - 59 (0006; Akita's `ntt_matvec` benchmark with a group
    added). Per digit committed, for digits of up to 8 bits, by (ring degree, module rank):
@@ -7649,7 +7662,7 @@ static cap and 27 levels for the tree, and lookups for range checks.
 
 Branch `plonk-fri`, from main.
 
-**Measured**, on one thread of an Apple M4 Max on mains, at revision 39edbb0 of
+**Measured**, on one thread of an Apple M4 Max on mains, at revision 39edbb0100f6 of
 zcash/orchard#605, one proof a process: the IronwoodJoinSplit's proof takes about 134 s
 (135.5, 132.8, 133.2), with a peak of about 2.9 Gbytes, a proof of 255,727 bytes, and a
 verifier of 1.38 s. The prototype's reachable entry point runs the mock prover's check of the
@@ -7800,12 +7813,12 @@ Merged: the measured PLONK–FRI family and the changes below up to the book's r
 redirects for the pages that moved. Branch `hinoki`, from main, has Hinoki as a measured family and
 these notes.
 
-**The PLONK–FRI prototype by its own benchmark.** At revision e06b95b of zcash/orchard#605, on one
-thread: 135.7 s a proof over ten proofs, a peak footprint of 2,865 Mbytes, and a proof of 257
+**The PLONK–FRI prototype by its own benchmark.** At revision e06b95ba2b85 of zcash/orchard#605, on
+one thread: 135.7 s a proof over ten proofs, a peak footprint of 2,865 Mbytes, and a proof of 257
 kbytes, the larger of two seen, since a proof's Merkle siblings depend on where its queries land.
-The benchmark's own line for memory is the maximum resident size, about twice the footprint, and
-is not used. The verifier's time stays from the earlier revision. The branch's later revisions
-replace the recovery circuit with Hinoki's, so this prototype cannot be measured at its head.
+The benchmark's own line for memory is the maximum resident size, about twice the footprint, and is
+not used. The verifier's time stays from the earlier revision. The branch's later revisions replace
+the recovery circuit with Hinoki's, so this prototype cannot be measured at its head.
 
 **No proof-carrying data** (the user's rulings). An application that one step holds is priced
 with no merge, in every family where the model can. The frontier page's checkbox selects a
@@ -7899,13 +7912,13 @@ works, from its source:
 - It has no zero knowledge, and its documentation says that it still needs a soundness analysis.
   Its verifier is linear in the compiled relation.
 
-**Hinoki measured**, at revision c7d0bf3 of zcash/orchard#605, on one thread, ten proofs after a
-warm-up: 0.601 s a proof with portable field arithmetic and 0.580 s with assembly; a proof of
+**Hinoki measured**, at revision c7d0bf3c6ca8 of zcash/orchard#605, on one thread, ten proofs after
+a warm-up: 0.601 s a proof with portable field arithmetic and 0.580 s with assembly; a proof of
 75,828 bytes; 128 ms to verify; a peak footprint of 1.24 Gbytes. The circuit has one signed net
 value, a BLAKE3 tree of 32 levels, and 8.2 million witness bits. One traced run's shares: the
 opening's product trees 30%, the two sum-checks over Pallas 24%, the hashes' sum-check 20%, the
-commitment 6%. It is entered as a measured family, shown only where zero knowledge is not
-required, at the 128-bit hash-based level, and ranked with the configurations derived from BEEP.
+commitment 6%. It is entered as a measured family, shown only where zero knowledge is not required,
+at the 128-bit hash-based level, and ranked with the configurations derived from BEEP.
 
 **What that says about the model's BitZ.** The model gives 0.108 s for the same statement in one
 proof, and the pages say that BitZ's times are probably optimistic. The model's PIOP share is a
@@ -8645,7 +8658,7 @@ to emit the constraints. Later, LogUp is to be tried in Kishu (the user).
 knowledge, incomplete additions in its scalar multiplications as this study suggested, a binary
 relation of about half the bits, and additions of whole words checked by equations. It gains a
 commit every hour or two, so a revision is named and not chased. Measured and tracked at orchard
-c454be8, which pins halo2 65459b3:
+c454be8da78a, which pins halo2 65459b313387:
 
 - `estimates/hinoki-variants.tsv`, by `scripts/hinoki-variants.sh`: seven opening profiles, one
   thread, ten proofs each, with the prover's and the verifier's stages. With compact masking a
@@ -8699,11 +8712,11 @@ file tool whenever a command would need a second here-document.
 
 Branch `tanuki`, not pushed. The update that the entry above lists is made, in one commit.
 
-**The model's Hinoki** is of orchard c454be8, which pins halo2 65459b3. Its record is read from the
-table of profiles. Five profiles are measured configurations: three with compact masking, shown
-where zero knowledge is required, and two with none. With no masking a proof takes 0.353 s and is
-66 kbytes, with a verifier of 85 ms; with compact masking, 0.386 s and 72 kbytes. The estimates for
-other circuits are of a proof with no masking, so with zero knowledge the family shows the
+**The model's Hinoki** is of orchard c454be8da78a, which pins halo2 65459b313387. Its record is read
+from the table of profiles. Five profiles are measured configurations: three with compact masking,
+shown where zero knowledge is required, and two with none. With no masking a proof takes 0.353 s and
+is 66 kbytes, with a verifier of 85 ms; with compact masking, 0.386 s and 72 kbytes. The estimates
+for other circuits are of a proof with no masking, so with zero knowledge the family shows the
 IronwoodJoinSplit alone.
 
 **One design.** The prototype's circuit has incomplete additions in its scalar multiplications and
@@ -8870,15 +8883,16 @@ out.
 **The figures as they stand**, with zero knowledge at the default floor. Kishu, the
 IronwoodJoinSplit: 0.307 s in one proof by the fingerprint route, and 0.376 s in two steps with
 proof-carrying data by limbs. Tanuki: 175 ms with no zero knowledge, 198 ms with Hinoki's masking.
-Hinoki, measured at orchard c454be8: 353 ms with no masking, 386 ms with compact masking.
+Hinoki, measured at orchard c454be8da78a: 353 ms with no masking, 386 ms with compact masking.
 
 **The frontier page opens** at 128-bit hash-based soundness and no proof-carrying data (the user).
 
 **Tal Derei built Tanuki**, compiled from the Halo 2 circuit: 751 ms on an M3 Pro, against 515 ms
 for a hybrid that keeps Pallas for the gates and takes the 64-bit field for the bit sum-check, which
 he kept. Tanuki's page reports it and says that it does not confirm the page's estimates. The
-prototype has moved to halo2 70562ba5 and orchard 1763f46a: that hybrid, the hash-only columns out
-of the arithmetic opening, and reused work in the opening. The model's Hinoki is two steps behind.
+prototype has moved to halo2 70562ba5371a and orchard 1763f46a6e16: that hybrid, the hash-only
+columns out of the arithmetic opening, and reused work in the opening. The model's Hinoki is two
+steps behind.
 
 **Open, in the order that the user set**: the model's Hinoki moved to that revision, which is a
 benchmark; then whether a merge can defer the route's weights. After those: the sketch's two holes,
@@ -8891,15 +8905,15 @@ Branch `tanuki`, draft zcash/pqzcash#53, pushed only up to the commit that cites
 fingerprinting; everything after is local. The pull request's description is of the branch as it
 was then and is to be rewritten against the live text once the branch is pushed.
 
-**The hybrid.** At orchard 1763f46, which pins halo2 64b8146, the prototype has a second prover:
-Pallas for the gates and lookups, the bit sum-check over a 64-bit field, and fingerprints that
-bind its integer sums to the claim over Pallas. Its author calls that field "Akita"; the study's
-code does not (the user), and the model calls the prover Hinoki. It is always masked. Measured
-on the IronwoodJoinSplit: a proof 0.319 s, 69 kbytes, verifier 85 ms, where the earlier prover
-with compact masking takes 0.386 s. With the binary witness not in columns of its own it is
-0.350 s. Its opening by part: the binary relation's claim 63 ms, the product trees 54 ms, BEEP
-40 ms, the ring switch 14 ms, fingerprints 4 ms. So the hashes are a fifth of a proof and its
-largest item. The earlier prover, run again as a control, agrees with its table within 2%.
+**The hybrid.** At orchard 1763f46a6e16, which pins halo2 64b8146cc390, the prototype has a second
+prover: Pallas for the gates and lookups, the bit sum-check over a 64-bit field, and fingerprints
+that bind its integer sums to the claim over Pallas. Its author calls that field "Akita"; the
+study's code does not (the user), and the model calls the prover Hinoki. It is always masked.
+Measured on the IronwoodJoinSplit: a proof 0.319 s, 69 kbytes, verifier 85 ms, where the earlier
+prover with compact masking takes 0.386 s. With the binary witness not in columns of its own it is
+0.350 s. Its opening by part: the binary relation's claim 63 ms, the product trees 54 ms, BEEP 40
+ms, the ring switch 14 ms, fingerprints 4 ms. So the hashes are a fifth of a proof and its largest
+item. The earlier prover, run again as a control, agrees with its table within 2%.
 
 **In the model**: the hybrid's two profiles are the family's masked configurations
 (`estimates/hinoki-hybrid.tsv`); the record that rates and estimates come from is still the
@@ -8914,7 +8928,7 @@ transplanted rate, 13 ms; the hybrid's own over the same field is 44 ms for a wi
 which is an upper reference, since it carries weights from Pallas in limbs. With that the proof
 would be 213 ms.
 
-**The Tanuki experiment** (branch `tanuki-experiment` of zcash/halo2, at 57624ca9) was read, not
+**The Tanuki experiment** (branch `tanuki-experiment` of zcash/halo2, at 57624ca96283) was read, not
 built. It shares one quotient, with a weight for each relation and three 64-bit primes, keeps the
 Halo 2 circuit's products of up to eight factors, and after its author's second pass has an XOR
 as the estimates have it: its expression inside the word addition that takes it, with no bit
@@ -9016,11 +9030,11 @@ digits are (the user): its online work is 0.275 ms on an M4 core, from 0.239 ms.
 zcash/pqzcash#53 is merged. Branch `hinoki-faster-prover`, from the merged main; local until the
 user pushes, and then a draft pull request.
 
-**The prototype moved** to orchard b869a8b, which pins halo2 480c663: a faster bit sum-check and
-binary projection, the indexed tables of the own-columns layout lowered to gates over Pallas, and a
-smaller opening. Its trace now marks synthesis itself and ends each stage's line with a time. Its
-own profile for the hybrid sets the slack below the Johnson bound explicitly, as `6-8~14-10`, and
-counts queries as distinct.
+**The prototype moved** to orchard b869a8bdb874, which pins halo2 480c663ee542: a faster bit
+sum-check and binary projection, the indexed tables of the own-columns layout lowered to gates over
+Pallas, and a smaller opening. Its trace now marks synthesis itself and ends each stage's line with
+a time. Its own profile for the hybrid sets the slack below the Johnson bound explicitly, as
+`6-8~14-10`, and counts queries as distinct.
 
 **Measured**, the IronwoodJoinSplit on one thread, synthesis left out. The hybrid: 272 ms, 63
 kbytes, verifier 70 ms, where it was 319 ms, 69 kbytes, and 85 ms. By rate: 242 ms and 72 kbytes at
