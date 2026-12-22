@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-e55f9f0a.js";
+            window.path_to_searchindex_js = "searchindex-ab8ef7c3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8ec2a1ee.js"></script>
@@ -326,7 +326,7 @@ the soundness statement of Akita over Pasta with commitments over <span class="k
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
   recursion. Two hash-based schemes are one proof with no accumulation: Hinoki, a measured prototype
   of BitZ with BEEP behind Halo 2's circuits, and Tanuki, an estimated variant of it with Kishu's
-  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/74c271a0910a0eb5d60a96e25d8f34436a059101"><code>74c271a</code></a> of the model.</p>
+  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/731ac175c9715ddaa2ce36fb09f09fce356e994d"><code>731ac17</code></a> of the model.</p>
 
   
 <div class="top">
@@ -12933,11 +12933,12 @@ byte-level decoding, and consensus rules.</li>
 These can have documented gaps that we know we need to fill in. This will inform any design
 changes that are needed to the statements in order to make their knowledge soundness
 sufficient for their intended roles in the protocol.</li>
-<li><input disabled="" type="checkbox"> Decide which Lean and Mathlib toolchain version to pin.</li>
-<li><input disabled="" type="checkbox"> Add the dependencies on that toolchain: Mathlib, CompElliptic, Clean for the Halo 2 gadgets,
-and Ironwood’s <code>Zcash</code> package for the specifications that the Circuit track reuses, or a copy
-of them.</li>
-<li><input disabled="" type="checkbox"> Port the trust discipline: <code>assert_axioms</code> and <code>assert_computable</code>, a <code>TrustBoundary</code>
+<li><input disabled="" type="checkbox" checked=""> Decide which Lean and Mathlib toolchain version to pin.</li>
+<li><input disabled="" type="checkbox" checked=""> Add the dependencies on that toolchain: Mathlib, CompElliptic, and Clean for the Halo 2
+gadgets.</li>
+<li><input disabled="" type="checkbox"> Add Ironwood’s <code>Zcash</code> package for the specifications that the Circuit track reuses, or a
+copy of them.</li>
+<li><input disabled="" type="checkbox" checked=""> Port the trust discipline: <code>assert_axioms</code> and <code>assert_computable</code>, a <code>TrustBoundary</code>
 census, the census scripts, and CI.</li>
 <li><input disabled="" type="checkbox"> A fixtures workflow, as in Ironwood: CI regenerates every Rust-to-Lean fixture from the
 pinned revisions and fails on any difference.</li>
