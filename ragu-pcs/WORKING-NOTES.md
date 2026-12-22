@@ -10714,6 +10714,85 @@ tags v0.2.7, v0.3.0, and 0.7.9, and from the notes of its 107 releases.
   embeds, so that zcashd is a build of the wallet's author. Whether its wallet code is zcashd's own
   was not read.
 
+### Sapling keys in YWallet
+
+This is from hhanh00/zcash-sync, the wallet's library, at the head of its master branch, which is
+dated 2023-03-24. The repository has later work on other branches, and that was not read.
+
+- **An account from a seed phrase** has its Sapling key at `m/32'/133'/a'`, for the account's index
+  `a`. The seed is BIP 39's, and an extra word after the phrase is taken as its passphrase. The
+  account's backup holds the phrase and the index, so it gives the ZIP 32 derivation its witness.
+- **The backup also holds the account's extended spending key**, and the wallet gives that key out
+  by itself too. A person who kept only the key has a lone key.
+- **An account from a pasted extended spending key** does not have a seed, and its backup is that
+  key.
+- **Its key tool** derives keys at `m/32'/133'/a'` and at `m/32'/133'/a'/i'` from an account's
+  seed, for use elsewhere. Each is one hardened step below a key that the seed gives.
+
+### Sapling keys on a Ledger device, and in Zkool
+
+This is from Zondax/ledger-zcash at the head of its main branch, dated 2025-02-12, and from
+hhanh00/zkool2 at the head of its main branch, dated 2026-12-22.
+
+- **The Zondax application does not use the device's seed as ZIP 32's seed.** It derives an Ed25519
+  key from the device's seed at the fixed path `m/44'/133'/0'/0'/0'`, and takes 32 bytes of that key
+  as the seed for ZIP 32. A Sapling key is then at `m/32'/133'/a'`, and the application refuses an
+  account index that is not hardened.
+- **So such a key is one hardened ZIP 32 step below a parent**, which is what the statement needs.
+  The parent's key does not leave the device. The device's recovery phrase gives it, by the same
+  derivation in software.
+- **Zkool does that derivation.** It does not drive the Zondax application any more, and it
+  restores such an account from the device's recovery phrase as an account in software.
+- **Zkool's own accounts** have the Sapling key at `m/32'/133'/a'` from a seed phrase. It also
+  accepts a pasted extended spending key, which is then a lone key.
+- **The Ledger application that Zkool does drive** gives it a unified full viewing key, and Zkool's
+  code says that such an account has the transparent and the Ironwood pools only.
+- **Zkool's FROST key generation is for Orchard keys**, and not for Sapling ones. Its module's
+  documentation says that a group does not have a spending key, since `ak` comes out of the key
+  generation. It says that for the two earlier versions of the key generation `rivk` satisfies
+  neither branch of ZIP 2005's Recovery Statement. Such a group's keys do not satisfy the
+  OrchardToIronwood statement either, which derives `ak` from a spending key. This is the case that
+  the OrchardToIronwood page lists as open.
+
+### Sapling keys from Vultisig's threshold library
+
+This is from vultisig/frost-zcash at the head of its main branch, dated 2026-03-02. The repository
+calls its scheme FROZT.
+
+- **Its distributed key generation** makes `ask` the shared secret of a FROST key generation, so a
+  single party does not hold it, and takes `nsk`, `ovk`, and `dk` at random. Such a key does not
+  have a spending key or a parent, and the parties do not have `ask` to put in a witness.
+- **Its key import** starts from a BIP 39 seed. It takes `ask` at `m/32'/133'/a'` and shares it
+  among the parties, and takes `nsk`, `ovk`, and `dk` from the same key. Whoever kept the seed has
+  the witness, and can also spend alone.
+- Whether a key of either kind holds funds on mainnet was not looked into.
+
+### Sapling change in zcashd's unified accounts
+
+In zcashd's source at v6.20.0, a unified account sends its Sapling change to an address of the
+account's internal key. ZIP 32 derives that key with the same `ask` and with another `nsk`. The
+statement derives only `ask`, and takes `nk` as a witness, so it serves such a note with the
+account's own derivation of `ask`.
+
+### Which of these keys the statement serves
+
+The SaplingToIronwood statement, as its page has it, serves a note when the person has kept a
+secret that `ask` is derived from by hashing:
+
+- a wallet file of zcashd, or an export of it that has the seed;
+- an ordinary paper wallet of ZecPaperWallet, with its seed;
+- a seed phrase of YWallet, of Zkool, or of an account that Vultisig's library imported;
+- the recovery phrase of a Ledger device that ran the Zondax application; and
+- any of those for a note at an internal address.
+
+It does not serve a note when the person has only `ask` itself, or does not have it at all:
+
+- a lone extended spending key, as from zcashd's `z_exportkey`, from ZecWallet's "Export All Private
+  Keys", or from a wallet that showed the key;
+- a key that was pasted into a wallet from one of those, when the place that it came from is lost;
+- a vanity address of ZecPaperWallet; and
+- a key from Vultisig's distributed key generation.
+
 ### What a lone extended spending key holds
 
 By ZIP 32, a Sapling extended spending key is `ask`, `nsk`, `ovk`, `dk`, and a chain code, and the
@@ -10726,7 +10805,7 @@ does not have.
 
 ### Next
 
-1. Other wallets that may have left a person with a Sapling key and no seed: YWallet, Zkool's
-   derivation for Ledger devices, and Vultisig's threshold key generation. None is read yet.
+1. Still unread for Sapling keys: YWallet's later branches and its application, ZecWallet Lite,
+   and whether a key from Vultisig's distributed key generation holds funds on mainnet.
 2. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
    merged, and then the later pull request.
