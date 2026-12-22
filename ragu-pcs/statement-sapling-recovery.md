@@ -184,6 +184,123 @@ $\mathbb{J}$, so the statement checks that it is a point of the curve. Each valu
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
+## Flow diagram for the Sapling protocol
+
+These diagrams show, approximately, the derivation of Sapling-protocol keys, addresses, notes, note
+commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the
+Orchard protocol in ZIP 2005 [\[ZIP-2005\]](#ref-zip2005). They omit type conversions between curve
+points, field elements, byte sequences, and bit sequences, so they are not precise enough to be used
+directly as a guide for an implementation.
+
+```mermaid
+---
+title: "Key to flow diagrams"
+---
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+
+  key([sensitive key]):::sensitive ~~~ function:::func
+  value([value]) ~~~ cond{{conditional value}}
+  dummyA( ) -->|in the Spend statement| dummyB( )
+  dummyC( ) ==>|only in this statement| dummyD( )
+```
+
+A thin line is a derivation that the Sapling protocol's Spend statement enforces as well. A bold
+line is one that only this statement enforces. The Spend statement takes $\mathsf{ak}$,
+$\mathsf{g_d}$, and $\mathsf{rcm}$ as auxiliary inputs, makes $\mathsf{nk}$ from $\mathsf{nsk}$, and
+does not read a ciphertext.
+
+The first diagram is of one input. It starts from $\mathsf{ak}$, which the second diagram derives. A
+label on a line into a conditional value is the condition under which the line applies. The
+plaintext's $\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence) where the lead byte is
+$\mathtt{0x01}$.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+
+  Input:::circuit
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SaplingToIronwood per-input</b></div>"]
+    direction BT
+    nkh([pre_nk]) ==> mulh["［h<sub>𝕁</sub>］pre_nk"]:::func ==> nk([nk])
+    nk --> PRFnf["PRF<sup>nfSapling</sup>"]:::func
+    nk --> CRHivk["CRH<sup>ivk</sup>"]:::func
+    ak([ak]) --> CRHivk
+    CRHivk --> ivk([ivk])
+    ivk --> ivkmul["［ivk］g<sub>d</sub>"]:::func
+    ivk ==> KA["KA<sup>Sapling</sup>.Agree"]:::func
+    epk([epk]) ==> KA
+    KA ==> KDF["KDF<sup>Sapling</sup>"]:::func
+    epk ==> KDF
+    KDF ==> K([#8239;K#8239;])
+    K ==> Decrypt[ChaCha20]:::func
+    C([#8239;C#8239;]) ==> Decrypt
+    Decrypt ==> d([#8239;d#8239;])
+    Decrypt ==> v([#8239;v#8239;])
+    Decrypt ==> r([rseed])
+    d ==> DiversifyHash:::func ==> gd([g<sub>d</sub>])
+    gd --> ivkmul
+    ivkmul --> pkd([pk<sub>d</sub>])
+    r ==> Hrcm["PRF<sup>expand</sup>［0x04］"]:::func
+    Hrcm ==>|leadByte = 0x02| rcm{{rcm}}
+    r ==>|leadByte = 0x01| rcm
+    pkd --> NoteCommit:::func
+    gd --> NoteCommit
+    v --> NoteCommit
+    rcm --> NoteCommit
+    NoteCommit --> cm([cm])
+    cm ---> Mix[MixingPedersenHash]:::func
+    pos([pos]) --> Mix
+    Mix --> rho([#8239;ρ#8239;])
+    rho --> PRFnf
+    PRFnf --> nf([nf])
+    pos ==> Leaf[MerkleLeafHash]:::func
+    cm ===> Leaf
+    C ==> Leaf
+    epk ==> Leaf
+    Leaf ==> leaf([leaf])
+    pos ==> Path[Merkle path check]:::func
+    leaf ==> Path
+    path([path]) ==> Path
+    Path ==> rt([rt<sup>rehashed</sup>])
+    nf ~~~ top1( ):::spacer
+    rt ~~~ top2( ):::spacer
+  end
+```
+
+The second diagram is of the keys, which the statement derives once. $\mathsf{CKDsk}$ is ZIP 32's
+derivation of a child's extended spending key [\[ZIP-32\]](#ref-zip32). The statement enforces the
+part of it that gives $\mathsf{ask}$. A label on a line into $\mathsf{ask}$ is the value of
+$\mathsf{derivation}$ for which the line applies.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+
+  Keys:::circuit
+  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>SaplingToIronwood key derivation</b></div>"]
+    direction BT
+    sk([sk]):::sensitive ==> Hask["PRF<sup>expand</sup>［0x00］"]:::func
+    par(["(ask<sub>par</sub>, nsk<sub>par</sub>, ovk<sub>par</sub>, dk<sub>par</sub>, c<sub>par</sub>)"]):::sensitive
+    par ==> CKDsk:::func
+    index([index]) ==> CKDsk
+    Hask ==>|"derivation =<br>PROTOCOL_SPEC_422"| ask{{ask}}:::sensitive
+    CKDsk ==>|"derivation =<br>ZIP32"| ask
+    ask ==> DerivePublic:::func ==> ak([ak])
+    ak ~~~ top( ):::spacer
+  end
+```
+
 ## Why each condition is there
 
 - **The keys.** Sapling's $\mathsf{ivk}$ is a BLAKE2s hash of $\mathsf{ak}$ and $\mathsf{nk}$. That
