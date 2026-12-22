@@ -10598,10 +10598,11 @@ Sapling keys by itself.
   `CRH^ivk` as an oracle, and key binding on its collision resistance. The derivation of `ask` is
   what spend authority needs.
 - **Flow diagrams**, in mermaid, after ZIP 2005's flow diagram for the Orchard protocol. The
-  SaplingToIronwood page has a key, a diagram of one input, and a diagram of the key derivation. The
-  IronwoodJoinSplit's page has a key and diagrams of one output, one input, and the key derivation.
-  The SproutToIronwood page has a key and a diagram of one input. A bold line is a derivation that
-  the statement enforces and the pool's earlier statement does not.
+  SaplingToIronwood and OrchardToIronwood pages each have a key, a diagram of one input, and a
+  diagram of the key derivation. The IronwoodJoinSplit's page has a key and diagrams of one output,
+  one input, and the key derivation. The SproutToIronwood page has a key and a diagram of one
+  input. A bold line is a derivation that the statement enforces and the pool's earlier statement
+  does not.
 - **The book draws every mermaid diagram in mermaid's default theme**, on a light ground that the
   stylesheet gives it, in each of the book's themes.
 - **Clarifications on the other statements' pages.** The OrchardToIronwood page says that the
@@ -10641,7 +10642,8 @@ Sapling keys by itself.
   - an invisible node with invisible links beside a line, which keeps another line from crossing
     that line;
   - an invisible neighbour at each end of a long line, which keeps the line straight;
-  - a longer link, which moves a node up a rank and can make a diagram narrower.
+  - a longer link, which moves a node by a rank, and can make a diagram narrower or give a crowded
+    part of it more room.
 
   The search's first counter excused any meeting of two lines near either line's end, and so missed
   a line that ran under a box. It now excuses only two lines that end at the same box.
@@ -10659,16 +10661,14 @@ Sapling keys by itself.
   padded length.
 - In a page's flow diagrams, the diagram of one input comes before the diagram of the key
   derivation. A diagram does not have a border. Its lines cross as little as possible, and a diagram
-  of an input has the nullifier on the left and the Merkle path on the right.
+  of an input has the nullifier on the left and the Merkle path on the right. A crossing stays where
+  removing it would break a symmetry of the diagram.
 - In prose, a negative subject is replaced by its agent and a negated verb: "the statement does not
   tie them", and not "nothing ties them".
 
 ### Next
 
-1. The OrchardToIronwood page's diagrams. The key derivation is the IronwoodJoinSplit's. The layout
-   of the diagram of one input is not settled: an order by hand has five crossings, and two look
-   reachable.
-2. Which wallets' Sapling keys the SaplingToIronwood statement can serve: ZecPaperWallet's key
+1. Which wallets' Sapling keys the SaplingToIronwood statement can serve: ZecPaperWallet's key
    generation, and the rest of ZecWallet's history.
-3. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
+2. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
    merged, and then the later pull request.

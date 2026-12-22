@@ -167,6 +167,201 @@ diversifier are not free. The derivations of $\text{ψ}$ and $\mathsf{rcm}$ are 
 nullifier is the Orchard pool's own, so that a note spent before the pool was closed to note
 creation cannot be recovered as well.
 
+## Flow diagram for the Orchard protocol
+
+These diagrams show, approximately, the derivation of the Orchard protocol's keys, notes, note
+commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the
+Orchard protocol in ZIP 2005 [\[ZIP-2005\]](#ref-zip2005), which is of its Recovery Statement. They
+omit type conversions between curve points, field elements, byte sequences, and bit sequences, so
+they are not precise enough to be used directly as a guide for an implementation.
+
+```mermaid
+---
+title: "Key to flow diagrams"
+config:
+  flowchart:
+    diagramPadding: 24
+---
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+
+  key([sensitive key]):::sensitive ~~~ function:::func
+  value([value]) ~~~ cond{{conditional value}}
+  dummyA( ) -->|in the Action statement| dummyB( )
+  dummyC( ) ==>|only in this statement| dummyD( )
+```
+
+A thin line is a derivation that the Orchard protocol's Action statement enforces as well. A bold
+line is one that only this statement enforces. The Action statement takes $\mathsf{ak}$,
+$\mathsf{nk}$, $\mathsf{rivk}$, $\mathsf{g_d}$, $\text{ψ}$, and $\mathsf{rcm}$ as auxiliary inputs,
+and does not read a ciphertext. Its Merkle path is in the commitment tree as that tree was built,
+and not in the rehashed one.
+
+The first diagram is of one input. It starts from $\mathsf{nk}$ and the two incoming viewing keys,
+which the second diagram derives. A label on a line into a conditional value is the condition under
+which the line applies. An input's $\text{ρ}$ is an auxiliary input, since it is not in the note's
+ciphertext.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
+
+  Input:::circuit
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>OrchardToIronwood per-input</b></div>"]
+    direction BT
+    rho([#8239;ρ#8239;])
+    Hpsi["PRF<sup>expand</sup>［0x09］"]:::func
+    psi([#8239;ψ#8239;])
+    Hrcm["PRF<sup>expand</sup>［0x05］"]:::func
+    rcm([rcm])
+    rseed([rseed])
+    ivk_int([ivk_int])
+    ivk{{ivk}}
+    ivkmul["［ivk］g<sub>d</sub>"]:::func
+    DiversifyHash:::func
+    gd([g<sub>d</sub>])
+    pkd([pk<sub>d</sub>])
+    d([#8239;d#8239;])
+    v([#8239;v#8239;])
+    ivk_ext([ivk_ext])
+    KA["KA<sup>Orchard</sup>.Agree"]:::func
+    KDF["KDF<sup>Orchard</sup>"]:::func
+    K([#8239;K#8239;])
+    Decrypt[ChaCha20]:::func
+    epk([epk])
+    C([#8239;C#8239;])
+    NoteCommit:::func
+    cm([cm])
+    nk([nk])
+    DeriveNullifier:::func
+    nf([nf])
+    pos([pos])
+    Leaf[MerkleLeafHash]:::func
+    leaf([leaf])
+    path([path])
+    Path[Merkle path check]:::func
+    rt([rt<sup>rehashed</sup>])
+    top1( ):::spacer
+    top2( ):::spacer
+    rho --> DeriveNullifier
+    rho ===> Hpsi
+    rseed ===> Hpsi
+    Hpsi ==> psi
+    rho ===> Hrcm
+    rseed ===> Hrcm
+    psi --> DeriveNullifier
+    psi --> NoteCommit
+    Hrcm ==> rcm
+    rho --> NoteCommit
+    rcm --> NoteCommit
+    Decrypt ==> rseed
+    ivk_ext ==>|¬internal| ivk
+    ivk_int ==>|internal| ivk
+    ivk --> ivkmul
+    gd --> ivkmul
+    ivkmul --> pkd
+    pkd --> NoteCommit
+    gd --> NoteCommit
+    Decrypt ==> d
+    d ==> DiversifyHash
+    DiversifyHash ==> gd
+    Decrypt ==> v
+    v --> NoteCommit
+    ivk ==> KA
+    KA ==> KDF
+    epk ==> KDF
+    KDF ==> K
+    K ==> Decrypt
+    C ==> Decrypt
+    nf ~~~ top1
+    NoteCommit --> cm
+    nk --> DeriveNullifier
+    cm --> DeriveNullifier
+    DeriveNullifier --> nf
+    pos ==> Path
+    pos ==> Leaf
+    cm ===> Leaf
+    C ==> Leaf
+    epk ==> Leaf
+    Leaf ==> leaf
+    epk ==> KA
+    leaf ==> Path
+    path ==> Path
+    Path ==> rt
+    rt ~~~ top2
+  end
+```
+
+The second diagram is of the keys, which the statement derives once, as the IronwoodJoinSplit does.
+$(\mathsf{ak}, \mathsf{nk})$ stands for the two together, as $\mathsf{H^{rivk\_int}}$ and
+$\mathsf{Commit^{ivk}}$ take them.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
+
+  Keys:::circuit
+  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>OrchardToIronwood key derivation</b></div>"]
+    direction BT
+    sk([sk]):::sensitive
+    Hnk["H<sup>nk</sup>"]:::func
+    nk([nk])
+    Hask["H<sup>ask</sup>"]:::func
+    ask([ask]):::sensitive
+    DerivePublic:::func
+    ak([ak])
+    Hrivk["H<sup>rivk_legacy</sup>"]:::func
+    rivk_ext([rivk_ext])
+    fvk(["(ak, nk)"])
+    Hint["H<sup>rivk_int</sup>"]:::func
+    rivk_int([rivk_int])
+    Cint["Commit<sup>ivk</sup>"]:::func
+    ivk_int([ivk_int])
+    Cext["Commit<sup>ivk</sup>"]:::func
+    ivk_ext([ivk_ext])
+    top1( ):::spacer
+    top2( ):::spacer
+    sk ==> Hnk
+    Hnk ==> nk
+    sk ==> Hask
+    Hask ==> ask
+    ask ==> DerivePublic
+    DerivePublic ==> ak
+    sk ==> Hrivk
+    Hrivk ==> rivk_ext
+    nk --> fvk
+    ak --> fvk
+    fvk --> Cint
+    fvk ==> Hint
+    rivk_ext ==> Hint
+    Hint ==> rivk_int
+    rivk_int --> Cint
+    Cint --> ivk_int
+    fvk ----> Cext
+    rivk_ext ----> Cext
+    Cext --> ivk_ext
+    ivk_int ~~~ top1
+    ivk_ext ~~~ top2
+  end
+```
+
+The outputs are the IronwoodJoinSplit's. [Its
+page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit) has their diagram, in
+which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist of that
+nullifier.
+
 ## Why each condition is there
 
 - **The keys.** Orchard's $\mathsf{Commit^{ivk}}$ is not binding against a
