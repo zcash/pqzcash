@@ -43,6 +43,7 @@
     - [The SproutToIronwood Statement](interim-pq-protocol/shielded/sprout-recovery.md) <!-- todo -->
     - [ρ for Outputs of the ToIronwood Statements](interim-pq-protocol/shielded/output-rho.md) <!-- todo -->
     - [Security Argument for the ToIronwood Statements](interim-pq-protocol/shielded/toironwood-security.md) <!-- todo -->
+    - [Wallet Compatibility with the Recovery Statements](interim-pq-protocol/shielded/wallet-compatibility.md) <!-- todo -->
 - [Formal Verification](formal-verification.md)
   - [Formalizing the Hinoki Verifier, Recovery Circuits, and Ledger Security](formal-verification/verification-plan.md)
   - [The Hash to the Twist](formal-verification/hash-to-twist.md)

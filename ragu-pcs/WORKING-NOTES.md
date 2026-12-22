@@ -10613,6 +10613,10 @@ Sapling keys by itself.
 - **Issues.** zcash/pqzcash#81 is for the analysis of the Hinoki bounds under quantum queries, with
   its references checked against the papers. zcash/pqzcash#82 is to price Jubjub's scalar
   multiplications on the Montgomery form.
+- **A page on wallets.** "Wallet compatibility with the recovery statements" is a page of the book.
+  It has the survey of wallets' keys that the sections below record. It adds the FROST wallets that
+  zcash/pqzcash#49 lists, with that issue's advice to move funds out of FROST groups, and the
+  recovery tools ZeWIF and ZExCavator.
 
 ### What was learnt
 
@@ -10668,6 +10672,8 @@ Sapling keys by itself.
 - "Witnessed key" and "lone key" are the technical terms, for every pool, for a key where the
   holder has, or does not have, a secret that a statement derives the key from by hashing. They are
   not terms for text that a wallet's user reads. The security sketch defines them.
+- A lone key of the Orchard pool cannot be recovered, and that is not an open point. For the
+  Sapling pool, which categories of lone keys can be served, if any, is open.
 
 ### Sapling keys in ZecPaperWallet
 
@@ -10754,8 +10760,8 @@ hhanh00/zkool2 at the head of its main branch, dated 2026-12-22.
   documentation says that a group does not have a spending key, since `ak` comes out of the key
   generation. It says that for the two earlier versions of the key generation `rivk` satisfies
   neither branch of ZIP 2005's Recovery Statement. Such a group's keys do not satisfy the
-  OrchardToIronwood statement either, which derives `ak` from a spending key. This is the case that
-  the OrchardToIronwood page lists as open.
+  OrchardToIronwood statement either, which derives `ak` from a spending key. Such a key is a lone
+  key, and its notes cannot be recovered.
 
 ### Sapling keys from Vultisig's threshold library
 
@@ -10773,8 +10779,10 @@ calls its scheme FROZT.
 ### Sapling keys that Argos recovers, and ZecWallet Lite
 
 Argos is Sovright's recovery tool, and it does not make keys. This is from sovright/argos at the
-head of its main branch, dated 2026-12-19. ZecWallet Lite's own source was not read, so what is
-said of that wallet here is Argos's reading of it.
+head of its main branch, dated 2026-12-19. ZecWallet Lite's own library,
+adityapk00/zecwallet-light-cli at the head of its master branch, was read afterwards. It agrees with
+Argos's reading. Its `export` command gives the extended spending key of an address, and not the
+seed.
 
 - **Argos takes four kinds of source**: a BIP 39 seed phrase of ZecWallet Lite, a ZecWallet Lite
   wallet file, a zcashd wallet file, and a Sapling extended spending key as a string.
@@ -10830,7 +10838,8 @@ does not have.
 
 ### Next
 
-1. Still unread for Sapling keys: YWallet's later branches and its application, ZecWallet Lite's
-   own source, and whether a key from Vultisig's distributed key generation holds funds on mainnet.
+1. Still unread for Sapling keys: YWallet's later branches, the applications of YWallet and of
+   ZecWallet Lite, and whether a key from Vultisig's distributed key generation holds funds on
+   mainnet.
 2. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
    merged, and then the later pull request.
