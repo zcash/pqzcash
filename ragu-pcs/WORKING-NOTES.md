@@ -10666,9 +10666,67 @@ Sapling keys by itself.
 - In prose, a negative subject is replaced by its agent and a negated verb: "the statement does not
   tie them", and not "nothing ties them".
 
+### Sapling keys in ZecPaperWallet
+
+This is from the source of adityapk00/zecpaperwallet at five of its tags, which run from 0.1 of
+2019-06-13 to v1.2 of 2019-08-31.
+
+- **An ordinary paper wallet** has the key of each Sapling address at `m/32'/133'/k'`, from a seed
+  of 32 random bytes. With the option `--nohd`, each address has a seed of its own, at index 0. The
+  JSON output, the PDF, and the web page each give the seed and the path beside the extended
+  spending key. So a paper wallet that was kept whole gives the ZIP 32 derivation its witness. The
+  desktop version's window shows the address and the key, and the PDF that it saves is written by
+  the same code.
+- **A vanity address of release 0.4** has its key at `m/i`, a non-hardened child of a master key,
+  for the first `i` that gives the prefix. The master key's seed is random, and it is not output.
+  The output is the address and the child's extended spending key. Release 0.4 was the latest
+  release for two days, from 2019-06-26.
+- **A vanity address from release 0.5 on** takes the key at `m/32'/133'/0'` from a random seed. It
+  replaces that key's diversifier key by one that it makes from another seed, which is the seed
+  that it searches for the prefix. The output is again the address and the extended spending key,
+  and neither seed.
+
+So a vanity key does not have a witness for the SaplingToIronwood statement. Its holder has `ask`,
+and does not have a spending key or a parent's key that `ask` is derived from. A key from release
+0.4 would not have one even with its parent's key, since the statement's ZIP 32 step is a hardened
+one. At the two tags where this was checked, 0.4 and v1.2, only the command-line version makes
+vanity addresses.
+
+### Sapling keys in ZecWallet's full-node wallet
+
+This completes the entry of 2026-12-21. It is from the source of ZcashFoundation/zecwallet at the
+tags v0.2.7, v0.3.0, and 0.7.9, and from the notes of its 107 releases.
+
+- **Every key is zcashd's.** At each of those tags the wallet makes a Sapling address by
+  `z_getnewaddress`, and exports and imports keys by `z_exportkey` and `z_importkey`. It does not
+  generate a key itself. Sapling support came in v0.2.0, of 2018-10-22, when the wallet used a
+  zcashd that the person ran. It has embedded a zcashd since v0.3.0, of 2018-11-12.
+- **"Export All Private Keys" does not export the seed.** It lists the wallet's addresses and calls
+  `z_exportkey` for each one. So the file that it saves has an extended spending key for each
+  Sapling address, which is a child's key without its parent's.
+- **"Backup wallet.dat" copies zcashd's wallet file**, which has the seed.
+- **An imported key** is given to zcashd, where it stands alone. The import dialog's code mentions
+  keys pasted from a paper wallet.
+- **From v1.8.0**, of 2022-07-10, the embedded zcashd is version 5. The notes of that release's
+  first beta say that the person first has to back up the wallet's secret phrase with zcashd's own
+  tool.
+- **Not checked.** At 0.7.9 the release script looks for a marker string in the zcashd that it
+  embeds, so that zcashd is a build of the wallet's author. Whether its wallet code is zcashd's own
+  was not read.
+
+### What a lone extended spending key holds
+
+By ZIP 32, a Sapling extended spending key is `ask`, `nsk`, `ovk`, `dk`, and a chain code, and the
+extended full viewing key of the same address is `ak`, `nk`, `ovk`, `dk`, and the same chain code.
+The two differ only by discrete logarithms. So a person who has only an extended spending key does
+not hold any hashed secret that a holder of the extended full viewing key lacks. Once discrete
+logarithms can be found, a statement's conditions cannot tell those two people apart. Both hold
+`dk` and the chain code, which a holder of the plain full viewing key or of an incoming viewing key
+does not have.
+
 ### Next
 
-1. Which wallets' Sapling keys the SaplingToIronwood statement can serve: ZecPaperWallet's key
-   generation, and the rest of ZecWallet's history.
+1. Other wallets that may have left a person with a Sapling key and no seed: YWallet, Zkool's
+   derivation for Ledger devices, and Vultisig's threshold key generation. None is read yet.
 2. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
    merged, and then the later pull request.
