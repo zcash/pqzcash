@@ -66,8 +66,8 @@ $$
 \wedge\; \text{let } \mathsf{rivk\_int} = \mathsf{H^{rivk\_int}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
 \wedge\; \text{let } \mathsf{ivk\_ext} = \mathsf{Commit^{ivk}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
 \wedge\; \text{let } \mathsf{ivk\_int} = \mathsf{Commit^{ivk}_{rivk\_int}}(\mathsf{ak}, \mathsf{nk}) \\
-\wedge\; \mathsf{ivk\_ext} \neq 0 \\
-\wedge\; \mathsf{ivk\_int} \neq 0
+\wedge\; \mathsf{ivk\_ext} \notin \{ 0, \bot \} \\
+\wedge\; \mathsf{ivk\_int} \notin \{ 0, \bot \}
 \;\}
 \end{array}
 $$
@@ -81,8 +81,9 @@ $$
 \wedge\; \text{let } \mathsf{pk_d}^{\mathsf{old}}_i = [\mathsf{ivk}_i]\, \mathsf{g_d}^{\mathsf{old}}_i \\
 \wedge\; \text{let } \text{ψ}^{\mathsf{old}}_i = \mathsf{H^{\text{ψ},Orchard}_{rseed^{old}_\mathit{i}}}(\underline{\text{ρ}}^{\mathsf{old}}_i) \\
 \wedge\; \text{let } \mathsf{noterepr}^{\mathsf{old}}_i = \big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{old}}_i), \mathsf{v}^{\mathsf{old}}_i, \underline{\text{ρ}}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i\big) \\
-\wedge\; \text{let } \mathsf{rcm}^{\mathsf{old}}_i = \mathsf{H^{rcm,Orchard}_{rseed^{old}_\mathit{i}}}(\mathtt{0x03}, \mathsf{noterepr}^{\mathsf{old}}_i) \\
-\wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Orchard}_{rcm^{old}_\mathit{i}}}(\mathsf{noterepr}^{\mathsf{old}}_i) \\
+\wedge\; \text{let } \mathsf{rcm}^{\mathsf{old}}_i = \mathsf{H^{rcm,Orchard}_{rseed^{old}_\mathit{i}}}(\mathsf{noterepr}^{\mathsf{old}}_i) \\
+\wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Orchard}_{rcm^{old}_\mathit{i}}}\big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{old}}_i), \mathsf{v}^{\mathsf{old}}_i, \text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i\big) \\
+\wedge\; \mathsf{cm}^{\mathsf{old}}_i \neq \bot \\
 \wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; \mathsf{path}_i \textsf{ is a path from the leaf of } (\mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \text{ρ}^{\mathsf{old}}_i) \textsf{ at position } \mathsf{pos}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{DeriveNullifier_{nk}}(\text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i, \mathsf{cm}^{\mathsf{old}}_i)
 \;\}
@@ -97,8 +98,10 @@ $$
 \wedge\; \text{let } \underline{\text{ρ}}^{\mathsf{new}}_j = \mathsf{I2LEOSP}_{256}(\text{ρ}^{\mathsf{new}}_j) \\
 \wedge\; \text{let } \text{ψ}^{\mathsf{new}}_j = \mathsf{H^{\text{ψ},Orchard}_{rseed^{new}_\mathit{j}}}(\underline{\text{ρ}}^{\mathsf{new}}_j) \\
 \wedge\; \text{let } \mathsf{noterepr}^{\mathsf{new}}_j = \big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{new}}_j), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{new}}_j), \mathsf{v}^{\mathsf{new}}_j, \underline{\text{ρ}}^{\mathsf{new}}_j, \text{ψ}^{\mathsf{new}}_j\big) \\
-\wedge\; \text{let } \mathsf{rcm}^{\mathsf{new}}_j = \mathsf{H^{rcm,Orchard}_{rseed^{new}_\mathit{j}}}(\mathtt{0x03}, \mathsf{noterepr}^{\mathsf{new}}_j) \\
-\wedge\; \mathsf{cm}^{\mathsf{new}}_{x,j} = \mathsf{Extract}_{\mathbb{P}}\big(\mathsf{NoteCommit^{Orchard}_{rcm^{new}_\mathit{j}}}(\mathsf{noterepr}^{\mathsf{new}}_j)\big)
+\wedge\; \text{let } \mathsf{rcm}^{\mathsf{new}}_j = \mathsf{H^{rcm,Orchard}_{rseed^{new}_\mathit{j}}}(\mathsf{noterepr}^{\mathsf{new}}_j) \\
+\wedge\; \text{let } \mathsf{cm}^{\mathsf{new}}_j = \mathsf{NoteCommit^{Orchard}_{rcm^{new}_\mathit{j}}}\big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{new}}_j), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{new}}_j), \mathsf{v}^{\mathsf{new}}_j, \text{ρ}^{\mathsf{new}}_j, \text{ψ}^{\mathsf{new}}_j\big) \\
+\wedge\; \mathsf{cm}^{\mathsf{new}}_j \neq \bot \\
+\wedge\; \mathsf{cm}^{\mathsf{new}}_{x,j} = \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{new}}_j)
 \;\}
 \end{array}
 $$
@@ -113,6 +116,9 @@ The types carry three of the conditions. Each $\mathsf{g_d}$ is in $\mathbb{P}^*
 of the curve other than the identity, and each $\mathsf{pk_d}^{\mathsf{new}}$ is a point of the
 curve. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its encoding is the canonical one.
 Each value is in its range.
+
+$\mathsf{H^{rcm,Orchard}}$ takes a note's $\text{ρ}$ by its encoding $\underline{\text{ρ}}$, as ZIP
+2005 defines it, and $\mathsf{NoteCommit^{Orchard}}$ takes it as a field element.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
@@ -165,8 +171,9 @@ Two points whose x-coordinates differ are neither equal nor each other's negativ
 incomplete formula gives their sum, and that sum is not the identity. By induction from the
 hash's first point, which is not the identity, no operand is the identity either. The check has
 to be on every addition of the chain. Where the specification's Sinsemilla gives $\bot$, the
-statement has no witness, as the specification has no note: $\mathsf{ivk\_ext}$,
-$\mathsf{ivk\_int}$, and a note commitment cannot be $\bot$ in a valid proof.
+statement has no witness, as the specification has no note: the conditions that
+$\mathsf{ivk\_ext}$, $\mathsf{ivk\_int}$, and each note commitment are not $\bot$ are these
+checks.
 
 An exceptional case then has no proof, so it bears on Spendability. Such cases can certainly be
 constructed. Given discrete logarithms, finding entries of Sinsemilla's table whose sum meets one is
