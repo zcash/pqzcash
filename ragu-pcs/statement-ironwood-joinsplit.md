@@ -131,6 +131,9 @@ sequences, so they are not precise enough to be used directly as a guide for an 
 ```mermaid
 ---
 title: "Key to flow diagrams"
+config:
+  flowchart:
+    diagramPadding: 24
 ---
 graph BT
   classDef default stroke:#111111;

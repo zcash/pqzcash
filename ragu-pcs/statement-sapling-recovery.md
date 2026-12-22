@@ -195,6 +195,9 @@ directly as a guide for an implementation.
 ```mermaid
 ---
 title: "Key to flow diagrams"
+config:
+  flowchart:
+    diagramPadding: 24
 ---
 graph BT
   classDef default stroke:#111111;
