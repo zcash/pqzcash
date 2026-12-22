@@ -111,7 +111,7 @@ $$
 \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1 = \mathsf{v}^{\textit{IronwoodPoolBalance}} + \mathsf{v}^{\mathsf{new}}_0 + \mathsf{v}^{\mathsf{new}}_1
 $$
 
-The types carry three of the conditions. Each $\mathsf{g_d}$ is in $\mathbb{P}^*$, so it is a point
+The types carry some of the conditions. Each $\mathsf{g_d}$ is in $\mathbb{P}^*$, so it is a point
 of the curve other than the identity, and each $\mathsf{pk_d}^{\mathsf{new}}$ is a point of the
 curve. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its encoding is the canonical one.
 Each value is in its range.

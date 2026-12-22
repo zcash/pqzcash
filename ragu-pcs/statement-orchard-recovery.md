@@ -148,7 +148,7 @@ $$
 A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
 $\mathsf{v}^{\textit{OrchardPoolBalance}}$ is the value that leaves the Orchard pool, which is not
 negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
-the Ironwood pool here. Their sum is the value that leaves the shielded pools altogether.
+the Ironwood pool here. Their sum is the net value that leaves the shielded pools altogether.
 
 The types carry some of the conditions. Each $\mathsf{epk}$ is in $\mathbb{P}^*$, so it is a point
 of the curve other than the identity. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its
@@ -173,8 +173,12 @@ creation cannot be recovered as well.
   discrete-logarithm-breaking adversary. So a witnessed $\mathsf{ak}$ and $\mathsf{nk}$ would not
   fix a note's nullifier: another $\mathsf{nk}$ with the same $\mathsf{ivk}$ would spend the note
   again. The statement derives the keys from $\mathsf{sk}$ by hashing, as ZIP 2005's Recovery
-  Statement and the IronwoodJoinSplit do. It derives both incoming viewing keys, so that an input
-  can be a note at an external or an internal address.
+  Statement and the IronwoodJoinSplit do. The derivation of $\mathsf{ask}$ also keeps a holder of
+  the full viewing key from spending. Such a holder could find $\mathsf{ask}$ from $\mathsf{ak}$ as
+  a discrete logarithm, but would not have an $\mathsf{sk}$ that hashes to it. The
+  [SaplingToIronwood statement's page](statement-sapling-recovery.md#why-each-condition-is-there)
+  has the same reasoning. The statement derives both incoming viewing keys, so that an input can be
+  a note at an external or an internal address.
 - **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
   that encode the note, as under [The mechanism](#the-mechanism). The lead byte is
   $\mathtt{0x02}$, which every note of the Orchard pool has.
@@ -348,8 +352,10 @@ The counts are first ones, and several rest on choices that are not final:
 - **The key binding.** Orchard's $\mathsf{Commit^{ivk}}$ is not binding against a
   discrete-logarithm-breaking adversary, so a witnessed $\mathsf{ivk}$ would give a note as many
   nullifiers as wanted. Balance needs the keys derived from $\mathsf{sk}$, as ZIP 2005's Recovery
-  Statement has them and the IronwoodJoinSplit's conditions for the keys do. Whether a wallet's
-  Orchard keys were all derived so is to be checked against ZIP 32.
+  Statement has them and the IronwoodJoinSplit's conditions for the keys do. ZIP 32
+  [\[ZIP-32\]](#ref-zip32) derives every Orchard key as an $\mathsf{sk}$, so a wallet that follows
+  it has keys of that form. What is open is a key that was made in another way, for example by a
+  distributed key generation, which does not give an $\mathsf{sk}$ for its $\mathsf{ask}$.
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Orchard pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:
@@ -371,3 +377,5 @@ The counts are first ones, and several rest on choices that are not final:
   Recoverability. <https://zips.z.cash/zip-2005>
 - <a id="ref-zcash"></a>[Zcash] Daira-Emma Hopwood, Sean Bowe, Taylor Hornby, Nathan Wilcox. Zcash
   Protocol Specification. <https://zips.z.cash/protocol/protocol.pdf>
+- <a id="ref-zip32"></a>[ZIP-32] Jack Grigg, Daira-Emma Hopwood. ZIP 32: Shielded Hierarchical
+  Deterministic Wallets. <https://zips.z.cash/zip-0032>

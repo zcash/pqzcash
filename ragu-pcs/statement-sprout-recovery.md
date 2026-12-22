@@ -92,7 +92,7 @@ $$
 A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
 $\mathsf{v}^{\textit{SproutPoolBalance}}$ is the value that leaves the Sprout pool, which is not
 negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
-the Ironwood pool here. Their sum is the value that leaves the shielded pools altogether.
+the Ironwood pool here. Their sum is the net value that leaves the shielded pools altogether.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
