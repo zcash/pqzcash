@@ -10583,3 +10583,92 @@ The user also asked for the history of ZcashFoundation/zecwallet. What was read,
 Not read yet: the releases between 0.2 and 0.9, which zcashd each release bundled, and what the
 main branch's mention of a paper wallet is. So it is not yet established that no release made
 Sapling keys by itself.
+
+## 2026-12-22: SaplingToIronwood derives only ask, and flow diagrams for the statements
+
+### What was done
+
+- **The SaplingToIronwood statement derives only `ask`.** Each input witnesses a point `pre_nk`,
+  which is checked to be on the curve, and takes `nk` as its multiple by the cofactor. Its `ivk` is
+  `CRH^ivk` of `ak` and that `nk`. The statement does not have an `nsk`, a derivation of an internal
+  key, or an `ovk` or a `dk`. An input's `rcm` has to be below the order of Jubjub's subgroup, and
+  the plaintext's field is `rseed` for every note. By the model the circuit is 2,756,250 of Kishu's
+  digits, which is 1.6% less than it was, at every security floor.
+- **The security sketch's section on that statement follows the change.** Note binding rests on
+  `CRH^ivk` as an oracle, and key binding on its collision resistance. The derivation of `ask` is
+  what spend authority needs.
+- **Flow diagrams**, in mermaid, after ZIP 2005's flow diagram for the Orchard protocol. The
+  SaplingToIronwood page has a key, a diagram of one input, and a diagram of the key derivation. The
+  IronwoodJoinSplit's page has a key and diagrams of one output, one input, and the key derivation.
+  The SproutToIronwood page has a key and a diagram of one input. A bold line is a derivation that
+  the statement enforces and the pool's earlier statement does not.
+- **The book draws every mermaid diagram in mermaid's default theme**, on a light ground that the
+  stylesheet gives it, in each of the book's themes.
+- **Clarifications on the other statements' pages.** The OrchardToIronwood page says that the
+  derivation of `ask` also keeps a holder of the full viewing key from spending, and that ZIP 32
+  derives every Orchard key as an `sk`. The sum of a statement's two balance values is "the net
+  value" that leaves the shielded pools. The IronwoodJoinSplit's page says that the types carry
+  "some of the conditions".
+- **Issues.** zcash/pqzcash#81 is for the analysis of the Hinoki bounds under quantum queries, with
+  its references checked against the papers. zcash/pqzcash#82 is to price Jubjub's scalar
+  multiplications on the Montgomery form.
+
+### What was learnt
+
+- **zcashd's `z_exportkey`** gives the extended spending key of the one address. That key is at
+  `m/32'/133'/k'` from v2.0.1, and at `m/32'/133'/0x7FFFFFFF'/k'` from v4.7.0. The export does not
+  hold the parent's key, and the command refuses a unified address. zcashd's wallet has always found
+  a note at any diversified address of a key that it holds. Its legacy commands never gave out more
+  than a key's default address.
+- **A witnessed `nk` does not cost any security.** A holder of the full viewing key can find `ask`
+  and `nsk` as discrete logarithms, and still does not have a derivation of `ask`. The best quantum
+  attack is a Grover search for a second `ak` and `nk` with a given `ivk`. It takes about 2^125.5
+  iterations whether `nsk` is derived or not, since `ivk` is 251 bits.
+- **The scalar multiplications on Jubjub are counted in twisted Edwards form**, at 13
+  multiplications a bit. Orchard's exception-avoiding multiplication, on the Montgomery form, would
+  be six a bit. By a count that is not in the model, that saves 46% of an input's multiplications
+  over Jubjub's base field, 35% of an input's digits, and 21% of the circuit's.
+- **The model does not have an estimate of Hinoki on this circuit.** Hinoki's prototype does not
+  have a gadget for BLAKE2s, ChaCha20, the Pedersen hash, or Jubjub's arithmetic. A rough estimate
+  that prices each by analogy puts the circuit at about 5.3 million witness bits, padded to 2^23.
+  With the Montgomery form it comes to about 4.1 million, which is between 96% and 98% of 2^22. That
+  is too close to call.
+- **Laying out a mermaid diagram.** The order in which a diagram's lines are declared sets its
+  layout, and a line that is declared earlier tends to be drawn further left. What worked, beside
+  reordering:
+  - a search over the orders of declaration, which renders each candidate in a headless browser and
+    counts the pairs of lines that cross;
+  - an invisible node with invisible links beside a line, which keeps another line from crossing
+    that line;
+  - an invisible neighbour at each end of a long line, which keeps the line straight;
+  - a longer link, which moves a node up a rank and can make a diagram narrower.
+
+  The search's first counter excused any meeting of two lines near either line's end, and so missed
+  a line that ran under a box. It now excuses only two lines that end at the same box.
+
+### Rulings (the user)
+
+- Because `CRH^ivk` is collapsing, any `nsk` is safe. The argument that a viewing key must not be
+  equivalent to a spending key applies only to `ask`.
+- The witnessed point is called `pre_nk`, and it has to be checked to be on the curve.
+- The plaintext's field is `rseed` even where it holds `rcm`, as in the protocol specification.
+- The condition that `rcm` is below the subgroup's order does not have a case on the lead byte,
+  which matches §§ 4.20.2 and 4.20.3 of the protocol specification.
+- A master key is not used directly as a spending key, so the page does not mention one.
+- The Montgomery form is worth trying, though it is too close to call whether it lowers Hinoki's
+  padded length.
+- In a page's flow diagrams, the diagram of one input comes before the diagram of the key
+  derivation. A diagram does not have a border. Its lines cross as little as possible, and a diagram
+  of an input has the nullifier on the left and the Merkle path on the right.
+- In prose, a negative subject is replaced by its agent and a negated verb: "the statement does not
+  tie them", and not "nothing ties them".
+
+### Next
+
+1. The OrchardToIronwood page's diagrams. The key derivation is the IronwoodJoinSplit's. The layout
+   of the diagram of one input is not settled: an order by hand has five crossings, and two look
+   reachable.
+2. Which wallets' Sapling keys the SaplingToIronwood statement can serve: ZecPaperWallet's key
+   generation, and the rest of ZecWallet's history.
+3. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
+   merged, and then the later pull request.
