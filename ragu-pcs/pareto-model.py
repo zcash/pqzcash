@@ -4297,56 +4297,73 @@ def sprout_to_ironwood_cost(field, hp):
 
 # The SaplingToIronwood circuit: two Sapling notes in and two Ironwood notes out.
 #
-# The keys, once, are derived from a spending key as the specification's § 4.2.2 has it, or by
-# one ZIP 32 step from a parent's key. Each derivation has one call of PRF^expand for ask and
-# one for nsk, and the circuit shares those two calls between the derivations. The selection
-# between the derivations is not counted. So the count is: PRF^expand for I, whose message of
-# 165 bytes is two BLAKE2b compressions, and for each of ask and nsk, with their reductions;
-# [ask] G and [nsk] H; the encodings of ak and nk, each a field element's bits; CRH^ivk, a
-# BLAKE2s compression; and that ivk is not zero.
+# The keys, once, are ask and ak. The statement derives ask from a spending key, as the
+# specification's § 4.2.2 has it, or by one ZIP 32 step from a parent's key. Each derivation
+# has one call of
+# PRF^expand for ask, and the circuit shares that call between the derivations. The selection
+# between the derivations is not counted. The count is:
 #
-# An input decrypts its ciphertext and opens its commitment: the shared secret [ivk] epk and
-# the transmission key [ivk] g_d; KDF^Sapling and PRF^expand for rcm, a BLAKE2b compression
-# each, with rcm's reduction; a ChaCha20 block; DiversifyHash, a BLAKE2s compression after
-# its constant first block, and the nullifier's PRF, another; NoteCommit's Pedersen hash of
-# 582 bits, 194 chunks, and its randomness [rcm] R. It has six single doublings, for the
-# cofactor on the shared secret and in DiversifyHash, and single additions: of each of the
-# Pedersen hash's four segments, of NoteCommit's two parts, and in the mixing hash, [pos] J
-# in eleven windows and its addition to the commitment. Its other multiplications over
-# Jubjub's base field are counted by hand: two checks that a point is on the curve, of epk
-# and of DiversifyHash's; each segment's conversion from the Montgomery form; that g_d is
-# not of small order; and the dummy note's condition. Seven values are a field
-# element's bits: the encodings of epk, the shared secret, g_d, pk_d, and the nullifier's
-# point; DiversifyHash's decoding; and the commitment's coordinate in the leaf. The leaf
-# holds the commitment, the ephemeral key, and 52 bytes, and its hash is a message
-# of the tree's hash, with as many compressions as that hash needs. The path is the model's
-# frozen tree from that leaf.
+# - PRF^expand for I, with a message of 165 bytes, which is two BLAKE2b compressions;
+# - PRF^expand for ask, a compression, with its reduction;
+# - [ask] G; and
+# - the encoding of ak, a field element's bits.
+#
+# An input has its own nk and ivk. nk is the multiple by the cofactor of a witnessed point,
+# and ivk is CRH^ivk of ak and nk, a BLAKE2s compression. The input decrypts its ciphertext
+# and opens its commitment:
+#
+# - the shared secret [ivk] epk and the transmission key [ivk] g_d;
+# - KDF^Sapling and PRF^expand for rcm, a BLAKE2b compression each, with rcm's reduction;
+# - a ChaCha20 block;
+# - DiversifyHash, a BLAKE2s compression after its constant first block, and the nullifier's
+#   PRF, another;
+# - NoteCommit's Pedersen hash of 582 bits, 194 chunks, and its randomness [rcm] R;
+# - nine single doublings, for the cofactor on nk's witnessed point, on the shared secret,
+#   and in DiversifyHash;
+# - single additions:
+#   - of each of the Pedersen hash's four segments;
+#   - of NoteCommit's two parts; and
+#   - in the mixing hash, [pos] J in eleven windows and its addition to the commitment;
+# - other multiplications over Jubjub's base field, counted by hand:
+#   - three checks that a point is on the curve, of nk's witnessed point, of epk, and of
+#     DiversifyHash's;
+#   - each segment's conversion from the Montgomery form;
+#   - that g_d is not of small order;
+#   - that ivk is not zero; and
+#   - the dummy note's condition;
+# - eight values as a field element's bits:
+#   - the encodings of nk, epk, the shared secret, g_d, pk_d, and the nullifier's point;
+#   - DiversifyHash's decoding; and
+#   - the commitment's coordinate in the leaf; and
+# - the leaf's hash. The leaf holds the commitment, the ephemeral key, and 52 bytes, and its
+#   hash is a message of the tree's hash, with as many compressions as that hash needs.
+#
+# The path is the model's frozen tree from that leaf.
 SAPLING_NOTE_COMMIT_BITS = 6 + 2 * 256 + 64
 SAPLING_PEDERSEN_CHUNKS = ceil_div(SAPLING_NOTE_COMMIT_BITS, PEDERSEN_CHUNK_BITS)
 SAPLING_PEDERSEN_SEGMENTS = ceil_div(SAPLING_PEDERSEN_CHUNKS, 63)
 SAPLING_POSITION_WINDOWS = ceil_div(32, 3)
 SAPLING_INPUT_ADDITIONS = SAPLING_PEDERSEN_SEGMENTS + 1 + SAPLING_POSITION_WINDOWS + 1
-SAPLING_INPUT_DOUBLINGS = 2 * 3  # the cofactor, twice
-# two points on the curve, each segment's conversion, g_d's order, and the dummy note
-SAPLING_INPUT_OTHER_MULTS = 2 * 4 + SAPLING_PEDERSEN_SEGMENTS * 2 + 2 + 1
+SAPLING_INPUT_DOUBLINGS = 3 * 3  # the cofactor, three times
+# three points on the curve, each segment's conversion, g_d's order, that ivk is not zero, and
+# the dummy note
+SAPLING_INPUT_OTHER_MULTS = 3 * 4 + SAPLING_PEDERSEN_SEGMENTS * 2 + 2 + 2 + 1
 SAPLING_TO_IRONWOOD_INPUTS, SAPLING_TO_IRONWOOD_OUTPUTS = 2, 2
 SAPLING_TO_IRONWOOD_PARTS = {
     "keys": (
         1,
         {
-            Op.BLAKE2B: 4,
-            Op.BLAKE2S: 1,
-            Op.FIXED_BASE_JUBJUB: 2,
-            Op.JUBJUB_MULT: 2,
-            Op.REDUCTION: 2,
-            Op.RANGE_FIELD: 2,
+            Op.BLAKE2B: 3,
+            Op.FIXED_BASE_JUBJUB: 1,
+            Op.REDUCTION: 1,
+            Op.RANGE_FIELD: 1,
         },
     ),
     "input": (
         SAPLING_TO_IRONWOOD_INPUTS,
         {
             Op.BLAKE2B: 2,
-            Op.BLAKE2S: 2,
+            Op.BLAKE2S: 3,
             Op.CHACHA20: 1,
             Op.FIXED_BASE_JUBJUB: 1,
             Op.VARIABLE_BASE_JUBJUB: 2,
@@ -4355,7 +4372,7 @@ SAPLING_TO_IRONWOOD_PARTS = {
             Op.JUBJUB_DOUBLING: SAPLING_INPUT_DOUBLINGS,
             Op.JUBJUB_MULT: SAPLING_INPUT_OTHER_MULTS,
             Op.REDUCTION: 1,
-            Op.RANGE_FIELD: 7,
+            Op.RANGE_FIELD: 8,
             Op.CIPHERTEXT_LEAF: 1,
         },
     ),
@@ -4371,18 +4388,17 @@ SAPLING_TO_IRONWOOD_PARTS = {
 SAPLING_TO_IRONWOOD = ops_sum(*SAPLING_TO_IRONWOOD_PARTS.values())
 SAPLING_TO_IRONWOOD_PART_NOTES = {
     "keys": {
-        Op.BLAKE2B: r"two for $I$, and one for each of $\mathsf{ask}$ and $\mathsf{nsk}$",
-        Op.BLAKE2S: r"$\mathsf{CRH^{ivk}}$",
-        Op.FIXED_BASE_JUBJUB: r"$[\mathsf{ask}]\, \mathcal{G}$ and $[\mathsf{nsk}]\, \mathcal{H}$",
-        Op.RANGE_FIELD: r"the encodings of $\mathsf{ak}$ and $\mathsf{nk}$",
+        Op.BLAKE2B: r"two for $I$, and one for $\mathsf{ask}$",
+        Op.FIXED_BASE_JUBJUB: r"$[\mathsf{ask}]\, \mathcal{G}$",
+        Op.RANGE_FIELD: r"the encoding of $\mathsf{ak}$",
     },
     "input": {
         Op.BLAKE2B: r"$\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s",
-        Op.BLAKE2S: r"$\mathsf{DiversifyHash}$'s and the nullifier's",
+        Op.BLAKE2S: r"$\mathsf{CRH^{ivk}}$, $\mathsf{DiversifyHash}$'s, and the nullifier's",
         Op.FIXED_BASE_JUBJUB: r"$\mathsf{NoteCommit}$'s randomness",
         Op.VARIABLE_BASE_JUBJUB: r"$[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$",
         Op.PEDERSEN_CHUNK: r"$\mathsf{NoteCommit}$'s",
-        Op.RANGE_FIELD: r"six points' encodings or decodings, and the commitment's coordinate",
+        Op.RANGE_FIELD: r"seven points' encodings or decodings, and the commitment's coordinate",
     },
 }
 

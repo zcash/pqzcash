@@ -89,7 +89,7 @@ the ways in which a valid note could fail to be spendable. Among the others:
 - the note's leaf cannot be opened in the rehashed tree, or the bytes that the leaf holds are not
   the ones that the statement needs;
 - the recipient's keys were not derived as the statement requires, which for SaplingToIronwood is
-  by § 4.2.2 of the protocol specification or by ZIP 32;
+  the derivation of $\mathsf{ask}$ by § 4.2.2 of the protocol specification or by ZIP 32;
 - the pool's value has been taken by notes that were never paid for, so that a turnstile refuses
   the spend, which is a failure of Balance first.
 
@@ -163,8 +163,9 @@ A Pedersen commitment does not bind a note for this adversary, so the statement 
 the first 52 bytes of its ciphertext, which are in the leaf with the commitment and the ephemeral
 key.
 
-- **Note binding.** The keys are derived by hashing, so each incoming viewing key that the
-  adversary can use is an oracle output. It gives one decryption key and so one plaintext, which
+- **Note binding.** An incoming viewing key is $\mathsf{CRH^{ivk}}$ of $\mathsf{ak}$ and
+  $\mathsf{nk}$, a BLAKE2s hash, so each incoming viewing key that the adversary can use is an
+  oracle output. It gives one decryption key and so one plaintext, which
   fixes the diversifier, the value, and $\mathsf{rcm}$ or its seed. The diversified base is
   computed from the diversifier. So a candidate key leaves nothing free, and its one opening
   matches the commitment with probability about $1 / r_{\mathbb{J}}$. No binding property of the
@@ -172,8 +173,10 @@ key.
 - **What a sender could have planted.** A ciphertext that decrypts under a second key to a note of
   another value needed that note to open the same commitment, which needed a discrete logarithm
   when the note was made.
-- **Key binding.** The specification's derivation from a spending key, or one ZIP 32 step from the
-  parent's key. Both are by hashing.
+- **Key binding.** An input's address fixes its incoming viewing key, which fixes $\mathsf{ak}$ and
+  $\mathsf{nk}$ by the collision resistance of $\mathsf{CRH^{ivk}}$. The statement derives only
+  $\mathsf{ask}$, which spend authority needs: by the specification's derivation from a spending
+  key, or by one ZIP 32 step from the parent's key. Both are by hashing.
 - **Notes that a receiver would reject.** The statement accepts some, and its
   [page](statement-sapling-recovery.md#notes-that-a-receiver-would-reject) argues that this
   breaks none of Balance, spend authority, and Spendability.
