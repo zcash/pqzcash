@@ -373,7 +373,11 @@ nullifier.
   a discrete logarithm, but would not have an $\mathsf{sk}$ that hashes to it. The
   [SaplingToIronwood statement's page](statement-sapling-recovery.md#why-each-condition-is-there)
   has the same reasoning. The statement derives both incoming viewing keys, so that an input can be
-  a note at an external or an internal address.
+  a note at an external or an internal address. ZIP 32 [\[ZIP-32\]](#ref-zip32) derives every
+  Orchard key as an $\mathsf{sk}$, so a wallet that follows it has keys of that form. A key that was
+  made in another way, for example by a distributed key generation, does not have an $\mathsf{sk}$
+  for its $\mathsf{ask}$. Such a key is a [lone
+  key](toironwood-security.md#witnessed-keys-and-lone-keys), and its notes cannot be recovered.
 - **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
   that encode the note, as under [The mechanism](#the-mechanism). The lead byte is
   $\mathtt{0x02}$, which every note of the Orchard pool has.
@@ -544,14 +548,6 @@ The counts are first ones, and several rest on choices that are not final:
   not settled.
 - **The shape.** Two notes in and two Ironwood notes out is the IronwoodJoinSplit's shape, taken
   here so that the statements can be compared. It has not been decided for recovery.
-- **The key binding.** Orchard's $\mathsf{Commit^{ivk}}$ is not binding against a
-  discrete-logarithm-breaking adversary, so a witnessed $\mathsf{ivk}$ would give a note as many
-  nullifiers as wanted. Balance needs the keys derived from $\mathsf{sk}$, as ZIP 2005's Recovery
-  Statement has them and the IronwoodJoinSplit's conditions for the keys do. ZIP 32
-  [\[ZIP-32\]](#ref-zip32) derives every Orchard key as an $\mathsf{sk}$, so a wallet that follows
-  it has keys of that form. What is open is a key that was made in another way, for example by a
-  distributed key generation, which does not give an $\mathsf{sk}$ for its $\mathsf{ask}$. Such a
-  key is a [lone key](toironwood-security.md#witnessed-keys-and-lone-keys).
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Orchard pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:
