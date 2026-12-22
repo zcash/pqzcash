@@ -10836,10 +10836,32 @@ logarithms can be found, a statement's conditions cannot tell those two people a
 `dk` and the chain code, which a holder of the plain full viewing key or of an incoming viewing key
 does not have.
 
+### The split of zcash/pqzcash#60, decided and not yet finished
+
+- **The stack.** zcash/pqzcash#63 and zcash/pqzcash#64 are merged. zcash/pqzcash#67 is open, and
+  the point about its regeneration script stands.
+- **Ruling (the user).** A commit's Lean changes and its document changes are not separated,
+  since they correspond. So a split of this branch is a cut in the order of its commits.
+- **The split.** zcash/pqzcash#60 keeps the commits up to "PQZcash: docstrings say what is
+  annotated, assumed, or expected", followed by "Ledger: explicit fees and subsidies, and balance
+  integrity per block" and the notes entry for that work. A second pull request, on the branch
+  `keys-and-diagrams`, has the rest and is stacked on the first. It starts with the two page
+  changes of 2026-12-21, which are the specification's key derivation and the leaves without the
+  digest, and with the notes on reconciling the census. It ends with the wallet compatibility
+  page.
+- **The rebase of zcash/pqzcash#60 onto main.** The entry of 2026-12-21 on reconciling the census
+  lists what it has to settle. Seven files are changed on both sides: the root module, the census
+  file, the lakefile, the manifest, the toolchain file, the coverage script, and the book's
+  verification plan. The toolchain is the same on both sides. The plan is to keep the census
+  commands that main now has, and to move this branch's entries under them. Whether a module can
+  import main's files, which do not have a module header, is to be confirmed by building.
+- **Other reviews of the day.** Three pull requests of zcash/halo2 were reviewed, and
+  zcash/halo2#1048 was filed for two cases that MockProver's region checks do not see.
+
 ### Next
 
 1. Still unread for Sapling keys: YWallet's later branches, the applications of YWallet and of
    ZecWallet Lite, and whether a key from Vultisig's distributed key generation holds funds on
    mainnet.
-2. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
-   merged, and then the later pull request.
+2. Finish the split above: rebuild the second branch on the first, rebase the first onto main with
+   the census reconciled, and rebase the second onto it. Then the later pull request, as before.
