@@ -550,7 +550,8 @@ The counts are first ones, and several rest on choices that are not final:
   Statement has them and the IronwoodJoinSplit's conditions for the keys do. ZIP 32
   [\[ZIP-32\]](#ref-zip32) derives every Orchard key as an $\mathsf{sk}$, so a wallet that follows
   it has keys of that form. What is open is a key that was made in another way, for example by a
-  distributed key generation, which does not give an $\mathsf{sk}$ for its $\mathsf{ask}$.
+  distributed key generation, which does not give an $\mathsf{sk}$ for its $\mathsf{ask}$. Such a
+  key is a [lone key](toironwood-security.md#witnessed-keys-and-lone-keys).
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Orchard pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:

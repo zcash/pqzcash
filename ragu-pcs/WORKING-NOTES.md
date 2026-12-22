@@ -10665,6 +10665,9 @@ Sapling keys by itself.
   removing it would break a symmetry of the diagram.
 - In prose, a negative subject is replaced by its agent and a negated verb: "the statement does not
   tie them", and not "nothing ties them".
+- "Witnessed key" and "lone key" are the technical terms, for every pool, for a key where the
+  holder has, or does not have, a secret that a statement derives the key from by hashing. They are
+  not terms for text that a wallet's user reads. The security sketch defines them.
 
 ### Sapling keys in ZecPaperWallet
 
@@ -10796,8 +10799,8 @@ account's own derivation of `ask`.
 
 ### Which of these keys the statement serves
 
-The SaplingToIronwood statement, as its page has it, serves a note when the person has kept a
-secret that `ask` is derived from by hashing:
+The SaplingToIronwood statement, as its page has it, serves a note of a *witnessed key*. That is a
+key where the person has kept a secret that `ask` is derived from by hashing:
 
 - a wallet file of zcashd, or an export of it that has the seed;
 - an ordinary paper wallet of ZecPaperWallet, with its seed;
@@ -10806,7 +10809,8 @@ secret that `ask` is derived from by hashing:
 - the recovery phrase of a Ledger device that ran the Zondax application; and
 - any of those for a note at an internal address.
 
-It does not serve a note when the person has only `ask` itself, or does not have it at all:
+It does not serve a note of a *lone key*. That is a key where the person does not have such a
+secret, and has `ask` itself at most:
 
 - a lone extended spending key, as from zcashd's `z_exportkey`, from ZecWallet's "Export All Private
   Keys", or from a wallet that showed the key;

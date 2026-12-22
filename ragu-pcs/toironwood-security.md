@@ -56,6 +56,16 @@ note made afterward cannot be spent at all, and not only that it has zero value.
 pool, no outputs are allowed after closure. For the Orchard pool, an Action still appends a
 commitment, and so anchors are restricted to trees from before closure.
 
+### Witnessed keys and lone keys
+
+Each statement ties a spend's authority to a secret that a key is derived from by hashing. That
+secret is a spending key, or for the SaplingToIronwood statement it can be a parent's key. A key is
+a *witnessed key* where its holder has such a secret for it, and so has a witness for the statement.
+It is a *lone key* where the holder does not. Two examples of a lone key are an extended spending
+key that was exported without its wallet's seed, and a key that a distributed key generation made.
+As the statements stand, each serves witnessed keys only. The two terms apply to the keys of every
+pool.
+
 ## What has to hold
 
 Three properties, each stated here informally.

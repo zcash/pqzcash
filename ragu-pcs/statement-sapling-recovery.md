@@ -489,9 +489,10 @@ The counts are first ones, and several rest on choices that are not final:
   not settled.
 - **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
-- **A wallet that holds an account's key without its parent.** For a key that ZIP 32 derived as a
-  child, the key binding above needs the parent's key. Whether such a wallet can be served at all
-  is open.
+- **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does
+  not have the parent's key or the wallet's seed, and the key is a
+  [lone key](toironwood-security.md#witnessed-keys-and-lone-keys). The key binding above needs the
+  parent's key. Which categories of lone keys can be served, if any, is open.
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Sapling pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:
