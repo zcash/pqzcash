@@ -94,9 +94,16 @@
     color: var(--sidebar-fg);
 }
 
-/* Center mermaid diagrams */
+/* Mermaid diagrams are centred, and each is on a light ground in every theme. A diagram is
+   drawn in mermaid's default theme (see mermaid-init.js) and sets fills for its own nodes, so
+   the ground under it has to be light whatever the book's theme is. The ground is the colour
+   that the diagrams give their boxes. */
 .mermaid {
     text-align: center;
+}
+
+.mermaid > svg {
+    background-color: #fffff0;
 }
 
 /* ==================== */
