@@ -97,6 +97,83 @@ the Ironwood pool here. Their sum is the net value that leaves the shielded pool
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
+## Flow diagram for the Sprout protocol
+
+This diagram shows, approximately, the derivation of a Sprout note's paying key, commitment, and
+nullifier, as the statement enforces it for each input. It follows the flow diagram for the Orchard
+protocol in ZIP 2005 [\[ZIP-2005\]](#ref-zip2005). It omits type conversions, so it is not precise
+enough to be used directly as a guide for an implementation.
+
+```mermaid
+---
+title: "Key to flow diagrams"
+---
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+
+  key([sensitive key]):::sensitive ~~~ function:::func
+  value([value]) ~~~ cond{{conditional value}}
+  dummyA( ) -->|in the JoinSplit statement| dummyB( )
+  dummyC( ) ==>|only in this statement| dummyD( )
+```
+
+A thin line is a derivation that the Sprout protocol's JoinSplit statement enforces as well. A bold
+line is one that only this statement enforces, which here is the Merkle path in the rehashed tree.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
+
+  Input:::circuit
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SproutToIronwood per-input</b></div>"]
+    direction BT
+    path([path])
+    pos([pos])
+    top2( ):::spacer
+    NoteCommit["NoteCommit<sup>Sprout</sup>"]:::func
+    Path[Merkle path check]:::func
+    PRFnf["PRF<sup>nfSprout</sup>"]:::func
+    ask([a<sub>sk</sub>]):::sensitive
+    rcm([rcm])
+    top1( ):::spacer
+    v([#8239;v#8239;])
+    cm([cm])
+    apk([a<sub>pk</sub>])
+    nf([nf])
+    rt([rt<sup>Sprout</sup>])
+    rho([#8239;ρ#8239;])
+    PRFaddr["PRF<sup>addr</sup>"]:::func
+    rcm --> NoteCommit
+    nf ~~~ top1
+    NoteCommit --> cm
+    v --> NoteCommit
+    apk --> NoteCommit
+    rt ~~~ top2
+    PRFnf --> nf
+    path ==> Path
+    pos ==> Path
+    Path ==> rt
+    ask --> PRFaddr
+    rho --> PRFnf
+    PRFaddr --> apk
+    cm ==> Path
+    rho --> NoteCommit
+    ask --> PRFnf
+  end
+```
+
+The outputs are the IronwoodJoinSplit's. [Its
+page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit) has their diagram, in
+which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist of that
+nullifier.
+
 ## What changes from the JoinSplit statement
 
 The conditions for an input are the JoinSplit statement's for an old note, as the protocol
@@ -177,5 +254,7 @@ Three of these charges are not final:
 
 - <a id="ref-zcash"></a>[Zcash] Daira-Emma Hopwood, Sean Bowe, Taylor Hornby, Nathan Wilcox. Zcash
   Protocol Specification. <https://zips.z.cash/protocol/protocol.pdf>
+- <a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
+  Recoverability. <https://zips.z.cash/zip-2005>
 - <a id="ref-zip2003"></a>[ZIP-2003] Daira-Emma Hopwood. ZIP 2003: Disallow version 4
   transactions. <https://zips.z.cash/zip-2003>

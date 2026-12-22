@@ -119,6 +119,212 @@ Each value is in its range.
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
+## Flow diagram for the IronwoodJoinSplit
+
+These diagrams show, approximately, the derivation of the Orchard protocol's keys, notes, note
+commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the
+Orchard protocol in ZIP 2005 [\[ZIP-2005\]](#ref-zip2005), which is of its Recovery Statement. That
+statement leaves the key derivation to a signature of knowledge, and it does not have any outputs.
+The diagrams omit type conversions between curve points, field elements, byte sequences, and bit
+sequences, so they are not precise enough to be used directly as a guide for an implementation.
+
+```mermaid
+---
+title: "Key to flow diagrams"
+---
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+
+  key([sensitive key]):::sensitive ~~~ function:::func
+  value([value]) ~~~ cond{{conditional value}}
+  dummyA( ) -->|in the Action statement| dummyB( )
+  dummyC( ) ==>|only in this statement| dummyD( )
+```
+
+A thin line is a derivation that the Orchard protocol's Action statement enforces as well. A bold
+line is one that only this statement enforces. The Action statement takes $\mathsf{ak}$,
+$\mathsf{nk}$, $\mathsf{rivk}$, $\text{ψ}$, and $\mathsf{rcm}$ as auxiliary inputs, and its Merkle
+path is in the commitment tree as that tree was built, and not in the rehashed one.
+
+The first diagram is of one output. Its $\text{ρ}$ is an input's nullifier, which the second diagram
+derives. $\mathsf{noterepr}$ stands for $\mathsf{g_d}$, $\mathsf{pk_d}$, $\mathsf{v}$, $\text{ρ}$,
+and $\text{ψ}$ together.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
+
+  Output:::circuit
+  subgraph Output["<div style='margin:1.1em;font-size:20px'><b>IronwoodJoinSplit per-output</b></div>"]
+    direction BT
+    gd([g<sub>d</sub>]) --> noterepr([noterepr])
+    pkd([pk<sub>d</sub>]) --> noterepr
+    v([#8239;v#8239;]) --> noterepr
+    nf([nf<sup>old</sup>]) --> rho([#8239;ρ#8239;])
+    rho --> noterepr
+    rho ==> Hpsi["H<sup>ψ</sup>"]:::func
+    rseed([rseed]) ==> Hpsi
+    Hpsi ==> psi([#8239;ψ#8239;])
+    psi --> noterepr
+    noterepr ~~~ side1( ):::spacer
+    side2( ):::spacer ~~~ NoteCommit:::func
+    noterepr --> NoteCommit
+    noterepr ==> Hrcm["H<sup>rcm</sup>"]:::func
+    rseed ==> Hrcm
+    Hrcm ==> rcm([rcm])
+    rcm --> NoteCommit
+    NoteCommit --> cm([cm])
+    cm --> cmx([cm<sub>x</sub>])
+    cmx ~~~ top1( ):::spacer
+  end
+```
+
+The second diagram is of one input. It starts from the keys that the third diagram derives. A label
+on a line into a conditional value is the condition under which the line applies.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
+
+  Input:::circuit
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>IronwoodJoinSplit per-input</b></div>"]
+    direction BT
+    NoteCommit:::func
+    DeriveNullifier:::func
+    cm([cm])
+    Hpsi["H<sup>ψ</sup>"]:::func
+    Leaf[leaf hash]:::func
+    rcm([rcm])
+    ivk_int([ivk_int])
+    path([path])
+    rt([rt<sup>rehashed</sup>])
+    psi([#8239;ψ#8239;])
+    block( ):::spacer
+    ivk{{ivk}}
+    v([#8239;v#8239;])
+    pkd([pk<sub>d</sub>])
+    Hrcm["H<sup>rcm</sup>"]:::func
+    Path[Merkle path check]:::func
+    rseed([rseed])
+    ivkmul["［ivk］g<sub>d</sub>"]:::func
+    pos([pos])
+    ivk_ext([ivk_ext])
+    gd([g<sub>d</sub>])
+    nf([nf])
+    noterepr([noterepr])
+    nk([nk])
+    rho([#8239;ρ#8239;])
+    leaf([leaf])
+    nf ~~~ top1( ):::spacer
+    Hpsi ==> psi
+    Hpsi ~~~ block
+    block ~~~ noterepr
+    ivk_ext ==>|¬internal| ivk
+    psi --> noterepr
+    rseed ==> Hrcm
+    rho --> noterepr
+    rseed ==> Hpsi
+    Path ==> rt
+    ivk --> ivkmul
+    rho --> DeriveNullifier
+    gd --> ivkmul
+    v --> noterepr
+    pkd --> noterepr
+    ivk_int ==>|internal| ivk
+    psi --> DeriveNullifier
+    rcm --> NoteCommit
+    gd --> noterepr
+    noterepr ~~~ side1( ):::spacer
+    rt ~~~ top2( ):::spacer
+    nk --> DeriveNullifier
+    NoteCommit --> cm
+    pos ==> Path
+    pos ==> Leaf
+    cm ===> Leaf
+    rho ==> Leaf
+    leaf ==> Path
+    DeriveNullifier --> nf
+    cm --> DeriveNullifier
+    noterepr --> NoteCommit
+    Hrcm ==> rcm
+    rho ====> Hpsi
+    side2( ):::spacer ~~~ NoteCommit
+    ivkmul --> pkd
+    path ==> Path
+    noterepr ==> Hrcm
+    Leaf ==> leaf
+  end
+```
+
+The third diagram is of the keys, which the statement derives once. $(\mathsf{ak}, \mathsf{nk})$
+stands for the two together, as $\mathsf{H^{rivk\_int}}$ and $\mathsf{Commit^{ivk}}$ take them.
+
+```mermaid
+graph BT
+  classDef default stroke:#111111;
+  classDef func fill:#d0ffb8;
+  classDef sensitive fill:#ffb0b0;
+  classDef circuit stroke:#000000, fill:#fffff0;
+  classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
+
+  Keys:::circuit
+  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>IronwoodJoinSplit key derivation</b></div>"]
+    direction BT
+    sk([sk]):::sensitive
+    Hnk["H<sup>nk</sup>"]:::func
+    nk([nk])
+    Hask["H<sup>ask</sup>"]:::func
+    ask([ask]):::sensitive
+    DerivePublic:::func
+    ak([ak])
+    Hrivk["H<sup>rivk_legacy</sup>"]:::func
+    rivk_ext([rivk_ext])
+    fvk(["(ak, nk)"])
+    Hint["H<sup>rivk_int</sup>"]:::func
+    rivk_int([rivk_int])
+    Cint["Commit<sup>ivk</sup>"]:::func
+    ivk_int([ivk_int])
+    Cext["Commit<sup>ivk</sup>"]:::func
+    ivk_ext([ivk_ext])
+    top1( ):::spacer
+    top2( ):::spacer
+    sk ==> Hnk
+    Hnk ==> nk
+    sk ==> Hask
+    Hask ==> ask
+    ask ==> DerivePublic
+    DerivePublic ==> ak
+    sk ==> Hrivk
+    Hrivk ==> rivk_ext
+    nk --> fvk
+    ak --> fvk
+    fvk --> Cint
+    fvk ==> Hint
+    rivk_ext ==> Hint
+    Hint ==> rivk_int
+    rivk_int --> Cint
+    Cint --> ivk_int
+    fvk ----> Cext
+    rivk_ext ----> Cext
+    Cext --> ivk_ext
+    ivk_int ~~~ top1
+    ivk_ext ~~~ top2
+  end
+```
+
 ## Design rationale
 
 ### Note commitment tree
