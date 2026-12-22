@@ -4,9 +4,11 @@ The [IronwoodJoinSplit](statement-ironwood-joinsplit.md) takes an output's $\tex
 input's nullifier. That makes each output's $\text{ρ}$ unique, since a nullifier is revealed once,
 and unique $\text{ρ}$ values are what prevents two valid notes from sharing a nullifier.
 
-The SproutToIronwood, SaplingToIronwood, and OrchardToIronwood statements spend notes of other
-pools, whose nullifiers are in other nullifier sets. Their outputs take $\text{ρ}$ from the input's
-nullifier by a hash to the x-coordinates of the quadratic twist of Pallas:
+The [SproutToIronwood](statement-sprout-recovery.md),
+[SaplingToIronwood](statement-sapling-recovery.md), and
+[OrchardToIronwood](statement-orchard-recovery.md) statements spend notes of other pools, whose
+nullifiers are in other nullifier sets. Their outputs take $\text{ρ}$ from the input's nullifier by
+a hash to the x-coordinates of the quadratic twist of Pallas:
 
 $$
 \text{ρ}^{\mathsf{new}}_j = \mathsf{HashToTwist}_x(\mathsf{pool^{old}}, \mathsf{nf}^{\mathsf{old}}_j)
