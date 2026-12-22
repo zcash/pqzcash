@@ -10767,6 +10767,26 @@ calls its scheme FROZT.
   the witness, and can also spend alone.
 - Whether a key of either kind holds funds on mainnet was not looked into.
 
+### Sapling keys that Argos recovers, and ZecWallet Lite
+
+Argos is Sovright's recovery tool, and it does not make keys. This is from sovright/argos at the
+head of its main branch, dated 2026-12-19. ZecWallet Lite's own source was not read, so what is
+said of that wallet here is Argos's reading of it.
+
+- **Argos takes four kinds of source**: a BIP 39 seed phrase of ZecWallet Lite, a ZecWallet Lite
+  wallet file, a zcashd wallet file, and a Sapling extended spending key as a string.
+- **A ZecWallet Lite account** has its Sapling key at `m/32'/133'/a'` from the phrase's seed, so
+  the phrase gives the ZIP 32 derivation its witness. A ZecWallet Lite wallet file holds the seed.
+  It can also hold a Sapling key that was imported, which is a lone key.
+- **A key that is given as a string is taken as the whole of what a person has.** The module's
+  documentation names `z_exportkey`, zcashd's wallet tool, and a paper backup as the places that
+  such a string comes from.
+- **From a zcashd wallet file Argos takes the stored keys.** It reads the file's seed only to check
+  that the stored keys are all of the wallet's keys.
+- **Its rehearsal for NU8**, on a private network on 2026-12-19, spent a note of an imported
+  Sapling key after the activation height. A lone key spends by the Sapling protocol's own Spend
+  statement for as long as that statement is accepted.
+
 ### Sapling change in zcashd's unified accounts
 
 In zcashd's source at v6.20.0, a unified account sends its Sapling change to an address of the
@@ -10781,7 +10801,8 @@ secret that `ask` is derived from by hashing:
 
 - a wallet file of zcashd, or an export of it that has the seed;
 - an ordinary paper wallet of ZecPaperWallet, with its seed;
-- a seed phrase of YWallet, of Zkool, or of an account that Vultisig's library imported;
+- a seed phrase of YWallet, of Zkool, of ZecWallet Lite, or of an account that Vultisig's library
+  imported;
 - the recovery phrase of a Ledger device that ran the Zondax application; and
 - any of those for a note at an internal address.
 
@@ -10805,7 +10826,7 @@ does not have.
 
 ### Next
 
-1. Still unread for Sapling keys: YWallet's later branches and its application, ZecWallet Lite,
-   and whether a key from Vultisig's distributed key generation holds funds on mainnet.
+1. Still unread for Sapling keys: YWallet's later branches and its application, ZecWallet Lite's
+   own source, and whether a key from Vultisig's distributed key generation holds funds on mainnet.
 2. As before: the rebase of zcash/pqzcash#60 onto the stack of zcash/pqzcash#63 once that stack has
    merged, and then the later pull request.
