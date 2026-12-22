@@ -107,6 +107,10 @@ def new (context : Context) : Transcript := ⟨context, []⟩
 def absorb (t : Transcript) (message : List UInt8) : Transcript :=
   { t with history := t.history ++ [.absorbed message] }
 
+/-- Absorb messages one after another. -/
+def absorbAll (t : Transcript) (messages : List (List UInt8)) : Transcript :=
+  { t with history := t.history ++ messages.map .absorbed }
+
 /-- Sample `n` bytes (`fill_sampling_bytes`). -/
 def sample (t : Transcript) (n : ℕ) (hn : n ≤ 64 := by decide) :
     Blake3Comp (Vector UInt8 n × Transcript) := do
@@ -151,6 +155,15 @@ work adds its nonce, and the one of the circuit proof adds a sample before it. -
 /-- Absorbing adds the message as the last step. -/
 theorem history_absorb (t : Transcript) (message : List UInt8) :
     (t.absorb message).history = t.history ++ [.absorbed message] := rfl
+
+/-- Absorbing messages one after another is absorbing each in turn. -/
+theorem absorbAll_eq_foldl (t : Transcript) (messages : List (List UInt8)) :
+    t.absorbAll messages = messages.foldl absorb t := by
+  induction messages generalizing t with
+  | nil => simp [absorbAll]
+  | cons message messages ih =>
+    rw [List.foldl_cons, ← ih]
+    simp [absorbAll, absorb]
 
 /-- Sampling makes one query. -/
 theorem queries_sample (O : blake3.Tables) (t : Transcript) (n : ℕ) (hn : n ≤ 64) :

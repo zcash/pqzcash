@@ -579,3 +579,18 @@ are the planner's figures from
 [`scripts/akita-pasta-estimates.sh`](../../../ragu-pcs/scripts/akita-pasta-estimates.sh) writes; the
 Pedersen figures there are [`ragu-size-model.py`](../../../ragu-pcs/ragu-size-model.py)'s. The
 figures that the model also computes carry markers and refill with `--fill`.
+
+## The Lean verifier fixtures
+
+The files named `Fixture.lean` under
+[`PQZcash/Hinoki/Fixtures/`](../../../PQZcash/Hinoki/Fixtures/) are generated. Each is one run of
+Hinoki's Rust verifier on the Recovery proof, written by halo2's exporter through a test driver in
+orchard.
+[`scripts/regenerate-fingerprint-fixtures.sh`](../../../scripts/regenerate-fingerprint-fixtures.sh)
+regenerates them from the orchard and halo2 commits that it pins and compares them with the
+committed files byte for byte, and `--update` writes them in place. The fixtures workflow runs the
+script in CI, and
+[`scripts/check_fixture_manifest.sh`](../../../scripts/check_fixture_manifest.sh) checks each
+committed file against its digest in `MANIFEST.tsv`.
+[`PROVENANCE.md`](../../../PQZcash/Hinoki/Fixtures/PROVENANCE.md) has the pins, the driver of each
+capture, and how to move a pin.

@@ -1,7 +1,7 @@
 name = "PQZcash"
 version = "0.1.0"
 keywords = ["cryptography", "math", "protocols"]
-defaultTargets = ["PQZcash", "MetaCheck", "CensusCheck"]
+defaultTargets = ["PQZcash", "MetaCheck", "FixtureCheck", "CensusCheck"]
 # Mathlib and Clean declare that they require the Lean module system, so Lake warns when a file
 # without a `module` header imports one of their modules. The files here are ported from Ironwood,
 # which does not use the module system, so the mixture is deliberate.
@@ -49,6 +49,17 @@ name = "PQZcash"
 [[lean_lib]]
 name = "MetaCheck"
 globs = ["PQZcash.Meta.Tests.+"]
+
+# Everything under `PQZcash/Hinoki/Fixtures/` is at the level of one instance: the generated
+# captures of the Rust verifier, one directory for each, with the checks of the model against
+# them. The `PQZcash` library does not import them, because the captures are large, generated and
+# slow to check. `PQZcash/Hinoki/Capture.lean` and `PQZcash/Hinoki/Capture/Replay.lean` keep what
+# is not specific to a capture. This target keeps the fixtures out of `lake build PQZcash` for
+# local work, while the default targets, which are what CI builds, compile them. The glob picks
+# up a new module under `Fixtures/` without a change here.
+[[lean_lib]]
+name = "FixtureCheck"
+globs = ["PQZcash.Hinoki.Fixtures.+"]
 
 # `PQZcash/CensusCheck.lean` — the endpoint census enforced a second time, from the elaborated
 # environment: it imports every census (TrustBoundary) file and asserts that each endpoint-named

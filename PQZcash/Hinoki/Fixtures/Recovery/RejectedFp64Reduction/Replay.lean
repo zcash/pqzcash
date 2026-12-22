@@ -1,0 +1,49 @@
+import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.Fixture
+import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
+
+/-!
+# The model against a Recovery proof with a wrong BitZ message
+
+`Fixture.lean` is the Rust verifier's run on the stored Recovery proof with one bit changed in the
+first message of the BitZ reduction to the 128-bit field. The circuit transcript runs to its end:
+the bit sumcheck hands its claim on and the transcript samples the context of the opening. The
+reduction starts its own transcript on that context, absorbs the changed message, and fails at a
+proof of work.
+
+It is the first fixture with a transcript of the opening that stops short, and the one that ties the
+claim of the bit sumcheck to the stage after it.
+-/
+
+namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction
+
+open PQZcash.Hinoki PQZcash.Hinoki.Capture
+
+/-- The run is of the pinned Recovery key. -/
+theorem capture_key : capture.key.keyDigest = pinnedKeyDigest := rfl
+
+/-- **The model replays the run.** Both transcripts of the model hash the bytes that the Rust
+hashed. The model accepts every proof of work of the circuit transcript and rejects the reduction's,
+on the same hash input. -/
+theorem capture_replays : capture.replays = true := by native_decide
+
+/-- **The run is bound to its statement.** The circuit transcript starts with the header that the
+key, the public inputs and the proof give, and the reduction starts with the context that the
+circuit transcript sampled last, the proof's commitment and the key's grid and parameters. -/
+theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
+
+/-- **The stages agree with the run**: it stopped in the BitZ reduction, at a proof of work of that
+reduction's transcript, with the claims of the two stages before it. -/
+theorem capture_stagesAgree : capture.stagesAgree = true := by decide +kernel
+
+/-- The run ended in the BitZ reduction: two transcripts, of which the second ends with a rejected
+proof of work, the claim of the bit sumcheck, and no claim of the reduction. -/
+theorem capture_stages :
+    capture.rejectedIn = some .fp64Reduction
+      ∧ capture.transcripts.map (·.domain) =
+        [Context.circuitProof, .fp64Reduction].map Context.string
+      ∧ capture.transcripts.map (·.rejectsWork) = [false, true]
+      ∧ capture.claims.bits.isSome = true ∧ capture.claims.arithmetic.isNone = true := by
+  decide +kernel
+
+end PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction

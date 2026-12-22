@@ -1,0 +1,54 @@
+import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Fixtures.Recovery.RejectedOpening.Fixture
+import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
+
+/-!
+# The model against a Recovery proof with a wrong salt
+
+`Fixture.lean` is the Rust verifier's run on the stored Recovery proof with one bit of its last
+byte changed. That byte is in the salt of the last row that the second level opens, so the
+verifier gets through every transcript and the first Merkle check, and rejects the second.
+
+The model follows the whole run, hashes the same leaves and nodes in the second Merkle check, and
+rejects it as the Rust did.
+-/
+
+namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedOpening
+
+open PQZcash.Hinoki PQZcash.Hinoki.Capture
+
+/-- The run is of the pinned Recovery key. -/
+theorem capture_key : capture.key.keyDigest = pinnedKeyDigest := rfl
+
+/-- **The model replays the run.** Every transcript of the model hashes the bytes that the Rust
+hashed, and the model accepts the first Merkle check and rejects the second, on the same leaves
+and nodes. -/
+theorem capture_replays : capture.replays = true := by native_decide
+
+/-- **The run is bound to its statement.** As for the accepted run: the change is in a salt, which
+no transcript's start depends on. -/
+theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
+
+/-- **The stages agree with the run**: it stopped in the opening, at a Merkle check. -/
+theorem capture_stagesAgree : capture.stagesAgree = true := by decide +kernel
+
+/-- **The tables of the sum claims agree with their fingerprints, and the arithmetic claim with its
+evaluation.** -/
+theorem capture_tablesAgree : capture.tablesAgree = true := by native_decide
+
+/-- **The batched claim is the arithmetic claim plus the binary one**, scaled by the challenge that
+the ring switch sampled, as in the accepted run. -/
+theorem capture_batchAgrees : capture.batchAgrees = true := by native_decide
+
+/-- The run ended at the second Merkle check, with every transcript and claim that the accepted
+run has. -/
+theorem capture_stages :
+    capture.rejectedIn = some .opening
+      ∧ capture.transcripts.map (·.domain) =
+        [Context.circuitProof, .fp64Reduction, .ringSwitch, .opening, .witnessBinding].map
+          Context.string
+      ∧ capture.openings.map (·.accepted) = [true, false]
+      ∧ capture.claims.levels.length = 2 := by
+  decide +kernel
+
+end PQZcash.Hinoki.Fixtures.Recovery.RejectedOpening
