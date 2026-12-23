@@ -50,8 +50,9 @@ it. -/
 theorem capture_keyDigest : capture.key.digestIsBlake3 = true := by decide +kernel
 
 /-- **The proof decodes** by the layout of a proof, at the key's grid and at the lengths that the
-Recovery key fixes for its two streams. Its parts spell the proof again, and they are the parts
-that the other checks read at fixed offsets. -/
+Recovery key fixes for its two streams. So its bytes are the encoding of the proof that they
+decode to (`Proof.decode?_eq_some_iff`), and what the other checks read at fixed offsets are that
+proof's parts (`Capture.readers_of_decodedProof?`). -/
 theorem capture_proofDecodes : capture.proofDecodes pallasLength reductionLength = true := by
   native_decide
 
@@ -73,7 +74,7 @@ theorem capture_stages :
 /-- **The refused value.** The first public input is `2 ^ 128`, which is one more than an
 unsigned integer of 128 bits can be. -/
 theorem capture_refused :
-    (capture.publicInputs.head?.bind fun column => (split? 32 (unhex column)).map fun
+    (capture.publicInputs.head?.bind fun column => (readBytes 32 (unhex column)).map fun
       (first, _) => leNat first) = some (2 ^ 128) := by
   native_decide
 

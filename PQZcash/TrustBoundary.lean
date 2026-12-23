@@ -178,6 +178,9 @@ assert_computable PQZcash.Hinoki.Capture.stagesAgree
 assert_computable PQZcash.Hinoki.Capture.tablesAgree +choice
 assert_computable PQZcash.Hinoki.Capture.batchAgrees +choice
 
+-- What those checks read from a proof at fixed offsets are the parts of the decoded proof.
+assert_axioms PQZcash.Hinoki.Capture.readers_of_decodedProof?
+
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
 assert_computable PQZcash.Hinoki.Capture.firstColumn?
