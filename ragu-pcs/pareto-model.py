@@ -4380,6 +4380,11 @@ SAPLING_TO_IRONWOOD_PARTS = {
     "rho": (SAPLING_TO_IRONWOOD_OUTPUTS, HASH_TO_TWIST),
     "output": (SAPLING_TO_IRONWOOD_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
     "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
+    # The pre-quantum spend limit: a range check of the limit, the comparison of the value that
+    # leaves the pool with it, and the witnessed ask as a field element's bits. The selection of
+    # whether ask has to be derived is not counted, as the selection between the derivations
+    # is not.
+    "limit": (1, {Op.RANGE_VALUE: 2, Op.RANGE_FIELD: 1}),
     "checks": (
         1,
         {Op.FIELD_MULT: SAPLING_TO_IRONWOOD_OUTPUTS * 2 * POINT_CHECK_MULTS},  # the outputs' points
@@ -14169,7 +14174,7 @@ def define_figures():
     for name, notes in SAPLING_TO_IRONWOOD_PART_NOTES.items():
         fig(f"sapling_ironwood_ops_{name}", ops_text(SAPLING_TO_IRONWOOD_PARTS[name][1], notes))
     sapling_ironwood_part = lambda name, hp: sapling_to_ironwood_part(name, js_a, hp)
-    for name in ("keys", "rho", "output", "balance", "checks"):
+    for name in ("keys", "rho", "output", "balance", "limit", "checks"):
         digits = sapling_ironwood_part(name, HashPolicy.BLAKE3)
         assert digits == sapling_ironwood_part(
             name, LEVEL3_BLAKE2B

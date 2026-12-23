@@ -4,11 +4,17 @@ The recovery statements are the SproutToIronwood, SaplingToIronwood, and Orchard
 statements. Each ties a spend's authority to a secret that a key is derived from by hashing. A key
 is a [*witnessed key*](toironwood-security.md#witnessed-keys-and-lone-keys) where its holder has
 such a secret, and a *lone key* where the holder does not. As the statements stand, each serves
-witnessed keys only.
+witnessed keys. The SaplingToIronwood statement also serves a lone key where its holder has
+$\mathsf{ask}$, in a statement that takes at most a
+[limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit) out of the Sapling pool.
+Consensus sets the limit.
 
 So a wallet is compatible with a recovery statement when it left a user holding a witnessed key.
 This page surveys that, by wallet and by the kind of backup that the wallet makes. Most of it is
 about Sapling keys, which is where wallets differ most.
+
+[Spending under a lone Sapling key](#spending-under-a-lone-sapling-key) says what a user can still
+do who was left with a lone Sapling key.
 
 The survey is a first reading of the wallets' sources, at the revisions under
 [References](#references). It has not been checked with the wallets' authors. It does not say how
@@ -66,6 +72,8 @@ Orchard key holds as well for a key of the Ironwood pool under the interim proto
 A key keeps its kind when it moves. A lone key that one wallet exported is a lone key in every
 wallet that imports it.
 
+
+
 ## What a lone extended spending key holds
 
 The most common type of lone key is a Sapling extended spending key that was exported by itself. By
@@ -80,7 +88,35 @@ the chain code, which a holder of the plain full viewing key or of an incoming v
 have.
 
 A lone key spends by the Sapling protocol's own Spend statement for as long as that statement is
-accepted.
+accepted. After that, it spends as the next section says.
+
+## Spending under a lone Sapling key
+
+The key binding of the SaplingToIronwood statement does not serve a lone key. The statement has one
+facility that does, the [pre-quantum spend
+limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit). Consensus gives the statement a
+limit, and a statement that takes at most that value out of the Sapling pool does not have to derive
+$\mathsf{ask}$. It accepts any $\mathsf{ask}$ for the key's $\mathsf{ak}$, as the Sapling protocol's
+Spend statement does.
+
+- **What a user can spend.** Notes in a statement that takes at most the limit out of the Sapling
+  pool. The limit is on the statement's total, over both of its inputs. The user needs
+  $\mathsf{ask}$, which an extended spending key has.
+- **What a user cannot spend.** A note of more value than the limit. A note is spent whole, so it
+  cannot be recovered in parts.
+- **Which lone keys are not served at all.** A key that is shared so that its parties do not hold
+  $\mathsf{ask}$ in one place, such as a key from Vultisig's distributed key generation. Its
+  parties would have to reconstruct $\mathsf{ask}$.
+- **How well a spend is protected.** As the Sapling protocol protects it, and no better. The
+  comparison in the section above is why. At or under the limit, a holder of the extended full
+  viewing key who can find discrete logarithms meets the same conditions as the user. That is an
+  accepted limitation. It holds for the notes of a witnessed key as well, in any statement at or
+  under the limit.
+- **What the limit can become.** Consensus sets the limit, and a soft fork can lower it, down to
+  zero. So the facility is not a promise that a lone key's notes stay spendable.
+
+So the advice to a user with a lone Sapling key is the same as before: move the funds to the
+Ironwood pool while the Sapling protocol's Spend statement is still accepted, which has no limit.
 
 ## zcashd
 

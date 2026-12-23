@@ -9,6 +9,11 @@ can open to any note. So the statement cannot take a note from its commitment al
 note from the note's ciphertext, which is on the chain beside the commitment, by decrypting it in
 the circuit with the spender's incoming viewing key.
 
+There is one exception, which is by design. Consensus gives the statement a limit. A statement that
+takes at most that value out of the pool can be authorized as the Sapling protocol authorizes a
+spend, by a spend authorizing key alone. [The pre-quantum spend limit](#the-pre-quantum-spend-limit)
+says what that allows and what it risks.
+
 This page gives a first draft of the statement. It is not a specification, and nothing about it has
 been proved. [What the model charges](#what-the-model-charges) is a first count. [What is not
 settled](#what-is-not-settled) lists the points that are open.
@@ -71,7 +76,8 @@ commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#mer
 tree. An entry of a path is $\bot$ where the node on the path has no sibling.
 $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an all-zero
 nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$ be as defined in § 5.4.9.3
-‘Jubjub’.
+‘Jubjub’. $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum
+spend limit](#the-pre-quantum-spend-limit) describes.
 
 A valid instance of a SaplingToIronwood statement assures that given a primary input:
 
@@ -82,6 +88,7 @@ $$
     \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
     \mathsf{v}^{\textit{SaplingPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
+    \mathsf{saplingPreQuantumSpendLimit} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{63}-1 \}, \\
     \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
 \end{array}
 $$
@@ -95,6 +102,7 @@ $$
     \mathsf{ask_{par}}, \mathsf{nsk_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
     \mathsf{ovk_{par}}, \mathsf{dk_{par}}, \mathsf{c_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}, \\
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
+    \mathsf{ask} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
     \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Sapling}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
     \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sapling}}}-1 \}^{[2]}, \\
     \mathsf{pre\_nk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
@@ -117,10 +125,11 @@ $$
 \begin{array}{l}
 \{\;\,   \text{let } I = \mathsf{PRF^{expand}_{c_{par}}}\big([\mathtt{0x11}] \,||\, \mathsf{EncodeExtSKParts}(\mathsf{ask_{par}}, \mathsf{nsk_{par}}, \mathsf{ovk_{par}}, \mathsf{dk_{par}}) \,||\, \mathsf{I2LEOSP}_{32}(\mathsf{index})\big) \\
 \wedge\; \text{let } I_L \text{ be the first 32 bytes of } I \\
-\wedge\; \text{let } \mathsf{ask} = \begin{cases}
+\wedge\; \text{let } \mathsf{ask^{derived}} = \begin{cases}
   \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x13}])) + \mathsf{ask_{par}}\big) \bmod r_{\mathbb{J}}, &\text{if } \mathsf{derivation} = \textsf{ZIP32} \\
   \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{sk}}([\mathtt{0x00}])), &\text{otherwise}
 \end{cases} \\
+\wedge\; \big(\, \mathsf{v}^{\textit{SaplingPoolBalance}} \leq \mathsf{saplingPreQuantumSpendLimit} \;\vee\; \mathsf{ask} = \mathsf{ask^{derived}} \,\big) \\
 \wedge\; \text{let } \mathsf{ak} = [\mathsf{ask}]\, \mathcal{G}^{\mathsf{Sapling}} \\
 \wedge\; \text{let } \mathsf{ak}{\star} = \mathsf{repr}_{\mathbb{J}}(\mathsf{ak})
 \;\}
@@ -128,7 +137,9 @@ $$
 $$
 
 If $\mathsf{derivation} = \textsf{ZIP32}$, no condition depends on $\mathsf{sk}$. Otherwise, no
-condition depends on the parent's key, $\mathsf{c_{par}}$, or $\mathsf{index}$.
+condition depends on the parent's key, $\mathsf{c_{par}}$, or $\mathsf{index}$. If
+$\mathsf{v}^{\textit{SaplingPoolBalance}} \leq \mathsf{saplingPreQuantumSpendLimit}$, no condition
+depends on any of those, or on $\mathsf{derivation}$.
 
 For each input $i \in \{0, 1\}$:
 
@@ -183,6 +194,50 @@ $\mathbb{J}$, so the statement checks that it is a point of the curve. Each valu
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
+
+## The pre-quantum spend limit
+
+The statement ties $\mathsf{ask}$ to a secret by hashing, so that a viewing key does not let its
+holder spend, even with discrete logarithms. A user who has a key and not such a secret cannot meet
+that condition. The key is then a [lone key](toironwood-security.md#witnessed-keys-and-lone-keys),
+such as an extended spending key that was exported without its wallet's seed.
+
+The limit is for such a user. $\mathsf{saplingPreQuantumSpendLimit}$ is a primary input, and
+consensus sets it. A statement that takes at most that value out of the Sapling pool does not have
+to derive $\mathsf{ask}$. Any $\mathsf{ask}$ with
+$\mathsf{ak} = [\mathsf{ask}]\, \mathcal{G}^{\mathsf{Sapling}}$ is accepted, as in the Sapling
+protocol's Spend statement. A statement that takes more out of the pool has to derive
+$\mathsf{ask}$.
+
+- **What it costs.** At or under the limit, spend authority rests on discrete logarithms. A
+  discrete-logarithm-breaking adversary that holds a note's full viewing key can find $\mathsf{ask}$
+  from $\mathsf{ak}$, and spend the note in such a statement. That holds for the notes of any key,
+  and not only for those of lone keys, in any statement that takes at most the limit out of the
+  pool. That is an accepted limitation.
+- **What it does not cost.** Balance does not depend on the derivation of $\mathsf{ask}$. An
+  input's address still fixes its $\mathsf{ivk}_i$, and so its $\mathsf{nk}_i$ and its nullifier,
+  as under [Balance](#notes-that-a-receiver-would-reject). So the limit puts notes at risk of theft,
+  and does not let value be created.
+- **The same exposure as before.** The Sapling protocol's Spend statement accepts any
+  $\mathsf{ask}$ for a note's $\mathsf{ak}$, at any value. So the limit does not add an exposure.
+  It keeps a part of the earlier one open, for small values. The remedy is the same in both cases:
+  to move funds to the Ironwood pool before such an adversary exists.
+- **What it reveals.** It does not reveal anything more. The value that leaves the pool is already a
+  primary input, and a proof does not show whether its $\mathsf{ask}$ was derived.
+- **Whom it serves.** A holder of $\mathsf{ask}$ itself. A group that shares $\mathsf{ask}$ by a
+  threshold scheme does not hold it in one place, and would have to reconstruct it. The limit is on
+  the total that a statement takes out of the pool, over both of its inputs. So a note of more value
+  than the limit cannot be spent in this way, since a note is spent whole.
+- **Who sets it.** The limit is a primary input, so the circuit does not fix it. A network upgrade
+  can set it, and a soft fork can lower it. At zero, every statement that takes value out of the
+  pool has to derive $\mathsf{ask}$.
+- **Only for this statement.** The OrchardToIronwood statement does not have such a limit, because
+  its key derivation checks are not only required for spend authentication. They are also required
+  for Balance, since they fix the nullifier as well.
+
+The limit is for one statement, so by itself it does not bound the value that leaves the pool in
+this way over time. How consensus chooses the limit for each statement is [not
+settled](#what-is-not-settled).
 
 ## Flow diagram for the Sapling protocol
 
@@ -279,8 +334,10 @@ graph BT
 
 The second diagram is of the keys, which the statement derives once. $\mathsf{CKDsk}$ is ZIP 32's
 derivation of a child's extended spending key [\[ZIP-32\]](#ref-zip32). The statement enforces the
-part of it that gives $\mathsf{ask}$. A label on a line into $\mathsf{ask}$ is the value of
-$\mathsf{derivation}$ for which the line applies.
+part of it that gives $\mathsf{ask}$. It enforces the two derivations only for a statement that
+takes more than the [limit](#the-pre-quantum-spend-limit) out of the pool. At or under the limit,
+$\mathsf{ask}$ is an auxiliary input, and only the line from it to $\mathsf{ak}$ applies. A label on
+a line into $\mathsf{ask}$ is the value of $\mathsf{derivation}$ for which the line applies.
 
 ```mermaid
 graph BT
@@ -315,7 +372,8 @@ graph BT
   hashing, from a secret that a viewing key does not give, in one of two ways. The first is the
   protocol specification's, from a spending key (§ 4.2.2). The second is one ZIP 32 step from a
   parent's key: a child's $\mathsf{ask}$ is its parent's plus a hash output. So the key binding is a
-  proof of one of the two derivations.
+  proof of one of the two derivations. A statement at or under the [pre-quantum spend
+  limit](#the-pre-quantum-spend-limit) is excepted from it.
 - **$\mathsf{nk}$ is not derived.** The statement does not derive an input's $\mathsf{nk}_i$, and
   does not require an $\mathsf{nsk}$ for it. Balance does not need more: an input's address fixes
   its $\mathsf{ivk}_i$, and so $\mathsf{ak}{\star}$ and $\mathsf{nk}{\star}_i$, as under
@@ -407,11 +465,12 @@ fixes $\mathsf{ak}{\star}$ and $\mathsf{nk}{\star}_i$ by the collision resistanc
 $\mathsf{CRH^{ivk}}$. The nullifier is a function of $\mathsf{nk}{\star}_i$, the commitment, and the
 position.
 
-**Spend authority.** The statement requires an $\mathsf{ask}$ that is derived by hashing, from a
-spending key or from a parent's key. Its $\mathsf{ak}$ has to be the one in the incoming viewing key
-of the address in the commitment. That is the same for a note that a receiver would reject. Its
-sender knows the note and not the recipient's keys, and cannot spend it. Only the holder of the
-address's spending key can.
+**Spend authority.** The statement requires an $\mathsf{ask}$ for the $\mathsf{ak}$ that is in the
+incoming viewing key of the address in the commitment. Above the [pre-quantum spend
+limit](#the-pre-quantum-spend-limit), that $\mathsf{ask}$ also has to be derived by hashing, from a
+spending key or from a parent's key. All of that is the same for a note that a receiver would
+reject. Its sender knows the note and not the recipient's keys, so the sender is no nearer to
+spending it than to spending a note that the receiver accepted.
 
 **Spendability.** Faerie Gold needs two notes that a receiver accepted, and a note that the
 receiver rejected is not one of them. A roadblock needs the adversary's note to have the nullifier
@@ -443,8 +502,9 @@ each.
 | An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sapling_ironwood_rho_digits-->81,293<!--/fig--> |
 | An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sapling_ironwood_output_digits-->223,242<!--/fig--> |
 | Balance | a range check of each of the five values | <!--fig:sapling_ironwood_balance_digits-->110<!--/fig--> |
+| The spend limit | a range check of the limit; a comparison of the value that leaves the pool with it; one field element's bits (the witnessed $\mathsf{ask}$) | <!--fig:sapling_ironwood_limit_digits-->129<!--/fig--> |
 | Points of the curve | <!--fig:sapling_ironwood_check_mults-->12<!--/fig--> field multiplications, three for each of the outputs' four points | <!--fig:sapling_ironwood_checks_digits-->1,020<!--/fig--> |
-| **Total** | | <!--fig:sapling_ironwood_total_digits-->2,756,250<!--/fig--> |
+| **Total** | | <!--fig:sapling_ironwood_total_digits-->2,756,379<!--/fig--> |
 
 In digits <!--guard:sapling_to_ironwood_larger:f6f840-->the circuit is larger than the
 IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_ironwood_over_ijs_pct-->122<!--/fig-->% of its
@@ -477,9 +537,10 @@ The counts are first ones, and several rest on choices that are not final:
 - **The hash to the twist** is a count by hand, as on the
   [SproutToIronwood statement's page](statement-sprout-recovery.md#what-the-model-charges).
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
-  two key derivations; the selection of $\mathsf{rcm}$ by the lead byte; the check that a note from
-  before Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$; and a sixth range check, since the
-  statement has two public balance values where the count has one.
+  two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
+  to be derived; the selection of $\mathsf{rcm}$ by the lead byte; the check that a note from before
+  Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$; and a sixth range check, since the statement has
+  two public balance values where the count has one.
 
 ## What is not settled
 
@@ -490,9 +551,15 @@ The counts are first ones, and several rest on choices that are not final:
 - **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
 - **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does
-  not have the parent's key or the wallet's seed, and the key is a
-  [lone key](toironwood-security.md#witnessed-keys-and-lone-keys). The key binding above needs the
-  parent's key. Which categories of lone keys can be served, if any, is open.
+  not have the parent's key or the wallet's seed, and the key is a [lone
+  key](toironwood-security.md#witnessed-keys-and-lone-keys). Such a holder has $\mathsf{ask}$, and
+  can spend in a statement that takes at most the [pre-quantum spend
+  limit](#the-pre-quantum-spend-limit) out of the pool in total. A note of more value than the limit
+  cannot be spent in this way. Neither can the notes of a key that is shared so that its parties do
+  not hold $\mathsf{ask}$ in one place.
+- **The policy for the limit.** How consensus sets the limit for each statement is open. The
+  policy has to bound the value that leaves the pool in this way over time. It should keep one
+  spender from crowding out the others, and it could give a larger note its turn.
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Sapling pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:

@@ -63,8 +63,10 @@ secret is a spending key, or for the SaplingToIronwood statement it can be a par
 a *witnessed key* where its holder has such a secret for it, and so has a witness for the statement.
 It is a *lone key* where the holder does not. Two examples of a lone key are an extended spending
 key that was exported without its wallet's seed, and a key that a distributed key generation made.
-As the statements stand, each serves witnessed keys only. The two terms apply to the keys of every
-pool.
+As the statements stand, each serves witnessed keys. The SaplingToIronwood statement also serves a
+lone key where its holder has $\mathsf{ask}$, in a statement that takes at most a
+[limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit) out of the pool. The other
+statements serve witnessed keys only. The two terms apply to the keys of every pool.
 
 ## What has to hold
 
@@ -74,6 +76,9 @@ Three properties, each stated here informally.
   needs a note's commitment to bind its value for the spender (*note binding*), the spender's keys
   to fix the nullifier (*key binding*), and a nullifier to be a function of the note.
 - **Spend authority.** Only a holder of the spending key for a note's address can spend the note.
+  The SaplingToIronwood statement has an exception by design: at or under its [pre-quantum spend
+  limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit), this is meant only against an
+  adversary that cannot find discrete logarithms.
 - **Spendability.** A valid note that a recipient holds can be spent by that recipient.
 
 A note is called *valid* for a pool here if it passes the checks that a recipient makes on
@@ -98,8 +103,9 @@ the ways in which a valid note could fail to be spendable. Among the others:
   not make, or by an exceptional case of a hash or of a curve operation;
 - the note's leaf cannot be opened in the rehashed tree, or the bytes that the leaf holds are not
   the ones that the statement needs;
-- the recipient's keys were not derived as the statement requires, which for SaplingToIronwood is
-  the derivation of $\mathsf{ask}$ by § 4.2.2 of the protocol specification or by ZIP 32;
+- the recipient's keys were not derived as the statement requires, which for a SaplingToIronwood
+  statement above its limit is the derivation of $\mathsf{ask}$ by § 4.2.2 of the protocol
+  specification or by ZIP 32;
 - the pool's value has been taken by notes that were never paid for, so that a turnstile refuses
   the spend, which is a failure of Balance first.
 
@@ -122,7 +128,8 @@ are not assembled into an argument for the property.
    page](statement-sapling-recovery.md#notes-that-a-receiver-would-reject) discusses from the other
    side.
 3. An argument for spend authority by itself, including against an adversary that holds an honest
-   party's incoming or full viewing key.
+   party's incoming or full viewing key. For a SaplingToIronwood statement at or under its limit,
+   it is a bound on what the limit's policy lets such an adversary take.
 4. A statement of which of the three implies which, so that the arguments do not lean on an
    implication that has not been shown.
 5. Then the proofs, with bounds, and their lift to a quantum adversary.
@@ -187,6 +194,18 @@ key.
   $\mathsf{nk}$ by the collision resistance of $\mathsf{CRH^{ivk}}$. The statement derives only
   $\mathsf{ask}$, which spend authority needs: by the specification's derivation from a spending
   key, or by one ZIP 32 step from the parent's key. Both are by hashing.
+- **The pre-quantum spend limit.** A statement that takes at most
+  $\mathsf{saplingPreQuantumSpendLimit}$ out of the pool does not have to derive $\mathsf{ask}$, as
+  its [page](statement-sapling-recovery.md#the-pre-quantum-spend-limit) describes. Balance is as
+  before, since the two points above do not use the derivation: the address still fixes
+  $\mathsf{ak}$ and $\mathsf{nk}$, and so the nullifier. Spend authority for such a statement is
+  what the Sapling protocol gives. A discrete-logarithm-breaking adversary that holds a note's full
+  viewing key can spend the note in such a statement. An incoming viewing key
+  is not enough for that: it is a hash of $\mathsf{ak}$ and $\mathsf{nk}$, and does not give them.
+  So what can be lost is bounded by what consensus lets through at or under the limit, and it is
+  lost by theft. The pool's balance is not affected. The OrchardToIronwood statement does not have
+  such a limit, because its key derivation checks are not only required for spend authentication.
+  They are also required for Balance, since they fix the nullifier as well.
 - **Notes that a receiver would reject.** The statement accepts some, and its
   [page](statement-sapling-recovery.md#notes-that-a-receiver-would-reject) argues that this
   breaks none of Balance, spend authority, and Spendability.
