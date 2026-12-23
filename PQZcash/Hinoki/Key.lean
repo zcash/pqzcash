@@ -28,7 +28,7 @@ key declares (`Relation.acceptsInstance`), and then the circuit transcript absor
 the first proof of work is checked (`Verifier.start`). `Key.startOfBytes` decodes the proof for
 the key first. `Key.statement_eq_of_start_eq` is the binding of `PQZcash/Hinoki/Verifier.lean`
 for keys: a transcript that an accepted start leaves determines the statement and the
-commitment. The stages after these two are not written.
+commitment. The stage after these two is in `PQZcash/Hinoki/Pallas.lean`.
 `PQZcash/Hinoki/Fixtures/KeyCheck.lean` runs `Key.startOfBytes` for the Recovery key on every
 recorded proof, and compares it with the run (`Capture.keyStartAgreesWith`).
 

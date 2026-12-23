@@ -11,6 +11,7 @@ import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Key
 import PQZcash.Hinoki.Merkle
+import PQZcash.Hinoki.Pallas
 import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Relation.Bytes
 import PQZcash.Hinoki.Verifier
@@ -202,6 +203,22 @@ assert_axioms PQZcash.Hinoki.Key.runTables_startOfBytes
 assert_axioms PQZcash.Hinoki.Key.of_startOfBytes
 assert_axioms PQZcash.Hinoki.Key.statement_eq_of_start_eq
 assert_axioms PQZcash.Hinoki.Key.digest_eq_of_start_eq
+
+/-! ## The masked Pallas reduction (`PQZcash/Hinoki/Pallas.lean`) -/
+
+-- The third stage of the verifier, for a key: the equations batched, the masked gate sumcheck,
+-- and the claim about the pads. The key check runs it on the Recovery key.
+assert_computable PQZcash.Hinoki.Relation.batch +choice
+assert_computable PQZcash.Hinoki.Key.pallasReduction +choice
+assert_computable PQZcash.Hinoki.Key.pallasOfBytes +choice
+
+-- What its masking means, at the pads: the value of a form, the product that a triple gives, the
+-- error that a sacrifice leaves, and the batch of the forms that have to be zero.
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_scale
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_addScaled
+assert_axioms PQZcash.Hinoki.Pallas.eval_productForm
+assert_axioms PQZcash.Hinoki.Pallas.triple_error_of_sacrifice
+assert_axioms PQZcash.Hinoki.Pallas.eval_batchFrom
 
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
