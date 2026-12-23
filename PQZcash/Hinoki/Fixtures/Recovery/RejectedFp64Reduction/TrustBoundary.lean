@@ -22,6 +22,8 @@ assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_rej
 -- The checks of the model against the capture.
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_key
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_keyDigest
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_proofDecodes +native(
+  PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_proofDecodes)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_replays +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_replays)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.capture_replaysBlake3 +native(

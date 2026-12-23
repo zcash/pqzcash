@@ -1,5 +1,7 @@
 import PQZcash.Hinoki.Capture.Blake3
+import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.Fixture
 
 /-!
@@ -17,6 +19,11 @@ change to the bytes that the statement gives.
 
 The replay against BLAKE3 itself does refuse the changed byte, and it refuses another context
 string for the transcript. `hashesAreBlake3` refuses a changed hash.
+
+Every captured proof decodes, since the exporter decodes a proof before it runs the verifier. So
+the last tests here are on `Proof.decode?` itself. They change the proof, or the lengths that the
+key fixes, and show what decoding refuses: bytes left over, a part that is short, a stream of
+another length than the key's, and a coefficient that is not canonical.
 -/
 
 namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedWork
@@ -124,6 +131,50 @@ of the recorded input. -/
 theorem changed_hash_not_blake3 :
     (capture.mapFirstTranscript fun t => t.mapCircuitWork fun nonce input hash accepted =>
       .circuitWork nonce input (flipDigit hash 0) accepted).hashesAreBlake3 = false := by
+  native_decide
+
+/-- The proof of this capture, as bytes. `capture_proofDecodes` says that it decodes at `shape`. -/
+def proofBytes : List UInt8 := unhex capture.proof
+
+/-- The shape of a proof for the Recovery key. -/
+def shape : ProofShape := capture.proofShape pallasLength reductionLength
+
+/-- With a byte after it, the proof is refused: bytes are left over. -/
+theorem trailing_byte_not_decodes :
+    (Proof.decode? shape (proofBytes ++ [0])).isSome = false := by
+  native_decide
+
+/-- With its last byte left out, the proof is refused: its last stream is short. -/
+theorem short_proof_not_decodes : (Proof.decode? shape proofBytes.dropLast).isSome = false := by
+  native_decide
+
+/-- For a key with another length of the Pallas stream, the proof is refused. -/
+theorem other_pallas_length_not_decodes :
+    (Proof.decode? { shape with pallas := shape.pallas + 1 } proofBytes).isSome = false := by
+  native_decide
+
+/-- For a key with another length of the BitZ reduction stream, the proof is refused. -/
+theorem other_reduction_length_not_decodes :
+    (Proof.decode? { shape with reduction := shape.reduction + 1 } proofBytes).isSome = false := by
+  native_decide
+
+/-- The proof with the first coordinate of the bit sumcheck's first coefficient set to `value`.
+The coordinate is the 8 bytes from byte 4572 of the proof: after the 104 bytes of the root, the
+mixer seed, the binding values and the nonce, the 4 and the 4264 bytes of the Pallas stream, and
+the 200 bytes of the columns. -/
+def withCoordinate (value : ℕ) : List UInt8 :=
+  proofBytes.take 4572 ++ CompPoly.Bytes.toListLE 8 value ++ proofBytes.drop 4580
+
+/-- With a coordinate equal to the modulus of the fp64 field, the proof is refused: the
+coefficient is not canonical. -/
+theorem noncanonical_coordinate_not_decodes :
+    (Proof.decode? shape (withCoordinate Fields.Fp64.modulus)).isSome = false := by
+  native_decide
+
+/-- With that coordinate one less, the largest value below the modulus, the proof decodes: only
+its being canonical was refused. -/
+theorem largest_coordinate_decodes :
+    (Proof.decode? shape (withCoordinate (Fields.Fp64.modulus - 1))).isSome = true := by
   native_decide
 
 /-- A run that its circuit's proof of work rejected did not stop in the Pallas reduction. -/

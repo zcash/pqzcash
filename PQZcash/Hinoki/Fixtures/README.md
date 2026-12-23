@@ -4,8 +4,9 @@ These are captures of Hinoki's Rust verifier, with the checks of the Lean model 
 capture is one run of `HinokiKey::verify` in Halo 2, recorded by its `unstable-hinoki-fingerprint`
 tooling and exported as a Lean term of type `PQZcash.Hinoki.Capture`.
 [`../Capture.lean`](../Capture.lean) says what a capture holds,
-[`../Capture/Replay.lean`](../Capture/Replay.lean) defines the checks, and
-[`../Capture/Blake3.lean`](../Capture/Blake3.lean) the ones that compute BLAKE3.
+[`../Capture/Replay.lean`](../Capture/Replay.lean) defines the checks,
+[`../Capture/Blake3.lean`](../Capture/Blake3.lean) the ones that compute BLAKE3, and
+[`../Capture/Proof.lean`](../Capture/Proof.lean) the one that decodes the proof.
 
 ## What a capture is
 
@@ -37,7 +38,7 @@ key, so that the Lean side can derive from them instead of reading the log.
 
 | Path | Contents |
 | --- | --- |
-| `Recovery/PinnedKey.lean` | The digest of the Recovery key, which orchard pins. |
+| `Recovery/PinnedKey.lean` | The digest of the Recovery key, which orchard pins, and the lengths that the key fixes for two streams of a proof. |
 | `Recovery/Honest/` | The verifier's run on orchard's stored Recovery proof, which it accepts. |
 | `Recovery/RejectedInstance/` | That proof on public inputs that the key does not take: the first limb of the anchor is `2^128`, above its declared 128 bits. The verifier rejects before it hashes anything. |
 | `Recovery/RejectedWork/` | That proof with one bit of the nonce changed. The run ends at the first proof of work. |
@@ -89,6 +90,12 @@ For each capture:
   fingerprints.
 - `capture_keyDigest`. The key digest is BLAKE3's hash of the key that the capture records: the
   domain, the circuit digest, the grid and the frame. The kernel checks it.
+- `capture_proofDecodes`. The proof decodes by the layout of a proof in
+  [`../Proof.lean`](../Proof.lean): the root, the mixer seed, the binding values, the nonce, the
+  three streams behind their lengths, and the bit sumcheck with a round for each bit of an address
+  in the grid. Its parts spell the proof again, and they are the parts that the other checks read
+  at fixed offsets. The Pallas stream and the BitZ reduction stream have the lengths that the
+  Recovery key fixes, which `Recovery/PinnedKey.lean` gives.
 - `capture_bindsStatement`. The circuit transcript starts with the header that Lean derives from
   the key, the public inputs and the proof: the domain, the circuit's digest, the row count, each
   column of public inputs behind its length, the root, and the parameters of the opening. That
@@ -127,7 +134,8 @@ For each capture:
 - `Negative.lean`. A capture changed in one place fails the check that covers that place, so the
   checks do not hold of every capture. A changed absorbed byte replays against the capture's own
   answers and not against BLAKE3, and the replay against BLAKE3 fails under another context
-  string.
+  string. A proof with a byte more or less, with a coefficient that is not canonical, or for a key
+  with other stream lengths, does not decode.
 
 ## What they do not show
 
@@ -159,10 +167,11 @@ For each capture:
   so it compares neither that flag nor the numbers of packed and data words. The verification
   plan lists this, and the check of the compiled circuit against the circuit digest, as open
   items.
-- **The proof is not decoded**, beyond what the checks above read of it: its first 108 bytes,
-  which are the root, the mixer seed, the binding values, the nonce and the length of the Pallas
-  reduction's part, then the first field element of that part and the first column of the bit
-  sumcheck, and the BitZ reduction's part as bytes.
+- **The proof is decoded only to its frame.** The three streams stay bytes. Of the Pallas stream
+  the checks read the first field element, the BitZ reduction stream they take whole, and nothing
+  reads the opening stream. The rounds of the bit sumcheck are decoded, and no check reads them
+  yet. The two lengths that the key fixes are given and not derived from the key, and the bounds
+  that the key puts on the length of the opening stream are not checked.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -180,12 +189,12 @@ that it names uses `native_decide` without that. For each of them:
   that by unfolding definitions, and it has no arrays, so it reads each digit of a string by
   walking a list. On the smallest capture, whose run hashes nothing, `decide` fails on
   `WellFormed` alone, and so on the replays and on `hashesAreBlake3`, which ask for it first, and
-  it fails on `bindsStatement`. The kernel stops with `deep recursion` within a minute, at
-  several gigabytes: the longest string of that capture is the 61,806 bytes of the proof in
-  hexadecimal. With the limit on recursion raised, it had no result on `WellFormed` after five
-  minutes. A full run also takes more than 15,000 compressions of BLAKE3, and the kernel takes a
-  noticeable fraction of a second for one. What reads only short strings, the kernel does check:
-  the key digest, and the known answers of `PQZcash/Hash/Blake3.lean`.
+  it fails on `bindsStatement` and on `proofDecodes`. The kernel stops with `deep recursion`
+  within about a minute, at several gigabytes: the longest string of that capture is the 61,806
+  bytes of the proof in hexadecimal. With the limit on recursion raised, it had no result on
+  `WellFormed` after five minutes. A full run also takes more than 15,000 compressions of BLAKE3,
+  and the kernel takes a noticeable fraction of a second for one. What reads only short strings,
+  the kernel does check: the key digest, and the known answers of `PQZcash/Hash/Blake3.lean`.
 - **It does not follow from other lemmas.** Each is a fact about the bytes of one capture. One
   did follow: a capture that is not well formed does not replay, which
   `Capture.replays_eq_false_of_not_wellFormed` now proves for `changed_claim_not_replays`. So

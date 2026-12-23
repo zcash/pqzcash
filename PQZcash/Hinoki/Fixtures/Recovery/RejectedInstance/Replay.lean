@@ -1,4 +1,5 @@
 import PQZcash.Hinoki.Capture.Blake3
+import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
@@ -47,6 +48,12 @@ theorem capture_hashesAreBlake3 : capture.hashesAreBlake3 = true := by native_de
 grid and the frame that the capture records. These strings are short, and the kernel checks
 it. -/
 theorem capture_keyDigest : capture.key.digestIsBlake3 = true := by decide +kernel
+
+/-- **The proof decodes** by the layout of a proof, at the key's grid and at the lengths that the
+Recovery key fixes for its two streams. Its parts spell the proof again, and they are the parts
+that the other checks read at fixed offsets. -/
+theorem capture_proofDecodes : capture.proofDecodes pallasLength reductionLength = true := by
+  native_decide
 
 /-- **The run is bound to its statement**: it has no transcript that could start otherwise. -/
 theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
