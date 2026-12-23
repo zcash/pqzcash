@@ -2,6 +2,7 @@ import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
+import PQZcash.Hash.Blake3.Bytes
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Proof
@@ -9,6 +10,7 @@ import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Proof
+import PQZcash.Hinoki.Relation.Bytes
 import PQZcash.Hinoki.Verifier
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
@@ -154,6 +156,24 @@ assert_axioms PQZcash.Hinoki.lt_modulus_of_decode?_fq2
 -- The decoder, which the fixtures run on each captured proof.
 assert_computable PQZcash.Hinoki.Proof.decode? +choice
 
+/-! ## The compiled circuit (`PQZcash/Hinoki/Relation.lean`) -/
+
+-- What the verifier takes from a key's compiled circuit: its check of the public inputs, which
+-- is its first stage. The two bounds of a public input are the ones of the specification.
+assert_computable PQZcash.Hinoki.Relation.acceptsInstance +choice
+assert_axioms PQZcash.Hinoki.le_two_pow_arity
+assert_axioms PQZcash.Hinoki.Relation.InstanceValue.accepts_unsigned
+assert_axioms PQZcash.Hinoki.Relation.InstanceValue.accepts_signed
+
+-- The reader and the writer of a compiled circuit, which the key check runs on a key file. The
+-- reader is checked against the writer: what it returns encodes to the bytes that it read. The
+-- circuit digest is BLAKE3's hash of those bytes.
+assert_computable PQZcash.Hinoki.Relation.parse +choice
+assert_computable PQZcash.Hinoki.Relation.encode
+assert_computable PQZcash.Hinoki.Relation.digest
+assert_axioms PQZcash.Hinoki.Relation.encode_of_parse
+assert_axioms PQZcash.Hinoki.Relation.digest_eq
+
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
 -- The start of the verifier, and what an accepted start leaves in the circuit transcript: the
@@ -173,6 +193,11 @@ assert_axioms PQZcash.Hinoki.Verifier.valid_of_start
 
 -- BLAKE3 itself, computed: what the checks of the captures against BLAKE3 evaluate.
 assert_computable PQZcash.Hash.Blake3.Mode.root
+
+-- BLAKE3 of a byte array, chunk by chunk and in tasks, which the key check hashes a compiled
+-- circuit with (`PQZcash/Hash/Blake3/Bytes.lean`). It is the root that `Mode.root` gives.
+assert_computable PQZcash.Hash.Blake3.Mode.rootOfBytes
+assert_axioms PQZcash.Hash.Blake3.Mode.rootOfBytes_eq
 
 -- The root of BLAKE3's tree is `finish` on the stack of the chunks before the last, which is the
 -- form that the statements of the tree's shape are about. The prefixes of a stream share that
