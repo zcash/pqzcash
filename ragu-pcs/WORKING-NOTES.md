@@ -10146,7 +10146,8 @@ one $\text{ρ}$, which the rehashed leaf fixes.
   agree, the model's ledger has Balance-subset for the Ironwood pool, or the pool's ledger computes
   a break. The other hypotheses are the pool's: validity, and Balance-subset for the Actions'
   spends.
-- **A bundle of IronwoodJoinSplit descriptions conserves value** (`joinSplitBundle_conserves`), by
+- **A bundle of IronwoodJoinSplit descriptions conserves value** (`joinSplitBundle_conserves`,
+  later renamed to `ironwoodJoinSplitBundle_conserves`), by
   the statement's balance condition. The bundle declares the sum of its instances' balance values
   for the Ironwood pool, and zero for the others. How the transaction format gives a bundle its
   balance value is not settled.
@@ -10901,6 +10902,10 @@ does not have.
 - **Two spends at one position are a `Repeat`**, where the reduction to pinned spends had `Clash`.
   The word follows the "without repeats" of the pages. Its docstring says that it is a fact about
   a list and not a break, which is why it is not called a collision.
+- **The model's view of an instance of the IronwoodJoinSplit names the statement in full.** It is
+  `ironwoodJoinSplitDescription`, and a bundle of them is `ironwoodJoinSplitBundle`. The model
+  also has Sprout's JoinSplit statements, so `joinSplitDescription` and `joinSplitBundle` did not
+  say which statement they were for.
 
 ### What was learnt
 
