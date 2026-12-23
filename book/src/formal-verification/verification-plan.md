@@ -95,7 +95,11 @@ of that order, or concurrently, where it makes sense.
 
 - [ ] An executable Lean verifier that mirrors the five stages of `verify`.
   `Proof.decode?` decodes the frame of a proof: its header, its three streams, and the bit
-  sumcheck. The fixtures decode every captured proof with it. No stage of the verifier is written.
+  sumcheck. At the shape that a key fixes it accepts the encodings and nothing else, and the
+  fixtures decode every captured proof with it. Two parts of the decoding are open. The lengths of
+  the Pallas and reduction streams are given, and not derived from the key. The bounds that the
+  key puts on the length of the opening stream are not checked. No stage of the verifier is
+  written.
 - [ ] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
