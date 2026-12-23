@@ -169,6 +169,13 @@ theorem absorbAll_eq_foldl (t : Transcript) (messages : List (List UInt8)) :
 theorem queries_sample (O : blake3.Tables) (t : Transcript) (n : ℕ) (hn : n ≤ 64) :
     (t.sample n hn).queries O = [⟨.transcript, t.sampleQuery n⟩] := rfl
 
+/-- The proof of work of the circuit proof asks twice: for the sample of its seed, and for the
+hash of the seed with the nonce. -/
+theorem queries_checkCircuitWork (O : blake3.Tables) (t : Transcript) (nonce : UInt64) :
+    (t.checkCircuitWork nonce).queries O
+      = [⟨.transcript, t.sampleQuery 32⟩,
+        ⟨.transcript, circuitWorkQuery ((t.sample 32).runTables O).1 nonce⟩] := rfl
+
 /-- Sampling adds its output as the last step. -/
 theorem history_sample (O : blake3.Tables) (t : Transcript) (n : ℕ) (hn : n ≤ 64) :
     ((t.sample n hn).runTables O).2.history =
@@ -247,6 +254,40 @@ theorem Entry.length_bytes (e : Entry) : e.bytes.length = e.payload.length + 9 :
 
 /-- Sampling adds 9 bytes before the output. -/
 theorem length_samplePrefix (n : ℕ) : (samplePrefix n).length = 9 := by simp [samplePrefix]
+
+/-- The bytes of a step are among the bytes of a list of steps that holds it. -/
+theorem Entry.length_bytes_le_length_encode {e : Entry} {history : List Entry}
+    (h : e ∈ history) : e.bytes.length ≤ (encode history).length := by
+  induction history with
+  | nil => cases h
+  | cons a history ih =>
+    rw [encode, List.flatMap_cons, List.length_append]
+    rcases List.mem_cons.mp h with rfl | h
+    · omega
+    · have hle := ih h
+      rw [encode] at hle
+      omega
+
+/-- A transcript whose steps take fewer than `2 ^ 64` bytes is valid: each of its payloads is
+shorter than that. -/
+theorem valid_of_length_encode_lt {t : Transcript} (h : (encode t.history).length < 2 ^ 64) :
+    t.Valid := by
+  intro e he
+  have hle := Entry.length_bytes_le_length_encode he
+  rw [Entry.length_bytes] at hle
+  omega
+
+/-- Absorbed messages take 9 bytes each for their frames, and their own bytes. -/
+theorem length_encode_absorbed (messages : List (List UInt8)) :
+    (encode (messages.map .absorbed)).length = (messages.map (·.length + 9)).sum := by
+  induction messages with
+  | nil => rfl
+  | cons message messages ih =>
+    rw [List.map_cons, encode, List.flatMap_cons, List.length_append, Entry.length_bytes,
+      List.map_cons, List.sum_cons]
+    rw [encode] at ih
+    rw [ih]
+    rfl
 
 /-- The bytes of a step with anything after them determine the step and what comes after. The
 length says where the payload ends. -/

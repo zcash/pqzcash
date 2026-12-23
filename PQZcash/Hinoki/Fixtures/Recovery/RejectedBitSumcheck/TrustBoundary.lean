@@ -24,6 +24,11 @@ assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_key
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_keyDigest
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_proofDecodes +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_proofDecodes)
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_startReady
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_start +native(
+  PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_replaysBlake3,
+  PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_bindsStatement,
+  PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_proofDecodes)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_replays +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_replays)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.capture_replaysBlake3 +native(

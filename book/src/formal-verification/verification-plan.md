@@ -98,14 +98,17 @@ of that order, or concurrently, where it makes sense.
   sumcheck. At the shape that a key fixes it accepts the encodings and nothing else, and the
   fixtures decode every captured proof with it. Two parts of the decoding are open. The lengths of
   the Pallas and reduction streams are given, and not derived from the key. The bounds that the
-  key puts on the length of the opening stream are not checked. No stage of the verifier is
+  key puts on the length of the opening stream are not checked. `Verifier.start` is the start of
+  the verifier: the header of the circuit transcript and its first proof of work. The check of
+  the public inputs against the key, which comes before it, and the five stages after it are not
   written.
-- [ ] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
+- [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
-  `Capture.circuitHeader` states this header, and the fixtures compare it with the Rust on every
-  captured run, where it is all that the transcript absorbs before its first challenge. The Lean
-  verifier that absorbs it is not written.
+  `Verifier.start` absorbs this header and then checks the first proof of work. The transcript
+  that it leaves determines the statement, the commitment and the nonce. On every captured run
+  that gets there it decides as the Rust did, and its transcript has the bytes that the Rust had
+  hashed, which follows from the replay of the run.
 - [ ] A soundness lemma for each reduction, bottom-up:
   - [ ] sumcheck (the Pallas gate, fp64 bit, and binary instances);
   - [ ] split lookups;
