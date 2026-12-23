@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../../custom-3a01e058.css">
+        <link rel="stylesheet" href="../../custom-0e368945.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-a6ff2717.js";
+            window.path_to_searchindex_js = "../../searchindex-df48f80d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-8ec2a1ee.js"></script>
+        <script src="../../toc-ec1b79d2.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -177,16 +177,19 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="bonsai"><a class="header" href="#bonsai">Bonsai</a></h1>
-<p>Bonsai <a href="#ref-bonsai">[Bonsai]</a> is an experimental stateless hash-based signature proposed for
-Zcash’s transparent outputs. It would authorize a spend exactly as
-<a href="leansphincs.html">leanSPHINCS</a> does: the signature is made outside the proof over the same
-<a href="leansphincs.html#the-message">transaction digest</a>, and is verified inside the transaction’s
-proof. This page gives what its verifier costs there.</p>
-<p>Bonsai’s authors state that its parameter set has no security proof and no outside review. Its
-specification, at revision <!--fig:bonsai_rev-->1459046<!--/fig--> of its repository, has SHA-256
-and SHA-512 as its hashes, under the name ZPQ-SHA2-160. The preferred candidate has BLAKE2s in place
-of SHA-256 and BLAKE2b-512 in place of SHA-512, and it is what this page calls Bonsai. Its messages
-and its truncation of digests are taken here to be the specification’s.</p>
+<p>Bonsai <a href="#ref-bonsai">[Bonsai]</a> is the stateless hash-based signature that Zcash’s transparent
+outputs can be spent with since NU8 <a href="#ref-zip280">[ZIP-280]</a>. In a shielded protocol it would
+authorize a spend exactly as <a href="leansphincs.html">leanSPHINCS</a> does: the signature is made outside
+the proof over the same <a href="leansphincs.html#the-message">transaction digest</a>, and is verified
+inside the transaction’s proof. This page gives what its verifier costs there.</p>
+<p>Bonsai is specified in ZIP 274 <a href="#ref-zip274">[ZIP-274]</a>, with BLAKE2s and BLAKE2b-512 as its
+hashes. It has been audited by OtterSec and by Zellic.</p>
+<p>This page’s counts were made from revision <!--fig:bonsai_rev-->1459046<!--/fig--> of the scheme’s
+repository, before the ZIP. That revision’s specification had SHA-256 and SHA-512 as its hashes,
+under the name ZPQ-SHA2-160, and its authors stated there that the parameter set had no security
+proof. The counts here are for the hashes that the ZIP has: BLAKE2s in place of SHA-256, and
+BLAKE2b-512 in place of SHA-512. The messages and the truncation of digests are taken to be that
+revision’s. They have not been compared with the ZIP.</p>
 <h2 id="the-signature"><a class="header" href="#the-signature">The signature</a></h2>
 <p>Bonsai’s nodes are 160 bits. Its hashes are BLAKE2s and BLAKE2b-512, each truncated to 20 bytes. It
 has a FORS of 18 trees of height 10, and a hypertree of three layers, of heights 16, 8, and 8 from
@@ -327,6 +330,10 @@ Bonsai, and the other two cost more. In BitZ those two do not fit one step, and 
 proof-carrying data.<!--/guard--> A difference in Flock is in whole steps.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>
+<li><a id="ref-zip274"></a>[ZIP-274] Dev Ojha, Roman Akhtariev. ZIP 274: Bonsai: A Post-Quantum
+Transparent Signature Scheme. <a href="https://zips.z.cash/zip-0274">https://zips.z.cash/zip-0274</a></li>
+<li><a id="ref-zip280"></a>[ZIP-280] Jack Grigg. ZIP 280: Deployment of the NU8 Network Upgrade.
+<a href="https://zips.z.cash/zip-0280">https://zips.z.cash/zip-0280</a></li>
 <li><a id="ref-bonsai"></a>[Bonsai] Valar Group. Bonsai (ZPQ-SHA2-160): experimental hash-based
 signatures for Zcash transparent outputs. 2026. <a href="https://github.com/valargroup/bonsai">https://github.com/valargroup/bonsai</a>. Its
 specification, <code>docs/spec.md</code>, for the hash calls.</li>
@@ -334,7 +341,7 @@ specification, <code>docs/spec.md</code>, for the hash calls.</li>
 SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost. IEEE Symposium on Security and Privacy
 2023. <a href="https://eprint.iacr.org/2022/778">https://eprint.iacr.org/2022/778</a></li>
 </ul>
-<script class="todo-data" type="application/json">["formal-verification.html", "interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 

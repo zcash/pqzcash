@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="custom-3a01e058.css">
+        <link rel="stylesheet" href="custom-0e368945.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "searchindex-a6ff2717.js";
+            window.path_to_searchindex_js = "searchindex-df48f80d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-8ec2a1ee.js"></script>
+        <script src="toc-ec1b79d2.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -177,27 +177,30 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="formal-verification"><a class="header" href="#formal-verification">Formal Verification</a></h1>
-<p>This section will hold machine-checked proofs of claims that the rest of this book makes about
-the candidate designs. The proofs will be written in Lean 4, in the <code>PQZcash</code> library whose root
-is <a href="https://github.com/zcash/pqzcash/blob/main/PQZcash.lean"><code>PQZcash.lean</code></a>, and will follow a formalization approach like the one
+<p>This section holds machine-checked proofs of claims that the rest of this book makes about
+the candidate designs. The proofs are written in Lean 4, in the <code>PQZcash</code> library whose root
+is <a href="https://github.com/zcash/pqzcash/blob/main/PQZcash.lean"><code>PQZcash.lean</code></a>, and follow a formalization approach like the one
 taken for <a href="https://github.com/zcash/ironwood">Ironwood</a>.</p>
-<p>No proof is written yet. Each chapter, as it is added, will state the property that it proves,
+<p>Each chapter that reports a proof states the property that it proves,
 the model and assumptions that the proof rests on, and the parameters and specification revision
-that it covers, and will keep claims about a scheme apart from claims about code that implements
+that it covers, and keeps claims about a scheme apart from claims about code that implements
 it.</p>
 <ul>
 <li><a href="formal-verification/verification-plan.html"><span class="title-ref">Formalizing the Hinoki Verifier, Recovery Circuits, and Ledger
 Security</span></a> is a rough plan for a Lean formalization of
 the Hinoki verifier; the recovery circuits from each shielded pool; and the high-level ledger
 security properties: Multi-pool Balance Integrity, Spend Authority, and Spendability.</li>
+<li><a href="formal-verification/hash-to-twist.html"><span class="title-ref">The Hash to the Twist</span></a> proves that the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0em;"></span><span class="mord text"><span class="mord">ρ</span></span></span></span></span> of an
+output of a ToIronwood statement is not a nullifier of the Ironwood pool. The proof has one
+hypothesis: for each pool, the hash to the field of the pool’s identifier alone is not <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</li>
 </ul>
-<script class="todo-data" type="application/json">["formal-verification.html", "interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="zoodles/recursion-soundness.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="interim-pq-protocol/shielded/toironwood-security.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -211,7 +214,7 @@ security properties: Multi-pool Balance Integrity, Spend Authority, and Spendabi
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="zoodles/recursion-soundness.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="interim-pq-protocol/shielded/toironwood-security.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

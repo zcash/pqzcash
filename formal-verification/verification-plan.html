@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-3a01e058.css">
+        <link rel="stylesheet" href="../custom-0e368945.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-a6ff2717.js";
+            window.path_to_searchindex_js = "../searchindex-df48f80d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-8ec2a1ee.js"></script>
+        <script src="../toc-ec1b79d2.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -279,7 +279,7 @@ BEEP frame, as <code>verify</code> does.</li>
 <p><input disabled="" type="checkbox"> split lookups;</p>
 </li>
 <li>
-<p><input disabled="" type="checkbox"> the <a href="https://opencryptology.org/2026/2141">BitZ</a> bridge (20-bit digits, integer folds, and
+<p><input disabled="" type="checkbox"> the <a href="https://eprint.iacr.org/2026/2141">BitZ</a> bridge (20-bit digits, integer folds, and
 three-prime fingerprints);</p>
 </li>
 <li>
@@ -289,7 +289,7 @@ three-prime fingerprints);</p>
 <p><input disabled="" type="checkbox"> ring switching and trace packing;</p>
 </li>
 <li>
-<p><input disabled="" type="checkbox"> the <a href="https://opencryptology.org/2026/2930">BEEP</a> opening.</p>
+<p><input disabled="" type="checkbox"> the <a href="https://eprint.iacr.org/2026/2930">BEEP</a> opening.</p>
 <p><strong>The formalization of BEEP’s analysis is nontrivial.</strong> Its pen-and-paper analysis dates
 from November 2026 and rests on list decoding of the relevant code; for Reed–Solomon
 codes this is formalized in Lean at <a href="https://github.com/kz99/rs-ld-mca">kz99/rs-ld-mca</a>.
@@ -318,8 +318,8 @@ key derivation, note commitments, nullifiers, membership, and what constitutes a
 intermediate security property (e.g. ZIP 2005 key binding).</li>
 <li><input disabled="" type="checkbox"> Specifications of the primitives: BLAKE2b, BLAKE3, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">PR</span><span class="mord"><span class="mord mathsf">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">expand</span></span></span></span></span></span></span></span></span></span></span></span></span>, reusing
 Ironwood’s specifications of Sinsemilla and Pallas.</li>
-<li><input disabled="" type="checkbox"> Gadget soundness: complete addition, scalar multiplication, Sinsemilla over complete
-addition, the 512-bit limb reduction, and the binary hash circuits.</li>
+<li><input disabled="" type="checkbox"> Gadget soundness: complete addition, scalar multiplication, Sinsemilla with
+exception-excluding additions, the 512-bit limb reduction, and the binary hash circuits.</li>
 <li><input disabled="" type="checkbox"> Binding between the Pallas circuit and the binary circuit: each bound field cell equals the
 value of its binary slots, read least-significant bit first and below the modulus at full
 width, and every cell of a column marked with <code>require_binary_binding</code>, such as a delegated
@@ -403,7 +403,7 @@ needs a model of its own;</li>
 </ul>
 </li>
 </ul>
-<script class="todo-data" type="application/json">["formal-verification.html", "interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -413,6 +413,9 @@ needs a model of its own;</li>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
+                            <a rel="next prefetch" href="../formal-verification/hash-to-twist.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
 
                         <div style="clear: both"></div>
                     </nav>
@@ -424,6 +427,9 @@ needs a model of its own;</li>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
+                    <a rel="next prefetch" href="../formal-verification/hash-to-twist.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
             </nav>
 
         </div>
