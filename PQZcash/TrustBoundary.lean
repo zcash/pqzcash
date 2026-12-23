@@ -6,6 +6,7 @@ import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Verifier
@@ -196,6 +197,23 @@ assert_computable PQZcash.Hinoki.Capture.batchAgrees +choice
 
 -- What those checks read from a proof at fixed offsets are the parts of the decoded proof.
 assert_axioms PQZcash.Hinoki.Capture.readers_of_decodedProof?
+
+-- The start of the verifier, compared with a run. No fixture runs the comparison: it follows
+-- from the replay of the run, from the binding of its circuit transcript and from the decoding
+-- of its proof. The header that the start absorbs is the one that `bindsCircuit` compares with
+-- the stream of the run.
+assert_computable PQZcash.Hinoki.Capture.startAgrees +choice
+assert_computable PQZcash.Hinoki.Capture.startReady +choice
+assert_axioms PQZcash.Hinoki.Capture.header_eq_circuitHeader
+assert_axioms PQZcash.Hinoki.Capture.startAgreesWith_of_replaysWith
+
+-- What a replay establishes at one of its events (`PQZcash/Hinoki/Capture/Replay/Lemmas.lean`).
+-- The loop of the replay is a recursion on the events. Every event only adds to the model's
+-- transcript, so at each event the bytes of that transcript are the first bytes of the stream.
+assert_axioms PQZcash.Hinoki.Capture.TranscriptCapture.replay_eq
+assert_axioms PQZcash.Hinoki.Capture.Cursor.history_of_step
+assert_axioms PQZcash.Hinoki.Capture.TranscriptCapture.step_of_replays
+assert_axioms PQZcash.Hinoki.Capture.Cursor.of_step_circuitWork
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
