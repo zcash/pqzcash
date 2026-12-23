@@ -36,8 +36,8 @@ The first stage refuses public inputs that the key does not take. It is
 `Relation.acceptsInstance` (`PQZcash/Hinoki/Relation.lean`), which needs what the key's compiled
 circuit declares of them. `start` does not call it: `KeyHeader` holds only the four values that
 the transcript takes from the key, which `Key.header` gives (`PQZcash/Hinoki/Key.lean`). Before
-both, the proof is decoded for the key, which is `Key.decodeProof?`. The three are not composed
-into one verifier yet.
+both, the proof is decoded for the key, which is `Key.decodeProof?`. `Key.startOfBytes` is the
+three together. The five stages after them are not written.
 -/
 
 namespace PQZcash.Hinoki
