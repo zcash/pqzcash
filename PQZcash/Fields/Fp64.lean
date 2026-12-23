@@ -67,6 +67,9 @@ theorem card_Fq2 : Fintype.card Fq2 = modulus ^ 2 := Ext.card_ext
 /-- The element `a + b u`. -/
 def ofCoordinates (a b : Fq) : Fq2 := Ext.ofFn fun i => if (i : ℕ) = 0 then a else b
 
+/-- The coordinates of `ofCoordinates a b` are `a` and `b`, in that order. -/
+theorem coeffs_ofCoordinates (a b : Fq) : (ofCoordinates a b).coeffs.toList = [a, b] := rfl
+
 /-- `ofCoordinates a b` is `a + b u` in terms of CompPoly's embedding and generator. -/
 theorem ofCoordinates_eq (a b : Fq) :
     ofCoordinates a b = Ext.ofBase a + Ext.ofBase b * Ext.gen := by

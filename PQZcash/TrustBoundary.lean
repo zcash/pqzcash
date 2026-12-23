@@ -4,8 +4,10 @@ import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
+import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Merkle
+import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
 import PQZcash.Polynomial.MultilinearFold
@@ -129,6 +131,13 @@ assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
 assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
 assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
 
+/-! ## The layout of a proof (`PQZcash/Hinoki/Proof.lean`) -/
+
+-- Decoding an encoded proof gives it back, so the encoding loses nothing. The bytes of a
+-- coefficient of the bit sumcheck are those of the specification: two coordinates of 8 bytes.
+assert_axioms PQZcash.Hinoki.Proof.decode?_encode
+assert_axioms PQZcash.Hinoki.encode_ofCoordinates
+
 /-! ## BLAKE3 (`PQZcash/Hash/Blake3.lean`) -/
 
 -- BLAKE3 itself, computed: what the checks of the captures against BLAKE3 evaluate.
@@ -148,6 +157,7 @@ assert_axioms PQZcash.Hash.Blake3.Prefixes.root_eq
 assert_computable PQZcash.Hinoki.Capture.replays +choice
 assert_computable PQZcash.Hinoki.Capture.replaysBlake3 +choice
 assert_computable PQZcash.Hinoki.Capture.hashesAreBlake3 +choice
+assert_computable PQZcash.Hinoki.Capture.proofDecodes +choice
 assert_computable PQZcash.Hinoki.Capture.bindsStatement +choice
 assert_computable PQZcash.Hinoki.Capture.openedWeights
 assert_computable PQZcash.Hinoki.Capture.stagesAgree
