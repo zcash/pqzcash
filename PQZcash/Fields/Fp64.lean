@@ -70,6 +70,18 @@ def ofCoordinates (a b : Fq) : Fq2 := Ext.ofFn fun i => if (i : ℕ) = 0 then a 
 /-- The coordinates of `ofCoordinates a b` are `a` and `b`, in that order. -/
 theorem coeffs_ofCoordinates (a b : Fq) : (ofCoordinates a b).coeffs.toList = [a, b] := rfl
 
+/-- Every element of the extension is `a + b u`, for its two coordinates `a` and `b`. -/
+theorem ofCoordinates_coeff (x : Fq2) :
+    ofCoordinates (x.coeff ⟨0, by decide⟩) (x.coeff ⟨1, by decide⟩) = x := by
+  refine Ext.ext fun i => ?_
+  have hi : (i : ℕ) < 2 := i.isLt
+  rw [ofCoordinates, Ext.coeff_ofFn]
+  split
+  · rename_i h0
+    exact congrArg x.coeff (Fin.ext h0.symm)
+  · have h1 : (i : ℕ) = 1 := by omega
+    exact congrArg x.coeff (Fin.ext h1.symm)
+
 /-- `ofCoordinates a b` is `a + b u` in terms of CompPoly's embedding and generator. -/
 theorem ofCoordinates_eq (a b : Fq) :
     ofCoordinates a b = Ext.ofBase a + Ext.ofBase b * Ext.gen := by

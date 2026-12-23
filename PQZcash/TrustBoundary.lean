@@ -70,6 +70,12 @@ assert_axioms PQZcash.Fields.Fp64.extensionParams_poly_irreducible
 assert_axioms PQZcash.Fields.Fp64.card_Fq2
 assert_axioms PQZcash.Fields.Fp64.ofCoordinates_mul
 
+-- CompPoly's codecs of field elements decode only encodings: of the integers modulo a number, and
+-- of an extension field over a field whose codec does.
+assert_axioms PQZcash.Fields.Bytes.canonical_zmod
+assert_axioms PQZcash.Fields.Bytes.canonical_ext
+assert_axioms PQZcash.Fields.Bytes.eq_encode_append_of_decode?
+
 assert_axioms PQZcash.Fields.F128.reduction
 assert_axioms PQZcash.Fields.F128.card
 -- CompPoly's field laws for `F128`, which rest on its certificate that the polynomial is
@@ -133,10 +139,18 @@ assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
 
 /-! ## The layout of a proof (`PQZcash/Hinoki/Proof.lean`) -/
 
--- Decoding an encoded proof gives it back, so the encoding loses nothing. The bytes of a
--- coefficient of the bit sumcheck are those of the specification: two coordinates of 8 bytes.
+-- At a shape, the bytes that decode to a proof are its encoding, and only they. The bytes of a
+-- coefficient of the bit sumcheck are those of the specification: two coordinates of 8 bytes,
+-- each below the modulus.
 assert_axioms PQZcash.Hinoki.Proof.decode?_encode
+assert_axioms PQZcash.Hinoki.Proof.eq_encode_of_decode?
+assert_axioms PQZcash.Hinoki.Proof.decode?_eq_some_iff
+assert_axioms PQZcash.Hinoki.Proof.encode_inj
 assert_axioms PQZcash.Hinoki.encode_ofCoordinates
+assert_axioms PQZcash.Hinoki.lt_modulus_of_decode?_fq2
+
+-- The decoder, which the fixtures run on each captured proof.
+assert_computable PQZcash.Hinoki.Proof.decode? +choice
 
 /-! ## BLAKE3 (`PQZcash/Hash/Blake3.lean`) -/
 
