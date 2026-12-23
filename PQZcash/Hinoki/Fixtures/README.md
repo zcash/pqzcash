@@ -5,8 +5,9 @@ capture is one run of `HinokiKey::verify` in Halo 2, recorded by its `unstable-h
 tooling and exported as a Lean term of type `PQZcash.Hinoki.Capture`.
 [`../Capture.lean`](../Capture.lean) says what a capture holds,
 [`../Capture/Replay.lean`](../Capture/Replay.lean) defines the checks,
-[`../Capture/Blake3.lean`](../Capture/Blake3.lean) the ones that compute BLAKE3, and
-[`../Capture/Proof.lean`](../Capture/Proof.lean) the one that decodes the proof.
+[`../Capture/Blake3.lean`](../Capture/Blake3.lean) the ones that compute BLAKE3,
+[`../Capture/Proof.lean`](../Capture/Proof.lean) the one that decodes the proof, and
+[`../Capture/Verifier.lean`](../Capture/Verifier.lean) the one that runs the Lean verifier.
 
 ## What a capture is
 
@@ -98,6 +99,18 @@ For each capture:
   proof that decodes. Its bytes are the encoding of the proof that they decode to
   (`Proof.decode?_eq_some_iff`). And what the other checks read at fixed offsets are that proof's
   parts (`Capture.readers_of_decodedProof?`).
+- `capture_start`, for a run that got to its first proof of work. The start of the Lean verifier
+  in [`../Verifier.lean`](../Verifier.lean) agrees with the run. It takes the run's key, public
+  inputs and decoded proof, absorbs the header of the circuit transcript, and checks the proof of
+  work on the proof's nonce, with BLAKE3 for the oracles. It decides as the Rust did. The
+  transcript that it leaves has the bytes that the Rust had hashed, which for a refused proof of
+  work is the transcript with the sampled seed. And its work hash takes the input that the run
+  records. Here Lean computes what the transcript absorbs, where `capture_replays` follows the
+  calls that the capture records. This fact is not run. It follows from `capture_replaysBlake3`,
+  `capture_bindsStatement` and `capture_proofDecodes`
+  (`Capture.startAgreesWith_of_replaysWith`), and from `capture_startReady`, which the kernel
+  checks: the key's digest and frame have their lengths, the public inputs are canonical, and the
+  header is shorter than `2^64` bytes.
 - `capture_bindsStatement`. The circuit transcript starts with the header that Lean derives from
   the key, the public inputs and the proof: the domain, the circuit's digest, the row count, each
   column of public inputs behind its length, the root, and the parameters of the opening. That
@@ -174,17 +187,21 @@ For each capture:
   reads the opening stream. The bit sumcheck is decoded, and no check yet reads its rounds or its
   columns after the first. The two lengths that the key fixes are given and not derived from the
   key, and the bounds that the key puts on the length of the opening stream are not checked.
+- **The Lean verifier is run only to its first proof of work.** The stages after it are not
+  written. Neither is the check of the public inputs against the key, which needs the key, so the
+  run that this check refuses has no fact about the start.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
 
 The facts about the stages of a run and about its key digest are proved by `decide`, which the
 kernel evaluates: `capture_stagesAgree`, `capture_stages`, `capture_finalMessage`,
-`capture_keyDigest`, and the tests of `stagesAgree` in `Negative.lean`. Every other check is
-proved by `native_decide`. Lean compiles the check and runs it, so such a proof trusts the
+`capture_keyDigest`, `capture_startReady`, and the tests of `stagesAgree` in `Negative.lean`.
+`capture_start` is derived from other facts of its fixture, and runs nothing. Every other check
+is proved by `native_decide`. Lean compiles the check and runs it, so such a proof trusts the
 compiler and the compiled code as well as the kernel. Each `TrustBoundary.lean` names the
-theorems of its directory, with `+native` on the ones that do, and its build fails if a theorem
-that it names uses `native_decide` without that. For each of them:
+theorems of its directory, with `+native` on the ones that rest on such a proof, and its build
+fails if a theorem that it names does so without that. For each `native_decide`:
 
 - **`decide` does not close it.** These checks decode the strings of a capture, megabytes of
   hexadecimal for a full run, and replay the transcripts over the bytes. The kernel evaluates
@@ -193,8 +210,9 @@ that it names uses `native_decide` without that. For each of them:
   `WellFormed` alone, and so on the replays and on `hashesAreBlake3`, which ask for it first, and
   it fails on `bindsStatement` and on `proofDecodes`. The kernel stops with `deep recursion`
   within about a minute, at several gigabytes: the longest string of that capture is the 61,806
-  bytes of the proof in hexadecimal. With the limit on recursion raised, it had no result on
-  `WellFormed` after five minutes. A full run also takes more than 15,000 compressions of BLAKE3,
+  bytes of the proof in hexadecimal. It stops in the same way when it is asked for the first
+  bytes of that string alone. With the limit on recursion raised, it had no result on `WellFormed`
+  after five minutes. A full run also takes more than 15,000 compressions of BLAKE3,
   and the kernel takes a noticeable fraction of a second for one. What reads only short strings,
   the kernel does check: the key digest, and the known answers of `PQZcash/Hash/Blake3.lean`.
 - **It does not follow from other lemmas.** Each is a fact about the bytes of one capture. One
@@ -207,6 +225,10 @@ that it names uses `native_decide` without that. For each of them:
   `native_decide` evaluates only that. So does all of `capture_proofDecodes` but that the proof
   decodes. That its bytes are the encoding of what they decode to, and that the other checks read
   its parts, are theorems about every proof, and `native_decide` evaluates only the decoding.
+  And all of `capture_start` follows: the replay has a transcript at the first proof of work
+  whose bytes are the first bytes of the stream, the stream starts with the header that the
+  verifier absorbs, and a valid transcript is determined by its bytes. So what the replay checks
+  of that proof of work holds of the verifier's start, and `native_decide` runs nothing for it.
 - **It is one fact.** A theorem proved by `native_decide` states one equation, and no conjunction.
 - **It is a closed fact about fixed data.** The capture is a file in this directory, and the fact
   is one that any implementation of BLAKE3, of the transcript's framing and of the checks can

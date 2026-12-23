@@ -1,6 +1,7 @@
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
 
@@ -58,6 +59,20 @@ theorem capture_proofDecodes : capture.proofDecodes pallasLength reductionLength
 /-- **The run is bound to its statement.** The circuit transcript starts with the header that the
 key, the public inputs and the proof give, and its first proof of work is on the proof's nonce. -/
 theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
+
+/-- The run is ready for the start of the verifier: its key's digest and frame have their lengths,
+its public inputs are canonical, and the header of its circuit transcript is shorter than `2 ^ 64`
+bytes. The kernel checks it. -/
+theorem capture_startReady : capture.startReady = true := by decide +kernel
+
+/-- **The verifier's start agrees with the run.** On the run's key, public inputs and decoded
+proof, and with BLAKE3 for the oracles, the Lean verifier accepts the first proof of work, as the
+Rust did. The transcript that it leaves has the bytes that the Rust had hashed, and its work hash
+takes the input that the run records. This is not run: it follows from the replay against BLAKE3,
+from the binding to the statement and from the decoding of the proof. -/
+theorem capture_start : capture.startAgrees pallasLength reductionLength = true :=
+  Capture.startAgreesWith_of_replaysWith capture_replaysBlake3 capture_bindsStatement
+    capture_proofDecodes capture_startReady
 
 /-- **The stages agree with the run**: it stopped in the bit sumcheck, at a proof of work, with the
 claim of the Pallas reduction and no later one. -/
