@@ -10906,6 +10906,14 @@ does not have.
   `ironwoodJoinSplitDescription`, and a bundle of them is `ironwoodJoinSplitBundle`. The model
   also has Sprout's JoinSplit statements, so `joinSplitDescription` and `joinSplitBundle` did not
   say which statement they were for.
+- **The SaplingToIronwood statement has a pre-quantum spend limit.** `saplingPreQuantumSpendLimit`
+  is a primary input that consensus sets. A statement that takes at most that value out of the
+  Sapling pool, over both of its inputs, does not have to derive `ask`. So the holder of a lone key
+  who has `ask` can spend in such a statement. The statement's page, the security sketch, and the
+  wallet compatibility page have it. The model charges it at 129 of Kishu's digits. No proof was
+  attempted.
+- **zcash/pqzcash#89** asks that the docstrings say which bounds are for the classical
+  random-oracle model. That was to be done in zcash/pqzcash#60, and was not.
 
 ### What was learnt
 
@@ -10943,6 +10951,18 @@ does not have.
   The three declarations that were already made that way stay as they are.
 - The oracle model of BLAKE3 keeps its namespace. zcash/pqzcash#80 adds the hash itself as
   `PQZcash.Hash.Blake3`, and a second namespace of that name would sit beside it.
+- The spend limit is on the total that one SaplingToIronwood statement takes out of the pool. It is
+  not a limit on a note, or on a transaction.
+- Consensus gives the limit as a public input, so that a network upgrade can set it and a soft fork
+  can lower it. The policy that sets it for each statement is for a higher level. The policy has to
+  bound the overall rate. It can also mitigate unfairness and denial of service, and give a large
+  note an opportunity to be spent.
+- At or under the limit, a discrete-logarithm-breaking holder of a note's full viewing key can
+  spend the note. That is an accepted limitation. It does not apply to the Ironwood pool, so the
+  way to protect funds is still to move them there before such an attack is practical.
+- The OrchardToIronwood statement does not get such a limit. Its key derivation checks are required
+  for Balance as well as for spend authentication, since they fix the nullifier.
+- The definition of a lone key does not change with the limit.
 
 ### Next
 
@@ -10956,3 +10976,5 @@ does not have.
    name, so they follow when the rename is merged.
 4. The later pull request, as before. It also restates this branch's two key-binding reductions
    over main's collision types, which record the queries.
+5. The policy for the pre-quantum spend limit, and the arguments for the SaplingToIronwood
+   statement with it: Balance as before, and spend authority above the limit.
