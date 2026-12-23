@@ -10865,3 +10865,68 @@ does not have.
    mainnet.
 2. Finish the split above: rebuild the second branch on the first, rebase the first onto main with
    the census reconciled, and rebase the second onto it. Then the later pull request, as before.
+
+## 2026-12-23: modules first, and zcash/pqzcash#60 rebased onto main
+
+### What was done
+
+- **zcash/pqzcash#84 makes every Lean file of main a module**, and removes the dependency on
+  Clean. The conversion follows the port of zcash/ironwood#243. The census commands also take that
+  port's error for a `+native` entry, which names the `import all` that the entry needs. The
+  lakefile does not allow files that are not modules any more, so the files of zcash/pqzcash#67
+  need the same conversion.
+- **The split of zcash/pqzcash#60 is finished.** Its branch is rebased onto the branch of
+  zcash/pqzcash#84, and the branch `keys-and-diagrams` is rebased onto it.
+- **Every rebased commit has the four shared files by one rule.** Main and zcash/pqzcash#60 both
+  change the census, the root module, the lakefile, and the manifest. The census is main's file,
+  with this branch's imports, its `import all` of the module that owns the compiled check, its
+  paragraph on the entries' flags, and its sections. The root has this branch's imports and main's
+  comment. The lakefile and the manifest are main's, with this branch's pin of CompElliptic and its
+  two packages.
+- **Main's census commands accept every entry of this branch.** The package builds with warnings
+  as errors at the tip, and at the commit that updates the pins of the halo2 and Orchard packages.
+  The other commits were checked against the rule, and were not built.
+- **Two commit messages were reworded** for what the rebase changed. The package already requires
+  CompElliptic and Mathlib when the hash to the twist arrives, and main had already corrected the
+  coverage script's comment.
+
+### What was learnt
+
+- **A module cannot import a file that is not a module.** A file that is not a module sees
+  everything of a module that it imports, including what the module does not expose. Both were
+  checked at this toolchain.
+- **In a module, a proof inside an exposed definition is checked early.** A later proof cannot
+  fill in an implicit argument that such a proof's goal mentions, and the proof fails with a goal
+  that contains metavariables. One definition of main's needed its recursive call to name three
+  implicit arguments.
+- **The files' namespaces follow two schemes.** In both halves of the package, some files have the
+  namespace of their own name and some have that of their directory. Four files do neither. Three
+  of the ledger's files share the namespace of a fourth, and the file of the 128-bit field does
+  not have the name of its namespace.
+- **The package has two random-oracle vocabularies.** This branch has collision types over a
+  function. Main has them over a family of oracles, with the list of queries that the two points
+  are among, which is what its probability bounds need.
+- **GitHub's stacked pull requests need every branch in one repository.** So these pull requests,
+  which come from a fork, are a stack only in the order of their branches.
+
+### Rulings (the user)
+
+- The conversion to modules comes before the rebase, and is a pull request of its own.
+- Commits are granular, except that mechanical edits such as the conversion to modules can be one
+  commit.
+- The verification plan's mentions of Clean go in the change that removes the dependency.
+- The census commands stay in step with the port of zcash/ironwood#243.
+- Definitions that both halves use belong under `PQZcash/Oracle/`.
+- The user takes over zcash/pqzcash#67 after zcash/pqzcash#60, at its author's request.
+
+### Next
+
+1. Still unread for Sapling keys: YWallet's later branches, the applications of YWallet and of
+   ZecWallet Lite, and whether a key from Vultisig's distributed key generation holds funds on
+   mainnet.
+2. In zcash/pqzcash#60: say in the docstrings which bounds are for the classical random-oracle
+   model. The pointers from the docstrings that cite the Rust to the fixtures' provenance file wait
+   for zcash/pqzcash#67.
+3. Which files or namespaces to rename, for the user to decide from the map.
+4. The later pull request, as before. It also restates this branch's two key-binding reductions
+   over main's collision types, which record the queries.
