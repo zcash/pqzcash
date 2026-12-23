@@ -10090,10 +10090,11 @@ one $\text{ρ}$, which the rehashed leaf fixes.
 ### What was done
 
 - **The ledger's shape moved out of `Balance.lean`.** `Ledger/Model.lean` has the shape, the
-  statements, the nullifiers, block heights, and statement lifetimes. `Ledger/Effects.lean` has
-  what a ledger creates and spends. The layout is zcash/ironwood's. The three files and
+  statements, the nullifiers, block heights, and statement lifetimes. `Ledger/Effects.lean` has what
+  a ledger creates and spends. The layout is zcash/ironwood's. The three files and
   `BalanceSubset.lean` share the namespace `PQZcash.Ledger.Model`, as zcash/ironwood's files share
-  one, so that a method on `Tx` can be defined in any of them.
+  one, so that a method on `Tx` can be defined in any of them (later renamed to the namespaces of
+  their files, except for those methods).
 - **Positions.** A description's spends carry the position that the witness gives for each. A
   created note's position is its index among the pool's created notes.
 - **Balance-subset is one inclusion of positioned notes** (`BalanceSubset`). For each
@@ -10104,12 +10105,12 @@ one $\text{ρ}$, which the rehashed leaf fixes.
 - **Non-negativity** follows from Balance-subset by forgetting the positions, and balance
   integrity takes Balance-subset for each pool.
 - **The generic reduction** is restated over positions. A spend is pinned at its own position, so
-  nothing is searched for, and a clash is two spends at one position. The Ironwood pool's
-  reduction follows it.
+  nothing is searched for, and a clash (later renamed to a repeat) is two spends at one position.
+  The Ironwood pool's reduction follows it.
 - **Sprout's interstitial treestates** are not modelled, as decided. The effects' module docstring
   says what that leaves out.
 - **Every break structure subscripts both fields of a pair.** `NodeCollision`, `LeafCollision`, and
-  `KeyBindingBreak` follow `HashToTwistCollision` and `Clash` in that.
+  `KeyBindingBreak` follow `HashToTwistCollision` and `Clash` (later renamed to `Repeat`) in that.
 - **The Ironwood pool's model is at block heights.** A transaction of it has the height of its
   block, and heights do not decrease. An instance's anchor is the root of the pool's tree before
   some height that is not above its transaction's height, so a note that another transaction of
@@ -10895,8 +10896,11 @@ does not have.
   ToIronwood files.
 - **The definition of Balance-subset moved to the file of that name.** It was in the file of the
   balances, which uses it. The file of its name had only the reduction that establishes it.
-- **A branch from main renames the file of the 128-bit field** to `Fields/F128.lean`, after its
-  namespace. It is not yet a pull request.
+- **zcash/pqzcash#88 renames the file of the 128-bit field** to `Fields/F128.lean`, after its
+  namespace.
+- **Two spends at one position are a `Repeat`**, where the reduction to pinned spends had `Clash`.
+  The word follows the "without repeats" of the pages. Its docstring says that it is a fact about
+  a list and not a break, which is why it is not called a collision.
 
 ### What was learnt
 
