@@ -605,3 +605,16 @@ compares them with what the Lean BLAKE3 computes.
 each of them again with a transcription of the draft's pseudocode into Python, and CI runs it.
 With `--official` and the path of the reference implementation's `test_vectors.json`, it also
 checks that transcription against every one of those test vectors.
+
+## The layouts of a Hinoki key
+
+The layouts in [`PQZcash/Hinoki/Layout.lean`](../../../PQZcash/Hinoki/Layout.lean) and the
+parameters of the opening in
+[`PQZcash/Hinoki/Beep/Policy.lean`](../../../PQZcash/Hinoki/Beep/Policy.lean) are not generated
+either. They follow halo2's key generation, which the specification gives no formula for.
+[`scripts/check-layouts-against-halo2.py`](../../../scripts/check-layouts-against-halo2.py)
+compares them with halo2's own functions. It fetches halo2 at the commit that the fixtures' script
+pins, cuts the functions by name, compiles them unchanged but for their visibility, and has them
+recompute every case that
+[`LayoutCases.lean`](../../../PQZcash/Hinoki/Fixtures/LayoutCases.lean) prints. The fixtures
+workflow runs it in CI.

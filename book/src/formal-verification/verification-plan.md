@@ -96,12 +96,14 @@ of that order, or concurrently, where it makes sense.
 - [ ] An executable Lean verifier that mirrors the five stages of `verify`.
   `Proof.decode?` decodes the frame of a proof: its header, its three streams, and the bit
   sumcheck. At the shape that a key fixes it accepts the encodings and nothing else, and the
-  fixtures decode every captured proof with it. Two parts of the decoding are open. The lengths of
-  the Pallas and reduction streams are given, and not derived from the key. The bounds that the
-  key puts on the length of the opening stream are not checked. `Verifier.start` is the start of
-  the verifier: the header of the circuit transcript and its first proof of work. The check of
-  the public inputs against the key, which comes before it, and the five stages after it are not
-  written.
+  fixtures decode every captured proof with it. The shape is the rounds of the bit sumcheck, the
+  lengths of the Pallas and reduction streams, and the bounds on the length of the opening
+  stream. `Key.proofShape?` derives it from a key, by the layouts that key generation derives,
+  and `Key.decodeProof?` decodes a proof for a key.
+  `Relation.acceptsInstance` is the verifier's first stage, its check of the public inputs
+  against the key, and `Verifier.start` is its second: the header of the circuit transcript and
+  its first proof of work. `Key.startOfBytes` is the three together, for a key, and the key
+  check runs it on every recorded proof. The five stages after them are not written.
 - [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
@@ -145,12 +147,24 @@ of that order, or concurrently, where it makes sense.
     checks. Each capture replays through the model with every hash computed, in the mode and
     under the context string that the model gives it, and the hashes that a capture records for
     its proofs of work, its Merkle checks, its key digest and its mixer are BLAKE3's.
-  - [ ] The compiled circuit checked against the circuit digest that the captures carry. Each
-    capture's key digest is checked against the key that it records. The Lean loader compares
-    what it reads of the key file with a capture's key, and does not hash the compiled circuit,
-    which is 292 MB.
-  - [ ] The key loader reading the whole compiled circuit, so that it also compares the flag for
-    compact proofs of work and the numbers of packed and data words with the captures.
+  - [x] The compiled circuit checked against the circuit digest that the captures carry. The
+    key check hashes the 292 MB of the generated key's compiled circuit with the Lean BLAKE3, and
+    the result is the circuit digest of the key and of every capture (`Key.bindsCircuit`). Each
+    capture's key digest is checked against the key that it records, in the kernel. What the
+    loader returns encodes to the bytes that were hashed (`Relation.encode_of_parse`). That two
+    compiled circuits have different bytes is not proved.
+  - [x] The key loader reading the whole compiled circuit. `Relation.parse` reads all of a key's
+    compiled circuit, and writing it again gives the same bytes. The key check, which CI runs on
+    the generated key, derives the key's layouts and the shape of a proof from it. It compares
+    them with the captures: the flag for compact proofs of work, the numbers of committed words
+    and of words that hold the witness and its masks, the codewords and the query counts of the
+    Merkle checks, and the length of the opening stream. It decodes every recorded proof for the
+    key, and checks that the key takes the public inputs of each run as the run did. The layouts
+    follow halo2's key generation by reading it, so CI also has halo2's own functions, cut from
+    the pinned source, recompute them on a grid of parameters.
+  - [ ] The binary circuit as a structure. The key loader keeps it as the bytes that are hashed.
+    It reads every wire and refuses one that names no bit and no derived wire of the circuit, and
+    it does not keep the wires, which the stage that checks the binary circuit needs.
   - [ ] The claims of each stage, compared with the Lean verifier. The captures carry them, down
     to the packed claim that BEEP opens, with each table of a sum claim by its multilinear
     fingerprint and the weights of each sum claim by their evaluation at the same point.
