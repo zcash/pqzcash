@@ -8,6 +8,7 @@ import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Capture.Verifier
+import PQZcash.Hinoki.Key
 import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Relation.Bytes
@@ -145,7 +146,9 @@ assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
 
 -- At a shape, the bytes that decode to a proof are its encoding, and only they. The bytes of a
 -- coefficient of the bit sumcheck are those of the specification: two coordinates of 8 bytes,
--- each below the modulus.
+-- each below the modulus. The lengths of an opening stream that a shape takes are its fixed
+-- bytes with a number of hashes within its bounds.
+assert_axioms PQZcash.Hinoki.OpeningLengths.takes_iff
 assert_axioms PQZcash.Hinoki.Proof.decode?_encode
 assert_axioms PQZcash.Hinoki.Proof.eq_encode_of_decode?
 assert_axioms PQZcash.Hinoki.Proof.decode?_eq_some_iff
@@ -173,6 +176,30 @@ assert_computable PQZcash.Hinoki.Relation.encode
 assert_computable PQZcash.Hinoki.Relation.digest
 assert_axioms PQZcash.Hinoki.Relation.encode_of_parse
 assert_axioms PQZcash.Hinoki.Relation.digest_eq
+
+/-! ## The key (`PQZcash/Hinoki/Key.lean`) -/
+
+-- What a key fixes: the layouts that key generation derives from its compiled circuit, its grid
+-- and its frame (`PQZcash/Hinoki/Layout.lean`, `PQZcash/Hinoki/Beep/Policy.lean`), and with them
+-- the shape of a proof. Decoding for a key is decoding at that shape.
+assert_computable PQZcash.Hinoki.Key.dataWords?
+assert_computable PQZcash.Hinoki.Key.policy?
+assert_computable PQZcash.Hinoki.Key.proofShape?
+assert_computable PQZcash.Hinoki.Key.decodeProof? +choice
+assert_axioms PQZcash.Hinoki.Key.decodeProof?_eq_some_iff
+
+-- The verifier for a key, to its first proof of work: the check of the public inputs, the start,
+-- and before them the decoding. An accepted run is an accepted decoding, check and start, and
+-- its transcript determines the statement, the commitment and, for keys whose circuit digest is
+-- their compiled circuit's, the digest of the compiled circuit.
+assert_computable PQZcash.Hinoki.Key.bindsCircuit +choice
+assert_computable PQZcash.Hinoki.Key.start +choice
+assert_computable PQZcash.Hinoki.Key.startOfBytes +choice
+assert_axioms PQZcash.Hinoki.Key.of_start
+assert_axioms PQZcash.Hinoki.Key.runTables_startOfBytes
+assert_axioms PQZcash.Hinoki.Key.of_startOfBytes
+assert_axioms PQZcash.Hinoki.Key.statement_eq_of_start_eq
+assert_axioms PQZcash.Hinoki.Key.digest_eq_of_start_eq
 
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
@@ -227,6 +254,7 @@ assert_axioms PQZcash.Hinoki.Capture.readers_of_decodedProof?
 -- from the replay of the run, from the binding of its circuit transcript and from the decoding
 -- of its proof. The header that the start absorbs is the one that `bindsCircuit` compares with
 -- the stream of the run.
+assert_computable PQZcash.Hinoki.Capture.instanceAgrees +choice
 assert_computable PQZcash.Hinoki.Capture.startAgrees +choice
 assert_computable PQZcash.Hinoki.Capture.startReady +choice
 assert_axioms PQZcash.Hinoki.Capture.header_eq_circuitHeader

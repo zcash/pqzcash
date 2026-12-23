@@ -34,5 +34,6 @@ assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_bindsSta
   PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_bindsStatement)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_stagesAgree
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_stages
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_instance
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_refused +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.capture_refused)

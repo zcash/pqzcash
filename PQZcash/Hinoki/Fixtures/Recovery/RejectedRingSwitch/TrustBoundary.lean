@@ -26,6 +26,7 @@ assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_keyDig
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_proofDecodes +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_proofDecodes)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_startReady
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_instance
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_start +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_replaysBlake3,
   PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.capture_bindsStatement,

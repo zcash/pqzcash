@@ -15,7 +15,7 @@ proof that decodes. So what those checks establish of a run is about the parts o
 proof.
 
 The readers stay as they are: the checks that use them are stated for a capture alone, and
-decoding needs two lengths that a capture does not carry.
+decoding needs the shape that the key fixes, which a capture does not carry.
 
 The exporter decodes a proof with halo2's `from_bytes` before it runs the verifier, so a proof
 that `from_bytes` refuses has no capture. Every capture's proof decodes, then. What decoding
@@ -32,26 +32,17 @@ open CompPoly CompPoly.Bytes CompPoly.DelimitedCodec
 
 namespace Capture
 
-/-- The shape of a proof for the key of a capture: a round of the bit sumcheck for each bit of an
-address in the witness grid, and the lengths `pallas` and `reduction` of the Pallas stream and of
-the BitZ reduction stream. A capture does not carry those two lengths, which the key derives from
-the compiled circuit, so they are given. -/
-def proofShape (c : Capture) (pallas reduction : ℕ) : ProofShape where
-  rounds := c.key.logBits
-  pallas := pallas
-  reduction := reduction
+/-- The proof of a capture, decoded at the shape that its key fixes, or `none` if it does not
+decode. A capture does not carry the shape, which the key derives from the compiled circuit
+(`Key.proofShape?`), so it is given. Of the shape a capture has the rounds of the bit sumcheck,
+one for each bit of an address in its witness grid, and a shape with another number is refused. -/
+def decodedProof? (c : Capture) (shape : ProofShape) : Option Proof :=
+  if shape.rounds = c.key.logBits then Proof.decode? shape (unhex c.proof) else none
 
-/-- The proof of a capture, decoded for a key that fixes the lengths `pallas` and `reduction` of
-its two streams, or `none` if it does not decode. -/
-def decodedProof? (c : Capture) (pallas reduction : ℕ) : Option Proof :=
-  Proof.decode? (c.proofShape pallas reduction) (unhex c.proof)
-
-/-- **The proof of a capture decodes**, for a key that fixes the lengths `pallas` and `reduction`
-of its two streams. Its bytes are then the encoding of the proof that they decode to
-(`Proof.decode?_eq_some_iff`), and the readers of the other checks read the parts of that proof
-(`readers_of_decodedProof?`). -/
-def proofDecodes (c : Capture) (pallas reduction : ℕ) : Bool :=
-  (c.decodedProof? pallas reduction).isSome
+/-- **The proof of a capture decodes**, at the shape that its key fixes. Its bytes are then the
+encoding of the proof that they decode to (`Proof.decode?_eq_some_iff`), and the readers of the
+other checks read the parts of that proof (`readers_of_decodedProof?`). -/
+def proofDecodes (c : Capture) (shape : ProofShape) : Bool := (c.decodedProof? shape).isSome
 
 /-- `leNat` is CompPoly's `ofListLE`: the two read an integer from bytes in the same way, least
 significant byte first. -/
@@ -87,16 +78,19 @@ decodes, then what the checks of `PQZcash/Hinoki/Capture/Replay.lean` read from 
 offsets are parts of the decoded proof: the root, the mixer seed, the binding values, the nonce,
 the length of the Pallas stream and its first field element if it has one, the first column of the
 bit sumcheck, and the BitZ reduction stream. -/
-theorem readers_of_decodedProof? {c : Capture} {pallas reduction : ℕ} {p : Proof}
-    (h : c.decodedProof? pallas reduction = some p) :
+theorem readers_of_decodedProof? {c : Capture} {shape : ProofShape} {p : Proof}
+    (h : c.decodedProof? shape = some p) :
     c.root = p.root.toList ∧ c.mixerSeed = p.mixerSeed.toList
       ∧ c.bindingValues = p.bindingValues.toList ∧ c.nonce = p.nonce.toNat
       ∧ c.pallasLength? = some p.pallas.length
       ∧ (32 ≤ p.pallas.length → c.firstPallasElement? = some (leNat (p.pallas.take 32)))
       ∧ c.firstColumn? = some p.bits.columns[0].toNat
       ∧ c.reductionStream? = some p.reduction := by
+  unfold decodedProof? at h
+  rw [Option.ite_none_right_eq_some] at h
+  obtain ⟨hlog, h⟩ := h
   obtain ⟨hbytes, hshape, hpallasFits, hreductionFits, -⟩ := Proof.eq_encode_of_decode? h
-  have hrounds : p.bits.rounds.length = c.key.logBits := congrArg ProofShape.rounds hshape
+  have hrounds : p.bits.rounds.length = c.key.logBits := hshape.1.trans hlog
   have h256 : (256 : ℕ) ^ 4 = 2 ^ 32 := by norm_num
   have hu64 : ∀ n : UInt64, leNat (encode n) = n.toNat := fun n =>
     leNat_toListLE (by have := n.toNat_lt; norm_num at this ⊢; exact this)

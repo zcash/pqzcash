@@ -1,5 +1,6 @@
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay.Lemmas
+import PQZcash.Hinoki.Relation
 import PQZcash.Hinoki.Verifier
 
 /-!
@@ -25,8 +26,10 @@ with the bytes of `Capture.circuitHeader`, which is the header that the verifier
 the replay is the verifier's, and what the replay checks of its proof of work holds of the
 verifier's.
 
-A run that the key's check of the public inputs refused has no circuit transcript, and nothing to
-compare. The start does not make that check: see `PQZcash/Hinoki/Verifier.lean`.
+A run that the key's check of the public inputs refused has no circuit transcript, and no start
+to compare. That check is the stage before the start, `Relation.acceptsInstance`, and
+`Capture.instanceAgrees` compares it with the run: it takes the public inputs of every run that
+got further, and refuses those of the run that stopped there.
 -/
 
 namespace PQZcash.Hinoki
@@ -53,17 +56,26 @@ out, and `WellFormed` says that there are none. -/
 def publicInputs? (c : Capture) : Option (List (List PallasBaseField)) :=
   c.publicInputs.mapM fun column => (chunks 32 (unhex column)).mapM ByteCodec.ofBytesList?
 
-/-- **The start of the verifier agrees with the run**, for the oracles `O`. The start is run on
-the capture's key, on its public inputs, and on its proof as decoded for a key that fixes the
-lengths `pallas` and `reduction` of its two streams. The transcript that it leaves has the first
-bytes of the stream of the run's circuit transcript, where for a refused proof of work it is the
+/-- **The verifier's check of the public inputs agrees with the run.** A key that declares `rule`
+of its `columns` instance columns takes the public inputs of the capture exactly if the run got
+past its first stage, which is that check in the Rust. A capture whose public inputs are not
+canonical does not agree. -/
+def instanceAgrees (c : Capture) (columns : ℕ) (rule : Relation.InstanceRule) : Bool :=
+  match c.publicInputs? with
+  | some publicInputs =>
+    rule.accepts columns publicInputs == !(c.rejectedIn == some .publicInputs)
+  | none => false
+
+/-- Whether the start of the verifier, on a key's header, public inputs and a decoded proof,
+does what the run did, for the oracles `O`. The transcript that it leaves has the first bytes of
+the stream of the run's circuit transcript, where for a refused proof of work it is the
 transcript with the sampled seed. The work hash takes the input that the run records. And the
 proof of work is accepted exactly if the Rust accepted it. A run without a circuit transcript did
-not get to its start, and does not agree. -/
-def startAgreesWith (c : Capture) (O : blake3.Tables) (pallas reduction : ℕ) : Bool :=
-  match c.keyHeader?, c.publicInputs?, c.decodedProof? pallas reduction,
-    c.transcript? .circuitProof with
-  | some key, some publicInputs, some proof, some t =>
+not get to its start, and nothing matches it. -/
+def startMatches (c : Capture) (O : blake3.Tables) (key : Verifier.KeyHeader)
+    (publicInputs : List (List PallasBaseField)) (proof : Proof) : Bool :=
+  match c.transcript? .circuitProof with
+  | some t =>
     match t.events.find? (!·.isAbsorb) with
     | some (.circuitWork _ input _ accepted) =>
       let sampled := ((Verifier.circuitTranscript key publicInputs proof).sample 32).runTables O
@@ -72,11 +84,19 @@ def startAgreesWith (c : Capture) (O : blake3.Tables) (pallas reduction : ℕ) :
         && unhex? input == some (Transcript.circuitWorkQuery sampled.1 proof.nonce).2
         && result.isSome == accepted
     | _ => false
-  | _, _, _, _ => false
+  | none => false
+
+/-- **The start of the verifier agrees with the run**, for the oracles `O`. The start is run on
+the capture's key, on its public inputs, and on its proof as decoded at the shape that its key
+fixes, which is given, and it does what the run did (`startMatches`). -/
+def startAgreesWith (c : Capture) (O : blake3.Tables) (shape : ProofShape) : Bool :=
+  match c.keyHeader?, c.publicInputs?, c.decodedProof? shape with
+  | some key, some publicInputs, some proof => c.startMatches O key publicInputs proof
+  | _, _, _ => false
 
 /-- **The start of the verifier agrees with the run**, with BLAKE3 for the oracles. -/
-def startAgrees (c : Capture) (pallas reduction : ℕ) : Bool :=
-  c.startAgreesWith blake3Tables pallas reduction
+def startAgrees (c : Capture) (shape : ProofShape) : Bool :=
+  c.startAgreesWith blake3Tables shape
 
 /-- What the start needs of a capture besides its replay, which the kernel can check: the key's
 digest and frame have their lengths, the public inputs are canonical, and the header of the
@@ -125,10 +145,10 @@ private theorem map_of_mapM {α β : Type} {decode : α → Option β} {encode :
 and the decoded proof of a capture, `Verifier.header` is the list of messages that
 `Capture.bindsCircuit` compares with the stream of the run. So that check, which holds of every
 fixture, is about the header of the Lean verifier. -/
-theorem header_eq_circuitHeader {c : Capture} {pallas reduction : ℕ} {key : Verifier.KeyHeader}
+theorem header_eq_circuitHeader {c : Capture} {shape : ProofShape} {key : Verifier.KeyHeader}
     {publicInputs : List (List PallasBaseField)} {proof : Proof} (hkey : c.keyHeader? = some key)
     (hinputs : c.publicInputs? = some publicInputs)
-    (hproof : c.decodedProof? pallas reduction = some proof) :
+    (hproof : c.decodedProof? shape = some proof) :
     Verifier.header key publicInputs proof = c.circuitHeader := by
   obtain ⟨hroot, hmixerSeed, hbindingValues, -⟩ := readers_of_decodedProof? hproof
   unfold keyHeader? at hkey
@@ -157,10 +177,10 @@ theorem header_eq_circuitHeader {c : Capture} {pallas reduction : ℕ} {key : Ve
 start, then the start of the verifier agrees with the run for `O`. So the fact about the start
 needs no run of its own: it follows from the three checks that a fixture has, and from
 `startReady`, which the kernel checks. -/
-theorem startAgreesWith_of_replaysWith {c : Capture} {O : blake3.Tables} {pallas reduction : ℕ}
+theorem startAgreesWith_of_replaysWith {c : Capture} {O : blake3.Tables} {shape : ProofShape}
     (hreplays : c.replaysWith O = true) (hbinds : c.bindsStatement = true)
-    (hdecodes : c.proofDecodes pallas reduction = true) (hready : c.startReady = true) :
-    c.startAgreesWith O pallas reduction = true := by
+    (hdecodes : c.proofDecodes shape = true) (hready : c.startReady = true) :
+    c.startAgreesWith O shape = true := by
   -- What the capture holds: a key, public inputs, a decoded proof, and a circuit transcript.
   rw [startReady, Bool.and_eq_true, Bool.and_eq_true] at hready
   obtain ⟨⟨hkeySome, hinputsSome⟩, hany⟩ := hready
@@ -269,7 +289,9 @@ theorem startAgreesWith_of_replaysWith {c : Capture} {O : blake3.Tables} {pallas
         rw [hequal, hnonce] at hinput hdecision htranscript
         rw [htranscript] at hafter
         unfold startAgreesWith
-        simp only [hkey, hinputs, hproof, ht, hfind]
+        simp only [hkey, hinputs, hproof]
+        unfold startMatches
+        simp only [ht, hfind]
         rw [Bool.and_eq_true, Bool.and_eq_true]
         exact ⟨⟨List.isPrefixOf_iff_prefix.mpr hafter, beq_iff_eq.mpr hinput⟩,
           beq_iff_eq.mpr hdecision⟩

@@ -53,12 +53,12 @@ grid and the frame that the capture records. These strings are short, and the ke
 it. -/
 theorem capture_keyDigest : capture.key.digestIsBlake3 = true := by decide +kernel
 
-/-- **The proof decodes** by the layout of a proof, at the key's grid and at the lengths that the
-Recovery key fixes for its two streams. So its bytes are the encoding of the proof that they
-decode to (`Proof.decode?_eq_some_iff`), and what the other checks read at fixed offsets are that
-proof's parts (`Capture.readers_of_decodedProof?`). -/
-theorem capture_proofDecodes : capture.proofDecodes pallasLength reductionLength = true := by
-  native_decide
+/-- **The proof decodes** by the layout of a proof, at the shape that the Recovery key fixes: the
+rounds of its bit sumcheck, the lengths of its Pallas stream and of its BitZ reduction stream, and
+the lengths of the opening stream that the key takes. So its bytes are the encoding of the proof
+that they decode to (`Proof.decode?_eq_some_iff`), and what the other checks read at fixed
+offsets are that proof's parts (`Capture.readers_of_decodedProof?`). -/
+theorem capture_proofDecodes : capture.proofDecodes proofShape = true := by native_decide
 
 /-- **The run is bound to its statement.** The circuit transcript starts with the header that the
 key, the public inputs and the proof give, both reductions start with the context that the circuit
@@ -76,9 +76,14 @@ proof, and with BLAKE3 for the oracles, the Lean verifier accepts the first proo
 Rust did. The transcript that it leaves has the bytes that the Rust had hashed, and its work hash
 takes the input that the run records. This is not run: it follows from the replay against BLAKE3,
 from the binding to the statement and from the decoding of the proof. -/
-theorem capture_start : capture.startAgrees pallasLength reductionLength = true :=
+theorem capture_start : capture.startAgrees proofShape = true :=
   Capture.startAgreesWith_of_replaysWith capture_replaysBlake3 capture_bindsStatement
     capture_proofDecodes capture_startReady
+
+/-- **The verifier's check of the public inputs agrees with the run.** The Recovery key takes the
+public inputs of this run, which got past its first stage. The kernel checks it. -/
+theorem capture_instance : capture.instanceAgrees instanceColumns instanceRule = true := by
+  decide +kernel
 
 /-- **The stages agree with the run**: it stopped in the ring switch with no failed hash check, with
 every claim up to the batched one and nothing of the opening. -/
