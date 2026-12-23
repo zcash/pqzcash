@@ -68,19 +68,5 @@ assert_axioms
   PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.renamed_context_not_replaysBlake3)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.changed_hash_not_blake3 +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.changed_hash_not_blake3)
-assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.trailing_byte_not_decodes +native(
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.trailing_byte_not_decodes)
-assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.short_proof_not_decodes +native(
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.short_proof_not_decodes)
-assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.other_pallas_length_not_decodes +native(
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.other_pallas_length_not_decodes)
-assert_axioms
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.other_reduction_length_not_decodes +native(
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.other_reduction_length_not_decodes)
-assert_axioms
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.noncanonical_coordinate_not_decodes +native(
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.noncanonical_coordinate_not_decodes)
-assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.largest_coordinate_decodes +native(
-  PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.largest_coordinate_decodes)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.changed_stage_not_agrees
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.reordered_stages_not_agree

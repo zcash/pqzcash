@@ -93,9 +93,11 @@ For each capture:
 - `capture_proofDecodes`. The proof decodes by the layout of a proof in
   [`../Proof.lean`](../Proof.lean): the root, the mixer seed, the binding values, the nonce, the
   three streams behind their lengths, and the bit sumcheck with a round for each bit of an address
-  in the grid. Its parts spell the proof again, and they are the parts that the other checks read
-  at fixed offsets. The Pallas stream and the BitZ reduction stream have the lengths that the
-  Recovery key fixes, which `Recovery/PinnedKey.lean` gives.
+  in the grid. The Pallas stream and the BitZ reduction stream have the lengths that the Recovery
+  key fixes, which `Recovery/PinnedKey.lean` gives. Two theorems then say more of it, as of every
+  proof that decodes. Its bytes are the encoding of the proof that they decode to
+  (`Proof.decode?_eq_some_iff`). And what the other checks read at fixed offsets are that proof's
+  parts (`Capture.readers_of_decodedProof?`).
 - `capture_bindsStatement`. The circuit transcript starts with the header that Lean derives from
   the key, the public inputs and the proof: the domain, the circuit's digest, the row count, each
   column of public inputs behind its length, the root, and the parameters of the opening. That
@@ -134,8 +136,8 @@ For each capture:
 - `Negative.lean`. A capture changed in one place fails the check that covers that place, so the
   checks do not hold of every capture. A changed absorbed byte replays against the capture's own
   answers and not against BLAKE3, and the replay against BLAKE3 fails under another context
-  string. A proof with a byte more or less, with a coefficient that is not canonical, or for a key
-  with other stream lengths, does not decode.
+  string. What decoding refuses is not tested here, since every captured proof decodes:
+  [`../Proof.lean`](../Proof.lean) tests it on a small proof, in the kernel.
 
 ## What they do not show
 
@@ -169,9 +171,9 @@ For each capture:
   items.
 - **The proof is decoded only to its frame.** The three streams stay bytes. Of the Pallas stream
   the checks read the first field element, the BitZ reduction stream they take whole, and nothing
-  reads the opening stream. The rounds of the bit sumcheck are decoded, and no check reads them
-  yet. The two lengths that the key fixes are given and not derived from the key, and the bounds
-  that the key puts on the length of the opening stream are not checked.
+  reads the opening stream. The bit sumcheck is decoded, and no check yet reads its rounds or its
+  columns after the first. The two lengths that the key fixes are given and not derived from the
+  key, and the bounds that the key puts on the length of the opening stream are not checked.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -202,7 +204,9 @@ that it names uses `native_decide` without that. For each of them:
   challenge, so the replay against BLAKE3 hashes every prefix of each stream, hundreds of
   megabytes for the accepted run. `Capture.replaysBlake3_eq` turns it into the same replay with
   the work of each stream shared between its prefixes (`Hash.Blake3.Prefixes.root_eq`), and
-  `native_decide` evaluates only that.
+  `native_decide` evaluates only that. So does all of `capture_proofDecodes` but that the proof
+  decodes. That its bytes are the encoding of what they decode to, and that the other checks read
+  its parts, are theorems about every proof, and `native_decide` evaluates only the decoding.
 - **It is one fact.** A theorem proved by `native_decide` states one equation, and no conjunction.
 - **It is a closed fact about fixed data.** The capture is a file in this directory, and the fact
   is one that any implementation of BLAKE3, of the transcript's framing and of the checks can
