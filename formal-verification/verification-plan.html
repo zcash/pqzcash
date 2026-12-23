@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-a2b44ffb.js";
+            window.path_to_searchindex_js = "../searchindex-a6ff2717.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-8ec2a1ee.js"></script>
@@ -244,8 +244,7 @@ These can have documented gaps that we know we need to fill in. This will inform
 changes that are needed to the statements in order to make their knowledge soundness
 sufficient for their intended roles in the protocol.</li>
 <li><input disabled="" type="checkbox" checked=""> Decide which Lean and Mathlib toolchain version to pin.</li>
-<li><input disabled="" type="checkbox" checked=""> Add the dependencies on that toolchain: Mathlib, CompElliptic, and Clean for the Halo 2
-gadgets.</li>
+<li><input disabled="" type="checkbox" checked=""> Add the dependencies on that toolchain: Mathlib and CompElliptic.</li>
 <li><input disabled="" type="checkbox"> Add Ironwood’s <code>Zcash</code> package for the specifications that the Circuit track reuses, or a
 copy of them.</li>
 <li><input disabled="" type="checkbox" checked=""> Port the trust discipline: <code>assert_axioms</code> and <code>assert_computable</code>, a <code>TrustBoundary</code>
@@ -335,9 +334,9 @@ covers, derived in Lean and checked against the Rust dump.</li>
 <li><input disabled="" type="checkbox"> The compiler bridge: if Hinoki’s compiled bit and limb relation is satisfied, then so are
 the Halo 2 constraint system and the binary circuit.
 <ul>
-<li><strong>The binary relation and the compiler bridge have no analogue in Ironwood.</strong> Clean models
-PLONKish Halo 2 circuits, not Hinoki’s binary gates or <code>require_binary_binding</code>, so these need
-a model of their own.</li>
+<li><strong>The binary relation and the compiler bridge have no analogue in Ironwood.</strong> Ironwood’s
+circuit layer models PLONKish Halo 2 circuits, not Hinoki’s binary gates or
+<code>require_binary_binding</code>, so the latter need a model of their own.</li>
 </ul>
 </li>
 </ul>
@@ -398,7 +397,8 @@ the interim protocols, and background material.</li>
 <li><input disabled="" type="checkbox"> the advantage function: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> at the pinned parameters, term by term;</li>
 <li><input disabled="" type="checkbox"> a proof map from the capstone down to each reduction lemma;</li>
 <li><input disabled="" type="checkbox"> a source map from each Lean definition to the Rust that it mirrors;</li>
-<li><input disabled="" type="checkbox"> the binary-relation boundary: what Clean models, and what needs a model of its own;</li>
+<li><input disabled="" type="checkbox"> the binary-relation boundary: what the model of PLONKish circuits covers, and what
+needs a model of its own;</li>
 <li><input disabled="" type="checkbox"> the CI checks.</li>
 </ul>
 </li>
