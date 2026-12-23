@@ -175,6 +175,7 @@ assert_axioms PQZcash.Hinoki.Relation.InstanceValue.accepts_signed
 assert_computable PQZcash.Hinoki.Relation.parse +choice
 assert_computable PQZcash.Hinoki.Relation.encode
 assert_computable PQZcash.Hinoki.Relation.digest
+assert_computable PQZcash.Hinoki.Relation.inRange
 assert_axioms PQZcash.Hinoki.Relation.encode_of_parse
 assert_axioms PQZcash.Hinoki.Relation.digest_eq
 

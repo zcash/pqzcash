@@ -448,10 +448,32 @@ def Relation.read (bytes : ByteArray) : Except String Relation := do
   if last = bytes.size then return relation
   else throw s!"the compiled circuit has {bytes.size - last} bytes after its last part"
 
+/-- Whether every index of the Pallas side of a compiled circuit names something that the circuit
+has: the slot of every term, the equation of every product, public cell, bit product and query,
+the slots of a bit product and of a query, the equation after a query's, which is that of its
+second coordinate, and the cell of a public cell, which is a cell of an instance column. halo2's
+compiler builds a circuit that way, and its verifier indexes without asking. -/
+def Relation.inRange (r : Relation) : Bool :=
+  let slot (index : ℕ) : Bool := index < r.slots.size
+  let equation (index : ℕ) : Bool := index < r.equations.size
+  let form (terms : List Relation.Term) : Bool := terms.all (slot ·.slot)
+  r.equations.all (form ·.linear)
+    && r.products.all (fun product => equation product.equation && product.forms.all form)
+    && r.publicCells.all (fun cell =>
+      equation cell.equation && r.adviceLength ≤ cell.cell
+        && cell.cell - r.adviceLength < r.rows * r.instanceColumns)
+    && r.bitProducts.all (fun product =>
+      equation product.equation && slot product.output && slot product.left
+        && slot product.right)
+    && r.selections.all (fun selection => selection.rows.all fun row =>
+      equation (row.equation + 1) && (row.low ++ row.middle ++ row.high).all (·.all slot))
+
 /-- **Read a compiled circuit from its bytes.** What `Relation.read` reads is written again, and
-it is refused if that does not give the bytes back. -/
+it is refused if that does not give the bytes back. It is also refused if an index of its Pallas
+side names nothing that the circuit has (`Relation.inRange`). -/
 def Relation.parse (bytes : ByteArray) : Except String Relation := do
   let relation ← Relation.read bytes
+  if !relation.inRange then throw "an index of the compiled circuit is out of range"
   if relation.encode = bytes then return relation
   else throw "the compiled circuit, written again, is not the bytes that were read"
 
@@ -466,11 +488,16 @@ theorem Relation.encode_of_parse {bytes : ByteArray} {r : Relation}
     exact absurd h (by simp [bind, Except.bind])
   | ok relation =>
     rw [hread] at h
-    by_cases hbytes : relation.encode = bytes
-    · have hr : relation = r := by simpa [bind, Except.bind, hbytes, pure, Except.pure] using h
-      rw [← hr]
-      exact hbytes
-    · exact absurd h (by simp [bind, Except.bind, hbytes, throw, throwThe, MonadExceptOf.throw])
+    by_cases hrange : relation.inRange = true
+    · by_cases hbytes : relation.encode = bytes
+      · have hr : relation = r := by
+          simpa [bind, Except.bind, hrange, hbytes, pure, Except.pure] using h
+        rw [← hr]
+        exact hbytes
+      · exact absurd h
+          (by simp [bind, Except.bind, hrange, hbytes, throw, throwThe, MonadExceptOf.throw])
+    · exact absurd h
+        (by simp [bind, Except.bind, hrange, throw, throwThe, MonadExceptOf.throw])
 
 /-! ## The circuit digest -/
 
@@ -504,7 +531,7 @@ namespace Relation
 def testBinaryBytes : ByteArray :=
   putU64 (putU64 (putU64 (putU64 "bitz-binary-circuit-v1".toUTF8 1) 0) 0) 0
 
-/-- A compiled circuit with every part: two slots, an equation, a product of three forms, a
+/-- A compiled circuit with every part: two slots, two equations, a product of three forms, a
 public cell, a declared shape, a binary circuit, a bit product, and a point selection of one
 query. -/
 def testRelation : Relation where
@@ -512,7 +539,8 @@ def testRelation : Relation where
   rows := 8
   adviceLength := 3
   slots := #[{ bit := 0, width := 4 }, { bit := 4, width := 8 }]
-  equations := #[{ constant := 7, linear := [{ slot := 0, coefficient := -1 }] }]
+  equations := #[{ constant := 7, linear := [{ slot := 0, coefficient := -1 }] },
+    { constant := 0, linear := [] }]
   factored := true
   products := #[{
     equation := 0
@@ -586,6 +614,7 @@ def testWired (slot index : ℕ) (tag : UInt8 := 1) : Relation :=
       equation := 0
       forms := [[], [{ slot := 1, coefficient := 3 }]]
       coefficient := 1 }]
+    publicCells := #[]
     instanceColumns := 0
     instanceRule := .none
     binary := none
@@ -595,6 +624,15 @@ def testWired (slot index : ℕ) (tag : UInt8 := 1) : Relation :=
 
 -- With a byte after it, it is refused.
 #guard (Relation.parse (testRelation.encode.push 0)).toOption.isNone
+
+-- With a term that names a third slot, or a product on a third equation, it is refused: the
+-- circuit has two slots and two equations.
+#guard (Relation.parse ({ testRelation with
+  equations := #[{ constant := 7, linear := [{ slot := 2, coefficient := -1 }] },
+    { constant := 0, linear := [] }] } : Relation).encode).toOption.isNone
+#guard (Relation.parse ({ testRelation with
+  products := #[{ equation := 2, forms := [[], [], []], coefficient := 5 }] }
+    : Relation).encode).toOption.isNone
 
 -- Without its last byte, it is refused.
 #guard (Relation.parse
