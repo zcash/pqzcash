@@ -334,10 +334,11 @@ graph BT
 
 The second diagram is of the keys, which the statement derives once. $\mathsf{CKDsk}$ is ZIP 32's
 derivation of a child's extended spending key [\[ZIP-32\]](#ref-zip32). The statement enforces the
-part of it that gives $\mathsf{ask}$. It enforces the two derivations only for a statement that
-takes more than the [limit](#the-pre-quantum-spend-limit) out of the pool. At or under the limit,
-$\mathsf{ask}$ is an auxiliary input, and only the line from it to $\mathsf{ak}$ applies. A label on
-a line into $\mathsf{ask}$ is the value of $\mathsf{derivation}$ for which the line applies.
+part of it that gives $\mathsf{ask^{derived}}$. A label on a line into $\mathsf{ask^{derived}}$ is
+the value of $\mathsf{derivation}$ for which the line applies. The dotted line is a constraint that
+holds only under the condition on its label: $\mathsf{ask}$ has to be $\mathsf{ask^{derived}}$ when
+the statement takes more than the [limit](#the-pre-quantum-spend-limit) out of the pool. At or under
+the limit, $\mathsf{ask}$ is an auxiliary input that is not constrained in that way.
 
 ```mermaid
 graph BT
@@ -354,11 +355,15 @@ graph BT
     par(["(ask<sub>par</sub>, nsk<sub>par</sub>, ovk<sub>par</sub>, dk<sub>par</sub>, c<sub>par</sub>)"]):::sensitive
     par ==> CKDsk:::func
     index([index]) ==> CKDsk
-    Hask ==>|"derivation =<br>PROTOCOL_SPEC_422"| ask{{ask}}:::sensitive
-    CKDsk ==>|"derivation =<br>ZIP32"| ask
+    Hask ==>|"derivation =<br>PROTOCOL_SPEC_422"| askd{{"ask<sup>derived</sup>"}}:::sensitive
+    CKDsk ==>|"derivation =<br>ZIP32"| askd
+    askd ==>|"constrained if<br>v<sup>SaplingPoolBalance</sup> #gt;<br>saplingPreQuantumSpendLimit"| ask([ask]):::sensitive
     ask ==> DerivePublic:::func ==> ak([ak])
     ak ~~~ top( ):::spacer
   end
+  %% The sixth link, from the derived value to ask, is dotted: it is a constraint that applies
+  %% only under the condition on its label. A link's number is its place among the links above.
+  linkStyle 5 stroke-dasharray: 9 6;
 ```
 
 ## Why each condition is there
