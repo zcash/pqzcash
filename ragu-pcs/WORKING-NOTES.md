@@ -10889,6 +10889,14 @@ does not have.
 - **Two commit messages were reworded** for what the rebase changed. The package already requires
   CompElliptic and Mathlib when the hash to the twist arrives, and main had already corrected the
   coverage script's comment.
+- **Namespaces follow the files** in the part of the package that zcash/pqzcash#60 adds. The
+  IronwoodJoinSplit statement is in `PQZcash.Statements.IronwoodJoinSplit`. The ledger's effects,
+  its balances, and Balance-subset are each in the namespace of their file, and so are the two
+  ToIronwood files.
+- **The definition of Balance-subset moved to the file of that name.** It was in the file of the
+  balances, which uses it. The file of its name had only the reduction that establishes it.
+- **A branch from main renames the file of the 128-bit field** to `Fields/F128.lean`, after its
+  namespace. It is not yet a pull request.
 
 ### What was learnt
 
@@ -10899,10 +10907,13 @@ does not have.
   fill in an implicit argument that such a proof's goal mentions, and the proof fails with a goal
   that contains metavariables. One definition of main's needed its recursive call to name three
   implicit arguments.
-- **The files' namespaces follow two schemes.** In both halves of the package, some files have the
-  namespace of their own name and some have that of their directory. Four files do neither. Three
-  of the ledger's files share the namespace of a fourth, and the file of the 128-bit field does
-  not have the name of its namespace.
+- **The files' namespaces followed two schemes.** In both halves of the package, some files had
+  the namespace of their own name and some had that of their directory. Four files did neither.
+  Three of the ledger's files shared the namespace of a fourth, and the file of the 128-bit field
+  did not have the name of its namespace. The renames above bring this branch's files to the first
+  scheme, but for the ported key-binding file, which is `Basic.lean` in the namespace of its
+  directory. Main's files for the census commands, the oracles, the polynomials, and the model of
+  BLAKE3 keep the namespace of their directory.
 - **The package has two random-oracle vocabularies.** This branch has collision types over a
   function. Main has them over a family of oracles, with the list of queries that the two points
   are among, which is what its probability bounds need.
@@ -10918,6 +10929,11 @@ does not have.
 - The census commands stay in step with the port of zcash/ironwood#243.
 - Definitions that both halves use belong under `PQZcash/Oracle/`.
 - The user takes over zcash/pqzcash#67 after zcash/pqzcash#60, at its author's request.
+- A file's declarations are in the namespace of the file's name. The one exception is a function
+  that is called by dot notation on a type of another file, which stays in that type's namespace.
+  The three declarations that were already made that way stay as they are.
+- The oracle model of BLAKE3 keeps its namespace. zcash/pqzcash#80 adds the hash itself as
+  `PQZcash.Hash.Blake3`, and a second namespace of that name would sit beside it.
 
 ### Next
 
@@ -10927,6 +10943,7 @@ does not have.
 2. In zcash/pqzcash#60: say in the docstrings which bounds are for the classical random-oracle
    model. The pointers from the docstrings that cite the Rust to the fixtures' provenance file wait
    for zcash/pqzcash#67.
-3. Which files or namespaces to rename, for the user to decide from the map.
+3. zcash/pqzcash#67 and the branches after it import the file of the 128-bit field by its old
+   name, so they follow when the rename is merged.
 4. The later pull request, as before. It also restates this branch's two key-binding reductions
    over main's collision types, which record the queries.
