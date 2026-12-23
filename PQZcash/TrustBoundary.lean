@@ -300,6 +300,14 @@ assert_computable PQZcash.Hinoki.Capture.openingLengthAgrees +choice
 assert_computable PQZcash.Hinoki.Capture.keyStartAgreesWith +choice
 assert_axioms PQZcash.Hinoki.Capture.keyStartAgreesWith_of_agrees
 
+-- The masked Pallas reduction for a key, compared with a run: its transcript and its claim, and
+-- the weights that it leaves the slots, against the claim of the run's bit sumcheck. The pairs
+-- that the latter is computed in multiply as the fp64 extension does.
+assert_computable PQZcash.Hinoki.Capture.pallasAgreesWith +choice
+assert_computable PQZcash.Hinoki.Capture.slotWeightsAgree +choice
+assert_computable PQZcash.Hinoki.BitWeights.weightColumns +choice
+assert_axioms PQZcash.Hinoki.BitWeights.ofCoordinates_mulPair
+
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
 assert_computable PQZcash.Hinoki.Capture.firstColumn?

@@ -48,6 +48,11 @@ It reads the whole file, and it exits with 1 if a check fails. The checks are:
 * The Lean verifier for the key, to its first proof of work, does what the run of each fixture
   did: `Key.startOfBytes` on the fixture's public inputs and proof, with BLAKE3 for the oracles
   (`Capture.keyStartAgreesWith`).
+* The masked Pallas reduction for the key does what each run did (`Capture.pallasAgreesWith`):
+  its transcript has the bytes that the run hashed, and its claim is the one that the run
+  records. The weights that it leaves the witness slots are the ones that the claim of the run's
+  bit sumcheck is about. It refuses the runs that the Rust refused in that stage, at the same
+  byte.
 
 It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
 its key, in the kernel, and the first check here compares that key with the file's. CI runs this
@@ -148,4 +153,12 @@ def main (args : List String) : IO UInt32 := do
     failed := (← report (keyStartAgreesWith capture blake3Tables key)
       s!"{name}: the Lean verifier for the key, to its first proof of work, does what the run \
         did") || failed
+    let pallas :=
+      if capture.rejectedIn == some .pallasReduction then "refuses the run where the Rust did"
+      else if capture.claims.bits.isSome then
+        "has the run's transcript and claim, and the slots' weights of its bit sumcheck"
+      else if capture.entered .pallasReduction then "has the run's transcript and claim"
+      else "is not reached, as in the run"
+    failed := (← report (pallasAgreesWith capture blake3Tables key)
+      s!"{name}: the masked Pallas reduction for the key {pallas}") || failed
   return if failed then 1 else 0

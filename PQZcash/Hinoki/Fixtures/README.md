@@ -198,9 +198,12 @@ For each capture:
   the checks read the first field element, the BitZ reduction stream they take whole, and of the
   opening stream only the length is read. The bit sumcheck is decoded, and no check yet reads its
   rounds or its columns after the first.
-- **The Lean verifier is run only to its first proof of work.** The stages after it are not
-  written. The binary circuit of a key is kept as its bytes, which are hashed. Its wires are
-  read and checked to name a bit or a derived wire of the circuit, and they are not kept.
+- **The Lean verifier is run through its third stage, the masked Pallas reduction.** The four stages
+  after it are not written. The reduction needs the key, so no theorem of a fixture is about it: the
+  key check runs it. Of the bit sumcheck, the stage after it, only the value of its weights is
+  written, which is what reads the weights that the reduction leaves the slots. The binary circuit
+  of a key is kept as its bytes, which are hashed. Its wires are read and checked to name a bit or a
+  derived wire of the circuit, and they are not kept.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -275,7 +278,16 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
   (`Key.bindsCircuit`), with the Lean BLAKE3 over all 292 MB;
 - that the Lean verifier for the key, to its first proof of work, does what each run did:
   `Key.startOfBytes` decodes the proof for the key, checks the public inputs, and starts the
-  circuit transcript, with BLAKE3 for the oracles (`Capture.keyStartAgreesWith`).
+  circuit transcript, with BLAKE3 for the oracles (`Capture.keyStartAgreesWith`);
+- that the masked Pallas reduction for the key does what each run did
+  ([`../Pallas.lean`](../Pallas.lean), `Capture.pallasAgreesWith`). On the eight runs that got
+  past it, its transcript has the bytes that the run hashed, and its claim is the recorded one:
+  the constant, and each of the 143 weights of the pads. It refuses the two runs that the Rust
+  refused in that stage, one for a proof of work and one for a message that is not canonical,
+  each with a transcript that has all the bytes of that run's. The reduction also leaves a
+  weight for each witness slot, which no run records. The six runs that got through the bit
+  sumcheck record the claim that it ended with, and the weights are the ones that this claim is
+  about ([`../BitWeights.lean`](../BitWeights.lean), `Capture.slotWeightsAgree`).
 
 So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
 the key fixes, and `capture_instance`, which the kernel checks for each fixture against the

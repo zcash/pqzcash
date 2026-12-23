@@ -1,5 +1,7 @@
+import PQZcash.Hinoki.BitWeights
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Key
+import PQZcash.Hinoki.Pallas
 import PQZcash.Hinoki.Relation.Bytes
 
 /-!
@@ -26,6 +28,9 @@ capture: what the capture's key records, and what its run did with a proof.
 capture's public inputs and proof, and compares it with the run. `keyStartAgreesWith_of_agrees`
 derives that comparison from what a fixture has, for any key with the fixture's header and with
 the declaration and the shape that the fixture's theorems are about.
+`Capture.pallasAgreesWith` goes on to the masked Pallas reduction, and compares its claim and
+its transcript with the run's, and the weights that it leaves the slots with the claim that the
+run's bit sumcheck ended with (`Capture.slotWeightsAgree`).
 
 This file does not hash. `Key.bindsCircuit` (`PQZcash/Hinoki/Key.lean`) says that a key's circuit
 digest is the hash of its compiled circuit, and the key check computes it for the Recovery key.
@@ -227,5 +232,66 @@ theorem keyStartAgreesWith_of_agrees {c : Capture} {O : blake3.Tables} {key : Ke
       unfold startAgreesWith at hagrees
       simp only [hheader, hinputs, hproof] at hagrees
       simp [hpast, hagrees]
+
+/-- The elements of the fp64 extension that a string of a capture spells, in coordinates: 16 bytes
+each, which are two coordinates of 8 bytes, least significant byte first, the coefficient of `u`
+second. -/
+def coordinatePairs (hex : String) : List (Fields.Fp64.Fq × Fields.Fp64.Fq) :=
+  (chunks 16 (unhex hex)).map fun bytes =>
+    (((Bytes.ofListLE (bytes.take 8) : ℕ) : Fields.Fp64.Fq),
+      ((Bytes.ofListLE (bytes.drop 8) : ℕ) : Fields.Fp64.Fq))
+
+/-- **The weights of the slots are the ones that the run's bit sumcheck ended with.** The masked
+Pallas reduction leaves a weight for each slot, and no run records them. The bit sumcheck reads
+them, and a run that got through it records its claim: a point, the value there of the weights
+that the slots' weights and the sampled mixes give the witness bits, and the weights of the
+bridge columns, which are the mixes times the negated product of the point's coordinates. This
+asks that the recorded value is the one that `words` gives (`BitWeights.claimAgrees`). A run
+that records no such claim has nothing to compare, and agrees. -/
+def slotWeightsAgree (c : Capture) (r : Relation)
+    (words : Array CompElliptic.Fields.Pasta.PallasBaseField) : Bool :=
+  match c.claims.bits with
+  | some bits =>
+    match coordinatePairs bits.weight with
+    | [weight] =>
+      BitWeights.claimAgrees r words (coordinatePairs bits.point)
+        (coordinatePairs bits.bridgeWeights) weight
+    | _ => false
+  | none => true
+
+/-- **The masked Pallas reduction for a key agrees with the run**, for the oracles `O`: the
+verifier for the key is run on the capture's public inputs and proof, through its third stage
+(`Key.startOfBytes`, then `Key.pallasReduction`).
+
+If the reduction accepts, the run got past that stage. The transcript that the reduction leaves
+has the first bytes of the stream of the run's circuit transcript, so every message that it
+absorbed and every challenge that it sampled are the run's. Its claim is the one that the run
+records: the constant, and the weight of each pad. And the weights that it leaves the slots are
+the ones that the claim of the run's bit sumcheck is about, if the run records one
+(`slotWeightsAgree`).
+
+If the reduction refuses, the run was refused in that stage, and the transcript where the
+reduction stopped has all the bytes of the run's stream, which ends there.
+
+A run that the verifier for the key refuses before the reduction agrees if it did not get to that
+stage: `keyStartAgreesWith` compares what came before. -/
+def pallasAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :=
+  let started := c.publicInputs?.bind fun publicInputs =>
+    ((key.startOfBytes publicInputs (unhex c.proof)).runTables O).map (publicInputs, ·)
+  match started, c.transcript? .circuitProof with
+  | some (publicInputs, proof, transcript), some t =>
+    match (key.pallasReduction publicInputs proof transcript).runTables O with
+    | .ok output =>
+      c.entered .bitSumcheck
+        && (Transcript.encode output.transcript.history).isPrefixOf (unhex t.stream)
+        && c.claims.pallas.any fun recorded =>
+          unhex? recorded.announced == some (Verifier.cellBytes output.claim.announced)
+            && unhex? recorded.weights
+              == some (output.claim.weights.toList.flatMap Verifier.cellBytes)
+        && c.slotWeightsAgree key.relation output.batch.words
+    | .error exchange =>
+      c.rejectedIn == some .pallasReduction
+        && Transcript.encode exchange.transcript.history == unhex t.stream
+  | _, _ => !c.entered .pallasReduction
 
 end PQZcash.Hinoki.Capture
