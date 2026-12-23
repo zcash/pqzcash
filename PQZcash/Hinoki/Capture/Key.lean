@@ -1,4 +1,6 @@
-import PQZcash.Hinoki.Capture
+import PQZcash.Hinoki.Capture.Verifier
+import PQZcash.Hinoki.Key
+import PQZcash.Hinoki.Relation.Bytes
 
 /-!
 # The key file
@@ -16,12 +18,20 @@ the length of the circuit digest's input, in 8 bytes, least significant first, t
 The key digest's input is the length of the transcript domain in 8 bytes, the domain, the circuit
 digest, the base-two logarithms of the numbers of rows and of bits of the witness grid in one byte
 each, and the 6-byte frame of the opening parameters. The circuit digest's input is the compiled
-circuit, which starts with eight numbers of 8 bytes each: `CircuitHeader`.
+circuit, which `Relation.parse` reads whole (`PQZcash/Hinoki/Relation/Bytes.lean`).
 
-This file reads a key file and compares it with a capture's key. It does not hash.
+This file reads a key file into a `Key` (`PQZcash/Hinoki/Key.lean`), and compares the key with a
+capture: what the capture's key records, and what its run did with a proof.
+`Capture.keyStartAgreesWith` runs the verifier for the key, to its first proof of work, on the
+capture's public inputs and proof, and compares it with the run. `keyStartAgreesWith_of_agrees`
+derives that comparison from what a fixture has, for any key with the fixture's header and with
+the declaration and the shape that the fixture's theorems are about.
+
+This file does not hash. `Key.bindsCircuit` (`PQZcash/Hinoki/Key.lean`) says that a key's circuit
+digest is the hash of its compiled circuit, and the key check computes it for the Recovery key.
 `KeyCapture.digestIsBlake3` (`PQZcash/Hinoki/Capture/Blake3.lean`) says that a capture's key
 digest is the hash of the key that the capture records, which is the key digest's input, and each
-fixture proves it. Nothing yet checks that the compiled circuit hashes to the circuit digest.
+fixture proves it.
 
 The specification, `writeups/PIOP.md` of halo2, gives neither this layout nor what the two digests
 hash. So this file follows the Rust alone: `export_key` in
@@ -31,6 +41,8 @@ hash. So this file follows the Rust alone: `export_key` in
 -/
 
 namespace PQZcash.Hinoki.Capture
+
+open CompPoly CompPoly.DelimitedCodec PQZcash.Oracle PQZcash.Oracle.MultiOracleComp
 
 /-- The first bytes of a key file. -/
 def keyFileMagic : ByteArray := "hinoki key v1\n".toUTF8
@@ -92,43 +104,128 @@ def KeyInput.parse (bytes : ByteArray) : Option KeyInput := do
     frame := bytes.extract (digestStart + 34) bytes.size }
 
 /-- **The key file's key is a capture's key**: the domain, the circuit digest, the grid and the
-frame are the ones that the capture records. The capture's numbers of words and its flag for
-compact proofs of work come from the compiled circuit, which this file reads only the head of, so
-they are not compared. -/
+frame are the ones that the capture records. -/
 def KeyInput.agrees (k : KeyInput) (key : KeyCapture) : Bool :=
   hexOf k.domain == key.domain && hexOf k.circuitDigest == key.circuitDigest
     && k.logRows == key.logRows && k.logBits == key.logBits && hexOf k.frame == key.beepFrame
 
-/-- The eight numbers that the compiled circuit starts with. -/
-structure CircuitHeader where
-  /-- The number of witness bits. -/
-  bits : ℕ
-  /-- The number of rows of the Halo 2 circuit. -/
-  rows : ℕ
-  /-- The number of advice cells. -/
-  advice : ℕ
-  /-- The number of slots: ranges of witness bits that hold a value. -/
-  slots : ℕ
-  /-- The number of linear equations over the slots. -/
-  equations : ℕ
-  /-- The number of products. -/
-  products : ℕ
-  /-- The number of public cells that the equations read. -/
-  publicCells : ℕ
-  /-- The number of instance columns. -/
-  instanceColumns : ℕ
+/-- The key of a key file, from the key digest's input and the compiled circuit, both read. It is
+`none` if the circuit digest is not 32 bytes or the frame is not 6, which `KeyInput.parse` does
+not give. -/
+def KeyInput.key? (k : KeyInput) (relation : Relation) : Option Key :=
+  (vectorOfList? 32 k.circuitDigest.toList).bind fun circuitDigest =>
+    (vectorOfList? 6 k.frame.toList).map fun frame =>
+      { domain := k.domain.toList
+        circuitDigest := circuitDigest
+        logRows := k.logRows
+        logBits := k.logBits
+        frame := frame
+        relation := relation }
 
-/-- Read the eight numbers that the compiled circuit starts with. -/
-def CircuitHeader.parse (bytes : ByteArray) : Option CircuitHeader := do
-  return {
-    bits := ← readU64 bytes 0, rows := ← readU64 bytes 8, advice := ← readU64 bytes 16
-    slots := ← readU64 bytes 24, equations := ← readU64 bytes 32
-    products := ← readU64 bytes 40
-    publicCells := ← readU64 bytes 48, instanceColumns := ← readU64 bytes 56 }
+/-- **Read the key of a key file**, or say what does not parse. -/
+def KeyFile.key (file : KeyFile) : Except String Key := do
+  let some input := KeyInput.parse file.keyInput
+    | throw "the key digest's input does not parse"
+  let relation ← Relation.parse file.circuitInput
+  let some key := input.key? relation
+    | throw "the circuit digest or the frame does not have its length"
+  return key
 
 /-- **The compiled circuit fits the capture**: it has one instance column for each column of the
-capture's public inputs, and its witness bits fit in the capture's grid. -/
-def CircuitHeader.agrees (h : CircuitHeader) (c : Capture) : Bool :=
-  h.instanceColumns == c.publicInputs.length && h.bits ≤ 2 ^ c.key.logBits
+capture's public inputs, its witness bits fit in the capture's grid, and it has a point selection
+exactly if the capture's proofs of work are compact. -/
+def circuitAgrees (r : Relation) (c : Capture) : Bool :=
+  r.instanceColumns == c.publicInputs.length && r.bits ≤ 2 ^ c.key.logBits
+    && r.compactWork == c.key.compactWork
+
+/-- **The key derives the words that the capture's key records**: the number of words that hold
+the witness and its masks, which is the layouts', and the number of words of the committed
+message, which is the policy's. The Rust exporter writes both from halo2's key. -/
+def wordsAgree (key : Key) (c : Capture) : Bool :=
+  key.dataWords? == some c.key.dataWords
+    && key.policy?.map (2 ^ ·.packedLog) == some c.key.packedWords
+
+/-- **The Merkle checks of the run are over the policy's codewords**: the run has at most two, of
+the first level and of the second, and each has the positions of its level's codeword for
+leaves, the lanes of its level for the width of a row, and as many opened rows as its level has
+queries. -/
+def openingsAgree (policy : Beep.Policy) (c : Capture) : Bool :=
+  let levels := [(policy.firstSecurity, policy.first.lanesLog),
+    (policy.secondSecurity, policy.second.lanesLog)]
+  c.openings.length ≤ 2
+    && (c.openings.zip levels).all fun (opening, security, lanesLog) =>
+      opening.leaves == security.positions && opening.width == 2 ^ lanesLog
+        && opening.positions.length == security.queries
+
+/-- **The opening stream of the run is as long as its Merkle checks make it**, for a run whose
+proof decodes at `shape` and that made both checks: the bytes that every opening stream of the
+key has, and then a salt for each opened row and the siblings of each check, 32 bytes each. So
+the bytes before the hashes are exactly the shape's, and not only within its bounds. A run
+without both checks has nothing to compare, and does not agree. -/
+def openingLengthAgrees (shape : ProofShape) (c : Capture) : Bool :=
+  match c.decodedProof? shape, c.openings with
+  | some proof, [first, second] =>
+    proof.opening.length == shape.opening.fixed + 32 * (first.positions.length
+      + first.siblings.length / 64 + second.positions.length + second.siblings.length / 64)
+  | _, _ => false
+
+/-- **The verifier for a key, to its first proof of work, agrees with the run**, for the oracles
+`O`: `Key.startOfBytes` on the capture's public inputs and on the bytes of its proof, part by
+part (`Key.runTables_startOfBytes`). The proof decodes for the key. If the key refuses the public
+inputs, the run stopped at its first stage. If the key takes them, the run got past that stage,
+and the start of the verifier on the key's header does what the run did (`startMatches`). -/
+def keyStartAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :=
+  match c.publicInputs?, key.decodeProof? (unhex c.proof) with
+  | some publicInputs, some proof =>
+    if key.relation.acceptsInstance publicInputs then
+      c.rejectedIn != some .publicInputs && c.startMatches O key.header publicInputs proof
+    else c.rejectedIn == some .publicInputs
+  | _, _ => false
+
+/-- **The verifier for a key agrees with a run that a fixture's facts are about.** Take a key
+that has the header that the capture records, that fixes the shape `shape` for a proof, and whose
+compiled circuit declares of its public inputs what the capture's check of them is against. If
+the capture's proof decodes at `shape`, its check of the public inputs agrees with the run, and
+the start of the verifier agrees with the run unless the run stopped at the public inputs, then
+the verifier for the key agrees with the run.
+
+A fixture proves the three for the values of `Recovery/PinnedKey.lean`, and the key check
+compares those values with the key. So this is why the key check finds that the verifier for the
+Recovery key agrees with every run. -/
+theorem keyStartAgreesWith_of_agrees {c : Capture} {O : blake3.Tables} {key : Key}
+    {shape : ProofShape} (hheader : c.keyHeader? = some key.header)
+    (hshape : key.proofShape? = some shape) (hdecodes : c.proofDecodes shape = true)
+    (hinstance :
+      c.instanceAgrees key.relation.instanceColumns key.relation.instanceRule = true)
+    (hstart : c.rejectedIn ≠ some .publicInputs → c.startAgreesWith O shape = true) :
+    c.keyStartAgreesWith O key = true := by
+  obtain ⟨proof, hproof⟩ := Option.isSome_iff_exists.mp hdecodes
+  have hdecoded : key.decodeProof? (unhex c.proof) = some proof := by
+    unfold decodedProof? at hproof
+    rw [Option.ite_none_right_eq_some] at hproof
+    rw [Key.decodeProof?, hshape, Option.bind_some, hproof.2]
+  unfold instanceAgrees at hinstance
+  cases hinputs : c.publicInputs? with
+  | none =>
+    rw [hinputs] at hinstance
+    exact absurd hinstance (by simp)
+  | some publicInputs =>
+    rw [hinputs] at hinstance
+    dsimp only at hinstance
+    unfold keyStartAgreesWith
+    simp only [hinputs, hdecoded]
+    have haccepts : key.relation.acceptsInstance publicInputs
+        = key.relation.instanceRule.accepts key.relation.instanceColumns publicInputs := rfl
+    cases htakes : key.relation.acceptsInstance publicInputs with
+    | false =>
+      rw [← haccepts, htakes] at hinstance
+      simpa using hinstance
+    | true =>
+      rw [← haccepts, htakes] at hinstance
+      have hpast : c.rejectedIn ≠ some .publicInputs := by simpa using hinstance
+      have hagrees := hstart hpast
+      unfold startAgreesWith at hagrees
+      simp only [hheader, hinputs, hproof] at hagrees
+      simp [hpast, hagrees]
 
 end PQZcash.Hinoki.Capture

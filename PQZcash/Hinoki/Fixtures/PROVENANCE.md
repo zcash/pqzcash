@@ -90,7 +90,16 @@ pins, and halo2's exporter that each hashes to its digest.
 
 `lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean PATH` then loads it in Lean and checks
 that it is the key of every fixture: the domain, the circuit digest, the grid and the frame are the
-fixtures', and the compiled circuit has their instance columns and fits their grid. CI runs both
-after regenerating the fixtures. Lean checks the key digest of each fixture against the key that
-the fixture records (`capture_keyDigest`). Nothing in Lean checks yet that the compiled
-circuit in the file hashes to the circuit digest; the Rust side checks it when it writes the file.
+fixtures'. It reads the whole compiled circuit, derives the key's layouts, decodes every recorded
+proof for the key, and compares the key with the fixtures and with the values that
+`Recovery/PinnedKey.lean` gives: see `README.md`, "The key". CI runs both after regenerating the
+fixtures. Lean checks the key digest of each fixture against the key that the fixture records
+(`capture_keyDigest`). The key check hashes the compiled circuit in the file with the Lean
+BLAKE3 and compares it with the circuit digest; the Rust side checks the same when it writes the
+file.
+
+`python3 scripts/check-layouts-against-halo2.py` compares the layouts that Lean derives for a key
+with halo2's own functions. It fetches halo2 at the commit that the regeneration script pins, or
+takes a checkout at that commit with `--halo2 DIR`, cuts the functions from
+`halo2_proofs/src/plonk/hinoki/` by name, and compiles them unchanged but for their visibility.
+It needs `git` and `cargo`. CI runs it after the key check.

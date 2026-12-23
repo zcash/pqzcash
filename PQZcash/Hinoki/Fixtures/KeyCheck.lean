@@ -1,4 +1,7 @@
 import PQZcash.Hinoki.Capture.Key
+import PQZcash.Hinoki.Capture.Verifier
+import PQZcash.Hinoki.Relation.Bytes
+import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
 import PQZcash.Hinoki.Fixtures.Recovery.Honest.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedEncoding.Fixture
@@ -23,11 +26,32 @@ it:
 lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean PATH
 ```
 
-It checks that the file is a key file, that its key is the key of every Recovery fixture, and that
-its compiled circuit fits them (`PQZcash/Hinoki/Capture/Key.lean`). It exits with 1 if a check
-fails. It does not hash the file: each fixture's `capture_keyDigest` checks its key digest
-against its key, and nothing yet checks the compiled circuit against the circuit digest. CI runs
-it after regenerating the fixtures (`.github/workflows/fixtures.yml`).
+It reads the whole file, and it exits with 1 if a check fails. The checks are:
+
+* The file is a key file, and its key is the key of every Recovery fixture.
+* Its compiled circuit is read whole by `Relation.parse`, which refuses what `Relation.encode`
+  does not give back (`PQZcash/Hinoki/Relation/Bytes.lean`).
+* The compiled circuit hashes to the circuit digest that the key and every fixture carry
+  (`Key.bindsCircuit`): the Lean BLAKE3 hashes all of it, which takes some minutes.
+* The key has the layouts of a key that key generation builds: its grid and its frame are what
+  `Key.proofShape?` derives them to be (`PQZcash/Hinoki/Key.lean`).
+* The key has the values that `Recovery/PinnedKey.lean` gives for the fixtures' theorems: the
+  shape of a proof, the number of instance columns, and what is declared of the public inputs.
+* The compiled circuit fits every fixture, and the key derives the numbers of words that the
+  fixture's key records.
+* The proof of every fixture decodes for the key, as halo2's `from_bytes` decoded it.
+* The Merkle checks that a fixture's run made are over the codewords of the key's policy, with
+  its numbers of queries. In a run that made both, the opening stream is as long as the key's
+  layouts and the two checks make it, to the byte.
+* The compiled circuit takes the public inputs of a fixture exactly if the run of the fixture got
+  past the first stage of the verifier.
+* The Lean verifier for the key, to its first proof of work, does what the run of each fixture
+  did: `Key.startOfBytes` on the fixture's public inputs and proof, with BLAKE3 for the oracles
+  (`Capture.keyStartAgreesWith`).
+
+It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
+its key, in the kernel, and the first check here compares that key with the file's. CI runs this
+program after regenerating the fixtures (`.github/workflows/fixtures.yml`).
 -/
 
 open PQZcash.Hinoki PQZcash.Hinoki.Capture
@@ -47,6 +71,11 @@ def recoveryFixtures : List (String × Capture) :=
     ("RejectedEquation", Fixtures.Recovery.RejectedEquation.capture),
     ("RejectedOpening", Fixtures.Recovery.RejectedOpening.capture)]
 
+/-- Print whether a check holds, and return whether it failed. -/
+def report (holds : Bool) (what : String) : IO Bool := do
+  IO.println s!"{if holds then "ok" else "FAILED"}: {what}"
+  return !holds
+
 /-- Load the key file named on the command line and check it against the Recovery fixtures. -/
 def main (args : List String) : IO UInt32 := do
   let [path] := args
@@ -56,23 +85,67 @@ def main (args : List String) : IO UInt32 := do
   let some file := KeyFile.parse bytes
     | IO.eprintln s!"{path} is not a key file"
       return 1
-  let some key := KeyInput.parse file.keyInput
+  let some input := KeyInput.parse file.keyInput
     | IO.eprintln "the key digest's input does not parse"
       return 1
-  let some header := CircuitHeader.parse file.circuitInput
-    | IO.eprintln "the compiled circuit is too short"
+  let key ← match file.key with
+    | .ok key => pure key
+    | .error message =>
+      IO.eprintln s!"the key does not parse: {message}"
       return 1
+  let relation := key.relation
   IO.println s!"{path}: {bytes.size} bytes, of which the compiled circuit is \
     {file.circuitInput.size}"
-  IO.println s!"domain {String.fromUTF8! key.domain}, grid of 2^{key.logRows} rows and \
-    2^{key.logBits} bits, frame {hexOf key.frame}"
-  IO.println s!"compiled circuit: {header.bits} witness bits, {header.slots} slots, \
-    {header.equations} equations, {header.products} products, {header.publicCells} public \
-    cells, {header.instanceColumns} instance columns"
+  IO.println s!"domain {String.fromUTF8! input.domain}, grid of 2^{key.logRows} rows and \
+    2^{key.logBits} bits, frame {hexOf input.frame}"
+  IO.println s!"compiled circuit: {relation.bits} witness bits, {relation.slots.size} slots, \
+    {relation.equations.size} equations, {relation.products.size} products, \
+    {relation.publicCells.size} public cells, {relation.instanceColumns} instance columns, \
+    {relation.bitProducts.size} bit products, {relation.selections.size} point selections"
+  if let some binary := relation.binary then
+    IO.println s!"binary circuit: {binary.bits} bits, {binary.gates} gates of which \
+      {binary.products} have a product, {binary.derived} derived wires, {binary.additions} word \
+      additions, {binary.bindings} bindings, in {binary.bytes.size} bytes"
+  if let some layout := key.bitz? then
+    IO.println s!"layouts: {relation.limbs} limbs in columns of {layout.columnBits} bits, \
+      {relation.pallasLayout.words} Pallas masks, integer folds over {layout.activeColumns} \
+      columns, {layout.endWord} words of witness and pads"
+  if let some policy := key.policy? then
+    IO.println s!"opening: {policy.dataWords} words of witness and masks in a message of \
+      2^{policy.packedLog}, {policy.firstSecurity.queries} and \
+      {policy.secondSecurity.queries} queries, {policy.viewCount} field elements disclosed"
   let mut failed := false
+  failed := (← report (relation.encode == file.circuitInput)
+    "the compiled circuit, written again, is the same bytes") || failed
+  failed := (← report key.bindsCircuit
+    s!"the compiled circuit hashes to the circuit digest {hexOf input.circuitDigest}") || failed
+  let shape := Fixtures.Recovery.proofShape
+  failed := (← report (key.proofShape? == some shape)
+    s!"a proof has {shape.rounds} rounds, a Pallas stream of {shape.pallas} bytes, a BitZ \
+      reduction stream of {shape.reduction}, and an opening stream of {shape.opening.fixed} \
+      bytes and from {shape.opening.minHashes} to {shape.opening.maxHashes} hashes, as \
+      PinnedKey.lean has it") || failed
+  failed := (← report (relation.instanceColumns == Fixtures.Recovery.instanceColumns
+      && relation.instanceRule == Fixtures.Recovery.instanceRule)
+    "the public inputs are declared as PinnedKey.lean has them") || failed
   for (name, capture) in recoveryFixtures do
-    let agrees := key.agrees capture.key && header.agrees capture
-    IO.println s!"{name}: {if agrees then "the key of this run" else "NOT the key of this run"}"
-    failed := failed || !agrees
-  IO.println "not checked: that the file hashes to the fixtures' digests, which needs BLAKE3"
+    failed := (← report (input.agrees capture.key && circuitAgrees relation capture
+        && wordsAgree key capture)
+      s!"{name}: the key, the compiled circuit and the words of this run") || failed
+    failed := (← report (key.decodeProof? (unhex capture.proof)).isSome
+      s!"{name}: its proof decodes for the key") || failed
+    let checks := capture.openings.length
+    failed := (← report ((key.policy?.map (openingsAgree · capture)) == some true)
+      s!"{name}: its Merkle checks, {checks} of them, are over the policy's codewords") || failed
+    if checks == 2 then
+      failed := (← report (openingLengthAgrees shape capture)
+        s!"{name}: its opening stream is as long as the two checks make it") || failed
+    let takes := capture.publicInputs?.map relation.acceptsInstance
+    let passed := !(capture.rejectedIn == some .publicInputs)
+    failed := (← report (takes == some passed)
+      s!"{name}: the compiled circuit {if passed then "takes" else "refuses"} its public \
+        inputs") || failed
+    failed := (← report (keyStartAgreesWith capture blake3Tables key)
+      s!"{name}: the Lean verifier for the key, to its first proof of work, does what the run \
+        did") || failed
   return if failed then 1 else 0

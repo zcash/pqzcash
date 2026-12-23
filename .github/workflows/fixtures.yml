@@ -74,7 +74,8 @@ jobs:
       - name: Check the fixture provenance manifest
         run: ./scripts/check_fixture_manifest.sh
       # Regeneration builds Orchard and Halo 2 in release mode, so only run it when a
-      # committed capture or a pin changes.
+      # committed capture or a pin changes, or a module that the key check computes with: the
+      # key exists only in this job, so the key check runs nowhere else.
       #
       # Deliberately absent from the list: what the captures import on the Lean side
       # (`PQZcash/Hinoki/Capture.lean`, the lakefile globs). Regeneration cannot observe it.
@@ -92,8 +93,19 @@ jobs:
               - 'PQZcash/Hinoki/Fixtures/**/Fixture.lean'
               - 'PQZcash/Hinoki/Fixtures/Recovery/PinnedKey.lean'
               - 'PQZcash/Hinoki/Fixtures/KeyCheck.lean'
+              - 'PQZcash/Hinoki/Fixtures/LayoutCases.lean'
+              - 'PQZcash/Hash/**'
               - 'PQZcash/Hinoki/Capture/Key.lean'
+              - 'PQZcash/Hinoki/Capture/Proof.lean'
+              - 'PQZcash/Hinoki/Capture/Verifier.lean'
+              - 'PQZcash/Hinoki/Beep/**'
+              - 'PQZcash/Hinoki/Key.lean'
+              - 'PQZcash/Hinoki/Layout.lean'
+              - 'PQZcash/Hinoki/Proof.lean'
+              - 'PQZcash/Hinoki/Relation.lean'
+              - 'PQZcash/Hinoki/Relation/**'
               - 'scripts/regenerate-fingerprint-fixtures.sh'
+              - 'scripts/check-layouts-against-halo2.py'
               - '.github/workflows/fixtures.yml'
 
   verify:
@@ -116,9 +128,11 @@ jobs:
       # fires. The same run writes the Recovery key, which is too large to commit.
       - name: Regenerate every fixture, and the key, from the pinned upstream commits
         run: ./scripts/regenerate-fingerprint-fixtures.sh --key "$RUNNER_TEMP/recovery.key"
-      # Load the key in Lean and check that it is the key of every fixture. The loader imports
-      # only the capture types and the fixtures' data, so it needs few of the dependencies; the
-      # restored cache is the Lean workflow's, under the same key.
+      # Load the key in Lean: check that it is the key of every fixture, hash its compiled
+      # circuit, derive its layouts, and run the verifier's start on every recorded proof. The
+      # hash is of 292 MB with the Lean BLAKE3, and takes some minutes. The loader imports the
+      # modules of the key and the fixtures' data. The restored cache is the Lean workflow's,
+      # under the same key.
       - name: Restore dependency cache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
@@ -132,6 +146,11 @@ jobs:
           use-github-cache: "false"
       - name: Load the key in Lean
         run: lake env lean --run PQZcash/Hinoki/Fixtures/KeyCheck.lean "$RUNNER_TEMP/recovery.key"
+      # The layouts that the loader derives follow halo2's key generation by reading it. Have
+      # halo2's own functions, cut from the pinned source, recompute them on a grid of
+      # parameters. The modules that the cases import are built for the key check above.
+      - name: Compare the Lean layouts with halo2's
+        run: python3 scripts/check-layouts-against-halo2.py
 
   fixtures-ci:
     # The single stable check to mark as a required status check. It always runs, so it

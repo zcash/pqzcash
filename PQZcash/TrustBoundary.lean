@@ -5,6 +5,7 @@ import PQZcash.Hash.Blake3
 import PQZcash.Hash.Blake3.Bytes
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
+import PQZcash.Hinoki.Capture.Key
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Capture.Verifier
@@ -267,6 +268,19 @@ assert_axioms PQZcash.Hinoki.Capture.TranscriptCapture.replay_eq
 assert_axioms PQZcash.Hinoki.Capture.Cursor.history_of_step
 assert_axioms PQZcash.Hinoki.Capture.TranscriptCapture.step_of_replays
 assert_axioms PQZcash.Hinoki.Capture.Cursor.of_step_circuitWork
+
+-- A key file, read into a key, and the comparisons of a key with a capture that the key check
+-- runs (`PQZcash/Hinoki/Capture/Key.lean`).
+assert_computable PQZcash.Hinoki.Capture.KeyFile.key +choice
+assert_computable PQZcash.Hinoki.Capture.wordsAgree
+assert_computable PQZcash.Hinoki.Capture.openingsAgree
+assert_computable PQZcash.Hinoki.Capture.openingLengthAgrees +choice
+
+-- The verifier for a key, to its first proof of work, compared with a run. The key check runs
+-- the comparison for the Recovery key, and it follows from what a fixture has for any key with
+-- the fixture's header, declaration and shape.
+assert_computable PQZcash.Hinoki.Capture.keyStartAgreesWith +choice
+assert_axioms PQZcash.Hinoki.Capture.keyStartAgreesWith_of_agrees
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
