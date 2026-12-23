@@ -4,8 +4,10 @@ import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
+import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Merkle
+import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
 import PQZcash.Polynomial.MultilinearFold
@@ -68,6 +70,12 @@ assert_axioms PQZcash.Fields.Fp64.extensionParams_poly_irreducible
 assert_axioms PQZcash.Fields.Fp64.card_Fq2
 assert_axioms PQZcash.Fields.Fp64.ofCoordinates_mul
 
+-- CompPoly's codecs of field elements decode only encodings: of the integers modulo a number, and
+-- of an extension field over a field whose codec does.
+assert_axioms PQZcash.Fields.Bytes.canonical_zmod
+assert_axioms PQZcash.Fields.Bytes.canonical_ext
+assert_axioms PQZcash.Fields.Bytes.eq_encode_append_of_decode?
+
 assert_axioms PQZcash.Fields.F128.reduction
 assert_axioms PQZcash.Fields.F128.card
 -- CompPoly's field laws for `F128`, which rest on its certificate that the polynomial is
@@ -129,6 +137,21 @@ assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
 assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
 assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
 
+/-! ## The layout of a proof (`PQZcash/Hinoki/Proof.lean`) -/
+
+-- At a shape, the bytes that decode to a proof are its encoding, and only they. The bytes of a
+-- coefficient of the bit sumcheck are those of the specification: two coordinates of 8 bytes,
+-- each below the modulus.
+assert_axioms PQZcash.Hinoki.Proof.decode?_encode
+assert_axioms PQZcash.Hinoki.Proof.eq_encode_of_decode?
+assert_axioms PQZcash.Hinoki.Proof.decode?_eq_some_iff
+assert_axioms PQZcash.Hinoki.Proof.encode_inj
+assert_axioms PQZcash.Hinoki.encode_ofCoordinates
+assert_axioms PQZcash.Hinoki.lt_modulus_of_decode?_fq2
+
+-- The decoder, which the fixtures run on each captured proof.
+assert_computable PQZcash.Hinoki.Proof.decode? +choice
+
 /-! ## BLAKE3 (`PQZcash/Hash/Blake3.lean`) -/
 
 -- BLAKE3 itself, computed: what the checks of the captures against BLAKE3 evaluate.
@@ -148,11 +171,15 @@ assert_axioms PQZcash.Hash.Blake3.Prefixes.root_eq
 assert_computable PQZcash.Hinoki.Capture.replays +choice
 assert_computable PQZcash.Hinoki.Capture.replaysBlake3 +choice
 assert_computable PQZcash.Hinoki.Capture.hashesAreBlake3 +choice
+assert_computable PQZcash.Hinoki.Capture.proofDecodes +choice
 assert_computable PQZcash.Hinoki.Capture.bindsStatement +choice
 assert_computable PQZcash.Hinoki.Capture.openedWeights
 assert_computable PQZcash.Hinoki.Capture.stagesAgree
 assert_computable PQZcash.Hinoki.Capture.tablesAgree +choice
 assert_computable PQZcash.Hinoki.Capture.batchAgrees +choice
+
+-- What those checks read from a proof at fixed offsets are the parts of the decoded proof.
+assert_axioms PQZcash.Hinoki.Capture.readers_of_decodedProof?
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?

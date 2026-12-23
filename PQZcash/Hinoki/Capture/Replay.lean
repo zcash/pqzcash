@@ -2,6 +2,7 @@ import Batteries.Data.List.Basic
 import Mathlib.Data.Nat.Digits.Defs
 import PQZcash.Hinoki.Capture
 import PQZcash.Hinoki.Merkle
+import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Transcript
 import PQZcash.Polynomial.MultilinearFold
 
@@ -128,11 +129,6 @@ def toVector (n : ℕ) (bytes : List UInt8) : Vector UInt8 n := Vector.ofFn fun 
 
 /-- The integer that bytes spell, least significant first: their value as digits in base 256. -/
 def leNat (bytes : List UInt8) : ℕ := Nat.ofDigits 256 (bytes.map (·.toNat))
-
-/-- Split off the next `n` bytes, or `none` if fewer are left. -/
-def split? (n : ℕ) (bytes : List UInt8) : Option (List UInt8 × List UInt8) :=
-  let (first, rest) := bytes.splitAt n
-  if first.length = n then some (first, rest) else none
 
 /-! ## The oracle that a capture gives -/
 
@@ -285,7 +281,7 @@ structure Cursor where
 /-- Account for the next `n` bytes of the stream, with the model's transcript now `transcript`.
 `none` if the stream has fewer left. -/
 def Cursor.advance (c : Cursor) (n : ℕ) (transcript : Transcript) : Option Cursor :=
-  (split? n c.rest).map fun (_, rest) => { c with transcript, hashed := c.hashed + n, rest }
+  (readBytes n c.rest).map fun (_, rest) => { c with transcript, hashed := c.hashed + n, rest }
 
 /-- Whether `query` asks the transcript oracle, in the cursor's context, for exactly the first
 `length` bytes of the stream: what the Rust had hashed at that point. -/
@@ -301,14 +297,14 @@ def hashesInput (query : blake3.Query) (context : Context) (input : String) : Bo
 /-- Replay one absorbed message: its bytes are in the stream after the 9 bytes of its tag and
 length. -/
 def Cursor.absorb (c : Cursor) (len : ℕ) : Option Cursor := do
-  let (frame, _) ← split? (len + 9) c.rest
+  let (frame, _) ← readBytes (len + 9) c.rest
   c.advance (len + 9) (c.transcript.absorb (frame.drop 9))
 
 /-- Replay `count` absorbed messages of `len` bytes each. They are absorbed with
 `Transcript.absorbAll`, which is `Transcript.absorb` for each in turn
 (`Transcript.absorbAll_eq_foldl`) and does not copy the history for each. -/
 def Cursor.absorbs (c : Cursor) (len count : ℕ) : Option Cursor := do
-  let (frames, _) ← split? (count * (len + 9)) c.rest
+  let (frames, _) ← readBytes (count * (len + 9)) c.rest
   c.advance (count * (len + 9))
     (c.transcript.absorbAll ((chunks (len + 9) frames).map (·.drop 9)))
 
@@ -663,7 +659,7 @@ def bindsCircuit (c : Capture) : Bool :=
 /-- The integer that `length` bytes of the proof spell from `start`, least significant first, or
 `none` if the proof is shorter than that. -/
 def proofNumber? (c : Capture) (start length : ℕ) : Option ℕ :=
-  (split? length ((unhex c.proof).drop start)).map fun (bytes, _) => leNat bytes
+  (readBytes length ((unhex c.proof).drop start)).map fun (bytes, _) => leNat bytes
 
 /-- The length of the Pallas reduction's part of the proof: the 4 bytes after the nonce. The part
 itself follows them (`writeups/PIOP.md`, "Witness commitment", the table of a proof's parts). -/
@@ -691,7 +687,7 @@ commitment", the table of a proof's parts; `to_bytes` in
 def reductionStream? (c : Capture) : Option (List UInt8) := do
   let offset := 108 + (← c.pallasLength?) + 25 * 8 + 40 * c.key.logBits
   let length ← c.proofNumber? offset 4
-  (split? length ((unhex c.proof).drop (offset + 4))).map fun (stream, _) => stream
+  (readBytes length ((unhex c.proof).drop (offset + 4))).map fun (stream, _) => stream
 
 /-- The messages that each of the two reductions absorbs first (`writeups/PIOP.md`, "BitZ integer
 folds, fingerprints, and GKR" and "Masked ring switch and trace packing"; `exchange` in

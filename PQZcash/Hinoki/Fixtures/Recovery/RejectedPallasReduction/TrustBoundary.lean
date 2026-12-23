@@ -22,6 +22,8 @@ assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_r
 -- The checks of the model against the capture.
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_key
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_keyDigest
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_proofDecodes +native(
+  PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_proofDecodes)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_replays +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_replays)
 assert_axioms

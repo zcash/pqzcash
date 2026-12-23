@@ -1,4 +1,5 @@
 import PQZcash.Hinoki.Capture.Blake3
+import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
@@ -46,6 +47,13 @@ theorem capture_hashesAreBlake3 : capture.hashesAreBlake3 = true := by native_de
 grid and the frame that the capture records. These strings are short, and the kernel checks
 it. -/
 theorem capture_keyDigest : capture.key.digestIsBlake3 = true := by decide +kernel
+
+/-- **The proof decodes** by the layout of a proof, at the key's grid and at the lengths that the
+Recovery key fixes for its two streams. So its bytes are the encoding of the proof that they
+decode to (`Proof.decode?_eq_some_iff`), and what the other checks read at fixed offsets are that
+proof's parts (`Capture.readers_of_decodedProof?`). -/
+theorem capture_proofDecodes : capture.proofDecodes pallasLength reductionLength = true := by
+  native_decide
 
 /-- **The run is bound to its statement.** The circuit transcript starts with the header that the
 key, the public inputs and the proof give, and its first proof of work is on the proof's nonce. -/
