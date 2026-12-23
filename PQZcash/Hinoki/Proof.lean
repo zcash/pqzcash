@@ -99,6 +99,16 @@ theorem eq_append_of_readBytes {n : ℕ} {bytes part rest : List UInt8}
     exact ⟨(List.take_append_drop n bytes).symm, List.length_take_of_le hn⟩
   · exact absurd h (by simp)
 
+/-- A list that is read as a vector is the list of that vector. -/
+theorem toList_of_vectorOfList? {α : Type} {n : ℕ} {list : List α} {v : Vector α n}
+    (h : vectorOfList? n list = some v) : v.toList = list := by
+  unfold vectorOfList? at h
+  split at h
+  · rw [Option.some.injEq] at h
+    subst h
+    rfl
+  · exact absurd h (by simp)
+
 /-- Read `n` bytes from the front of a stream, as a vector. -/
 def readVector (n : ℕ) (bytes : List UInt8) : Option (Vector UInt8 n × List UInt8) :=
   (readBytes n bytes).bind fun (part, rest) => (vectorOfList? n part).map fun v => (v, rest)
@@ -120,12 +130,8 @@ theorem eq_append_of_readVector {n : ℕ} {bytes : List UInt8} {v : Vector UInt8
   obtain ⟨w, hw, hpair⟩ := hvector
   rw [Prod.mk.injEq] at hpair
   obtain ⟨rfl, rfl⟩ := hpair
-  unfold vectorOfList? at hw
-  split at hw
-  · rw [Option.some.injEq] at hw
-    subst hw
-    exact (eq_append_of_readBytes hread).1
-  · exact absurd hw (by simp)
+  rw [toList_of_vectorOfList? hw]
+  exact (eq_append_of_readBytes hread).1
 
 /-- A stream: its length in 4 bytes, least significant first, then its bytes (`write_stream`). -/
 def writeStream (stream : List UInt8) : List UInt8 := toListLE 4 stream.length ++ stream
@@ -399,13 +405,7 @@ theorem BitSumcheckProof.eq_append_of_read {rounds : ℕ} {bytes : List UInt8}
     eq_append_of_decodeN? (fun _ _ _ => eq_append_of_decode?_u64) 25 bytes columns rest₁ hcolumns
   obtain ⟨hrest, hlength⟩ :=
     eq_append_of_decodeN? (fun _ _ _ => eq_append_of_decode?_round) rounds rest₁ list rest₂ hlist
-  have htoList : vector.toList = columns := by
-    unfold vectorOfList? at hvector
-    split at hvector
-    · rw [Option.some.injEq] at hvector
-      subst hvector
-      rfl
-    · exact absurd hvector (by simp)
+  have htoList : vector.toList = columns := toList_of_vectorOfList? hvector
   refine ⟨?_, hlength⟩
   rw [hbytes, hrest, BitSumcheckProof.encode, htoList, List.append_assoc]
 
