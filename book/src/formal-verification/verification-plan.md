@@ -94,6 +94,8 @@ of that order, or concurrently, where it makes sense.
 ### Verifier track (Hinoki)
 
 - [ ] An executable Lean verifier that mirrors the five stages of `verify`.
+  `Proof.decode?` decodes the frame of a proof: its header, its three streams, and the bit
+  sumcheck. The fixtures decode every captured proof with it. No stage of the verifier is written.
 - [ ] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
