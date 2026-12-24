@@ -11043,3 +11043,97 @@ These are sketches. No one has checked them, and none is decided.
 3. The pull request in CompElliptic.
 4. For the user to decide: the authority at an internal address, and whether to take up the
    anchoring form. An issue for it is drafted and not filed.
+
+## 2026-12-24, later: the recovery statements do not make notes
+
+### Decided (the user)
+
+- **The recovery spends are separated from the Ironwood outputs.** The statements are
+  SproutRecovery, SaplingRecovery, and OrchardRecovery. Each spends notes of its pool and reveals
+  the value that leaves the pool. An IronwoodJoinSplit in the same transaction makes the Ironwood
+  notes, with inputs of value zero. The reasons, as raised on an R&D call:
+  - an output's ρ is then the nullifier of a dummy Ironwood spend, which already has to be
+    analysed against roadblock attacks, so the analysis of ρ's uniqueness is simpler;
+  - privacy is not lost, since a recovery proof would have to reveal its total value in any case;
+    and
+  - the cost is proof size, and one IronwoodJoinSplit serves a transaction however many notes it
+    recovers.
+- **This replaces the candidate of the entry above**, which took an output's ρ from the values at
+  or above `q_P`.
+- **Each proof is a signature of knowledge on the sighash**, which is possible because proofs are
+  authorizing data. So the statements are bound to their transaction, and separating them does
+  not make a proof malleable. Absorbing the sighash early in the Fiat–Shamir transcript is enough
+  for a simulation-extractable signature of knowledge.
+- **The sketch of the security argument is `recovery-security.md`**, with a redirect from its old
+  address. The book's chapter on the Lean proof of the hash to the twist is deleted. The Lean
+  directory is to be named for the recovery statements as well, in another pull request.
+- **A choice in a statement's conditions** is written "x if a condition, otherwise y" only where it
+  fits on one line. A longer one is a `cases` environment. A row that is wider than the book's
+  column is wrapped.
+- **The diagram of a SaplingRecovery input has `rcm` left of `pk_d`**, as the OrchardRecovery one
+  has. The two decryptions have one structure, and now look alike.
+- **ELK, mermaid's other layout engine, is an acceptable dependency if it helps.** Its layout
+  library is under the EPL-2.0, and a pinned copy that is not modified is acceptable. Its layout of
+  the SaplingRecovery input's diagram was judged very different and not clearer, so the book does
+  not take it.
+
+### What was done
+
+- **The rename**, in the pages, the model's names, and the frontier page's applications.
+- **The three statements lost their outputs** in the pages and the model. The shielded protocol's
+  page has a section on how recovered value enters the Ironwood pool, and the sketch's section on
+  ρ became one on Faerie Gold. The page on an output's ρ, and the two scripts that the build ran
+  for it, are removed. A redirect takes that page's address to the new section.
+- **The circuits are smaller**, in Kishu's digits, which are the same at every security floor:
+
+  | Statement | With outputs | Without |
+  |---|---|---|
+  | SproutRecovery | 1,049,636 | 439,502 |
+  | SaplingRecovery | 2,756,379 | 2,146,245 |
+  | OrchardRecovery | 2,584,944 | 1,974,810 |
+
+  The IronwoodJoinSplit is 2,250,354 digits. The SaplingRecovery and OrchardRecovery circuits were
+  larger than it, and are smaller now.
+- **Tanuki's table does not have the SproutRecovery circuit any more.** Its witness is about
+  0.45 million bits, which pads to `2^19`. The model prices Tanuki and Hinoki only where a witness
+  pads to between `2^21` and `2^24`, the lengths near the measured circuits'.
+- **The conditions that ran past the book's column are wrapped**: the one on an input's Merkle
+  path on all four statements' pages, and three more on the SaplingRecovery page.
+
+### What was learnt
+
+- **A ToIronwood statement was already two halves that only ρ joined.** It had a public balance
+  for each of its two pools, and no condition related them. The transaction's balance did that.
+- **A dummy input is covered by the IronwoodJoinSplit's own argument.** An input of value zero is
+  exempt from its path alone, and the statement enforces its derivations like any other input's.
+- **Mermaid's curve setting does not straighten a line.** A line that spans more than one rank is
+  drawn through a waypoint in each rank that it passes, and the layout places the waypoints. The
+  setting, for a diagram or for one line (`linkStyle N interpolate linear`), only changes how the
+  waypoints are joined.
+- **ELK with the book's mermaid build.** Mermaid 11 moved ELK to a package of its own. Version
+  0.1.7 of that package works with the book's build, mermaid 11.6.0, if it is registered before
+  the first diagram is drawn. Mermaid draws when the page has loaded, so a page has to turn that
+  off first. That version passes three of ELK's options on: the node placement strategy, the
+  merging of edges, and the cycle breaking strategy. It does not let a diagram choose ELK's edge
+  routing, so lines are right-angled.
+- **A formula that is wider than the column can be found by measuring the built pages** in a
+  browser, row by row for an array.
+
+### Next
+
+1. The pull request for the Lean sources: the hash to the twist and the argument for ρ that uses
+   it are removed, and the directory is renamed.
+2. The pull request in CompElliptic that reverts what it gained for the twist.
+3. A measurement of Hinoki at a witness that pads to `2^19` or `2^20`, so that the SproutRecovery
+   circuit is priced. It is a benchmark.
+4. How many inputs a recovery statement takes. One input of SproutRecovery is 219,633 digits, so
+   about ten would fit the IronwoodJoinSplit's size.
+5. The frontier page prices each statement alone. A transaction that recovers is one or more
+   recovery statements and an IronwoodJoinSplit, which it does not price as a whole.
+6. Stale prose. The shielded protocol's page says that the recovery statements are not priced by the
+   model. The SaplingRecovery and SproutRecovery pages each have an item "Cost" under what is not
+   settled.
+7. The anchoring form of the entry above is simpler now. A recovery statement has no output, so
+   no ρ is made from the second slot's nullifier.
+8. The policy for the pre-quantum spend limit, and the arguments for the SaplingRecovery statement
+   with it, as before.
