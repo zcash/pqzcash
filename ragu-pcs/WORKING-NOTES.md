@@ -11076,6 +11076,17 @@ These are sketches. No one has checked them, and none is decided.
   library is under the EPL-2.0, and a pinned copy that is not modified is acceptable. Its layout of
   the SaplingRecovery input's diagram was judged very different and not clearer, so the book does
   not take it.
+- **The OrchardRecovery statement's leaf pins a note's ρ.** An Orchard note's ρ is not in its
+  ciphertext, so a spender could vary it, which a spender of a Sapling note cannot do. That was
+  not known to break anything: each value of ρ is a fresh query of the hash that gives `rcm`,
+  with one opening. With ρ in the leaf, a note is a function of the key and the leaf in both
+  statements, so the two arguments have one form, which is reason enough. The leaf is also the
+  IronwoodJoinSplit's with the ciphertext's part added. Its hash is three blocks of BLAKE3,
+  where it was two.
+- **Names.** A leaf's hash is `MerkleLeafHash` with its pool as a superscript, since the three
+  differ. The derivations of `rcm` and ψ have ZIP 2005's names: `Derive_rcm`, and `H^ψ`. A diagram
+  omits the superscripts of all three, and a sentence beside it says so. Each of the two key
+  derivation diagrams says that it is identical to the other statement's.
 
 ### What was done
 
@@ -11099,6 +11110,10 @@ These are sketches. No one has checked them, and none is decided.
   pads to between `2^21` and `2^24`, the lengths near the measured circuits'.
 - **The conditions that ran past the book's column are wrapped**: the one on an input's Merkle
   path on all four statements' pages, and three more on the SaplingRecovery page.
+- **ρ is in the OrchardRecovery leaf**, in the page, the sketch, and the model. The circuit is
+  1,997,242 digits with it, which is 1.1% more.
+- **Four diagrams were straightened by hand**, most of it by the user: the inputs of the
+  SaplingRecovery, OrchardRecovery, and IronwoodJoinSplit statements, and the key derivation.
 
 ### What was learnt
 
@@ -11118,6 +11133,13 @@ These are sketches. No one has checked them, and none is decided.
   routing, so lines are right-angled.
 - **A formula that is wider than the column can be found by measuring the built pages** in a
   browser, row by row for an array.
+- **An invisible link places a node, where reordering the declarations does not.** A node
+  lines up with the middle one of its neighbours on a side. So an invisible input or output,
+  to a hidden node, that makes the count odd with the wanted neighbour in the middle gives a
+  vertical line. An invisible link between two nodes pulls them together. Fifteen single
+  moves of a declaration had left one layout unchanged.
+- **Dagre takes the side with fewer crossings.** A line that is wanted on the other side of a node
+  has to be forced there, by a rank or by a spacer.
 
 ### Next
 
