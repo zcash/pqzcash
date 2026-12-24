@@ -239,7 +239,7 @@ The limit is for one statement, so by itself it does not bound the value that le
 this way over time. How consensus chooses the limit for each statement is [not
 settled](#what-is-not-settled).
 
-## Flow diagram for the Sapling protocol
+## Flow diagram for the SaplingToIronwood statement
 
 These diagrams show, approximately, the derivation of Sapling-protocol keys, addresses, notes, note
 commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the

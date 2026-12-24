@@ -97,7 +97,7 @@ the Ironwood pool here. Their sum is the net value that leaves the shielded pool
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
-## Flow diagram for the Sprout protocol
+## Flow diagram for the SproutToIronwood statement
 
 This diagram shows, approximately, the derivation of a Sprout note's paying key, commitment, and
 nullifier, as the statement enforces it for each input. It follows the flow diagram for the Orchard
@@ -173,9 +173,9 @@ graph BT
 ```
 
 The outputs are the IronwoodJoinSplit's. [Its
-page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit) has their diagram, in
-which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist of that
-nullifier.
+page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit-statement) has their
+diagram, in which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist
+of that nullifier.
 
 ## What changes from the JoinSplit statement
 

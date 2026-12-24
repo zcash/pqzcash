@@ -119,7 +119,7 @@ Each value is in its range.
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
-## Flow diagram for the IronwoodJoinSplit
+## Flow diagram for the IronwoodJoinSplit statement
 
 These diagrams show, approximately, the derivation of the Orchard protocol's keys, notes, note
 commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the

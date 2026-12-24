@@ -167,7 +167,7 @@ diversifier are not free. The derivations of $\text{ψ}$ and $\mathsf{rcm}$ are 
 nullifier is the Orchard pool's own, so that a note spent before the pool was closed to note
 creation cannot be recovered as well.
 
-## Flow diagram for the Orchard protocol
+## Flow diagram for the OrchardToIronwood statement
 
 These diagrams show, approximately, the derivation of the Orchard protocol's keys, notes, note
 commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the
@@ -358,9 +358,9 @@ graph BT
 ```
 
 The outputs are the IronwoodJoinSplit's. [Its
-page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit) has their diagram, in
-which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist of that
-nullifier.
+page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit-statement) has their
+diagram, in which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist
+of that nullifier.
 
 ## Why each condition is there
 
