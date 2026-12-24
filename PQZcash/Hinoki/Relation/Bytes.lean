@@ -253,38 +253,45 @@ def instanceRule (columns : ℕ) : Reader InstanceRule := do
     if columns ≠ 0 then throw "a circuit with instance columns declares nothing of them"
     return .none
 
-/-- What `count` wires from byte `position` need of a binary circuit: the number of bits and the
-number of derived wires, each one more than the greatest that a wire names, and at least `bits`
-and `derived`. A wire is the 4 bytes of an index. In a circuit with derived wires it has a byte
-before them, which is 0 for a bit of the circuit and 1 for a derived wire (`Wire`), and another
-byte gives `none`. The bytes are there: the reader has checked. -/
-def wireNeeds (bytes : ByteArray) (hasDerived : Bool) : ℕ → ℕ → ℕ → ℕ → Option (ℕ × ℕ)
-  | 0, _, bits, derived => some (bits, derived)
-  | count + 1, position, bits, derived =>
+/-- What wires need of a binary circuit: a number of bits and a number of derived wires, each one
+more than the greatest that a wire names. -/
+structure WireNeeds where
+  /-- The number of bits. -/
+  bits : ℕ
+  /-- The number of derived wires. -/
+  derived : ℕ
+
+/-- What `count` wires from byte `position` need of a binary circuit, and at least `needs`. A
+wire is the 4 bytes of an index. In a circuit with derived wires it has a byte before them, which
+is 0 for a bit of the circuit and 1 for a derived wire (`Wire`), and another byte gives `none`.
+The bytes are there: the reader has checked. -/
+def wireNeeds (bytes : ByteArray) (hasDerived : Bool) : ℕ → ℕ → WireNeeds → Option WireNeeds
+  | 0, _, needs => some needs
+  | count + 1, position, needs =>
     if hasDerived then
       match bytes[position]! with
       | 0 =>
         wireNeeds bytes hasDerived count (position + 5)
-          (max bits (leAt bytes (position + 1) 4 + 1)) derived
+          { needs with bits := max needs.bits (leAt bytes (position + 1) 4 + 1) }
       | 1 =>
-        wireNeeds bytes hasDerived count (position + 5) bits
-          (max derived (leAt bytes (position + 1) 4 + 1))
+        wireNeeds bytes hasDerived count (position + 5)
+          { needs with derived := max needs.derived (leAt bytes (position + 1) 4 + 1) }
       | _ => none
     else
-      wireNeeds bytes hasDerived count (position + 4) (max bits (leAt bytes position 4 + 1))
-        derived
+      wireNeeds bytes hasDerived count (position + 4)
+        { needs with bits := max needs.bits (leAt bytes position 4 + 1) }
 
 /-- Pass over an affine form of the binary circuit: its constant bit, the number of its wires,
 and the wires, which are 4 bytes each and 5 in a circuit with derived wires. `needs` is what the
 wires before it need of the circuit, and the result is what they and its own need
 (`wireNeeds`). -/
-def affine (hasDerived : Bool) (needs : ℕ × ℕ) : Reader (ℕ × ℕ) := do
+def affine (hasDerived : Bool) (needs : WireNeeds) : Reader WireNeeds := do
   let start ← get
   if 1 < (← u8) then throw s!"the constant of the affine form at byte {start} is not a bit"
   let count ← u64
   let position ← get
   skip (count * (if hasDerived then 5 else 4))
-  match wireNeeds (← read) hasDerived count position needs.1 needs.2 with
+  match wireNeeds (← read) hasDerived count position needs with
   | some needs => return needs
   | none => throw s!"a wire of the affine form at byte {start} is neither a bit nor derived"
 
@@ -298,7 +305,7 @@ def binarySection : Reader BinarySection := do
   let first ← get
   let hasDerived ← tag? "bitz-binary-circuit-v2"
   let mut derived := 0
-  let mut needs := (0, 0)
+  let mut needs : WireNeeds := { bits := 0, derived := 0 }
   if hasDerived then
     derived ← u64
     for _ in [0:derived] do
@@ -322,10 +329,11 @@ def binarySection : Reader BinarySection := do
       needs ← affine hasDerived needs
       products := products + 1
     | _ => throw s!"the byte at {position} does not say whether a gate has a product"
-  if bits < needs.1 then
-    throw s!"a wire of the binary circuit names bit {needs.1 - 1}, and the circuit has {bits}"
-  if derived < needs.2 then
-    throw s!"a wire of the binary circuit names the derived wire {needs.2 - 1}, and the \
+  if bits < needs.bits then
+    throw s!"a wire of the binary circuit names bit {needs.bits - 1}, and the circuit has \
+      {bits}"
+  if derived < needs.derived then
+    throw s!"a wire of the binary circuit names the derived wire {needs.derived - 1}, and the \
       circuit has {derived}"
   let mut additions := 0
   if ← tag? "bitz-word-additions-v1" then

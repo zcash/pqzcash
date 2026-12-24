@@ -401,20 +401,28 @@ the ring switch, and the ring switch's own. -/
 def committedWords (m : BinaryMasks) : ℕ :=
   m.witnessWords + m.affineWords + 2 * m.rounds + ringSwitchMaskWords
 
+/-- The two lengths of a proof that the masks fix, in bytes. -/
+structure StreamLengths where
+  /-- The length of the BitZ reduction stream. -/
+  reduction : ℕ
+  /-- The length of the opening stream before BEEP's part. -/
+  openingPrefix : ℕ
+  deriving DecidableEq
+
 /-- **The length of the BitZ reduction stream, and of the opening stream before BEEP's part**, in
 bytes (`proof_lengths`). A nonce is 2 bytes if the proofs of work are compact, and 8 if not. The
 reduction stream holds the integers, a nonce, and the GKR transcript. The opening stream starts
 with the sumcheck over the binary circuit, if there is one, which has a nonce more when the
 circuit has several gates, and then holds the ring switch. -/
 def proofLengths (m : BinaryMasks) (layout : BitzLayout) (binaryGates : ℕ) (compactWork : Bool) :
-    ℕ × ℕ :=
+    StreamLengths :=
   let workBytes := if compactWork then 2 else 8
-  let reduction := layout.integerBytes + workBytes + m.gkr.proofLength workBytes
   let binary :=
     match m.circuit with
     | none => 0
     | some circuit => (if 1 < binaryGates then workBytes else 0) + circuit.proofLength workBytes
-  (reduction, binary + ringSwitchProofLength m.rounds workBytes)
+  { reduction := layout.integerBytes + workBytes + m.gkr.proofLength workBytes
+    openingPrefix := binary + ringSwitchProofLength m.rounds workBytes }
 
 end BinaryMasks
 
@@ -513,7 +521,7 @@ example :
     (testRecoveryLayout 6 58).map (fun l =>
       let masks := BinaryMasks.ofLayout l (some 20)
       (masks.committedWords, masks.proofLengths l 1049872 true))
-      = some (30231, 11306, 3584) := by
+      = some (30231, { reduction := 11306, openingPrefix := 3584 }) := by
   decide +kernel
 
 /-- From a grid of one column, the same circuit is given the 64: the grid is widened until the
