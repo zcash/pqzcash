@@ -27,13 +27,14 @@ the point's coordinates (`terminal`). `Capture.slotWeightsAgree`
 of the slots' weights that the masked Pallas reduction leaves, which nothing in that stage's own
 transcript or claim depends on.
 
-The arithmetic is in coordinates: an element `a + b u` of the fp64 extension is the pair
-`(a, b)`, and `ofCoordinates_mulPair` says that the product of pairs is the field's.
+The arithmetic is in coordinates: `Coordinates` is an element `constant + root u` of the fp64
+extension by its two coordinates, and `Coordinates.toField_mul` and `Coordinates.toField_add` say
+that its product and its sum are the field's.
 -/
 
 namespace PQZcash.Hinoki.BitWeights
 
-open CompElliptic.Fields.Pasta PQZcash.Fields.Fp64
+open CompElliptic.Fields.Pasta CompPoly.Extension PQZcash.Fields.Fp64
 
 /-- The 64-bit prime field of the bit sumcheck. -/
 local notation "Fq" => PQZcash.Fields.Fp64.Fq
@@ -43,22 +44,56 @@ significant first (`digits`). -/
 def digits (x : PallasBaseField) : Array ℕ :=
   (Array.range 13).map fun limb => x.val / 2 ^ (20 * limb) % 2 ^ 20
 
-/-- The product of two elements of the fp64 extension, in coordinates:
-`(a + b u) (c + d u) = (a c + 2 b d) + (a d + b c) u`. -/
-def mulPair (x y : Fq × Fq) : Fq × Fq := (x.1 * y.1 + 2 * (x.2 * y.2), x.1 * y.2 + x.2 * y.1)
+/-- An element `constant + root u` of the fp64 extension, by its two coordinates. -/
+structure Coordinates where
+  /-- The coefficient of 1. -/
+  constant : Fq
+  /-- The coefficient of `u`, the square root of 2. -/
+  root : Fq
+  deriving DecidableEq
 
-/-- The product of pairs is the product of the extension field. -/
-theorem ofCoordinates_mulPair (x y : Fq × Fq) :
-    ofCoordinates (mulPair x y).1 (mulPair x y).2
-      = ofCoordinates x.1 x.2 * ofCoordinates y.1 y.2 :=
-  (ofCoordinates_mul x.1 x.2 y.1 y.2).symm
+namespace Coordinates
+
+/-- The element of the extension field. -/
+def toField (x : Coordinates) : Fq2 := ofCoordinates x.constant x.root
+
+/-- The sum, coordinate by coordinate. -/
+def add (x y : Coordinates) : Coordinates where
+  constant := x.constant + y.constant
+  root := x.root + y.root
+
+/-- The difference, coordinate by coordinate. -/
+def sub (x y : Coordinates) : Coordinates where
+  constant := x.constant - y.constant
+  root := x.root - y.root
+
+/-- The product with an element of the prime field. -/
+def scale (x : Coordinates) (c : Fq) : Coordinates where
+  constant := c * x.constant
+  root := c * x.root
+
+/-- The product: `(a + b u) (c + d u) = (a c + 2 b d) + (a d + b c) u`. -/
+def mul (x y : Coordinates) : Coordinates where
+  constant := x.constant * y.constant + 2 * (x.root * y.root)
+  root := x.constant * y.root + x.root * y.constant
+
+/-- The product of coordinates is the product of the extension field. -/
+theorem toField_mul (x y : Coordinates) : (x.mul y).toField = x.toField * y.toField :=
+  (ofCoordinates_mul x.constant x.root y.constant y.root).symm
+
+/-- The sum of coordinates is the sum of the extension field. -/
+theorem toField_add (x y : Coordinates) : (x.add y).toField = x.toField + y.toField := by
+  simp only [toField, add, ofCoordinates_eq, ← Ext.algebraMap_eq_ofBase, map_add]
+  ring
+
+end Coordinates
 
 /-- The weights of the points of a Boolean cube at a point of the extension field, in coordinates
 (`eq_table`): as `Pallas.eqTable`. -/
-def eqTable (point : List (Fq × Fq)) : Array (Fq × Fq) :=
+def eqTable (point : List Coordinates) : Array Coordinates :=
   point.foldl (fun table coordinate =>
-    let high := table.map (mulPair · coordinate)
-    Array.zipWith (fun a b => (a.1 - b.1, a.2 - b.2)) table high ++ high) #[(1, 0)]
+    let high := table.map (·.mul coordinate)
+    Array.zipWith Coordinates.sub table high ++ high) #[{ constant := 1, root := 0 }]
 
 /-- **The coefficient of each of the 25 mixes in the value of the bit sumcheck's weights at a
 point** (`projection` and `evaluate_weights`), for the weights `words` of the slots.
@@ -68,31 +103,31 @@ is the low table at `p` modulo its size times the high table at the quotient. A 
 `bit` and of `width` bits has the weight `Σ b < width, 2 ^ b * weight of bit (bit + b)`, which
 `suffix` gives without the sum, row of the low table by row: `suffix[i]` is
 `Σ j ≥ i, 2 ^ (j - i) * low[j]`. Limb `i` of a slot adds its weight times digit `k` of the slot's
-weight to the coefficient of mix `i + k`. -/
-def weightColumns (r : Relation) (words : Array PallasBaseField) (point : List (Fq × Fq)) :
-    Array (Fq × Fq) := Id.run do
+weight to the coefficient of mix `i + k`. A slot or a bit that the tables do not have counts for
+nothing. -/
+def weightColumns (r : Relation) (words : Array PallasBaseField) (point : List Coordinates) :
+    Array Coordinates := Id.run do
+  let zero : Coordinates := { constant := 0, root := 0 }
   let half := (point.length + 1) / 2
   let low := eqTable (point.take half)
   let high := eqTable (point.drop half)
   let size := low.size
-  let mut suffix := Array.replicate (size + 1) ((0, 0) : Fq × Fq)
+  let mut suffix := Array.replicate (size + 1) zero
   for step in [0:size] do
     let i := size - 1 - step
-    let next := suffix[i + 1]!
-    suffix := suffix.set! i (low[i]!.1 + 2 * next.1, low[i]!.2 + 2 * next.2)
+    suffix := suffix.set! i ((low.getD i zero).add ((suffix.getD (i + 1) zero).scale 2))
   -- The weight of the bits `start`, …, `start + length - 1` of a row, the first with weight 1.
-  let interval (start length : ℕ) : Fq × Fq :=
-    let power : Fq := ((2 ^ length : ℕ) : Fq)
-    (suffix[start]!.1 - power * suffix[start + length]!.1,
-      suffix[start]!.2 - power * suffix[start + length]!.2)
-  let mut columns := Array.replicate 25 ((0, 0) : Fq × Fq)
+  let interval (start length : ℕ) : Coordinates :=
+    (suffix.getD start zero).sub
+      ((suffix.getD (start + length) zero).scale ((2 ^ length : ℕ) : Fq))
+  let mut columns := Array.replicate 25 zero
   let mut slot := 0
   for span in r.slots do
-    let slotDigits := digits (words[slot]?.getD 0)
+    let slotDigits := digits (words.getD slot 0)
     for limb in [0:divCeil span.width 20] do
       let width := min 20 (span.width - 20 * limb)
       -- The limb's bits, row by row: a part of a row has one bit at least.
-      let mut weight : Fq × Fq := (0, 0)
+      let mut weight := zero
       let mut position := span.bit + 20 * limb
       let mut remaining := width
       let mut offset := 0
@@ -100,16 +135,14 @@ def weightColumns (r : Relation) (words : Array PallasBaseField) (point : List (
         if remaining ≠ 0 then
           let start := position % size
           let length := min remaining (size - start)
-          let part := mulPair (high[position / size]?.getD (0, 0)) (interval start length)
-          let power : Fq := ((2 ^ offset : ℕ) : Fq)
-          weight := (weight.1 + power * part.1, weight.2 + power * part.2)
+          let part := (high.getD (position / size) zero).mul (interval start length)
+          weight := weight.add (part.scale ((2 ^ offset : ℕ) : Fq))
           position := position + length
           remaining := remaining - length
           offset := offset + length
       for k in [0:13] do
-        let digit : Fq := ((slotDigits[k]?.getD 0 : ℕ) : Fq)
-        columns := columns.modify (limb + k) fun (a, b) =>
-          (a + digit * weight.1, b + digit * weight.2)
+        let digit : Fq := ((slotDigits.getD k 0 : ℕ) : Fq)
+        columns := columns.modify (limb + k) (·.add (weight.scale digit))
     slot := slot + 1
   return columns
 
@@ -117,14 +150,14 @@ def weightColumns (r : Relation) (words : Array PallasBaseField) (point : List (
 the value at `point` of the weights that the mixes give, where the claim has the mixes as
 `bridge`, each times the negated product of the point's coordinates. So
 `weight * -(the product) = Σ bridge j * weightColumns j`. -/
-def claimAgrees (r : Relation) (words : Array PallasBaseField) (point bridge : List (Fq × Fq))
-    (weight : Fq × Fq) : Bool :=
-  let product := point.foldl mulPair (1, 0)
+def claimAgrees (r : Relation) (words : Array PallasBaseField) (point bridge : List Coordinates)
+    (weight : Coordinates) : Bool :=
+  let zero : Coordinates := { constant := 0, root := 0 }
+  let product := point.foldl Coordinates.mul { constant := 1, root := 0 }
   let columns := weightColumns r words point
-  let sum := (bridge.zip columns.toList).foldl (fun sum (b, c) =>
-    let term := mulPair b c
-    (sum.1 + term.1, sum.2 + term.2)) ((0, 0) : Fq × Fq)
-  bridge.length == 25 && mulPair weight (-product.1, -product.2) == sum
+  let sum := (bridge.zip columns.toList).foldl
+    (fun sum (mix, column) => sum.add (mix.mul column)) zero
+  bridge.length == 25 && weight.mul (zero.sub product) == sum
 
 /-! ## Small cases
 
@@ -136,7 +169,7 @@ reduce the loops of `weightColumns`. -/
 the modulus less one, the last of 15 bits. -/
 example :
     digits (2 ^ 20 + 5) = #[5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      ∧ (digits (-1))[12]! = (PALLAS_BASE_CARD - 1) / 2 ^ 240 := by
+      ∧ (digits (-1)).getD 12 0 = (PALLAS_BASE_CARD - 1) / 2 ^ 240 := by
   decide +kernel
 
 /-- A circuit of two slots, of 24 bits at bit 2 and of 7 bits at bit 30. -/
@@ -156,24 +189,41 @@ def testRelation : Relation where
   selections := #[]
 
 /-- A point of six coordinates. -/
-def testPoint : List (Fq × Fq) := [(3, 1), (5, 0), (7, 2), (11, 4), (13, 6), (17, 8)]
+def testPoint : List Coordinates :=
+  [{ constant := 3, root := 1 }, { constant := 5, root := 0 }, { constant := 7, root := 2 },
+    { constant := 11, root := 4 }, { constant := 13, root := 6 }, { constant := 17, root := 8 }]
 
-/-- The coefficient of a mix by the sum that defines it: over the limbs `(slot, limb)` and the
-bits `b` of each, the weight of the witness bit times `2 ^ b` and the digit `mix - limb` of the
-slot's weight. The weight of bit `p` is the product, over the coordinates, of the coordinate if
-the bit of `p` is set and of one less the coordinate if not. -/
-def testColumn (words : Array PallasBaseField) (mix : ℕ) : Fq × Fq :=
-  let bitWeight (position : ℕ) : Fq × Fq :=
+/-- A limb of the small circuit: its slot, its place among the slot's limbs, its first bit and
+its width. -/
+structure TestLimb where
+  /-- The slot. -/
+  slot : ℕ
+  /-- The place of the limb among the limbs of its slot. -/
+  limb : ℕ
+  /-- The first bit. -/
+  bit : ℕ
+  /-- The number of bits. -/
+  width : ℕ
+
+/-- The coefficient of a mix by the sum that defines it: over the limbs and the bits `b` of
+each, the weight of the witness bit times `2 ^ b` and the digit `mix - limb` of the slot's weight.
+The weight of bit `p` is the product, over the coordinates, of the coordinate if the bit of `p`
+is set and of one less the coordinate if not. -/
+def testColumn (words : Array PallasBaseField) (mix : ℕ) : Coordinates :=
+  let one : Coordinates := { constant := 1, root := 0 }
+  let bitWeight (position : ℕ) : Coordinates :=
     (testPoint.zipIdx.map fun (coordinate, i) =>
-      if position / 2 ^ i % 2 = 1 then coordinate else (1 - coordinate.1, -coordinate.2)).foldl
-        mulPair (1, 0)
-  let limbs : List (ℕ × ℕ × ℕ × ℕ) := [(0, 0, 2, 20), (0, 1, 22, 4), (1, 0, 30, 7)]
-  (limbs.flatMap fun (slot, limb, bit, width) =>
-    (List.range width).map fun b =>
-      let digit : Fq := (((digits words[slot]!)[mix - limb]?.getD 0 : ℕ) : Fq)
-      let scale : Fq := if limb ≤ mix then digit * ((2 ^ b : ℕ) : Fq) else 0
-      ((bitWeight (bit + b)).1 * scale, (bitWeight (bit + b)).2 * scale)).foldl
-    (fun sum term => (sum.1 + term.1, sum.2 + term.2)) (0, 0)
+      if position / 2 ^ i % 2 = 1 then coordinate else one.sub coordinate).foldl
+        Coordinates.mul one
+  let limbs : List TestLimb :=
+    [{ slot := 0, limb := 0, bit := 2, width := 20 },
+      { slot := 0, limb := 1, bit := 22, width := 4 },
+      { slot := 1, limb := 0, bit := 30, width := 7 }]
+  (limbs.flatMap fun l =>
+    (List.range l.width).map fun b =>
+      let digit : Fq := (((digits (words.getD l.slot 0)).getD (mix - l.limb) 0 : ℕ) : Fq)
+      (bitWeight (l.bit + b)).scale (if l.limb ≤ mix then digit * ((2 ^ b : ℕ) : Fq) else 0)).foldl
+    Coordinates.add { constant := 0, root := 0 }
 
 -- On the small circuit, with two weights of the slots that have several digits, every
 -- coefficient is that sum. The point's low half has three coordinates, so a row of the low table
@@ -181,11 +231,13 @@ def testColumn (words : Array PallasBaseField) (mix : ℕ) : Fq × Fq :=
 #guard
   let words : Array PallasBaseField := #[2 ^ 45 + 3 * 2 ^ 20 + 9, 7 * 2 ^ 240 + 2 ^ 21]
   (List.range 25).all fun mix =>
-    (weightColumns testRelation words testPoint)[mix]! = testColumn words mix
+    (weightColumns testRelation words testPoint).getD mix { constant := 0, root := 0 }
+      = testColumn words mix
 
 -- Some coefficients of that case are not zero, so the comparison is not of zeros.
 #guard
   let words : Array PallasBaseField := #[2 ^ 45 + 3 * 2 ^ 20 + 9, 7 * 2 ^ 240 + 2 ^ 21]
-  ((weightColumns testRelation words testPoint).toList.filter (· ≠ (0, 0))).length = 5
+  ((weightColumns testRelation words testPoint).toList.filter
+    (· ≠ { constant := 0, root := 0 })).length = 5
 
 end PQZcash.Hinoki.BitWeights

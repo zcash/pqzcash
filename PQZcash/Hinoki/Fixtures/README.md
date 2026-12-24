@@ -280,14 +280,19 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
   `Key.startOfBytes` decodes the proof for the key, checks the public inputs, and starts the
   circuit transcript, with BLAKE3 for the oracles (`Capture.keyStartAgreesWith`);
 - that the masked Pallas reduction for the key does what each run did
-  ([`../Pallas.lean`](../Pallas.lean), `Capture.pallasAgreesWith`). On the eight runs that got
-  past it, its transcript has the bytes that the run hashed, and its claim is the recorded one:
-  the constant, and each of the 143 weights of the pads. It refuses the two runs that the Rust
-  refused in that stage, one for a proof of work and one for a message that is not canonical,
-  each with a transcript that has all the bytes of that run's. The reduction also leaves a
-  weight for each witness slot, which no run records. The six runs that got through the bit
-  sumcheck record the claim that it ended with, and the weights are the ones that this claim is
-  about ([`../BitWeights.lean`](../BitWeights.lean), `Capture.slotWeightsAgree`).
+  ([`../Pallas.lean`](../Pallas.lean), `Capture.pallasAgreesWith`): `Key.pallasOfBytes` runs the
+  verifier on the bytes of the proof, through that stage. On the eight runs that got past it, its
+  transcript has the bytes that the run hashed, and its claim is the recorded one: the constant,
+  and each of the 143 weights of the pads. It refuses the two runs that the Rust refused in that
+  stage, one for a proof of work and one for a message that is not canonical, each with a
+  transcript that has all the bytes of that run's. The reduction also leaves a weight for each
+  witness slot, which no run records. The six runs that got through the bit sumcheck record the
+  claim that it ended with, and the weights are the ones that this claim is about
+  ([`../BitWeights.lean`](../BitWeights.lean), `Capture.slotWeightsAgree`);
+- that this comparison fails on a capture with one digit changed in something that it reads: the
+  constant of the recorded claim, the weight of a pad, the transcript's stream, and the value of
+  the bit sumcheck's weights. For the two runs that were refused, it fails on a stream that goes
+  on after the refusal.
 
 So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
 the key fixes, and `capture_instance`, which the kernel checks for each fixture against the

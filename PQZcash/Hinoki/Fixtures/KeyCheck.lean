@@ -53,6 +53,10 @@ It reads the whole file, and it exits with 1 if a check fails. The checks are:
   records. The weights that it leaves the witness slots are the ones that the claim of the run's
   bit sumcheck is about. It refuses the runs that the Rust refused in that stage, at the same
   byte.
+* That comparison fails on a capture that is changed in something that it reads
+  (`changedCaptures`): the constant of the recorded claim, the weight of a pad, a byte of the
+  transcript's stream, the value of the bit sumcheck's weights, and, for a run that was refused,
+  the place where the stream ends.
 
 It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
 its key, in the kernel, and the first check here compares that key with the file's. CI runs this
@@ -75,6 +79,29 @@ def recoveryFixtures : List (String × Capture) :=
     ("RejectedTrace", Fixtures.Recovery.RejectedTrace.capture),
     ("RejectedEquation", Fixtures.Recovery.RejectedEquation.capture),
     ("RejectedOpening", Fixtures.Recovery.RejectedOpening.capture)]
+
+/-- Captures that the comparison of the masked Pallas reduction has to refuse, each by what is
+changed in it: one hexadecimal digit of something that the comparison reads. A run that records a
+claim of the bit sumcheck has that claim's value changed too. -/
+def changedCaptures (c : Capture) : List (String × Capture) :=
+  let withClaim (change : PallasClaim → PallasClaim) : Capture :=
+    { c with claims := { c.claims with pallas := c.claims.pallas.map change } }
+  [("the constant of the recorded claim",
+      withClaim fun claim => { claim with announced := flipDigit claim.announced 0 }),
+    ("the weight of the last pad",
+      withClaim fun claim =>
+        { claim with weights := flipDigit claim.weights (claim.weights.length - 1) }),
+    ("the first byte of the transcript's stream",
+      { c with transcripts := c.transcripts.map fun t =>
+        { t with stream := flipDigit t.stream 0 } })]
+    ++ (c.claims.bits.map fun bits =>
+      ("the value of the bit sumcheck's weights",
+        { c with claims :=
+          { c.claims with bits := some { bits with weight := flipDigit bits.weight 0 } } })).toList
+
+/-- A capture whose transcripts each hashed one byte more. -/
+def longerStream (c : Capture) : Capture :=
+  { c with transcripts := c.transcripts.map fun t => { t with stream := t.stream ++ "00" } }
 
 /-- Print whether a check holds, and return whether it failed. -/
 def report (holds : Bool) (what : String) : IO Bool := do
@@ -159,6 +186,18 @@ def main (args : List String) : IO UInt32 := do
         "has the run's transcript and claim, and the slots' weights of its bit sumcheck"
       else if capture.entered .pallasReduction then "has the run's transcript and claim"
       else "is not reached, as in the run"
-    failed := (← report (pallasAgreesWith capture blake3Tables key)
+    -- `Capture.pallasAgreesWith`, in its two parts: the run is compared again below, with
+    -- captures that are changed.
+    let run := capture.pallasRun blake3Tables key
+    failed := (← report (capture.pallasMatches relation run)
       s!"{name}: the masked Pallas reduction for the key {pallas}") || failed
+    match run with
+    | some (.ok _) =>
+      for (what, changed) in changedCaptures capture do
+        failed := (← report (!changed.pallasMatches relation run)
+          s!"{name}: with {what} changed, the comparison fails") || failed
+    | some (.error _) =>
+      failed := (← report (!(longerStream capture).pallasMatches relation run)
+        s!"{name}: with a byte more in the transcript's stream, the comparison fails") || failed
+    | none => pure ()
   return if failed then 1 else 0
