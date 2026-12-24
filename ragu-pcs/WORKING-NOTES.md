@@ -10978,3 +10978,65 @@ does not have.
    over main's collision types, which record the queries.
 5. The policy for the pre-quantum spend limit, and the arguments for the SaplingToIronwood
    statement with it: Balance as before, and spend authority above the limit.
+
+## 2026-12-24: a simpler ρ for outputs, and what the Orchard keys' checks are for
+
+Nothing in this entry is in a page or in the model yet.
+
+### Decided (the user)
+
+- **The pre-quantum spend limit of the SaplingToIronwood statement is confirmed.**
+- **An output's ρ does not need the hash to the twist.** ρ is a Pallas base field element in one
+  place only, which is the input to Poseidon in the nullifier's derivation. Everywhere else it is
+  255 bits. So a ToIronwood output's ρ can be a value from `q_P` to `2^255 - 1`, which no existing
+  note has:
+  - `ToNonBase^Orchard(x) = q_P + (LEOS2IP(x) mod (2^255 - q_P))`;
+  - `H^ρ(pool^old, nf^old) = ToNonBase^Orchard(PRF^expand_{nf^old}([0x0E, pool^old]))`, where
+    `pool^old` is 0 for Sprout, 1 for Sapling, and 2 for Orchard; and
+  - `PRF^nfOrchard_nk(ρ) = PoseidonHash(nk, ρ mod q_P, floor(ρ / q_P))`. The third argument
+    chooses Poseidon's capacity element: `2^65` for 0, as now, and `LEOS2IP_32("Zcnf") * 2^32`
+    for 1.
+
+  The analysis of the hash to the twist is not needed any more.
+- **Where that work goes.** The pages and the model change in zcash/pqzcash#87. The Lean for the
+  hash to the twist is replaced in a pull request of its own. What CompElliptic gained for the
+  twist is reverted in a pull request there.
+- **Hardware wallets.** The statements for the Orchard protocol's keys are to support ZIP 2005's
+  `SoK^sk`, proved on the device, with a link commitment to `nk`, `ak`, and `rivk_legacy` as its
+  public input. Consensus has to verify that proof for Balance as well as for authority, where an
+  input is at an external address. The SaplingToIronwood statement does not need such support.
+
+### Checked
+
+- `0x0E` is not among the first bytes that the protocol specification lists for `PRF^expand`.
+- The specification's `PoseidonHash` has the capacity element `2^65`, so existing nullifiers do
+  not change.
+- The map from ρ to `(ρ mod q_P, floor(ρ / q_P))` is injective below `2^255`. The new range has
+  about `2^254` values.
+
+### What was learnt
+
+These are sketches. No one has checked them, and none is decided.
+
+- **`ivk_int` is binding against a discrete-logarithm-breaking adversary, and `ivk_ext` is not.**
+  The randomness of `ivk_int` is `H^rivk_int_{rivk_ext}(ak, nk)`, a hash of the commitment's own
+  message and of `rivk_ext`. For an existing key, `rivk_ext` is a hash of `sk` alone. So at an
+  internal address Balance needs only the check of `rivk_int`. At an external address it needs
+  all three derivations from `sk`, which also give the authority.
+- **A key could be anchored by a note at its internal address** (the user's argument). If the
+  tree had such a note at the cut-off, the key's `(ak, nk, rivk_ext)` was fixed while
+  `Commit^ivk` was binding, and `ivk_ext` is determined by it. So a lone key's external notes
+  could be recovered with Balance. For the Ironwood pool the note has to be under the root before
+  activation, since that pool still takes notes.
+- **The second input's slot could check the anchoring note**, under a mode bit, at the circuit's
+  present size. The slot's public nullifier cannot be left free.
+- **Authority in these forms is pre-quantum**: knowledge of `ask`. Whether a limit bounds it, as
+  for Sapling, is open.
+
+### Next
+
+1. The new ρ in the pages and the model, in zcash/pqzcash#87.
+2. The pull request that replaces the Lean for the hash to the twist.
+3. The pull request in CompElliptic.
+4. For the user to decide: the authority at an internal address, and whether to take up the
+   anchoring form. An issue for it is drafted and not filed.
