@@ -10986,6 +10986,13 @@ Nothing in this entry is in a page or in the model yet.
 ### Decided (the user)
 
 - **The pre-quantum spend limit of the SaplingToIronwood statement is confirmed.**
+- **Hardware wallets.** The statements for the Orchard protocol's keys are to support ZIP 2005's
+  `SoK^sk`, proved on the device, with a link commitment to `nk`, `ak`, and `rivk_legacy` as its
+  public input. Consensus has to verify that proof for Balance as well as for authority, where an
+  input is at an external address. The SaplingToIronwood statement does not need such support.
+
+### Candidate design (later rejected)
+
 - **An output's ρ does not need the hash to the twist.** ρ is a Pallas base field element in one
   place only, which is the input to Poseidon in the nullifier's derivation. Everywhere else it is
   255 bits. So a ToIronwood output's ρ can be a value from `q_P` to `2^255 - 1`, which no existing
@@ -11001,10 +11008,6 @@ Nothing in this entry is in a page or in the model yet.
 - **Where that work goes.** The pages and the model change in zcash/pqzcash#87. The Lean for the
   hash to the twist is replaced in a pull request of its own. What CompElliptic gained for the
   twist is reverted in a pull request there.
-- **Hardware wallets.** The statements for the Orchard protocol's keys are to support ZIP 2005's
-  `SoK^sk`, proved on the device, with a link commitment to `nk`, `ak`, and `rivk_legacy` as its
-  public input. Consensus has to verify that proof for Balance as well as for authority, where an
-  input is at an external address. The SaplingToIronwood statement does not need such support.
 
 ### Checked
 
@@ -11035,7 +11038,7 @@ These are sketches. No one has checked them, and none is decided.
 
 ### Next
 
-1. The new ρ in the pages and the model, in zcash/pqzcash#87.
+1. The new ρ in the pages and the model, in zcash/pqzcash#87 (not done: that design was rejected).
 2. The pull request that replaces the Lean for the hash to the twist.
 3. The pull request in CompElliptic.
 4. For the user to decide: the authority at an internal address, and whether to take up the
