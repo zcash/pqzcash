@@ -14,6 +14,7 @@ import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Pallas
 import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Relation.Bytes
+import PQZcash.Hinoki.Step
 import PQZcash.Hinoki.Verifier
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
@@ -204,6 +205,13 @@ assert_axioms PQZcash.Hinoki.Key.of_startOfBytes
 assert_axioms PQZcash.Hinoki.Key.statement_eq_of_start_eq
 assert_axioms PQZcash.Hinoki.Key.digest_eq_of_start_eq
 
+/-! ## The steps of a stage (`PQZcash/Hinoki/Step.lean`) -/
+
+-- A sequence of steps is taken apart, so that what a stage leaves can be stated of the stage
+-- itself.
+assert_axioms PQZcash.Hinoki.Step.result_bind
+assert_axioms PQZcash.Hinoki.Step.of_result_bind
+
 /-! ## The masked Pallas reduction (`PQZcash/Hinoki/Pallas.lean`) -/
 
 -- The third stage of the verifier, for a key: the equations batched, the masked gate sumcheck,
@@ -231,7 +239,6 @@ assert_axioms PQZcash.Hinoki.Pallas.eval_batchFrom
 -- the exchange collected are zero. The last two are about the step that the stage runs.
 assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_claim?
 assert_axioms PQZcash.Hinoki.Pallas.eval_claim_of_batch
-assert_axioms PQZcash.Hinoki.Pallas.Step.result_bind
 assert_axioms PQZcash.Hinoki.Pallas.claim?_of_finish
 assert_axioms PQZcash.Hinoki.Pallas.eval_of_finish
 

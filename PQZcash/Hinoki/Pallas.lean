@@ -1,4 +1,5 @@
 import PQZcash.Hinoki.Key
+import PQZcash.Hinoki.Step
 
 /-!
 # The masked Pallas reduction
@@ -365,11 +366,10 @@ structure Exchange where
   checks : Array Affine
 
 /-- A step of the exchange. It goes on with a new state, or it refuses, and a refusal is the state
-where it stopped. -/
-abbrev Step := StateT Exchange (ExceptT Exchange Blake3Comp)
+where it stopped (`PQZcash/Hinoki/Step.lean`). -/
+abbrev Step := Hinoki.Step Exchange
 
-/-- Refuse, at the state as it is. -/
-def refuse {α : Type} : Step α := do throw (← get)
+open PQZcash.Hinoki.Step (refuse)
 
 /-- Read a Pallas message: 32 bytes that are the canonical encoding of a field element, which the
 transcript absorbs (`read`). -/
@@ -623,56 +623,10 @@ def finish (value : Affine) : Step Claim := do
   if e.layout.batched then checkBatchedProducts
   batchChecks value e.layout.words
 
-/-! ## Running a step
+/-! ## What the end of the exchange leaves
 
-A step runs from a state of the exchange, against fixed oracles. `Step.result` is what it
-leaves, and the lemmas here take a sequence of steps apart, so that what a step leaves can be
-stated of the step itself and not only of what it calls. -/
-
-/-- What a step leaves from a state of the exchange, against fixed oracles: its result with the
-new state, or the state where it was refused. -/
-def Step.result {α : Type} (step : Step α) (O : blake3.Tables) (e : Exchange) :
-    Except Exchange (α × Exchange) :=
-  ((step.run e).run).runTables O
-
-/-- A step that only returns leaves the state as it is. -/
-theorem Step.result_pure {α : Type} (a : α) (O : blake3.Tables) (e : Exchange) :
-    (Pure.pure a : Step α).result O e = .ok (a, e) := rfl
-
-/-- Reading the state returns it and leaves it. -/
-theorem Step.result_get (O : blake3.Tables) (e : Exchange) :
-    (get : Step Exchange).result O e = .ok (e, e) := rfl
-
-/-- A refusal is the state as it is. -/
-theorem Step.result_refuse {α : Type} (O : blake3.Tables) (e : Exchange) :
-    (refuse : Step α).result O e = .error e := rfl
-
-/-- Two steps in sequence: the second runs from the state that the first leaves, and a refusal
-of the first is a refusal of both. -/
-theorem Step.result_bind {α β : Type} (step : Step α) (next : α → Step β) (O : blake3.Tables)
-    (e : Exchange) :
-    (step >>= next).result O e
-      = match step.result O e with
-        | .ok (a, e') => (next a).result O e'
-        | .error stopped => .error stopped := by
-  show (((step.run e).run >>= ExceptT.bindCont fun p => (next p.1).run p.2) :
-    Blake3Comp _).runTables O = _
-  rw [runTables_bind]
-  unfold Step.result
-  cases ((step.run e).run).runTables O with
-  | ok p => rfl
-  | error stopped => rfl
-
-/-- If two steps in sequence accept, the first accepts, and the second accepts from the state
-that the first leaves. -/
-theorem Step.of_result_bind {α β : Type} {step : Step α} {next : α → Step β} {O : blake3.Tables}
-    {e last : Exchange} {b : β} (h : (step >>= next).result O e = .ok (b, last)) :
-    ∃ a e', step.result O e = .ok (a, e') ∧ (next a).result O e' = .ok (b, last) := by
-  rw [Step.result_bind] at h
-  split at h
-  · rename_i a e' hstep
-    exact ⟨a, e', hstep, h⟩
-  · exact absurd h (by simp)
+`Step.result` is what a step leaves from a state of the exchange, against fixed oracles
+(`PQZcash/Hinoki/Step.lean`). -/
 
 /-- What an accepted last challenge leaves: there is a challenge `eta` for which the claim is
 the batch of `value` and of the forms that the exchange collected. -/
