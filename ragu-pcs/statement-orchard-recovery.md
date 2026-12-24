@@ -18,18 +18,24 @@ count. [What is not settled](#what-is-not-settled) lists the points that are ope
 ## The mechanism
 
 The pool's tree is [rehashed once](commitment-tree-hash.md), after the Orchard pool has been *closed
-to note creation*. A leaf of the rehashed tree holds a note commitment, with the note's ephemeral
-key and the first 52 bytes of its ciphertext, as for Sapling:
+to note creation*. A leaf of the rehashed tree holds a note commitment, with the note's $\text{ρ}$,
+its ephemeral key, and the first 52 bytes of its ciphertext:
 
 $$
 \begin{array}{l}
-\mathsf{MerkleLeafHash^{Orchard}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}) = \\
-\qquad \mathsf{MerkleRehash^{Orchard}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C})
+\mathsf{MerkleLeafHash^{Orchard}}(\mathsf{pos}, \mathsf{cm}, \text{ρ}, \mathsf{ephemeralKey}, \mathsf{C}) = \\
+\qquad \mathsf{MerkleRehash^{Orchard}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{I2LEOSP}_{256}(\text{ρ}) \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C})
 \end{array}
 $$
 
 Here $\mathsf{C}$ is the first 52 bytes of the note's ciphertext. $\mathsf{MerkleRehash}$ and
 $\textsf{LEAF\_TAG}$ are as on the [commitment tree's page](commitment-tree-hash.md).
+
+A note's $\text{ρ}$ is the nullifier that the note's action revealed, so it is on the chain beside
+the commitment, and the rehashing takes it from there. The Sapling pool's leaf has the same contents
+without it, since a Sapling note does not have a $\text{ρ}$ of that kind. The
+[IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s leaf holds a note's commitment and its
+$\text{ρ}$, so this leaf is that one with the ciphertext's part added.
 
 The statement derives the ciphertext's key from an incoming viewing key, decrypts the 52 bytes,
 computes the diversified base from the diversifier that they hold, and accepts only if the note that
@@ -42,11 +48,12 @@ mean](recovery-security.md#what-closing-a-pool-has-to-mean) explains.
 ## The statement
 
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash), and the
-functions $\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, and
-$\mathsf{H^{rivk\_int}_{rivk\_ext}}$ are those that ZIP 2005 defines or imports. Inputs are indexed
-by $i \in \{0, 1\}$. The statement does not have any outputs. The value that it takes out of the
-pool is public. Where that value goes into the Ironwood pool, an IronwoodJoinSplit in the same
-transaction [makes the notes that receive
+functions $\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$,
+$\mathsf{H^{rivk\_int}_{rivk\_ext}}$, $\mathsf{H^{\text{ψ},Orchard}_{rseed}}$,
+$\mathsf{H^{esk,Orchard}_{rseed}}$, and $\mathsf{Derive\_rcm^{Orchard}_{rseed}}$ are those that ZIP
+2005 defines or imports. Inputs are indexed by $i \in \{0, 1\}$. The statement does not have any
+outputs. The value that it takes out of the pool is public. Where that value goes into the Ironwood
+pool, an IronwoodJoinSplit in the same transaction [makes the notes that receive
 it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Orchard}}$ is
 the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Orchard}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
@@ -115,11 +122,11 @@ $$
 \wedge\; \text{let } \mathsf{g_d}^{\mathsf{old}}_i = \mathsf{DiversifyHash^{Orchard}}(\mathsf{d}_i) \\
 \wedge\; \text{let } \mathsf{pk_d}^{\mathsf{old}}_i = [\mathsf{ivk}_i]\, \mathsf{g_d}^{\mathsf{old}}_i \\
 \wedge\; \text{let } \underline{\text{ρ}}^{\mathsf{old}}_i = \mathsf{I2LEOSP}_{256}(\text{ρ}^{\mathsf{old}}_i) \\
-\wedge\; \text{let } \text{ψ}^{\mathsf{old}}_i = \mathsf{ToBase^{Orchard}}\big(\mathsf{PRF^{expand}_{rseed^{old}_\mathit{i}}}([\mathtt{0x09}] \,||\, \underline{\text{ρ}}^{\mathsf{old}}_i)\big) \\
-\wedge\; \text{let } \mathsf{rcm}^{\mathsf{old}}_i = \mathsf{ToScalar^{Orchard}}\big(\mathsf{PRF^{expand}_{rseed^{old}_\mathit{i}}}([\mathtt{0x05}] \,||\, \underline{\text{ρ}}^{\mathsf{old}}_i)\big) \\
+\wedge\; \text{let } \text{ψ}^{\mathsf{old}}_i = \mathsf{H^{\text{ψ},Orchard}_{rseed^{old}_\mathit{i}}}(\underline{\text{ρ}}^{\mathsf{old}}_i) \\
+\wedge\; \text{let } \mathsf{rcm}^{\mathsf{old}}_i = \mathsf{Derive\_rcm^{Orchard}_{rseed^{old}_\mathit{i}}}\big(\mathtt{0x02}, \mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{old}}_i), \mathsf{v}^{\mathsf{old}}_i, \underline{\text{ρ}}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i\big) \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Orchard}_{rcm^{old}_\mathit{i}}}\big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{old}}_i), \mathsf{v}^{\mathsf{old}}_i, \text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i\big) \\
 \wedge\; \mathsf{cm}^{\mathsf{old}}_i \neq \bot \\
-\wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Orchard}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
+\wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Orchard}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \text{ρ}^{\mathsf{old}}_i, \mathsf{repr}_{\mathbb{P}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
 \wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Orchard}} \\
 \qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{DeriveNullifier_{nk}}(\text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i, \mathsf{cm}^{\mathsf{old}}_i)
@@ -189,7 +196,9 @@ and not in the rehashed one.
 The first diagram is of one input. It starts from $\mathsf{nk}$ and the two incoming viewing keys,
 which the second diagram derives. A label on a line into a conditional value is the condition under
 which the line applies. An input's $\text{ρ}$ is an auxiliary input, since it is not in the note's
-ciphertext.
+ciphertext, and the leaf's hash takes it. The $\mathsf{Orchard}$ superscripts on
+$\mathsf{H^{\text{ψ},Orchard}}$, $\mathsf{Derive\_rcm^{Orchard}}$, and
+$\mathsf{MerkleLeafHash^{Orchard}}$ are omitted.
 
 ```mermaid
 graph BT
@@ -204,9 +213,9 @@ graph BT
   subgraph Input["<div style='margin:1.1em;font-size:20px'><b>OrchardRecovery per-input</b></div>"]
     direction BT
     rho([#8239;ρ#8239;])
-    Hpsi["PRF<sup>expand</sup>［0x09］"]:::func
+    Hpsi["H<sup>ψ</sup>"]:::func
     psi([#8239;ψ#8239;])
-    Hrcm["PRF<sup>expand</sup>［0x05］"]:::func
+    Hrcm["Derive_rcm"]:::func
     rcm([rcm])
     rseed([rseed])
     ivk_int([ivk_int])
@@ -239,10 +248,11 @@ graph BT
     top2( ):::spacer
     rho --> DeriveNullifier
     rho ===> Hpsi
-    rseed ===> Hpsi
+    rseed ==> Hpsi
+    rseed ~~~ ivkmul
     Hpsi ==> psi
     rho ===> Hrcm
-    rseed ===> Hrcm
+    rseed ==> Hrcm
     psi --> DeriveNullifier
     psi --> NoteCommit
     Hrcm ==> rcm
@@ -272,9 +282,11 @@ graph BT
     nk --> DeriveNullifier
     cm --> DeriveNullifier
     DeriveNullifier --> nf
+    pos ~~~ dummy( ):::spacer
     pos ==> Path
     pos ==> Leaf
     cm ===> Leaf
+    rho ==> Leaf
     C ==> Leaf
     epk ==> Leaf
     Leaf ==> leaf
@@ -286,7 +298,9 @@ graph BT
   end
 ```
 
-The second diagram is of the keys, which the statement derives once, as the IronwoodJoinSplit does.
+The second diagram is of the keys, which the statement derives once. This is identical to the [key
+derivation for the IronwoodJoinSplit
+statement](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit-statement).
 $(\mathsf{ak}, \mathsf{nk})$ stands for the two together, as $\mathsf{H^{rivk\_int}}$ and
 $\mathsf{Commit^{ivk}}$ take them.
 
@@ -332,7 +346,7 @@ graph BT
     ak --> fvk
     fvk --> Cint
     fvk ==> Hint
-    rivk_ext ==> Hint
+    rivk_ext ===> Hint
     Hint ==> rivk_int
     rivk_int --> Cint
     Cint --> ivk_int
@@ -366,10 +380,19 @@ graph BT
 - **The diversified base.** $\mathsf{g_d}$ is computed from the plaintext's diversifier, for the
   reason under [Pinning the diversified base](#pinning-the-diversified-base).
 - **$\text{ρ}$.** An Orchard note's $\text{ρ}$ is not in its ciphertext: it is the nullifier that
-  the note's action revealed. So it is an auxiliary input. It is in the commitment's message, and
-  in the hashes that give $\text{ψ}$ and $\mathsf{rcm}$.
-- **The commitment's randomness.** $\text{ψ}$ and $\mathsf{rcm}$ are derived from
-  $\mathsf{rseed}$ and $\text{ρ}$ as Orchard derives them, and not as ZIP 2005 does.
+  the note's action revealed. So it is an auxiliary input, and the leaf holds it. It is in the
+  commitment's message, and in the hashes that give $\text{ψ}$ and $\mathsf{rcm}$. If the leaf did
+  not hold it, a spender could choose it, and each value of it would be one more opening to try for
+  a leaf. Such a trial is as unlikely to succeed as a trial of another key, so that freedom would
+  not be known to break anything. But a spender of a Sapling note does not have that freedom. With
+  $\text{ρ}$ pinned, the two statements' arguments have one form: a note is a function of the key
+  and the leaf.
+- **The commitment's randomness.** $\text{ψ}$ and $\mathsf{rcm}$ are derived from $\mathsf{rseed}$
+  and $\text{ρ}$ as Orchard derives them. $\mathsf{Derive\_rcm^{Orchard}}$ with lead byte
+  $\mathtt{0x02}$ is that derivation of $\mathsf{rcm}$: $\mathsf{ToScalar^{Orchard}}$ of
+  $\mathsf{PRF^{expand}_{rseed}}([\mathtt{0x05}] \,||\, \underline{\text{ρ}})$, which does not use
+  the function's other arguments. ZIP 2005's own derivation, for lead byte $\mathtt{0x03}$, hashes
+  the whole note.
 - **The path.** An input of value zero needs no path, as in the IronwoodJoinSplit.
 - **The nullifier** is the Orchard pool's own, in the pool's own nullifier set, so that a note
   spent before the pool was closed to note creation cannot be recovered as well.
@@ -381,10 +404,10 @@ graph BT
 
 Decryption fixes $\mathsf{rseed}$ and $\mathsf{v}$, but for a fixed $\mathsf{ivk}$ a free
 $\mathsf{g_d}$ still changes the commitment's opening without changing $\mathsf{rcm}$. So
-$\mathsf{g_d}$ has to be pinned. With it pinned, a note is a function of $\mathsf{ivk}$, the
-ciphertext, and $\text{ρ}$, so each query to the hash that gives $\mathsf{rcm}$ has one opening to
-try. With it free, an opening is a claw between that hash and Sinsemilla's part of the commitment,
-and the argument would need an assumption about the second.
+$\mathsf{g_d}$ has to be pinned. With it pinned, a note is a function of $\mathsf{ivk}$ and the
+leaf, so each candidate key has one opening to try. With it free, an opening is a claw between that
+hash and Sinsemilla's part of the commitment, and the argument would need an assumption about the
+second.
 
 **By the diversifier**, which is the statement's way. The plaintext's diversifier gives the base:
 
@@ -404,7 +427,7 @@ diversified base:
 
 $$
 \begin{array}{l}
-\{\;\,   \text{let } \mathsf{esk}_i = \mathsf{ToScalar^{Orchard}}\big(\mathsf{PRF^{expand}_{rseed^{old}_\mathit{i}}}([\mathtt{0x04}] \,||\, \underline{\text{ρ}}^{\mathsf{old}}_i)\big) \\
+\{\;\,   \text{let } \mathsf{esk}_i = \mathsf{H^{esk,Orchard}_{rseed^{old}_\mathit{i}}}(\underline{\text{ρ}}^{\mathsf{old}}_i) \\
 \wedge\; \mathsf{epk}_i = [\mathsf{esk}_i]\, \mathsf{g_d}^{\mathsf{old}}_i
 \;\}
 \end{array}
@@ -438,13 +461,12 @@ statement's argument for [its own such
 notes](statement-sapling-recovery.md#notes-that-a-receiver-would-reject).
 
 **Balance.** A note's commitment was made by an Action statement that also committed its value, so
-the value that the commitment opens to was taken from the sender. While notes could be added,
-nobody could open the commitment in two ways, so the opening that the sender knew is the only one
-that any ciphertext made then can decrypt to. After that the leaf's bytes are fixed, and another
-opening needs a candidate key and a candidate $\text{ρ}$ whose one note happens to open the
-commitment. None of this uses a check that a receiver makes and the statement does not. So a note
-that the statement accepts is spent for the value that was committed, whether a receiver would
-have accepted it or not.
+the value that the commitment opens to was taken from the sender. While notes could be added, nobody
+could open the commitment in two ways, so the opening that the sender knew is the only one that any
+ciphertext made then can decrypt to. After that the leaf's bytes are fixed, and another opening
+needs a candidate key whose one note happens to open the commitment. None of this uses a check that
+a receiver makes and the statement does not. So a note that the statement accepts is spent for the
+value that was committed, whether a receiver would have accepted it or not.
 
 It is spent once, and here the argument differs from Sapling's. The opening fixes
 $\mathsf{pk_d}$ and $\mathsf{g_d}$ and so $\mathsf{ivk}$. That does not fix $\mathsf{nk}$ by a
@@ -457,13 +479,13 @@ $\mathsf{ivk}$.
 $\mathsf{ivk}$ of the address in the commitment. That is the same for a note that a receiver would
 reject. Its sender knows the note and not the recipient's $\mathsf{sk}$.
 
-**Spendability.** Faerie Gold needs two notes that a receiver accepted, and a note that the
-receiver rejected is not one of them. A roadblock needs the adversary's note to have the nullifier
-of a receiver's valid note. An Orchard note's $\text{ρ}$ is the nullifier that its action
-revealed, and consensus kept those distinct, so two leaves hold notes of different $\text{ρ}$. A
-collision between their nullifiers had to be arranged when the notes were made, while discrete
-logarithms were hard, against Orchard's own argument for its nullifiers. The same leaf under
-another key or another $\text{ρ}$ is a second opening, which is Balance's case above.
+**Spendability.** Faerie Gold needs two notes that a receiver accepted, and a note that the receiver
+rejected is not one of them. A roadblock needs the adversary's note to have the nullifier of a
+receiver's valid note. An Orchard note's $\text{ρ}$ is the nullifier that its action revealed, and
+consensus kept those distinct, so two leaves hold notes of different $\text{ρ}$. A collision between
+their nullifiers had to be arranged when the notes were made, while discrete logarithms were hard,
+against Orchard's own argument for its nullifiers. The same leaf under another key is a second
+opening, which is Balance's case above.
 
 What does change is that a recipient can spend a note that their wallet never counted. The value
 is theirs: it was committed to their address. The pool's balance is unaffected, since the value
@@ -499,13 +521,13 @@ each.
 |---|---|---|
 | The keys, once | <!--fig:ijs_ops_keys-->four BLAKE2b compressions ($\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, $\mathsf{H^{rivk\_int}}$); 51 Sinsemilla chunks; two fixed-base multiplications ($[\mathsf{ask}]\, \mathcal{G}$ and $\mathsf{Commit^{ivk}}$'s randomness); four reductions of hash outputs<!--/fig--> | <!--fig:orchard_recovery_keys_digits-->232,990<!--/fig--> |
 | The second incoming viewing key | <!--fig:ijs_ops_second_ivk-->one fixed-base multiplication<!--/fig--> | <!--fig:orchard_recovery_second_ivk_digits-->17,272<!--/fig--> |
-| An input, but for its path (each of two) | <!--fig:orchard_recovery_ops_input-->six BLAKE2b compressions ($\text{ψ}$, $\mathsf{rcm}$, the ciphertext's key, and three for $\mathsf{DiversifyHash}$); one ChaCha20 block; 109 Sinsemilla chunks; two fixed-base multiplications ($\mathsf{NoteCommit}$'s randomness and the nullifier's); two variable-base multiplications ($[\mathsf{ivk}]\, \mathsf{g_d}$ and $[\mathsf{ivk}]\, \mathsf{epk}$); one Poseidon over Pallas's base field, the nullifier's; two complete additions (of $\mathsf{cm}$ in the nullifier, and in $\mathsf{DiversifyHash}$); four reductions of hash outputs; 106 other multiplications over Pallas's base field ($\mathsf{DiversifyHash}$'s two maps and isogenies); three field elements' bits (two points' encodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:orchard_recovery_input_digits-->702,696<!--/fig--> |
+| An input, but for its path (each of two) | <!--fig:orchard_recovery_ops_input-->six BLAKE2b compressions ($\text{ψ}$, $\mathsf{rcm}$, the ciphertext's key, and three for $\mathsf{DiversifyHash}$); one ChaCha20 block; 109 Sinsemilla chunks; two fixed-base multiplications ($\mathsf{NoteCommit}$'s randomness and the nullifier's); two variable-base multiplications ($[\mathsf{ivk}]\, \mathsf{g_d}$ and $[\mathsf{ivk}]\, \mathsf{epk}$); one Poseidon over Pallas's base field, the nullifier's; two complete additions (of $\mathsf{cm}$ in the nullifier, and in $\mathsf{DiversifyHash}$); four reductions of hash outputs; 106 other multiplications over Pallas's base field ($\mathsf{DiversifyHash}$'s two maps and isogenies); three field elements' bits (two points' encodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:orchard_recovery_input_digits-->713,912<!--/fig--> |
 | An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:orchard_recovery_path_digits-->158,993<!--/fig--> |
 | Balance | a range check of each of the three values | <!--fig:orchard_recovery_balance_digits-->66<!--/fig--> |
 | Dummy inputs, points of the curve, and canonical $\text{ρ}$ | <!--fig:orchard_recovery_check_mults-->11<!--/fig--> field multiplications: one for $\mathsf{ak}$, and five for each input's path and ephemeral key; and a range check of each input's $\text{ρ}$ | <!--fig:orchard_recovery_checks_digits-->1,105<!--/fig--> |
-| **Total** | | <!--fig:orchard_recovery_total_digits-->1,974,810<!--/fig--> |
+| **Total** | | <!--fig:orchard_recovery_total_digits-->1,997,242<!--/fig--> |
 
-That is <!--fig:orchard_recovery_over_ijs_pct-->88<!--/fig-->% of the IronwoodJoinSplit's digits.
+That is <!--fig:orchard_recovery_over_ijs_pct-->89<!--/fig-->% of the IronwoodJoinSplit's digits.
 
 The counts are first ones, and several rest on choices that are not final:
 
@@ -516,8 +538,11 @@ The counts are first ones, and several rest on choices that are not final:
   field, and <!--fig:diversify_hash_map_mults-->52<!--/fig--> field multiplications for each of its
   two maps with their isogenies, a count by hand from the specification's algorithm. No gadget for
   it has been written.
-- **The ChaCha20 block**, **the leaf's hash**, and **the path** are as on the
-  [SaplingRecovery statement's page](statement-sapling-recovery.md#what-the-model-charges).
+- **The ChaCha20 block** and **the path** are as on the [SaplingRecovery statement's
+  page](statement-sapling-recovery.md#what-the-model-charges).
+- **The leaf's hash** is charged as a message of the tree's hash: the commitment, $\text{ρ}$, the
+  ephemeral key, and 52 bytes. That is <!--fig:ciphertext_rho_leaf_blake3_calls-->three<!--/fig-->
+  compressions of BLAKE3.
 - **Not counted**: a point's encoding beyond its coordinate's bits, which is the sign of its other
   coordinate.
 

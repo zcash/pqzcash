@@ -219,11 +219,10 @@ not the whole note, and ZIP 2005's argument does not apply as it stands. The for
 ciphertext restores it.
 
 - **Note binding.** Decryption under a candidate key fixes $\mathsf{rseed}$, the value, and the
-  diversifier. The diversified base is computed from the diversifier, and the transmission key
-  from the base and the key. That leaves $\text{ρ}$, which an Orchard plaintext does not hold. So
-  the note is a function of the key, the ciphertext, and $\text{ρ}$: each query to the hash that
-  gives $\mathsf{rcm}$ has one opening, which matches the commitment with probability
-  $1 / r_{\mathbb{P}}$.
+  diversifier. The diversified base is computed from the diversifier, and the transmission key from
+  the base and the key. That leaves $\text{ρ}$, which an Orchard plaintext does not hold, and the
+  leaf holds it. So the note is a function of the key and the leaf: each candidate key has one
+  opening, which matches the commitment with probability $1 / r_{\mathbb{P}}$.
 - **Why the base is pinned.** With the base free, the adversary can vary Sinsemilla's part of the
   commitment inside one query. An opening is then a claw between the hash and that part, at about
   the square root of the group's order, and the argument would need an assumption about

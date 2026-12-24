@@ -2636,6 +2636,7 @@ class Op(enum.Enum):
     JUBJUB_DOUBLING = "a single doubling on Jubjub"
     JUBJUB_MULT = "a multiplication over Jubjub's base field"
     CIPHERTEXT_LEAF = "the hash of a leaf that holds a commitment with the start of its ciphertext"
+    CIPHERTEXT_RHO_LEAF = "the hash of such a leaf that holds the note's rho as well"
     FROZEN_PATH = "a Merkle path in a frozen tree"
     FROZEN_PATH_BARE = "a Merkle path in a frozen tree, from a leaf that is not hashed"
     LIVE_PATH = "a Merkle path in a tree that still grows"
@@ -3456,11 +3457,16 @@ MESSAGES = {
     # The leaf does not hold a digest of the ciphertext's other bytes, which would be a third
     # compression of BLAKE3.
     "ciphertext_leaf": (0, 2, 52, 0),
+    # The same with the note's rho, as the OrchardRecovery statement's leaf holds it: 148 bytes,
+    # which is three compressions of BLAKE3, and two of BLAKE2b-384.
+    "ciphertext_rho_leaf": (0, 3, 52, 0),
 }
 
-# Zoodles's own messages: all but the rehashed tree's leaf with a ciphertext, which the
+# Zoodles's own messages: all but the rehashed trees' leaves with a ciphertext, which the
 # recovery statements hash.
-ZOODLES_MESSAGES = tuple(name for name in MESSAGES if name != "ciphertext_leaf")
+ZOODLES_MESSAGES = tuple(
+    name for name in MESSAGES if name not in ("ciphertext_leaf", "ciphertext_rho_leaf")
+)
 
 
 def digest_bytes(hp):
@@ -3509,6 +3515,8 @@ def study_piop(hp, *names, times=1):
 assert [study_calls(HashPolicy.BLAKE3, name) for name in ZOODLES_MESSAGES] == [1, 1, 1, 1, 2]
 assert study_calls(HashPolicy.BLAKE3, "ciphertext_leaf") == 2
 assert study_calls(LEVEL3_BLAKE2B, "ciphertext_leaf") == 1
+assert study_calls(HashPolicy.BLAKE3, "ciphertext_rho_leaf") == 3
+assert study_calls(LEVEL3_BLAKE2B, "ciphertext_rho_leaf") == 2
 
 
 def cap_limbs(hp):
@@ -3922,6 +3930,7 @@ def ops_kishu(part, route, hp):
     mult_digits, mult_piop = MULT_ROUTES[route]
     fixed = part.get(Op.FIXED_BASE, 0) + part.get(Op.FIXED_BASE_JUBJUB, 0)
     chunks, leaves = part.get(Op.PEDERSEN_CHUNK, 0), part.get(Op.CIPHERTEXT_LEAF, 0)
+    rho_leaves = part.get(Op.CIPHERTEXT_RHO_LEAF, 0)
     frozen, live = part.get(Op.FROZEN_PATH, 0), part.get(Op.LIVE_PATH, 0)
     bare = part.get(Op.FROZEN_PATH_BARE, 0)
     values, elements = part.get(Op.RANGE_VALUE, 0), part.get(Op.RANGE_FIELD, 0)
@@ -3932,6 +3941,7 @@ def ops_kishu(part, route, hp):
         + fixed * sum(n * selection(w)[0] for w, n in widths.items())
         + chunks * selection(PEDERSEN_CHUNK_BITS)[0]
         + (leaves * study_cost(field, hp, "ciphertext_leaf") if leaves else 0)
+        + (rho_leaves * study_cost(field, hp, "ciphertext_rho_leaf") if rho_leaves else 0)
         + (frozen * recovery_path(field, hp) if frozen else 0)
         + (bare * recovery_path(field, hp, False) if bare else 0)
         + (live * ironwood_joinsplit_path(field, hp) if live else 0)
@@ -3944,6 +3954,7 @@ def ops_kishu(part, route, hp):
         *((fixed * n, selection(w)[1]) for w, n in widths.items()),
         (chunks, selection(PEDERSEN_CHUNK_BITS)[1]),
         study_piop(hp, "ciphertext_leaf", times=leaves),
+        study_piop(hp, "ciphertext_rho_leaf", times=rho_leaves),
         (
             frozen * (RECOVERY_PATH_HASHES - cap)
             + bare * (RECOVERY_PATH_HASHES - 1 - cap)
@@ -3987,6 +3998,7 @@ def ops_units(part, field, hp):
         return ops_kishu(part, kishu_route(field), hp)[0]
     fixed = part.get(Op.FIXED_BASE, 0) + part.get(Op.FIXED_BASE_JUBJUB, 0)
     chunks, leaves = part.get(Op.PEDERSEN_CHUNK, 0), part.get(Op.CIPHERTEXT_LEAF, 0)
+    rho_leaves = part.get(Op.CIPHERTEXT_RHO_LEAF, 0)
     if field in AND_LOGIC_ARITHS:
         widths = and_logic_widths(field)
         selections = fixed * sum(
@@ -4010,6 +4022,7 @@ def ops_units(part, field, hp):
         * jubjub_mult(field)
         + selections
         + (leaves * study_cost(field, hp, "ciphertext_leaf") if leaves else 0)
+        + (rho_leaves * study_cost(field, hp, "ciphertext_rho_leaf") if rho_leaves else 0)
         + (frozen * recovery_path(field, hp) if frozen else 0)
         + (bare * recovery_path(field, hp, False) if bare else 0)
         + (live * ironwood_joinsplit_path(field, hp) if live else 0)
@@ -4179,6 +4192,7 @@ OP_NOUNS = {  # an operation in a table's cell: one of it, and several
     ),
     Op.RANGE_FIELD: ("field element's bits", "field elements' bits"),
     Op.CIPHERTEXT_LEAF: ("hash of the leaf", "hashes of leaves"),
+    Op.CIPHERTEXT_RHO_LEAF: ("hash of the leaf", "hashes of leaves"),
 }
 NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
@@ -4427,7 +4441,8 @@ DIVERSIFY_HASH = {
 #   - DiversifyHash of the decrypted diversifier;
 #   - three values as a field element's bits: the encodings of the ephemeral key and of the
 #     shared secret, and the commitment's coordinate in the leaf;
-#   - the leaf's hash, and the path from it in the model's frozen tree.
+#   - the hash of the leaf, which holds the note's rho as well as what a Sapling leaf holds,
+#     and the path from it in the model's frozen tree.
 # The checks are that ak is not the identity; for each input, the dummy note's condition and
 # that the ephemeral key is a point of the curve and not the identity; and each input's
 # canonical rho.
@@ -4450,7 +4465,7 @@ ORCHARD_RECOVERY_PARTS = {
                     Op.ADDITION: 1,  # of cm, in the nullifier
                     Op.REDUCTION: 2,
                     Op.RANGE_FIELD: 3,
-                    Op.CIPHERTEXT_LEAF: 1,
+                    Op.CIPHERTEXT_RHO_LEAF: 1,
                 },
             ),
             (1, DIVERSIFY_HASH),
@@ -14214,6 +14229,10 @@ def define_figures():
     fig(
         "ciphertext_leaf_blake3_calls",
         NUMBER_WORDS[study_calls(HashPolicy.BLAKE3, "ciphertext_leaf")],
+    )
+    fig(
+        "ciphertext_rho_leaf_blake3_calls",
+        NUMBER_WORDS[study_calls(HashPolicy.BLAKE3, "ciphertext_rho_leaf")],
     )
     fig("sapling_recovery_chacha20_digits", fmt(CHACHA20_BITS))
     fig("sapling_recovery_blake2s_digits", fmt(BLAKE2S_BITS))
