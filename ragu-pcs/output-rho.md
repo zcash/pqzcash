@@ -1,12 +1,12 @@
-# ρ for outputs of the ToIronwood statements
+# ρ for outputs of the recovery statements
 
 The [IronwoodJoinSplit](statement-ironwood-joinsplit.md) takes an output's $\text{ρ}$ to be an
 input's nullifier. That makes each output's $\text{ρ}$ unique, since a nullifier is revealed once,
 and unique $\text{ρ}$ values are what prevents two valid notes from sharing a nullifier.
 
-The [SproutToIronwood](statement-sprout-recovery.md),
-[SaplingToIronwood](statement-sapling-recovery.md), and
-[OrchardToIronwood](statement-orchard-recovery.md) statements spend notes of other pools, whose
+The [SproutRecovery](statement-sprout-recovery.md),
+[SaplingRecovery](statement-sapling-recovery.md), and
+[OrchardRecovery](statement-orchard-recovery.md) statements spend notes of other pools, whose
 nullifiers are in other nullifier sets. Their outputs take $\text{ρ}$ from the input's nullifier by
 a hash to the x-coordinates of the quadratic twist of Pallas:
 
@@ -200,12 +200,12 @@ following, with no discrete logarithm found:
    with the same contents. The second has Orchard's derivations, which the Ironwood Action circuit
    accepts. The two have the same nullifier.
 2. Spend the second in an Ironwood Action. Its output has that nullifier as its $\text{ρ}$.
-3. Later, spend the first by OrchardToIronwood. If that statement took $\text{ρ}$ to be the
+3. Later, spend the first by OrchardRecovery. If that statement took $\text{ρ}$ to be the
    nullifier, its output would have the same $\text{ρ}$.
 4. Make the two outputs the same otherwise, and pay both to one recipient. They are two valid
    notes with one nullifier, so only one can be spent.
 
-Between an input of the IronwoodJoinSplit and one of OrchardToIronwood there is no such case: the
+Between an input of the IronwoodJoinSplit and one of OrchardRecovery there is no such case: the
 two statements derive $\mathsf{rcm}$ with different first bytes, so the same contents do not give
 the same nullifier.
 
@@ -253,7 +253,7 @@ candidates and the isogeny's x-coordinate.
 - **The gadget.** The simplified SWU map's candidates and the isogeny are also what
   $\mathsf{DiversifyHash^{Orchard}}$ needs in a circuit, with the other candidate taken. One gadget
   is to serve both.
-- **The argument**, which is [sketched](toironwood-security.md) and not proved.
+- **The argument**, which is [sketched](recovery-security.md) and not proved.
 
 ## References
 

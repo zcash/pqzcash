@@ -1,6 +1,6 @@
-# The SproutToIronwood statement
+# The SproutRecovery statement
 
-The SproutToIronwood statement spends notes of the Sprout pool without relying for its security on
+The SproutRecovery statement spends notes of the Sprout pool without relying for its security on
 the hardness of finding discrete logarithms. Sprout's keys, note commitments, and nullifiers are all
 made with SHA-256, so the statement needs nothing from Sprout that an attack on discrete logarithms
 would break.
@@ -30,7 +30,7 @@ gives them, which is how implementations take it. The protocol specification typ
 nullifier as a sequence of bits and encodes it as bytes without giving the order. That is an
 error in the specification, which will be corrected to the type used here.
 
-A valid instance of a SproutToIronwood statement assures that given a primary input:
+A valid instance of a SproutRecovery statement assures that given a primary input:
 
 $$
 \begin{array}{rl}
@@ -97,7 +97,7 @@ the Ironwood pool here. Their sum is the net value that leaves the shielded pool
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
-## Flow diagram for the SproutToIronwood statement
+## Flow diagram for the SproutRecovery statement
 
 This diagram shows, approximately, the derivation of a Sprout note's paying key, commitment, and
 nullifier, as the statement enforces it for each input. It follows the flow diagram for the Orchard
@@ -135,7 +135,7 @@ graph BT
   %% The order of the lines below sets the layout, so it is not to be tidied.
 
   Input:::circuit
-  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SproutToIronwood per-input</b></div>"]
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SproutRecovery per-input</b></div>"]
     direction BT
     path([path])
     pos([pos])
@@ -199,8 +199,8 @@ specification has them:
 A Sprout note commitment is a SHA-256 hash of the whole note with its randomness, and a paying key
 is a SHA-256 hash of its spending key. Neither is a commitment or a key in a group. So the binding
 of a note to its commitment, and of a spender to the note's paying key, rests on SHA-256 as it
-always did in Sprout. The [SaplingToIronwood](statement-sapling-recovery.md) and
-[OrchardToIronwood](statement-orchard-recovery.md) statements have to decrypt a note's ciphertext to
+always did in Sprout. The [SaplingRecovery](statement-sapling-recovery.md) and
+[OrchardRecovery](statement-orchard-recovery.md) statements have to decrypt a note's ciphertext to
 bind the note. This one does not.
 
 ## What the model charges
@@ -214,23 +214,23 @@ each.
 
 | Part | Operations | Digits |
 |---|---|---|
-| An input, but for its path (each of two) | <!--fig:sprout_ironwood_ops_input-->four SHA-256 compressions ($\mathsf{PRF^{addr}}$, $\mathsf{PRF^{nfSprout}}$, and two for $\mathsf{NoteCommit^{Sprout}}$)<!--/fig--> | <!--fig:sprout_ironwood_input_digits-->60,640<!--/fig--> |
-| An input's path (each of two) | <!--fig:sprout_ironwood_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from a leaf that is not hashed | <!--fig:sprout_ironwood_path_digits-->158,993<!--/fig--> |
-| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sprout_ironwood_rho_digits-->81,293<!--/fig--> |
-| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sprout_ironwood_output_digits-->223,242<!--/fig--> |
-| Balance | a range check of each of the five values | <!--fig:sprout_ironwood_balance_digits-->110<!--/fig--> |
-| Dummy inputs and points of the curve | <!--fig:sprout_ironwood_check_mults-->14<!--/fig--> field multiplications: one for each input's path, and three for each of four points | <!--fig:sprout_ironwood_checks_digits-->1,190<!--/fig--> |
-| **Total** | | <!--fig:sprout_ironwood_total_digits-->1,049,636<!--/fig--> |
+| An input, but for its path (each of two) | <!--fig:sprout_recovery_ops_input-->four SHA-256 compressions ($\mathsf{PRF^{addr}}$, $\mathsf{PRF^{nfSprout}}$, and two for $\mathsf{NoteCommit^{Sprout}}$)<!--/fig--> | <!--fig:sprout_recovery_input_digits-->60,640<!--/fig--> |
+| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from a leaf that is not hashed | <!--fig:sprout_recovery_path_digits-->158,993<!--/fig--> |
+| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_recovery_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sprout_recovery_rho_digits-->81,293<!--/fig--> |
+| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sprout_recovery_output_digits-->223,242<!--/fig--> |
+| Balance | a range check of each of the five values | <!--fig:sprout_recovery_balance_digits-->110<!--/fig--> |
+| Dummy inputs and points of the curve | <!--fig:sprout_recovery_check_mults-->14<!--/fig--> field multiplications: one for each input's path, and three for each of four points | <!--fig:sprout_recovery_checks_digits-->1,190<!--/fig--> |
+| **Total** | | <!--fig:sprout_recovery_total_digits-->1,049,636<!--/fig--> |
 
-That is <!--fig:sprout_ironwood_over_ijs_pct-->47<!--/fig-->% of the IronwoodJoinSplit's digits.
+That is <!--fig:sprout_recovery_over_ijs_pct-->47<!--/fig-->% of the IronwoodJoinSplit's digits.
 
 Three of these charges are not final:
 
 - **The path** is charged as the model's tree for a pool that takes no more notes, at
-  its <!--fig:sprout_ironwood_tree_height-->27<!--/fig--> levels, with no hash of the leaf. That
+  its <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels, with no hash of the leaf. That
   depth is taken for now. The number of commitments in the Sprout pool's tree has not been looked
   up, and the depth that it needs might be less.
-- **The hash to the twist** is <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> multiplications by
+- **The hash to the twist** is <!--fig:sprout_recovery_rho_mults-->42<!--/fig--> multiplications by
   a count by hand from the specification's algorithm, with no gadget written. The hash to the field
   is two BLAKE2b compressions, since its second element is not used.
 - **The values' range checks** are five, as in the IronwoodJoinSplit. An input's value is already

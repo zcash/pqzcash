@@ -1,6 +1,6 @@
-# The SaplingToIronwood statement
+# The SaplingRecovery statement
 
-The SaplingToIronwood statement spends notes of the Sapling pool without relying for its security on
+The SaplingRecovery statement spends notes of the Sapling pool without relying for its security on
 the hardness of finding discrete logarithms, on the assumption that nobody could find them while
 notes could still be added to the pool.
 
@@ -59,7 +59,7 @@ is not a proof:
 
 The first two points rely on what it means for the pool to be closed to note creation: a note made
 afterward cannot be spent at all. It is not enough for such a note to have zero value, as [What
-closing a pool has to mean](toironwood-security.md#what-closing-a-pool-has-to-mean) explains.
+closing a pool has to mean](recovery-security.md#what-closing-a-pool-has-to-mean) explains.
 
 ## The statement
 
@@ -79,7 +79,7 @@ nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$ be as defined i
 ‘Jubjub’. $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum
 spend limit](#the-pre-quantum-spend-limit) describes.
 
-A valid instance of a SaplingToIronwood statement assures that given a primary input:
+A valid instance of a SaplingRecovery statement assures that given a primary input:
 
 $$
 \begin{array}{rl}
@@ -199,7 +199,7 @@ auxiliary input on it.
 
 The statement ties $\mathsf{ask}$ to a secret by hashing, so that a viewing key does not let its
 holder spend, even with discrete logarithms. A user who has a key and not such a secret cannot meet
-that condition. The key is then a [lone key](toironwood-security.md#witnessed-keys-and-lone-keys),
+that condition. The key is then a [lone key](recovery-security.md#witnessed-keys-and-lone-keys),
 such as an extended spending key that was exported without its wallet's seed.
 
 The limit is for such a user. $\mathsf{saplingPreQuantumSpendLimit}$ is a primary input, and
@@ -231,7 +231,7 @@ $\mathsf{ask}$.
 - **Who sets it.** The limit is a primary input, so the circuit does not fix it. A network upgrade
   can set it, and a soft fork can lower it. At zero, every statement that takes value out of the
   pool has to derive $\mathsf{ask}$.
-- **Only for this statement.** The OrchardToIronwood statement does not have such a limit, because
+- **Only for this statement.** The OrchardRecovery statement does not have such a limit, because
   its key derivation checks are not only required for spend authentication. They are also required
   for Balance, since they fix the nullifier as well.
 
@@ -239,7 +239,7 @@ The limit is for one statement, so by itself it does not bound the value that le
 this way over time. How consensus chooses the limit for each statement is [not
 settled](#what-is-not-settled).
 
-## Flow diagram for the SaplingToIronwood statement
+## Flow diagram for the SaplingRecovery statement
 
 These diagrams show, approximately, the derivation of Sapling-protocol keys, addresses, notes, note
 commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the
@@ -284,7 +284,7 @@ graph BT
   classDef spacer opacity:0;
 
   Input:::circuit
-  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SaplingToIronwood per-input</b></div>"]
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SaplingRecovery per-input</b></div>"]
     direction BT
     nkh([pre_nk]) ==> mulh["［h<sub>𝕁</sub>］pre_nk"]:::func ==> nk([nk])
     nk --> PRFnf["PRF<sup>nfSapling</sup>"]:::func
@@ -349,7 +349,7 @@ graph BT
   classDef spacer opacity:0;
 
   Keys:::circuit
-  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>SaplingToIronwood key derivation</b></div>"]
+  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>SaplingRecovery key derivation</b></div>"]
     direction BT
     sk([sk]):::sensitive ==> Hask["PRF<sup>expand</sup>［0x00］"]:::func
     par(["(ask<sub>par</sub>, nsk<sub>par</sub>, ovk<sub>par</sub>, dk<sub>par</sub>, c<sub>par</sub>)"]):::sensitive
@@ -440,7 +440,7 @@ graph BT
   every value in the equation is already determined. It is also not available for every note: a
   note from before Canopy has no derived $\mathsf{esk}$, which is why this statement has to pin
   $\mathsf{g_d}$ by $\mathsf{DiversifyHash}$. In
-  [OrchardToIronwood](statement-orchard-recovery.md#pinning-the-diversified-base) every note has a
+  [OrchardRecovery](statement-orchard-recovery.md#pinning-the-diversified-base) every note has a
   derived $\mathsf{esk}$, and there the same equation is a second way to pin $\mathsf{g_d}$.
 
 ## Notes that a receiver would reject
@@ -456,7 +456,7 @@ from the leaf's bytes, and which fail a check that the statement does not make:
   everywhere.
 
 Accepting them is not meant to weaken the statement. The argument below is a sketch, as the
-[argument for the statement](toironwood-security.md) is.
+[argument for the statement](recovery-security.md) is.
 
 **Balance.** A note's commitment was made by an Output statement that also committed its value, so
 the value that the commitment opens to was taken from the sender. While notes could be added, nobody
@@ -501,24 +501,24 @@ each.
 
 | Part | Operations | Digits |
 |---|---|---|
-| The keys, once | <!--fig:sapling_ironwood_ops_keys-->three BLAKE2b compressions (two for $I$, and one for $\mathsf{ask}$); one reduction of a hash output; one fixed-base multiplication on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$); one field element's bits (the encoding of $\mathsf{ak}$)<!--/fig--> | <!--fig:sapling_ironwood_keys_digits-->142,023<!--/fig--> |
-| An input, but for its path (each of two) | <!--fig:sapling_ironwood_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); three BLAKE2s compressions ($\mathsf{CRH^{ivk}}$, $\mathsf{DiversifyHash}$'s, and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; nine single doublings on Jubjub; 25 other multiplications over Jubjub's base field; eight field elements' bits (seven points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_ironwood_input_digits-->843,021<!--/fig--> |
-| An input's path (each of two) | <!--fig:sprout_ironwood_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_ironwood_path_digits-->158,993<!--/fig--> |
-| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sapling_ironwood_rho_digits-->81,293<!--/fig--> |
-| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sapling_ironwood_output_digits-->223,242<!--/fig--> |
-| Balance | a range check of each of the five values | <!--fig:sapling_ironwood_balance_digits-->110<!--/fig--> |
-| The spend limit | a range check of the limit; a comparison of the value that leaves the pool with it; one field element's bits (the witnessed $\mathsf{ask}$) | <!--fig:sapling_ironwood_limit_digits-->129<!--/fig--> |
-| Points of the curve | <!--fig:sapling_ironwood_check_mults-->12<!--/fig--> field multiplications, three for each of the outputs' four points | <!--fig:sapling_ironwood_checks_digits-->1,020<!--/fig--> |
-| **Total** | | <!--fig:sapling_ironwood_total_digits-->2,756,379<!--/fig--> |
+| The keys, once | <!--fig:sapling_recovery_ops_keys-->three BLAKE2b compressions (two for $I$, and one for $\mathsf{ask}$); one reduction of a hash output; one fixed-base multiplication on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$); one field element's bits (the encoding of $\mathsf{ak}$)<!--/fig--> | <!--fig:sapling_recovery_keys_digits-->142,023<!--/fig--> |
+| An input, but for its path (each of two) | <!--fig:sapling_recovery_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); three BLAKE2s compressions ($\mathsf{CRH^{ivk}}$, $\mathsf{DiversifyHash}$'s, and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; nine single doublings on Jubjub; 25 other multiplications over Jubjub's base field; eight field elements' bits (seven points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_recovery_input_digits-->843,021<!--/fig--> |
+| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_recovery_path_digits-->158,993<!--/fig--> |
+| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_recovery_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sapling_recovery_rho_digits-->81,293<!--/fig--> |
+| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sapling_recovery_output_digits-->223,242<!--/fig--> |
+| Balance | a range check of each of the five values | <!--fig:sapling_recovery_balance_digits-->110<!--/fig--> |
+| The spend limit | a range check of the limit; a comparison of the value that leaves the pool with it; one field element's bits (the witnessed $\mathsf{ask}$) | <!--fig:sapling_recovery_limit_digits-->129<!--/fig--> |
+| Points of the curve | <!--fig:sapling_recovery_check_mults-->12<!--/fig--> field multiplications, three for each of the outputs' four points | <!--fig:sapling_recovery_checks_digits-->1,020<!--/fig--> |
+| **Total** | | <!--fig:sapling_recovery_total_digits-->2,756,379<!--/fig--> |
 
-In digits <!--guard:sapling_to_ironwood_larger:f6f840-->the circuit is larger than the
-IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_ironwood_over_ijs_pct-->122<!--/fig-->% of its
+In digits <!--guard:sapling_recovery_larger:1cf3c4-->the circuit is larger than the
+IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_recovery_over_ijs_pct-->122<!--/fig-->% of its
 digits.
 
-An input has <!--fig:sapling_ironwood_input_mults-->7,502<!--/fig--> multiplications over Jubjub's
-base field, and <!--guard:sapling_input_variable_base_most:1e0153-->its two variable-base
+An input has <!--fig:sapling_recovery_input_mults-->7,502<!--/fig--> multiplications over Jubjub's
+base field, and <!--guard:sapling_input_variable_base_most:3d634f-->its two variable-base
 multiplications are over half of them<!--/guard-->,
-at <!--fig:sapling_ironwood_variable_base_pct-->87<!--/fig-->%.
+at <!--fig:sapling_recovery_variable_base_pct-->87<!--/fig-->%.
 
 The counts are first ones, and several rest on choices that are not final:
 
@@ -530,17 +530,17 @@ The counts are first ones, and several rest on choices that are not final:
   is a multiple by the curve's constant $d$. Where a relation is tested as an integer, as on the
   route of this table, that costs nothing more. Where a product's factors have to fit limbs, the
   multiple is reduced first, and an input
-  has <!--fig:sapling_ironwood_input_mults_reduced-->8,569<!--/fig--> multiplications.
-- **The ChaCha20 block** is <!--fig:sapling_ironwood_chacha20_digits-->16,109<!--/fig--> digits,
+  has <!--fig:sapling_recovery_input_mults_reduced-->8,569<!--/fig--> multiplications.
+- **The ChaCha20 block** is <!--fig:sapling_recovery_chacha20_digits-->16,109<!--/fig--> digits,
   counted from the model's BLAKE2s compression, which
-  is <!--fig:sapling_ironwood_blake2s_digits-->16,096<!--/fig-->: a quarter-round is BLAKE2's G
+  is <!--fig:sapling_recovery_blake2s_digits-->16,096<!--/fig-->: a quarter-round is BLAKE2's G
   function without its two additions of message words. No circuit for it has been written.
 - **The leaf's hash** is charged as a message of the tree's hash: the commitment, the ephemeral key,
   and 52 bytes. That is <!--fig:ciphertext_leaf_blake3_calls-->two<!--/fig--> compressions of
   BLAKE3.
 - **The path** is charged as the model's tree for a pool that takes no more notes.
 - **The hash to the twist** is a count by hand, as on the
-  [SproutToIronwood statement's page](statement-sprout-recovery.md#what-the-model-charges).
+  [SproutRecovery statement's page](statement-sprout-recovery.md#what-the-model-charges).
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
   two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
   to be derived; the selection of $\mathsf{rcm}$ by the lead byte; the check that a note from before
@@ -557,7 +557,7 @@ The counts are first ones, and several rest on choices that are not final:
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
 - **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does
   not have the parent's key or the wallet's seed, and the key is a [lone
-  key](toironwood-security.md#witnessed-keys-and-lone-keys). Such a holder has $\mathsf{ask}$, and
+  key](recovery-security.md#witnessed-keys-and-lone-keys). Such a holder has $\mathsf{ask}$, and
   can spend in a statement that takes at most the [pre-quantum spend
   limit](#the-pre-quantum-spend-limit) out of the pool in total. A note of more value than the limit
   cannot be spent in this way. Neither can the notes of a key that is shared so that its parties do

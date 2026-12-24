@@ -1,10 +1,10 @@
 # Wallet compatibility with the recovery statements
 
-The recovery statements are the SproutToIronwood, SaplingToIronwood, and OrchardToIronwood
+The recovery statements are the SproutRecovery, SaplingRecovery, and OrchardRecovery
 statements. Each ties a spend's authority to a secret that a key is derived from by hashing. A key
-is a [*witnessed key*](toironwood-security.md#witnessed-keys-and-lone-keys) where its holder has
+is a [*witnessed key*](recovery-security.md#witnessed-keys-and-lone-keys) where its holder has
 such a secret, and a *lone key* where the holder does not. As the statements stand, each serves
-witnessed keys. The SaplingToIronwood statement also serves a lone key where its holder has
+witnessed keys. The SaplingRecovery statement also serves a lone key where its holder has
 $\mathsf{ask}$, in a statement that takes at most a
 [limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit) out of the Sapling pool.
 Consensus sets the limit.
@@ -23,7 +23,7 @@ gaps.
 
 ## What makes a key witnessed
 
-**Sapling.** The [SaplingToIronwood statement](statement-sapling-recovery.md) derives
+**Sapling.** The [SaplingRecovery statement](statement-sapling-recovery.md) derives
 $\mathsf{ask}$ in one of two ways. The first is from a spending key $\mathsf{sk}$, as § 4.2.2 of
 the protocol specification [\[Zcash\]](#ref-zcash) derives it. The second is one hardened step of
 ZIP 32 [\[ZIP-32\]](#ref-zip32) from the extended spending key of a parent. The statement takes
@@ -38,16 +38,16 @@ The path does not matter, provided that its last step is a hardened one. A note 
 address is served by the same witness, since ZIP 32 derives an internal key with the same
 $\mathsf{ask}$.
 
-**Orchard.** The [OrchardToIronwood statement](statement-orchard-recovery.md) derives the keys from
+**Orchard.** The [OrchardRecovery statement](statement-orchard-recovery.md) derives the keys from
 a spending key $\mathsf{sk}$. ZIP 32 derives every Orchard key as an $\mathsf{sk}$, so a key that a
 wallet made by ZIP 32 is a witnessed key.
 
-**Sprout.** The [SproutToIronwood statement](statement-sprout-recovery.md) hashes the spending key
+**Sprout.** The [SproutRecovery statement](statement-sprout-recovery.md) hashes the spending key
 $\mathsf{a_{sk}}$ to the paying key. A Sprout spending key is itself the secret, so it is a
 witnessed key.
 
 **Ironwood.** The [IronwoodJoinSplit](statement-ironwood-joinsplit.md) is not a recovery statement,
-but it has the OrchardToIronwood statement's conditions for the keys. So what this page says of an
+but it has the OrchardRecovery statement's conditions for the keys. So what this page says of an
 Orchard key holds as well for a key of the Ironwood pool under the interim protocol.
 
 ## Summary
@@ -92,7 +92,7 @@ accepted. After that, it spends as the next section says.
 
 ## Spending under a lone Sapling key
 
-The key binding of the SaplingToIronwood statement does not serve a lone key. The statement has one
+The key binding of the SaplingRecovery statement does not serve a lone key. The statement has one
 facility that does, the [pre-quantum spend
 limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit). Consensus gives the statement a
 limit, and a statement that takes at most that value out of the Sapling pool does not have to derive
@@ -235,7 +235,7 @@ This is from the library's source at the head of its main branch
 ## FROST wallets
 
 A FROST group signs with a key $\mathsf{ak}$ that comes out of a distributed key generation. The
-group does not have a spending key that $\mathsf{ak}$ is derived from. The OrchardToIronwood
+group does not have a spending key that $\mathsf{ak}$ is derived from. The OrchardRecovery
 statement and the IronwoodJoinSplit both derive $\mathsf{ak}$ from a spending key, so a group's key
 is a lone key for both.
 
@@ -271,7 +271,7 @@ is as that issue and [zcash/zips#1459](https://github.com/zcash/zips/pull/1459) 
 A lone key of the Orchard pool or the Ironwood pool cannot be recovered by another route. The
 statements need the keys derived from a spending key, since Orchard's $\mathsf{Commit^{ivk}}$ does
 not bind them against a discrete-logarithm-breaking adversary, as the
-[OrchardToIronwood page](statement-orchard-recovery.md#why-each-condition-is-there) explains.
+[OrchardRecovery page](statement-orchard-recovery.md#why-each-condition-is-there) explains.
 
 ## Recovery tools and the interchange format
 
@@ -304,7 +304,7 @@ hold.
 - Every wallet that this page does not name.
 
 Which categories of lone keys can be served, if any, is open, as the
-[SaplingToIronwood page](statement-sapling-recovery.md#what-is-not-settled) says.
+[SaplingRecovery page](statement-sapling-recovery.md#what-is-not-settled) says.
 
 ## References
 

@@ -2971,7 +2971,7 @@ BLAKE2S_PIOP = blake2or3_piop(BLAKE2S_ROUNDS, 32, "blake2")
 # BLAKE2's G function without its two additions of message words: four additions of two words,
 # four XORs in two chains of two, and rotations, which are wiring. It has 20 rounds of four
 # quarter-rounds, so 80 of them, as BLAKE2s has 80 G functions. The block ends by adding the
-# initial state to the working state, a word each. SaplingToIronwood reads 52 bytes of the
+# initial state to the working state, a word each. SaplingRecovery reads 52 bytes of the
 # output, so 13 of the 16 words, and XORs them with the ciphertext's bytes: the plaintext's
 # bits are committed already, so that is a product a bit and no further digit. Nothing here is
 # measured, and no circuit for it has been written.
@@ -3459,7 +3459,7 @@ MESSAGES = {
 }
 
 # Zoodles's own messages: all but the rehashed tree's leaf with a ciphertext, which the
-# ToIronwood statements hash.
+# recovery statements hash.
 ZOODLES_MESSAGES = tuple(name for name in MESSAGES if name != "ciphertext_leaf")
 
 
@@ -4232,7 +4232,7 @@ def ironwood_joinsplit_piop(route, hp=HashPolicy.BLAKE3):
     return ops_kishu(IRONWOOD_JOINSPLIT, route, hp)[1]
 
 
-# The hash to the twist of Pallas, which gives an output of a ToIronwood statement its rho:
+# The hash to the twist of Pallas, which gives an output of a recovery statement its rho:
 # the group hash's hash to the field, the simplified SWU map's two candidates on iso-Pallas,
 # the one off the curve, and the isogeny's x-coordinate. The hash to the field is the
 # specification's hash_to_field with XMD:BLAKE2b, as DiversifyHash^Orchard has it (the user,
@@ -4251,7 +4251,7 @@ def ironwood_joinsplit_piop(route, hp=HashPolicy.BLAKE3):
 HASH_TO_TWIST_MULTS = 42
 HASH_TO_TWIST = {Op.BLAKE2B: 2, Op.REDUCTION: 1, Op.FIELD_MULT: HASH_TO_TWIST_MULTS}
 
-# The SproutToIronwood circuit: two Sprout notes in and two Ironwood notes out. An input is
+# The SproutRecovery circuit: two Sprout notes in and two Ironwood notes out. An input is
 # the JoinSplit statement's conditions for an old note, which are all SHA-256: the paying key
 # from the spending key and the nullifier are a compression each, and the note commitment is
 # two, its message being 840 bits. Its path is in the Sprout pool's rehashed tree, charged as
@@ -4260,42 +4260,41 @@ HASH_TO_TWIST = {Op.BLAKE2B: 2, Op.REDUCTION: 1, Op.FIELD_MULT: HASH_TO_TWIST_MU
 # commitments, not yet counted, might need fewer. The inputs share no key. An output is the
 # IronwoodJoinSplit's, with its rho by the hash to the twist. Balance is the
 # IronwoodJoinSplit's, and the checks are a dummy input's path and the outputs' points.
-SPROUT_TO_IRONWOOD_INPUTS, SPROUT_TO_IRONWOOD_OUTPUTS = 2, 2
-SPROUT_TO_IRONWOOD_PARTS = {
-    "input": (SPROUT_TO_IRONWOOD_INPUTS, {Op.SHA256: 4}),
-    "input_path": (SPROUT_TO_IRONWOOD_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
-    "rho": (SPROUT_TO_IRONWOOD_OUTPUTS, HASH_TO_TWIST),
-    "output": (SPROUT_TO_IRONWOOD_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
+SPROUT_RECOVERY_INPUTS, SPROUT_RECOVERY_OUTPUTS = 2, 2
+SPROUT_RECOVERY_PARTS = {
+    "input": (SPROUT_RECOVERY_INPUTS, {Op.SHA256: 4}),
+    "input_path": (SPROUT_RECOVERY_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
+    "rho": (SPROUT_RECOVERY_OUTPUTS, HASH_TO_TWIST),
+    "output": (SPROUT_RECOVERY_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
     "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
     "checks": (
         1,
         {
             # each input's dummy path; each output's g_d and pk_d
-            Op.FIELD_MULT: SPROUT_TO_IRONWOOD_INPUTS
-            + SPROUT_TO_IRONWOOD_OUTPUTS * 2 * POINT_CHECK_MULTS
+            Op.FIELD_MULT: SPROUT_RECOVERY_INPUTS + SPROUT_RECOVERY_OUTPUTS * 2 * POINT_CHECK_MULTS
         },
     ),
 }
-SPROUT_TO_IRONWOOD = ops_sum(*SPROUT_TO_IRONWOOD_PARTS.values())
-SPROUT_TO_IRONWOOD_PART_NOTES = {
+SPROUT_RECOVERY = ops_sum(*SPROUT_RECOVERY_PARTS.values())
+SPROUT_RECOVERY_PART_NOTES = {
     "input": {
         Op.SHA256: r"$\mathsf{PRF^{addr}}$, $\mathsf{PRF^{nfSprout}}$, and two for $\mathsf{NoteCommit^{Sprout}}$"
     },
 }
 
 
-def sprout_to_ironwood_part(name, field, hp):
-    """One of the SproutToIronwood circuit's parts, once, in the unit of `field`'s
+def sprout_recovery_part(name, field, hp):
+    """One of the SproutRecovery circuit's parts, once, in the unit of `field`'s
     arithmetization."""
-    return ops_units(SPROUT_TO_IRONWOOD_PARTS[name][1], field, hp)
+    return ops_units(SPROUT_RECOVERY_PARTS[name][1], field, hp)
 
 
-def sprout_to_ironwood_cost(field, hp):
-    """The SproutToIronwood circuit in the unit of `field`'s arithmetization."""
-    return ops_units(SPROUT_TO_IRONWOOD, field, hp)
+def sprout_recovery_cost(field, hp):
+    """The SproutRecovery circuit in the unit of `field`'s arithmetization."""
+    return ops_units(SPROUT_RECOVERY, field, hp)
 
 
-# The SaplingToIronwood circuit: two Sapling notes in and two Ironwood notes out.
+# The SaplingRecovery circuit: two Sapling notes in and two Ironwood notes out.
 #
 # The keys, once, are ask and ak. The statement derives ask from a spending key, as the
 # specification's § 4.2.2 has it, or by one ZIP 32 step from a parent's key. Each derivation
@@ -4348,8 +4347,8 @@ SAPLING_INPUT_DOUBLINGS = 3 * 3  # the cofactor, three times
 # three points on the curve, each segment's conversion, g_d's order, that ivk is not zero, and
 # the dummy note
 SAPLING_INPUT_OTHER_MULTS = 3 * 4 + SAPLING_PEDERSEN_SEGMENTS * 2 + 2 + 2 + 1
-SAPLING_TO_IRONWOOD_INPUTS, SAPLING_TO_IRONWOOD_OUTPUTS = 2, 2
-SAPLING_TO_IRONWOOD_PARTS = {
+SAPLING_RECOVERY_INPUTS, SAPLING_RECOVERY_OUTPUTS = 2, 2
+SAPLING_RECOVERY_PARTS = {
     "keys": (
         1,
         {
@@ -4360,7 +4359,7 @@ SAPLING_TO_IRONWOOD_PARTS = {
         },
     ),
     "input": (
-        SAPLING_TO_IRONWOOD_INPUTS,
+        SAPLING_RECOVERY_INPUTS,
         {
             Op.BLAKE2B: 2,
             Op.BLAKE2S: 3,
@@ -4376,9 +4375,9 @@ SAPLING_TO_IRONWOOD_PARTS = {
             Op.CIPHERTEXT_LEAF: 1,
         },
     ),
-    "input_path": (SAPLING_TO_IRONWOOD_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
-    "rho": (SAPLING_TO_IRONWOOD_OUTPUTS, HASH_TO_TWIST),
-    "output": (SAPLING_TO_IRONWOOD_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
+    "input_path": (SAPLING_RECOVERY_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
+    "rho": (SAPLING_RECOVERY_OUTPUTS, HASH_TO_TWIST),
+    "output": (SAPLING_RECOVERY_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
     "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
     # The pre-quantum spend limit: a range check of the limit, the comparison of the value that
     # leaves the pool with it, and the witnessed ask as a field element's bits. The selection of
@@ -4387,11 +4386,11 @@ SAPLING_TO_IRONWOOD_PARTS = {
     "limit": (1, {Op.RANGE_VALUE: 2, Op.RANGE_FIELD: 1}),
     "checks": (
         1,
-        {Op.FIELD_MULT: SAPLING_TO_IRONWOOD_OUTPUTS * 2 * POINT_CHECK_MULTS},  # the outputs' points
+        {Op.FIELD_MULT: SAPLING_RECOVERY_OUTPUTS * 2 * POINT_CHECK_MULTS},  # the outputs' points
     ),
 }
-SAPLING_TO_IRONWOOD = ops_sum(*SAPLING_TO_IRONWOOD_PARTS.values())
-SAPLING_TO_IRONWOOD_PART_NOTES = {
+SAPLING_RECOVERY = ops_sum(*SAPLING_RECOVERY_PARTS.values())
+SAPLING_RECOVERY_PART_NOTES = {
     "keys": {
         Op.BLAKE2B: r"two for $I$, and one for $\mathsf{ask}$",
         Op.FIXED_BASE_JUBJUB: r"$[\mathsf{ask}]\, \mathcal{G}$",
@@ -4408,20 +4407,20 @@ SAPLING_TO_IRONWOOD_PART_NOTES = {
 }
 
 
-def sapling_to_ironwood_part(name, field, hp):
-    """One of the SaplingToIronwood circuit's parts, once, in the unit of `field`'s
+def sapling_recovery_part(name, field, hp):
+    """One of the SaplingRecovery circuit's parts, once, in the unit of `field`'s
     arithmetization."""
-    return ops_units(SAPLING_TO_IRONWOOD_PARTS[name][1], field, hp)
+    return ops_units(SAPLING_RECOVERY_PARTS[name][1], field, hp)
 
 
-def sapling_to_ironwood_cost(field, hp):
-    """The SaplingToIronwood circuit in the unit of `field`'s arithmetization."""
-    return ops_units(SAPLING_TO_IRONWOOD, field, hp)
+def sapling_recovery_cost(field, hp):
+    """The SaplingRecovery circuit in the unit of `field`'s arithmetization."""
+    return ops_units(SAPLING_RECOVERY, field, hp)
 
 
-def sapling_to_ironwood_piop(route, hp=HashPolicy.BLAKE3):
-    """The SaplingToIronwood circuit's constraint counts in Kishu."""
-    return ops_kishu(SAPLING_TO_IRONWOOD, route, hp)[1]
+def sapling_recovery_piop(route, hp=HashPolicy.BLAKE3):
+    """The SaplingRecovery circuit's constraint counts in Kishu."""
+    return ops_kishu(SAPLING_RECOVERY, route, hp)[1]
 
 
 # DiversifyHash^Orchard in a circuit: the group hash into Pallas of a diversifier. Its hash to
@@ -4441,7 +4440,7 @@ DIVERSIFY_HASH = {
     Op.ADDITION: 1,
 }
 
-# The OrchardToIronwood circuit, in its form with the ciphertext and with the diversified base
+# The OrchardRecovery circuit, in its form with the ciphertext and with the diversified base
 # pinned by DiversifyHash (the user, 2026-12-12): two Orchard notes in and two Ironwood notes
 # out. Its keys are the IronwoodJoinSplit's, both incoming viewing keys. An input has Orchard's
 # derivations, the decryption, and DiversifyHash:
@@ -4458,12 +4457,12 @@ DIVERSIFY_HASH = {
 # The checks are that ak is not the identity; for each input, the dummy note's condition and
 # that the ephemeral key is a point of the curve and not the identity; the outputs' four
 # points; and each input's canonical rho.
-ORCHARD_TO_IRONWOOD_INPUTS, ORCHARD_TO_IRONWOOD_OUTPUTS = 2, 2
-ORCHARD_TO_IRONWOOD_PARTS = {
+ORCHARD_RECOVERY_INPUTS, ORCHARD_RECOVERY_OUTPUTS = 2, 2
+ORCHARD_RECOVERY_PARTS = {
     "keys": IRONWOOD_JOINSPLIT_PARTS["keys"],
     "second_ivk": IRONWOOD_JOINSPLIT_PARTS["second_ivk"],
     "input": (
-        ORCHARD_TO_IRONWOOD_INPUTS,
+        ORCHARD_RECOVERY_INPUTS,
         ops_sum(
             (
                 1,
@@ -4483,22 +4482,22 @@ ORCHARD_TO_IRONWOOD_PARTS = {
             (1, DIVERSIFY_HASH),
         ),
     ),
-    "input_path": (ORCHARD_TO_IRONWOOD_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
-    "rho": (ORCHARD_TO_IRONWOOD_OUTPUTS, HASH_TO_TWIST),
-    "output": (ORCHARD_TO_IRONWOOD_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
+    "input_path": (ORCHARD_RECOVERY_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
+    "rho": (ORCHARD_RECOVERY_OUTPUTS, HASH_TO_TWIST),
+    "output": (ORCHARD_RECOVERY_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
     "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
     "checks": (
         1,
         {
             Op.FIELD_MULT: 1
-            + ORCHARD_TO_IRONWOOD_INPUTS * (1 + POINT_CHECK_MULTS + 1)
-            + ORCHARD_TO_IRONWOOD_OUTPUTS * 2 * POINT_CHECK_MULTS,
-            Op.RANGE_FIELD: ORCHARD_TO_IRONWOOD_INPUTS,  # each input's canonical rho
+            + ORCHARD_RECOVERY_INPUTS * (1 + POINT_CHECK_MULTS + 1)
+            + ORCHARD_RECOVERY_OUTPUTS * 2 * POINT_CHECK_MULTS,
+            Op.RANGE_FIELD: ORCHARD_RECOVERY_INPUTS,  # each input's canonical rho
         },
     ),
 }
-ORCHARD_TO_IRONWOOD = ops_sum(*ORCHARD_TO_IRONWOOD_PARTS.values())
-ORCHARD_TO_IRONWOOD_PART_NOTES = {
+ORCHARD_RECOVERY = ops_sum(*ORCHARD_RECOVERY_PARTS.values())
+ORCHARD_RECOVERY_PART_NOTES = {
     "input": {
         Op.BLAKE2B: r"$\text{ψ}$, $\mathsf{rcm}$, the ciphertext's key, and three for $\mathsf{DiversifyHash}$",
         Op.FIXED_BASE: r"$\mathsf{NoteCommit}$'s randomness and the nullifier's",
@@ -4510,25 +4509,25 @@ ORCHARD_TO_IRONWOOD_PART_NOTES = {
 }
 
 
-def orchard_to_ironwood_part(name, field, hp):
-    """One of the OrchardToIronwood circuit's parts, once, in the unit of `field`'s
+def orchard_recovery_part(name, field, hp):
+    """One of the OrchardRecovery circuit's parts, once, in the unit of `field`'s
     arithmetization."""
-    return ops_units(ORCHARD_TO_IRONWOOD_PARTS[name][1], field, hp)
+    return ops_units(ORCHARD_RECOVERY_PARTS[name][1], field, hp)
 
 
-def orchard_to_ironwood_cost(field, hp):
-    """The OrchardToIronwood circuit in the unit of `field`'s arithmetization."""
-    return ops_units(ORCHARD_TO_IRONWOOD, field, hp)
+def orchard_recovery_cost(field, hp):
+    """The OrchardRecovery circuit in the unit of `field`'s arithmetization."""
+    return ops_units(ORCHARD_RECOVERY, field, hp)
 
 
-def orchard_to_ironwood_piop(route, hp=HashPolicy.BLAKE3):
-    """The OrchardToIronwood circuit's constraint counts in Kishu."""
-    return ops_kishu(ORCHARD_TO_IRONWOOD, route, hp)[1]
+def orchard_recovery_piop(route, hp=HashPolicy.BLAKE3):
+    """The OrchardRecovery circuit's constraint counts in Kishu."""
+    return ops_kishu(ORCHARD_RECOVERY, route, hp)[1]
 
 
-def sprout_to_ironwood_piop(route, hp=HashPolicy.BLAKE3):
-    """The SproutToIronwood circuit's constraint counts in Kishu."""
-    return ops_kishu(SPROUT_TO_IRONWOOD, route, hp)[1]
+def sprout_recovery_piop(route, hp=HashPolicy.BLAKE3):
+    """The SproutRecovery circuit's constraint counts in Kishu."""
+    return ops_kishu(SPROUT_RECOVERY, route, hp)[1]
 
 
 def path_piop(hp=HashPolicy.BLAKE3):
@@ -5568,21 +5567,21 @@ APPLICATIONS["ironwood_joinsplit"] = {
 }
 PIOP_WORK["ironwood_joinsplit"] = by_statement(ironwood_joinsplit_piop)
 APPLICATION_MULTS["ironwood_joinsplit"] = True
-APPLICATIONS["sprout_to_ironwood"] = {
-    a: {hp: round(sprout_to_ironwood_cost(a, hp)) for hp in statement_policies(a)} for a in ARITHS
+APPLICATIONS["sprout_recovery"] = {
+    a: {hp: round(sprout_recovery_cost(a, hp)) for hp in statement_policies(a)} for a in ARITHS
 }
-PIOP_WORK["sprout_to_ironwood"] = by_statement(sprout_to_ironwood_piop)
-APPLICATION_MULTS["sprout_to_ironwood"] = True
-APPLICATIONS["sapling_to_ironwood"] = {
-    a: {hp: round(sapling_to_ironwood_cost(a, hp)) for hp in statement_policies(a)} for a in ARITHS
+PIOP_WORK["sprout_recovery"] = by_statement(sprout_recovery_piop)
+APPLICATION_MULTS["sprout_recovery"] = True
+APPLICATIONS["sapling_recovery"] = {
+    a: {hp: round(sapling_recovery_cost(a, hp)) for hp in statement_policies(a)} for a in ARITHS
 }
-PIOP_WORK["sapling_to_ironwood"] = by_statement(sapling_to_ironwood_piop)
-APPLICATION_MULTS["sapling_to_ironwood"] = True
-APPLICATIONS["orchard_to_ironwood"] = {
-    a: {hp: round(orchard_to_ironwood_cost(a, hp)) for hp in statement_policies(a)} for a in ARITHS
+PIOP_WORK["sapling_recovery"] = by_statement(sapling_recovery_piop)
+APPLICATION_MULTS["sapling_recovery"] = True
+APPLICATIONS["orchard_recovery"] = {
+    a: {hp: round(orchard_recovery_cost(a, hp)) for hp in statement_policies(a)} for a in ARITHS
 }
-PIOP_WORK["orchard_to_ironwood"] = by_statement(orchard_to_ironwood_piop)
-APPLICATION_MULTS["orchard_to_ironwood"] = True
+PIOP_WORK["orchard_recovery"] = by_statement(orchard_recovery_piop)
+APPLICATION_MULTS["orchard_recovery"] = True
 # A Bonsai verifier alone, as specified and in its variants: its hashes are the scheme's
 # under every policy.
 for _app, _narrow in BONSAI_VARIANTS.items():
@@ -5628,12 +5627,12 @@ def sized_application(app, a, hp):
         )
     if app == "ironwood_joinsplit":
         return round(ironwood_joinsplit_cost(a, hp)), work(ironwood_joinsplit_piop(route, hp))
-    if app == "sprout_to_ironwood":
-        return round(sprout_to_ironwood_cost(a, hp)), work(sprout_to_ironwood_piop(route, hp))
-    if app == "orchard_to_ironwood":
-        return round(orchard_to_ironwood_cost(a, hp)), work(orchard_to_ironwood_piop(route, hp))
-    if app == "sapling_to_ironwood":
-        return round(sapling_to_ironwood_cost(a, hp)), work(sapling_to_ironwood_piop(route, hp))
+    if app == "sprout_recovery":
+        return round(sprout_recovery_cost(a, hp)), work(sprout_recovery_piop(route, hp))
+    if app == "orchard_recovery":
+        return round(orchard_recovery_cost(a, hp)), work(orchard_recovery_piop(route, hp))
+    if app == "sapling_recovery":
+        return round(sapling_recovery_cost(a, hp)), work(sapling_recovery_piop(route, hp))
     if app in MIGRATIONS:
         nodes = migration_nodes(*MIGRATIONS[app])
         return (
@@ -7975,14 +7974,14 @@ HINOKI_APP_TITLES = {
 #     slot is one variable where Kishu recomposes a value from its digits, so Tanuki's linear
 #     forms have fewer coefficients and this is an upper estimate.
 TANUKI_OPENING_DIGITS = 2
-# The applications priced: those that Hinoki's estimates cover, and the SproutToIronwood
+# The applications priced: those that Hinoki's estimates cover, and the SproutRecovery
 # circuit, each from Kishu's counts for it. Tanuki's price needs nothing of an application
 # but those counts, so a circuit with no estimate in Hinoki can have one here.
 TANUKI_APP_TITLES = {
     **{app: HINOKI_APP_TITLES[app] for app in ("ironwood_joinsplit", "recovery")},
-    "sprout_to_ironwood": "A SproutToIronwood",
-    "sapling_to_ironwood": "A SaplingToIronwood",
-    "orchard_to_ironwood": "An OrchardToIronwood",
+    "sprout_recovery": "A SproutRecovery",
+    "sapling_recovery": "A SaplingRecovery",
+    "orchard_recovery": "An OrchardRecovery",
     **HINOKI_APP_TITLES,
 }
 TANUKI_APPS = tuple(TANUKI_APP_TITLES)
@@ -10072,9 +10071,9 @@ PAGE_APPLICATIONS = (
     ("recovery", 1),
     ("recovery", 4),
     ("ironwood_joinsplit", 1),
-    ("sprout_to_ironwood", 1),
-    ("sapling_to_ironwood", 1),
-    ("orchard_to_ironwood", 1),
+    ("sprout_recovery", 1),
+    ("sapling_recovery", 1),
+    ("orchard_recovery", 1),
     *((app, 1) for app in MIGRATIONS),
     ("qk", 1),
     *((f"leansphincs_{h.value}", 1) for h in LEANSPHINCS_VERIFY),
@@ -14136,137 +14135,133 @@ def define_figures():
         ),
     )
     fig("ijs_checks_digits", fmt(round(js_checks)))
-    # The SproutToIronwood circuit by part, in the same digits.
-    for name, notes in SPROUT_TO_IRONWOOD_PART_NOTES.items():
-        fig(f"sprout_ironwood_ops_{name}", ops_text(SPROUT_TO_IRONWOOD_PARTS[name][1], notes))
-    sprout_ironwood_part = lambda name, hp: sprout_to_ironwood_part(name, js_a, hp)
-    sprout_ironwood_fixed = {
-        name: sprout_ironwood_part(name, HashPolicy.BLAKE3)
+    # The SproutRecovery circuit by part, in the same digits.
+    for name, notes in SPROUT_RECOVERY_PART_NOTES.items():
+        fig(f"sprout_recovery_ops_{name}", ops_text(SPROUT_RECOVERY_PARTS[name][1], notes))
+    sprout_part = lambda name, hp: sprout_recovery_part(name, js_a, hp)
+    sprout_recovery_fixed = {
+        name: sprout_part(name, HashPolicy.BLAKE3)
         for name in ("input", "rho", "output", "balance", "checks")
     }
-    for name, digits in sprout_ironwood_fixed.items():
-        assert digits == sprout_ironwood_part(
-            name, LEVEL3_BLAKE2B
-        )  # only a path differs between the floors
-        fig(f"sprout_ironwood_{name}_digits", fmt(round(digits)))
+    for name, digits in sprout_recovery_fixed.items():
+        assert digits == sprout_part(name, LEVEL3_BLAKE2B)  # only a path differs between the floors
+        fig(f"sprout_recovery_{name}_digits", fmt(round(digits)))
     for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
-        sprout_ironwood_total = sprout_to_ironwood_cost(js_a, hp)
+        sprout_recovery_total = sprout_recovery_cost(js_a, hp)
         assert (
             abs(
-                sprout_ironwood_total
+                sprout_recovery_total
                 - sum(
-                    times * sprout_ironwood_part(name, hp)
-                    for name, (times, _) in SPROUT_TO_IRONWOOD_PARTS.items()
+                    times * sprout_part(name, hp)
+                    for name, (times, _) in SPROUT_RECOVERY_PARTS.items()
                 )
             )
             < 1e-6
         )
-        fig(f"sprout_ironwood_{tag}path_digits", fmt(round(sprout_ironwood_part("input_path", hp))))
-        fig(f"sprout_ironwood_{tag}total_digits", fmt(round(sprout_ironwood_total)))
+        fig(f"sprout_recovery_{tag}path_digits", fmt(round(sprout_part("input_path", hp))))
+        fig(f"sprout_recovery_{tag}total_digits", fmt(round(sprout_recovery_total)))
         fig(
-            f"sprout_ironwood_{tag}over_ijs_pct",
-            round(100 * sprout_ironwood_total / APP[js][js_a][hp]),
+            f"sprout_recovery_{tag}over_ijs_pct",
+            round(100 * sprout_recovery_total / APP[js][js_a][hp]),
         )
-    fig("sprout_ironwood_rho_mults", HASH_TO_TWIST_MULTS)
-    fig("sprout_ironwood_check_mults", SPROUT_TO_IRONWOOD_PARTS["checks"][1][Op.FIELD_MULT])
-    fig("sprout_ironwood_tree_height", RECOVERY_TREE_HEIGHT)
-    # The SaplingToIronwood circuit by part, in the same digits.
-    for name, notes in SAPLING_TO_IRONWOOD_PART_NOTES.items():
-        fig(f"sapling_ironwood_ops_{name}", ops_text(SAPLING_TO_IRONWOOD_PARTS[name][1], notes))
-    sapling_ironwood_part = lambda name, hp: sapling_to_ironwood_part(name, js_a, hp)
+    fig("sprout_recovery_rho_mults", HASH_TO_TWIST_MULTS)
+    fig("sprout_recovery_check_mults", SPROUT_RECOVERY_PARTS["checks"][1][Op.FIELD_MULT])
+    fig("sprout_recovery_tree_height", RECOVERY_TREE_HEIGHT)
+    # The SaplingRecovery circuit by part, in the same digits.
+    for name, notes in SAPLING_RECOVERY_PART_NOTES.items():
+        fig(f"sapling_recovery_ops_{name}", ops_text(SAPLING_RECOVERY_PARTS[name][1], notes))
+    sapling_part = lambda name, hp: sapling_recovery_part(name, js_a, hp)
     for name in ("keys", "rho", "output", "balance", "limit", "checks"):
-        digits = sapling_ironwood_part(name, HashPolicy.BLAKE3)
-        assert digits == sapling_ironwood_part(
-            name, LEVEL3_BLAKE2B
-        )  # no hash of the tree's in them
-        fig(f"sapling_ironwood_{name}_digits", fmt(round(digits)))
+        digits = sapling_part(name, HashPolicy.BLAKE3)
+        assert digits == sapling_part(name, LEVEL3_BLAKE2B)  # no hash of the tree's in them
+        fig(f"sapling_recovery_{name}_digits", fmt(round(digits)))
     for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
-        sapling_ironwood_total = sapling_to_ironwood_cost(js_a, hp)
+        sapling_recovery_total = sapling_recovery_cost(js_a, hp)
         assert (
             abs(
-                sapling_ironwood_total
+                sapling_recovery_total
                 - sum(
-                    times * sapling_ironwood_part(name, hp)
-                    for name, (times, _) in SAPLING_TO_IRONWOOD_PARTS.items()
+                    times * sapling_part(name, hp)
+                    for name, (times, _) in SAPLING_RECOVERY_PARTS.items()
                 )
             )
             < 1e-6
         )
-        fig(f"sapling_ironwood_{tag}input_digits", fmt(round(sapling_ironwood_part("input", hp))))
+        fig(f"sapling_recovery_{tag}input_digits", fmt(round(sapling_part("input", hp))))
         fig(
-            f"sapling_ironwood_{tag}path_digits",
-            fmt(round(sapling_ironwood_part("input_path", hp))),
+            f"sapling_recovery_{tag}path_digits",
+            fmt(round(sapling_part("input_path", hp))),
         )
-        fig(f"sapling_ironwood_{tag}total_digits", fmt(round(sapling_ironwood_total)))
+        fig(f"sapling_recovery_{tag}total_digits", fmt(round(sapling_recovery_total)))
         fig(
-            f"sapling_ironwood_{tag}over_ijs_pct",
-            round(100 * sapling_ironwood_total / APP[js][js_a][hp]),
+            f"sapling_recovery_{tag}over_ijs_pct",
+            round(100 * sapling_recovery_total / APP[js][js_a][hp]),
         )
-    sapling_ironwood_input = SAPLING_TO_IRONWOOD_PARTS["input"][1]
-    sapling_ironwood_mults = lambda part, reduced: ops_jubjub_mults(
+    sapling_recovery_input = SAPLING_RECOVERY_PARTS["input"][1]
+    sapling_recovery_mults = lambda part, reduced: ops_jubjub_mults(
         part, sum(curve_counts("fixed_base_full", kishu_route(js_a))[1].values()), False, reduced
     )
-    fig("sapling_ironwood_input_mults", fmt(sapling_ironwood_mults(sapling_ironwood_input, False)))
+    fig("sapling_recovery_input_mults", fmt(sapling_recovery_mults(sapling_recovery_input, False)))
     fig(
-        "sapling_ironwood_input_mults_reduced",
-        fmt(sapling_ironwood_mults(sapling_ironwood_input, True)),
+        "sapling_recovery_input_mults_reduced",
+        fmt(sapling_recovery_mults(sapling_recovery_input, True)),
     )
     fig(
-        "sapling_ironwood_variable_base_pct",
+        "sapling_recovery_variable_base_pct",
         round(
             100
-            * sapling_ironwood_mults(
-                {Op.VARIABLE_BASE_JUBJUB: sapling_ironwood_input[Op.VARIABLE_BASE_JUBJUB]}, False
+            * sapling_recovery_mults(
+                {Op.VARIABLE_BASE_JUBJUB: sapling_recovery_input[Op.VARIABLE_BASE_JUBJUB]}, False
             )
-            / sapling_ironwood_mults(sapling_ironwood_input, False)
+            / sapling_recovery_mults(sapling_recovery_input, False)
         ),
     )
-    # The OrchardToIronwood circuit by part, in the same digits.
-    for name, notes in ORCHARD_TO_IRONWOOD_PART_NOTES.items():
-        fig(f"orchard_ironwood_ops_{name}", ops_text(ORCHARD_TO_IRONWOOD_PARTS[name][1], notes))
-    orchard_part = lambda name, hp: orchard_to_ironwood_part(name, js_a, hp)
+    # The OrchardRecovery circuit by part, in the same digits.
+    for name, notes in ORCHARD_RECOVERY_PART_NOTES.items():
+        fig(f"orchard_recovery_ops_{name}", ops_text(ORCHARD_RECOVERY_PARTS[name][1], notes))
+    orchard_part = lambda name, hp: orchard_recovery_part(name, js_a, hp)
     for name in ("keys", "second_ivk", "rho", "output", "balance", "checks"):
         digits = orchard_part(name, HashPolicy.BLAKE3)
         assert digits == orchard_part(name, LEVEL3_BLAKE2B)  # no hash of the tree's in them
-        fig(f"orchard_ironwood_{name}_digits", fmt(round(digits)))
+        fig(f"orchard_recovery_{name}_digits", fmt(round(digits)))
     for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
-        orchard_total = orchard_to_ironwood_cost(js_a, hp)
+        orchard_total = orchard_recovery_cost(js_a, hp)
         assert (
             abs(
                 orchard_total
                 - sum(
                     times * orchard_part(name, hp)
-                    for name, (times, _) in ORCHARD_TO_IRONWOOD_PARTS.items()
+                    for name, (times, _) in ORCHARD_RECOVERY_PARTS.items()
                 )
             )
             < 1e-6
         )
-        fig(f"orchard_ironwood_{tag}input_digits", fmt(round(orchard_part("input", hp))))
-        fig(f"orchard_ironwood_{tag}path_digits", fmt(round(orchard_part("input_path", hp))))
-        fig(f"orchard_ironwood_{tag}total_digits", fmt(round(orchard_total)))
-        fig(f"orchard_ironwood_{tag}over_ijs_pct", round(100 * orchard_total / APP[js][js_a][hp]))
-    fig("orchard_ironwood_check_mults", ORCHARD_TO_IRONWOOD_PARTS["checks"][1][Op.FIELD_MULT])
+        fig(f"orchard_recovery_{tag}input_digits", fmt(round(orchard_part("input", hp))))
+        fig(f"orchard_recovery_{tag}path_digits", fmt(round(orchard_part("input_path", hp))))
+        fig(f"orchard_recovery_{tag}total_digits", fmt(round(orchard_total)))
+        fig(f"orchard_recovery_{tag}over_ijs_pct", round(100 * orchard_total / APP[js][js_a][hp]))
+    fig("orchard_recovery_check_mults", ORCHARD_RECOVERY_PARTS["checks"][1][Op.FIELD_MULT])
     fig("diversify_hash_map_mults", DIVERSIFY_HASH_MAP_MULTS)
     fig(
         "ciphertext_leaf_blake3_calls",
         NUMBER_WORDS[study_calls(HashPolicy.BLAKE3, "ciphertext_leaf")],
     )
-    fig("sapling_ironwood_check_mults", SAPLING_TO_IRONWOOD_PARTS["checks"][1][Op.FIELD_MULT])
-    fig("sapling_ironwood_chacha20_digits", fmt(CHACHA20_BITS))
-    fig("sapling_ironwood_blake2s_digits", fmt(BLAKE2S_BITS))
+    fig("sapling_recovery_check_mults", SAPLING_RECOVERY_PARTS["checks"][1][Op.FIELD_MULT])
+    fig("sapling_recovery_chacha20_digits", fmt(CHACHA20_BITS))
+    fig("sapling_recovery_blake2s_digits", fmt(BLAKE2S_BITS))
     guard(
-        "sapling_to_ironwood_larger",
-        "in Kishu's digits the SaplingToIronwood circuit is larger than the IronwoodJoinSplit",
-        sapling_to_ironwood_cost(js_a, HashPolicy.BLAKE3) > APP[js][js_a][HashPolicy.BLAKE3],
+        "sapling_recovery_larger",
+        "in Kishu's digits the SaplingRecovery circuit is larger than the IronwoodJoinSplit",
+        sapling_recovery_cost(js_a, HashPolicy.BLAKE3) > APP[js][js_a][HashPolicy.BLAKE3],
     )
     guard(
         "sapling_input_variable_base_most",
-        "a SaplingToIronwood input's two variable-base multiplications are over half of its multiplications over Jubjub's base field",
+        "a SaplingRecovery input's two variable-base multiplications are over half of its multiplications over Jubjub's base field",
         2
-        * sapling_ironwood_mults(
-            {Op.VARIABLE_BASE_JUBJUB: sapling_ironwood_input[Op.VARIABLE_BASE_JUBJUB]}, False
+        * sapling_recovery_mults(
+            {Op.VARIABLE_BASE_JUBJUB: sapling_recovery_input[Op.VARIABLE_BASE_JUBJUB]}, False
         )
-        > sapling_ironwood_mults(sapling_ironwood_input, False),
+        > sapling_recovery_mults(sapling_recovery_input, False),
     )
     shared_others = {
         "flock": best_for(Family.FLOCK_ARC, "recovery_shared4")[1],

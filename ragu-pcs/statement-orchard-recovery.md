@@ -1,6 +1,6 @@
-# The OrchardToIronwood statement
+# The OrchardRecovery statement
 
-The OrchardToIronwood statement spends notes of the Orchard pool without relying for its security on
+The OrchardRecovery statement spends notes of the Orchard pool without relying for its security on
 the hardness of finding discrete logarithms, on one assumption: that nobody could find them while
 notes could still be added to the pool.
 
@@ -9,7 +9,7 @@ commitments is derived as Orchard derives it, from $\mathsf{rseed}$ and $\text{�
 leaves the address and the value out of the hash, and a commitment then binds a note less firmly
 than the [IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s does. So the statement takes the
 note from the note's ciphertext, by decrypting it in the circuit with the spender's incoming
-viewing key, as the [SaplingToIronwood statement](statement-sapling-recovery.md) does.
+viewing key, as the [SaplingRecovery statement](statement-sapling-recovery.md) does.
 
 This page gives a first draft, from the study's working notes. It is not a specification, and
 nothing about it has been proved. [What the model charges](#what-the-model-charges) is a first
@@ -33,11 +33,11 @@ $\textsf{LEAF\_TAG}$ are as on the [commitment tree's page](commitment-tree-hash
 
 The statement derives the ciphertext's key from an incoming viewing key, decrypts the 52 bytes,
 computes the diversified base from the diversifier that they hold, and accepts only if the note that
-they encode opens the commitment. The reasoning is on the [SaplingToIronwood
+they encode opens the commitment. The reasoning is on the [SaplingRecovery
 statement](statement-sapling-recovery.md#the-mechanism)'s page. As there, the authentication tag and
 the memo are not checked. The same argument applies to what closing the Orchard pool to note
 creation has to mean: a note made afterward cannot be spent at all, as [What closing a pool has to
-mean](toironwood-security.md#what-closing-a-pool-has-to-mean) explains.
+mean](recovery-security.md#what-closing-a-pool-has-to-mean) explains.
 
 ## The statement
 
@@ -52,7 +52,7 @@ path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is 
 node on the path has no sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of
 key $\mathsf{K}$, an all-zero nonce, and counter $c$.
 
-A valid instance of an OrchardToIronwood statement assures that given a primary input:
+A valid instance of an OrchardRecovery statement assures that given a primary input:
 
 $$
 \begin{array}{rl}
@@ -167,7 +167,7 @@ diversifier are not free. The derivations of $\text{ψ}$ and $\mathsf{rcm}$ are 
 nullifier is the Orchard pool's own, so that a note spent before the pool was closed to note
 creation cannot be recovered as well.
 
-## Flow diagram for the OrchardToIronwood statement
+## Flow diagram for the OrchardRecovery statement
 
 These diagrams show, approximately, the derivation of the Orchard protocol's keys, notes, note
 commitments, and nullifiers, as the statement enforces it. They follow the flow diagram for the
@@ -214,7 +214,7 @@ graph BT
   %% The order of the lines below sets the layout, so it is not to be tidied.
 
   Input:::circuit
-  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>OrchardToIronwood per-input</b></div>"]
+  subgraph Input["<div style='margin:1.1em;font-size:20px'><b>OrchardRecovery per-input</b></div>"]
     direction BT
     rho([#8239;ρ#8239;])
     Hpsi["PRF<sup>expand</sup>［0x09］"]:::func
@@ -313,7 +313,7 @@ graph BT
   %% The order of the lines below sets the layout, so it is not to be tidied.
 
   Keys:::circuit
-  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>OrchardToIronwood key derivation</b></div>"]
+  subgraph Keys["<div style='margin:1.1em;font-size:20px'><b>OrchardRecovery key derivation</b></div>"]
     direction BT
     sk([sk]):::sensitive
     Hnk["H<sup>nk</sup>"]:::func
@@ -371,13 +371,13 @@ of that nullifier.
   Statement and the IronwoodJoinSplit do. The derivation of $\mathsf{ask}$ also keeps a holder of
   the full viewing key from spending. Such a holder could find $\mathsf{ask}$ from $\mathsf{ak}$ as
   a discrete logarithm, but would not have an $\mathsf{sk}$ that hashes to it. The
-  [SaplingToIronwood statement's page](statement-sapling-recovery.md#why-each-condition-is-there)
+  [SaplingRecovery statement's page](statement-sapling-recovery.md#why-each-condition-is-there)
   has the same reasoning. The statement derives both incoming viewing keys, so that an input can be
   a note at an external or an internal address. ZIP 32 [\[ZIP-32\]](#ref-zip32) derives every
   Orchard key as an $\mathsf{sk}$, so a wallet that follows it has keys of that form. A key that was
   made in another way, for example by a distributed key generation, does not have an $\mathsf{sk}$
   for its $\mathsf{ask}$. Such a key is a [lone
-  key](toironwood-security.md#witnessed-keys-and-lone-keys), and its notes cannot be recovered.
+  key](recovery-security.md#witnessed-keys-and-lone-keys), and its notes cannot be recovered.
 - **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
   that encode the note, as under [The mechanism](#the-mechanism). The lead byte is
   $\mathtt{0x02}$, which every note of the Orchard pool has.
@@ -393,7 +393,7 @@ of that nullifier.
   spent before the pool was closed to note creation cannot be recovered as well.
 - **Not checked**: the authentication tag, the memo, and the ephemeral key's derivation. The
   statement's checks are meant to be a subset of what recipients' wallets checked, as on the
-  [SaplingToIronwood statement's page](statement-sapling-recovery.md#why-each-condition-is-there).
+  [SaplingRecovery statement's page](statement-sapling-recovery.md#why-each-condition-is-there).
 
 ## Pinning the diversified base
 
@@ -431,7 +431,7 @@ $$
 That is a variable-base multiplication and a BLAKE2b compression, and it pins the base as well,
 as a function of $\text{ρ}$. It is available here because every Orchard note is under ZIP 212
 and so has a derived $\mathsf{esk}$. The
-[SaplingToIronwood statement](statement-sapling-recovery.md#why-each-condition-is-there) has no
+[SaplingRecovery statement](statement-sapling-recovery.md#why-each-condition-is-there) has no
 such choice: a Sapling note from before Canopy has no derived $\mathsf{esk}$, so that
 statement pins the base by the diversifier.
 
@@ -451,7 +451,7 @@ from the leaf's bytes, and which fail a check that the statement does not make:
 - a note whose ephemeral key was not derived from its $\mathsf{rseed}$.
 
 Accepting them is not meant to weaken the statement. The argument below is a sketch, as the
-[argument for the statement](toironwood-security.md) is, and it follows the SaplingToIronwood
+[argument for the statement](recovery-security.md) is, and it follows the SaplingRecovery
 statement's argument for [its own such
 notes](statement-sapling-recovery.md#notes-that-a-receiver-would-reject).
 
@@ -515,17 +515,17 @@ each.
 
 | Part | Operations | Digits |
 |---|---|---|
-| The keys, once | <!--fig:ijs_ops_keys-->four BLAKE2b compressions ($\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, $\mathsf{H^{rivk\_int}}$); 51 Sinsemilla chunks; two fixed-base multiplications ($[\mathsf{ask}]\, \mathcal{G}$ and $\mathsf{Commit^{ivk}}$'s randomness); four reductions of hash outputs<!--/fig--> | <!--fig:orchard_ironwood_keys_digits-->232,990<!--/fig--> |
-| The second incoming viewing key | <!--fig:ijs_ops_second_ivk-->one fixed-base multiplication<!--/fig--> | <!--fig:orchard_ironwood_second_ivk_digits-->17,272<!--/fig--> |
-| An input, but for its path (each of two) | <!--fig:orchard_ironwood_ops_input-->six BLAKE2b compressions ($\text{ψ}$, $\mathsf{rcm}$, the ciphertext's key, and three for $\mathsf{DiversifyHash}$); one ChaCha20 block; 109 Sinsemilla chunks; two fixed-base multiplications ($\mathsf{NoteCommit}$'s randomness and the nullifier's); two variable-base multiplications ($[\mathsf{ivk}]\, \mathsf{g_d}$ and $[\mathsf{ivk}]\, \mathsf{epk}$); one Poseidon over Pallas's base field, the nullifier's; two complete additions (of $\mathsf{cm}$ in the nullifier, and in $\mathsf{DiversifyHash}$); four reductions of hash outputs; 106 other multiplications over Pallas's base field ($\mathsf{DiversifyHash}$'s two maps and isogenies); three field elements' bits (two points' encodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:orchard_ironwood_input_digits-->702,696<!--/fig--> |
-| An input's path (each of two) | <!--fig:sprout_ironwood_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:orchard_ironwood_path_digits-->158,993<!--/fig--> |
-| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_ironwood_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:orchard_ironwood_rho_digits-->81,293<!--/fig--> |
-| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:orchard_ironwood_output_digits-->223,242<!--/fig--> |
-| Balance | a range check of each of the five values | <!--fig:orchard_ironwood_balance_digits-->110<!--/fig--> |
-| Dummy inputs, points of the curve, and canonical $\text{ρ}$ | <!--fig:orchard_ironwood_check_mults-->23<!--/fig--> field multiplications: one for $\mathsf{ak}$, five for each input's path and ephemeral key, and three for each of the outputs' four points; and a range check of each input's $\text{ρ}$ | <!--fig:orchard_ironwood_checks_digits-->2,125<!--/fig--> |
-| **Total** | | <!--fig:orchard_ironwood_total_digits-->2,584,944<!--/fig--> |
+| The keys, once | <!--fig:ijs_ops_keys-->four BLAKE2b compressions ($\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, $\mathsf{H^{rivk\_int}}$); 51 Sinsemilla chunks; two fixed-base multiplications ($[\mathsf{ask}]\, \mathcal{G}$ and $\mathsf{Commit^{ivk}}$'s randomness); four reductions of hash outputs<!--/fig--> | <!--fig:orchard_recovery_keys_digits-->232,990<!--/fig--> |
+| The second incoming viewing key | <!--fig:ijs_ops_second_ivk-->one fixed-base multiplication<!--/fig--> | <!--fig:orchard_recovery_second_ivk_digits-->17,272<!--/fig--> |
+| An input, but for its path (each of two) | <!--fig:orchard_recovery_ops_input-->six BLAKE2b compressions ($\text{ψ}$, $\mathsf{rcm}$, the ciphertext's key, and three for $\mathsf{DiversifyHash}$); one ChaCha20 block; 109 Sinsemilla chunks; two fixed-base multiplications ($\mathsf{NoteCommit}$'s randomness and the nullifier's); two variable-base multiplications ($[\mathsf{ivk}]\, \mathsf{g_d}$ and $[\mathsf{ivk}]\, \mathsf{epk}$); one Poseidon over Pallas's base field, the nullifier's; two complete additions (of $\mathsf{cm}$ in the nullifier, and in $\mathsf{DiversifyHash}$); four reductions of hash outputs; 106 other multiplications over Pallas's base field ($\mathsf{DiversifyHash}$'s two maps and isogenies); three field elements' bits (two points' encodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:orchard_recovery_input_digits-->702,696<!--/fig--> |
+| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:orchard_recovery_path_digits-->158,993<!--/fig--> |
+| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_recovery_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:orchard_recovery_rho_digits-->81,293<!--/fig--> |
+| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:orchard_recovery_output_digits-->223,242<!--/fig--> |
+| Balance | a range check of each of the five values | <!--fig:orchard_recovery_balance_digits-->110<!--/fig--> |
+| Dummy inputs, points of the curve, and canonical $\text{ρ}$ | <!--fig:orchard_recovery_check_mults-->23<!--/fig--> field multiplications: one for $\mathsf{ak}$, five for each input's path and ephemeral key, and three for each of the outputs' four points; and a range check of each input's $\text{ρ}$ | <!--fig:orchard_recovery_checks_digits-->2,125<!--/fig--> |
+| **Total** | | <!--fig:orchard_recovery_total_digits-->2,584,944<!--/fig--> |
 
-That is <!--fig:orchard_ironwood_over_ijs_pct-->115<!--/fig-->% of the IronwoodJoinSplit's digits.
+That is <!--fig:orchard_recovery_over_ijs_pct-->115<!--/fig-->% of the IronwoodJoinSplit's digits.
 
 The counts are first ones, and several rest on choices that are not final:
 
@@ -537,7 +537,7 @@ The counts are first ones, and several rest on choices that are not final:
   two maps with their isogenies, a count by hand that is taken from the [hash to the
   twist](output-rho.md)'s. No gadget for it has been written.
 - **The ChaCha20 block**, **the leaf's hash**, and **the path** are as on the
-  [SaplingToIronwood statement's page](statement-sapling-recovery.md#what-the-model-charges).
+  [SaplingRecovery statement's page](statement-sapling-recovery.md#what-the-model-charges).
 - **Not counted**: a point's encoding beyond its coordinate's bits, which is the sign of its other
   coordinate; and a sixth range check, since the statement has two public balance values where the
   count has one.
@@ -559,7 +559,7 @@ The counts are first ones, and several rest on choices that are not final:
 - **The argument.** It is to have the shape of ZIP 2005's informal argument for the binding of note
   commitments. Before any argument, more attempts to break the mechanism.
 - **Notes that a receiver would reject.** The sketch [above](#notes-that-a-receiver-would-reject)
-  was adapted from the SaplingToIronwood statement's. Its steps that are particular to Orchard
+  was adapted from the SaplingRecovery statement's. Its steps that are particular to Orchard
   have not been checked: that the keys' derivation gives a note one nullifier, and that two
   leaves' nullifiers differ.
 

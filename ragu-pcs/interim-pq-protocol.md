@@ -8,7 +8,7 @@ transactions ([ZIP 248](https://zips.z.cash/zip-0248)), and has two parts:
   in [ZIP 273](https://zips.z.cash/zip-0273).
 - The [shielded protocol](interim-shielded.md) allows Sprout, Sapling, Orchard, or Ironwood
   notes to be spent and Ironwood outputs to be created, via the
-  [SproutToIronwood](statement-sprout-recovery.md),
-  [SaplingToIronwood](statement-sapling-recovery.md),
-  [OrchardToIronwood](statement-orchard-recovery.md), or
+  [SproutRecovery](statement-sprout-recovery.md),
+  [SaplingRecovery](statement-sapling-recovery.md),
+  [OrchardRecovery](statement-orchard-recovery.md), or
   [IronwoodJoinSplit](statement-ironwood-joinsplit.md) circuits.

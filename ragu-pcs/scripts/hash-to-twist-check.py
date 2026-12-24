@@ -1,7 +1,7 @@
 """A numerical check of the hash to the twist's exceptional cases, over Pallas's base field, with
 the constants of iso-Pallas and its 3-isogeny (the protocol specification's § 5.4.9.8, and the
 kernel's abscissa and the scaling of the isogeny's Vélu form). Nothing here is a proof. It fails
-if a fact that the book's page on rho for the ToIronwood statements relies on does not hold, and
+if a fact that the book's page on rho for the recovery statements relies on does not hold, and
 the book's build runs it."""
 
 import random

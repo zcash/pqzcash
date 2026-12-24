@@ -1,8 +1,8 @@
-# A sketch of the security argument for the ToIronwood statements
+# A sketch of the security argument for the recovery statements
 
-This page sketches why the [SproutToIronwood](statement-sprout-recovery.md),
-[SaplingToIronwood](statement-sapling-recovery.md), and
-[OrchardToIronwood](statement-orchard-recovery.md) statements are meant to be sound against a
+This page sketches why the [SproutRecovery](statement-sprout-recovery.md),
+[SaplingRecovery](statement-sapling-recovery.md), and
+[OrchardRecovery](statement-orchard-recovery.md) statements are meant to be sound against a
 discrete-logarithm-breaking adversary. It is a sketch and not a proof. Where ZIP 2005
 [\[ZIP-2005\]](#ref-zip2005) already has a part of the argument, that part is recapped and not
 repeated. [What is not argued](#what-is-not-argued) lists the gaps.
@@ -21,7 +21,7 @@ repeated. [What is not argued](#what-is-not-argued) lists the gaps.
 
 ### What closing a pool has to mean
 
-The assumption about time is about when a note was made. So the tree that a ToIronwood statement
+The assumption about time is about when a note was made. So the tree that a recovery statement
 spends from has to hold only notes that were made while the assumption held. It is not enough for
 a later note to have zero value.
 
@@ -33,7 +33,7 @@ system to be knowledge sound. Neither holds against a discrete-logarithm-breakin
 earlier protocol. It does not matter which of them fails, since the argument is the same either way:
 the commitment does not bind the witness in which the value was zero.
 
-A ToIronwood statement is designed so that both hold against such an adversary. It takes the note
+A recovery statement is designed so that both hold against such an adversary. It takes the note
 by decrypting the ciphertext, requires $\mathsf{rcm}$ to be derived from the note's seed, and is
 proved in a proof system that does not rely on discrete logarithms. But it applies that to the
 commitment as it finds it. So the note that it accepts need not be the note that the earlier
@@ -47,11 +47,11 @@ For example, the adversary can make two notes, $n$ and $n'$, with one commitment
    $\mathsf{rcm}$ that opens the commitment as $n$, since the earlier circuit did not enforce how
    $\mathsf{rcm}$ is derived. Or it can forge the proof, without any such $n$.
 
-Later, a ToIronwood statement decrypts the ciphertext to $n'$, finds that $n'$ opens the
+Later, a recovery statement decrypts the ciphertext to $n'$, finds that $n'$ opens the
 commitment and that its $\mathsf{rcm}$ is derived correctly, and accepts $n'$ at its value.
 
 So what the earlier circuit established about a later note says nothing about the note that a
-ToIronwood statement takes it to be. Closing a pool to note creation therefore has to mean that a
+recovery statement takes it to be. Closing a pool to note creation therefore has to mean that a
 note made afterward cannot be spent at all, and not only that it has zero value. For the Sapling
 pool, no outputs are allowed after closure. For the Orchard pool, an Action still appends a
 commitment, and so anchors are restricted to trees from before closure.
@@ -59,11 +59,11 @@ commitment, and so anchors are restricted to trees from before closure.
 ### Witnessed keys and lone keys
 
 Each statement ties a spend's authority to a secret that a key is derived from by hashing. That
-secret is a spending key, or for the SaplingToIronwood statement it can be a parent's key. A key is
+secret is a spending key, or for the SaplingRecovery statement it can be a parent's key. A key is
 a *witnessed key* where its holder has such a secret for it, and so has a witness for the statement.
 It is a *lone key* where the holder does not. Two examples of a lone key are an extended spending
 key that was exported without its wallet's seed, and a key that a distributed key generation made.
-As the statements stand, each serves witnessed keys. The SaplingToIronwood statement also serves a
+As the statements stand, each serves witnessed keys. The SaplingRecovery statement also serves a
 lone key where its holder has $\mathsf{ask}$, in a statement that takes at most a
 [limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit) out of the pool. The other
 statements serve witnessed keys only. The two terms apply to the keys of every pool.
@@ -76,7 +76,7 @@ Three properties, each stated here informally.
   needs a note's commitment to bind its value for the spender (*note binding*), the spender's keys
   to fix the nullifier (*key binding*), and a nullifier to be a function of the note.
 - **Spend authority.** Only a holder of the spending key for a note's address can spend the note.
-  The SaplingToIronwood statement has an exception by design: at or under its [pre-quantum spend
+  The SaplingRecovery statement has an exception by design: at or under its [pre-quantum spend
   limit](statement-sapling-recovery.md#the-pre-quantum-spend-limit), this is meant only against an
   adversary that cannot find discrete logarithms.
 - **Spendability.** A valid note that a recipient holds can be spent by that recipient.
@@ -103,7 +103,7 @@ the ways in which a valid note could fail to be spendable. Among the others:
   not make, or by an exceptional case of a hash or of a curve operation;
 - the note's leaf cannot be opened in the rehashed tree, or the bytes that the leaf holds are not
   the ones that the statement needs;
-- the recipient's keys were not derived as the statement requires, which for a SaplingToIronwood
+- the recipient's keys were not derived as the statement requires, which for a SaplingRecovery
   statement above its limit is the derivation of $\mathsf{ask}$ by § 4.2.2 of the protocol
   specification or by ZIP 32;
 - the pool's value has been taken by notes that were never paid for, so that a turnstile refuses
@@ -124,11 +124,11 @@ are not assembled into an argument for the property.
    as its winning.
 2. For Spendability, a definition that covers every way in which a valid note of an honest recipient
    could be refused, and not only a shared nullifier. That includes the completeness of each
-   statement on the notes that a wallet accepts, which the [SaplingToIronwood statement's
+   statement on the notes that a wallet accepts, which the [SaplingRecovery statement's
    page](statement-sapling-recovery.md#notes-that-a-receiver-would-reject) discusses from the other
    side.
 3. An argument for spend authority by itself, including against an adversary that holds an honest
-   party's incoming or full viewing key. For a SaplingToIronwood statement at or under its limit,
+   party's incoming or full viewing key. For a SaplingRecovery statement at or under its limit,
    it is a bound on what the limit's policy lets such an adversary take.
 4. A statement of which of the three implies which, so that the arguments do not lean on an
    implication that has not been shown.
@@ -163,7 +163,7 @@ that.
 
 ## Each statement
 
-### SproutToIronwood
+### SproutRecovery
 
 A Sprout note commitment is a SHA-256 hash of the whole note, a paying key is a hash of the
 spending key, and a nullifier is a hash of the spending key and the note's $\text{ρ}$. None is in
@@ -174,7 +174,7 @@ $\mathsf{SHA256Compress}$, and nothing changes for this adversary.
 Within the Sprout pool, the JoinSplit statement made each note's $\text{ρ}$ unique while the pool
 took notes, which is what rules out Faerie Gold there.
 
-### SaplingToIronwood
+### SaplingRecovery
 
 A Pedersen commitment does not bind a note for this adversary, so the statement takes the note from
 the first 52 bytes of its ciphertext, which are in the leaf with the commitment and the ephemeral
@@ -203,7 +203,7 @@ key.
   viewing key can spend the note in such a statement. An incoming viewing key
   is not enough for that: it is a hash of $\mathsf{ak}$ and $\mathsf{nk}$, and does not give them.
   So what can be lost is bounded by what consensus lets through at or under the limit, and it is
-  lost by theft. The pool's balance is not affected. The OrchardToIronwood statement does not have
+  lost by theft. The pool's balance is not affected. The OrchardRecovery statement does not have
   such a limit, because its key derivation checks are not only required for spend authentication.
   They are also required for Balance, since they fix the nullifier as well.
 - **Notes that a receiver would reject.** The statement accepts some, and its
@@ -213,7 +213,7 @@ key.
   from the commitment and the note's position. The position is fixed by the leaf, and the
   commitment by the tree, so distinct leaves give distinct inputs.
 
-### OrchardToIronwood
+### OrchardRecovery
 
 Orchard derives $\mathsf{rcm}$ from $\mathsf{rseed}$ and $\text{ρ}$ alone, so the hash's input is
 not the whole note, and ZIP 2005's argument does not apply as it stands. The form with the
@@ -248,11 +248,11 @@ $\text{ρ}$.
 | The two spends | Why their outputs' $\text{ρ}$ differ |
 |---|---|
 | two in the Ironwood pool, by an Action or the IronwoodJoinSplit | one nullifier set |
-| two by ToIronwood statements | a collision in the [hash to the twist](output-rho.md), whose input has the pool; within a pool, one nullifier set |
-| one in the Ironwood pool, one by a ToIronwood statement | a Pallas x-coordinate against one of its twist's |
+| two by recovery statements | a collision in the [hash to the twist](output-rho.md), whose input has the pool; within a pool, one nullifier set |
+| one in the Ironwood pool, one by a recovery statement | a Pallas x-coordinate against one of its twist's |
 
 The last row needs no assumption. A note in the Ironwood pool with an Orchard note's contents has
-that note's nullifier, and the Ironwood Action circuit accepts it. If OrchardToIronwood took
+that note's nullifier, and the Ironwood Action circuit accepts it. If OrchardRecovery took
 $\text{ρ}$ to be the nullifier, the two spends would give one $\text{ρ}$. The
 [page on ρ](output-rho.md#why-the-nullifier-itself-will-not-do) gives the steps.
 
@@ -285,7 +285,7 @@ same pool.
   by a term in their number.
 - **The two checks on receipt.** § 4.20.2 and § 4.20.3 of the specification might not accept the
   same notes. Validity is taken by § 4.20.2 here.
-- **SaplingToIronwood's key binding** for wallets whose keys were derived in neither of the
+- **SaplingRecovery's key binding** for wallets whose keys were derived in neither of the
   statement's two ways, and its small-order points.
 - **The independence of the oracles**, where two of them are one function with different first
   bytes or personalizations.

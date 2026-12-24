@@ -1,6 +1,6 @@
 """How much of the twist the hash to the twist reaches, counted exactly on small curves.
 
-The book's page on rho for the ToIronwood statements gives four fractions and a collision constant
+The book's page on rho for the recovery statements gives four fractions and a collision constant
 for the map after the hash to the field. They come from a heuristic argument. This script counts
 the same quantities on random small curves that have what the argument uses: a simplified SWU map,
 and an isogeny of degree 3 whose kernel's points are rational on the quadratic twist and not on the

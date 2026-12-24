@@ -41,3 +41,6 @@ hash-files = true
 "/statements/ironwood-joinsplit.html" = "../interim-pq-protocol/shielded/ironwood-joinsplit.html"
 "/proof-systems/security-floors.html" = "../security-analysis/lattice-security-floors.html"
 "/proof-systems/other-schemes/pasta-q64-soundness.html" = "../../security-analysis/pasta-q64-soundness.html"
+# The recovery statements were called the ToIronwood statements until 2026-12-24, and the sketch
+# of their security argument was named after them.
+"/interim-pq-protocol/shielded/toironwood-security.html" = "recovery-security.html"

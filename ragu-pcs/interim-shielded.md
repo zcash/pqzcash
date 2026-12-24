@@ -34,9 +34,9 @@ Notes of the older pools are to be recovered into the Ironwood pool, each pool b
 its own. It has not been decided how many input notes each of these will spend. They are first
 drafts, not priced by the model, and none is analysed:
 
-- The [OrchardToIronwood statement](statement-orchard-recovery.md) uses Orchard's derivations,
+- The [OrchardRecovery statement](statement-orchard-recovery.md) uses Orchard's derivations,
   with a check of the note's ciphertext.
-- The [SaplingToIronwood statement](statement-sapling-recovery.md) takes a note from its
+- The [SaplingRecovery statement](statement-sapling-recovery.md) takes a note from its
   ciphertext, decrypted in the circuit, since a Pedersen commitment does not bind it.
-- The [SproutToIronwood statement](statement-sprout-recovery.md) checks the JoinSplit
+- The [SproutRecovery statement](statement-sprout-recovery.md) checks the JoinSplit
   statement's conditions for an input, which are all hashes.

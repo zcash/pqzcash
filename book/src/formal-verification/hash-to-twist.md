@@ -1,7 +1,7 @@
 # The Hash to the Twist
 
-The ToIronwood statements take an output's $\text{ρ}$ from the nullifier of the note that is spent,
-by a hash to the x-coordinates of Pallas's quadratic twist, which [its
+The recovery statements take an output's $\text{ρ}$ from the nullifier of the note that is spent, by
+a hash to the x-coordinates of Pallas's quadratic twist, which [its
 page](../interim-pq-protocol/shielded/output-rho.md) defines. The theorem
 `extractP_ne_hashToTwistX`, in
 [`PQZcash/ToIronwood/HashToTwist.lean`](https://github.com/zcash/pqzcash/blob/main/PQZcash/ToIronwood/HashToTwist.lean),
