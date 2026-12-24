@@ -74,29 +74,35 @@ def Code.positions (c : Code) : ℕ := 2 ^ (c.messageLog - c.lanesLog + c.logInv
 /-- The number of lanes of a row. -/
 def Code.lanes (c : Code) : ℕ := 2 ^ c.lanesLog
 
+/-- An agreement threshold of a code, by what it leaves: the positions outside it, and the bound
+on the list of codewords within it. -/
+structure Threshold where
+  /-- The number of positions outside the agreement threshold. -/
+  outside : ℕ
+  /-- The bound on the number of codewords that agree with a word at the threshold. -/
+  list : ℕ
+  deriving DecidableEq
+
 /-- The default threshold, for the rate `r = 2 ^ -logInvRate` and the slack `s = 2 ^ -8`
-(`default_johnson`). The agreement fraction is `√r + s`. The first number is how many of the
-positions are outside it, `⌊(1 - √r - s) positions⌋`, and the second is the list bound,
-`⌈1 / ((√r + s) ^ 2 - r)⌉`. Both are computed in integers: everything is scaled by `2 ^ 8`, so
-that one square root is the only part that is not rational. -/
-def defaultJohnson (positions logInvRate : ℕ) : ℕ × ℕ :=
-  let root := ceilSqrt ((positions * positions) <<< (16 - logInvRate))
-  let outside := (255 * positions - root) >>> 8
-  let list := divCeil (ceilSqrt (1 <<< (50 - logInvRate)) - 1 <<< 16)
-    (1 <<< (18 - logInvRate) - 1)
-  (outside, list)
+(`default_johnson`). The agreement fraction is `√r + s`. The positions outside it are
+`⌊(1 - √r - s) positions⌋`, and the list bound is `⌈1 / ((√r + s) ^ 2 - r)⌉`. Both are computed
+in integers: everything is scaled by `2 ^ 8`, so that one square root is the only part that is
+not rational. -/
+def defaultJohnson (positions logInvRate : ℕ) : Threshold where
+  outside := (255 * positions - ceilSqrt ((positions * positions) <<< (16 - logInvRate))) >>> 8
+  list := divCeil (ceilSqrt (1 <<< (50 - logInvRate)) - 1 <<< 16) (1 <<< (18 - logInvRate) - 1)
 
 /-- The threshold for an explicit slack of `2 ^ -slackLog` (`johnson`). The agreement count is
-`⌈√(positions * dimension)⌉ + ⌈positions / 2 ^ slackLog⌉`. The first number is how many positions
-are outside it, and the second bounds the list: two codewords agree at fewer than `dimension`
-rows, which bounds the number of codewords that each agree with a word at `agreement` rows. -/
-def johnson (code : Code) (slackLog : ℕ) : ℕ × ℕ :=
+`⌈√(positions * dimension)⌉ + ⌈positions / 2 ^ slackLog⌉`, and the other positions are outside
+it. Two codewords agree at fewer than `dimension` rows, which bounds the number of codewords that
+each agree with a word at `agreement` rows. -/
+def johnson (code : Code) (slackLog : ℕ) : Threshold :=
   let positions := code.positions
   let dimension := positions >>> code.logInvRate
   let agreement := ceilSqrt (positions * dimension) + divCeil positions (2 ^ slackLog)
   let overlap := dimension - 1
-  let list := positions * (agreement - overlap) / (agreement * agreement - positions * overlap)
-  (positions - agreement, list)
+  { outside := positions - agreement
+    list := positions * (agreement - overlap) / (agreement * agreement - positions * overlap) }
 
 /-- The least number of independent queries that all land among `agreement` of the `positions`
 with probability at most `2 ^ -bits` (`independent_queries`): the least `q` from 1 on with
@@ -136,15 +142,23 @@ where
       if requiredBits < exponent ∨ (exponent = requiredBits ∧ mantissa = 2 ^ 64) then i + 1
       else go fuel (i + 1) mantissa exponent
 
+/-- The least and the greatest numbers of siblings of a Merkle multiproof. -/
+structure SiblingBounds where
+  /-- The least number of siblings. -/
+  least : ℕ
+  /-- The greatest number of siblings. -/
+  greatest : ℕ
+  deriving DecidableEq
+
 /-- The bounds on the number of siblings of a Merkle multiproof of `queries` distinct leaves among
 `leaves`, before the positions are known (`sibling_bounds`). If `a i` nodes at height `i` cover
 the queries, the multiproof has `2 * a (i + 1) - a i` siblings at that height, and so
 `2 + a 1 + … - queries` in all. A node at height `i` covers at most `2 ^ i` queries, so `a i` is
 at least `⌈queries / 2 ^ i⌉`, and it is at most the queries and at most the nodes of the height. -/
-def siblingBounds (queries leaves : ℕ) : ℕ × ℕ :=
+def siblingBounds (queries leaves : ℕ) : SiblingBounds :=
   let heights := (List.range (leaves.log2 - 1)).map (· + 1)
-  (2 + (heights.map fun i => divCeil queries (2 ^ i)).sum - queries,
-    2 + (heights.map fun i => min queries (leaves >>> i)).sum - queries)
+  { least := 2 + (heights.map fun i => divCeil queries (2 ^ i)).sum - queries
+    greatest := 2 + (heights.map fun i => min queries (leaves >>> i)).sum - queries }
 
 /-- What a level of the opening takes from its code (`Security`). -/
 structure Security where
@@ -178,26 +192,30 @@ the key gives one, and the bits of work of a query challenge.
 
 With an explicit slack the threshold is `johnson`'s, the queries are counted as distinct, each of
 the two levels having half of the error of `2 ^ -128`, and the samples of a fold cover the bound
-of BEEP's theorem 4.6 where it asks for more than the default. Without one the threshold is the
+on the error of a fold where it asks for more than the default (Bloemen–Garreta,
+[BEEP: IOPPs from List Decoding with Better Elimination of
+Pretenders](https://eprint.iacr.org/2026/2930), Theorem 4.6). Without one the threshold is the
 default, and the queries are counted as independent, with one more.
 
 The work of a fold challenge and of a batching challenge are the specification's:
 `⌈log₂ (b + 1 + 2 L)⌉` and `⌈log₂ L⌉`. -/
 def security (code : Code) (slackLog : Option ℕ) (queryWork : ℕ) : Security :=
   let positions := code.positions
-  let (defaultOutside, defaultList) := defaultJohnson positions code.logInvRate
-  let (outside, list) := (slackLog.map (johnson code)).getD (defaultOutside, defaultList)
-  let defaultSampleBits := 128 + 3 * (128 + arity defaultList) + 2 * arity (defaultOutside + 1)
+  let default := defaultJohnson positions code.logInvRate
+  let threshold := (slackLog.map (johnson code)).getD default
+  let agreement := positions - threshold.outside
+  let defaultSampleBits := 128 + 3 * (128 + arity default.list) + 2 * arity (default.outside + 1)
   { positions := positions
-    list := list
-    foldWork := arity (outside + 1 + 2 * list)
-    batchWork := arity list
+    list := threshold.list
+    foldWork := arity (threshold.outside + 1 + 2 * threshold.list)
+    batchWork := arity threshold.list
     queries :=
-      if slackLog.isSome then distinctQueries positions (positions - outside) (129 - queryWork)
-      else independentQueries positions (positions - outside) (128 - queryWork) + 1
+      if slackLog.isSome then distinctQueries positions agreement (129 - queryWork)
+      else independentQueries positions agreement (128 - queryWork) + 1
     foldSampleBits :=
       if slackLog.isSome then
-        max defaultSampleBits (128 + 3 * (128 + arity list) - 2 * (outside + 1).log2)
+        max defaultSampleBits
+          (128 + 3 * (128 + arity threshold.list) - 2 * (threshold.outside + 1).log2)
       else defaultSampleBits }
 
 /-! ## The policy -/
@@ -218,6 +236,14 @@ def Level.code (level : Level) (log : ℕ) : Code where
 
 end Beep
 
+/-- The explicit Johnson slacks of the two levels of an opening, each as `p` for `2 ^ -p`. -/
+structure Beep.Slacks where
+  /-- The slack of the first level. -/
+  first : ℕ
+  /-- The slack of the second level. -/
+  second : ℕ
+  deriving DecidableEq
+
 /-- The parameters of the BEEP opening (`Policy`). -/
 structure Beep.Policy where
   /-- The base-two logarithm of the number of words of the committed message. -/
@@ -228,9 +254,8 @@ structure Beep.Policy where
   second : Beep.Level
   /-- The bits of work of a query challenge. -/
   queryWork : ℕ
-  /-- The explicit Johnson slacks of the two levels, as `p` for `2 ^ -p`, if the key gives
-  them. -/
-  slackLogs : Option (ℕ × ℕ)
+  /-- The explicit Johnson slacks of the two levels, if the key gives them. -/
+  slackLogs : Option Slacks
   /-- The number of words that hold the witness and its masks. -/
   dataWords : ℕ
   deriving DecidableEq
@@ -246,11 +271,11 @@ def finalLog (p : Policy) : ℕ := p.packedLog - (p.first.lanesLog + p.second.la
 
 /-- The numbers of the first level, over the committed message. -/
 def firstSecurity (p : Policy) : Security :=
-  security (p.first.code p.packedLog) (p.slackLogs.map (·.1)) p.queryWork
+  security (p.first.code p.packedLog) (p.slackLogs.map (·.first)) p.queryWork
 
 /-- The numbers of the second level, over the message that the first level folds to. -/
 def secondSecurity (p : Policy) : Security :=
-  security (p.second.code p.secondLog) (p.slackLogs.map (·.2)) p.queryWork
+  security (p.second.code p.secondLog) (p.slackLogs.map (·.second)) p.queryWork
 
 /-- The field elements that the folds of a level send, from a message of `2 ^ log` words: for
 each fold, two for each of its samples and two more. -/
@@ -282,24 +307,26 @@ def openingLengths (p : Policy) (before : ℕ) : OpeningLengths :=
   let secondSiblings := siblingBounds second.queries second.positions
   { fixed := before + (p.viewCount - 2) * 16
       + 2 * (p.first.lanesLog + p.second.lanesLog + 2) * 8 + 32
-    minHashes := first.queries + firstSiblings.1 + second.queries + secondSiblings.1
-    maxHashes := first.queries + firstSiblings.2 + second.queries + secondSiblings.2 }
+    minHashes := first.queries + firstSiblings.least + second.queries + secondSiblings.least
+    maxHashes :=
+      first.queries + firstSiblings.greatest + second.queries + secondSiblings.greatest }
 
 /-- **The frame of the parameters**, which the transcripts absorb (`frame`): the logarithm of the
 committed message with its two top bits set, the bits of work of a query, and for each level its
 number of folds and the logarithm of its inverse rate. With explicit slacks of `2 ^ -p`, the high
 nibble of a rate's byte is `p - 7`. -/
 def frame (p : Policy) : Vector UInt8 6 :=
-  let slack (log : ℕ) : ℕ := (log - 7) <<< 4
-  let slacks := (p.slackLogs.map fun logs => (slack logs.1, slack logs.2)).getD (0, 0)
+  let nibble (slack : Option ℕ) : ℕ := (slack.map fun log => (log - 7) <<< 4).getD 0
   #v[UInt8.ofNat (p.packedLog ||| 0xc0), UInt8.ofNat p.queryWork,
-    UInt8.ofNat p.first.lanesLog, UInt8.ofNat (p.first.inverseRateLog ||| slacks.1),
-    UInt8.ofNat p.second.lanesLog, UInt8.ofNat (p.second.inverseRateLog ||| slacks.2)]
+    UInt8.ofNat p.first.lanesLog,
+    UInt8.ofNat (p.first.inverseRateLog ||| nibble (p.slackLogs.map (·.first))),
+    UInt8.ofNat p.second.lanesLog,
+    UInt8.ofNat (p.second.inverseRateLog ||| nibble (p.slackLogs.map (·.second)))]
 
 /-- **The policy that key generation builds** (`Policy::new`), from the logarithm of the number of
-words of the witness grid, the logarithms of the inverse rates of the two levels, the bits of work
-of a query, the number of folds of the second level, the number of words that hold the witness and
-its masks, and the explicit slacks if there are any.
+words of the witness grid, the logarithm of the inverse rate of each of the two levels, the bits
+of work of a query, the number of folds of the second level, the number of words that hold the
+witness and its masks, and the explicit slacks if there are any.
 
 The committed message is the grid's words, or more if the witness and its masks need more with
 the 2048 words of the compact mask's pads. Parameters outside their ranges are refused. So are
@@ -307,20 +334,21 @@ parameters with which the 2 binding samples of the proof's header are too few, w
 has more queries than positions, or with which the opening discloses more than the pads cover:
 more field elements than there are pads, or more words in a lane of the final message than the
 pads of the other lanes. -/
-def new? (logWords : ℕ) (rates : ℕ × ℕ) (queryWork secondFoldLog dataWords : ℕ)
-    (slackLogs : Option (ℕ × ℕ)) : Option Policy :=
+def new? (logWords firstRate secondRate queryWork secondFoldLog dataWords : ℕ)
+    (slackLogs : Option Slacks) : Option Policy :=
   let policy : Policy := {
     packedLog := max logWords (arity (dataWords + 2048))
-    first := { lanesLog := 4, inverseRateLog := rates.1 }
-    second := { lanesLog := secondFoldLog, inverseRateLog := rates.2 }
+    first := { lanesLog := 4, inverseRateLog := firstRate }
+    second := { lanesLog := secondFoldLog, inverseRateLog := secondRate }
     queryWork := queryWork
     slackLogs := slackLogs
     dataWords := dataWords }
   let inRange (low high n : ℕ) : Bool := low ≤ n && n ≤ high
   let finalLanes := 2 ^ (policy.packedLog - policy.finalLog)
-  if inRange 10 18 policy.packedLog && inRange 4 7 rates.1 && inRange 5 8 rates.2
+  if inRange 10 18 policy.packedLog && inRange 4 7 firstRate && inRange 5 8 secondRate
       && inRange 3 4 secondFoldLog && queryWork ≤ 24
-      && (slackLogs.map fun logs => inRange 8 14 logs.1 && inRange 8 14 logs.2).getD true
+      && (slackLogs.map fun logs =>
+        inRange 8 14 logs.first && inRange 8 14 logs.second).getD true
       && policy.firstSecurity.bindingSamples policy.packedLog ≤ 2
       && policy.firstSecurity.queries ≤ policy.firstSecurity.positions
       && policy.secondSecurity.queries ≤ policy.secondSecurity.positions
@@ -336,10 +364,10 @@ key's. So a frame that key generation does not write gives no policy. -/
 def ofFrame? (logWords dataWords : ℕ) (frame : Vector UInt8 6) : Option Policy :=
   let rate (byte : UInt8) : ℕ := byte.toNat % 16
   let slack (byte : UInt8) : ℕ := byte.toNat / 16
-  let slackLogs :=
+  let slackLogs : Option Slacks :=
     if slack frame[3] = 0 ∧ slack frame[5] = 0 then none
-    else some (slack frame[3] + 7, slack frame[5] + 7)
-  (new? logWords (rate frame[3], rate frame[5]) frame[1].toNat frame[4].toNat dataWords
+    else some { first := slack frame[3] + 7, second := slack frame[5] + 7 }
+  (new? logWords (rate frame[3]) (rate frame[5]) frame[1].toNat frame[4].toNat dataWords
     slackLogs).filter (·.frame = frame)
 
 end Beep.Policy
@@ -355,10 +383,11 @@ checks: `compact_recovery_geometry_matches_the_size_model`,
 `distinct_query_bound_handles_exact_thresholds_and_exhaustion`. -/
 
 /-- `√(1/64) + 1/256` is `33/256` of the positions. -/
-example : defaultJohnson (2 ^ 17) 6 = (2 ^ 17 - 33 * 2 ^ 9, 1009) := by decide +kernel
+example : defaultJohnson (2 ^ 17) 6 = { outside := 2 ^ 17 - 33 * 2 ^ 9, list := 1009 } := by
+  decide +kernel
 
 /-- A square root that is not rational rounds the agreement count up. -/
-example : defaultJohnson (2 ^ 12) 5 = (3355, 717) := by decide +kernel
+example : defaultJohnson (2 ^ 12) 5 = { outside := 3355, list := 717 } := by decide +kernel
 
 /-- A fraction that is a power of two meets the target with equality. -/
 example : independentQueries 16 8 5 = 5 ∧ independentQueries 16 4 5 = 3 := by decide +kernel
@@ -373,7 +402,7 @@ example :
   decide +kernel
 
 /-- A policy with the default slack, over a message of `2 ^ 16` words. -/
-def testDefaultPolicy : Option Policy := Policy.new? 16 (6, 7) 18 4 33427 none
+def testDefaultPolicy : Option Policy := Policy.new? 16 6 7 18 4 33427 none
 
 /-- It has a final message of `2 ^ 8` words, 39 and 34 queries, and 1,496 disclosed field
 elements. -/
@@ -385,20 +414,21 @@ example :
 
 /-- The policy of the Recovery key but for its number of words: explicit slacks of `2 ^ -14` and
 `2 ^ -10`, over a message of `2 ^ 15` words. -/
-def testPolicy : Option Policy := Policy.new? 15 (6, 8) 18 3 30100 (some (14, 10))
+def testPolicy : Option Policy :=
+  Policy.new? 15 6 8 18 3 30100 (some { first := 14, second := 10 })
 
 /-- Its frame is the frame of the Recovery key, and the same policy with the default slack has
 the frame without the high nibbles. -/
 example :
     testPolicy.map (·.frame) = some #v[0xcf, 18, 4, 0x76, 3, 0x38]
-      ∧ (Policy.new? 15 (6, 8) 18 3 30000 none).map (·.frame)
+      ∧ (Policy.new? 15 6 8 18 3 30000 none).map (·.frame)
         = some #v[0xcf, 18, 4, 6, 3, 8] := by
   decide +kernel
 
 /-- The two disclose 1,136 and 1,182 field elements. -/
 example :
     testPolicy.map (·.viewCount) = some 1136
-      ∧ (Policy.new? 15 (6, 8) 18 3 30000 none).map (·.viewCount) = some 1182 := by
+      ∧ (Policy.new? 15 6 8 18 3 30000 none).map (·.viewCount) = some 1182 := by
   decide +kernel
 
 /-- The numbers of its two levels: codewords of `2 ^ 17` and `2 ^ 16` positions, 37 and 28
@@ -439,7 +469,8 @@ example :
   decide +kernel
 
 /-- A slack of `2 ^ -15` is outside the range, and has no policy. -/
-example : Policy.new? 15 (6, 8) 18 3 30000 (some (15, 10)) = none := by decide +kernel
+example : Policy.new? 15 6 8 18 3 30000 (some { first := 15, second := 10 }) = none := by
+  decide +kernel
 
 /-- A case that is not one of the Rust's tests: the parameters of the Recovery key with no work
 for a query and with the two slacks exchanged. It is a case of the grid that
@@ -450,7 +481,7 @@ counted for `128 - queryWork` bits, and not `129 - queryWork`, there are 43 and 
 with the work of a fold from the positions outside the threshold alone, without the list bound,
 the second level has 16 bits of it. -/
 example :
-    (Policy.new? 15 (6, 8) 0 3 30231 (some (10, 14))).map (fun p =>
+    (Policy.new? 15 6 8 0 3 30231 (some { first := 10, second := 14 })).map (fun p =>
       (p.viewCount, [p.firstSecurity, p.secondSecurity].map fun s =>
         [s.queries, s.list, s.foldWork, s.batchWork]))
       = some (1283, [[44, 436, 17, 9], [33, 2562, 17, 12]]) := by
@@ -483,7 +514,8 @@ example :
         let counts := ((List.range (2 ^ height)).sublists.filter (·.length = k + 1)).map
           (testSiblingCount height)
         siblingBounds (k + 1) (2 ^ height)
-          = (counts.foldl min (counts.headD 0), counts.foldl max 0)) = true := by
+          = { least := counts.foldl min (counts.headD 0), greatest := counts.foldl max 0 })
+      = true := by
   decide +kernel
 
 /-! ## The frame of the Recovery key
@@ -494,8 +526,8 @@ words. -/
 /-- A policy is read back from its frame. -/
 example :
     Policy.ofFrame? 15 30231 #v[0xcf, 18, 4, 0x76, 3, 0x38]
-      = Policy.new? 15 (6, 8) 18 3 30231 (some (14, 10))
-      ∧ (Policy.new? 15 (6, 8) 18 3 30231 (some (14, 10))).isSome = true := by
+      = Policy.new? 15 6 8 18 3 30231 (some { first := 14, second := 10 })
+      ∧ (Policy.new? 15 6 8 18 3 30231 (some { first := 14, second := 10 })).isSome = true := by
   decide +kernel
 
 /-- A frame with one slack only, or with another number of folds at the first level than 4, or

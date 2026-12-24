@@ -56,17 +56,19 @@ def layoutCase (logRows logColumns witnessBits : ℕ) (pallas : PallasLayout) (c
     | some l =>
       let masks := BinaryMasks.ofLayout l binaryArity
       let lengths := masks.proofLengths l gates compact
-      s!"{l.grid.logColumns} {l.activeColumns} {l.endWord} {masks.committedWords} {lengths.1} \
-        {lengths.2} {pallas.proofLength} {pallas.words}"
+      s!"{l.grid.logColumns} {l.activeColumns} {l.endWord} {masks.committedWords} \
+        {lengths.reduction} {lengths.openingPrefix} {pallas.proofLength} {pallas.words}"
   s!"layout {logRows} {logColumns} {witnessBits} {pallas.messages} {pallas.products} \
     {pallas.gateRounds} {columnBits} {caseNumber arithmeticBits} {caseNumber binaryArity} \
     {gates} {if compact then 1 else 0} | {result}"
 
 /-- The case of the opening's policy at one point of the grid. -/
-def policyCase (logWords first second fold work : ℕ) (slack : ℕ × ℕ) (dataWords : ℕ) : String :=
-  let slacks := if slack.1 == 0 && slack.2 == 0 then none else some slack
+def policyCase (logWords first second fold work firstSlack secondSlack dataWords : ℕ) : String :=
+  let slacks : Option Slacks :=
+    if firstSlack == 0 && secondSlack == 0 then none
+    else some { first := firstSlack, second := secondSlack }
   let result :=
-    match Policy.new? logWords (first, second) work fold dataWords slacks with
+    match Policy.new? logWords first second work fold dataWords slacks with
     | none => "none"
     | some p =>
       let lengths := p.openingLengths 0
@@ -77,7 +79,8 @@ def policyCase (logWords first second fold work : ℕ) (slack : ℕ × ℕ) (dat
       s!"{p.packedLog} {frame} {p.viewCount} {a.queries} {b.queries} {a.list} {b.list} \
         {a.foldWork} {b.foldWork} {a.batchWork} {b.batchWork} \
         {lengths.fixed + 32 * lengths.minHashes} {lengths.fixed + 32 * lengths.maxHashes}"
-  s!"policy {logWords} {first} {second} {fold} {work} {slack.1} {slack.2} {dataWords} | {result}"
+  s!"policy {logWords} {first} {second} {fold} {work} {firstSlack} {secondSlack} {dataWords} | \
+    {result}"
 
 /-- Print the cases of both grids. -/
 def main : IO Unit := do
@@ -85,20 +88,23 @@ def main : IO Unit := do
   for logRows in [6, 7, 12, 16, 18] do
     for logColumns in [0, 3, 6, 9] do
       for witnessBits in [1, 100000, 3702958, 30000000] do
-        for pallas in [(5, 1, 2), (20, 3, 4), (93, 12, 15), (200, 40, 20)] do
+        for (messages, products, gateRounds) in
+            [(5, 1, 2), (20, 3, 4), (93, 12, 15), (200, 40, 20)] do
           for columnBits in [0, 1, 58, 63, 64] do
             for arithmeticBits in [none, some 0, some 1, some 2883584, some 9999999] do
               for binaryArity in [none, some 0, some 20] do
                 for gates in [0, 1, 1049872] do
                   for compact in [false, true] do
                     out.putStrLn <| layoutCase logRows logColumns witnessBits
-                      { messages := pallas.1, products := pallas.2.1, gateRounds := pallas.2.2 }
+                      { messages := messages, products := products, gateRounds := gateRounds }
                       columnBits arithmeticBits binaryArity gates compact
   for logWords in [9, 10, 12, 15, 16, 18, 19] do
     for first in [3, 4, 5, 6, 7, 8] do
       for second in [4, 5, 6, 7, 8, 9] do
         for fold in [2, 3, 4, 5] do
           for work in [0, 18, 24, 25] do
-            for slack in [(0, 0), (8, 8), (14, 10), (10, 14), (14, 14), (11, 9), (15, 10)] do
+            for (firstSlack, secondSlack) in
+                [(0, 0), (8, 8), (14, 10), (10, 14), (14, 14), (11, 9), (15, 10)] do
               for dataWords in [1, 30231, 33427, 200000] do
-                out.putStrLn <| policyCase logWords first second fold work slack dataWords
+                out.putStrLn <|
+                  policyCase logWords first second fold work firstSlack secondSlack dataWords
