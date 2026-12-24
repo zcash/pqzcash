@@ -75,9 +75,9 @@ into the Ironwood pool, an IronwoodJoinSplit in the same transaction [makes the 
 it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
 the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
-tree. An entry of a path is $\bot$ where the node on the path has no sibling.
-$\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an all-zero
-nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$ be as defined in § 5.4.9.3
+tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
+sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an
+all-zero nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$ be as defined in § 5.4.9.3
 ‘Jubjub’. $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum
 spend limit](#the-pre-quantum-spend-limit) describes.
 
@@ -103,7 +103,7 @@ $$
     \mathsf{ovk_{par}}, \mathsf{dk_{par}}, \mathsf{c_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}, \\
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
     \mathsf{ask} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
-    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Sapling}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
+    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sapling}}^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
     \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sapling}}}-1 \}^{[2]}, \\
     \mathsf{pre\_nk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
     \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\

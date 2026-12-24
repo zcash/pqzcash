@@ -21,8 +21,8 @@ The Sprout pool was *closed to note creation* at NU7, which disallowed version 4
 tree is static, and no JoinSplit proof is accepted any longer. It is [rehashed
 once](commitment-tree-hash.md). A leaf of the rehashed tree holds a 32-byte note commitment alone,
 since the statement reads nothing of a Sprout note's ciphertext. The commitment tree's page [defines
-a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is
-$\bot$ where the node on the path has no sibling.
+a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is the
+empty byte sequence $[\,]$ where the node on the path has no sibling.
 
 ## The statement
 
@@ -46,7 +46,7 @@ the prover knows an auxiliary input:
 
 $$
 \begin{array}{rl}
-  ( \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Sprout}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Sprout}}]}\big)^{[2]}, \\
+  ( \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sprout}}^{[\mathsf{MerkleRehashDepth^{Sprout}}]}\big)^{[2]}, \\
     \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sprout}}}-1 \}^{[2]}, \\
     \mathsf{a_{sk}}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{a_{sk}}}]}\big)^{[2]}, \\
     \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\ell_{\mathsf{value}}}-1 \}^{[2]}, \\

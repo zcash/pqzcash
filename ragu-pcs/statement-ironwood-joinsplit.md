@@ -26,7 +26,8 @@ $\mathsf{MerkleRehashDepth^{Ironwood}}$, the depth of the rehashed commitment tr
 is <!--fig:ironwood_joinsplit_tree_height-->32<!--/fig-->, for the reasons under [Note commitment
 tree](#note-commitment-tree), and $\mathsf{MerkleRehashNode^{Ironwood}}$ is the type of its hashes.
 The commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in
-that tree. An entry of a path is $\bot$ where the node on the path has no sibling.
+that tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
+sibling.
 
 A leaf of the tree holds a note commitment with the note's $\text{ρ}$:
 
@@ -54,7 +55,7 @@ the prover knows an auxiliary input:
 $$
 \begin{array}{rl}
   ( \mathsf{sk} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[\ell_{\mathsf{sk}}]}, \\
-    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Ironwood}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Ironwood}}]}\big)^{[2]}, \\
+    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Ironwood}}^{[\mathsf{MerkleRehashDepth^{Ironwood}}]}\big)^{[2]}, \\
     \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Ironwood}}}-1 \}^{[2]}, \\
     \mathsf{internal}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[2]}, \\
     \mathsf{rseed}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
@@ -388,8 +389,9 @@ $\mathsf{cm}_x$ and $\text{ρ}$, and one for the nodes of each level, which hash
 leaf cannot be taken for a node, nor a node of one level for a node of another. The separators cost
 nothing under BLAKE3 or BLAKE2b, which take them outside the message.
 
-A node has a left child, and a right child or none. One with no right child hashes its left child
-alone, and the length of the input tells the two cases apart. There is no empty leaf to hash.
+A node hashes the roots of its two subtrees, and the root of an empty subtree is the empty byte
+sequence. So a node with no right child hashes its left child alone, and the length of the input
+tells the two cases apart. There is no empty leaf to hash.
 
 ### Elliptic curve operations
 
