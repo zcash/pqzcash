@@ -273,53 +273,91 @@ graph BT
   classDef sensitive fill:#ffb0b0;
   classDef circuit stroke:#000000, fill:#fffff0;
   classDef spacer opacity:0;
+  %% The order of the lines below sets the layout, so it is not to be tidied.
 
   Input:::circuit
   subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SaplingRecovery per-input</b></div>"]
     direction BT
-    nkh([pre_nk]) ==> mulh["［h<sub>𝕁</sub>］pre_nk"]:::func ==> nk([nk])
-    nk --> PRFnf["PRF<sup>nfSapling</sup>"]:::func
-    nk --> CRHivk["CRH<sup>ivk</sup>"]:::func
-    ak([ak]) --> CRHivk
-    CRHivk --> ivk([ivk])
-    ivk --> ivkmul["［ivk］g<sub>d</sub>"]:::func
-    ivk ==> KA["KA<sup>Sapling</sup>.Agree"]:::func
-    epk([epk]) ==> KA
-    KA ==> KDF["KDF<sup>Sapling</sup>"]:::func
-    epk ==> KDF
-    KDF ==> K([#8239;K#8239;])
-    K ==> Decrypt[ChaCha20]:::func
-    C([#8239;C#8239;]) ==> Decrypt
-    Decrypt ==> d([#8239;d#8239;])
-    Decrypt ==> v([#8239;v#8239;])
-    Decrypt ==> r([rseed])
-    d ==> DiversifyHash:::func ==> gd([g<sub>d</sub>])
-    gd --> ivkmul
-    ivkmul --> pkd([pk<sub>d</sub>])
-    r ==> Hrcm["PRF<sup>expand</sup>［0x04］"]:::func
-    Hrcm ==>|leadByte = 0x02| rcm{{rcm}}
+    Hrcm["PRF<sup>expand</sup>［0x04］"]:::func
+    rcm{{rcm}}
+    r([rseed])
+    ivk([ivk])
+    ivkmul["［ivk］g<sub>d</sub>"]:::func
+    DiversifyHash:::func
+    gd([g<sub>d</sub>])
+    pkd([pk<sub>d</sub>])
+    d([#8239;d#8239;])
+    v([#8239;v#8239;])
+    KA["KA<sup>Sapling</sup>.Agree"]:::func
+    KDF["KDF<sup>Sapling</sup>"]:::func
+    K([#8239;K#8239;])
+    Decrypt[ChaCha20]:::func
+    epk([epk])
+    C([#8239;C#8239;])
+    NoteCommit:::func
+    cm([cm])
+    nk([nk])
+    CRHivk["CRH<sup>ivk</sup>"]:::func
+    ak([ak])
+    nkh([pre_nk])
+    mulh["［h<sub>𝕁</sub>］pre_nk"]:::func
+    Mix[MixingPedersenHash]:::func
+    rho([#8239;ρ#8239;])
+    PRFnf["PRF<sup>nfSapling</sup>"]:::func
+    nf([nf])
+    pos([pos])
+    Leaf[MerkleLeafHash]:::func
+    leaf([leaf])
+    path([path])
+    Path[Merkle path check]:::func
+    rt([rt<sup>rehashed</sup>])
+    top1( ):::spacer
+    top2( ):::spacer
+    r ==> Hrcm
+    Hrcm ==>|leadByte = 0x02| rcm
     r ==>|leadByte = 0x01| rcm
-    pkd --> NoteCommit:::func
-    gd --> NoteCommit
-    v --> NoteCommit
     rcm --> NoteCommit
-    NoteCommit --> cm([cm])
-    cm ---> Mix[MixingPedersenHash]:::func
-    pos([pos]) --> Mix
-    Mix --> rho([#8239;ρ#8239;])
+    Decrypt ==> r
+    nk --> CRHivk
+    ak --> CRHivk
+    CRHivk --> ivk
+    ivk --> ivkmul
+    gd --> ivkmul
+    ivkmul --> pkd
+    pkd --> NoteCommit
+    gd --> NoteCommit
+    Decrypt ==> d
+    d ==> DiversifyHash
+    DiversifyHash ==> gd
+    Decrypt ==> v
+    v --> NoteCommit
+    ivk ==> KA
+    KA ==> KDF
+    epk ==> KDF
+    KDF ==> K
+    K ==> Decrypt
+    C ==> Decrypt
+    nf ~~~ top1
+    NoteCommit --> cm
+    nkh ==> mulh
+    mulh ==> nk
+    nk --> PRFnf
+    cm ---> Mix
+    pos --> Mix
+    Mix --> rho
     rho --> PRFnf
-    PRFnf --> nf([nf])
-    pos ==> Leaf[MerkleLeafHash]:::func
+    PRFnf --> nf
+    pos ==> Path
+    pos ==> Leaf
     cm ===> Leaf
     C ==> Leaf
     epk ==> Leaf
-    Leaf ==> leaf([leaf])
-    pos ==> Path[Merkle path check]:::func
+    Leaf ==> leaf
+    epk ==> KA
     leaf ==> Path
-    path([path]) ==> Path
-    Path ==> rt([rt<sup>rehashed</sup>])
-    nf ~~~ top1( ):::spacer
-    rt ~~~ top2( ):::spacer
+    path ==> Path
+    Path ==> rt
+    rt ~~~ top2
   end
 ```
 
