@@ -22,17 +22,26 @@ The notation and the types are the protocol specification's, and the functions $
 $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, $\mathsf{H^{rivk\_int}_{rivk\_ext}}$,
 $\mathsf{H^{\text{ψ},Orchard}_{rseed}}$, and $\mathsf{H^{rcm,Orchard}_{rseed}}$ are those that ZIP
 2005 defines or imports. Inputs are indexed by $i \in \{0, 1\}$ and outputs by $j \in \{0, 1\}$.
-$\mathsf{MerkleRehashDepth}$, the depth of the rehashed commitment tree,
+$\mathsf{MerkleRehashDepth^{Ironwood}}$, the depth of the rehashed commitment tree,
 is <!--fig:ironwood_joinsplit_tree_height-->32<!--/fig-->, for the reasons under [Note commitment
-tree](#note-commitment-tree), and $\mathsf{MerkleRehash}$ is the type of its hashes. The commitment
-tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An
-entry of a path is $\bot$ where the node on the path has no sibling.
+tree](#note-commitment-tree), and $\mathsf{MerkleRehashNode^{Ironwood}}$ is the type of its hashes.
+The commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in
+that tree. An entry of a path is $\bot$ where the node on the path has no sibling.
+
+A leaf of the tree holds a note commitment with the note's $\text{ρ}$:
+
+$$
+\mathsf{MerkleLeafHash^{Ironwood}}(\mathsf{pos}, \mathsf{cm}, \text{ρ}) = \mathsf{MerkleRehash^{Ironwood}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{I2LEOSP}_{256}(\text{ρ}))
+$$
+
+$\mathsf{MerkleRehash}$ and $\textsf{LEAF\_TAG}$ are as on the [commitment tree's
+page](commitment-tree-hash.md).
 
 A valid instance of an IronwoodJoinSplit statement assures that given a primary input:
 
 $$
 \begin{array}{rl}
-  ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehash}, \\
+  ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Ironwood}}, \\
     \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{q_{\mathbb{P}}}^{[2]}, \\
     \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
     \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
@@ -45,8 +54,8 @@ the prover knows an auxiliary input:
 $$
 \begin{array}{rl}
   ( \mathsf{sk} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[\ell_{\mathsf{sk}}]}, \\
-    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehash} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth}]}\big)^{[2]}, \\
-    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth}}-1 \}^{[2]}, \\
+    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big((\mathsf{MerkleRehashNode^{Ironwood}} \cup \{\bot\})^{[\mathsf{MerkleRehashDepth^{Ironwood}}]}\big)^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Ironwood}}}-1 \}^{[2]}, \\
     \mathsf{internal}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[2]}, \\
     \mathsf{rseed}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
     \mathsf{g_d}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; {\mathbb{P}^*}^{[2]}, \\
@@ -90,8 +99,9 @@ $$
 \wedge\; \text{let } \mathsf{noterepr}^{\mathsf{old}}_i = \big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{old}}_i), \mathsf{v}^{\mathsf{old}}_i, \underline{\text{ρ}}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i\big) \\
 \wedge\; \text{let } \mathsf{rcm}^{\mathsf{old}}_i = \mathsf{H^{rcm,Orchard}_{rseed^{old}_\mathit{i}}}(\mathsf{noterepr}^{\mathsf{old}}_i) \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Orchard}_{rcm^{old}_\mathit{i}}}(\mathsf{noterepr}^{\mathsf{old}}_i) \\
-\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth} \\
-\qquad\qquad \textsf{from the leaf of } (\mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \text{ρ}^{\mathsf{old}}_i) \textsf{ at position } \mathsf{pos}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
+\wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Ironwood}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \text{ρ}^{\mathsf{old}}_i\big) \\
+\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Ironwood}} \\
+\qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{DeriveNullifier_{nk}}(\text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i, \mathsf{cm}^{\mathsf{old}}_i)
 \;\}
 \end{array}
@@ -159,7 +169,8 @@ path is in the commitment tree as that tree was built, and not in the rehashed o
 
 The first diagram is of one output. Its $\text{ρ}$ is an input's nullifier, which the second diagram
 derives. $\mathsf{noterepr}$ stands for $\mathsf{g_d}$, $\mathsf{pk_d}$, $\mathsf{v}$, $\text{ρ}$,
-and $\text{ψ}$ together.
+and $\text{ψ}$ together. The $\mathsf{Orchard}$ superscripts on $\mathsf{H^{\text{ψ},Orchard}}$ and
+$\mathsf{H^{rcm,Orchard}}$ are omitted.
 
 ```mermaid
 graph BT
@@ -196,7 +207,9 @@ graph BT
 ```
 
 The second diagram is of one input. It starts from the keys that the third diagram derives. A label
-on a line into a conditional value is the condition under which the line applies.
+on a line into a conditional value is the condition under which the line applies. The
+$\mathsf{Orchard}$ superscripts on $\mathsf{H^{\text{ψ},Orchard}}$ and $\mathsf{H^{rcm,Orchard}}$,
+and the $\mathsf{Ironwood}$ superscript on $\mathsf{MerkleLeafHash^{Ironwood}}$, are omitted.
 
 ```mermaid
 graph BT
@@ -214,7 +227,7 @@ graph BT
     DeriveNullifier:::func
     cm([cm])
     Hpsi["H<sup>ψ</sup>"]:::func
-    Leaf[leaf hash]:::func
+    Leaf[MerkleLeafHash]:::func
     rcm([rcm])
     ivk_int([ivk_int])
     path([path])
@@ -236,14 +249,20 @@ graph BT
     nk([nk])
     rho([#8239;ρ#8239;])
     leaf([leaf])
+    rho ~~~ dummyRL( ):::spacer
     nf ~~~ top1( ):::spacer
+    Hpsi ~~~ dummyL( ):::spacer
     Hpsi ==> psi
     Hpsi ~~~ block
     block ~~~ noterepr
     ivk_ext ==>|¬internal| ivk
     psi --> noterepr
+    psi ~~~ dummyT( ):::spacer
     rseed ==> Hrcm
+    dummyN1( ):::spacer ~~~ noterepr
     rho --> noterepr
+    dummyR( ):::spacer ~~~ Hpsi
+    rho ====> Hpsi
     rseed ==> Hpsi
     Path ==> rt
     ivk --> ivkmul
@@ -255,10 +274,12 @@ graph BT
     psi --> DeriveNullifier
     rcm --> NoteCommit
     gd --> noterepr
+    dummyN2( ):::spacer ~~~ noterepr
     noterepr ~~~ side1( ):::spacer
     rt ~~~ top2( ):::spacer
     nk --> DeriveNullifier
     NoteCommit --> cm
+    pos ~~~ dummyP( ):::spacer
     pos ==> Path
     pos ==> Leaf
     cm ===> Leaf
@@ -268,7 +289,6 @@ graph BT
     cm --> DeriveNullifier
     noterepr --> NoteCommit
     Hrcm ==> rcm
-    rho ====> Hpsi
     side2( ):::spacer ~~~ NoteCommit
     ivkmul --> pkd
     path ==> Path
@@ -277,8 +297,11 @@ graph BT
   end
 ```
 
-The third diagram is of the keys, which the statement derives once. $(\mathsf{ak}, \mathsf{nk})$
-stands for the two together, as $\mathsf{H^{rivk\_int}}$ and $\mathsf{Commit^{ivk}}$ take them.
+The third diagram is of the keys, which the statement derives once. This is identical to the [key
+derivation for the OrchardRecovery
+statement](statement-orchard-recovery.md#flow-diagram-for-the-orchardrecovery-statement).
+$(\mathsf{ak}, \mathsf{nk})$ stands for the two together, as $\mathsf{H^{rivk\_int}}$ and
+$\mathsf{Commit^{ivk}}$ take them.
 
 ```mermaid
 graph BT
@@ -322,7 +345,7 @@ graph BT
     ak --> fvk
     fvk --> Cint
     fvk ==> Hint
-    rivk_ext ==> Hint
+    rivk_ext ===> Hint
     Hint ==> rivk_int
     rivk_int --> Cint
     Cint --> ivk_int
@@ -340,8 +363,8 @@ graph BT
 
 The commitment tree is the Ironwood pool's, rehashed. It is not closed to note creation, since notes
 are still added to it. So none of its levels can be selected from a static cap, as the highest
-levels of a pool that is closed to note creation can, and $\mathsf{MerkleRehashDepth}$ has to leave
-room for the notes to come. So we choose it to
+levels of a pool that is closed to note creation can, and $\mathsf{MerkleRehashDepth^{Ironwood}}$
+has to leave room for the notes to come. So we choose it to
 be <!--fig:ironwood_joinsplit_tree_height-->32<!--/fig-->, the same depth as the Orchard and
 Ironwood commitment trees.
 

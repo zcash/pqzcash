@@ -64,13 +64,14 @@ closing a pool has to mean](recovery-security.md#what-closing-a-pool-has-to-mean
 ## The statement
 
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash). The key
-derivation is that of its § 4.2.2, or ZIP 32's [\[ZIP-32\]](#ref-zip32). The auxiliary input
-$\mathsf{derivation}$ says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$
-are encoded as 0 and 1. Inputs are indexed by $i \in \{0, 1\}$. Each input has its own
-$\mathsf{nk}_i$, so that an input can be a note at an external address or at an internal one, which
-ZIP 32 derives for a wallet's internal transfers, such as change. The statement does not have any
-outputs. The value that it takes out of the pool is public. Where that value goes into the Ironwood
-pool, an IronwoodJoinSplit in the same transaction [makes the notes that receive
+derivation is that of its § 4.2.2, or ZIP 32's [\[ZIP-32\]](#ref-zip32).
+$\mathsf{Derive\_rcm^{Sapling}}$ is as ZIP 2005 [\[ZIP-2005\]](#ref-zip2005) defines it. The
+auxiliary input $\mathsf{derivation}$ says which, and its values $\textsf{ZIP32}$ and
+$\textsf{PROTOCOL\_SPEC\_422}$ are encoded as 0 and 1. Inputs are indexed by $i \in \{0, 1\}$. Each
+input has its own $\mathsf{nk}_i$, so that an input can be a note at an external address or at an
+internal one, which ZIP 32 derives for a wallet's internal transfers, such as change. The statement
+does not have any outputs. The value that it takes out of the pool is public. Where that value goes
+into the Ironwood pool, an IronwoodJoinSplit in the same transaction [makes the notes that receive
 it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
 the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
@@ -155,10 +156,7 @@ $$
 \wedge\; \text{let } \mathsf{g_d}_i = \mathsf{DiversifyHash^{Sapling}}(\mathsf{d}_i) \\
 \wedge\; \mathsf{g_d}_i \neq \bot \\
 \wedge\; \text{let } \mathsf{pk_d}_i = [\mathsf{ivk}_i]\, \mathsf{g_d}_i \\
-\wedge\; \text{let } \mathsf{rcm}_i = \begin{cases}
-  \mathsf{LEOS2IP}_{256}(\mathsf{rseed}_i), &\text{if } \mathsf{leadByte}_i = \mathtt{0x01} \\
-  \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{rseed_\mathit{i}}}([\mathtt{0x04}])), &\text{otherwise}
-\end{cases} \\
+\wedge\; \text{let } \mathsf{rcm}_i = \mathsf{Derive\_rcm^{Sapling}_{rseed_\mathit{i}}}(\mathsf{leadByte}_i) \\
 \wedge\; \mathsf{rcm}_i < r_{\mathbb{J}} \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Sapling}_{rcm_\mathit{i}}}\big(\mathsf{repr}_{\mathbb{J}}(\mathsf{g_d}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{pk_d}_i), \mathsf{v}^{\mathsf{old}}_i\big) \\
 \wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Sapling}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{J}^{(r)}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
@@ -261,10 +259,11 @@ line is one that only this statement enforces. The Spend statement takes $\maths
 $\mathsf{g_d}$, and $\mathsf{rcm}$ as auxiliary inputs, makes $\mathsf{nk}$ from $\mathsf{nsk}$, and
 does not read a ciphertext.
 
-The first diagram is of one input. It starts from $\mathsf{ak}$, which the second diagram derives. A
-label on a line into a conditional value is the condition under which the line applies. The
-plaintext's $\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence) where the lead byte is
-$\mathtt{0x01}$.
+The first diagram is of one input. It starts from $\mathsf{ak}$, which the second diagram derives.
+The $\mathsf{Sapling}$ superscripts on $\mathsf{Derive\_rcm^{Sapling}}$ and
+$\mathsf{MerkleLeafHash^{Sapling}}$ are omitted. $\mathsf{Derive\_rcm^{Sapling}}$ takes the note's
+lead byte as well, which is not drawn: where the lead byte is $\mathtt{0x01}$, the plaintext's
+$\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence).
 
 ```mermaid
 graph BT
@@ -278,8 +277,8 @@ graph BT
   Input:::circuit
   subgraph Input["<div style='margin:1.1em;font-size:20px'><b>SaplingRecovery per-input</b></div>"]
     direction BT
-    Hrcm["PRF<sup>expand</sup>［0x04］"]:::func
-    rcm{{rcm}}
+    Hrcm["Derive_rcm"]:::func
+    rcm([rcm])
     r([rseed])
     ivk([ivk])
     ivkmul["［ivk］g<sub>d</sub>"]:::func
@@ -314,12 +313,14 @@ graph BT
     top1( ):::spacer
     top2( ):::spacer
     r ==> Hrcm
-    Hrcm ==>|leadByte = 0x02| rcm
-    r ==>|leadByte = 0x01| rcm
+    Hrcm ==> rcm
     rcm --> NoteCommit
     Decrypt ==> r
+    dummyC1( ):::spacer ~~~ CRHivk
     nk --> CRHivk
     ak --> CRHivk
+    dummyC2( ):::spacer ~~~ CRHivk
+    dummyC3( ):::spacer ~~~ CRHivk
     CRHivk --> ivk
     ivk --> ivkmul
     gd --> ivkmul
@@ -342,13 +343,16 @@ graph BT
     nkh ==> mulh
     mulh ==> nk
     nk --> PRFnf
+    dummyM1( ):::spacer ~~~ Mix
     cm ---> Mix
+    dummyM2( ):::spacer ~~~~~ Mix
     pos --> Mix
     Mix --> rho
     rho --> PRFnf
     PRFnf --> nf
     pos ==> Path
     pos ==> Leaf
+    pos ~~~ dummyp( ):::spacer
     cm ===> Leaf
     C ==> Leaf
     epk ==> Leaf
@@ -447,13 +451,14 @@ graph BT
 - **The diversified base.** $\mathsf{g_d}$ is computed from the plaintext's diversifier. If it were
   a free witness, then for a fixed $\mathsf{ivk}$ another $\mathsf{g_d}$ would change the
   commitment's opening without changing $\mathsf{rcm}$.
-- **The commitment's randomness.** The plaintext's field is $\mathsf{rseed}$ for every note, as in
-  the protocol specification. For a note from before Canopy, with lead byte $\mathtt{0x01}$, it
-  holds $\mathsf{rcm}$ itself (as a byte sequence). The statement requires that $\mathsf{rcm}$ to
-  be below $r_{\mathbb{J}}$, as a receiver's wallet does. For a later note, with lead byte
-  $\mathtt{0x02}$, $\mathsf{rcm}$ is derived from it, and the derivation gives a value below
-  $r_{\mathbb{J}}$. So the condition $\mathsf{rcm}_i < r_{\mathbb{J}}$ can fail only for lead byte
-  $\mathtt{0x01}$.
+- **The commitment's randomness.** $\mathsf{Derive\_rcm^{Sapling}}$ is ZIP 2005's name for the two
+  ways in which a Sapling note has its $\mathsf{rcm}$. The plaintext's field is $\mathsf{rseed}$ for
+  every note, as in the protocol specification. For a note from before Canopy, with lead byte
+  $\mathtt{0x01}$, it holds $\mathsf{rcm}$ itself (as a byte sequence). The statement requires that
+  $\mathsf{rcm}$ to be below $r_{\mathbb{J}}$, as a receiver's wallet does. For a later note, with
+  lead byte $\mathtt{0x02}$, $\mathsf{rcm}$ is derived from it, and the derivation gives a value
+  below $r_{\mathbb{J}}$. So the condition $\mathsf{rcm}_i < r_{\mathbb{J}}$ can fail only for lead
+  byte $\mathtt{0x01}$.
 - **The nullifier** is the Sapling pool's own, in the pool's own nullifier set, so that a note spent
   before the pool was closed to note creation cannot be recovered as well. It takes the note's
   position in the Sapling tree, which the rehashed tree keeps.
