@@ -25,6 +25,7 @@ assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_k
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_proofDecodes +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_proofDecodes)
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_startReady
+assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_instance
 assert_axioms PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_start +native(
   PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_replaysBlake3,
   PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.capture_bindsStatement,

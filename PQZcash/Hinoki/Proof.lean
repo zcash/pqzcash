@@ -33,11 +33,14 @@ if they are its encoding, the proof has that shape, and each of its streams fits
 its length. So at one shape decoding and encoding are inverse to each other: a proof has one
 string of bytes, and a string of bytes is at most one proof (`Proof.encode_inj`).
 
-The refusals of the specification are what makes that string the only one. With a byte left over,
-or with a coefficient that is not canonical, a second string would decode to the same proof.
-`lt_modulus_of_decode?_fq2` states the second refusal in the specification's terms: the
-coordinates of a coefficient that is read are below the modulus. `§ A small proof` runs each
-refusal in the kernel.
+The specification refuses "trailing bytes, a Pallas or reduction stream whose length differs from
+the key's, and a non-canonical fp64 coefficient", and an opening stream whose number of Merkle
+siblings is not "between the smallest and largest multiproof for the key's query counts". The
+first and the third are what makes a proof's string the only one: with a byte left over, or with
+a coefficient that is not canonical, a second string would decode to the same proof.
+`lt_modulus_of_decode?_fq2` states the third in the specification's terms: the coordinates of a
+coefficient that is read are below the modulus. `§ A small proof` runs each refusal in the
+kernel.
 
 The shape is part of the statement. The bit sumcheck has no length of its own, so the same bytes
 can be two proofs at two shapes, with the bytes of a round of one in a stream of the other. A
@@ -53,15 +56,16 @@ values, and a coefficient of it that is not canonical is refused here.
 
 ## What the key fixes
 
-The key fixes three numbers of the layout, which `ProofShape` holds. Two are the lengths of the
-Pallas stream and of the BitZ reduction stream: decoding refuses a stream of another length. The
+The key fixes the layout, and `ProofShape` holds what it fixes. Two numbers are the lengths of the
+Pallas stream and of the BitZ reduction stream: decoding refuses a stream of another length. A
 third is the number of rounds of the bit sumcheck, which says how many bytes that part takes.
-Nothing here derives them from a key: a caller gives them.
 
-The length of the opening stream varies with the number of Merkle siblings that BEEP sends, between
-bounds that come from the key's query counts. `from_bytes` checks those bounds, and
-`Proof.decode?` does not: it takes an opening stream of any length. The stage that opens the
-commitment consumes that stream exactly.
+The length of the opening stream varies with the number of Merkle siblings that BEEP sends,
+between bounds that come from the key's query counts. `OpeningLengths` holds the bounds, and
+decoding refuses an opening stream outside them. The stage that opens the commitment consumes
+that stream exactly.
+
+`Key.proofShape?` derives the shape from a key (`PQZcash/Hinoki/Key.lean`).
 -/
 
 namespace PQZcash.Hinoki
@@ -437,6 +441,42 @@ structure Proof where
   /-- The opening stream: the binary hash sumcheck, the ring switch, and the BEEP proof. -/
   opening : List UInt8
 
+/-- The lengths of the opening stream that a key takes. Every opening stream has `fixed` bytes:
+the binary hash sumcheck, the ring switch, and what BEEP sends but its Merkle hashes. The hashes
+follow, of 32 bytes each, and their number varies with the queried positions between two bounds
+(`writeups/PIOP.md`, "Witness commitment"; `proof_lengths` in
+`halo2_proofs/src/plonk/hinoki/pcs/mod.rs` and `accepts_proof_len` in `pcs/beep/mod.rs`). -/
+structure OpeningLengths where
+  /-- The bytes that every opening stream has. -/
+  fixed : ℕ
+  /-- The least number of Merkle hashes. -/
+  minHashes : ℕ
+  /-- The greatest number of Merkle hashes. -/
+  maxHashes : ℕ
+  deriving DecidableEq
+
+/-- Whether `length` bytes is one of the lengths of an opening stream. -/
+def OpeningLengths.takes (o : OpeningLengths) (length : ℕ) : Bool :=
+  o.fixed ≤ length && (length - o.fixed) % 32 == 0
+    && o.minHashes ≤ (length - o.fixed) / 32 && (length - o.fixed) / 32 ≤ o.maxHashes
+
+/-- The lengths that are taken are the fixed bytes with a number of hashes within the bounds. -/
+theorem OpeningLengths.takes_iff (o : OpeningLengths) (length : ℕ) :
+    o.takes length = true
+      ↔ ∃ hashes, o.minHashes ≤ hashes ∧ hashes ≤ o.maxHashes
+        ∧ length = o.fixed + 32 * hashes := by
+  simp only [takes, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
+  constructor
+  · rintro ⟨⟨⟨hfixed, hmod⟩, hmin⟩, hmax⟩
+    exact ⟨(length - o.fixed) / 32, hmin, hmax, by omega⟩
+  · rintro ⟨hashes, hmin, hmax, rfl⟩
+    have hquotient : (o.fixed + 32 * hashes - o.fixed) / 32 = hashes := by omega
+    refine ⟨⟨⟨by omega, by omega⟩, ?_⟩, ?_⟩
+    · rw [hquotient]
+      exact hmin
+    · rw [hquotient]
+      exact hmax
+
 /-- What the layout of a proof takes from the key. -/
 structure ProofShape where
   /-- The number of rounds of the fp64 bit sumcheck: the base-two logarithm of the number of bits
@@ -446,6 +486,9 @@ structure ProofShape where
   pallas : ℕ
   /-- The length of the BitZ reduction stream. -/
   reduction : ℕ
+  /-- The lengths of the opening stream that the key takes. -/
+  opening : OpeningLengths
+  deriving DecidableEq
 
 /-- The proof as bytes (`to_bytes`). -/
 def Proof.encode (p : Proof) : List UInt8 :=
@@ -453,9 +496,9 @@ def Proof.encode (p : Proof) : List UInt8 :=
     ++ writeStream p.pallas ++ p.bits.encode ++ writeStream p.reduction ++ writeStream p.opening
 
 /-- Decode a proof for a key with the shape `shape` (`from_bytes`). It is refused if a part is
-short, if bytes are left over, if a coefficient of the bit sumcheck is not canonical, or if the
-Pallas stream or the BitZ reduction stream has another length than the key's. The bounds on the
-length of the opening stream are not checked. -/
+short, if bytes are left over, if a coefficient of the bit sumcheck is not canonical, if the
+Pallas stream or the BitZ reduction stream has another length than the key's, or if the opening
+stream has none of the key's lengths. -/
 def Proof.decode? (shape : ProofShape) (bytes : List UInt8) : Option Proof :=
   (readVector 32 bytes).bind fun (root, bytes) =>
   (readVector 32 bytes).bind fun (mixerSeed, bytes) =>
@@ -465,7 +508,8 @@ def Proof.decode? (shape : ProofShape) (bytes : List UInt8) : Option Proof :=
   (BitSumcheckProof.read shape.rounds bytes).bind fun (bits, bytes) =>
   (readStream bytes).bind fun (reduction, bytes) =>
   (readStream bytes).bind fun (opening, bytes) =>
-    if bytes.isEmpty && pallas.length == shape.pallas && reduction.length == shape.reduction then
+    if bytes.isEmpty && pallas.length == shape.pallas && reduction.length == shape.reduction
+        && shape.opening.takes opening.length then
       some {
         root := root
         mixerSeed := mixerSeed
@@ -477,26 +521,29 @@ def Proof.decode? (shape : ProofShape) (bytes : List UInt8) : Option Proof :=
         opening := opening }
     else none
 
-/-- The shape that a proof has. -/
-def Proof.shape (p : Proof) : ProofShape where
-  rounds := p.bits.rounds.length
-  pallas := p.pallas.length
-  reduction := p.reduction.length
+/-- A proof has a shape: its bit sumcheck has the shape's rounds, its Pallas stream and its BitZ
+reduction stream have the shape's lengths, and its opening stream has one of the shape's. -/
+def Proof.HasShape (p : Proof) (shape : ProofShape) : Prop :=
+  p.bits.rounds.length = shape.rounds ∧ p.pallas.length = shape.pallas
+    ∧ p.reduction.length = shape.reduction ∧ shape.opening.takes p.opening.length = true
 
 /-- The length of each stream of a proof fits in the 4 bytes that the layout gives it. -/
 def Proof.Encodable (p : Proof) : Prop :=
   p.pallas.length < 2 ^ 32 ∧ p.reduction.length < 2 ^ 32 ∧ p.opening.length < 2 ^ 32
 
-/-- **Decoding an encoded proof gives it back**, at the shape that the proof has, if the length of
+/-- **Decoding an encoded proof gives it back**, at a shape that the proof has, if the length of
 each of its streams fits in 4 bytes. -/
-theorem Proof.decode?_encode (p : Proof) (h : p.Encodable) :
-    Proof.decode? p.shape p.encode = some p := by
+theorem Proof.decode?_encode {p : Proof} {shape : ProofShape} (h : p.Encodable)
+    (hshape : p.HasShape shape) : Proof.decode? shape p.encode = some p := by
   obtain ⟨hpallas, hreduction, hopening⟩ := h
+  obtain ⟨rounds, pallas, reduction, opening⟩ := shape
+  obtain ⟨rfl, rfl, rfl, htakes⟩ := hshape
   have hlast := readStream_append hopening []
   rw [List.append_nil] at hlast
-  simp [Proof.decode?, Proof.encode, Proof.shape, List.append_assoc, readVector_append,
+  simp only at htakes
+  simp [Proof.decode?, Proof.encode, List.append_assoc, readVector_append,
     decode?_encode_u64, readStream_append hpallas, readStream_append hreduction,
-    BitSumcheckProof.read_append, hlast]
+    BitSumcheckProof.read_append, hlast, htakes]
 
 /-- **Decoding accepts only the encoding.** If bytes decode to a proof at a shape, then they are
 the encoding of that proof, the proof has that shape, and its streams fit their lengths. A decoder
@@ -504,7 +551,7 @@ without one of the refusals of `Proof.decode?` would not have this: bytes left o
 coefficient that is not canonical, would give the proof a second string of bytes. -/
 theorem Proof.eq_encode_of_decode? {shape : ProofShape} {bytes : List UInt8} {p : Proof}
     (h : Proof.decode? shape bytes = some p) :
-    bytes = p.encode ∧ p.shape = shape ∧ p.Encodable := by
+    bytes = p.encode ∧ p.HasShape shape ∧ p.Encodable := by
   unfold Proof.decode? at h
   rw [Option.bind_eq_some_iff] at h
   obtain ⟨⟨root, bytes₁⟩, hroot, h⟩ := h
@@ -528,7 +575,7 @@ theorem Proof.eq_encode_of_decode? {shape : ProofShape} {bytes : List UInt8} {p 
     rw [Option.some.injEq] at h
     subst h
     simp only [Bool.and_eq_true, List.isEmpty_iff, beq_iff_eq] at hchecks
-    obtain ⟨⟨hempty, hpallasLength⟩, hreductionLength⟩ := hchecks
+    obtain ⟨⟨⟨hempty, hpallasLength⟩, hreductionLength⟩, htakes⟩ := hchecks
     obtain ⟨hpallasBytes, hpallasFits⟩ := eq_append_of_readStream hpallas
     obtain ⟨hbitsBytes, hrounds⟩ := BitSumcheckProof.eq_append_of_read hbits
     obtain ⟨hreductionBytes, hreductionFits⟩ := eq_append_of_readStream hreduction
@@ -538,24 +585,26 @@ theorem Proof.eq_encode_of_decode? {shape : ProofShape} {bytes : List UInt8} {p 
         eq_append_of_readVector hbindingValues, eq_append_of_decode?_u64 hnonce, hpallasBytes,
         hbitsBytes, hreductionBytes, hopeningBytes, hempty, List.append_nil]
       simp only [Proof.encode, List.append_assoc]
-    · simp only [Proof.shape, hrounds, hpallasLength, hreductionLength]
+    · exact ⟨hrounds, hpallasLength, hreductionLength, htakes⟩
   · exact absurd h (by simp)
 
 /-- **The bytes that decode.** At a shape, bytes decode to a proof exactly if they are its
 encoding, the proof has that shape, and its streams fit their lengths. So decoding and encoding
 are inverse to each other at a shape, on the strings that decode. -/
 theorem Proof.decode?_eq_some_iff {shape : ProofShape} {bytes : List UInt8} {p : Proof} :
-    Proof.decode? shape bytes = some p ↔ bytes = p.encode ∧ p.shape = shape ∧ p.Encodable := by
+    Proof.decode? shape bytes = some p
+      ↔ bytes = p.encode ∧ p.HasShape shape ∧ p.Encodable := by
   refine ⟨Proof.eq_encode_of_decode?, ?_⟩
-  rintro ⟨rfl, rfl, hfits⟩
-  exact Proof.decode?_encode p hfits
+  rintro ⟨rfl, hshape, hfits⟩
+  exact Proof.decode?_encode hfits hshape
 
-/-- At one shape, a string of bytes is the encoding of one proof only: two proofs of the same shape
-with the same bytes are the same. At two shapes it is not so, as the module's note has it. -/
-theorem Proof.encode_inj {p q : Proof} (hp : p.Encodable) (hq : q.Encodable)
-    (hshape : p.shape = q.shape) (h : p.encode = q.encode) : p = q := by
-  have hdecode := Proof.decode?_encode p hp
-  rw [hshape, h, Proof.decode?_encode q hq, Option.some.injEq] at hdecode
+/-- At one shape, a string of bytes is the encoding of one proof only: two proofs that have a
+shape and the same bytes are the same. At two shapes it is not so, as the module's note has it. -/
+theorem Proof.encode_inj {p q : Proof} {shape : ProofShape} (hp : p.Encodable) (hq : q.Encodable)
+    (hpshape : p.HasShape shape) (hqshape : q.HasShape shape) (h : p.encode = q.encode) :
+    p = q := by
+  have hdecode := Proof.decode?_encode hp hpshape
+  rw [h, Proof.decode?_encode hq hqshape, Option.some.injEq] at hdecode
   exact hdecode.symm
 
 /-! ## Where the parts are
@@ -638,7 +687,8 @@ bytes in each stream, and one round. All are checked by `decide +kernel`, so the
 what is trusted. A captured proof is too long for that, and the fixtures decode each one with
 `native_decide`. -/
 
-/-- A proof with a few bytes in each stream and one round of the bit sumcheck. -/
+/-- A proof with a few bytes in each stream and one round of the bit sumcheck. Its opening stream
+is 3 bytes and two hashes. -/
 def testProof : Proof where
   root := Vector.replicate 32 1
   mixerSeed := Vector.replicate 32 2
@@ -649,7 +699,15 @@ def testProof : Proof where
     columns := Vector.replicate 25 9
     rounds := [{ constant := ofCoordinates 1 2, quadratic := ofCoordinates 3 4, nonce := 5 }] }
   reduction := [6]
-  opening := [7, 8, 9]
+  opening := [7, 8, 9] ++ List.replicate 64 0
+
+/-- A shape that the small proof has: one round, a Pallas stream of 2 bytes, a BitZ reduction
+stream of 1, and an opening stream of 3 bytes and from one to three hashes. -/
+def testShape : ProofShape where
+  rounds := 1
+  pallas := 2
+  reduction := 1
+  opening := { fixed := 3, minHashes := 1, maxHashes := 3 }
 
 /-- The bytes of `testProof` with the first coordinate of its round set to `value`. The coordinate
 is the 8 bytes from byte 310: after the 104 bytes of the root, the mixer seed, the binding values
@@ -657,38 +715,62 @@ and the nonce, the 4 and the 2 bytes of the Pallas stream, and the 200 bytes of 
 def testProofWith (value : ℕ) : List UInt8 :=
   testProof.encode.take 310 ++ toListLE 8 value ++ testProof.encode.drop 318
 
-/-- The small proof is 362 bytes. -/
-example : testProof.encode.length = 362 := by decide +kernel
+/-- The small proof is 426 bytes. -/
+example : testProof.encode.length = 426 := by decide +kernel
 
 /-- The small proof decodes at its shape. -/
-example : (Proof.decode? testProof.shape testProof.encode).isSome = true := by decide +kernel
+example : (Proof.decode? testShape testProof.encode).isSome = true := by decide +kernel
 
 /-- With a byte after it, it is refused: bytes are left over. -/
-example : (Proof.decode? testProof.shape (testProof.encode ++ [0])).isSome = false := by
+example : (Proof.decode? testShape (testProof.encode ++ [0])).isSome = false := by
   decide +kernel
 
 /-- With its last byte left out, it is refused: its last stream is short. -/
-example : (Proof.decode? testProof.shape testProof.encode.dropLast).isSome = false := by
+example : (Proof.decode? testShape testProof.encode.dropLast).isSome = false := by
   decide +kernel
 
 /-- For a key with another length of the Pallas stream, it is refused. -/
-example :
-    (Proof.decode? { testProof.shape with pallas := 3 } testProof.encode).isSome = false := by
+example : (Proof.decode? { testShape with pallas := 3 } testProof.encode).isSome = false := by
   decide +kernel
 
 /-- For a key with another length of the BitZ reduction stream, it is refused. -/
+example : (Proof.decode? { testShape with reduction := 2 } testProof.encode).isSome = false := by
+  decide +kernel
+
+/-- For a key whose opening streams have three hashes at least, it is refused: it has two. -/
 example :
-    (Proof.decode? { testProof.shape with reduction := 2 } testProof.encode).isSome = false := by
+    (Proof.decode? { testShape with opening := { fixed := 3, minHashes := 3, maxHashes := 5 } }
+      testProof.encode).isSome = false := by
+  decide +kernel
+
+/-- For a key whose opening streams have one hash at most, it is refused. -/
+example :
+    (Proof.decode? { testShape with opening := { fixed := 3, minHashes := 0, maxHashes := 1 } }
+      testProof.encode).isSome = false := by
+  decide +kernel
+
+/-- For a key whose opening streams have 4 bytes before the hashes, it is refused: the 63 bytes
+after them are not whole hashes. -/
+example :
+    (Proof.decode? { testShape with opening := { fixed := 4, minHashes := 0, maxHashes := 5 } }
+      testProof.encode).isSome = false := by
+  decide +kernel
+
+/-- For a key whose opening streams have 68 bytes before the hashes, it is refused: its opening
+stream is shorter. -/
+example :
+    (Proof.decode? { testShape with opening := { fixed := 68, minHashes := 0, maxHashes := 5 } }
+      testProof.encode).isSome = false := by
   decide +kernel
 
 /-- With a coordinate equal to the modulus of the fp64 field, it is refused: the coefficient is
 not canonical. -/
-example : (Proof.decode? testProof.shape (testProofWith modulus)).isSome = false := by
+example : (Proof.decode? testShape (testProofWith modulus)).isSome = false := by
   decide +kernel
 
 /-- With that coordinate one less, the largest value below the modulus, it decodes: only its being
 canonical was refused. -/
-example : (Proof.decode? testProof.shape (testProofWith (modulus - 1))).isSome = true := by
+example : (Proof.decode? testShape (testProofWith (modulus - 1))).isSome = true := by
   decide +kernel
 
 /-! ## The same bytes at two shapes
@@ -718,6 +800,8 @@ def testProofOneRound : Proof :=
 example : testProofNoRound.encode = testProofOneRound.encode := by decide +kernel
 
 /-- They are not the same: one has no round and the other has one. -/
-example : testProofNoRound.shape.rounds = 0 ∧ testProofOneRound.shape.rounds = 1 := by decide
+example :
+    testProofNoRound.bits.rounds.length = 0 ∧ testProofOneRound.bits.rounds.length = 1 := by
+  decide
 
 end PQZcash.Hinoki

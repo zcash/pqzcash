@@ -1,6 +1,7 @@
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.Fixture
 import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
 
@@ -13,9 +14,10 @@ anchor an unsigned integer of at most 128 bits, so it does not take these public
 verifier rejects them before it hashes anything. The run has no transcript, no Merkle check and
 no claim.
 
-The key's declaration is in the compiled circuit, which a capture does not hold, so nothing here
-checks the bound itself. The run records that the verifier stops at its first stage on these
-public inputs. A Lean verifier that has the key has to stop there too.
+The key's declaration is in the compiled circuit, which a capture does not hold.
+`Recovery/PinnedKey.lean` gives it, and the key check compares it with the key. `capture_instance`
+says that it refuses these public inputs, as the run records that the verifier stops at its first
+stage on them.
 -/
 
 namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance
@@ -49,12 +51,12 @@ grid and the frame that the capture records. These strings are short, and the ke
 it. -/
 theorem capture_keyDigest : capture.key.digestIsBlake3 = true := by decide +kernel
 
-/-- **The proof decodes** by the layout of a proof, at the key's grid and at the lengths that the
-Recovery key fixes for its two streams. So its bytes are the encoding of the proof that they
-decode to (`Proof.decode?_eq_some_iff`), and what the other checks read at fixed offsets are that
-proof's parts (`Capture.readers_of_decodedProof?`). -/
-theorem capture_proofDecodes : capture.proofDecodes pallasLength reductionLength = true := by
-  native_decide
+/-- **The proof decodes** by the layout of a proof, at the shape that the Recovery key fixes: the
+rounds of its bit sumcheck, the lengths of its Pallas stream and of its BitZ reduction stream, and
+the lengths of the opening stream that the key takes. So its bytes are the encoding of the proof
+that they decode to (`Proof.decode?_eq_some_iff`), and what the other checks read at fixed
+offsets are that proof's parts (`Capture.readers_of_decodedProof?`). -/
+theorem capture_proofDecodes : capture.proofDecodes proofShape = true := by native_decide
 
 /-- **The run is bound to its statement**: it has no transcript that could start otherwise. -/
 theorem capture_bindsStatement : capture.bindsStatement = true := by native_decide
@@ -77,5 +79,11 @@ theorem capture_refused :
     (capture.publicInputs.head?.bind fun column => (readBytes 32 (unhex column)).map fun
       (first, _) => leNat first) = some (2 ^ 128) := by
   native_decide
+
+/-- **The verifier's check of the public inputs agrees with the run.** The Recovery key refuses the
+public inputs of this run, which stopped at its first stage: the first one is `2 ^ 128`, where the
+key declares an integer of 128 bits. The kernel checks it. -/
+theorem capture_instance : capture.instanceAgrees instanceColumns instanceRule = true := by
+  decide +kernel
 
 end PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance

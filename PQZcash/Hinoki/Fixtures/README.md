@@ -94,11 +94,13 @@ For each capture:
 - `capture_proofDecodes`. The proof decodes by the layout of a proof in
   [`../Proof.lean`](../Proof.lean): the root, the mixer seed, the binding values, the nonce, the
   three streams behind their lengths, and the bit sumcheck with a round for each bit of an address
-  in the grid. The Pallas stream and the BitZ reduction stream have the lengths that the Recovery
-  key fixes, which `Recovery/PinnedKey.lean` gives. Two theorems then say more of it, as of every
-  proof that decodes. Its bytes are the encoding of the proof that they decode to
-  (`Proof.decode?_eq_some_iff`). And what the other checks read at fixed offsets are that proof's
-  parts (`Capture.readers_of_decodedProof?`).
+  in the grid. The proof has the shape that the Recovery key fixes, which `Recovery/PinnedKey.lean`
+  gives: the Pallas stream and the BitZ reduction stream have the key's lengths, and the opening
+  stream has one of the lengths that the key takes, which are its fixed bytes and a number of Merkle
+  hashes within the key's bounds. So Lean decodes each proof as halo2's `from_bytes` did. Two
+  theorems then say more of it, as of every proof that decodes. Its bytes are the encoding of the
+  proof that they decode to (`Proof.decode?_eq_some_iff`). And what the other checks read at fixed
+  offsets are that proof's parts (`Capture.readers_of_decodedProof?`).
 - `capture_start`, for a run that got to its first proof of work. The start of the Lean verifier
   in [`../Verifier.lean`](../Verifier.lean) agrees with the run. It takes the run's key, public
   inputs and decoded proof, absorbs the header of the circuit transcript, and checks the proof of
@@ -111,6 +113,12 @@ For each capture:
   (`Capture.startAgreesWith_of_replaysWith`), and from `capture_startReady`, which the kernel
   checks: the key's digest and frame have their lengths, the public inputs are canonical, and the
   header is shorter than `2^64` bytes.
+- `capture_instance`. The verifier's check of the public inputs, which is its first stage, agrees
+  with the run (`Relation.acceptsInstance` in [`../Relation.lean`](../Relation.lean)). What the
+  Recovery key declares of its public inputs takes those of every run that got past that stage,
+  and refuses those of the run that stopped there, whose first public input is `2^128` where an
+  integer of 128 bits is declared. The kernel checks it, against the declaration that
+  `Recovery/PinnedKey.lean` gives. The key check compares that declaration with the key.
 - `capture_bindsStatement`. The circuit transcript starts with the header that Lean derives from
   the key, the public inputs and the proof: the domain, the circuit's digest, the row count, each
   column of public inputs behind its length, the root, and the parameters of the opening. That
@@ -161,8 +169,10 @@ For each capture:
   the ones that the machine that made them and CI's runner select. On the Rust side, the exporter
   refuses a capture unless the `blake3` crate reproduces every recorded hash from the recorded
   inputs.
-- **The circuit digest is not recomputed.** It is the hash of the compiled circuit, 292 MB, which
-  a capture does not hold.
+- **The circuit digest is recomputed outside the build.** It is the hash of the compiled circuit,
+  292 MB, which a capture does not hold. The key check hashes the compiled circuit of the
+  generated key with the Lean BLAKE3, and compares the result with the digest: see "The key"
+  below.
 - **There is no Lean verifier yet.** The claims are carried for it, and nothing rederives them.
   The same holds for the query positions and for the mixer of the opening's mask. A Lean verifier
   that derives a table of a sum claim compares the fingerprint of its own at the fixture's point,
@@ -176,27 +186,29 @@ For each capture:
   extension). The fixture's point is not random: it is the expansion of a constant, the same for
   every fixture. So the comparison guards against a mistake in a derived table, and is no bound
   against tables chosen to agree at that point.
-- **The key's flag for compact proofs of work is not checked against the key file.** The headers
-  of the two reductions are checked against `KeyCapture.compactWork`, which the Rust exporter
-  reads from the compiled circuit. The Lean loader reads only the head of the compiled circuit,
-  so it compares neither that flag nor the numbers of packed and data words. The verification
-  plan lists this, and the check of the compiled circuit against the circuit digest, as open
-  items.
+- **What comes from the key is checked outside the build.** The key is too large to commit, so
+  no theorem here is about it. The key check reads it when CI has generated it, derives its
+  layouts, and compares them with the fixtures and with the values that
+  `Recovery/PinnedKey.lean` gives the theorems: see "The key" below. The layouts are an
+  implementation's numbers, and nothing is proved of them. They are compared with the
+  implementation: halo2's own functions recompute them on a grid of parameters, and they are
+  tested against the Rust's unit tests of the opening's parameters and against what the recorded
+  runs have.
 - **The proof is decoded only to its frame.** The three streams stay bytes. Of the Pallas stream
-  the checks read the first field element, the BitZ reduction stream they take whole, and nothing
-  reads the opening stream. The bit sumcheck is decoded, and no check yet reads its rounds or its
-  columns after the first. The two lengths that the key fixes are given and not derived from the
-  key, and the bounds that the key puts on the length of the opening stream are not checked.
+  the checks read the first field element, the BitZ reduction stream they take whole, and of the
+  opening stream only the length is read. The bit sumcheck is decoded, and no check yet reads its
+  rounds or its columns after the first.
 - **The Lean verifier is run only to its first proof of work.** The stages after it are not
-  written. Neither is the check of the public inputs against the key, which needs the key, so the
-  run that this check refuses has no fact about the start.
+  written. The binary circuit of a key is kept as its bytes, which are hashed. Its wires are
+  read and checked to name a bit or a derived wire of the circuit, and they are not kept.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
 
 The facts about the stages of a run and about its key digest are proved by `decide`, which the
 kernel evaluates: `capture_stagesAgree`, `capture_stages`, `capture_finalMessage`,
-`capture_keyDigest`, `capture_startReady`, and the tests of `stagesAgree` in `Negative.lean`.
+`capture_keyDigest`, `capture_startReady`, `capture_instance`, and the tests of `stagesAgree` in
+`Negative.lean`.
 `capture_start` is derived from other facts of its fixture, and runs nothing. Every other check
 is proved by `native_decide`. Lean compiles the check and runs it, so such a proof trusts the
 compiler and the compiled code as well as the kernel. Each `TrustBoundary.lean` names the
@@ -239,10 +251,55 @@ fails if a theorem that it names does so without that. For each `native_decide`:
 A Lean verifier needs the key, and the Recovery key is the compiled circuit, 292 MB. The fixtures
 carry its digests, and the key is generated, not committed:
 `scripts/regenerate-fingerprint-fixtures.sh --key PATH` writes it, and
-`PQZcash/Hinoki/Fixtures/KeyCheck.lean` loads it in Lean and checks that it is the key of every
-fixture. It does not hash the file. `capture_keyDigest` checks the key digest of each fixture
-against the key that the fixture records, and nothing yet checks the compiled circuit in the file
-against the circuit digest. See [`PROVENANCE.md`](PROVENANCE.md).
+`PQZcash/Hinoki/Fixtures/KeyCheck.lean` loads it in Lean. That program reads the whole compiled
+circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
+([`../Key.lean`](../Key.lean)), derives the layouts that key generation derives
+([`../Layout.lean`](../Layout.lean), [`../Beep/Policy.lean`](../Beep/Policy.lean)), and checks:
+
+- that the file is the key of every fixture, and that the compiled circuit, written again, is the
+  same bytes;
+- that the key's grid and frame are the ones that the layouts give for its compiled circuit, as
+  for a key that key generation builds;
+- the values that `Recovery/PinnedKey.lean` gives the theorems: the shape of a proof, and what
+  the key declares of its public inputs;
+- that the compiled circuit fits every fixture, in its instance columns, its witness bits and its
+  flag for compact proofs of work, and that the key derives the two numbers of words that the
+  Rust exporter writes in each fixture's key;
+- that the proof of every fixture decodes for the key;
+- that the Merkle checks of each run are over the codewords of the key's policy, with its numbers
+  of queries, and that the opening stream of a run that made both checks is as long as the
+  layouts and the two checks make it, to the byte;
+- that the compiled circuit takes the public inputs of each run that got past the first stage of
+  the verifier, and refuses those of the run that stopped there;
+- that the compiled circuit hashes to the circuit digest that the key and every fixture carry
+  (`Key.bindsCircuit`), with the Lean BLAKE3 over all 292 MB;
+- that the Lean verifier for the key, to its first proof of work, does what each run did:
+  `Key.startOfBytes` decodes the proof for the key, checks the public inputs, and starts the
+  circuit transcript, with BLAKE3 for the oracles (`Capture.keyStartAgreesWith`).
+
+So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
+the key fixes, and `capture_instance`, which the kernel checks for each fixture against the
+pinned declaration, is about the key's own declaration. And the last check has a reason in the
+build: `Capture.keyStartAgreesWith_of_agrees` derives it from a fixture's facts, for any key with
+the fixture's header and with the pinned shape and declaration.
+
+`capture_keyDigest` checks the key digest of each fixture against the key that the fixture
+records, in the kernel, and the key check compares that key with the file's. So the file is tied
+to both digests of a fixture. See [`PROVENANCE.md`](PROVENANCE.md).
+
+The reader of the compiled circuit is not trusted to be right: `Relation.parse` writes what it
+has read again and refuses another string of bytes, so what it returns encodes to the bytes that
+were hashed (`Relation.encode_of_parse`).
+
+### The layouts against halo2
+
+The layouts and the parameters of the opening follow halo2's key generation by reading it, and
+the specification has no formula for them. `scripts/check-layouts-against-halo2.py` compares
+them with halo2 itself. It cuts halo2's functions by name from the source at the pinned commit,
+unchanged but for their visibility, compiles them, and has them recompute every case that
+`PQZcash/Hinoki/Fixtures/LayoutCases.lean` prints: 144,000 of the layouts and 112,896 of the
+opening's policy, on grids that go past the ranges that key generation takes. CI runs it after
+the key check.
 
 ## Regenerating
 

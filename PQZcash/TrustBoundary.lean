@@ -2,13 +2,17 @@ import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
+import PQZcash.Hash.Blake3.Bytes
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
+import PQZcash.Hinoki.Capture.Key
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Capture.Verifier
+import PQZcash.Hinoki.Key
 import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Proof
+import PQZcash.Hinoki.Relation.Bytes
 import PQZcash.Hinoki.Verifier
 import PQZcash.Hinoki.Transcript
 import PQZcash.Meta.AxiomCheck
@@ -143,7 +147,9 @@ assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
 
 -- At a shape, the bytes that decode to a proof are its encoding, and only they. The bytes of a
 -- coefficient of the bit sumcheck are those of the specification: two coordinates of 8 bytes,
--- each below the modulus.
+-- each below the modulus. The lengths of an opening stream that a shape takes are its fixed
+-- bytes with a number of hashes within its bounds.
+assert_axioms PQZcash.Hinoki.OpeningLengths.takes_iff
 assert_axioms PQZcash.Hinoki.Proof.decode?_encode
 assert_axioms PQZcash.Hinoki.Proof.eq_encode_of_decode?
 assert_axioms PQZcash.Hinoki.Proof.decode?_eq_some_iff
@@ -153,6 +159,49 @@ assert_axioms PQZcash.Hinoki.lt_modulus_of_decode?_fq2
 
 -- The decoder, which the fixtures run on each captured proof.
 assert_computable PQZcash.Hinoki.Proof.decode? +choice
+
+/-! ## The compiled circuit (`PQZcash/Hinoki/Relation.lean`) -/
+
+-- What the verifier takes from a key's compiled circuit: its check of the public inputs, which
+-- is its first stage. The two bounds of a public input are the ones of the specification.
+assert_computable PQZcash.Hinoki.Relation.acceptsInstance +choice
+assert_axioms PQZcash.Hinoki.le_two_pow_arity
+assert_axioms PQZcash.Hinoki.Relation.InstanceValue.accepts_unsigned
+assert_axioms PQZcash.Hinoki.Relation.InstanceValue.accepts_signed
+
+-- The reader and the writer of a compiled circuit, which the key check runs on a key file. The
+-- reader is checked against the writer: what it returns encodes to the bytes that it read. The
+-- circuit digest is BLAKE3's hash of those bytes.
+assert_computable PQZcash.Hinoki.Relation.parse +choice
+assert_computable PQZcash.Hinoki.Relation.encode
+assert_computable PQZcash.Hinoki.Relation.digest
+assert_computable PQZcash.Hinoki.Relation.inRange
+assert_axioms PQZcash.Hinoki.Relation.encode_of_parse
+assert_axioms PQZcash.Hinoki.Relation.digest_eq
+
+/-! ## The key (`PQZcash/Hinoki/Key.lean`) -/
+
+-- What a key fixes: the layouts that key generation derives from its compiled circuit, its grid
+-- and its frame (`PQZcash/Hinoki/Layout.lean`, `PQZcash/Hinoki/Beep/Policy.lean`), and with them
+-- the shape of a proof. Decoding for a key is decoding at that shape.
+assert_computable PQZcash.Hinoki.Key.dataWords?
+assert_computable PQZcash.Hinoki.Key.policy?
+assert_computable PQZcash.Hinoki.Key.proofShape?
+assert_computable PQZcash.Hinoki.Key.decodeProof? +choice
+assert_axioms PQZcash.Hinoki.Key.decodeProof?_eq_some_iff
+
+-- The verifier for a key, to its first proof of work: the check of the public inputs, the start,
+-- and before them the decoding. An accepted run is an accepted decoding, check and start, and
+-- its transcript determines the statement, the commitment and, for keys whose circuit digest is
+-- their compiled circuit's, the digest of the compiled circuit.
+assert_computable PQZcash.Hinoki.Key.bindsCircuit +choice
+assert_computable PQZcash.Hinoki.Key.start +choice
+assert_computable PQZcash.Hinoki.Key.startOfBytes +choice
+assert_axioms PQZcash.Hinoki.Key.of_start
+assert_axioms PQZcash.Hinoki.Key.runTables_startOfBytes
+assert_axioms PQZcash.Hinoki.Key.of_startOfBytes
+assert_axioms PQZcash.Hinoki.Key.statement_eq_of_start_eq
+assert_axioms PQZcash.Hinoki.Key.digest_eq_of_start_eq
 
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
@@ -173,6 +222,11 @@ assert_axioms PQZcash.Hinoki.Verifier.valid_of_start
 
 -- BLAKE3 itself, computed: what the checks of the captures against BLAKE3 evaluate.
 assert_computable PQZcash.Hash.Blake3.Mode.root
+
+-- BLAKE3 of a byte array, chunk by chunk and in tasks, which the key check hashes a compiled
+-- circuit with (`PQZcash/Hash/Blake3/Bytes.lean`). It is the root that `Mode.root` gives.
+assert_computable PQZcash.Hash.Blake3.Mode.rootOfBytes
+assert_axioms PQZcash.Hash.Blake3.Mode.rootOfBytes_eq
 
 -- The root of BLAKE3's tree is `finish` on the stack of the chunks before the last, which is the
 -- form that the statements of the tree's shape are about. The prefixes of a stream share that
@@ -202,6 +256,7 @@ assert_axioms PQZcash.Hinoki.Capture.readers_of_decodedProof?
 -- from the replay of the run, from the binding of its circuit transcript and from the decoding
 -- of its proof. The header that the start absorbs is the one that `bindsCircuit` compares with
 -- the stream of the run.
+assert_computable PQZcash.Hinoki.Capture.instanceAgrees +choice
 assert_computable PQZcash.Hinoki.Capture.startAgrees +choice
 assert_computable PQZcash.Hinoki.Capture.startReady +choice
 assert_axioms PQZcash.Hinoki.Capture.header_eq_circuitHeader
@@ -214,6 +269,19 @@ assert_axioms PQZcash.Hinoki.Capture.TranscriptCapture.replay_eq
 assert_axioms PQZcash.Hinoki.Capture.Cursor.history_of_step
 assert_axioms PQZcash.Hinoki.Capture.TranscriptCapture.step_of_replays
 assert_axioms PQZcash.Hinoki.Capture.Cursor.of_step_circuitWork
+
+-- A key file, read into a key, and the comparisons of a key with a capture that the key check
+-- runs (`PQZcash/Hinoki/Capture/Key.lean`).
+assert_computable PQZcash.Hinoki.Capture.KeyFile.key +choice
+assert_computable PQZcash.Hinoki.Capture.wordsAgree
+assert_computable PQZcash.Hinoki.Capture.openingsAgree
+assert_computable PQZcash.Hinoki.Capture.openingLengthAgrees +choice
+
+-- The verifier for a key, to its first proof of work, compared with a run. The key check runs
+-- the comparison for the Recovery key, and it follows from what a fixture has for any key with
+-- the fixture's header, declaration and shape.
+assert_computable PQZcash.Hinoki.Capture.keyStartAgreesWith +choice
+assert_axioms PQZcash.Hinoki.Capture.keyStartAgreesWith_of_agrees
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
