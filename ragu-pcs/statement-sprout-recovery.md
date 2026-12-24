@@ -63,7 +63,8 @@ $$
 \begin{array}{l}
 \{\;\,   \text{let } \mathsf{a_{pk}}^{\mathsf{old}}_i = \mathsf{PRF^{addr}_{a_{sk}{}^{old}_\mathit{i}}}(0) \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Sprout}_{rcm^{old}_\mathit{i}}}(\mathsf{a_{pk}}^{\mathsf{old}}_i, \mathsf{v}^{\mathsf{old}}_i, \text{ρ}^{\mathsf{old}}_i) \\
-\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sprout}} \textsf{ from } \mathsf{cm}^{\mathsf{old}}_i \textsf{ to } \mathsf{rt^{Sprout}} \,\big) \\
+\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sprout}} \\
+\qquad\qquad \textsf{from } \mathsf{cm}^{\mathsf{old}}_i \textsf{ to } \mathsf{rt^{Sprout}} \,\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{PRF^{nfSprout}_{a_{sk}{}^{old}_\mathit{i}}}(\text{ρ}^{\mathsf{old}}_i)
 \;\}
 \end{array}

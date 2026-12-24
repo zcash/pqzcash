@@ -120,9 +120,11 @@ For the keys, once:
 
 $$
 \begin{array}{l}
-\{\;\,   \text{let } I = \mathsf{PRF^{expand}_{c_{par}}}\big([\mathtt{0x11}] \,||\, \mathsf{EncodeExtSKParts}(\mathsf{ask_{par}}, \mathsf{nsk_{par}}, \mathsf{ovk_{par}}, \mathsf{dk_{par}}) \,||\, \mathsf{I2LEOSP}_{32}(\mathsf{index})\big) \\
+\{\;\,   \text{let } I = \mathsf{PRF^{expand}_{c_{par}}}\big([\mathtt{0x11}] \,||\, \mathsf{EncodeExtSKParts}(\mathsf{ask_{par}}, \mathsf{nsk_{par}}, \mathsf{ovk_{par}}, \mathsf{dk_{par}}) \\
+\qquad\qquad \,||\, \mathsf{I2LEOSP}_{32}(\mathsf{index})\big) \\
 \wedge\; \text{let } I_L \text{ be the first 32 bytes of } I \\
-\wedge\; \text{let } \mathsf{ask^{derived}} = \begin{cases}
+\wedge\; \text{let } \mathsf{ask^{derived}} = \\
+\qquad \begin{cases}
   \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x13}])) + \mathsf{ask_{par}}\big) \bmod r_{\mathbb{J}}, &\text{if } \mathsf{derivation} = \textsf{ZIP32} \\
   \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{sk}}([\mathtt{0x00}])), &\text{otherwise}
 \end{cases} \\
@@ -153,11 +155,15 @@ $$
 \wedge\; \text{let } \mathsf{g_d}_i = \mathsf{DiversifyHash^{Sapling}}(\mathsf{d}_i) \\
 \wedge\; \mathsf{g_d}_i \neq \bot \\
 \wedge\; \text{let } \mathsf{pk_d}_i = [\mathsf{ivk}_i]\, \mathsf{g_d}_i \\
-\wedge\; \text{let } \mathsf{rcm}_i = \mathsf{LEOS2IP}_{256}(\mathsf{rseed}_i) \text{ if } \mathsf{leadByte}_i = \mathtt{0x01}, \text{ otherwise } \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{rseed_\mathit{i}}}([\mathtt{0x04}])) \\
+\wedge\; \text{let } \mathsf{rcm}_i = \begin{cases}
+  \mathsf{LEOS2IP}_{256}(\mathsf{rseed}_i), &\text{if } \mathsf{leadByte}_i = \mathtt{0x01} \\
+  \mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}_{rseed_\mathit{i}}}([\mathtt{0x04}])), &\text{otherwise}
+\end{cases} \\
 \wedge\; \mathsf{rcm}_i < r_{\mathbb{J}} \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Sapling}_{rcm_\mathit{i}}}\big(\mathsf{repr}_{\mathbb{J}}(\mathsf{g_d}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{pk_d}_i), \mathsf{v}^{\mathsf{old}}_i\big) \\
 \wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Sapling}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{J}^{(r)}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
-\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sapling}} \textsf{ from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
+\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sapling}} \\
+\qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
 \wedge\; \text{let } \text{ρ}{\star}_i = \mathsf{repr}_{\mathbb{J}}\big(\mathsf{MixingPedersenHash}(\mathsf{cm}^{\mathsf{old}}_i, \mathsf{pos}_i)\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{PRF^{nfSapling}_{nk{\star}_\mathit{i}}}(\text{ρ}{\star}_i)
 \;\}
