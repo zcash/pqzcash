@@ -25,12 +25,6 @@ cd "$(dirname "$0")/.."
 # it draws; `python scripts/structure-figure.py --write`, run from ragu-pcs, redraws it.
 "${PYTHON:-python3}" ragu-pcs/scripts/structure-figure.py
 
-# The numerical facts that a page relies on and that are not yet proved.
-"${PYTHON:-python3}" ragu-pcs/scripts/hash-to-twist-check.py | tail -n 1
-
-# The proportions of the twist that the hash to the twist reaches, counted on small curves.
-"${PYTHON:-python3}" ragu-pcs/scripts/hash-to-twist-coverage.py | tail -n 1
-
 # The model prints its summary line first, then every point; only the summary is shown. It
 # fails when a figure quoted in the tracked prose is stale against the model, or a guard on
 # the prose's wording no longer holds; `python ragu-pcs/pareto-model.py --fill` refreshes the figures.

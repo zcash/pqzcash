@@ -190,9 +190,9 @@ code { font-family: var(--mono); font-size: 0.92em; }
         <option value="recovery_shared2">a transaction with 2 Ironwood recovery inputs under one key</option>
         <option value="recovery_shared4">a transaction with 4 Ironwood recovery inputs under one key</option>
         <option value="ironwood_joinsplit" selected>an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
-        <option value="sprout_recovery">a SproutRecovery: 2 Sprout notes in, 2 Ironwood notes out</option>
-        <option value="sapling_recovery">a SaplingRecovery: 2 Sapling notes in, 2 Ironwood notes out</option>
-        <option value="orchard_recovery">an OrchardRecovery: 2 Orchard notes in, 2 Ironwood notes out</option>
+        <option value="sprout_recovery">a SproutRecovery: 2 Sprout notes in</option>
+        <option value="sapling_recovery">a SaplingRecovery: 2 Sapling notes in</option>
+        <option value="orchard_recovery">an OrchardRecovery: 2 Orchard notes in</option>
         <option value="tachyon_zoodles1">a migration: 1 Tachyon recovery input, 1 Zoodles output</option>
         <option value="tachyon_zoodles4">a migration: 4 Tachyon recovery inputs, 1 Zoodles output</option>
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
@@ -449,7 +449,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   <ul>
     <li>an IronwoodJoinSplit, the default: two Ironwood notes in under one key, and two out;</li>
     <li>a SproutRecovery, a SaplingRecovery, or an OrchardRecovery: two notes of that pool
-    in, and two Ironwood notes out;</li>
+    in;</li>
     <li>the Ironwood recovery circuit, or a transaction with four recovery inputs, or with two or
     four under one key;</li>
     <li>a migration to Zoodles, with one or four Tachyon or Ironwood recovery inputs and one Zoodles
@@ -2006,7 +2006,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   windows of the circuits as written, and their circuits are not optimized again here.</p>
   <p><!--guard:window_choice_gains:e457c9-->Of
   the <!--fig:window_choice_apps-->18<!--/fig--> applications with such multiplications,
-  <!--fig:window_choice_wider_zk-->6<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
+  <!--fig:window_choice_wider_zk-->7<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
   up to <!--fig:window_choice_gain_zk_pct_max-->3.1<!--/fig-->% over the circuit's own windows. Without zero
   knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->6.0<!--/fig-->%. With zero knowledge the single recovery
   transaction keeps the circuit's own windows.<!--/guard--> Two recovery inputs proved separately

@@ -4232,48 +4232,22 @@ def ironwood_joinsplit_piop(route, hp=HashPolicy.BLAKE3):
     return ops_kishu(IRONWOOD_JOINSPLIT, route, hp)[1]
 
 
-# The hash to the twist of Pallas, which gives an output of a recovery statement its rho:
-# the group hash's hash to the field, the simplified SWU map's two candidates on iso-Pallas,
-# the one off the curve, and the isogeny's x-coordinate. The hash to the field is the
-# specification's hash_to_field with XMD:BLAKE2b, as DiversifyHash^Orchard has it (the user,
-# 2026-12-13), with the first of its two elements taken: BLAKE2b-512 of the message, whose
-# first block is 128 zero bytes and so a constant state, then BLAKE2b-512 of that digest,
-# and a reduction of the 512 bits. The second element's compression is not needed. Its
-# multiplications over Pallas's base field are counted by hand from the specification's
-# algorithm, with every multiplication by a constant included, since an emulated one still
-# needs a reduction:
-#   - 20 for the two candidates and g at each;
-#   - 9 to choose the candidate and check that g there is a nonsquare;
-#   - 2 for the division;
-#   - 8 for the isogeny's x-coordinate;
-#   - 3 for the one exceptional case, u = 0, and the constant that replaces it.
-# This is an estimate until a gadget is written.
-HASH_TO_TWIST_MULTS = 42
-HASH_TO_TWIST = {Op.BLAKE2B: 2, Op.REDUCTION: 1, Op.FIELD_MULT: HASH_TO_TWIST_MULTS}
-
-# The SproutRecovery circuit: two Sprout notes in and two Ironwood notes out. An input is
+# The SproutRecovery circuit: two Sprout notes in, and no outputs. An input is
 # the JoinSplit statement's conditions for an old note, which are all SHA-256: the paying key
 # from the spending key and the nullifier are a compression each, and the note commitment is
 # two, its message being 840 bits. Its path is in the Sprout pool's rehashed tree, charged as
 # the model's frozen tree without a hash of the leaf, which is the note commitment itself:
 # RECOVERY_TREE_HEIGHT levels for now (the user, 2026-12-13), though the Sprout tree's
-# commitments, not yet counted, might need fewer. The inputs share no key. An output is the
-# IronwoodJoinSplit's, with its rho by the hash to the twist. Balance is the
-# IronwoodJoinSplit's, and the checks are a dummy input's path and the outputs' points.
-SPROUT_RECOVERY_INPUTS, SPROUT_RECOVERY_OUTPUTS = 2, 2
+# commitments, not yet counted, might need fewer. The inputs share no key. Balance is a range
+# check of each input's value and of the public value that leaves the pool, and the checks are
+# a dummy input's path.
+SPROUT_RECOVERY_INPUTS = 2
 SPROUT_RECOVERY_PARTS = {
     "input": (SPROUT_RECOVERY_INPUTS, {Op.SHA256: 4}),
     "input_path": (SPROUT_RECOVERY_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
-    "rho": (SPROUT_RECOVERY_OUTPUTS, HASH_TO_TWIST),
-    "output": (SPROUT_RECOVERY_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
-    "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
-    "checks": (
-        1,
-        {
-            # each input's dummy path; each output's g_d and pk_d
-            Op.FIELD_MULT: SPROUT_RECOVERY_INPUTS + SPROUT_RECOVERY_OUTPUTS * 2 * POINT_CHECK_MULTS
-        },
-    ),
+    # each input's value, and the public value that leaves the pool
+    "balance": (1, {Op.RANGE_VALUE: SPROUT_RECOVERY_INPUTS + 1}),
+    "checks": (1, {Op.FIELD_MULT: SPROUT_RECOVERY_INPUTS}),  # each input's dummy path
 }
 SPROUT_RECOVERY = ops_sum(*SPROUT_RECOVERY_PARTS.values())
 SPROUT_RECOVERY_PART_NOTES = {
@@ -4294,7 +4268,7 @@ def sprout_recovery_cost(field, hp):
     return ops_units(SPROUT_RECOVERY, field, hp)
 
 
-# The SaplingRecovery circuit: two Sapling notes in and two Ironwood notes out.
+# The SaplingRecovery circuit: two Sapling notes in, and no outputs.
 #
 # The keys, once, are ask and ak. The statement derives ask from a spending key, as the
 # specification's § 4.2.2 has it, or by one ZIP 32 step from a parent's key. Each derivation
@@ -4347,7 +4321,7 @@ SAPLING_INPUT_DOUBLINGS = 3 * 3  # the cofactor, three times
 # three points on the curve, each segment's conversion, g_d's order, that ivk is not zero, and
 # the dummy note
 SAPLING_INPUT_OTHER_MULTS = 3 * 4 + SAPLING_PEDERSEN_SEGMENTS * 2 + 2 + 2 + 1
-SAPLING_RECOVERY_INPUTS, SAPLING_RECOVERY_OUTPUTS = 2, 2
+SAPLING_RECOVERY_INPUTS = 2
 SAPLING_RECOVERY_PARTS = {
     "keys": (
         1,
@@ -4376,18 +4350,13 @@ SAPLING_RECOVERY_PARTS = {
         },
     ),
     "input_path": (SAPLING_RECOVERY_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
-    "rho": (SAPLING_RECOVERY_OUTPUTS, HASH_TO_TWIST),
-    "output": (SAPLING_RECOVERY_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
-    "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
+    # each input's value, and the public value that leaves the pool
+    "balance": (1, {Op.RANGE_VALUE: SAPLING_RECOVERY_INPUTS + 1}),
     # The pre-quantum spend limit: a range check of the limit, the comparison of the value that
     # leaves the pool with it, and the witnessed ask as a field element's bits. The selection of
     # whether ask has to be derived is not counted, as the selection between the derivations
     # is not.
     "limit": (1, {Op.RANGE_VALUE: 2, Op.RANGE_FIELD: 1}),
-    "checks": (
-        1,
-        {Op.FIELD_MULT: SAPLING_RECOVERY_OUTPUTS * 2 * POINT_CHECK_MULTS},  # the outputs' points
-    ),
 }
 SAPLING_RECOVERY = ops_sum(*SAPLING_RECOVERY_PARTS.values())
 SAPLING_RECOVERY_PART_NOTES = {
@@ -4426,13 +4395,18 @@ def sapling_recovery_piop(route, hp=HashPolicy.BLAKE3):
 # DiversifyHash^Orchard in a circuit: the group hash into Pallas of a diversifier. Its hash to
 # the field is three BLAKE2b compressions after the constant first block, for the digest and
 # the two elements, with their reductions. Each element is mapped to a point of iso-Pallas and
-# taken through the isogeny, and the two points are added. A map with its isogeny is taken
-# from the hash to the twist's multiplications, which has the same candidates and the
-# isogeny's x-coordinate: its 39 without the exceptional case, and 13 for a y-coordinate, its
-# passage through the isogeny, and its sign. That is DIVERSIFY_HASH_MAP_MULTS, a count by
-# hand. Two more are for the result's not being the
-# identity. No gadget for it has been written.
-DIVERSIFY_HASH_MAP_MULTS = 52
+# taken through the isogeny, and the two points are added. A map with its isogeny is
+# DIVERSIFY_HASH_MAP_MULTS multiplications over Pallas's base field. They are counted by hand
+# from the specification's algorithm, with every multiplication by a constant included, since
+# an emulated one still needs a reduction:
+#   - 20 for the simplified SWU map's two candidates and g at each;
+#   - 9 to choose the candidate and check that g there is a square;
+#   - 2 for the division;
+#   - 8 for the isogeny's x-coordinate;
+#   - 13 for a y-coordinate, its passage through the isogeny, and its sign.
+# Two more are for the result's not being the identity. This is an estimate until a gadget is
+# written.
+DIVERSIFY_HASH_MAP_MULTS = 20 + 9 + 2 + 8 + 13
 DIVERSIFY_HASH = {
     Op.BLAKE2B: 3,
     Op.REDUCTION: 2,
@@ -4441,8 +4415,8 @@ DIVERSIFY_HASH = {
 }
 
 # The OrchardRecovery circuit, in its form with the ciphertext and with the diversified base
-# pinned by DiversifyHash (the user, 2026-12-12): two Orchard notes in and two Ironwood notes
-# out. Its keys are the IronwoodJoinSplit's, both incoming viewing keys. An input has Orchard's
+# pinned by DiversifyHash (the user, 2026-12-12): two Orchard notes in, and no outputs. Its
+# keys are the IronwoodJoinSplit's, both incoming viewing keys. An input has Orchard's
 # derivations, the decryption, and DiversifyHash:
 #   - psi and rcm, a BLAKE2b compression each, where the IronwoodJoinSplit's rcm takes two,
 #     with their reductions;
@@ -4455,9 +4429,9 @@ DIVERSIFY_HASH = {
 #     shared secret, and the commitment's coordinate in the leaf;
 #   - the leaf's hash, and the path from it in the model's frozen tree.
 # The checks are that ak is not the identity; for each input, the dummy note's condition and
-# that the ephemeral key is a point of the curve and not the identity; the outputs' four
-# points; and each input's canonical rho.
-ORCHARD_RECOVERY_INPUTS, ORCHARD_RECOVERY_OUTPUTS = 2, 2
+# that the ephemeral key is a point of the curve and not the identity; and each input's
+# canonical rho.
+ORCHARD_RECOVERY_INPUTS = 2
 ORCHARD_RECOVERY_PARTS = {
     "keys": IRONWOOD_JOINSPLIT_PARTS["keys"],
     "second_ivk": IRONWOOD_JOINSPLIT_PARTS["second_ivk"],
@@ -4483,15 +4457,12 @@ ORCHARD_RECOVERY_PARTS = {
         ),
     ),
     "input_path": (ORCHARD_RECOVERY_INPUTS, {Op.FROZEN_PATH_BARE: 1}),
-    "rho": (ORCHARD_RECOVERY_OUTPUTS, HASH_TO_TWIST),
-    "output": (ORCHARD_RECOVERY_OUTPUTS, IRONWOOD_JOINSPLIT_PARTS["output"][1]),
-    "balance": (1, {Op.RANGE_VALUE: IRONWOOD_RANGED_VALUES}),
+    # each input's value, and the public value that leaves the pool
+    "balance": (1, {Op.RANGE_VALUE: ORCHARD_RECOVERY_INPUTS + 1}),
     "checks": (
         1,
         {
-            Op.FIELD_MULT: 1
-            + ORCHARD_RECOVERY_INPUTS * (1 + POINT_CHECK_MULTS + 1)
-            + ORCHARD_RECOVERY_OUTPUTS * 2 * POINT_CHECK_MULTS,
+            Op.FIELD_MULT: 1 + ORCHARD_RECOVERY_INPUTS * (1 + POINT_CHECK_MULTS + 1),
             Op.RANGE_FIELD: ORCHARD_RECOVERY_INPUTS,  # each input's canonical rho
         },
     ),
@@ -14140,8 +14111,7 @@ def define_figures():
         fig(f"sprout_recovery_ops_{name}", ops_text(SPROUT_RECOVERY_PARTS[name][1], notes))
     sprout_part = lambda name, hp: sprout_recovery_part(name, js_a, hp)
     sprout_recovery_fixed = {
-        name: sprout_part(name, HashPolicy.BLAKE3)
-        for name in ("input", "rho", "output", "balance", "checks")
+        name: sprout_part(name, HashPolicy.BLAKE3) for name in ("input", "balance", "checks")
     }
     for name, digits in sprout_recovery_fixed.items():
         assert digits == sprout_part(name, LEVEL3_BLAKE2B)  # only a path differs between the floors
@@ -14164,14 +14134,13 @@ def define_figures():
             f"sprout_recovery_{tag}over_ijs_pct",
             round(100 * sprout_recovery_total / APP[js][js_a][hp]),
         )
-    fig("sprout_recovery_rho_mults", HASH_TO_TWIST_MULTS)
     fig("sprout_recovery_check_mults", SPROUT_RECOVERY_PARTS["checks"][1][Op.FIELD_MULT])
     fig("sprout_recovery_tree_height", RECOVERY_TREE_HEIGHT)
     # The SaplingRecovery circuit by part, in the same digits.
     for name, notes in SAPLING_RECOVERY_PART_NOTES.items():
         fig(f"sapling_recovery_ops_{name}", ops_text(SAPLING_RECOVERY_PARTS[name][1], notes))
     sapling_part = lambda name, hp: sapling_recovery_part(name, js_a, hp)
-    for name in ("keys", "rho", "output", "balance", "limit", "checks"):
+    for name in ("keys", "balance", "limit"):
         digits = sapling_part(name, HashPolicy.BLAKE3)
         assert digits == sapling_part(name, LEVEL3_BLAKE2B)  # no hash of the tree's in them
         fig(f"sapling_recovery_{name}_digits", fmt(round(digits)))
@@ -14220,7 +14189,7 @@ def define_figures():
     for name, notes in ORCHARD_RECOVERY_PART_NOTES.items():
         fig(f"orchard_recovery_ops_{name}", ops_text(ORCHARD_RECOVERY_PARTS[name][1], notes))
     orchard_part = lambda name, hp: orchard_recovery_part(name, js_a, hp)
-    for name in ("keys", "second_ivk", "rho", "output", "balance", "checks"):
+    for name in ("keys", "second_ivk", "balance", "checks"):
         digits = orchard_part(name, HashPolicy.BLAKE3)
         assert digits == orchard_part(name, LEVEL3_BLAKE2B)  # no hash of the tree's in them
         fig(f"orchard_recovery_{name}_digits", fmt(round(digits)))
@@ -14246,13 +14215,12 @@ def define_figures():
         "ciphertext_leaf_blake3_calls",
         NUMBER_WORDS[study_calls(HashPolicy.BLAKE3, "ciphertext_leaf")],
     )
-    fig("sapling_recovery_check_mults", SAPLING_RECOVERY_PARTS["checks"][1][Op.FIELD_MULT])
     fig("sapling_recovery_chacha20_digits", fmt(CHACHA20_BITS))
     fig("sapling_recovery_blake2s_digits", fmt(BLAKE2S_BITS))
     guard(
-        "sapling_recovery_larger",
-        "in Kishu's digits the SaplingRecovery circuit is larger than the IronwoodJoinSplit",
-        sapling_recovery_cost(js_a, HashPolicy.BLAKE3) > APP[js][js_a][HashPolicy.BLAKE3],
+        "sapling_recovery_smaller",
+        "in Kishu's digits the SaplingRecovery circuit is smaller than the IronwoodJoinSplit",
+        sapling_recovery_cost(js_a, HashPolicy.BLAKE3) < APP[js][js_a][HashPolicy.BLAKE3],
     )
     guard(
         "sapling_input_variable_base_most",

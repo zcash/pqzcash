@@ -44,13 +44,15 @@ mean](recovery-security.md#what-closing-a-pool-has-to-mean) explains.
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash), and the
 functions $\mathsf{H^{ask}}$, $\mathsf{H^{nk}}$, $\mathsf{H^{rivk\_legacy}}$, and
 $\mathsf{H^{rivk\_int}_{rivk\_ext}}$ are those that ZIP 2005 defines or imports. Inputs are indexed
-by $i \in \{0, 1\}$ and outputs by $j \in \{0, 1\}$. The outputs are Ironwood notes, and their part
-of the statement is the [IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s.
-$\mathsf{MerkleRehashNode^{Orchard}}$ is the type of the rehashed tree's hashes and
-$\mathsf{MerkleRehashDepth^{Orchard}}$ its depth. The commitment tree's page [defines a valid Merkle
-path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is $\bot$ where the
-node on the path has no sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of
-key $\mathsf{K}$, an all-zero nonce, and counter $c$.
+by $i \in \{0, 1\}$. The statement does not have any outputs. The value that it takes out of the
+pool is public. Where that value goes into the Ironwood pool, an IronwoodJoinSplit in the same
+transaction [makes the notes that receive
+it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Orchard}}$ is
+the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Orchard}}$ its depth. The
+commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
+tree. An entry of a path is $\bot$ where the node on the path has no sibling.
+$\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an all-zero
+nonce, and counter $c$.
 
 A valid instance of an OrchardRecovery statement assures that given a primary input:
 
@@ -58,9 +60,7 @@ $$
 \begin{array}{rl}
   ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Orchard}}, \\
     \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{q_{\mathbb{P}}}^{[2]}, \\
-    \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
     \mathsf{v}^{\textit{OrchardPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
-    \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
 \end{array}
 $$
@@ -81,8 +81,6 @@ $$
     \text{ρ}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{q_{\mathbb{P}}}^{[2]} )
 \end{array}
 $$
-
-and the IronwoodJoinSplit's auxiliary inputs for its outputs,
 
 such that the following conditions hold.
 
@@ -128,27 +126,15 @@ $$
 \end{array}
 $$
 
-For each output $j \in \{0, 1\}$: the conditions of the IronwoodJoinSplit for an output, with its
-$\text{ρ}$ made from the input's nullifier by a [hash to the twist of Pallas](output-rho.md):
-
-$$
-\text{ρ}^{\mathsf{new}}_j = \mathsf{HashToTwist}_x(\texttt{“Orchard”}, \mathsf{nf}^{\mathsf{old}}_j)
-$$
-
 For balance, over the integers:
 
 $$
-\begin{array}{l}
-\{\;\,   \mathsf{v}^{\textit{OrchardPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1 \\
-\wedge\; \mathsf{v}^{\textit{IronwoodPoolBalance}} = -(\mathsf{v}^{\mathsf{new}}_0 + \mathsf{v}^{\mathsf{new}}_1)
-\;\}
-\end{array}
+\mathsf{v}^{\textit{OrchardPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1
 $$
 
 A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
 $\mathsf{v}^{\textit{OrchardPoolBalance}}$ is the value that leaves the Orchard pool, which is not
-negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
-the Ironwood pool here. Their sum is the net value that leaves the shielded pools altogether.
+negative.
 
 The types carry some of the conditions. Each $\mathsf{epk}$ is in $\mathbb{P}^*$, so it is a point
 of the curve other than the identity. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its
@@ -357,11 +343,6 @@ graph BT
   end
 ```
 
-The outputs are the IronwoodJoinSplit's. [Its
-page](statement-ironwood-joinsplit.md#flow-diagram-for-the-ironwoodjoinsplit-statement) has their
-diagram, in which an output's $\text{ρ}$ is an input's nullifier. Here it is the hash to the twist
-of that nullifier.
-
 ## Why each condition is there
 
 - **The keys.** Orchard's $\mathsf{Commit^{ivk}}$ is not binding against a
@@ -414,7 +395,7 @@ $\mathsf{DiversifyHash^{Orchard}}$ is a hash to the Pallas curve. In a circuit i
 compressions for the hash to the field, two reductions, two simplified SWU maps to iso-Pallas, the
 isogeny, and an addition. It needs of iso-Pallas only its equation's constants and the isogeny's
 coefficients, if each mapped point is taken through the isogeny and the two are added on Pallas.
-It is a new gadget, and the [hash to the twist](output-rho.md) uses the same map and isogeny.
+It is a new gadget.
 
 **By the ephemeral key**, which is the alternative. A note under ZIP 212 has an ephemeral secret
 that is derived from its $\mathsf{rseed}$, and the ephemeral key is that secret times the
@@ -519,13 +500,11 @@ each.
 | The second incoming viewing key | <!--fig:ijs_ops_second_ivk-->one fixed-base multiplication<!--/fig--> | <!--fig:orchard_recovery_second_ivk_digits-->17,272<!--/fig--> |
 | An input, but for its path (each of two) | <!--fig:orchard_recovery_ops_input-->six BLAKE2b compressions ($\text{ψ}$, $\mathsf{rcm}$, the ciphertext's key, and three for $\mathsf{DiversifyHash}$); one ChaCha20 block; 109 Sinsemilla chunks; two fixed-base multiplications ($\mathsf{NoteCommit}$'s randomness and the nullifier's); two variable-base multiplications ($[\mathsf{ivk}]\, \mathsf{g_d}$ and $[\mathsf{ivk}]\, \mathsf{epk}$); one Poseidon over Pallas's base field, the nullifier's; two complete additions (of $\mathsf{cm}$ in the nullifier, and in $\mathsf{DiversifyHash}$); four reductions of hash outputs; 106 other multiplications over Pallas's base field ($\mathsf{DiversifyHash}$'s two maps and isogenies); three field elements' bits (two points' encodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:orchard_recovery_input_digits-->702,696<!--/fig--> |
 | An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:orchard_recovery_path_digits-->158,993<!--/fig--> |
-| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_recovery_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:orchard_recovery_rho_digits-->81,293<!--/fig--> |
-| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:orchard_recovery_output_digits-->223,242<!--/fig--> |
-| Balance | a range check of each of the five values | <!--fig:orchard_recovery_balance_digits-->110<!--/fig--> |
-| Dummy inputs, points of the curve, and canonical $\text{ρ}$ | <!--fig:orchard_recovery_check_mults-->23<!--/fig--> field multiplications: one for $\mathsf{ak}$, five for each input's path and ephemeral key, and three for each of the outputs' four points; and a range check of each input's $\text{ρ}$ | <!--fig:orchard_recovery_checks_digits-->2,125<!--/fig--> |
-| **Total** | | <!--fig:orchard_recovery_total_digits-->2,584,944<!--/fig--> |
+| Balance | a range check of each of the three values | <!--fig:orchard_recovery_balance_digits-->66<!--/fig--> |
+| Dummy inputs, points of the curve, and canonical $\text{ρ}$ | <!--fig:orchard_recovery_check_mults-->11<!--/fig--> field multiplications: one for $\mathsf{ak}$, and five for each input's path and ephemeral key; and a range check of each input's $\text{ρ}$ | <!--fig:orchard_recovery_checks_digits-->1,105<!--/fig--> |
+| **Total** | | <!--fig:orchard_recovery_total_digits-->1,974,810<!--/fig--> |
 
-That is <!--fig:orchard_recovery_over_ijs_pct-->115<!--/fig-->% of the IronwoodJoinSplit's digits.
+That is <!--fig:orchard_recovery_over_ijs_pct-->88<!--/fig-->% of the IronwoodJoinSplit's digits.
 
 The counts are first ones, and several rest on choices that are not final:
 
@@ -534,20 +513,17 @@ The counts are first ones, and several rest on choices that are not final:
   ciphertext.
 - **$\mathsf{DiversifyHash}$** is three BLAKE2b compressions and two reductions for its hash to the
   field, and <!--fig:diversify_hash_map_mults-->52<!--/fig--> field multiplications for each of its
-  two maps with their isogenies, a count by hand that is taken from the [hash to the
-  twist](output-rho.md)'s. No gadget for it has been written.
+  two maps with their isogenies, a count by hand from the specification's algorithm. No gadget for
+  it has been written.
 - **The ChaCha20 block**, **the leaf's hash**, and **the path** are as on the
   [SaplingRecovery statement's page](statement-sapling-recovery.md#what-the-model-charges).
 - **Not counted**: a point's encoding beyond its coordinate's bits, which is the sign of its other
-  coordinate; and a sixth range check, since the statement has two public balance values where the
-  count has one.
+  coordinate.
 
 ## What is not settled
 
-- **An output's $\text{ρ}$.** The [hash to the twist](output-rho.md) has its own list of what is
-  not settled.
-- **The shape.** Two notes in and two Ironwood notes out is the IronwoodJoinSplit's shape, taken
-  here so that the statements can be compared. It has not been decided for recovery.
+- **The number of inputs.** Two is the IronwoodJoinSplit's, taken here so that the statements can be
+  compared. It has not been decided for recovery.
 - **The leaf's hash and the tree's**, and the tree's depth.
 - **Closing the pool to note creation.** The Orchard pool is closed to deposits and still allows
   payments within it, which add notes. What consensus must enforce before this statement is used:

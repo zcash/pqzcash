@@ -14,6 +14,3 @@ it.
   Security](formal-verification/verification-plan.md) is a rough plan for a Lean formalization of
   the Hinoki verifier; the recovery circuits from each shielded pool; and the high-level ledger
   security properties: Multi-pool Balance Integrity, Spend Authority, and Spendability.
-- [The Hash to the Twist](formal-verification/hash-to-twist.md) proves that the $\text{ρ}$ of an
-  output of a recovery statement is not a nullifier of the Ironwood pool. The proof has one
-  hypothesis: for each pool, the hash to the field of the pool's identifier alone is not $0$.

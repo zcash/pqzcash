@@ -30,9 +30,9 @@ to have shared spend authority.
 - The [IronwoodJoinSplit statement](statement-ironwood-joinsplit.md) allows transfers within
   the Ironwood pool, two notes in and two out, by a variant of ZIP 2005's Recovery Statement.
 
-Notes of the older pools are to be recovered into the Ironwood pool, each pool by a statement of
-its own. It has not been decided how many input notes each of these will spend. They are first
-drafts, not priced by the model, and none is analysed:
+Notes of the older pools are to be recovered, each pool by a statement of its own. A recovery
+statement spends notes and does not make any. It has not been decided how many input notes each of
+these will spend. They are first drafts, not priced by the model, and none is analysed:
 
 - The [OrchardRecovery statement](statement-orchard-recovery.md) uses Orchard's derivations,
   with a check of the note's ciphertext.
@@ -40,3 +40,25 @@ drafts, not priced by the model, and none is analysed:
   ciphertext, decrypted in the circuit, since a Pedersen commitment does not bind it.
 - The [SproutRecovery statement](statement-sprout-recovery.md) checks the JoinSplit
   statement's conditions for an input, which are all hashes.
+
+### Recovering into the Ironwood pool
+
+A recovery statement reveals the value that it takes out of its pool, as that pool's balance value.
+It does not make any note. In the interim protocol, every Ironwood note is made by an
+IronwoodJoinSplit.
+
+So a transaction that moves recovered value into the Ironwood pool has an IronwoodJoinSplit as
+well. Its inputs can have value zero, which need no Merkle path, and its outputs are the new notes.
+The statements are tied only by the transaction's balance: the value that leaves the older pool
+pays for the value that enters the Ironwood pool. One IronwoodJoinSplit makes two notes, however
+many notes the transaction recovers.
+
+That has three consequences:
+
+- **An output's $\text{ρ}$ has one source.** It is the nullifier of an input of the same
+  IronwoodJoinSplit, and consensus accepts a nullifier of the Ironwood pool once. So two notes do
+  not have the same $\text{ρ}$, as [the sketch of the security
+  argument](recovery-security.md#faerie-gold) says.
+- **Nothing more is revealed.** Even a statement that made the Ironwood notes itself would have to
+  reveal the value that crosses between the pools.
+- **A transaction that recovers has one more proof.** That is the cost.

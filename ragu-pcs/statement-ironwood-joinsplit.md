@@ -7,6 +7,11 @@ two notes out, and one public value, the net value that leaves the pool. Its inp
 notes as they are today. So it needs no new pool, and a wallet's addresses and keys stay as they
 are. It is meant to be proved in one step, without recursion.
 
+It is also the only statement of the interim protocol that makes an Ironwood note. Value that a
+recovery statement takes out of an older pool [enters the Ironwood
+pool](interim-shielded.md#recovering-into-the-ironwood-pool) through an IronwoodJoinSplit, which can
+have inputs of value zero.
+
 This page gives the statement that the model prices, and what the model charges for each of its
 conditions. It is not a specification. [What is not
 settled](#what-is-not-settled) lists the points that are open.
@@ -427,8 +432,10 @@ exceptional cases, and conclude that an output that has none cannot be included.
   with its change, and leak less about the values of notes than one input and one output would.
   A large part of the circuit is shared between inputs under the same spending key.
 - **Dummy notes.** An input of value zero needs no path, as in Sprout and Orchard. Without that a
-  wallet might be unable to spend its last note. An output of value zero is an output like any
-  other.
+  wallet might be unable to spend its last note. It is also how value enters the pool: an
+  IronwoodJoinSplit that makes notes for [recovered
+  value](interim-shielded.md#recovering-into-the-ironwood-pool) can have both of its inputs of value
+  zero. An output of value zero is an output like any other.
 - **Outputs.** Each output is a new note's commitment. Its $\text{ρ}$ is an input's nullifier, as an
   Orchard action's is. Nothing restricts its address. Its $\text{ψ}$ and $\mathsf{rcm}$ are derived
   from its $\mathsf{rseed}$ in the statement, as an input's are. ZIP 2005 has no statement for

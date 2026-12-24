@@ -66,12 +66,13 @@ closing a pool has to mean](recovery-security.md#what-closing-a-pool-has-to-mean
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash). The key
 derivation is that of its § 4.2.2, or ZIP 32's [\[ZIP-32\]](#ref-zip32). The auxiliary input
 $\mathsf{derivation}$ says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$
-are encoded as 0 and 1. Inputs are indexed by $i \in \{0, 1\}$ and outputs by $j \in \{0, 1\}$. Each
-input has its own $\mathsf{nk}_i$, so that an input can be a note at an external address or at an
-internal one, which ZIP 32 derives for a wallet's internal transfers, such as change. The outputs
-are Ironwood notes, and their part of the statement is the
-[IronwoodJoinSplit](statement-ironwood-joinsplit.md)'s. $\mathsf{MerkleRehashNode^{Sapling}}$ is the
-type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
+are encoded as 0 and 1. Inputs are indexed by $i \in \{0, 1\}$. Each input has its own
+$\mathsf{nk}_i$, so that an input can be a note at an external address or at an internal one, which
+ZIP 32 derives for a wallet's internal transfers, such as change. The statement does not have any
+outputs. The value that it takes out of the pool is public. Where that value goes into the Ironwood
+pool, an IronwoodJoinSplit in the same transaction [makes the notes that receive
+it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
+the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
 tree. An entry of a path is $\bot$ where the node on the path has no sibling.
 $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an all-zero
@@ -85,9 +86,7 @@ $$
 \begin{array}{rl}
   ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sapling}}, \\
     \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
-    \mathsf{cm}^{\mathsf{new}}_{x,0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,q_{\mathbb{P}}-1 \}^{[2]}, \\
     \mathsf{v}^{\textit{SaplingPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
-    \mathsf{v}^{\textit{IronwoodPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{saplingPreQuantumSpendLimit} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{63}-1 \}, \\
     \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
 \end{array}
@@ -114,8 +113,6 @@ $$
     \mathsf{rseed}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]} )
 \end{array}
 $$
-
-and the IronwoodJoinSplit's auxiliary inputs for its outputs,
 
 such that the following conditions hold.
 
@@ -167,27 +164,15 @@ $$
 \end{array}
 $$
 
-For each output $j \in \{0, 1\}$: the conditions of the IronwoodJoinSplit for an output, with its
-$\text{ρ}$ made from the input's nullifier by a [hash to the twist of Pallas](output-rho.md):
-
-$$
-\text{ρ}^{\mathsf{new}}_j = \mathsf{HashToTwist}_x(\texttt{“Sapling”}, \mathsf{nf}^{\mathsf{old}}_j)
-$$
-
 For balance, over the integers:
 
 $$
-\begin{array}{l}
-\{\;\,   \mathsf{v}^{\textit{SaplingPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1 \\
-\wedge\; \mathsf{v}^{\textit{IronwoodPoolBalance}} = -(\mathsf{v}^{\mathsf{new}}_0 + \mathsf{v}^{\mathsf{new}}_1)
-\;\}
-\end{array}
+\mathsf{v}^{\textit{SaplingPoolBalance}} = \mathsf{v}^{\mathsf{old}}_0 + \mathsf{v}^{\mathsf{old}}_1
 $$
 
 A pool's balance value is the net value that leaves that pool, as in the protocol specification. So
 $\mathsf{v}^{\textit{SaplingPoolBalance}}$ is the value that leaves the Sapling pool, which is not
-negative, and $\mathsf{v}^{\textit{IronwoodPoolBalance}}$ is not positive, since value only enters
-the Ironwood pool here. Their sum is the net value that leaves the shielded pools altogether.
+negative.
 
 The types carry some of the conditions. Each $\mathsf{epk}_i$ and each $\mathsf{pre\_nk}_i$ is in
 $\mathbb{J}$, so the statement checks that it is a point of the curve. Each value is in its range.
@@ -504,15 +489,12 @@ each.
 | The keys, once | <!--fig:sapling_recovery_ops_keys-->three BLAKE2b compressions (two for $I$, and one for $\mathsf{ask}$); one reduction of a hash output; one fixed-base multiplication on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$); one field element's bits (the encoding of $\mathsf{ak}$)<!--/fig--> | <!--fig:sapling_recovery_keys_digits-->142,023<!--/fig--> |
 | An input, but for its path (each of two) | <!--fig:sapling_recovery_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); three BLAKE2s compressions ($\mathsf{CRH^{ivk}}$, $\mathsf{DiversifyHash}$'s, and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; nine single doublings on Jubjub; 25 other multiplications over Jubjub's base field; eight field elements' bits (seven points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_recovery_input_digits-->843,021<!--/fig--> |
 | An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_recovery_path_digits-->158,993<!--/fig--> |
-| An output's $\text{ρ}$ (each of two) | two BLAKE2b compressions and a reduction, for the hash to the field; and <!--fig:sprout_recovery_rho_mults-->42<!--/fig--> field multiplications, for the map and the isogeny | <!--fig:sapling_recovery_rho_digits-->81,293<!--/fig--> |
-| An output (each of two) | <!--fig:ijs_ops_output-->three BLAKE2b compressions ($\text{ψ}$, and two for $\mathsf{rcm}$); 109 Sinsemilla chunks; one fixed-base multiplication ($\mathsf{NoteCommit}$'s randomness); two reductions of hash outputs<!--/fig--> | <!--fig:sapling_recovery_output_digits-->223,242<!--/fig--> |
-| Balance | a range check of each of the five values | <!--fig:sapling_recovery_balance_digits-->110<!--/fig--> |
+| Balance | a range check of each of the three values | <!--fig:sapling_recovery_balance_digits-->66<!--/fig--> |
 | The spend limit | a range check of the limit; a comparison of the value that leaves the pool with it; one field element's bits (the witnessed $\mathsf{ask}$) | <!--fig:sapling_recovery_limit_digits-->129<!--/fig--> |
-| Points of the curve | <!--fig:sapling_recovery_check_mults-->12<!--/fig--> field multiplications, three for each of the outputs' four points | <!--fig:sapling_recovery_checks_digits-->1,020<!--/fig--> |
-| **Total** | | <!--fig:sapling_recovery_total_digits-->2,756,379<!--/fig--> |
+| **Total** | | <!--fig:sapling_recovery_total_digits-->2,146,245<!--/fig--> |
 
-In digits <!--guard:sapling_recovery_larger:1cf3c4-->the circuit is larger than the
-IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_recovery_over_ijs_pct-->122<!--/fig-->% of its
+In digits <!--guard:sapling_recovery_smaller:24761e-->the circuit is smaller than the
+IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_recovery_over_ijs_pct-->95<!--/fig-->% of its
 digits.
 
 An input has <!--fig:sapling_recovery_input_mults-->7,502<!--/fig--> multiplications over Jubjub's
@@ -539,20 +521,15 @@ The counts are first ones, and several rest on choices that are not final:
   and 52 bytes. That is <!--fig:ciphertext_leaf_blake3_calls-->two<!--/fig--> compressions of
   BLAKE3.
 - **The path** is charged as the model's tree for a pool that takes no more notes.
-- **The hash to the twist** is a count by hand, as on the
-  [SproutRecovery statement's page](statement-sprout-recovery.md#what-the-model-charges).
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
   two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
-  to be derived; the selection of $\mathsf{rcm}$ by the lead byte; the check that a note from before
-  Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$; and a sixth range check, since the statement has
-  two public balance values where the count has one.
+  to be derived; the selection of $\mathsf{rcm}$ by the lead byte; and the check that a note from
+  before Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
 
 ## What is not settled
 
-- **The shape.** Two notes in and two Ironwood notes out is the IronwoodJoinSplit's shape, taken
-  here so that the statements can be compared. It has not been decided for recovery.
-- **An output's $\text{ρ}$.** The [hash to the twist](output-rho.md) has its own list of what is
-  not settled.
+- **The number of inputs.** Two is the IronwoodJoinSplit's, taken here so that the statements can be
+  compared. It has not been decided for recovery.
 - **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
 - **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does

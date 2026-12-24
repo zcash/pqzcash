@@ -15,9 +15,8 @@ repeated. [What is not argued](#what-is-not-argued) lists the gaps.
   be added to a pool, or while that pool's earlier circuit accepted spends. So every commitment in
   a closed tree was made by a party to whom the earlier protocol's arguments applied.
 - **The hashes** $\mathsf{PRF^{expand}}$, the key derivations of ZIP 32, the key derivation of note
-  encryption, BLAKE2s, $\mathsf{SHA256Compress}$, and the hash to the field of the
-  [hash to the twist](output-rho.md) are modelled as random oracles, independent of each other
-  where their inputs are separated.
+  encryption, BLAKE2s, and $\mathsf{SHA256Compress}$ are modelled as random oracles, independent of
+  each other where their inputs are separated.
 
 ### What closing a pool has to mean
 
@@ -238,23 +237,21 @@ ciphertext restores it.
 By the derivations alone, without the ciphertext, the claw is what remains, which is why that form
 is not the one taken.
 
-## Across the statements: an output's ρ
+## Faerie Gold
 
-Faerie Gold needs two valid Ironwood notes with the same $\text{ρ}$. An output's $\text{ρ}$ comes
-from the nullifier of an input, and that input is the spender's own and need not be valid. So the
-question is whether two spends, by any of the ways that make an Ironwood note, can give one
-$\text{ρ}$.
+Faerie Gold needs two valid Ironwood notes with the same $\text{ρ}$.
 
-| The two spends | Why their outputs' $\text{ρ}$ differ |
-|---|---|
-| two in the Ironwood pool, by an Action or the IronwoodJoinSplit | one nullifier set |
-| two by recovery statements | a collision in the [hash to the twist](output-rho.md), whose input has the pool; within a pool, one nullifier set |
-| one in the Ironwood pool, one by a recovery statement | a Pallas x-coordinate against one of its twist's |
+An Ironwood note is made by an Action or, under the interim protocol, by an
+[IronwoodJoinSplit](statement-ironwood-joinsplit.md). A recovery statement does not make any note:
+the value that it takes out of its pool [enters the Ironwood pool through an
+IronwoodJoinSplit](interim-shielded.md#recovering-into-the-ironwood-pool). Either way, a note's
+$\text{ρ}$ is a nullifier that the statement that made it revealed in the Ironwood pool. That
+nullifier is of an input that is the spender's own and need not be valid. In an IronwoodJoinSplit
+it can be a note of value zero that is not in the tree.
 
-The last row needs no assumption. A note in the Ironwood pool with an Orchard note's contents has
-that note's nullifier, and the Ironwood Action circuit accepts it. If OrchardRecovery took
-$\text{ρ}$ to be the nullifier, the two spends would give one $\text{ρ}$. The
-[page on ρ](output-rho.md#why-the-nullifier-itself-will-not-do) gives the steps.
+Consensus accepts a nullifier of the Ironwood pool once, whichever of the two statements revealed
+it. So two notes that were made in the pool do not have the same $\text{ρ}$. That does not rest on
+any hash.
 
 ## Roadblocks
 
@@ -262,7 +259,8 @@ A roadblock needs the adversary's note to have the nullifier of a recipient's va
 same pool.
 
 - **In the Ironwood pool**, both notes are spent by the IronwoodJoinSplit, which enforces the
-  derivations, and ZIP 2005's theorem applies.
+  derivations, and ZIP 2005's theorem applies. That holds for an input of value zero as well, which
+  is exempt from its path alone.
 - **In the Orchard pool**, the adversary's note either was made as a note, and then has its own
   $\text{ρ}$ and a different query, or is another opening of a commitment in the tree, which is
   note binding. A note added while only transfers to the spender's own address are allowed comes
@@ -277,9 +275,6 @@ same pool.
 - **A proof.** Each step above is to be written as a reduction with a bound, in the form of ZIP
   2005's theorems, and lifted to a quantum adversary as ZIP 2005
   [lifts its own](https://zips.z.cash/zip-2005#qromliftofthesecurityarguments).
-- **The lift for the hash to the twist.** ZIP 2005's lift uses that $\mathsf{Extract}_{\mathbb{P}}$
-  is exactly two-to-one. The map after the hash to the field is not uniform: up to 24 values give
-  one $\text{ρ}$, and some give fewer. So the lift is to be redone for it, not taken over.
 - **Nullifiers that Action circuits revealed.** They were made with $\mathsf{rcm}$ and $\text{ψ}$
   free, while discrete logarithms were hard. A later spend that hits one of them is to be bounded
   by a term in their number.
