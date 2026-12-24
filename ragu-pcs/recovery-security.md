@@ -17,6 +17,11 @@ repeated. [What is not argued](#what-is-not-argued) lists the gaps.
 - **The hashes** $\mathsf{PRF^{expand}}$, the key derivations of ZIP 32, the key derivation of note
   encryption, BLAKE2s, and $\mathsf{SHA256Compress}$ are modelled as random oracles, independent of
   each other where their inputs are separated.
+- **The ChaCha20 block that decrypts a note** is modelled as a random function of its key, as the
+  [SaplingRecovery statement's page](statement-sapling-recovery.md#the-mechanism) says. So each
+  candidate key gives an independent plaintext. A Sapling plaintext with lead byte $\mathtt{0x01}$
+  holds $\mathsf{rcm}$ itself, so for such a plaintext this is where the randomness of
+  $\mathsf{rcm}$ comes from.
 
 ### What closing a pool has to mean
 
@@ -32,11 +37,11 @@ system to be knowledge sound. Neither holds against a discrete-logarithm-breakin
 earlier protocol. It does not matter which of them fails, since the argument is the same either way:
 the commitment does not bind the witness in which the value was zero.
 
-A recovery statement is designed so that both hold against such an adversary. It takes the note
-by decrypting the ciphertext, requires $\mathsf{rcm}$ to be derived from the note's seed, and is
-proved in a proof system that does not rely on discrete logarithms. But it applies that to the
-commitment as it finds it. So the note that it accepts need not be the note that the earlier
-circuit's witness held.
+The SaplingRecovery and OrchardRecovery statements are designed so that both hold against such an
+adversary. Each takes the note by decrypting the ciphertext, which gives $\mathsf{rcm}$ or the seed
+that it is derived from. Each is proved in a proof system that does not rely on discrete logarithms.
+But it applies that to the commitment as it finds it. So the note that it accepts need not be the
+note that the earlier circuit's witness held.
 
 For example, the adversary can make two notes, $n$ and $n'$, with one commitment:
 
@@ -181,10 +186,11 @@ key.
 
 - **Note binding.** An incoming viewing key is $\mathsf{CRH^{ivk}}$ of $\mathsf{ak}$ and
   $\mathsf{nk}$, a BLAKE2s hash, so each incoming viewing key that the adversary can use is an
-  oracle output. It gives one decryption key and so one plaintext, which
-  fixes the diversifier, the value, and $\mathsf{rcm}$ or its seed. The diversified base is
-  computed from the diversifier. So a candidate key leaves nothing free, and its one opening
-  matches the commitment with probability about $1 / r_{\mathbb{J}}$. No binding property of the
+  oracle output. With the leaf's ephemeral key it gives one decryption key, and with the leaf's
+  52 bytes one plaintext, which fixes the diversifier, the value, and $\mathsf{rcm}$ or its seed.
+  The diversified base is computed from the diversifier, and the transmission key from the base and
+  the key. So a candidate key and a leaf do not leave anything free, and their one opening matches
+  the leaf's commitment with probability about $1 / r_{\mathbb{J}}$. No binding property of the
   encryption is used: the commitment commits, and the ciphertext selects the opening.
 - **What a sender could have planted.** A ciphertext that decrypts under a second key to a note of
   another value needed that note to open the same commitment, which needed a discrete logarithm
@@ -209,8 +215,10 @@ key.
   [page](statement-sapling-recovery.md#notes-that-a-receiver-would-reject) argues that this
   breaks none of Balance, spend authority, and Spendability.
 - **Nullifiers.** A Sapling nullifier is a BLAKE2s hash of the nullifier key and of a point made
-  from the commitment and the note's position. The position is fixed by the leaf, and the
-  commitment by the tree, so distinct leaves give distinct inputs.
+  from the commitment and the note's position. The position is fixed by the leaf, and the commitment
+  by the tree. So two leaves give two points, unless their commitments differ by a known multiple of
+  the mixing hash's base. A note's maker could not arrange that while discrete logarithms were hard.
+  An input of value zero is not in a leaf, and [Roadblocks](#roadblocks) has that case.
 
 ### OrchardRecovery
 
@@ -221,12 +229,16 @@ ciphertext restores it.
 - **Note binding.** Decryption under a candidate key fixes $\mathsf{rseed}$, the value, and the
   diversifier. The diversified base is computed from the diversifier, and the transmission key from
   the base and the key. That leaves $\text{ρ}$, which an Orchard plaintext does not hold, and the
-  leaf holds it. So the note is a function of the key and the leaf: each candidate key has one
-  opening, which matches the commitment with probability $1 / r_{\mathbb{P}}$.
-- **Why the base is pinned.** With the base free, the adversary can vary Sinsemilla's part of the
-  commitment inside one query. An opening is then a claw between the hash and that part, at about
-  the square root of the group's order, and the argument would need an assumption about
-  Sinsemilla's part.
+  leaf holds it. $\text{ψ}$ and $\mathsf{rcm}$ are hashes of $\mathsf{rseed}$ and $\text{ρ}$. So the
+  note is a function of the key and the leaf, and that needs every one of those steps, as the
+  statement's page [sets out](statement-orchard-recovery.md#pinning-the-diversified-base). Each
+  candidate key has one opening. It matches the coordinate of the commitment that the leaf holds
+  with probability about $2 / r_{\mathbb{P}}$, since two points have that coordinate.
+- **Why the base is pinned.** With the base free, the adversary could vary Sinsemilla's part of the
+  commitment for one key, without a new query of the hashes. A bound for that would need an
+  assumption about Sinsemilla's hash. If $\mathsf{rseed}$ or $\text{ρ}$ were free as well, the two
+  parts would have independent inputs. An opening would then be a claw between them, at about the
+  square root of the group's order.
 - **Key binding.** As in ZIP 2005, with the keys derived from the spending key.
 - **Nullifiers.** As in ZIP 2005's theorem, with $\text{ψ}$ derived from $\mathsf{rseed}$. The
   hash's input is $(\mathsf{rseed}, \text{ρ})$. Two notes that were made in the pool have distinct
@@ -260,12 +272,29 @@ same pool.
 - **In the Ironwood pool**, both notes are spent by the IronwoodJoinSplit, which enforces the
   derivations, and ZIP 2005's theorem applies. That holds for an input of value zero as well, which
   is exempt from its path alone.
-- **In the Orchard pool**, the adversary's note either was made as a note, and then has its own
-  $\text{ρ}$ and a different query, or is another opening of a commitment in the tree, which is
-  note binding. A note added while only transfers to the spender's own address are allowed comes
-  from a holder of the spending key.
-- **In the Sapling and Sprout pools**, a nullifier is a hash that takes the spender's key, so the
-  adversary's note has a different input.
+- **In the Orchard pool**, the adversary's note is of one of three kinds.
+  - It was made as a note. Then it has its own $\text{ρ}$ and a different query.
+  - It is another opening of a commitment in the tree, which is note binding.
+  - It is an input of value zero, which does not need a path, so a leaf does not pin it. Its
+    nullifier key is still a hash of a spending key, and its $\text{ψ}$ and $\mathsf{rcm}$ are still
+    hashes of $\mathsf{rseed}$ and $\text{ρ}$. But it has a free part on each side: $\mathsf{rseed}$
+    on the hashes' side, and the address on Sinsemilla's. So the attack that is known against a
+    nullifier that the adversary aims at is a claw, at about the square root of the group's order,
+    and not a search. The adversary has to
+    know the nullifier that it aims at before the recipient reveals it, which takes the recipient's
+    full viewing key.
+
+  A note added while only transfers to the spender's own address are allowed comes from a holder of
+  the spending key.
+- **In the Sprout pool**, a nullifier is a hash that takes the spending key, so the adversary's note
+  has a different input.
+- **In the Sapling pool**, a nullifier is a hash of the nullifier key and of a point made from the
+  commitment and the position. The statement does not tie the nullifier key to the spender, and a
+  full viewing key holds it. So the argument has to be about the point. Two notes in leaves have two
+  points, as under [SaplingRecovery](#saplingrecovery). **For an input of value zero the argument
+  fails.** A discrete-logarithm-breaking adversary that has a recipient's nullifier key can give
+  such an input the nullifier of the recipient's note, as [the statement's
+  page](statement-sapling-recovery.md#what-is-not-settled) describes. That is open.
 
 ## What is not argued
 

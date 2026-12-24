@@ -402,12 +402,48 @@ graph BT
 
 ## Pinning the diversified base
 
-Decryption fixes $\mathsf{rseed}$ and $\mathsf{v}$, but for a fixed $\mathsf{ivk}$ a free
-$\mathsf{g_d}$ still changes the commitment's opening without changing $\mathsf{rcm}$. So
-$\mathsf{g_d}$ has to be pinned. With it pinned, a note is a function of $\mathsf{ivk}$ and the
-leaf, so each candidate key has one opening to try. With it free, an opening is a claw between that
-hash and Sinsemilla's part of the commitment, and the argument would need an assumption about the
-second.
+A second opening of a leaf's commitment is another note that the statement accepts for that leaf.
+The argument needs each candidate key to have one note to try. So every part of the note has to be
+fixed by the key and the leaf, and this is what fixes each:
+
+| Part of the note | What fixes it |
+|---|---|
+| $\text{ρ}$ | the leaf, which holds it |
+| the diversifier, $\mathsf{v}$, and $\mathsf{rseed}$ | the decryption, under the key, of the leaf's 52 bytes with the leaf's ephemeral key |
+| $\mathsf{g_d}$ | the diversifier, by $\mathsf{DiversifyHash^{Orchard}}$ |
+| $\mathsf{pk_d}$ | the key and $\mathsf{g_d}$ |
+| $\text{ψ}$ and $\mathsf{rcm}$ | $\mathsf{rseed}$ and $\text{ρ}$, by hashing |
+
+With every row, a note is a function of the key and the leaf, and each candidate key is one trial.
+The argument needs every row.
+
+What a free part would give depends on where it enters the commitment. The commitment is
+Sinsemilla's hash of the note's encoding, plus the multiple of a fixed base by $\mathsf{rcm}$. A
+discrete-logarithm-breaking adversary can write it as a multiple of one base. The multiplier is a
+sum of terms that the adversary can compute: one for each ten bits of the encoding, and one for
+$\mathsf{rcm}$. Take a value of $\text{ρ}$. The terms that are not then fixed fall on two sides:
+
+- **The hashes' side** is the terms of $\text{ψ}$'s bits and the term of $\mathsf{rcm}$. They are a
+  function of $\mathsf{rseed}$, by the hashes.
+- **Sinsemilla's side** is the terms of the bits of $\mathsf{g_d}$, $\mathsf{pk_d}$, and
+  $\mathsf{v}$. They are a function of the key, $\mathsf{g_d}$, and $\mathsf{v}$.
+
+Orchard's $\text{ψ}$ and $\mathsf{rcm}$ do not hash the address or the value, so each side's terms
+are a function of its own inputs alone. That gives three cases:
+
+- **A free $\text{ρ}$, or a free part on the hashes' side alone.** $\text{ρ}$ would be free if the
+  leaf did not hold it. Each value of the free part is a fresh query of the hashes, so each is one
+  more trial.
+- **A free part on Sinsemilla's side alone**, as $\mathsf{g_d}$ would be if it were an auxiliary
+  input. For one key and one leaf the hashes' side is then fixed, and the adversary could vary
+  Sinsemilla's side without a new query of the hashes. That is a search for a preimage of
+  Sinsemilla's hash, and a bound for it would need an assumption about that hash, which the argument
+  otherwise avoids.
+- **A free part on each side.** An opening is then a match between a value of one side and a value
+  of the other: a claw, at about the square root of the group's order. [The alternative
+  below](#an-alternative-that-was-not-taken-the-derivations-alone) is of that kind.
+
+The rest of this section is about $\mathsf{g_d}$, which can be pinned in two ways.
 
 **By the diversifier**, which is the statement's way. The plaintext's diversifier gives the base:
 
@@ -433,12 +469,12 @@ $$
 \end{array}
 $$
 
-That is a variable-base multiplication and a BLAKE2b compression, and it pins the base as well,
-as a function of $\text{ρ}$. It is available here because every Orchard note is under ZIP 212
-and so has a derived $\mathsf{esk}$. The
-[SaplingRecovery statement](statement-sapling-recovery.md#why-each-condition-is-there) has no
-such choice: a Sapling note from before Canopy has no derived $\mathsf{esk}$, so that
-statement pins the base by the diversifier.
+That is a variable-base multiplication and a BLAKE2b compression, and it pins the base as well: the
+leaf holds the ephemeral key and $\text{ρ}$, and the decryption gives $\mathsf{rseed}$. It is
+available here because every Orchard note is under ZIP 212 and so has a derived $\mathsf{esk}$. The
+[SaplingRecovery statement](statement-sapling-recovery.md#why-each-condition-is-there) has no such
+choice: a Sapling note from before Canopy has no derived $\mathsf{esk}$, so that statement pins the
+base by the diversifier.
 
 With the base pinned by the diversifier, this equation binds nothing more: the ephemeral key is in
 the leaf, and the diversifier gives the base. So the statement does not check it, though a
@@ -494,18 +530,27 @@ was in the pool from the time the note was made.
 ## An alternative that was not taken: the derivations alone
 
 The statement could leave the ciphertext out. A leaf of the rehashed tree would then hold the note
-commitment alone, the diversified base would be an auxiliary input as in the IronwoodJoinSplit, and
-an input's conditions would be those above without the ciphertext's key, the decryption, and
+commitment and $\text{ρ}$, as the IronwoodJoinSplit's does. The diversified base, the value, and
+$\mathsf{rseed}$ would be auxiliary inputs, as they are in the IronwoodJoinSplit. An input's
+conditions would be those above without the ciphertext's key, the decryption, and
 $\mathsf{DiversifyHash}$.
 
-That form binds a note less firmly. ZIP 2005 derives $\mathsf{rcm}$ from the whole note, with a
-lead byte of its own. Orchard derives it from $\mathsf{rseed}$ and $\text{ρ}$, which leaves the
-address and the value out of the hash. So a second opening of a commitment is a solution of an
-equation whose two sides have independent inputs: one side is a hash of $\mathsf{rseed}'$, and the
-other is a function of $\mathsf{g_d}'$ and $\mathsf{v}'$. A discrete-logarithm-breaking adversary
-can look for a match between the two sides, which is a claw, at about $2^{126}$ work by the notes'
-estimate. The note is still bound, but to that bound and not to the hash's collision resistance,
-and an argument like ZIP 2005's cannot be made for it without a further heuristic, about
+That form binds a note less firmly. ZIP 2005 derives $\mathsf{rcm}$ from the whole note, with a lead
+byte of its own. Orchard derives it from $\mathsf{rseed}$ and $\text{ρ}$, which leaves the address
+and the value out of the hash. So in this form a second opening has a free part on each side of the
+commitment, in the terms of [Pinning the diversified base](#pinning-the-diversified-base):
+
+- **The hashes' side.** $\mathsf{rseed}'$ is free. With the leaf's $\text{ρ}$ it fixes $\text{ψ}'$
+  and $\mathsf{rcm}'$, and so their terms of the commitment.
+- **Sinsemilla's side.** $\mathsf{g_d}'$ and $\mathsf{v}'$ are free, and the key is any one that is
+  derived from a spending key. They fix $\mathsf{pk_d}'$, and so the terms of the address and the
+  value.
+
+A second opening is a value of each side, with a given sum, and the inputs of one side do not
+constrain those of the other. So a discrete-logarithm-breaking adversary can look for a match
+between a value of one side and a value of the other. That is a claw, at about $2^{126}$ work by the
+notes' estimate. The note is still bound, but to that bound and not to the hash's collision
+resistance, and an argument like ZIP 2005's cannot be made for it without a further heuristic, about
 Sinsemilla's part of the commitment.
 
 ## What the model charges

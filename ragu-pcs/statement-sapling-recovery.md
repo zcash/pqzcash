@@ -418,9 +418,11 @@ graph BT
   [Balance](#notes-that-a-receiver-would-reject). Spend authority does not need more either. A
   holder of the full viewing key, or of the proof authorizing key, does not have a derivation of
   $\mathsf{ask}$. A discrete-logarithm-breaking adversary could find $\mathsf{nsk}$ from
-  $\mathsf{nk}$, so a condition on $\mathsf{nsk}$ would not exclude anybody. This also has the
-  advantage of removing the complexity that would otherwise be needed to account for [derivation of
-  internal spending keys](https://zips.z.cash/zip-0032#deriving-a-sapling-internal-spending-key).
+  $\mathsf{nk}$, so a condition on $\mathsf{nsk}$ would not exclude anybody. Spendability is another
+  matter: a free $\mathsf{nk}$ is one of the things that [a roadblock by an input of value
+  zero](#what-is-not-settled) uses. This also has the advantage of removing the complexity that
+  would otherwise be needed to account for [derivation of internal spending
+  keys](https://zips.z.cash/zip-0032#deriving-a-sapling-internal-spending-key).
 - **$\mathsf{nk}$ is in the subgroup.** The Spend statement's $\mathsf{nk}$ is
   $[\mathsf{nsk}]\, \mathcal{H}^{\mathsf{Sapling}}$, which can be any point of the subgroup of prime
   order. This statement accepts the same points. The auxiliary input $\mathsf{pre\_nk}_i$ is checked
@@ -579,6 +581,21 @@ The counts are first ones, and several rest on choices that are not final:
 
 - **The number of inputs.** Two is the IronwoodJoinSplit's, taken here so that the statements can be
   compared. It has not been decided for recovery.
+- **A roadblock by an input of value zero.** An input of value zero does not need a path, so a leaf
+  does not pin it. Its $\mathsf{nk}$, its commitment's opening, and its position are then the
+  spender's to choose, and for lead byte $\mathtt{0x01}$ so is $\mathsf{rcm}$. Take a
+  discrete-logarithm-breaking adversary that has a recipient's $\mathsf{nk}$, which a full viewing
+  key holds. It can open the commitment of the recipient's note as a note of value zero at an
+  address of its own, by solving for $\mathsf{rcm}$. With the recipient's $\mathsf{nk}$ and the
+  note's position, that input has the note's nullifier. Once it is revealed, the note cannot be
+  recovered. The adversary does not take anything, and the pre-quantum spend limit does not bound
+  the attack. This is a sketch that has not been checked, and a remedy is not chosen. One candidate
+  is a domain of its own for an input of value zero. In place of a nullifier, such an input would
+  reveal the output of $\mathsf{PRF^{nfSapling}}$'s hash on the same inputs in that domain. That
+  value could equal a note's nullifier only by a collision of BLAKE2s between the two domains.
+  Another is to require a path of every input, which would show how many notes a statement spends.
+  Requiring lead byte $\mathtt{0x02}$ of an input of value zero would make its $\mathsf{rcm}$ a
+  hash's output, and would still leave a claw, with the input's position free as well.
 - **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
 - **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does
