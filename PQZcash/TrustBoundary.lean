@@ -11,6 +11,7 @@ import PQZcash.Hinoki.Capture.Replay
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Key
 import PQZcash.Hinoki.Merkle
+import PQZcash.Hinoki.Pallas
 import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Relation.Bytes
 import PQZcash.Hinoki.Verifier
@@ -203,6 +204,37 @@ assert_axioms PQZcash.Hinoki.Key.of_startOfBytes
 assert_axioms PQZcash.Hinoki.Key.statement_eq_of_start_eq
 assert_axioms PQZcash.Hinoki.Key.digest_eq_of_start_eq
 
+/-! ## The masked Pallas reduction (`PQZcash/Hinoki/Pallas.lean`) -/
+
+-- The third stage of the verifier, for a key: the equations batched, the masked gate sumcheck,
+-- and the claim about the pads. The key check runs it on the Recovery key.
+assert_computable PQZcash.Hinoki.Relation.batch +choice
+assert_computable PQZcash.Hinoki.Key.pallasReduction +choice
+assert_computable PQZcash.Hinoki.Key.pallasOfBytes +choice
+assert_axioms PQZcash.Hinoki.Key.runTables_pallasOfBytes
+
+-- What its masking means, at the pads: the value of a form, the product that a triple gives, the
+-- error that a sacrifice leaves and the one challenge that a wrong triple passes for, and the
+-- batch of the forms that have to be zero.
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_public
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_masked
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_scale
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_addScaled
+assert_axioms PQZcash.Hinoki.Pallas.eval_productForm
+assert_axioms PQZcash.Hinoki.Pallas.triple_error_of_sacrifice
+assert_axioms PQZcash.Hinoki.Pallas.challenge_of_wrong_triple
+assert_axioms PQZcash.Hinoki.Pallas.eval_productForm_of_sacrifice
+assert_axioms PQZcash.Hinoki.Pallas.eval_batchFrom
+
+-- The claim that the exchange ends with: it has the value of the form that it collects, and an
+-- accepted end leaves the value of the form that the reduction ended with, if the forms that
+-- the exchange collected are zero. The last two are about the step that the stage runs.
+assert_axioms PQZcash.Hinoki.Pallas.Affine.eval_claim?
+assert_axioms PQZcash.Hinoki.Pallas.eval_claim_of_batch
+assert_axioms PQZcash.Hinoki.Pallas.Step.result_bind
+assert_axioms PQZcash.Hinoki.Pallas.claim?_of_finish
+assert_axioms PQZcash.Hinoki.Pallas.eval_of_finish
+
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
 -- The start of the verifier, and what an accepted start leaves in the circuit transcript: the
@@ -282,6 +314,17 @@ assert_computable PQZcash.Hinoki.Capture.openingLengthAgrees +choice
 -- the fixture's header, declaration and shape.
 assert_computable PQZcash.Hinoki.Capture.keyStartAgreesWith +choice
 assert_axioms PQZcash.Hinoki.Capture.keyStartAgreesWith_of_agrees
+
+-- The masked Pallas reduction for a key, compared with a run: its transcript and its claim, and
+-- the weights that it leaves the slots, against the claim of the run's bit sumcheck. The
+-- coordinates that the latter is computed in add and multiply as the fp64 extension does.
+assert_computable PQZcash.Hinoki.Capture.pallasRun +choice
+assert_computable PQZcash.Hinoki.Capture.pallasMatches +choice
+assert_computable PQZcash.Hinoki.Capture.pallasAgreesWith +choice
+assert_computable PQZcash.Hinoki.Capture.slotWeightsAgree +choice
+assert_computable PQZcash.Hinoki.BitWeights.weightColumns +choice
+assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_mul
+assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_add
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?

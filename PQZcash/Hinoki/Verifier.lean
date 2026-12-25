@@ -10,7 +10,7 @@ Hinoki's verifier as a function of the statement and of a decoded proof, in the 
 apply to it, and `blake3Tables` runs it with BLAKE3 itself.
 
 The Rust is `verify_inner` in `halo2_proofs/src/plonk/hinoki/proof/verifier.rs`, which runs seven
-stages (`Capture.Stage`). Only the second is here: `Verifier.start`, the header of the circuit
+stages (`Capture.Stage`). The second is here: `Verifier.start`, the header of the circuit
 transcript and its proof of work.
 
 ## The start
@@ -37,7 +37,8 @@ The first stage refuses public inputs that the key does not take. It is
 circuit declares of them. `start` does not call it: `KeyHeader` holds only the four values that
 the transcript takes from the key, which `Key.header` gives (`PQZcash/Hinoki/Key.lean`). Before
 both, the proof is decoded for the key, which is `Key.decodeProof?`. `Key.startOfBytes` is the
-three together. The five stages after them are not written.
+three together. The third stage, the masked Pallas reduction, is in
+`PQZcash/Hinoki/Pallas.lean`, and the four after it are not written.
 -/
 
 namespace PQZcash.Hinoki

@@ -103,7 +103,15 @@ of that order, or concurrently, where it makes sense.
   `Relation.acceptsInstance` is the verifier's first stage, its check of the public inputs
   against the key, and `Verifier.start` is its second: the header of the circuit transcript and
   its first proof of work. `Key.startOfBytes` is the three together, for a key, and the key
-  check runs it on every recorded proof. The five stages after them are not written.
+  check runs it on every recorded proof. `Key.pallasReduction` is the third stage, the masked
+  Pallas reduction, and `Key.pallasOfBytes` is the verifier through it: on the Recovery key it
+  has the transcript and the claim of every recorded run that got past it, and it refuses the
+  two runs that the Rust refused there. The weights that it gives the slots are the ones that
+  the recorded claim of the bit sumcheck is about. Its masking is proved to mean what it says: a
+  product through a triple, a sacrifice and the one challenge that a wrong triple passes for,
+  and the batch of the checks, so that an accepted end of the exchange leaves the value of the
+  form that the reduction ended with if the forms that it collected are zero. That its claim
+  holds only if the equations do is not proved. The four stages after it are not written.
 - [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
