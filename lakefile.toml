@@ -14,7 +14,7 @@ autoImplicit = false
 name = "CompElliptic"
 git = "https://github.com/daira/CompElliptic"
 # A revision of its main branch.
-rev = "591847ab73459b64f1098f3205fd3b5e8b43f64f"
+rev = "f13670571a7e03a55c79b425b897d10f9cdfa61b"
 
 [[require]]
 name = "CompPoly"
