@@ -275,14 +275,16 @@ same pool.
 - **In the Orchard pool**, the adversary's note is of one of three kinds.
   - It was made as a note. Then it has its own $\text{ρ}$ and a different query.
   - It is another opening of a commitment in the tree, which is note binding.
-  - It is an input of value zero, which does not need a path, so a leaf does not pin it. Its
-    nullifier key is still a hash of a spending key, and its $\text{ψ}$ and $\mathsf{rcm}$ are still
-    hashes of $\mathsf{rseed}$ and $\text{ρ}$. But it has a free part on each side: $\mathsf{rseed}$
-    on the hashes' side, and the address on Sinsemilla's. So the attack that is known against a
-    nullifier that the adversary aims at is a claw, at about the square root of the group's order,
-    and not a search. The adversary has to
-    know the nullifier that it aims at before the recipient reveals it, which takes the recipient's
-    full viewing key.
+  - It is an input of value zero, which does not need a path, so a leaf does not pin it. A nullifier
+    made as a note's is would have a free part on each side of the commitment: $\mathsf{rseed}$ on
+    the hashes' side, and the address on Sinsemilla's. An adversary that knew a recipient's
+    nullifier in advance, by the recipient's full viewing key, could then look for a claw. So such
+    an input reveals
+    $\mathsf{Extract}_{\mathbb{P}}\big([\text{ψ}]\, \mathcal{K}^{\mathsf{Orchard}}\big)$ in its
+    place, as [the statement's page](statement-orchard-recovery.md#why-each-condition-is-there)
+    explains. $\text{ψ}$ is an output of $\mathsf{PRF^{expand}}$, which is modelled as a random
+    oracle. So that value equals a given nullifier with probability about $2 / q_{\mathbb{P}}$ for
+    each query.
 
   A note added while only transfers to the spender's own address are allowed comes from a holder of
   the spending key.

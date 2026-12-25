@@ -129,7 +129,10 @@ $$
 \wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Orchard}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \text{ρ}^{\mathsf{old}}_i, \mathsf{repr}_{\mathbb{P}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
 \wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Orchard}} \\
 \qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
-\wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{DeriveNullifier_{nk}}(\text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i, \mathsf{cm}^{\mathsf{old}}_i)
+\wedge\; \mathsf{nf}^{\mathsf{old}}_i = \begin{cases}
+  \mathsf{DeriveNullifier_{nk}}(\text{ρ}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i, \mathsf{cm}^{\mathsf{old}}_i), &\text{if } \mathsf{v}^{\mathsf{old}}_i \neq 0 \\
+  \mathsf{Extract}_{\mathbb{P}}\big([\text{ψ}^{\mathsf{old}}_i]\, \mathcal{K}^{\mathsf{Orchard}}\big), &\text{otherwise}
+\end{cases}
 \;\}
 \end{array}
 $$
@@ -154,6 +157,11 @@ the identity, so the statement needs no condition for that.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
+
+For an input of value zero, $\mathsf{nf}^{\mathsf{old}}_i$ is not the nullifier of a note. It is
+made from $\text{ψ}$ alone, for the reason under [Why each condition is
+there](#why-each-condition-is-there). Consensus treats it as a nullifier, since a statement does not
+show which of its inputs have value zero.
 
 The auxiliary inputs $\mathsf{rseed}^{\mathsf{old}}_i$ and $\mathsf{v}^{\mathsf{old}}_i$ are the
 IronwoodJoinSplit's, and here they are checked against the decrypted plaintext, so they and the
@@ -198,7 +206,10 @@ which the second diagram derives. A label on a line into a conditional value is 
 which the line applies. An input's $\text{ρ}$ is an auxiliary input, since it is not in the note's
 ciphertext, and the leaf's hash takes it. The $\mathsf{Orchard}$ superscripts on
 $\mathsf{H^{\text{ψ},Orchard}}$, $\mathsf{Derive\_rcm^{Orchard}}$, and
-$\mathsf{MerkleLeafHash^{Orchard}}$ are omitted.
+$\mathsf{MerkleLeafHash^{Orchard}}$ are omitted. The diagram is of an input of value other than
+zero. An input of value zero reveals
+$\mathsf{Extract}_{\mathbb{P}}\big([\text{ψ}]\, \mathcal{K}^{\mathsf{Orchard}}\big)$ in place of a
+nullifier, and its path is not checked.
 
 ```mermaid
 graph BT
@@ -393,7 +404,25 @@ graph BT
   $\mathsf{PRF^{expand}_{rseed}}([\mathtt{0x05}] \,||\, \underline{\text{ρ}})$, which does not use
   the function's other arguments. ZIP 2005's own derivation, for lead byte $\mathtt{0x03}$, hashes
   the whole note.
-- **The path.** An input of value zero needs no path, as in the IronwoodJoinSplit.
+- **The path.** An input of value zero does not need a path, as in the IronwoodJoinSplit, so that a
+  statement does not show how many notes it spends.
+- **An input of value zero** is not pinned by a leaf, so its $\text{ρ}$, its $\mathsf{rseed}$, and
+  its address are the spender's to choose. If it revealed $\mathsf{DeriveNullifier}$'s output, that
+  would be a point with two parts: one made from the key and the address, and one made from
+  $\mathsf{rseed}$. [Pinning the diversified base](#pinning-the-diversified-base) calls them
+  Sinsemilla's side and the hashes' side. Take a discrete-logarithm-breaking adversary that knows a
+  recipient's nullifier before the recipient reveals it, which a full viewing key allows. It could
+  look for a value of each part that together give that nullifier, which is a claw. So an input of
+  value zero reveals
+  $\mathsf{Extract}_{\mathbb{P}}\big([\text{ψ}]\, \mathcal{K}^{\mathsf{Orchard}}\big)$, which leaves
+  out the commitment and $\mathsf{PRF^{nfOrchard}}$. $\text{ψ}$ is an output of
+  $\mathsf{PRF^{expand}}$ for the input's $\mathsf{rseed}$ and $\text{ρ}$. So each query of that
+  hash gives one value, which equals a given nullifier with probability about $2 / q_{\mathbb{P}}$.
+  As in $\mathsf{DeriveNullifier}$, an element of the base field is used as a scalar, which gives a
+  negligible bias. The value is the coordinate of a point, as a nullifier is. A note of value zero
+  that is in the tree is treated in the same way. A wallet makes a fresh note of value zero for each
+  such input, as on the [SaplingRecovery statement's
+  page](statement-sapling-recovery.md#why-each-condition-is-there).
 - **The nullifier** is the Orchard pool's own, in the pool's own nullifier set, so that a note
   spent before the pool was closed to note creation cannot be recovered as well.
 - **Not checked**: the authentication tag, the memo, and the ephemeral key's derivation. The
@@ -589,7 +618,7 @@ The counts are first ones, and several rest on choices that are not final:
   ephemeral key, and 52 bytes. That is <!--fig:ciphertext_rho_leaf_blake3_calls-->three<!--/fig-->
   compressions of BLAKE3.
 - **Not counted**: a point's encoding beyond its coordinate's bits, which is the sign of its other
-  coordinate.
+  coordinate; and the selection of what an input reveals by whether its value is zero.
 
 ## What is not settled
 

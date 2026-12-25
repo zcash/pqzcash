@@ -4449,6 +4449,9 @@ DIVERSIFY_HASH = {
 # The checks are that ak is not the identity; for each input, the dummy note's condition and
 # that the ephemeral key is a point of the curve and not the identity; and each input's
 # canonical rho.
+#
+# An input of value zero reveals the coordinate of [psi] K in place of a nullifier. That
+# selection is not counted.
 ORCHARD_RECOVERY_INPUTS = 2
 ORCHARD_RECOVERY_PARTS = {
     "keys": IRONWOOD_JOINSPLIT_PARTS["keys"],
