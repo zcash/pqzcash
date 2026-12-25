@@ -249,6 +249,7 @@ def main (args : List String) : IO UInt32 := do
   failed := (← report (relation.instanceColumns == Fixtures.Recovery.instanceColumns
       && relation.instanceRule == Fixtures.Recovery.instanceRule)
     "the public inputs are declared as PinnedKey.lean has them") || failed
+  let mut known : Option Bitz.Known := none
   for (name, capture) in recoveryFixtures do
     failed := (← report (input.agrees capture.key && circuitAgrees relation capture
         && wordsAgree key capture)
@@ -277,8 +278,12 @@ def main (args : List String) : IO UInt32 := do
       else "is not reached, as in the run"
     -- The verifier through its fifth stage, once: `Capture.bitzRun`. Its fourth stage's part is
     -- `Capture.bitSumcheckRun` (`Capture.bitSumcheckRun_eq_map_bitzRun`), and the third's is
-    -- `Capture.pallasRun` (`Capture.pallasRun_eq_map_bitSumcheckRun`).
-    let reduced := capture.bitzRun blake3Tables key
+    -- `Capture.pallasRun` (`Capture.pallasRun_eq_map_bitSumcheckRun`). Runs that read the same
+    -- reduction have the same claim, so the claim of an earlier run is taken where the layout,
+    -- the inputs and the messages are the same. That is still the verifier's run
+    -- (`Capture.bitzRunUsing_claimOfWith`, with `Capture.knownOf_bitzRun` for what is kept).
+    let reduced := capture.bitzRunUsing (Bitz.claimOfWith known) blake3Tables key
+    if let some kept := Capture.knownOf key reduced then known := some kept
     let through := reduced.map fun result => result.map (·.through)
     -- `Capture.pallasAgreesWith`, in its two parts: the run is compared again below, with
     -- captures that are changed.

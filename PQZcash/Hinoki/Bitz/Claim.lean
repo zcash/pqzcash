@@ -1,4 +1,4 @@
-import PQZcash.Fields.Binary128.Product
+import PQZcash.Fields.Binary128.Generator
 import PQZcash.Hinoki.Bitz
 
 /-!
@@ -66,10 +66,18 @@ the triple that is sacrificed is a product (`eval_claim_of_layerChecks`), and th
 the two children joined at the challenge (`eval_claim_endLayer`). And the bound on the
 candidates of a prime only refuses (`Key.bitzReductionWithin_mono`).
 
-That the claim means anything is not proved. The rounds and the layers are not put together into
-the product tree, nothing is stated of its leaves, of the fingerprints or of the congruences,
-and no chance is bounded: not that of a challenge that hides an error, nor that of a sacrificed
-triple that hides one.
+`PQZcash/Hinoki/Bitz/Congruence.lean` proves what the leaves mean. The images are powers of the
+generator, which has the order of the group (`F128.orderOf_generator`). The leaves of a
+congruence multiply to 1 exactly if its integer equation holds with the quotient that its mask
+hides (`prod_congruence_eq_one_iff`), and the lane of a fold multiplies to the image of the
+masked fold exactly if the witness's fold is what the mask hides (`fold_mul_prod_eq_iff`).
+
+That the claim means what the reduction is for is not proved. The rounds and the layers are not
+put together into the product tree, so nothing says that the products of the leaves are what the
+claim takes them to be. Nothing is stated of the terms of the congruences: that the bridge's
+equation and the terminal's are the ones that the stages before left. And no chance is bounded:
+not that of a challenge that hides an error, nor that of a sacrificed triple that hides one, nor
+that of three primes that divide a residual.
 
 `PQZcash/Hinoki/Fixtures/KeyCheck.lean` computes the claim for the Recovery key on every recorded
 run that got past the stage, and compares it with the claim that the run records
@@ -136,6 +144,7 @@ structure Inputs where
   pallasTarget : ℕ
   /-- The weight of each Pallas pad. -/
   pallasWeights : List ℕ
+  deriving DecidableEq
 
 /-- **The inputs of the reduction** (`opening_weights` and `open_claim`), for a grid. The point of
 the bit sumcheck is cut into the coordinates of a row and those of a column. A row has the
@@ -159,7 +168,8 @@ def Inputs.of (grid : Grid) (pallas : Pallas.Claim) (terminal : BitSumcheck.Term
 /-! ## Integers and their images
 
 A product tree works with the powers of the generator `g = X` of the field's multiplicative
-group. An integer `e` has the image `g ^ e`. -/
+group (`F128.generator`, with `F128.orderOf_generator`). An integer `e` has the image
+`g ^ e`. -/
 
 /-- A bit of the committed message with an integer coefficient: a term of a congruence. -/
 structure BitTerm where
@@ -208,8 +218,8 @@ structure Affine where
 /-- The tables of powers of the generator (`Powers`): for an exponent of 64 bits by windows of 16
 bits, and for one of 128 bits by bytes. Table `w` of a family has `g ^ (v * 2 ^ (k * w))` at
 `v`, for windows of `k` bits. The Rust takes windows of 12 bits for the first family, and so
-five products for an image where the wider windows here take three. That the tables give
-`g ^ e` is not proved: the key check compares the claim that is computed with them. -/
+five products for an image where the wider windows here take three. Either way an image is the
+power of the generator: `PQZcash/Hinoki/Bitz/Congruence.lean` proves it of these tables. -/
 structure Powers where
   /-- The four tables for exponents below `2 ^ 64`. -/
   words : Array (Array F128)
@@ -253,25 +263,25 @@ def inverse (y : F128) : F128 :=
       { square := s.square ⊗ s.square, product := s.product ⊗ (s.square ⊗ s.square) })
     { square := y ⊗ y, product := y ⊗ y }).product
 
-/-- Tables of powers of the generator for an exponent of `bits` bits, by windows of
-`windowBits` bits (`power_tables`). -/
-def powerTables (windows bits windowBits : ℕ) : Array (Array F128) := Id.run do
-  let mut base : F128 := ofBitVec 2
-  let mut tables := Array.mkEmpty windows
-  for window in [0:windows] do
-    let width := min (bits - window * windowBits) windowBits
-    let mut value : F128 := 1
-    let mut table := Array.mkEmpty (2 ^ width)
-    for _ in [0:2 ^ width] do
-      table := table.push value
-      value := value ⊗ base
-    base := value
-    tables := tables.push table
-  return tables
+/-- The powers of `base` from `value` on, `count` of them, after the entries of `table`. -/
+def powersFrom (base : F128) : ℕ → F128 → Array F128 → Array F128
+  | 0, _, table => table
+  | count + 1, value, table => powersFrom base count (value ⊗ base) (table.push value)
+
+/-- The powers `1, base, base ^ 2, …` of `base`, `count` of them. -/
+def powersOf (base : F128) (count : ℕ) : Array F128 :=
+  powersFrom mul base count 1 (Array.mkEmpty count)
+
+/-- Tables of powers of the generator, by windows of `windowBits` bits (`power_tables`): table
+`w` has `g ^ (v * 2 ^ (windowBits * w))` at `v`. Its base is the generator squared
+`windowBits * w` times. -/
+def powerTables (windows windowBits : ℕ) : Array (Array F128) :=
+  (Array.range windows).map fun window =>
+    powersOf mul ((fun x => x ⊗ x)^[windowBits * window] F128.generator) (2 ^ windowBits)
 
 /-- The tables of powers. -/
 def Powers.new : Powers :=
-  { words := powerTables mul 4 64 16, bytes := powerTables mul 16 128 8 }
+  { words := powerTables mul 4 16, bytes := powerTables mul 16 8 }
 
 /-- The image `g ^ e` of an integer below `2 ^ 64` (`word_image`). -/
 def Powers.word (p : Powers) (e : ℕ) : F128 :=
@@ -290,26 +300,33 @@ def Powers.negative (p : Powers) (e : ℕ) : F128 := p.power mul (2 ^ 128 - 1 - 
 
 /-! ## The congruences -/
 
+/-- **The leaves for the bits of a mask**: the prover sent an integer masked, as `masked`, by the
+`bits` bits of the committed message from `start` on, and the integer counts `unit` times. The
+leaf of bit `i` takes away `unit * 2 ^ i` if bit `i` of `masked` is clear, and adds it if the bit
+is set, so the leaves turn the image of `unit * masked` into the image of `unit` times the
+integer that the mask hides (`prod_maskLeaves` in `PQZcash/Hinoki/Bitz/Congruence.lean`). -/
+def maskLeaves (p : Powers) (unit start bits masked : ℕ) : Array Factor :=
+  (Array.range bits).map fun i =>
+    Factor.ofBit (start + i)
+      (if masked.testBit i then p.power mul (unit <<< i) else p.negative mul (unit <<< i))
+
 /-- **The leaves of a congruence** (`congruence`). The congruence says that the sum of the
 coefficients of the set bits is `target` modulo `modulus`, with the quotient that the prover sent
 masked, as `masked`, by the 24 bits of the committed message from `pad` on. As a product of
-images: a constant leaf for `-(target + modulus * masked)`, a leaf for each term, and a leaf for
-each bit of the quotient's mask, which takes away `modulus * 2 ^ i` if bit `i` of `masked` is
-clear, and adds it if the bit is set. The product is 1 exactly if the integer equation holds,
-the integers being small. -/
+images: a constant leaf for `-(target + modulus * masked)`, a leaf for each term, and the leaves
+of the quotient's mask, which count `modulus` times. The product of the leaves is 1 exactly if
+the sum is `target` plus `modulus` times the quotient that the mask hides, the integers being
+small (`prod_congruence_eq_one_iff` in `PQZcash/Hinoki/Bitz/Congruence.lean`). -/
 def congruence (p : Powers) (terms : Array BitTerm) (target modulus pad masked : ℕ) :
     Array Factor :=
   #[Factor.constant (p.negative mul (target + modulus * masked))]
     ++ terms.map (fun term => Factor.ofBit term.bit (p.word mul term.coefficient))
-    ++ (Array.range 24).map fun i =>
-      Factor.ofBit (pad + i)
-        (if masked.testBit i then p.power mul (modulus <<< i)
-          else p.negative mul (modulus <<< i))
+    ++ maskLeaves mul p modulus pad 24 masked
 
 /-- A congruence has a leaf for each term, and 25 more. -/
 theorem size_congruence (p : Powers) (terms : Array BitTerm) (target modulus pad masked : ℕ) :
     (congruence mul p terms target modulus pad masked).size = terms.size + 25 := by
-  simp [congruence]
+  simp [congruence, maskLeaves]
   omega
 
 end Product
@@ -540,12 +557,12 @@ theorem size_congruences (p : Powers) (layout : BitzLayout) (x : Inputs) (m : Me
   simp [fingerprints, fp64Congruences, leafCounts, fingerprintTerms, size_congruence, hprimes,
     List.zipIdx]
 
-/-- **The product trees of the reduction** (`reduce`). A fold has a tree of a leaf for each bit
-of its mask, which takes away `2 ^ j` if bit `j` of the announced fold is clear, and adds it if
-the bit is set. It is in the second block of lanes, at the lane of its fold and its column. A
-congruence is in the third fold's lanes of the first block, and what is past a lane's rows goes
-on in the same lane of the second block (`layOut`). A congruence with more leaves than the two
-lanes hold is not laid out whole: the exchange refuses it (`fits`). -/
+/-- **The product trees of the reduction** (`reduce`). A fold has the tree of the leaves of its
+mask (`maskLeaves`), which turn the image of the announced fold into the image of the fold. It
+is in the second block of lanes, at the lane of its fold and its column. A congruence is in the
+third fold's lanes of the first block, and what is past a lane's rows goes on in the same lane
+of the second block (`layOut`). A congruence with more leaves than the two lanes hold is not
+laid out whole: the exchange refuses it (`fits`). -/
 def trees (p : Powers) (layout : BitzLayout) (x : Inputs) (m : Messages) : Array Tree := Id.run do
   let columns := layout.grid.columns
   let rows := layout.grid.rows
@@ -554,12 +571,9 @@ def trees (p : Powers) (layout : BitzLayout) (x : Inputs) (m : Messages) : Array
   let mut index := 0
   for masked in m.folds do
     let start := layout.firstBit + 128 * index
-    let mut factors := Array.mkEmpty layout.foldBits
-    for j in [0:layout.foldBits] do
-      let image := if masked.testBit j then p.power mul (2 ^ j) else p.negative mul (2 ^ j)
-      factors := factors.push (Factor.ofBit (start + j) image)
     let lane := index / layout.activeColumns * columns + index % layout.activeColumns
-    trees := trees.push { lane := width + lane, factors := factors }
+    trees := trees.push
+      { lane := width + lane, factors := maskLeaves mul p 1 start layout.foldBits masked }
     index := index + 1
   index := 0
   for factors in fingerprints mul p layout x m ++ fp64Congruences mul p layout x m do
@@ -827,6 +841,44 @@ that product, so the computation with it is the computation with the field's own
 theorem claimOf_eq (layout : BitzLayout) (x : Inputs) (m : Messages) :
     claimOf layout x m = claim (· * ·) (Powers.new (· * ·)) layout x m := by
   rw [claimOf, powers, F128.mulFast_eq_mul]
+
+/-- A claim that was computed before, with the layout, the inputs and the messages that it was
+computed from. -/
+structure Known where
+  /-- The layout. -/
+  layout : BitzLayout
+  /-- The inputs. -/
+  inputs : Inputs
+  /-- The messages. -/
+  messages : Messages
+  /-- The claim that was computed from them. -/
+  claim : SumClaim
+
+/-- The claim of the verifier, or a claim that was computed before from the same layout, inputs
+and messages. A program that runs the stage on several proofs that read the same reduction
+computes the claim once. -/
+def claimOfWith (known : Option Known) (layout : BitzLayout) (x : Inputs) (m : Messages) :
+    SumClaim :=
+  match known with
+  | some k =>
+    if k.layout = layout ∧ k.inputs = x ∧ k.messages = m then k.claim else claimOf layout x m
+  | none => claimOf layout x m
+
+/-- **A claim that was computed before is the claim.** If the known claim is the verifier's
+claim of what it is known for, then `claimOfWith` is `claimOf`. -/
+theorem claimOfWith_eq {known : Option Known}
+    (h : ∀ k, known = some k → k.claim = claimOf k.layout k.inputs k.messages) :
+    claimOfWith known = claimOf := by
+  funext layout x m
+  unfold claimOfWith
+  split
+  · rename_i k
+    split
+    · rename_i hsame
+      obtain ⟨hlayout, hinputs, hmessages⟩ := hsame
+      rw [h k rfl, hlayout, hinputs, hmessages]
+    · rfl
+  · rfl
 
 /-- The squares and the product that `inverse` carries, with the product of the field: after `n`
 steps, `y ^ (2 ^ (n + 1))` and `y ^ (2 ^ (n + 2) - 2)`. -/
@@ -1152,13 +1204,15 @@ open PQZcash.Oracle PQZcash.Oracle.MultiOracleComp
 /-- **The BitZ reduction for a key, within a bound on the candidates of a prime**
 (`verify_inner`, from the sample of the context to `verify_reduction`), from the circuit
 transcript after the bit sumcheck, for the claim of the masked Pallas reduction and the terminal
-of the bit sumcheck. The exchange runs on the proof's reduction stream (`Bitz.runExchange`), and
-is refused if the congruences do not fit the product tree (`Bitz.fits`). The claim is computed
-from what the exchange leaves (`Bitz.claimOf`). The result is `none` if the key has no layout
-for the reduction. If not, it is what the stage leaves, or the state where it was refused. -/
-def Key.bitzReductionWithin (key : Key) (attempts : ℕ) (pallas : Pallas.Claim)
-    (terminal : BitSumcheck.Terminal) (proof : Proof) (circuit : Transcript) :
-    Blake3Comp (Option (Except Bitz.Refusal Bitz.Reduction)) :=
+of the bit sumcheck, and with the function `claimOf` for the claim. The exchange runs on the
+proof's reduction stream (`Bitz.runExchange`), and is refused if the congruences do not fit the
+product tree (`Bitz.fits`). The claim is computed from what the exchange leaves. The result is
+`none` if the key has no layout for the reduction. If not, it is what the stage leaves, or the
+state where it was refused. -/
+def Key.bitzReductionUsing (key : Key)
+    (claimOf : BitzLayout → Bitz.Inputs → Bitz.Messages → Bitz.SumClaim) (attempts : ℕ)
+    (pallas : Pallas.Claim) (terminal : BitSumcheck.Terminal) (proof : Proof)
+    (circuit : Transcript) : Blake3Comp (Option (Except Bitz.Refusal Bitz.Reduction)) :=
   match key.bitz? with
   | none => Pure.pure none
   | some layout =>
@@ -1166,7 +1220,14 @@ def Key.bitzReductionWithin (key : Key) (attempts : ℕ) (pallas : Pallas.Claim)
     Bitz.runExchange attempts layout (Bitz.fits layout inputs) key.frame
         key.relation.compactWork proof circuit >>= fun result =>
       Pure.pure (some (result.map fun output =>
-        { exchange := output, claim := Bitz.claimOf layout inputs output.messages }))
+        { exchange := output, claim := claimOf layout inputs output.messages }))
+
+/-- **The BitZ reduction for a key, within a bound on the candidates of a prime**: with the
+verifier's claim, `Bitz.claimOf`. -/
+def Key.bitzReductionWithin (key : Key) (attempts : ℕ) (pallas : Pallas.Claim)
+    (terminal : BitSumcheck.Terminal) (proof : Proof) (circuit : Transcript) :
+    Blake3Comp (Option (Except Bitz.Refusal Bitz.Reduction)) :=
+  key.bitzReductionUsing Bitz.claimOf attempts pallas terminal proof circuit
 
 /-- **The BitZ reduction for a key**: within the verifier's bound on the candidates of a prime,
 `Bitz.primeAttempts`. -/
@@ -1187,7 +1248,7 @@ theorem Key.runTables_bitzReductionWithin (O : blake3.Tables) {key : Key} {layou
         { exchange := output
           claim := Bitz.claimOf layout (Bitz.Inputs.of layout.grid pallas terminal proof.bits)
             output.messages }) := by
-  unfold Key.bitzReductionWithin
+  unfold Key.bitzReductionWithin Key.bitzReductionUsing
   rw [hlayout]
   dsimp only
   rw [runTables_bind, runTables_pure]
@@ -1203,7 +1264,7 @@ theorem Key.bitzReductionWithin_mono {O : blake3.Tables} {key : Key} {few many :
       = some (.ok reduction) := by
   cases hlayout : key.bitz? with
   | none =>
-    unfold Key.bitzReductionWithin at h
+    unfold Key.bitzReductionWithin Key.bitzReductionUsing at h
     rw [hlayout] at h
     exact absurd h (by simp [runTables_pure])
   | some layout =>
@@ -1219,20 +1280,19 @@ theorem Key.bitzReductionWithin_mono {O : blake3.Tables} {key : Key} {few many :
       rw [Bitz.runExchange_mono hle hexchange]
       exact h
 
-/-- **What an accepted stage read**, for any bound on the candidates of a prime. There are three
-primes, no two of them the same, and each passes the test of primality and is an integer of 64
-bits with its top bit set. And none of the five congruences that the claim is computed from has
-more leaves than two lanes of the product tree hold, whatever the product and the tables of
-powers, so the claim leaves no leaf of a congruence out. -/
+/-- **What an accepted stage read**, for any bound on the candidates of a prime: folds and
+quotients in their ranges, and three primes, no two of them the same, each of which passes the
+test of primality and is an integer of 64 bits with its top bit set (`Bitz.Read`). And none of
+the five congruences that the claim is computed from has more leaves than two lanes of the
+product tree hold, whatever the product and the tables of powers. -/
 theorem Key.of_bitzReductionWithin {O : blake3.Tables} {key : Key} {attempts : ℕ}
     {pallas : Pallas.Claim} {terminal : BitSumcheck.Terminal} {proof : Proof}
     {circuit : Transcript} {layout : BitzLayout} {reduction : Bitz.Reduction}
     (hlayout : key.bitz? = some layout)
     (h : (key.bitzReductionWithin attempts pallas terminal proof circuit).runTables O
       = some (.ok reduction)) :
-    reduction.exchange.messages.primes.length = 3 ∧ reduction.exchange.messages.primes.Nodup
-      ∧ (∀ p ∈ reduction.exchange.messages.primes,
-        Bitz.isPrime p = true ∧ 2 ^ 63 ≤ p ∧ p < 2 ^ 64)
+    Bitz.Read layout (Bitz.fits layout (Bitz.Inputs.of layout.grid pallas terminal proof.bits))
+        reduction.exchange.messages
       ∧ ∀ (mul : Fields.F128 → Fields.F128 → Fields.F128) (p : Bitz.Powers),
         ∀ leaves ∈
           Bitz.fingerprints mul p layout (Bitz.Inputs.of layout.grid pallas terminal proof.bits)
@@ -1251,35 +1311,44 @@ theorem Key.of_bitzReductionWithin {O : blake3.Tables} {key : Key} {attempts : �
   | ok output =>
     rw [hexchange] at h
     simp only [Except.map, Option.some.injEq, Except.ok.injEq] at h
-    obtain ⟨hfits, hlength, hnodup, hprimes⟩ := Bitz.of_runExchange hexchange
+    have hread := Bitz.of_runExchange hexchange
     rw [← h]
-    refine ⟨hlength, hnodup, hprimes, fun mul p leaves hleaves => ?_⟩
+    refine ⟨hread, fun mul p leaves hleaves => ?_⟩
     have hsizes := Bitz.size_congruences mul p layout
-      (Bitz.Inputs.of layout.grid pallas terminal proof.bits) output.messages hlength
+      (Bitz.Inputs.of layout.grid pallas terminal proof.bits) output.messages hread.primes_length
     have hmem : leaves.size ∈ Bitz.leafCounts layout
         (Bitz.Inputs.of layout.grid pallas terminal proof.bits) output.messages.folds := by
       rw [← hsizes]
       exact List.mem_map.mpr ⟨leaves, Array.mem_toList_iff.mpr hleaves, rfl⟩
-    exact of_decide_eq_true (List.all_eq_true.mp hfits _ hmem)
+    exact of_decide_eq_true (List.all_eq_true.mp hread.fits _ hmem)
 
-/-- **The verifier through the BitZ reduction, on the bytes of a proof**: the verifier through
-the fp64 bit sumcheck (`Key.bitSumcheckOfBytes`), and then the reduction on the claims and from
-the transcript that the stages before leave. The result is `none` if a stage before the masked
-Pallas reduction refuses, and the state of the exchange where that reduction was refused if it
-was. If not, it is what the stages leave, where the bit sumcheck or the BitZ reduction may have
-been refused. -/
-def Key.bitzOfBytes (key : Key) (publicInputs : List (List CompElliptic.Fields.Pasta.Fp))
-    (bytes : List UInt8) : Blake3Comp (Option (Except Pallas.Exchange Bitz.Run)) :=
+/-- **The verifier through the BitZ reduction, on the bytes of a proof**, with the function
+`claimOf` for the claim: the verifier through the fp64 bit sumcheck (`Key.bitSumcheckOfBytes`),
+and then the reduction on the claims and from the transcript that the stages before leave. The
+result is `none` if a stage before the masked Pallas reduction refuses, and the state of the
+exchange where that reduction was refused if it was. If not, it is what the stages leave, where
+the bit sumcheck or the BitZ reduction may have been refused. -/
+def Key.bitzOfBytesUsing (key : Key)
+    (claimOf : BitzLayout → Bitz.Inputs → Bitz.Messages → Bitz.SumClaim)
+    (publicInputs : List (List CompElliptic.Fields.Pasta.Fp)) (bytes : List UInt8) :
+    Blake3Comp (Option (Except Pallas.Exchange Bitz.Run)) :=
   key.bitSumcheckOfBytes publicInputs bytes >>= fun
     | some (.ok through) =>
       match through.bits with
       | .ok bits =>
-        key.bitzReduction through.pallas.claim bits.terminal through.proof bits.transcript
+        key.bitzReductionUsing claimOf Bitz.primeAttempts through.pallas.claim bits.terminal
+            through.proof bits.transcript
           >>= fun reduction =>
             Pure.pure (some (.ok { through := through, reduction := reduction }))
       | .error _ => Pure.pure (some (.ok { through := through, reduction := none }))
     | some (.error exchange) => Pure.pure (some (.error exchange))
     | none => Pure.pure none
+
+/-- **The verifier through the BitZ reduction, on the bytes of a proof**: with the verifier's
+claim, `Bitz.claimOf`. -/
+def Key.bitzOfBytes (key : Key) (publicInputs : List (List CompElliptic.Fields.Pasta.Fp))
+    (bytes : List UInt8) : Blake3Comp (Option (Except Pallas.Exchange Bitz.Run)) :=
+  key.bitzOfBytesUsing Bitz.claimOf publicInputs bytes
 
 /-- What `bitzOfBytes` computes, against fixed oracles: the verifier through the bit sumcheck,
 and then the reduction on what the stages before left. -/
@@ -1295,7 +1364,7 @@ theorem Key.runTables_bitzOfBytes (O : blake3.Tables) (key : Key)
                 (key.bitzReduction through.pallas.claim bits.terminal through.proof
                   bits.transcript).runTables O
               | .error _ => none } := by
-  unfold Key.bitzOfBytes
+  unfold Key.bitzOfBytes Key.bitzOfBytesUsing
   rw [runTables_bind]
   cases (key.bitSumcheckOfBytes publicInputs bytes).runTables O with
   | none => rfl

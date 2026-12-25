@@ -1,4 +1,5 @@
 import PQZcash.Fields.Binary128
+import PQZcash.Fields.PowMod
 import PQZcash.Hinoki.BitSumcheck
 
 /-!
@@ -77,11 +78,13 @@ is no such test here.
 
 ## What is proved
 
-An accepted exchange read congruences that fit, and three primes, no two of them the same, each
-of which passes the test of primality and is an integer of 64 bits with its top bit set
-(`of_exchange`, `of_runExchange`). That the test of primality takes only primes is not proved:
-it is the Rust's test, on bases that the Rust says are enough for every integer below
-`2 ^ 64`.
+An accepted exchange read folds and quotients in their ranges, congruences that fit, and three
+primes, no two of them the same, each of which passes the test of primality and is an integer of
+64 bits with its top bit set (`Read`, by `of_exchange` and `of_runExchange`). The test takes
+every prime below `2 ^ 64` (`isPrime_of_prime` in `PQZcash/Hinoki/Bitz/Primality.lean`). That it
+takes only primes is not proved: it is the Rust's test, on bases that the Rust says are enough
+for every integer below `2 ^ 64`, and what rests on it takes it as a hypothesis
+(`TakesOnlyPrimes`).
 
 ## What it leaves
 
@@ -173,38 +176,40 @@ def scalar : Step F128 := challenge 1 >>= fun block => Pure.pure (block.headD 0)
 
 /-! ## The primes -/
 
-/-- A power in the middle of its computation by squaring: the power so far, and the square that
-the next bit of the exponent takes. -/
-structure Squaring where
-  /-- The power so far. -/
-  power : ℕ
-  /-- The base, squared once for each bit so far. -/
-  square : ℕ
+/-- The number of zero bits below the lowest set bit of a number of at most `bits` bits
+(`trailing_zeros`). It is `bits` for zero. -/
+def trailingZeros : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | bits + 1, m => if m % 2 = 1 then 0 else trailingZeros bits (m / 2) + 1
 
-/-- `base ^ exponent` modulo `modulus`, for an exponent below `2 ^ 64`: by squaring, over the 64
-bits of the exponent. -/
-def powMod (base exponent modulus : ℕ) : ℕ :=
-  ((List.range 64).foldl
-    (fun (s : Squaring) bit =>
-      { power := if exponent.testBit bit then s.power * s.square % modulus else s.power
-        square := s.square * s.square % modulus })
-    { power := 1 % modulus, square := base % modulus }).power
+/-- A number is a multiple of 2 to the number of its trailing zeros. -/
+theorem two_pow_trailingZeros_dvd (bits m : ℕ) : 2 ^ trailingZeros bits m ∣ m := by
+  induction bits generalizing m with
+  | zero => simp [trailingZeros]
+  | succ bits ih =>
+    rw [trailingZeros]
+    split
+    · simp
+    · obtain ⟨half, rfl⟩ : 2 ∣ m := by omega
+      rw [Nat.mul_div_cancel_left half (by norm_num : 0 < 2), pow_succ']
+      exact Nat.mul_dvd_mul_left 2 (ih half)
 
 /-- **Whether an integer below `2 ^ 64` is prime, by the test of the Rust** (`is_prime`): trial
 division by the primes up to 37, and then Miller–Rabin on seven bases. For a base `a` that is
 not a multiple of `n`, with `n - 1 = 2 ^ twos * odd`, the test passes if `a ^ odd` is 1 modulo
-`n`, or if `a ^ (odd * 2 ^ i)` is `n - 1` for an `i` below `twos`. -/
+`n`, or if `a ^ (odd * 2 ^ i)` is `n - 1` for an `i` below `twos`. The powers are taken by
+`Fields.powMod64`. -/
 def isPrime (n : ℕ) : Bool :=
   if n < 2 then false
   else
     match [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37].find? (n % · == 0) with
     | some small => n == small
     | none =>
-      let twos := ((List.range 64).find? (n - 1).testBit).getD 0
+      let twos := trailingZeros 64 (n - 1)
       let odd := (n - 1) >>> twos
       [2, 325, 9375, 28178, 450775, 9780504, 1795265022].all fun base =>
-        base % n == 0 || powMod base odd n == 1
-          || (List.range twos).any fun i => powMod base (odd * 2 ^ i) n == n - 1
+        base % n == 0 || powMod64 base odd n == 1
+          || (List.range twos).any fun i => powMod64 base (odd * 2 ^ i) n == n - 1
 
 /-- The candidate that 8 sampled bytes are: their integer, least significant byte first, with
 its top bit and its bottom bit set. -/
@@ -248,6 +253,7 @@ structure Round where
   high : F128
   /-- The challenge of the round. -/
   challenge : F128
+  deriving DecidableEq
 
 /-- A layer of the product tree, as it goes through the transcript (`finish_layer`): its rounds,
 the two masked children, the challenge of the sacrifice, the two differences that the prover
@@ -267,6 +273,7 @@ structure Layer where
   second : F128
   /-- The challenge that joins the two children. -/
   join : F128
+  deriving DecidableEq
 
 /-- A round: two masked fields, and a challenge. -/
 def round : Step Round :=
@@ -347,6 +354,7 @@ structure Messages where
   layers : List Layer
   /-- The challenges that batch the checks of the masks: four for each layer. -/
   batch : List F128
+  deriving DecidableEq
 
 /-- Integers of `width` bytes, one after another, each below `bound`: a larger one is refused
 after the transcript has absorbed it. -/
@@ -542,19 +550,67 @@ theorem of_primes {O : blake3.Tables} {attempts count : ℕ} {found out : List �
       · exact ⟨hprime, hlarge⟩
       · exact hall p hp
 
-/-- **What an accepted exchange read.** The congruences fit, for the folds that were read. There
-are three primes, no two of them the same, and each passes the test of primality and is an
-integer of 64 bits with its top bit set. -/
+/-- Integers that were read one after another are as many as were asked for, and each is below
+the bound. -/
+theorem of_integers {O : blake3.Tables} {width bound count : ℕ} {e last : Exchange}
+    {found : List ℕ} (h : (integers width bound count).result O e = .ok (found, last)) :
+    found.length = count ∧ ∀ x ∈ found, x < bound := by
+  induction count generalizing e found last with
+  | zero =>
+    rw [integers, Step.result_pure, Except.ok.injEq, Prod.mk.injEq] at h
+    rw [← h.1]
+    simp
+  | succ count ih =>
+    rw [integers] at h
+    obtain ⟨first, state, -, h⟩ := Step.of_result_bind h
+    split at h
+    · rw [Step.result_refuse] at h
+      exact absurd h (by simp)
+    · rename_i hbound
+      obtain ⟨rest, state, hrest, h⟩ := Step.of_result_bind h
+      rw [Step.result_pure, Except.ok.injEq, Prod.mk.injEq] at h
+      obtain ⟨hlength, hall⟩ := ih hrest
+      rw [← h.1]
+      refine ⟨by simp [hlength], fun x hx => ?_⟩
+      rcases List.mem_cons.mp hx with rfl | hx
+      · omega
+      · exact hall x hx
+
+/-- **What an accepted exchange read**, for a layout and the test of whether the congruences
+fit. -/
+structure Read (layout : BitzLayout) (fits : List ℕ → Bool) (m : Messages) : Prop where
+  /-- There is a masked fold for each active column and each coordinate. -/
+  folds_length : m.folds.length = layout.folds
+  /-- A masked fold is an integer of as many bits as a fold has. -/
+  folds_lt : ∀ fold ∈ m.folds, fold < 2 ^ layout.foldBits
+  /-- The masked quotient of the Pallas bridge is an integer of 24 bits. -/
+  bridgeQuotient_lt : m.bridgeQuotient < 2 ^ 24
+  /-- There is a masked quotient for each of the five congruences. -/
+  quotients_length : m.quotients.length = 5
+  /-- A masked quotient is an integer of 24 bits. -/
+  quotients_lt : ∀ quotient ∈ m.quotients, quotient < 2 ^ 24
+  /-- There are three primes. -/
+  primes_length : m.primes.length = 3
+  /-- No two of the primes are the same. -/
+  primes_nodup : m.primes.Nodup
+  /-- Each prime passes the test of primality, and is an integer of 64 bits with its top bit
+  set. -/
+  primes : ∀ p ∈ m.primes, isPrime p = true ∧ 2 ^ 63 ≤ p ∧ p < 2 ^ 64
+  /-- The congruences fit the product tree, for the folds that were read. -/
+  fits : fits m.folds = true
+
+/-- **What an accepted exchange read.** The masked folds and the masked quotients are as many as
+the layout has, and each is in its range. There are three primes, no two of them the same, and
+each passes the test of primality and is an integer of 64 bits with its top bit set. The
+congruences fit, for the folds that were read. -/
 theorem of_exchange {O : blake3.Tables} {attempts : ℕ} {layout : BitzLayout}
     {fits : List ℕ → Bool} {e last : Exchange} {m : Messages}
-    (h : (exchange attempts layout fits).result O e = .ok (m, last)) :
-    fits m.folds = true ∧ m.primes.length = 3 ∧ m.primes.Nodup
-      ∧ ∀ p ∈ m.primes, isPrime p = true ∧ 2 ^ 63 ≤ p ∧ p < 2 ^ 64 := by
+    (h : (exchange attempts layout fits).result O e = .ok (m, last)) : Read layout fits m := by
   unfold exchange at h
-  obtain ⟨folds, state, -, h⟩ := Step.of_result_bind h
-  obtain ⟨bridge, state, -, h⟩ := Step.of_result_bind h
+  obtain ⟨folds, state, hfolds, h⟩ := Step.of_result_bind h
+  obtain ⟨bridge, state, hbridge, h⟩ := Step.of_result_bind h
   obtain ⟨found, state, hprimes, h⟩ := Step.of_result_bind h
-  obtain ⟨quotients, state, -, h⟩ := Step.of_result_bind h
+  obtain ⟨quotients, state, hquotients, h⟩ := Step.of_result_bind h
   obtain ⟨new, hfound, hlength, hnodup, hall⟩ := of_primes hprimes
   rw [List.nil_append] at hfound
   split at h
@@ -568,8 +624,19 @@ theorem of_exchange {O : blake3.Tables} {attempts : ℕ} {layout : BitzLayout}
     split at h
     · rw [Step.result_pure, Except.ok.injEq, Prod.mk.injEq] at h
       rw [← h.1]
-      exact ⟨by simpa using hfits, by rw [hfound, hlength], hnodup List.nodup_nil,
-        by rw [hfound]; exact hall⟩
+      have hbridgeLt : bridge.headD 0 < 2 ^ 24 := by
+        match bridge, of_integers hbridge with
+        | [quotient], ⟨_, hall⟩ => exact hall quotient (List.mem_singleton.mpr rfl)
+      exact
+        { folds_length := (of_integers hfolds).1
+          folds_lt := (of_integers hfolds).2
+          bridgeQuotient_lt := hbridgeLt
+          quotients_length := (of_integers hquotients).1
+          quotients_lt := (of_integers hquotients).2
+          primes_length := by rw [hfound, hlength]
+          primes_nodup := hnodup List.nodup_nil
+          primes := by rw [hfound]; exact hall
+          fits := by simpa using hfits }
     · rw [Step.result_refuse] at h
       exact absurd h (by simp)
 
@@ -619,17 +686,13 @@ theorem runExchange_mono {O : blake3.Tables} {few many : ℕ} (hle : few ≤ man
     exact h
   · exact absurd h (by simp)
 
-/-- **What an accepted exchange from the circuit transcript read**: congruences that fit, and
-three primes, no two of them the same, each of which passes the test and is an integer of 64
-bits with its top bit set. -/
+/-- **What an accepted exchange from the circuit transcript read**: folds and quotients in their
+ranges, three primes that pass the test, and congruences that fit (`Read`). -/
 theorem of_runExchange {O : blake3.Tables} {attempts : ℕ} {layout : BitzLayout}
     {fits : List ℕ → Bool} {frame : Vector UInt8 6} {compactWork : Bool} {proof : Proof}
     {circuit : Transcript} {output : Output}
     (h : (runExchange attempts layout fits frame compactWork proof circuit).runTables O
-      = .ok output) :
-    fits output.messages.folds = true ∧ output.messages.primes.length = 3
-      ∧ output.messages.primes.Nodup
-      ∧ ∀ p ∈ output.messages.primes, isPrime p = true ∧ 2 ^ 63 ≤ p ∧ p < 2 ^ 64 := by
+      = .ok output) : Read layout fits output.messages := by
   rw [runTables_runExchange] at h
   generalize (circuit.sample 32).runTables O = first at h
   obtain ⟨context, sampled⟩ := first
@@ -656,6 +719,12 @@ example :
       ∧ [0, 1, 4, 561, 2047, 3215031751, (2 ^ 32 - 5) * (2 ^ 32 - 17), 2 ^ 64 - 1].all
         (!isPrime ·) = true
       ∧ 3215031751 = 151 * 751 * 28351 := by
+  decide +kernel
+
+/-- The trailing zeros of 1, of 12, of `2 ^ 63` and of zero. -/
+example :
+    trailingZeros 64 1 = 0 ∧ trailingZeros 64 12 = 2 ∧ trailingZeros 64 (2 ^ 63) = 63
+      ∧ trailingZeros 64 0 = 64 := by
   decide +kernel
 
 /-- A candidate has its top bit and its bottom bit set. -/

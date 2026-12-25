@@ -389,24 +389,114 @@ def bitSumcheckAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :
   c.bitSumcheckMatches (c.bitSumcheckRun O key)
 
 /-- **What the verifier for a key leaves at the end of its fifth stage, on a run**, for the
-oracles `O`: `Key.bitzOfBytes` on the capture's public inputs and on the bytes of its proof. It
-is `none` if a stage before the masked Pallas reduction refuses, or if the capture's public
-inputs do not decode, and the state of the exchange where that reduction was refused if it was.
-If not, it is what the stages leave. -/
+oracles `O` and with the function `claimOf` for the claim: `Key.bitzOfBytesUsing` on the
+capture's public inputs and on the bytes of its proof. It is `none` if a stage before the masked
+Pallas reduction refuses, or if the capture's public inputs do not decode, and the state of the
+exchange where that reduction was refused if it was. If not, it is what the stages leave. -/
+def bitzRunUsing (c : Capture)
+    (claimOf : BitzLayout → Bitz.Inputs → Bitz.Messages → Bitz.SumClaim) (O : blake3.Tables)
+    (key : Key) : Option (Except Pallas.Exchange Bitz.Run) :=
+  c.publicInputs?.bind fun publicInputs =>
+    (key.bitzOfBytesUsing claimOf publicInputs (unhex c.proof)).runTables O
+
+/-- **What the verifier for a key leaves at the end of its fifth stage, on a run**, for the
+oracles `O`: with the verifier's claim, `Bitz.claimOf`, which makes it `Key.bitzOfBytes` on the
+capture's public inputs and on the bytes of its proof. -/
 def bitzRun (c : Capture) (O : blake3.Tables) (key : Key) :
     Option (Except Pallas.Exchange Bitz.Run) :=
-  c.publicInputs?.bind fun publicInputs =>
-    (key.bitzOfBytes publicInputs (unhex c.proof)).runTables O
+  c.bitzRunUsing Bitz.claimOf O key
+
+/-- **A run with a claim that was computed before is the run.** If the known claim is the
+verifier's claim of what it is known for, the run that takes it where the layout, the inputs and
+the messages are the same is the verifier's run. -/
+theorem bitzRunUsing_claimOfWith (c : Capture) (O : blake3.Tables) (key : Key)
+    {known : Option Bitz.Known}
+    (h : ∀ k, known = some k → k.claim = Bitz.claimOf k.layout k.inputs k.messages) :
+    c.bitzRunUsing (Bitz.claimOfWith known) O key = c.bitzRun O key := by
+  rw [bitzRun, Bitz.claimOfWith_eq h]
+
+/-- The claim of a run through the fifth stage, with the layout, the inputs and the messages that
+it was computed from, to keep for a later run. It is `none` if the stage left no claim. -/
+def knownOf (key : Key) (run : Option (Except Pallas.Exchange Bitz.Run)) : Option Bitz.Known :=
+  match run, key.bitz? with
+  | some (.ok reached), some layout =>
+    match reached.reduction, reached.through.bits with
+    | some (.ok reduction), .ok bits =>
+      some
+        { layout := layout
+          inputs := Bitz.Inputs.of layout.grid reached.through.pallas.claim bits.terminal
+            reached.through.proof.bits
+          messages := reduction.exchange.messages
+          claim := reduction.claim }
+    | _, _ => none
+  | _, _ => none
+
+/-- **The claim that is kept of the verifier's run is the verifier's claim of what it is kept
+with.** So a later run may take it (`bitzRunUsing_claimOfWith`). -/
+theorem knownOf_bitzRun (c : Capture) (O : blake3.Tables) (key : Key) {k : Bitz.Known}
+    (h : knownOf key (c.bitzRun O key) = some k) :
+    k.claim = Bitz.claimOf k.layout k.inputs k.messages := by
+  unfold bitzRun bitzRunUsing at h
+  cases hinputs : c.publicInputs? with
+  | none =>
+    rw [hinputs] at h
+    exact absurd h (by simp [knownOf])
+  | some publicInputs =>
+    rw [hinputs, Option.bind_some] at h
+    have hrun : (key.bitzOfBytesUsing Bitz.claimOf publicInputs (unhex c.proof)).runTables O
+        = (key.bitzOfBytes publicInputs (unhex c.proof)).runTables O := rfl
+    rw [hrun, Key.runTables_bitzOfBytes] at h
+    cases hthrough : (key.bitSumcheckOfBytes publicInputs (unhex c.proof)).runTables O with
+    | none =>
+      rw [hthrough] at h
+      exact absurd h (by simp [knownOf])
+    | some result =>
+      cases result with
+      | error exchange =>
+        rw [hthrough] at h
+        exact absurd h (by simp [knownOf, Except.map])
+      | ok through =>
+        rw [hthrough] at h
+        cases hlayout : key.bitz? with
+        | none =>
+          simp only [knownOf, Option.map_some, Except.map, hlayout] at h
+          exact absurd h (by simp)
+        | some layout =>
+          cases hbits : through.bits with
+          | error stopped =>
+            simp only [knownOf, Option.map_some, Except.map, hlayout, hbits] at h
+            exact absurd h (by simp)
+          | ok bits =>
+            simp only [knownOf, Option.map_some, Except.map, hlayout, hbits] at h
+            have hreduction : (key.bitzReduction through.pallas.claim bits.terminal through.proof
+                bits.transcript).runTables O
+                = (key.bitzReductionWithin Bitz.primeAttempts through.pallas.claim bits.terminal
+                  through.proof bits.transcript).runTables O := rfl
+            rw [hreduction, Key.runTables_bitzReductionWithin O hlayout] at h
+            cases hexchange : (Bitz.runExchange Bitz.primeAttempts layout
+                (Bitz.fits layout
+                  (Bitz.Inputs.of layout.grid through.pallas.claim bits.terminal
+                    through.proof.bits))
+                key.frame key.relation.compactWork through.proof bits.transcript).runTables O with
+            | error refusal =>
+              rw [hexchange] at h
+              exact absurd h (by simp [Except.map])
+            | ok output =>
+              rw [hexchange] at h
+              simp only [Except.map, Option.some.injEq] at h
+              rw [← h]
 
 /-- The fourth stage's part of a run through the fifth is the run through the fourth. So a
 program that has the one need not run the other. -/
 theorem bitSumcheckRun_eq_map_bitzRun (c : Capture) (O : blake3.Tables) (key : Key) :
     c.bitSumcheckRun O key = (c.bitzRun O key).map fun result => result.map (·.through) := by
-  unfold bitSumcheckRun bitzRun
+  unfold bitSumcheckRun bitzRun bitzRunUsing
   cases c.publicInputs? with
   | none => rfl
   | some publicInputs =>
-    rw [Option.bind_some, Option.bind_some, Key.runTables_bitzOfBytes, Option.map_map]
+    have hrun : (key.bitzOfBytesUsing Bitz.claimOf publicInputs (unhex c.proof)).runTables O
+        = (key.bitzOfBytes publicInputs (unhex c.proof)).runTables O := rfl
+    rw [Option.bind_some, Option.bind_some, hrun, Key.runTables_bitzOfBytes, Option.map_map]
     cases (key.bitSumcheckOfBytes publicInputs (unhex c.proof)).runTables O with
     | none => rfl
     | some result =>

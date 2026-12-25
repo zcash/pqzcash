@@ -313,9 +313,11 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
   weight of each column of its three terms, and the weights of the rows at the recorded samples
   and by their recorded value at a point. It refuses the run that the Rust refused in that
   stage, for a proof of work, with transcripts that have all the bytes of that run's. The five
-  runs read the same reduction, and the pads of the Recovery key lie in columns that no integer
-  fold is over, so they do not test the weights that the claim takes away from the pads: a small
-  case in [`../Bitz/Claim.lean`](../Bitz/Claim.lean) does;
+  runs read the same reduction, so the key check computes the claim once and takes it for the
+  others, which is still the verifier's run (`Capture.bitzRunUsing_claimOfWith`). The pads of
+  the Recovery key lie in columns that no integer fold is over, so the runs do not test the
+  weights that the claim takes away from the pads: a small case in
+  [`../Bitz/Claim.lean`](../Bitz/Claim.lean) does;
 - that this comparison fails on a capture with one digit changed in the target, in the weight of
   a mask, of a column or of a row, in the value of the rows' weights of the first term or of the
   last, or in the last byte of the reduction's stream, with one more in the number of the rows'
