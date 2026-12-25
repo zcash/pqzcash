@@ -48,9 +48,13 @@ ATOMIC = re.compile(
 def glue(text):
     """Spaces inside unbreakable spans become GLUE, and a comment or a tag is glued to the
     word before it, so that neither starts a line: CommonMark starts an HTML block at a line
-    that begins with `<!--`, or with a block-level tag."""
+    that begins with `<!--`, or with a block-level tag. A word that would read as a list marker
+    or a quotation mark at the start of a line is glued in the same way: a number with a full
+    stop or a bracket after it, or one of `-`, `+`, `*`, and `>` by itself. CommonMark starts a
+    list at a line that begins with `1.` or with a bullet, even inside a paragraph."""
     text = ATOMIC.sub(lambda m: m.group(0).replace(" ", GLUE), text)
-    return re.sub(r" (<!--|<[A-Za-z/])", GLUE + r"\1", text)
+    text = re.sub(r" (<!--|<[A-Za-z/])", GLUE + r"\1", text)
+    return re.sub(r" (\d+[.)]|[-+*>])(?= |$)", GLUE + r"\1", text)
 
 
 def fill(text, width, indent, hanging):
