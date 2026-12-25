@@ -179,7 +179,8 @@ For each capture:
   and one that derives the weights of the binary circuit compares their evaluation with the binary
   claim's. Until then that evaluation is tied only to the batched claim's, and the fingerprint of
   a row table only to the evaluation of its claim: the fixture has no entries to check either
-  against.
+  against. The key check has the Lean verifier for the Recovery key derive both: see "The key"
+  below.
   Two different tables of `2^n` entries have the same fingerprint at no more than an `n / 2^128`
   fraction of the points (`Capture.fingerprint_agreement_prob_le`, which rests on
   `Polynomial.multilinear_eq_eval`: a fingerprint is the evaluation of the table's multilinear
@@ -199,11 +200,12 @@ For each capture:
   opening stream only the length is read. The bit sumcheck is decoded, and no theorem of a
   fixture reads its rounds or its columns after the first: the key check does, when it runs the
   bit sumcheck.
-- **The Lean verifier is run through its fifth stage, the BitZ reduction.** The two stages after
-  it are not written. The masked Pallas reduction, the bit sumcheck and the BitZ reduction need
-  the key, so no theorem of a fixture is about them: the key check runs them. The binary circuit
-  of a key is kept as its bytes, which are hashed. Its wires are read and checked to name a bit or
-  a derived wire of the circuit, and they are not kept.
+- **The Lean verifier is run through its sixth stage, the binary circuit and the ring switch.**
+  The stage after it, the BEEP opening, is not written. The masked Pallas reduction, the bit
+  sumcheck, the BitZ reduction and the ring switch need the key, so no theorem of a fixture is
+  about them: the key check runs them. The binary circuit of a key is kept as its bytes, which
+  are hashed. Its wires are read and checked to name a bit or a derived wire of the circuit, and
+  they are not kept: the sixth stage reads them from the bytes again.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -321,7 +323,39 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
 - that this comparison fails on a capture with one digit changed in the target, in the weight of
   a mask, of a column or of a row, in the value of the rows' weights of the first term or of the
   last, or in the last byte of the reduction's stream, with one more in the number of the rows'
-  weights, or with a byte more in that stream.
+  weights, or with a byte more in that stream;
+- that the binary circuit and the ring switch for the key do what each run did
+  ([`../RingSwitch.lean`](../RingSwitch.lean),
+  [`../RingSwitch/Claim.lean`](../RingSwitch/Claim.lean), `Capture.ringSwitchMatches`):
+  `Key.ringSwitchOfBytes` runs the verifier on the bytes of the proof, through that stage. On
+  the three runs that got past it, the stage's transcript has the bytes that the run hashed, all
+  of them. The claim of the binary circuit and the batched claim are the recorded ones: the
+  target, the weight of each of the 693 masks, the terms as for the BitZ reduction, and the
+  value of all the claim's weights at the fixture's point, which is a pass over the
+  1,049,872 gates of the binary circuit
+  ([`../RingSwitch/Circuit.lean`](../RingSwitch/Circuit.lean)). The weights of the 16,732 bound
+  bits start as the recorded stream does. The packed claim is the recorded one: the root, the
+  context and the target, and each of its 30,231 weights, which the run's BEEP transcript
+  absorbed. And the stage leaves the bytes of the opening stream after the 3,584 that the
+  layouts say it reads. It refuses the two runs that the Rust refused in that stage: one for a
+  proof of work, and one for a value whose trace is not zero, with the two claims that the stage
+  had by then. Four runs ask the same of the binary circuit, so the key check passes over it
+  three times in all: for the constant of its claim, and for the value of its weights at the
+  point where the opening's sumcheck ends and at the fixture's point. That is still the
+  verifier's run (`Capture.ringSwitchRunUsing_answerWith`). A key without a binary circuit, a
+  circuit that is not placed apart from the arithmetic witness, and a circuit whose bits are not
+  all in the witness grid are tested on small cases only, in
+  [`../RingSwitch/Claim.lean`](../RingSwitch/Claim.lean);
+- that this comparison fails on a capture with one digit changed in the target, in the value of
+  the weights or in the weight of the last mask of either claim, in the weight of a column, in a
+  sample or in the value of the rows' weights of the batched claim, in the first weight of a
+  bound bit, in the fixture's point, in the root, the context or the target of the packed claim,
+  in the first or the last of its weights in BEEP's stream, in the last byte of the ring
+  switch's stream, or in the mixer seed, the binding values or the last byte of the proof. It
+  fails too with a term more in the claim of the binary circuit, with one more in a number of
+  weights that it compares, with a byte more in the ring switch's stream, and on a capture
+  whose stages say that the run did not get past the stage, or that it was accepted where the
+  stage refused.
 
 So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
 the key fixes, and `capture_instance`, which the kernel checks for each fixture against the

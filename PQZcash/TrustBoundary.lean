@@ -16,12 +16,17 @@ import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Key
 import PQZcash.Hinoki.Capture.Proof
 import PQZcash.Hinoki.Capture.Replay
+import PQZcash.Hinoki.Capture.RingSwitch
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Key
 import PQZcash.Hinoki.Merkle
 import PQZcash.Hinoki.Pallas
 import PQZcash.Hinoki.Proof
 import PQZcash.Hinoki.Relation.Bytes
+import PQZcash.Hinoki.RingSwitch
+import PQZcash.Hinoki.RingSwitch.Circuit
+import PQZcash.Hinoki.RingSwitch.Claim
+import PQZcash.Hinoki.RingSwitch.Trace
 import PQZcash.Hinoki.Step
 import PQZcash.Hinoki.Verifier
 import PQZcash.Hinoki.Transcript
@@ -389,6 +394,75 @@ assert_axioms PQZcash.Hinoki.Key.congruence_of_bitzReductionWithin
 assert_axioms PQZcash.Hinoki.Bitz.coefficient_lt_of_mem_fingerprintTerms
 assert_axioms PQZcash.Hinoki.Key.fingerprint_of_bitzReductionWithin
 
+/-! ## The ring switch (`PQZcash/Hinoki/RingSwitch.lean`, `PQZcash/Hinoki/RingSwitch/`) -/
+
+-- The sixth stage of the verifier, for a key: what goes through the ring switch's transcript,
+-- the two passes over the binary circuit, and the claims that are computed. The key check runs
+-- it on the Recovery key, after the BitZ reduction.
+assert_computable PQZcash.Hinoki.RingSwitch.Circuit.read?
+assert_computable PQZcash.Hinoki.RingSwitch.Circuit.answer
+assert_computable PQZcash.Hinoki.RingSwitch.dualBasis
+assert_computable PQZcash.Hinoki.RingSwitch.run +choice
+assert_computable PQZcash.Hinoki.Key.ringSwitchSetup?
+assert_computable PQZcash.Hinoki.Key.ringSwitchUsing +choice
+assert_computable PQZcash.Hinoki.Key.ringSwitch +choice
+assert_computable PQZcash.Hinoki.Key.ringSwitchOfBytesUsing +choice
+assert_computable PQZcash.Hinoki.Key.ringSwitchOfBytes +choice
+assert_axioms PQZcash.Hinoki.RingSwitch.runTables_run
+assert_axioms PQZcash.Hinoki.Key.runTables_ringSwitchUsing
+assert_axioms PQZcash.Hinoki.Key.runTables_ringSwitchOfBytes
+
+-- The stage and the passes over the circuit are computed with `F128.mulFast`, which is the
+-- product of the field. So what they give is what the field's own product gives.
+assert_axioms PQZcash.Hinoki.RingSwitch.Circuit.answer_eq
+assert_axioms PQZcash.Hinoki.RingSwitch.run_mulFast
+
+-- A program that runs the stage on proofs that ask the same of the binary circuit may take a
+-- value that was taken before: it is the circuit's answer, and the stage is the verifier's.
+-- What the stage asked, it keeps with the answers.
+assert_computable PQZcash.Hinoki.RingSwitch.Circuit.answerWith
+assert_axioms PQZcash.Hinoki.RingSwitch.answerOr_eq
+assert_axioms PQZcash.Hinoki.RingSwitch.Circuit.answerWith_eq
+assert_axioms PQZcash.Hinoki.Key.ringSwitchUsing_answerWith
+assert_axioms PQZcash.Hinoki.RingSwitch.asked_of_refused
+
+-- What an accepted exchange read: blocks and rounds of the lengths that they have to have, a
+-- sacrifice challenge that is not zero, a weight for each bound bit, and 128 values of trace
+-- zero.
+assert_axioms PQZcash.Hinoki.RingSwitch.of_binaryExchange
+assert_axioms PQZcash.Hinoki.RingSwitch.of_bindingExchange
+assert_axioms PQZcash.Hinoki.RingSwitch.of_traceExchange
+-- The masks that the sumcheck over the products reads are those that the layout counts. So
+-- the test that the Rust makes of the two counts never refuses, and is not made here.
+assert_axioms PQZcash.Hinoki.RingSwitch.masks_of_binaryExchange
+
+-- What an accepted stage leaves: a batched claim with a weight for each mask before the
+-- opening's sumcheck, a round for each bit of an address, and a packed claim with a weight for
+-- each word of the witness and its masks, which is the number that the key's layouts give.
+assert_axioms PQZcash.Hinoki.RingSwitch.size_weights_pack
+assert_axioms PQZcash.Hinoki.RingSwitch.of_run
+assert_axioms PQZcash.Hinoki.Key.endWord_le_of_bitz?
+assert_axioms PQZcash.Hinoki.Key.of_ringSwitchUsing
+assert_axioms PQZcash.Hinoki.Key.dataWords?_of_ringSwitchUsing
+
+-- A round of either sumcheck: the claim after it is the value of the round's polynomial at the
+-- challenge. The claim after the rounds of the opening's sumcheck is linear in what the prover
+-- sent, with the weights that the packed claim gives the masks.
+assert_axioms PQZcash.Hinoki.RingSwitch.claimAfter_round
+assert_axioms PQZcash.Hinoki.RingSwitch.eval_binaryRound
+assert_axioms PQZcash.Hinoki.RingSwitch.claimAfter_eq
+
+-- The trace of the 128-bit field (`PQZcash/Hinoki/RingSwitch/Trace.lean`). It is additive,
+-- and the trace of a square is the trace. The verifier tests a trace by a mask, which holds
+-- the traces of the basis: the kernel takes 128 squares and one trace for that. So the
+-- verifier's test is that the trace is zero.
+assert_axioms PQZcash.Hinoki.RingSwitch.trace_add
+assert_axioms PQZcash.Hinoki.RingSwitch.trace_mul_self
+assert_axioms PQZcash.Hinoki.RingSwitch.traceWitnesses_spec
+assert_axioms PQZcash.Hinoki.RingSwitch.trace_rho
+assert_axioms PQZcash.Hinoki.RingSwitch.trace_basis
+assert_axioms PQZcash.Hinoki.RingSwitch.traceZero_iff
+
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
 -- The start of the verifier, and what an accepted start leaves in the circuit transcript: the
@@ -503,6 +577,28 @@ assert_axioms PQZcash.Hinoki.Capture.bitSumcheckRun_eq_map_bitzRun
 -- still the verifier's, and the claim that is kept is the verifier's claim.
 assert_axioms PQZcash.Hinoki.Capture.bitzRunUsing_claimOfWith
 assert_axioms PQZcash.Hinoki.Capture.knownOf_bitzRun
+
+-- The binary circuit and the ring switch for a key, compared with a run
+-- (`PQZcash/Hinoki/Capture/RingSwitch.lean`): the stage's transcript, its two claims with
+-- their values at the capture's point, the weights of the bound bits, and the packed claim
+-- with each of its weights. The run through the sixth stage has the run through the fifth.
+assert_computable PQZcash.Hinoki.Key.openingPrefix?
+assert_computable PQZcash.Hinoki.Capture.ringSwitchRunUsing +choice
+assert_computable PQZcash.Hinoki.Capture.ringSwitchRun +choice
+assert_computable PQZcash.Hinoki.Capture.askedOf
+assert_computable PQZcash.Hinoki.Capture.evaluated
+assert_computable PQZcash.Hinoki.Capture.claimMatches +choice
+assert_computable PQZcash.Hinoki.Capture.bindingsMatch +choice
+assert_computable PQZcash.Hinoki.Capture.packedMatches +choice
+assert_computable PQZcash.Hinoki.Capture.ringSwitchMatches +choice
+assert_computable PQZcash.Hinoki.Capture.ringSwitchAgreesWith +choice
+assert_axioms PQZcash.Hinoki.Capture.bitzRun_eq_map_ringSwitchRun
+-- The key check takes the answers of the binary circuit from an earlier run, and from the
+-- values of an earlier run's claims. The run is still the verifier's, and what is kept is
+-- what the circuit answers.
+assert_axioms PQZcash.Hinoki.Capture.ringSwitchRunUsing_answerWith
+assert_axioms PQZcash.Hinoki.Capture.askedOf_ringSwitchRun
+assert_axioms PQZcash.Hinoki.Capture.asked_evaluated
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
