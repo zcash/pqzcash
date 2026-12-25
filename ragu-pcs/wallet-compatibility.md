@@ -264,8 +264,9 @@ is as that issue and [zcash/zips#1459](https://github.com/zcash/zips/pull/1459) 
 - **frost-zec and OpenPGP Wallet** have the $\mathsf{use\_qsk}$ derivation, OpenPGP Wallet since
   release 2.16.0, of November 2026.
 - **Zafe** has the $\mathsf{use\_qsk}$ derivation in its mainnet builds.
-- **Konclave** is a FROST vault that signs spends of the Ironwood pool on mainnet. The issue says
-  that its vaults did not have keys of the $\mathsf{use\_qsk}$ derivation when it was written.
+- **Konclave** is a FROST vault that signs spends of the Ironwood pool on mainnet. Its developer
+  reports that its vaults do not have keys of the $\mathsf{use\_qsk}$ derivation. Since release
+  0.27.3, of December 2026, the app does not create a new vault or join one.
 - **Vultisig's library** is for Sapling keys, as above.
 
 A lone key of the Orchard pool or the Ironwood pool cannot be recovered by another route. The
