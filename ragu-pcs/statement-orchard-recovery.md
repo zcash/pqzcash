@@ -431,8 +431,9 @@ graph BT
   that is in the tree is treated in the same way. A wallet makes a fresh note of value zero for each
   such input, as on the [SaplingRecovery statement's
   page](statement-sapling-recovery.md#why-each-condition-is-there).
-- **The nullifier** is the Orchard pool's own, in the pool's own nullifier set, so that a note
-  spent before the pool was closed to note creation cannot be recovered as well.
+- **The nullifier** is the Orchard pool's own, in the pool's own nullifier set, so that a note spent
+  before the pool was closed to note creation cannot be recovered as well. [A note spent in both
+  eras](recovery-security.md#a-note-spent-in-both-eras) has the argument.
 - **Not checked**: the authentication tag, the memo, and the ephemeral key's derivation. The
   statement's checks are meant to be a subset of what recipients' wallets checked, as on the
   [SaplingRecovery statement's page](statement-sapling-recovery.md#why-each-condition-is-there).

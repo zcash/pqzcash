@@ -307,6 +307,33 @@ same pool.
   BLAKE2s under two personalizations is modelled as two independent random oracles. So that value
   equals a given nullifier with probability $2^{-256}$ for each query.
 
+## A note spent in both eras
+
+A note could be spent once by its pool's earlier statement, and once by a recovery statement. Both
+spends reveal a nullifier into the pool's one nullifier set, and [consensus accepts a nullifier
+once](interim-shielded.md#a-nullifier-is-accepted-once). So the second spend is refused if the two
+reveal the same nullifier.
+
+They do if the note's nullifier key is the same in both. A nullifier's other inputs are the note's
+own, with its position for a Sapling note, and both statements take those from the one commitment in
+the tree. So the question is whether a note has two nullifier keys.
+
+- **Sprout.** The nullifier key is the spending key, and the paying key in the commitment is
+  $\mathsf{PRF^{addr}}$ of it. A second spending key for one paying key is a collision of
+  $\mathsf{PRF^{addr}}$.
+- **Sapling.** A note's address fixes $\mathsf{ivk}$, and both statements compute $\mathsf{ivk}$ as
+  $\mathsf{CRH^{ivk}}$ of $\mathsf{ak}$ and $\mathsf{nk}$. A second $\mathsf{nk}$ is a collision of
+  $\mathsf{CRH^{ivk}}$, a BLAKE2s hash.
+- **Orchard.** $\mathsf{ivk}$ is $\mathsf{Commit^{ivk}}$ of $\mathsf{ak}$ and $\mathsf{nk}$. The
+  Action statement accepts any opening of it, and the OrchardRecovery statement accepts one that is
+  derived from a spending key. The earlier spend's opening was known while the Action statement was
+  accepted, when $\mathsf{Commit^{ivk}}$ was binding. So a second opening was not known then. A
+  spending key that is tried later gives the same $\mathsf{ivk}$ with probability about
+  $2 / r_{\mathbb{P}}$.
+
+The Ironwood pool has the same question between the Action statement and the IronwoodJoinSplit, with
+the same answer by key binding. None of this is proved.
+
 ## What is not argued
 
 - **The properties themselves**, and spend authority and most of Spendability, as

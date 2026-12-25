@@ -505,7 +505,8 @@ graph BT
   below $r_{\mathbb{J}}$. So the condition $\mathsf{rcm}_i < r_{\mathbb{J}}$ can fail only for lead
   byte $\mathtt{0x01}$.
 - **The nullifier** is the Sapling pool's own, in the pool's own nullifier set, so that a note spent
-  before the pool was closed to note creation cannot be recovered as well. It takes the note's
+  before the pool was closed to note creation cannot be recovered as well. [A note spent in both
+  eras](recovery-security.md#a-note-spent-in-both-eras) has the argument. It takes the note's
   position in the Sapling tree, which the rehashed tree keeps.
 - **The position.** An input's position is at most $\mathsf{MerkleRehashLast^{Sapling}}$. A valid
   path already gives that, so the bound only adds something for an input of value zero. The argument
