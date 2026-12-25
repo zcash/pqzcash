@@ -439,6 +439,14 @@ assert_computable PQZcash.Hinoki.Capture.bitSumcheckMatches +choice
 assert_computable PQZcash.Hinoki.Capture.bitSumcheckAgreesWith +choice
 assert_axioms PQZcash.Hinoki.Capture.pallasRun_eq_map_bitSumcheckRun
 
+-- The BitZ reduction for a key, compared with a run: its two transcripts and its claim. The run
+-- through the fifth stage has the run through the fourth.
+assert_computable PQZcash.Hinoki.Capture.bitzRun +choice
+assert_computable PQZcash.Hinoki.Capture.sumClaimMatches +choice
+assert_computable PQZcash.Hinoki.Capture.bitzMatches +choice
+assert_computable PQZcash.Hinoki.Capture.bitzAgreesWith +choice
+assert_axioms PQZcash.Hinoki.Capture.bitSumcheckRun_eq_map_bitzRun
+
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
 assert_computable PQZcash.Hinoki.Capture.firstColumn?

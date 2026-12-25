@@ -64,6 +64,16 @@ It reads the whole file, and it exits with 1 if a check fails. The checks are:
 * That comparison fails too on a capture that is changed in something that it reads
   (`changedBitsCaptures`): each of the five parts of the recorded claim, the last byte that the
   stage hashed, and the place where the stream ends.
+* The BitZ reduction for the key does what each run did (`Capture.bitzAgreesWith`): the circuit
+  transcript with the sampled context and the reduction's own transcript have the bytes that the
+  run hashed, all of them, and its claim is the one that the run records: the target, the weight
+  of each mask and of each column, and the weights of the rows at the recorded samples and by
+  their recorded value at a point. It refuses the run that the Rust refused in that stage, with
+  transcripts that have all the bytes that the run hashed.
+* That comparison fails on a capture that is changed in something that it reads
+  (`changedBitzCaptures`): the target, the weight of a mask, of a column and of a row, the
+  number of the rows' weights, their value in the first term and in the last, and the last byte
+  and the length of the reduction's stream.
 
 It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
 its key, in the kernel, and the first check here compares that key with the file's. CI runs this
@@ -130,6 +140,53 @@ def changedBitsCaptures (c : Capture) : List (String × Capture) :=
         { t with stream := flipDigit t.stream (t.stream.length - 84) } }),
     ("the length of the transcript's stream, by a byte more,",
       { c with transcripts := c.transcripts.map fun t => { t with stream := t.stream ++ "00" } })]
+
+/-- Captures that the comparison of the BitZ reduction has to refuse, for a run that the stage
+accepted, each by what is changed in it: one hexadecimal digit of a part of the recorded claim or
+of the stream of the reduction's transcript, the number of the rows' weights, and a stream with
+a byte more. The weights of the columns and the number, the sample and the value of the rows'
+weights are those of the first term. The value of the rows' weights is changed in the last term
+too, which is a term of the pads. -/
+def changedBitzCaptures (c : Capture) : List (String × Capture) :=
+  let withClaim (change : SumClaim → SumClaim) : Capture :=
+    { c with claims := { c.claims with arithmetic := c.claims.arithmetic.map change } }
+  let withTerm (change : Term → Term) : Capture :=
+    withClaim fun claim =>
+      { claim with terms := (claim.terms.head?.map change).toList ++ claim.terms.drop 1 }
+  let withLastTerm (change : Term → Term) : Capture :=
+    withClaim fun claim =>
+      { claim with terms := claim.terms.dropLast ++ (claim.terms.getLast?.map change).toList }
+  let withStream (change : String → String) : Capture :=
+    { c with transcripts := c.transcripts.map fun t =>
+      if t.domain = Context.fp64Reduction.string then { t with stream := change t.stream } else t }
+  [("the target of the recorded claim",
+      withClaim fun claim => { claim with target := flipDigit claim.target 0 }),
+    ("the weight of the last mask",
+      withClaim fun claim =>
+        { claim with maskWeights := flipDigit claim.maskWeights (claim.maskWeights.length - 1) }),
+    ("the weight of the first column",
+      withTerm fun term =>
+        { term with columns :=
+          { term.columns with entries := term.columns.entries.map (flipDigit · 0) } }),
+    ("the number of the rows' weights",
+      withTerm fun term =>
+        { term with rows := { term.rows with length := term.rows.length + 1 } }),
+    ("the last sample of the rows' weights",
+      withTerm fun term =>
+        { term with rows :=
+          { term.rows with samples :=
+            term.rows.samples.dropLast
+              ++ (term.rows.samples.getLast?.map fun (index, value) =>
+                (index, flipDigit value 0)).toList } }),
+    ("the value of the rows' weights",
+      withTerm fun term =>
+        { term with rows := { term.rows with evaluation := flipDigit term.rows.evaluation 0 } }),
+    ("the value of the rows' weights of the last term",
+      withLastTerm fun term =>
+        { term with rows := { term.rows with evaluation := flipDigit term.rows.evaluation 0 } }),
+    ("the last byte of the reduction's stream",
+      withStream fun stream => flipDigit stream (stream.length - 1)),
+    ("the length of the reduction's stream, by a byte more,", withStream (· ++ "00"))]
 
 /-- A capture whose transcripts each hashed one byte more. -/
 def longerStream (c : Capture) : Capture :=
@@ -218,9 +275,11 @@ def main (args : List String) : IO UInt32 := do
         "has the run's transcript and claim, and the slots' weights of its bit sumcheck"
       else if capture.entered .pallasReduction then "has the run's transcript and claim"
       else "is not reached, as in the run"
-    -- The verifier through its fourth stage, once: `Capture.bitSumcheckRun`. Its third stage's
-    -- part is `Capture.pallasRun` (`Capture.pallasRun_eq_map_bitSumcheckRun`).
-    let through := capture.bitSumcheckRun blake3Tables key
+    -- The verifier through its fifth stage, once: `Capture.bitzRun`. Its fourth stage's part is
+    -- `Capture.bitSumcheckRun` (`Capture.bitSumcheckRun_eq_map_bitzRun`), and the third's is
+    -- `Capture.pallasRun` (`Capture.pallasRun_eq_map_bitSumcheckRun`).
+    let reduced := capture.bitzRun blake3Tables key
+    let through := reduced.map fun result => result.map (·.through)
     -- `Capture.pallasAgreesWith`, in its two parts: the run is compared again below, with
     -- captures that are changed.
     let run := through.map fun result => result.map (·.pallas)
@@ -253,5 +312,22 @@ def main (args : List String) : IO UInt32 := do
         failed := (← report (!(longerStream capture).bitSumcheckMatches through)
           s!"{name}: with a byte more in the transcript's stream, the bit sumcheck's \
             comparison fails") || failed
+    | none => pure ()
+    -- `Capture.bitzAgreesWith`, in its two parts, as above.
+    let bitz :=
+      if capture.rejectedIn == some .fp64Reduction then "refuses the run where the Rust did"
+      else if capture.entered .ringSwitch then "has the run's transcripts and claim"
+      else "is not reached, as in the run"
+    failed := (← report (capture.bitzMatches reduced)
+      s!"{name}: the BitZ reduction for the key {bitz}") || failed
+    match (reduced.bind (·.toOption)).bind (·.reduction) with
+    | some (.ok _) =>
+      for (what, changed) in changedBitzCaptures capture do
+        failed := (← report (!changed.bitzMatches reduced)
+          s!"{name}: with {what} changed, the BitZ reduction's comparison fails") || failed
+    | some (.error _) =>
+      failed := (← report (!(longerStream capture).bitzMatches reduced)
+        s!"{name}: with a byte more in the transcripts' streams, the BitZ reduction's \
+          comparison fails") || failed
     | none => pure ()
   return if failed then 1 else 0

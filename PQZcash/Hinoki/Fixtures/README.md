@@ -199,11 +199,11 @@ For each capture:
   opening stream only the length is read. The bit sumcheck is decoded, and no theorem of a
   fixture reads its rounds or its columns after the first: the key check does, when it runs the
   bit sumcheck.
-- **The Lean verifier is run through its fourth stage, the fp64 bit sumcheck.** The three stages
-  after it are not written. The masked Pallas reduction and the bit sumcheck need the key, so no
-  theorem of a fixture is about them: the key check runs them. The binary circuit of a key is kept
-  as its bytes, which are hashed. Its wires are read and checked to name a bit or a derived wire of
-  the circuit, and they are not kept.
+- **The Lean verifier is run through its fifth stage, the BitZ reduction.** The two stages after
+  it are not written. The masked Pallas reduction, the bit sumcheck and the BitZ reduction need
+  the key, so no theorem of a fixture is about them: the key check runs them. The binary circuit
+  of a key is kept as its bytes, which are hashed. Its wires are read and checked to name a bit or
+  a derived wire of the circuit, and they are not kept.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -303,7 +303,23 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
   stage, one for a column that is out of range and one for a proof of work, each with a
   transcript that has all the bytes of that run's;
 - that this comparison fails as well on a capture with one digit changed in each part of the
-  recorded claim, in the last byte that the stage hashed, or with a byte more in the stream.
+  recorded claim, in the last byte that the stage hashed, or with a byte more in the stream;
+- that the BitZ reduction for the key does what each run did
+  ([`../Bitz.lean`](../Bitz.lean), [`../Bitz/Claim.lean`](../Bitz/Claim.lean),
+  `Capture.bitzAgreesWith`): `Key.bitzOfBytes` runs the verifier on the bytes of the proof,
+  through that stage. On the five runs that got past it, the circuit transcript with the sampled
+  context and the reduction's own transcript have the bytes that the run hashed, all of them,
+  and the claim is the recorded one: the target, the weight of each of the 646 mask words, the
+  weight of each column of its three terms, and the weights of the rows at the recorded samples
+  and by their recorded value at a point. It refuses the run that the Rust refused in that
+  stage, for a proof of work, with transcripts that have all the bytes of that run's. The five
+  runs read the same reduction, and the pads of the Recovery key lie in columns that no integer
+  fold is over, so they do not test the weights that the claim takes away from the pads: a small
+  case in [`../Bitz/Claim.lean`](../Bitz/Claim.lean) does;
+- that this comparison fails on a capture with one digit changed in the target, in the weight of
+  a mask, of a column or of a row, in the value of the rows' weights of the first term or of the
+  last, or in the last byte of the reduction's stream, with one more in the number of the rows'
+  weights, or with a byte more in that stream.
 
 So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
 the key fixes, and `capture_instance`, which the kernel checks for each fixture against the
