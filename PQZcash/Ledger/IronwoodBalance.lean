@@ -47,7 +47,7 @@ Balance integrity of a ledger needs Balance-subset for every shielded pool, and 
 every bundle (`Balance.balanceIntegrityBefore_of_balanceSubset`). For the Ironwood pool, this file
 has the first or a break, under the hypotheses above. It has the second for bundles of
 IronwoodJoinSplit descriptions. A ledger of the interim protocol also has bundles of the
-ToIronwood statements, which create notes in the Ironwood pool and spend from the other pools.
+recovery statements, which spend notes of the other pools and do not create any note.
 Nothing here is about those, or about the other pools.
 -/
 

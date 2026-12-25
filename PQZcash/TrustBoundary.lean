@@ -7,7 +7,6 @@ public import PQZcash.Hinoki.Merkle
 public import PQZcash.Hinoki.Transcript
 public import PQZcash.Meta.AxiomCheck
 public import PQZcash.Polynomial.SchwartzZippel
-public import PQZcash.ToIronwood.HashToTwist
 public import PQZcash.Ledger.Model
 public import PQZcash.Ledger.Effects
 public import PQZcash.Ledger.Balance
@@ -17,7 +16,6 @@ public import PQZcash.Ledger.IronwoodBalance
 public import PQZcash.Ledger.IronwoodPool
 public import PQZcash.Ledger.Merkle
 public import PQZcash.Security.KeyBinding.Basic
-public import PQZcash.ToIronwood.RhoUniqueness
 -- The module that owns the one `native_decide` certificate named below: `+native` checks where
 -- its auxiliary axiom was emitted, which needs that module's private declaration ranges.
 import all CompElliptic.Fields.Pasta
@@ -145,27 +143,6 @@ assert_axioms PQZcash.Hinoki.Transcript.chain_prob_le
 assert_computable PQZcash.Hinoki.Merkle.collisionOfClimbs +choice
 assert_computable PQZcash.Hinoki.Merkle.collisionOfOpenings +choice
 assert_axioms PQZcash.Hinoki.Merkle.binding_prob_le
-
-/-! ## The hash to the twist (`ToIronwood/HashToTwist.lean`) -/
-
-assert_computable PQZcash.Vocabulary.HashToTwist.OldPool.poolid
-assert_axioms PQZcash.ToIronwood.HashToTwist.poolid_length
-assert_axioms PQZcash.ToIronwood.HashToTwist.poolid_injective
-assert_axioms PQZcash.ToIronwood.HashToTwist.message_injective
-assert_computable PQZcash.Vocabulary.HashToTwist.hashToTwistX +choice +native(
-  CompElliptic.Fields.Pasta.pallasBase)
-assert_axioms PQZcash.ToIronwood.HashToTwist.extractP_ne_hashToTwistX +native(
-  CompElliptic.Fields.Pasta.pallasBase)
-
-/-! ## ρ-uniqueness across the statements (`ToIronwood/RhoUniqueness.lean`) -/
-
-assert_computable PQZcash.ToIronwood.RhoUniqueness.RhoSource.key +choice
-assert_computable PQZcash.ToIronwood.RhoUniqueness.RhoSource.rho +choice +native(
-  CompElliptic.Fields.Pasta.pallasBase)
-assert_computable PQZcash.ToIronwood.RhoUniqueness.collisionOfRhoEq +choice +native(
-  CompElliptic.Fields.Pasta.pallasBase)
-assert_computable PQZcash.Vocabulary.HashToTwist.HashToTwistCollision.classify +choice +native(
-  CompElliptic.Fields.Pasta.pallasBase)
 
 /-! ## The ledger (`Ledger/Model.lean`) -/
 
