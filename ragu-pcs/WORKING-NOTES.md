@@ -11248,3 +11248,80 @@ These are sketches, and no one else has checked them.
 6. The bounds with their lift to a quantum adversary, and the bias of ψ as a scalar, when the
    arguments are formalized.
 7. The policy for the pre-quantum spend limit, as before.
+
+## 2026-12-25, later: review of zcash/pqzcash#87, and a first search for more attacks
+
+### Decided (the user)
+
+- **SaplingRecovery's `ask` is not zero**, with the type of § 4.2.2 of the protocol
+  specification, at a reviewer's question. The identity is not valid as the `ak` of a full
+  viewing key, by § 5.6.3.3. The Spend statement's check for small order rejects it as well, so
+  the restricted form is the one that matches that statement.
+- **A note commitment or an incoming viewing key that is `⊥` has no proof.** The
+  IronwoodJoinSplit's conditions did not say so, which was a bug.
+- **SaplingRecovery takes an ephemeral key as a point.** `KDF^Sapling` hashes the field's bytes, and
+  those are a point's canonical encoding for every Output description on the chain. ZIP 216 records
+  that no publicly visible field of a transaction before NU5 has a non-canonical encoding, and the
+  rule is enforced for the whole chain.
+- **A recovery statement's positions are within its tree.** That is not strictly necessary, and
+  it is cleaner.
+- **Notes sent out of band cannot be recovered** from the Sapling pool or the Orchard pool, and
+  the pages say so.
+- **Consensus accepts a nullifier once, within a statement as well**, and the pages say so.
+- **Vultisig's threshold library** is reported to be an experimental prototype that was not used
+  in any wallet. So it is out of the wallet page's table.
+- **The order of the open pull requests.** zcash/pqzcash#88 first, then zcash/pqzcash#87, then the
+  removal of the hash to the twist from the Lean sources, and then the stack of
+  zcash/pqzcash#67, bottom-up. That order was put to the user, and is not confirmed.
+
+### What was done
+
+- **The CompElliptic revert** is merged as daira/CompElliptic#44. The tree is the one from before
+  daira/CompElliptic#42, except for the README's line on the Claude models that were used.
+- **The Lean sources** have a branch that removes the hash to the twist, gives the ledger's model
+  the three recovery statements with no output pool, and moves the CompElliptic revision to its
+  main. It builds with warnings as errors. Nothing was left in `PQZcash/ToIronwood`, so there is
+  no directory to rename.
+- **zcash/pqzcash#92** is filed for the anchoring form, with the slot's value as an
+  OrchardRecovery input of value zero has it.
+- **The pages** have the changes under "Decided", the stale remarks on pricing removed, and
+  truncations written as `truncate_k`.
+
+### What was learnt
+
+These are sketches, and no one else has checked them.
+
+- **The first pass over the four statements found nothing as serious as the roadblock.** It
+  looked at every auxiliary input that a condition does not pin, every exemption and selection,
+  and the sets that two eras share.
+- **A second `nk` for one note would be a double spend.** It needs a collision of the map from
+  `sk` to `ivk` for Orchard, or of `CRH^ivk` for Sapling. Both are generic, and at the level that
+  the pools already accept.
+- **A Sapling ephemeral key of small order gives every key one plaintext.** An opening still
+  needs the committed `pk_d`, so it is not known to give an extra opening.
+- **`KDF^Sapling` hashes bytes and not a point.** A point of Jubjub with a zero u-coordinate has a
+  second encoding, which ZIP 216 disallows from NU5. A statement that hashed a point's canonical
+  encoding could not decrypt a note with a key that was encoded in that way. ZIP 216 records that
+  the chain does not have one.
+- **The Action statement accepts a commitment that is `⊥`**, since an exceptional case of
+  Sinsemilla is a discrete logarithm relation. A statement for this adversary cannot.
+- **Tal Derei's stack of six pull requests** sits on an older main from its second member up. Its
+  Lean files are not modules, which main has required since zcash/pqzcash#84.
+
+### Next
+
+1. The consensus rules that the statements rely on, which the first pass did not examine. What
+   was found before stopping:
+   - No page says what binds a recovery statement to the IronwoodJoinSplit of the same
+     transaction. It is each proof's signature of knowledge on `SigHash`, which has to commit to
+     every statement's primary input. Without that, a recovery proof could pay for other outputs.
+   - No page states the transaction's balance rule, or the rule that a pool's balance stays
+     non-negative. The Lean model has the first.
+   - The pages do not say from which height the Action statement stops being accepted in the
+     Ironwood pool.
+   - The double spend across eras, for the three closed pools, is argued in one sentence a page.
+     The argument is by key binding at the time of the earlier spend.
+2. A small circuit of hashes alone, so that Hinoki can be measured at a witness that pads to
+   `2^19` or `2^20`.
+3. Then the tightening of the arguments, and a formalization.
+4. The pull request for the Lean sources, and the stack, as under "Decided".
