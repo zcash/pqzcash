@@ -11268,6 +11268,13 @@ These are sketches, and no one else has checked them.
 - **Notes sent out of band cannot be recovered** from the Sapling pool or the Orchard pool, and
   the pages say so.
 - **Consensus accepts a nullifier once, within a statement as well**, and the pages say so.
+- **The recovery statements do not use the outgoing ciphertext.** `pk_d` is only there, and a sender
+  need not make that ciphertext decryptable. The pages say so beside the note on notes sent out of
+  band.
+- **A diagram draws two values from one source as one value.** The SaplingRecovery input's diagram
+  has `(leadByte, rseed)` as the value that `Derive_rcm` takes, which keeps its layout. A value that
+  a statement fixes, such as an Orchard note's lead byte, is not drawn, and the prose beside the
+  diagram says why.
 - **Vultisig's threshold library** is reported to be an experimental prototype that was not used
   in any wallet. So it is out of the wallet page's table.
 - **The order of the open pull requests.** zcash/pqzcash#88 first, then zcash/pqzcash#87, then the
@@ -11292,6 +11299,12 @@ These are sketches, and no one else has checked them.
   pool's balance does not go below zero. From activation the earlier statements are not accepted in
   any shielded pool. The sketch argues that a note has one nullifier across the two eras, by key
   binding.
+- **The prose wrapper keeps a list marker off the start of a line.** A rewrap had put `1.` at the
+  start of a line of the SaplingRecovery page, and Markdown made a list of the paragraph. The
+  wrapper glues such a word to the one before it.
+- **The pull request's last commits were rewritten once**, to fold a correction into the commit that
+  introduced the text. ZIP 216 activated with NU5, and its section on retroactive applicability
+  settles the check that the SaplingRecovery page had listed as open.
 
 ### What was learnt
 
