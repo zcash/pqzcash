@@ -78,9 +78,10 @@ says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$ a
    is the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth.
    The commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in
    that tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
-   sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an
-   all-zero nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$
-   be as defined in § 5.4.9.3 ‘Jubjub’.
+   sibling. $\mathsf{MerkleRehashLast^{Sapling}}$ is the position of that tree's last leaf, which is
+   a constant, since the tree does not take any more notes. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$
+   is the ChaCha20 block of key $\mathsf{K}$, an all-zero nonce, and counter $c$. Let the Jubjub
+   cofactor $h_{\mathbb{J}}$ be as defined in § 5.4.9.3 ‘Jubjub’.
    $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum spend
    limit](#the-pre-quantum-spend-limit) describes.
 
@@ -107,7 +108,7 @@ $$
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
     \mathsf{ask} \!\!\!\!&{\small ⦂}\; \mathbb{F}^{\ast}_{r_{\mathbb{J}}}, \\
     \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sapling}}^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sapling}}}-1 \}^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\mathsf{MerkleRehashLast^{Sapling}} \}^{[2]}, \\
     \mathsf{pre\_nk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
     \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
     \mathsf{C}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
@@ -495,6 +496,9 @@ graph BT
 - **The nullifier** is the Sapling pool's own, in the pool's own nullifier set, so that a note spent
   before the pool was closed to note creation cannot be recovered as well. It takes the note's
   position in the Sapling tree, which the rehashed tree keeps.
+- **The position.** An input's position is at most $\mathsf{MerkleRehashLast^{Sapling}}$. A valid
+  path already gives that, so the bound only adds something for an input of value zero. The argument
+  does not need it.
 - **An input of value zero** does not need a path, as in the Spend statement, so that a statement
   does not show how many notes it spends. A leaf then does not pin it. Its $\mathsf{nk}$, its
   commitment's opening, and its position are the spender's to choose, and for lead byte
@@ -622,8 +626,9 @@ The counts are first ones, and several rest on choices that are not final:
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
   two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
   to be derived; the selection of $\mathsf{rcm}$ by the lead byte; the selection of the nullifier's
-  personalization by whether the value is zero; the check that $\mathsf{ask}$ is not zero; and the
-  check that a note from before Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
+  personalization by whether the value is zero; the check that $\mathsf{ask}$ is not zero; the
+  comparison of a position with the last one; and the check that a note from before Canopy has
+  $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
 
 ## What is not settled
 

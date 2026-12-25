@@ -177,6 +177,10 @@ match $\mathsf{rt}$.
 $(\mathsf{path}, \mathsf{pos})$ is a *valid Merkle path of depth $d$ from $\mathsf{M}_0$ to
 $\mathsf{rt}$* when $\mathsf{M}_d = \mathsf{rt}$.
 
+The tree of a pool that is closed to note creation does not take any more leaves. So the position of
+its last leaf is a constant, $\mathsf{MerkleRehashLast^{pool}}$, and a recovery statement's
+positions are at most that.
+
 Which entries are empty follows from $\mathsf{pos}$ and the position of the tree's last leaf,
 $\mathsf{last}$. On the last leaf's own path, the entry of layer $l$ is empty exactly when bit $l$
 of $\mathsf{last}$ is $0$. For another leaf, let $k$ be the highest bit at which $\mathsf{pos}$ and
@@ -184,10 +188,10 @@ $\mathsf{last}$ differ. Above layer $k$ the two positions have the same bits, an
 layer is empty exactly when that bit is $0$. At layer $k$ and below, every node on the path has a
 sibling.
 
-A statement does not take $\mathsf{last}$ as an input, and does not check a path's empty entries
-against it. It does not need to. A node with a right child and a node without one hash inputs of
-different lengths. Suppose that a path has no sibling where the tree has one, or a sibling where the
-tree has none. Then it has the tree's root only if the hash has a collision. `leafOrCollision` in
+A statement does not check a path's empty entries against $\mathsf{last}$. It does not need to. A
+node with a right child and a node without one hash inputs of different lengths. Suppose that a path
+has no sibling where the tree has one, or a sibling where the tree has none. Then it has the tree's
+root only if the hash has a collision. `leafOrCollision` in
 [`PQZcash/Ledger/Merkle.lean`](https://github.com/zcash/pqzcash/blob/main/PQZcash/Ledger/Merkle.lean)
 is that argument. A path that has the root of a tree opens the tree's leaf at its position, or
 computes a collision in the hash of a node.

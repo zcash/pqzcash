@@ -23,6 +23,8 @@ once](commitment-tree-hash.md). A leaf of the rehashed tree holds a 32-byte note
 since the statement reads nothing of a Sprout note's ciphertext. The commitment tree's page [defines
 a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is the
 empty byte sequence $[\,]$ where the node on the path has no sibling.
+$\mathsf{MerkleRehashLast^{Sprout}}$ is the position of that tree's last leaf, which is a constant,
+since the tree does not take any more notes.
 
 ## The statement
 
@@ -47,7 +49,7 @@ the prover knows an auxiliary input:
 $$
 \begin{array}{rl}
   ( \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sprout}}^{[\mathsf{MerkleRehashDepth^{Sprout}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sprout}}}-1 \}^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\mathsf{MerkleRehashLast^{Sprout}} \}^{[2]}, \\
     \mathsf{a_{sk}}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{a_{sk}}}]}\big)^{[2]}, \\
     \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\ell_{\mathsf{value}}}-1 \}^{[2]}, \\
     \text{ρ}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{PRFSprout}}]}\big)^{[2]}, \\
@@ -168,7 +170,9 @@ specification has them:
   nullifier is the Sprout pool's own, so that a note spent by a JoinSplit cannot be recovered as
   well.
 - **Merkle path validity** is kept, in the rehashed tree, with the JoinSplit's two conditions on a
-  dummy note written as one: a note of value zero needs no path.
+  dummy note written as one: a note of value zero needs no path. An input's position is at most
+  $\mathsf{MerkleRehashLast^{Sprout}}$. A valid path already gives that, so the bound only adds
+  something for an input of value zero. The argument does not need it.
 - **Non-malleability** is not kept. The JoinSplit binds a proof to its transaction by
   $\mathsf{h}_i = \mathsf{PRF^{pk}_{a_{sk}}}(i, \mathsf{h_{Sig}})$. Here the proof is a signature
   of knowledge on $\mathsf{SigHash}$, as in the IronwoodJoinSplit.

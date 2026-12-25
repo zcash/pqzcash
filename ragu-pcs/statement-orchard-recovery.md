@@ -58,8 +58,9 @@ it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehas
 the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Orchard}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
 tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
-sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an
-all-zero nonce, and counter $c$.
+sibling. $\mathsf{MerkleRehashLast^{Orchard}}$ is the position of that tree's last leaf, which is a
+constant, since the tree does not take any more notes. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is
+the ChaCha20 block of key $\mathsf{K}$, an all-zero nonce, and counter $c$.
 
 A valid instance of an OrchardRecovery statement assures that given a primary input:
 
@@ -78,7 +79,7 @@ $$
 \begin{array}{rl}
   ( \mathsf{sk} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[\ell_{\mathsf{sk}}]}, \\
     \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Orchard}}^{[\mathsf{MerkleRehashDepth^{Orchard}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Orchard}}}-1 \}^{[2]}, \\
+    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\mathsf{MerkleRehashLast^{Orchard}} \}^{[2]}, \\
     \mathsf{internal}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{[2]}, \\
     \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; {\mathbb{P}^*}^{[2]}, \\
     \mathsf{C}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
@@ -405,7 +406,9 @@ graph BT
   the function's other arguments. ZIP 2005's own derivation, for lead byte $\mathtt{0x03}$, hashes
   the whole note.
 - **The path.** An input of value zero does not need a path, as in the IronwoodJoinSplit, so that a
-  statement does not show how many notes it spends.
+  statement does not show how many notes it spends. An input's position is at most
+  $\mathsf{MerkleRehashLast^{Orchard}}$. A valid path already gives that, so the bound only adds
+  something for an input of value zero. The argument does not need it.
 - **An input of value zero** is not pinned by a leaf, so its $\text{ρ}$, its $\mathsf{rseed}$, and
   its address are the spender's to choose. If it revealed $\mathsf{DeriveNullifier}$'s output, that
   would be a point with two parts: one made from the key and the address, and one made from
@@ -618,7 +621,8 @@ The counts are first ones, and several rest on choices that are not final:
   ephemeral key, and 52 bytes. That is <!--fig:ciphertext_rho_leaf_blake3_calls-->three<!--/fig-->
   compressions of BLAKE3.
 - **Not counted**: a point's encoding beyond its coordinate's bits, which is the sign of its other
-  coordinate; and the selection of what an input reveals by whether its value is zero.
+  coordinate; the selection of what an input reveals by whether its value is zero; and the
+  comparison of a position with the last one.
 
 ## What is not settled
 
