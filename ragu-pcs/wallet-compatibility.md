@@ -64,8 +64,6 @@ Orchard key holds as well for a key of the Ironwood pool under the interim proto
 | ZecPaperWallet | a vanity address | lone |
 | YWallet, Zkool | the seed phrase | witnessed |
 | Ledger device with the Zondax application | the device's recovery phrase | witnessed |
-| Vultisig's library | the seed of a key that it imported | witnessed |
-| Vultisig's library | a key from its distributed key generation | lone |
 | a FROST wallet for Orchard or Ironwood notes | a share of a group's key | lone |
 | any wallet | an extended spending key that was pasted in, without its source | lone |
 
@@ -105,8 +103,8 @@ Spend statement does.
 - **What a user cannot spend.** A note of more value than the limit. A note is spent whole, so it
   cannot be recovered in parts.
 - **Which lone keys are not served at all.** A key that is shared so that its parties do not hold
-  $\mathsf{ask}$ in one place, such as a key from Vultisig's distributed key generation. Its
-  parties would have to reconstruct $\mathsf{ask}$.
+  $\mathsf{ask}$ in one place, as a distributed key generation leaves it. Its parties would have to
+  reconstruct $\mathsf{ask}$.
 - **How well a spend is protected.** As the Sapling protocol protects it, and no better. The
   comparison in the section above is why. At or under the limit, a holder of the extended full
   viewing key who can find discrete logarithms meets the same conditions as the user. That is an
@@ -220,18 +218,6 @@ key does not leave the device. The device's recovery phrase gives that key, by t
 in software, and Zkool does that derivation. A proof for such a key therefore needs the recovery
 phrase to be entered outside the device.
 
-## Vultisig's threshold library
-
-This is from the library's source at the head of its main branch
-[\[frost-zcash\]](#ref-frost-zcash).
-
-- **Its distributed key generation** makes $\mathsf{ask}$ the shared secret of a FROST key
-  generation, so a single party does not hold it. It takes $\mathsf{nsk}$, $\mathsf{ovk}$, and
-  $\mathsf{dk}$ at random. Such a key is a lone key, and the parties do not even have
-  $\mathsf{ask}$ to put in a witness.
-- **Its key import** starts from a BIP 39 seed. It takes $\mathsf{ask}$ at `m/32'/133'/a'` and
-  shares it among the parties. Whoever kept the seed has a witnessed key, and can also spend alone.
-
 ## FROST wallets
 
 A FROST group signs with a key $\mathsf{ak}$ that comes out of a distributed key generation. The
@@ -253,8 +239,9 @@ funds that are in one if the Ironwood pool has to be frozen in an emergency. So 
 is to move funds out of FROST groups now, to an ordinary Ironwood account or to a post-quantum
 transparent address, and not to deploy FROST any further.
 
-The wallets are these. Only Zkool's source was read for this page [\[zkool\]](#ref-zkool). The rest
-is as that issue and [zcash/zips#1459](https://github.com/zcash/zips/pull/1459) report it.
+The wallets are these, with one library. Of the wallets, only Zkool's source was read for this page
+[\[zkool\]](#ref-zkool). The rest is as that issue and
+[zcash/zips#1459](https://github.com/zcash/zips/pull/1459) report it.
 
 - **Zkool.** In the two earlier versions of its key generation, a group takes $\mathsf{nk}$ and
   $\mathsf{rivk}$ from an account's spending key, and only $\mathsf{ak}$ is the group's. Zkool's
@@ -267,7 +254,10 @@ is as that issue and [zcash/zips#1459](https://github.com/zcash/zips/pull/1459) 
 - **Konclave** is a FROST vault that signs spends of the Ironwood pool on mainnet. Its developer
   reports that its vaults do not have keys of the $\mathsf{use\_qsk}$ derivation. Since release
   0.27.3, of December 2026, the app does not create a new vault or join one.
-- **Vultisig's library** is for Sapling keys, as above.
+- **Vultisig's library** [\[frost-zcash\]](#ref-frost-zcash) is for Sapling keys. It is reported to
+  be an experimental prototype that was not used in any wallet. Its distributed key generation makes
+  $\mathsf{ask}$ a shared secret and takes the key's other parts at random. So a key from it would
+  be a lone key, with parties that do not hold $\mathsf{ask}$ in one place.
 
 A lone key of the Orchard pool or the Ironwood pool cannot be recovered by another route. The
 statements need the keys derived from a spending key, since Orchard's $\mathsf{Commit^{ivk}}$ does
@@ -299,7 +289,6 @@ hold.
 - The applications of YWallet and of ZecWallet Lite, as distinct from their libraries.
 - The zcashd that ZecWallet embeds, which is a build of the wallet's author. Whether its wallet code
   is zcashd's own was not checked.
-- Whether a key from Vultisig's distributed key generation holds funds on mainnet.
 - The sources of the FROST wallets other than Zkool's.
 - The sources of ZeWIF and of ZExCavator, beyond their READMEs.
 - Every wallet that this page does not name.
