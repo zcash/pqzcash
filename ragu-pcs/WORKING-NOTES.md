@@ -11278,14 +11278,20 @@ These are sketches, and no one else has checked them.
 
 - **The CompElliptic revert** is merged as daira/CompElliptic#44. The tree is the one from before
   daira/CompElliptic#42, except for the README's line on the Claude models that were used.
-- **The Lean sources** have a branch that removes the hash to the twist, gives the ledger's model
-  the three recovery statements with no output pool, and moves the CompElliptic revision to its
-  main. It builds with warnings as errors. Nothing was left in `PQZcash/ToIronwood`, so there is
-  no directory to rename.
+- **The Lean sources**: zcash/pqzcash#94, which is merged, removes the hash to the twist, gives the
+  ledger's model the three recovery statements with no output pool, and moves the CompElliptic
+  revision to its main. Nothing was left in `PQZcash/ToIronwood`, so there is no directory to
+  rename.
 - **zcash/pqzcash#92** is filed for the anchoring form, with the slot's value as an
   OrchardRecovery input of value zero has it.
 - **The pages** have the changes under "Decided", the stale remarks on pricing removed, and
   truncations written as `truncate_k`.
+- **The consensus rules that the statements rely on** are on the shielded protocol's page. A proof
+  is bound to its transaction by its signature of knowledge on `SigHash`, which has to commit to
+  every statement's other primary inputs. A transaction balances by the v7 format's rule, and a
+  pool's balance does not go below zero. From activation the earlier statements are not accepted in
+  any shielded pool. The sketch argues that a note has one nullifier across the two eras, by key
+  binding.
 
 ### What was learnt
 
@@ -11310,17 +11316,9 @@ These are sketches, and no one else has checked them.
 
 ### Next
 
-1. The consensus rules that the statements rely on, which the first pass did not examine. What
-   was found before stopping:
-   - No page says what binds a recovery statement to the IronwoodJoinSplit of the same
-     transaction. It is each proof's signature of knowledge on `SigHash`, which has to commit to
-     every statement's primary input. Without that, a recovery proof could pay for other outputs.
-   - No page states the transaction's balance rule, or the rule that a pool's balance stays
-     non-negative. The Lean model has the first.
-   - The pages do not say from which height the Action statement stops being accepted in the
-     Ironwood pool.
-   - The double spend across eras, for the three closed pools, is argued in one sentence a page.
-     The argument is by key binding at the time of the earlier spend.
+1. A check of the consensus rules on the shielded protocol's page against the transaction format,
+   once that is specified. The argument for a note spent in both eras is a sketch, to be checked as
+   well.
 2. A small circuit of hashes alone, so that Hinoki can be measured at a witness that pads to
    `2^19` or `2^20`.
 3. Then the tightening of the arguments, and a formalization.
