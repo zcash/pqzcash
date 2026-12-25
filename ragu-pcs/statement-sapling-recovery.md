@@ -70,18 +70,19 @@ $\mathsf{PRF^{nfSaplingDummy}}$ is $\mathsf{PRF^{nfSapling}}$ with the BLAKE2s p
 $\texttt{“ZcashDnf”}$ in place of $\texttt{“Zcash\_nf”}$. The auxiliary input $\mathsf{derivation}$
 says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$ are encoded as 0 and
 1. Inputs are indexed by $i \in \{0, 1\}$. Each input has its own $\mathsf{nk}_i$, so that an input
-can be a note at an external address or at an internal one, which ZIP 32 derives for a wallet's
-internal transfers, such as change. The statement does not have any outputs. The value that it takes
-out of the pool is public. Where that value goes into the Ironwood pool, an IronwoodJoinSplit in the
-same transaction [makes the notes that receive
-it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
-the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
-commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
-tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
-sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an
-all-zero nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$ be as defined in § 5.4.9.3
-‘Jubjub’. $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum
-spend limit](#the-pre-quantum-spend-limit) describes.
+   can be a note at an external address or at an internal one, which ZIP 32 derives for a wallet's
+   internal transfers, such as change. The statement does not have any outputs. The value that it
+   takes out of the pool is public. Where that value goes into the Ironwood pool, an
+   IronwoodJoinSplit in the same transaction [makes the notes that receive
+   it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$
+   is the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth.
+   The commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in
+   that tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
+   sibling. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20 block of key $\mathsf{K}$, an
+   all-zero nonce, and counter $c$. Let the Jubjub cofactor $h_{\mathbb{J}}$
+   be as defined in § 5.4.9.3 ‘Jubjub’.
+   $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum spend
+   limit](#the-pre-quantum-spend-limit) describes.
 
 A valid instance of a SaplingRecovery statement assures that given a primary input:
 
@@ -469,6 +470,15 @@ graph BT
   $\mathsf{nk}$. Each input has its own $\mathsf{nk}_i$, so one proof can spend a note at an
   external address and a note at an internal one. The statement does not need the internal key's
   derivation.
+- **The ephemeral key's encoding.** $\mathsf{KDF^{Sapling}}$ hashes the 32 bytes of the Output
+  description's field, and the statement gives it the canonical encoding of the point
+  $\mathsf{epk}_i$. Those are the same bytes for every Output description on the chain. A point of
+  Jubjub with a zero $u$-coordinate has a second encoding, which is not canonical. ZIP 216
+  [\[ZIP-216\]](#ref-zip216) disallows it from NU5, and records that no publicly visible field of an
+  earlier transaction has one. So that rule is enforced for the whole chain. It leaves one case, a
+  non-canonical encoding of $\mathsf{pk_d}$ in the plaintext of an outgoing ciphertext, which a
+  decryption has to reject. That case does not arise here. The statement does not read an outgoing
+  ciphertext, and it computes $\mathsf{pk_d}$ from $\mathsf{ivk}_i$ and $\mathsf{g_d}_i$.
 - **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
   that encode the note, as under [The mechanism](#the-mechanism).
 - **The diversified base.** $\mathsf{g_d}$ is computed from the plaintext's diversifier. If it were
@@ -645,6 +655,8 @@ The counts are first ones, and several rest on choices that are not final:
 
 - <a id="ref-zcash"></a>[Zcash] Daira-Emma Hopwood, Sean Bowe, Taylor Hornby, Nathan Wilcox. Zcash
   Protocol Specification. <https://zips.z.cash/protocol/protocol.pdf>
+- <a id="ref-zip216"></a>[ZIP-216] Jack Grigg, Daira-Emma Hopwood. ZIP 216: Require Canonical Jubjub
+  Point Encodings. <https://zips.z.cash/zip-0216>
 - <a id="ref-zip32"></a>[ZIP-32] Jack Grigg, Daira-Emma Hopwood. ZIP 32: Shielded Hierarchical
   Deterministic Wallets. <https://zips.z.cash/zip-0032>
 - <a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
