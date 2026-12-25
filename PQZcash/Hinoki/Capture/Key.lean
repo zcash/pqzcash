@@ -1,3 +1,4 @@
+import PQZcash.Hinoki.BitSumcheck
 import PQZcash.Hinoki.BitWeights
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Key
@@ -31,6 +32,8 @@ the declaration and the shape that the fixture's theorems are about.
 `Capture.pallasAgreesWith` goes on to the masked Pallas reduction (`Key.pallasOfBytes`), and
 compares its claim and its transcript with the run's, and the weights that it leaves the slots
 with the claim that the run's bit sumcheck ended with (`Capture.slotWeightsAgree`).
+`Capture.bitSumcheckAgreesWith` goes on to the fp64 bit sumcheck (`Key.bitSumcheckOfBytes`), and
+compares its transcript and the five parts of its claim with the run's.
 
 This file does not hash. `Key.bindsCircuit` (`PQZcash/Hinoki/Key.lean`) says that a key's circuit
 digest is the hash of its compiled circuit, and the key check computes it for the Recovery key.
@@ -309,5 +312,77 @@ This names the comparison. The key check evaluates its two parts itself, since i
 one run with several changed captures too. -/
 def pallasAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :=
   c.pallasMatches key.relation (c.pallasRun O key)
+
+/-- **What the verifier for a key leaves at the end of its fourth stage, on a run**, for the
+oracles `O`: `Key.bitSumcheckOfBytes` on the capture's public inputs and on the bytes of its
+proof. It is `none` if a stage before the masked Pallas reduction refuses, or if the capture's
+public inputs do not decode, and the state of the exchange where that reduction was refused if
+it was. If not, it is what the reduction and the bit sumcheck leave. -/
+def bitSumcheckRun (c : Capture) (O : blake3.Tables) (key : Key) :
+    Option (Except Pallas.Exchange BitSumcheck.Run) :=
+  c.publicInputs?.bind fun publicInputs =>
+    (key.bitSumcheckOfBytes publicInputs (unhex c.proof)).runTables O
+
+/-- The third stage's part of a run through the fourth is the run through the third. So a
+program that has the one need not run the other. -/
+theorem pallasRun_eq_map_bitSumcheckRun (c : Capture) (O : blake3.Tables) (key : Key) :
+    c.pallasRun O key = (c.bitSumcheckRun O key).map fun result => result.map (·.pallas) := by
+  unfold pallasRun bitSumcheckRun
+  cases c.publicInputs? with
+  | none => rfl
+  | some publicInputs =>
+    rw [Option.bind_some, Option.bind_some, Key.runTables_bitSumcheckOfBytes, Option.map_map]
+    cases (key.pallasOfBytes publicInputs (unhex c.proof)).runTables O with
+    | none => rfl
+    | some result =>
+      cases result with
+      | error exchange => rfl
+      | ok left => rfl
+
+/-- **Whether what the fourth stage leaves is what the run did.**
+
+If the bit sumcheck accepted, the run got past that stage. The transcript that the stage leaves
+has the first bytes of the stream of the run's circuit transcript, and the stream goes on with 41
+bytes only: the sample of 32 bytes that the next stage starts with, and its frame. So every
+message that the stage absorbed and every challenge that it sampled are the run's, and the run
+sampled nothing more in it. Its claim is the one that the run records, part by part: the point,
+the weight, the value, and the weights of the rounds' coefficients and of the columns.
+
+If the bit sumcheck refused, the run was refused in that stage, and the transcript where the
+stage stopped has all the bytes of the run's stream, which ends there.
+
+If the verifier was refused before the bit sumcheck, the run did not get to that stage:
+`pallasMatches` compares what came before. -/
+def bitSumcheckMatches (c : Capture) (run : Option (Except Pallas.Exchange BitSumcheck.Run)) :
+    Bool :=
+  match run, c.transcript? .circuitProof with
+  | some (.ok reached), some t =>
+    match reached.bits with
+    | .ok output =>
+      let hashed := Transcript.encode output.transcript.history
+      c.entered .fp64Reduction
+        && hashed.isPrefixOf (unhex t.stream)
+        && (unhex t.stream).length == hashed.length + 41
+        && c.claims.bits.any fun recorded =>
+          unhex? recorded.point == some (output.terminal.point.flatMap encode)
+            && unhex? recorded.weight == some (encode output.terminal.weight)
+            && unhex? recorded.value == some (encode output.terminal.value)
+            && unhex? recorded.roundWeights
+              == some (output.terminal.roundWeights.flatMap encode)
+            && unhex? recorded.bridgeWeights
+              == some (output.terminal.bridgeWeights.flatMap encode)
+    | .error stopped =>
+      c.rejectedIn == some .bitSumcheck
+        && Transcript.encode stopped.history == unhex t.stream
+  | _, _ => !c.entered .bitSumcheck
+
+/-- **The fp64 bit sumcheck for a key agrees with the run**, for the oracles `O`: the verifier
+for the key is run on the capture's public inputs and proof, through its fourth stage
+(`bitSumcheckRun`), and what it leaves is what the run did (`bitSumcheckMatches`).
+
+This names the comparison. The key check evaluates its two parts itself, since it compares the
+one run with several changed captures too. -/
+def bitSumcheckAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :=
+  c.bitSumcheckMatches (c.bitSumcheckRun O key)
 
 end PQZcash.Hinoki.Capture

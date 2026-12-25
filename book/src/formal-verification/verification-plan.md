@@ -111,7 +111,15 @@ of that order, or concurrently, where it makes sense.
   product through a triple, a sacrifice and the one challenge that a wrong triple passes for,
   and the batch of the checks, so that an accepted end of the exchange leaves the value of the
   form that the reduction ended with if the forms that it collected are zero. That its claim
-  holds only if the equations do is not proved. The four stages after it are not written.
+  holds only if the equations do is not proved.
+  `Key.bitSumcheck` is the fourth stage, the fp64 bit sumcheck, and `Key.bitSumcheckOfBytes` is
+  the verifier through it: on the Recovery key it has the transcript and the whole claim of
+  every recorded run that got past it, and it refuses the two runs that the Rust refused there.
+  The value that its rounds end with is proved to be linear in what the prover announced, with
+  the weights that its claim carries. It samples a challenge at most three times, where the
+  Rust samples until the bytes are an element. That bound only refuses: with a larger one the
+  stage accepts whatever it accepted, and leaves the same. That its claim says anything of the
+  witness is not proved. The three stages after it are not written.
 - [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.

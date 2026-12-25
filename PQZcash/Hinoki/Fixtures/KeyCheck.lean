@@ -57,6 +57,13 @@ It reads the whole file, and it exits with 1 if a check fails. The checks are:
   (`changedCaptures`): the constant of the recorded claim, the weight of a pad, a byte of the
   transcript's stream, the value of the bit sumcheck's weights, and, for a run that was refused,
   the place where the stream ends.
+* The fp64 bit sumcheck for the key does what each run did (`Capture.bitSumcheckAgreesWith`): its
+  transcript has the bytes that the run hashed and ends where the run's stage ends, and its
+  claim is the one that the run records, in each of its five parts. It refuses the runs that the
+  Rust refused in that stage, at the same byte.
+* That comparison fails too on a capture that is changed in something that it reads
+  (`changedBitsCaptures`): each of the five parts of the recorded claim, the last byte that the
+  stage hashed, and the place where the stream ends.
 
 It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
 its key, in the kernel, and the first check here compares that key with the file's. CI runs this
@@ -98,6 +105,31 @@ def changedCaptures (c : Capture) : List (String × Capture) :=
       ("the value of the bit sumcheck's weights",
         { c with claims :=
           { c.claims with bits := some { bits with weight := flipDigit bits.weight 0 } } })).toList
+
+/-- Captures that the comparison of the fp64 bit sumcheck has to refuse, for a run that the stage
+accepted, each by what is changed in it: one hexadecimal digit of a part of the recorded claim,
+the last byte that the stage hashed, which is the 42nd from the end of the circuit transcript's
+stream, and a stream with a byte more. -/
+def changedBitsCaptures (c : Capture) : List (String × Capture) :=
+  let withClaim (change : BitsClaim → BitsClaim) : Capture :=
+    { c with claims := { c.claims with bits := c.claims.bits.map change } }
+  [("the point of the recorded claim",
+      withClaim fun claim => { claim with point := flipDigit claim.point 0 }),
+    ("the weight of the recorded claim",
+      withClaim fun claim => { claim with weight := flipDigit claim.weight 0 }),
+    ("the value of the recorded claim",
+      withClaim fun claim => { claim with value := flipDigit claim.value 0 }),
+    ("the weight of the first round's constant",
+      withClaim fun claim => { claim with roundWeights := flipDigit claim.roundWeights 0 }),
+    ("the weight of the last column",
+      withClaim fun claim =>
+        { claim with
+          bridgeWeights := flipDigit claim.bridgeWeights (claim.bridgeWeights.length - 1) }),
+    ("the last byte that the stage hashed",
+      { c with transcripts := c.transcripts.map fun t =>
+        { t with stream := flipDigit t.stream (t.stream.length - 84) } }),
+    ("the length of the transcript's stream, by a byte more,",
+      { c with transcripts := c.transcripts.map fun t => { t with stream := t.stream ++ "00" } })]
 
 /-- A capture whose transcripts each hashed one byte more. -/
 def longerStream (c : Capture) : Capture :=
@@ -186,9 +218,12 @@ def main (args : List String) : IO UInt32 := do
         "has the run's transcript and claim, and the slots' weights of its bit sumcheck"
       else if capture.entered .pallasReduction then "has the run's transcript and claim"
       else "is not reached, as in the run"
+    -- The verifier through its fourth stage, once: `Capture.bitSumcheckRun`. Its third stage's
+    -- part is `Capture.pallasRun` (`Capture.pallasRun_eq_map_bitSumcheckRun`).
+    let through := capture.bitSumcheckRun blake3Tables key
     -- `Capture.pallasAgreesWith`, in its two parts: the run is compared again below, with
     -- captures that are changed.
-    let run := capture.pallasRun blake3Tables key
+    let run := through.map fun result => result.map (·.pallas)
     failed := (← report (capture.pallasMatches relation run)
       s!"{name}: the masked Pallas reduction for the key {pallas}") || failed
     match run with
@@ -199,5 +234,24 @@ def main (args : List String) : IO UInt32 := do
     | some (.error _) =>
       failed := (← report (!(longerStream capture).pallasMatches relation run)
         s!"{name}: with a byte more in the transcript's stream, the comparison fails") || failed
+    | none => pure ()
+    -- `Capture.bitSumcheckAgreesWith`, in its two parts, as above.
+    let bits :=
+      if capture.rejectedIn == some .bitSumcheck then "refuses the run where the Rust did"
+      else if capture.entered .fp64Reduction then "has the run's transcript and claim"
+      else "is not reached, as in the run"
+    failed := (← report (capture.bitSumcheckMatches through)
+      s!"{name}: the fp64 bit sumcheck for the key {bits}") || failed
+    match through.bind (·.toOption) with
+    | some reached =>
+      match reached.bits with
+      | .ok _ =>
+        for (what, changed) in changedBitsCaptures capture do
+          failed := (← report (!changed.bitSumcheckMatches through)
+            s!"{name}: with {what} changed, the bit sumcheck's comparison fails") || failed
+      | .error _ =>
+        failed := (← report (!(longerStream capture).bitSumcheckMatches through)
+          s!"{name}: with a byte more in the transcript's stream, the bit sumcheck's \
+            comparison fails") || failed
     | none => pure ()
   return if failed then 1 else 0

@@ -11,7 +11,8 @@ ends with the value of the resulting weights of the witness bits at a point. Thi
 value as a function of the slots' weights, which is the one part of the bit sumcheck that reads
 them (`digits`, `projection` and `evaluate_weights` in
 `halo2_proofs/src/plonk/hinoki/proof/reductions/fp64_bit_sumcheck.rs`). The rest of the stage,
-which follows the transcript, is not written.
+which follows the transcript, is in `PQZcash/Hinoki/BitSumcheck.lean`, and its claim takes the
+value from here (`weightAt`).
 
 A slot of `w` bits is `⌈w / 20⌉` limbs of the witness, and limb `i` of a slot has the weight
 `Σ digit k of the slot's weight * mix (i + k)`. A witness bit has the weight of its limb times
@@ -29,7 +30,8 @@ transcript or claim depends on.
 
 The arithmetic is in coordinates: `Coordinates` is an element `constant + root u` of the fp64
 extension by its two coordinates, and `Coordinates.toField_mul` and `Coordinates.toField_add` say
-that its product and its sum are the field's.
+that its product and its sum are the field's. So the value that `weightAt` computes in
+coordinates is the field's own (`toField_weightAt`).
 -/
 
 namespace PQZcash.Hinoki.BitWeights
@@ -56,6 +58,14 @@ namespace Coordinates
 
 /-- The element of the extension field. -/
 def toField (x : Coordinates) : Fq2 := ofCoordinates x.constant x.root
+
+/-- The coordinates of an element of the extension field. -/
+def ofField (x : Fq2) : Coordinates where
+  constant := x.coeff ⟨0, by decide⟩
+  root := x.coeff ⟨1, by decide⟩
+
+/-- An element of the extension field is the element of its coordinates. -/
+theorem toField_ofField (x : Fq2) : (ofField x).toField = x := ofCoordinates_coeff x
 
 /-- The sum, coordinate by coordinate. -/
 def add (x y : Coordinates) : Coordinates where
@@ -146,18 +156,52 @@ def weightColumns (r : Relation) (words : Array PallasBaseField) (point : List C
     slot := slot + 1
   return columns
 
+/-- **The value at a point of the weights of the witness bits** (`evaluate_weights`), for the
+weights `words` of the slots and the mixes: each mix times its coefficient (`weightColumns`). -/
+def weightAt (r : Relation) (words : Array PallasBaseField) (mixes point : List Coordinates) :
+    Coordinates :=
+  (mixes.zip (weightColumns r words point).toList).foldl
+    (fun sum (mix, column) => sum.add (mix.mul column)) { constant := 0, root := 0 }
+
+/-- The coordinates zero and zero are of the zero of the extension field. -/
+theorem Coordinates.toField_zero : ({ constant := 0, root := 0 } : Coordinates).toField = 0 := by
+  rw [Coordinates.toField, ofCoordinates_eq]
+  simp
+
+/-- A sum of products of coordinates, taken one pair after another, is the sum of the products
+in the extension field. -/
+private theorem toField_foldl (pairs : List (Coordinates × Coordinates)) (sum : Coordinates) :
+    (pairs.foldl (fun sum (mix, column) => sum.add (mix.mul column)) sum).toField
+      = sum.toField + (pairs.map fun (mix, column) => mix.toField * column.toField).sum := by
+  induction pairs generalizing sum with
+  | nil => simp
+  | cons pair pairs ih =>
+    obtain ⟨mix, column⟩ := pair
+    rw [List.foldl_cons, ih, Coordinates.toField_add, Coordinates.toField_mul, List.map_cons,
+      List.sum_cons]
+    ring
+
+/-- **The value at a point, in the extension field.** `weightAt` is computed in coordinates, and
+it is the element that the field's own sum and product give: the sum of the mixes, each times
+its coefficient. -/
+theorem toField_weightAt (r : Relation) (words : Array PallasBaseField)
+    (mixes point : List Coordinates) :
+    (weightAt r words mixes point).toField
+      = (List.zipWith (fun mix column => mix.toField * column.toField) mixes
+        (weightColumns r words point).toList).sum := by
+  rw [weightAt, toField_foldl, Coordinates.toField_zero, zero_add, List.zip_eq_zipWith,
+    List.map_zipWith]
+
 /-- **Whether a claim of the bit sumcheck is about these weights of the slots**: its `weight` is
 the value at `point` of the weights that the mixes give, where the claim has the mixes as
 `bridge`, each times the negated product of the point's coordinates. So
-`weight * -(the product) = Σ bridge j * weightColumns j`. -/
+`weight * -(the product) = Σ bridge j * weightColumns j`, which is `weightAt` for the mixes
+`bridge`. -/
 def claimAgrees (r : Relation) (words : Array PallasBaseField) (point bridge : List Coordinates)
     (weight : Coordinates) : Bool :=
   let zero : Coordinates := { constant := 0, root := 0 }
   let product := point.foldl Coordinates.mul { constant := 1, root := 0 }
-  let columns := weightColumns r words point
-  let sum := (bridge.zip columns.toList).foldl
-    (fun sum (mix, column) => sum.add (mix.mul column)) zero
-  bridge.length == 25 && weight.mul (zero.sub product) == sum
+  bridge.length == 25 && weight.mul (zero.sub product) == weightAt r words bridge point
 
 /-! ## Small cases
 
