@@ -1,7 +1,9 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
+import PQZcash.Fields.Binary128.Generator
 import PQZcash.Fields.Binary128.Product
 import PQZcash.Fields.Fp64
+import PQZcash.Fields.PowMod
 import PQZcash.Hash.Blake3
 import PQZcash.Hash.Blake3.Bytes
 import PQZcash.Hinoki.BitSumcheck
@@ -100,6 +102,18 @@ assert_axioms BF128Ghash.toQuot_mul
 -- Lean's interpreter than CompPoly's and is the product of the field.
 assert_axioms PQZcash.Fields.F128.mulFast_eq
 assert_axioms PQZcash.Fields.F128.mulFast_eq_mul
+-- A power modulo a number by squaring, which the kernel can evaluate, is the power
+-- (`PQZcash/Fields/PowMod.lean`).
+assert_axioms PQZcash.Fields.powMod64_eq
+assert_axioms PQZcash.Fields.natCast_pow_eq_one_iff
+-- `X` generates the multiplicative group of `F128`: its order is `2 ^ 128 - 1`
+-- (`PQZcash/Fields/Binary128/Generator.lean`). The kernel evaluates nine powers of it, by a power
+-- that is proved to be the field's, and the largest prime factor of the order has a certificate.
+assert_axioms PQZcash.Fields.prime_67280421310721
+assert_axioms PQZcash.Fields.F128.powFast_eq
+assert_axioms PQZcash.Fields.F128.generator_pow_card_sub_one
+assert_axioms PQZcash.Fields.F128.orderOf_generator
+assert_axioms PQZcash.Fields.F128.generator_pow_eq_pow_iff
 
 -- The Pallas base field is CompElliptic's `PallasBaseField`, the integers modulo this prime.
 assert_axioms CompElliptic.Fields.Pasta.PALLAS_BASE_is_prime
