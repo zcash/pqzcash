@@ -231,13 +231,14 @@ the group's members hold, and ZIP 2005's Recovery Statement has a branch for suc
 protocol's statements, as their pages have them, do not have that branch.
 
 [zcash/pqzcash#49](https://github.com/zcash/pqzcash/issues/49) lists the wallets that have released
-FROST groups, and asks for the branch. The
-[answer there](https://github.com/zcash/pqzcash/issues/49#issuecomment-7879162707) is that support
-for such keys will probably not be in the interim protocol at first. Funds that are in a FROST
-group when that protocol is deployed would then likely be frozen, and lost. The same goes for
-funds that are in one if the Ironwood pool has to be frozen in an emergency. So the recommendation
-is to move funds out of FROST groups now, to an ordinary Ironwood account or to a post-quantum
-transparent address, and not to deploy FROST any further.
+FROST groups, and asks for the branch. The [answer
+there](https://github.com/zcash/pqzcash/issues/49#issuecomment-7879162707) is that support for such
+keys will probably not be in the interim protocol at first. Funds that are in a FROST group when
+that protocol is deployed would then likely be frozen, and lost. The same goes for funds that are in
+one if the Ironwood pool has to be frozen in an emergency. So the recommendation is to move funds
+out of FROST groups now, to an ordinary Ironwood account or to a post-quantum transparent address,
+and not to deploy FROST any further. The Zcash Foundation recommends the same
+[\[zf-frost\]](#ref-zf-frost).
 
 The wallets are these, with one library. Of the wallets, only Zkool's source was read for this page
 [\[zkool\]](#ref-zkool). The rest is as that issue and
@@ -293,8 +294,8 @@ hold.
 - The sources of ZeWIF and of ZExCavator, beyond their READMEs.
 - Every wallet that this page does not name.
 
-Which categories of lone keys can be served, if any, is open, as the
-[SaplingRecovery page](statement-sapling-recovery.md#what-is-not-settled) says.
+How much a holder of a lone Sapling key can spend depends on the policy for the limit, which is
+open, as the [SaplingRecovery page](statement-sapling-recovery.md#what-is-not-settled) says.
 
 ## References
 
@@ -329,3 +330,6 @@ Which categories of lone keys can be served, if any, is open, as the
   <https://github.com/zcash/zewif-zcashd/tree/d9df0320a1180ee2e58cf8b5b37d5d955e31534b>
 - <a id="ref-zexcavator"></a>[zexcavator] zingolabs/zexcavator, at a revision of October 2025.
   <https://github.com/zingolabs/zexcavator/tree/9912ac9ffe76961b922e923b690ba3cd17d139a9>
+- <a id="ref-zf-frost"></a>[zf-frost] Zcash Foundation, December 2026. FROST on Zcash: Stop New
+  Deployments and Move Funds Out of FROST
+  Multisigs. <https://zfnd.org/frost-on-zcash-stop-new-deployments-and-move-funds-out-of-frost-multisigs/>

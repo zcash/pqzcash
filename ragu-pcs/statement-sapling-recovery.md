@@ -104,7 +104,7 @@ $$
     \mathsf{ask_{par}}, \mathsf{nsk_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
     \mathsf{ovk_{par}}, \mathsf{dk_{par}}, \mathsf{c_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}, \\
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
-    \mathsf{ask} \!\!\!\!&{\small ⦂}\; \mathbb{F}_{r_{\mathbb{J}}}, \\
+    \mathsf{ask} \!\!\!\!&{\small ⦂}\; \mathbb{F}^{\ast}_{r_{\mathbb{J}}}, \\
     \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sapling}}^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
     \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\mathsf{MerkleRehashDepth^{Sapling}}}-1 \}^{[2]}, \\
     \mathsf{pre\_nk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
@@ -185,6 +185,8 @@ negative.
 
 The types carry some of the conditions. Each $\mathsf{epk}_i$ and each $\mathsf{pre\_nk}_i$ is in
 $\mathbb{J}$, so the statement checks that it is a point of the curve. Each value is in its range.
+$\mathsf{ask}$ is not zero, so $\mathsf{ak}$ is a point of the subgroup of prime order other than
+the identity.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
@@ -424,17 +426,24 @@ graph BT
   parent's key: a child's $\mathsf{ask}$ is its parent's plus a hash output. So the key binding is a
   proof of one of the two derivations. A statement at or under the [pre-quantum spend
   limit](#the-pre-quantum-spend-limit) is excepted from it.
+- **$\mathsf{ask}$ is not zero**, as in § 4.2.2 of the protocol specification. So $\mathsf{ak}$ is a
+  point of the subgroup of prime order other than the identity. That is what § 5.6.3.3 of the
+  specification requires of a full viewing key's $\mathsf{ak}$, and what the Spend statement's check
+  that $\mathsf{ak}$ is not of small order gives. The security argument does not need it. The
+  identity is well defined as a RedJubjub key, and $\mathsf{ak}$ is in elliptic curve arithmetic
+  only where it is derived.
 - **$\mathsf{nk}$ is not derived.** The statement does not derive an input's $\mathsf{nk}_i$, and
   does not require an $\mathsf{nsk}$ for it. Balance does not need more: an input's address fixes
   its $\mathsf{ivk}_i$, and so $\mathsf{ak}{\star}$ and $\mathsf{nk}{\star}_i$, as under
   [Balance](#notes-that-a-receiver-would-reject). Spend authority does not need more either. A
   holder of the full viewing key, or of the proof authorizing key, does not have a derivation of
   $\mathsf{ask}$. A discrete-logarithm-breaking adversary could find $\mathsf{nsk}$ from
-  $\mathsf{nk}$, so a condition on $\mathsf{nsk}$ would not exclude anybody. Spendability is another
-  matter: a free $\mathsf{nk}$ is one of the things that a roadblock by an input of value zero would
-  use. That is why such an input does not reveal a nullifier. This also has the advantage of
-  removing the complexity that would otherwise be needed to account for [derivation of internal
-  spending keys](https://zips.z.cash/zip-0032#deriving-a-sapling-internal-spending-key).
+  $\mathsf{nk}$, so a condition on $\mathsf{nsk}$ would not exclude anybody. This also has the
+  advantage of removing the complexity that would otherwise be needed to account for [derivation of
+  internal spending keys](https://zips.z.cash/zip-0032#deriving-a-sapling-internal-spending-key).
+
+  Spendability is another matter: a free $\mathsf{nk}$ is one of the things that a roadblock by an
+  input of value zero would use. That is why such an input does not reveal a nullifier.
 - **$\mathsf{nk}$ is in the subgroup.** The Spend statement's $\mathsf{nk}$ is
   $[\mathsf{nsk}]\, \mathcal{H}^{\mathsf{Sapling}}$, which can be any point of the subgroup of prime
   order. This statement accepts the same points. The auxiliary input $\mathsf{pre\_nk}_i$ is checked
@@ -603,22 +612,13 @@ The counts are first ones, and several rest on choices that are not final:
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
   two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
   to be derived; the selection of $\mathsf{rcm}$ by the lead byte; the selection of the nullifier's
-  personalization by whether the value is zero; and the check that a note from before Canopy has
-  $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
+  personalization by whether the value is zero; the check that $\mathsf{ask}$ is not zero; and the
+  check that a note from before Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
 
 ## What is not settled
 
 - **The number of inputs.** Two is the IronwoodJoinSplit's, taken here so that the statements can be
   compared. It has not been decided for recovery.
-- **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
-  lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
-- **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does
-  not have the parent's key or the wallet's seed, and the key is a [lone
-  key](recovery-security.md#witnessed-keys-and-lone-keys). Such a holder has $\mathsf{ask}$, and
-  can spend in a statement that takes at most the [pre-quantum spend
-  limit](#the-pre-quantum-spend-limit) out of the pool in total. A note of more value than the limit
-  cannot be spent in this way. Neither can the notes of a key that is shared so that its parties do
-  not hold $\mathsf{ask}$ in one place.
 - **The policy for the limit.** How consensus sets the limit for each statement is open. The
   policy has to bound the value that leaves the pool in this way over time. It should keep one
   spender from crowding out the others, and it could give a larger note its turn.
@@ -632,8 +632,14 @@ The counts are first ones, and several rest on choices that are not final:
   its hash, and the ChaCha permutation modelled directly, since an adversary knows and can influence
   the key. Before any argument, more attempts to break the mechanism.
 - **Small-order points.** The Spend statement checks that $\mathsf{g_d}$ and $\mathsf{ak}$ are not
-  of small order. What this statement needs of $\mathsf{epk}$, $\mathsf{g_d}$, and $\mathsf{ak}$ is
-  not worked out.
+  of small order. Here $\mathsf{ak}$ is not, since $\mathsf{ask}$ is not zero, and $\mathsf{g_d}$ is
+  not, since $\mathsf{DiversifyHash^{Sapling}}$ gives a point of the subgroup of prime order other
+  than the identity. What this statement needs of $\mathsf{epk}$ is not worked out.
+- **Should the lead byte be constrained to be consistent with $\mathsf{pos}$?** That is possible
+  because we know which positions are before and after Canopy activation. (In the "grace period", as
+  extended by wallet implementations at the time, both lead bytes can be allowed.) This constraint
+  does not appear to be necessary to the security argument, but it may act as defence-in-depth
+  against unmodelled attacks for notes created after Canopy.
 
 ## References
 
