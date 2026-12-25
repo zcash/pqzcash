@@ -11159,3 +11159,92 @@ These are sketches. No one has checked them, and none is decided.
    no ρ is made from the second slot's nullifier.
 8. The policy for the pre-quantum spend limit, and the arguments for the SaplingRecovery statement
    with it, as before.
+
+## 2026-12-25: the arguments reviewed, and what an input of value zero reveals
+
+### Decided (the user)
+
+- **A SaplingRecovery input of value zero reveals `PRF^nfSaplingDummy`**, which is
+  `PRF^nfSapling` with the BLAKE2s personalization "ZcashDnf". BLAKE2s is assumed to be
+  collision-resistant across personalizations, and in the random-oracle model the two are
+  independent oracles. Real Sapling notes of value zero exist. They are treated in the same way,
+  which does not matter.
+- **An OrchardRecovery input of value zero reveals `Extract_P([ψ] K^Orchard)`**, which leaves out
+  the commitment and `PRF^nfOrchard`. ψ is an element of the base field that is used as a scalar,
+  as in `DeriveNullifier`. The bias is of the order of `2^-168`, and is to be worked out when the
+  argument is formalized.
+- **The criteria for such a remedy.** A statement can still hide how many notes it spends. The
+  argument is as simple as possible. It is in the random-oracle model, with conventional assumptions
+  on the primitives and no additional heuristics. A straightforward lift to the quantum
+  random-oracle model is preferred. The bound is about `q / 2^125` or `q^2 / 2^250` classically. An
+  argument by claw-finding is acceptable, as ZIP 2005 has them, and nothing more complicated is.
+- **Rejected: lead byte `0x03` for an OrchardRecovery input of value zero.** Orchard never used
+  that lead byte, and it would put `H^rcm` in the circuit.
+- **The OrchardRecovery leaf's hash is confirmed** as its page has it:
+  `MerkleRehash^Orchard(LEAF_TAG, pos, cm || I2LEOSP_256(ρ) || ephemeralKey || C)`. So is the
+  IronwoodJoinSplit's: `MerkleRehash^Ironwood(LEAF_TAG, pos, cm || I2LEOSP_256(ρ))`.
+- **The anchoring form of the entry above is zcash/pqzcash#92.** Its second slot reveals what an
+  OrchardRecovery input of value zero reveals, made from a seed that is chosen afresh for each
+  statement, so one anchoring note serves any number of statements. If it is done, it is to be a
+  mode of the present circuits, so that such a spend cannot be told from another.
+- **A truncation in a statement is written `truncate_k`**, the protocol specification's notation.
+- **The Montgomery form for Jubjub's scalar multiplications is separate work.** The figures of
+  zcash/pqzcash#82 are from before the recovery statements lost their outputs. Its argument
+  stands.
+
+### What was done
+
+- **The OrchardRecovery page's argument for pinning the diversified base is completed.** It said
+  that with the base pinned, a note is a function of the key and the leaf. That needs every other
+  part of the note to be pinned as well. The page has a table of what fixes each part, and says
+  what a free part would give.
+- **The sketch of the security argument is corrected in the same places**, and in three smaller
+  ones. The ChaCha20 block is among the functions that it models. It names the two statements that
+  take a note by decrypting it. It gives a trial's probability for each pool.
+- **The two statements are changed for an input of value zero**, with the sketch's argument
+  against roadblocks. No figure of the model changes, since it does not count selections.
+
+### What was learnt
+
+These are sketches, and no one else has checked them.
+
+- **"One trial for each candidate key" needs every part of a note to be fixed by the key and the
+  leaf.** To an adversary that knows discrete logarithms, an Orchard commitment is a sum of terms:
+  one for each ten bits of the note's encoding, and one for `rcm`. For a given ρ the terms fall on
+  two sides. One side is made from `rseed` by the hashes: the terms of ψ and of `rcm`. The other
+  is made from the key, the diversified base, and the value. A free ρ, or a free part on the first
+  side alone, is one more trial for each value. A free part on the second side alone is a search
+  under Sinsemilla's hash. A free part on each side is a claw.
+- **An input of value zero was a way to block a Sapling note.** It does not need a path, so its
+  `nk`, its commitment's opening, and its position were free, and with lead byte `0x01` so was
+  `rcm`. A discrete-logarithm-breaking adversary with a recipient's `nk` could solve for the `rcm`
+  that opens a note's commitment as a note of value zero. With the note's position, that input would
+  reveal the note's nullifier. The Sapling protocol's Spend statement has the same exemption, and is
+  safe only while a commitment binds.
+- **A nullifier that is a hash and one that is a point fail differently.** A hash has to be hit by
+  reproducing its inputs. So one free scalar breaks it, and a domain of its own repairs it. A point
+  can be aimed at any target once logarithms are known. It is safe only where every term is a hash's
+  output, and a domain inside one term, or an added point, does not separate anything. ZIP 226's
+  split notes and the draft ZIP for Orchard balance proofs both keep the nullifier a sum in the
+  group, which separates domains only while discrete logarithms are hard.
+- **A bound for a claw needs only one of its two sides to be uniform.** The other side may have
+  any distribution. So such a bound needs no assumption about Sinsemilla's hash or the Pedersen
+  hash. Where a side is made from two kinds of query, as an address is from a key and a
+  diversifier, the bound in queries is a product of three counts.
+- **A trial matches with probability about `1/r` for Sapling and about `2/r` for Orchard.** A
+  Sapling leaf holds the u-coordinate, which determines a point of Jubjub's subgroup. An Orchard
+  leaf holds an x-coordinate, which two points share.
+- **The choice of personalization costs nothing in a circuit.** "ZcashDnf" differs from
+  "Zcash_nf" in one byte, and only in bits that are zero in the first and one in the second. So
+  the selected bits of the hash's initial state are the bit for a real input or its complement.
+
+### Next
+
+1. The pull request for the Lean sources, and the one in CompElliptic, as in the entry above.
+2. The Montgomery form in the model, and the figures of zcash/pqzcash#82.
+3. A measurement of Hinoki at a witness that pads to `2^19` or `2^20`. It is a benchmark.
+4. How many inputs a recovery statement takes, and the price of a transaction as a whole.
+5. Stale prose, as in the entry above.
+6. The bounds with their lift to a quantum adversary, and the bias of ψ as a scalar, when the
+   arguments are formalized.
+7. The policy for the pre-quantum spend limit, as before.
