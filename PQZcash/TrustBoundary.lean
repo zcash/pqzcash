@@ -1,5 +1,6 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
+import PQZcash.Fields.Binary128.Product
 import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
 import PQZcash.Hash.Blake3.Bytes
@@ -93,6 +94,10 @@ assert_axioms BF128Ghash.instFieldConcreteBF128Ghash
 assert_axioms BF128Ghash.toQuot_injective
 assert_axioms BF128Ghash.toQuot_add
 assert_axioms BF128Ghash.toQuot_mul
+-- A product of `F128` by nibbles (`PQZcash/Fields/Binary128/Product.lean`), which is faster under
+-- Lean's interpreter than CompPoly's and is the product of the field.
+assert_axioms PQZcash.Fields.F128.mulFast_eq
+assert_axioms PQZcash.Fields.F128.mulFast_eq_mul
 
 -- The Pallas base field is CompElliptic's `PallasBaseField`, the integers modulo this prime.
 assert_axioms CompElliptic.Fields.Pasta.PALLAS_BASE_is_prime
