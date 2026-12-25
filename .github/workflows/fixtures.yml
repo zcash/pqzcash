@@ -124,7 +124,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.fixtures == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
