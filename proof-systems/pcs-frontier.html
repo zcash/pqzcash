@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-0e368945.css">
+        <link rel="stylesheet" href="../custom-36fd9c38.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fcd0a4db.js";
+            window.path_to_searchindex_js = "../searchindex-ba4009bf.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1b79d2.js"></script>
+        <script src="../toc-c17c8261.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,7 +192,7 @@
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
   recursion. Two hash-based schemes are one proof with no accumulation: Hinoki, a measured prototype
   of BitZ with BEEP behind Halo 2's circuits, and Tanuki, an estimated variant of it with Kishu's
-  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/e493a44b132868302679b38ebb9707e176abfec9"><code>e493a44</code></a> of the model.</p>
+  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/53ca9360dda067e762ae4fdb73692cdda8c97bc2"><code>53ca936</code></a> of the model.</p>
 
   
 <div class="top">
@@ -251,9 +251,9 @@
         <option value="recovery_shared2">a transaction with 2 Ironwood recovery inputs under one key</option>
         <option value="recovery_shared4">a transaction with 4 Ironwood recovery inputs under one key</option>
         <option value="ironwood_joinsplit" selected="">an IronwoodJoinSplit: 2 Ironwood notes in under one key, 2 out</option>
-        <option value="sprout_to_ironwood">a SproutToIronwood: 2 Sprout notes in, 2 Ironwood notes out</option>
-        <option value="sapling_to_ironwood">a SaplingToIronwood: 2 Sapling notes in, 2 Ironwood notes out</option>
-        <option value="orchard_to_ironwood">an OrchardToIronwood: 2 Orchard notes in, 2 Ironwood notes out</option>
+        <option value="sprout_recovery">a SproutRecovery: 2 Sprout notes in</option>
+        <option value="sapling_recovery">a SaplingRecovery: 2 Sapling notes in</option>
+        <option value="orchard_recovery">an OrchardRecovery: 2 Orchard notes in</option>
         <option value="tachyon_zoodles1">a migration: 1 Tachyon recovery input, 1 Zoodles output</option>
         <option value="tachyon_zoodles4">a migration: 4 Tachyon recovery inputs, 1 Zoodles output</option>
         <option value="ironwood_zoodles1">a migration: 1 Ironwood recovery input, 1 Zoodles output</option>
@@ -608,8 +608,8 @@
 <li>an IronwoodJoinSplit, the default: two Ironwood notes in under one key, and two out;</li>
 
     
-<li>a SproutToIronwood, a SaplingToIronwood, or an OrchardToIronwood: two notes of that pool
-    in, and two Ironwood notes out;</li>
+<li>a SproutRecovery, a SaplingRecovery, or an OrchardRecovery: two notes of that pool
+    in;</li>
 
     
 <li>the Ironwood recovery circuit, or a transaction with four recovery inputs, or with two or
@@ -2721,7 +2721,7 @@
   
 <p><!--guard:window_choice_gains:e457c9-->Of
   the <!--fig:window_choice_apps-->18<!--/fig--> applications with such multiplications,
-  <!--fig:window_choice_wider_zk-->6<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
+  <!--fig:window_choice_wider_zk-->7<!--/fig--> take wider windows at their best configuration with zero knowledge, and gain
   up to <!--fig:window_choice_gain_zk_pct_max-->3.1<!--/fig-->% over the circuit's own windows. Without zero
   knowledge the gain is at most <!--fig:window_choice_gain_plain_pct_max-->6.0<!--/fig-->%. With zero knowledge the single recovery
   transaction keeps the circuit's own windows.<!--/guard--> Two recovery inputs proved separately
@@ -3232,7 +3232,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js" integrity="sha512-2yjH2FQFIKp1XQ8nSWes+7/zWAPc9qfDolxFGJV1BUO7/+YIAPh1jICUN6TaA+VVlfabERCqo1Hji0yYTFtDew==" crossorigin="anonymous"></script>
 <script src="pareto-data.js"></script>
 <script src="pareto.js"></script>
-<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/recovery-security.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/wallet-compatibility.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -3286,7 +3286,7 @@
 
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
-        <script src="../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../mermaid-init-b127a902.js"></script>
         <script src="../todo-550cf3bc.js"></script>
 
 

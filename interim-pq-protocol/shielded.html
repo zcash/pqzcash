@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../custom-0e368945.css">
+        <link rel="stylesheet" href="../custom-36fd9c38.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fcd0a4db.js";
+            window.path_to_searchindex_js = "../searchindex-ba4009bf.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1b79d2.js"></script>
+        <script src="../toc-c17c8261.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -202,18 +202,85 @@ to have shared spend authority.</p>
 <li>The <a href="shielded/ironwood-joinsplit.html">IronwoodJoinSplit statement</a> allows transfers within
 the Ironwood pool, two notes in and two out, by a variant of ZIP 2005’s Recovery Statement.</li>
 </ul>
-<p>Notes of the older pools are to be recovered into the Ironwood pool, each pool by a statement of
-its own. It has not been decided how many input notes each of these will spend. They are first
-drafts, not priced by the model, and none is analysed:</p>
+<p>Notes of the older pools are to be recovered, each pool by a statement of its own. A recovery
+statement spends notes and does not make any. It has not been decided how many input notes each of
+these will spend. They are first drafts, and none is analysed beyond <a href="shielded/recovery-security.html">a sketch of the security
+argument</a>:</p>
 <ul>
-<li>The <a href="shielded/orchard-recovery.html">OrchardToIronwood statement</a> uses Orchard’s derivations,
+<li>The <a href="shielded/orchard-recovery.html">OrchardRecovery statement</a> uses Orchard’s derivations,
 with a check of the note’s ciphertext.</li>
-<li>The <a href="shielded/sapling-recovery.html">SaplingToIronwood statement</a> takes a note from its
+<li>The <a href="shielded/sapling-recovery.html">SaplingRecovery statement</a> takes a note from its
 ciphertext, decrypted in the circuit, since a Pedersen commitment does not bind it.</li>
-<li>The <a href="shielded/sprout-recovery.html">SproutToIronwood statement</a> checks the JoinSplit
+<li>The <a href="shielded/sprout-recovery.html">SproutRecovery statement</a> checks the JoinSplit
 statement’s conditions for an input, which are all hashes.</li>
 </ul>
-<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/output-rho.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/toironwood-security.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+<h3 id="a-nullifier-is-accepted-once"><a class="header" href="#a-nullifier-is-accepted-once">A nullifier is accepted once</a></h3>
+<p>Each statement reveals a value for each of its inputs. That value is the nullifier of the note that
+the input spends, or what an input of value zero reveals in its place. Consensus accepts such a
+value once for a pool. It rejects a transaction where a value repeats within one statement or
+between two of them, or is already in the pool’s nullifier set.</p>
+<p>The statements rely on that rule. A statement does not require its two inputs’ nullifiers to differ.
+So without the rule, one note in both inputs would have its value counted twice.</p>
+<h3 id="a-proof-is-bound-to-its-transaction"><a class="header" href="#a-proof-is-bound-to-its-transaction">A proof is bound to its transaction</a></h3>
+<p>Each statement has <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">SigHash</span></span></span></span></span> as a primary input, and its proof is a signature of knowledge
+on it. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">SigHash</span></span></span></span></span> has to commit to every statement’s other primary inputs that the
+transaction holds: the anchors, the nullifiers, the new note commitments, and the pool balance
+values. A proof is authorizing data, so it is not itself committed to.</p>
+<p>So a proof verifies only in the transaction that it was made for. The statements rely on that, and a
+transaction that recovers relies on it most. Its recovery statement and its IronwoodJoinSplit do not
+share any witness. Without the binding, someone could take the recovery statement’s proof from a
+transaction, and pair it with an IronwoodJoinSplit of their own that makes notes for another
+recipient. The result would still balance. With the binding, that pairing has other note commitments
+and so another <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">SigHash</span></span></span></span></span>, and the recovery statement’s proof does not verify for it.</p>
+<h3 id="balance"><a class="header" href="#balance">Balance</a></h3>
+<p>Each statement reveals a pool balance value, the net value that leaves its pool. Consensus has two
+rules over those values, and both read public data only.</p>
+<ul>
+<li><strong>A transaction balances</strong>, by the v7 transaction format’s rule that a transaction’s value pool
+deltas sum to zero (<a href="https://zips.z.cash/zip-0248">ZIP 248</a>). What enters a transaction is the
+pool balance values of its statements, its block subsidy, and the value of its fee bundle. That
+equals what leaves it: the net value that it adds to the transparent pool, and the value that it
+removes from circulation. <code>Tx.Balances</code> in
+<a href="https://github.com/zcash/pqzcash/blob/main/PQZcash/Ledger/Balance.lean"><code>PQZcash/Ledger/Balance.lean</code></a>
+is that rule.</li>
+<li><strong>A pool’s balance does not go below zero</strong> (<a href="https://zips.z.cash/zip-0209">ZIP 209</a>). A shielded
+pool’s chain value pool balance is the net value that has entered it, by the balance values that
+transactions have revealed. So if a note of a closed pool could be counterfeited, no more value
+could leave that pool than entered it. The holders of the pool’s other notes would bear the loss,
+since their spends would be refused.</li>
+</ul>
+<p>How the transaction format gives a bundle its balance value from its statements’ values is not
+settled. The sum of the statements’ values is taken here.</p>
+<h3 id="when-each-statement-is-accepted"><a class="header" href="#when-each-statement-is-accepted">When each statement is accepted</a></h3>
+<p>The interim protocol’s statements are accepted from its activation. From that height consensus does
+not accept the earlier statements in any shielded pool. The JoinSplit statement has not been
+accepted since NU7. The Sapling protocol’s Spend and Output statements, and the Action statement in
+the Orchard pool, stop at activation if they have not stopped earlier. The Action statement stops in
+the Ironwood pool at activation.</p>
+<p>So from activation an Ironwood note is made only by an IronwoodJoinSplit, which enforces the
+derivations of ZIP 2005 for its outputs. The <a href="shielded/recovery-security.html#the-setting">security argument</a>
+assumes that nobody could find discrete logarithms while an earlier statement was accepted.</p>
+<h3 id="recovering-into-the-ironwood-pool"><a class="header" href="#recovering-into-the-ironwood-pool">Recovering into the Ironwood pool</a></h3>
+<p>A recovery statement reveals the value that it takes out of its pool, as that pool’s balance value.
+It does not make any note. In the interim protocol, every Ironwood note is made by an
+IronwoodJoinSplit.</p>
+<p>So a transaction that moves recovered value into the Ironwood pool has an IronwoodJoinSplit as well.
+Its inputs can have value zero, which need no Merkle path, and its outputs are the new notes. The
+two statements do not share any witness. They are tied by the transaction’s balance: the value that
+leaves the older pool pays for the value that enters the Ironwood pool. And each proof is <a href="#a-proof-is-bound-to-its-transaction">bound to
+the transaction</a>. One IronwoodJoinSplit makes two notes,
+however many notes the transaction recovers.</p>
+<p>That has three consequences:</p>
+<ul>
+<li><strong>An output’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0em;"></span><span class="mord text"><span class="mord">ρ</span></span></span></span></span> has one source.</strong> It is the nullifier of an input of the same
+IronwoodJoinSplit, and consensus accepts a nullifier of the Ironwood pool once. So two notes do
+not have the same <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0em;"></span><span class="mord text"><span class="mord">ρ</span></span></span></span></span>, as <a href="shielded/recovery-security.html#faerie-gold">the sketch of the security
+argument</a> says.</li>
+<li><strong>Nothing more is revealed.</strong> Even a statement that made the Ironwood notes itself would have to
+reveal the value that crosses between the pools.</li>
+<li><strong>A transaction that recovers has one more proof.</strong> That is the cost.</li>
+</ul>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/recovery-security.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/wallet-compatibility.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 
                     </main>
 
@@ -267,7 +334,7 @@ statement’s conditions for an input, which are all hashes.</li>
 
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
-        <script src="../mermaid-init-d0d5e6a7.js"></script>
+        <script src="../mermaid-init-b127a902.js"></script>
         <script src="../todo-550cf3bc.js"></script>
 
 

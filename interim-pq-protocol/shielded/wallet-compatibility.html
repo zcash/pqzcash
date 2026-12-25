@@ -1,0 +1,553 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Wallet Compatibility with the Recovery Statements - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../custom-36fd9c38.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../../searchindex-ba4009bf.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-c17c8261.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="wallet-compatibility-with-the-recovery-statements"><a class="header" href="#wallet-compatibility-with-the-recovery-statements">Wallet compatibility with the recovery statements</a></h1>
+<p>The recovery statements are the SproutRecovery, SaplingRecovery, and OrchardRecovery
+statements. Each ties a spend’s authority to a secret that a key is derived from by hashing. A key
+is a <a href="recovery-security.html#witnessed-keys-and-lone-keys"><em>witnessed key</em></a> where its holder has
+such a secret, and a <em>lone key</em> where the holder does not. As the statements stand, each serves
+witnessed keys. The SaplingRecovery statement also serves a lone key where its holder has
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>, in a statement that takes at most a
+<a href="sapling-recovery.html#the-pre-quantum-spend-limit">limit</a> out of the Sapling pool.
+Consensus sets the limit.</p>
+<p>So a wallet is compatible with a recovery statement when it left a user holding a witnessed key.
+This page surveys that, by wallet and by the kind of backup that the wallet makes. Most of it is
+about Sapling keys, which is where wallets differ most.</p>
+<p><a href="#spending-under-a-lone-sapling-key"><span class="title-ref">Spending under a lone Sapling key</span></a> says what a user can still
+do who was left with a lone Sapling key.</p>
+<p>The survey is a first reading of the wallets’ sources, at the revisions under
+<a href="#references">References</a>. It has not been checked with the wallets’ authors. It does not say how
+many notes each case holds, or how much value. <a href="#what-is-not-read"><span class="title-ref">What is not read</span></a> lists the
+gaps.</p>
+<h2 id="what-makes-a-key-witnessed"><a class="header" href="#what-makes-a-key-witnessed">What makes a key witnessed</a></h2>
+<p><strong>Sapling.</strong> The <a href="sapling-recovery.html">SaplingRecovery statement</a> derives
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span> in one of two ways. The first is from a spending key <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">sk</span></span></span></span></span>, as § 4.2.2 of
+the protocol specification <a href="#ref-zcash">[Zcash]</a> derives it. The second is one hardened step of
+ZIP 32 <a href="#ref-zip32">[ZIP-32]</a> from the extended spending key of a parent. The statement takes
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> as a witness. So a Sapling key is a witnessed key if and only if its holder has one of
+these:</p>
+<ul>
+<li>the spending key <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">sk</span></span></span></span></span>;</li>
+<li>the extended spending key of the key’s parent; or</li>
+<li>a seed, since a seed gives every key on the path below it.</li>
+</ul>
+<p>The path does not matter, provided that its last step is a hardened one. A note at an internal
+address is served by the same witness, since ZIP 32 derives an internal key with the same
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>.</p>
+<p><strong>Orchard.</strong> The <a href="orchard-recovery.html">OrchardRecovery statement</a> derives the keys from
+a spending key <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">sk</span></span></span></span></span>. ZIP 32 derives every Orchard key as an <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">sk</span></span></span></span></span>, so a key that a
+wallet made by ZIP 32 is a witnessed key.</p>
+<p><strong>Sprout.</strong> The <a href="sprout-recovery.html">SproutRecovery statement</a> hashes the spending key
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathsf">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">sk</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> to the paying key. A Sprout spending key is itself the secret, so it is a
+witnessed key.</p>
+<p><strong>Ironwood.</strong> The <a href="ironwood-joinsplit.html">IronwoodJoinSplit</a> is not a recovery statement,
+but it has the OrchardRecovery statement’s conditions for the keys. So what this page says of an
+Orchard key holds as well for a key of the Ironwood pool under the interim protocol.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Wallet</th><th>What the user kept</th><th>The key is</th></tr>
+</thead>
+<tbody>
+<tr><td>zcashd</td><td>the wallet file, or an export of the whole wallet</td><td>witnessed</td></tr>
+<tr><td>zcashd</td><td>the result of <code>z_exportkey</code> for an address</td><td>lone</td></tr>
+<tr><td>ZecWallet (full node)</td><td>the file from “Backup wallet.dat”</td><td>witnessed</td></tr>
+<tr><td>ZecWallet (full node)</td><td>the file from “Export All Private Keys”</td><td>lone</td></tr>
+<tr><td>ZecWallet Lite</td><td>the seed phrase, or the wallet file</td><td>witnessed</td></tr>
+<tr><td>ZecWallet Lite</td><td>the result of <code>export</code> for an address</td><td>lone</td></tr>
+<tr><td>ZecPaperWallet</td><td>an ordinary paper wallet</td><td>witnessed</td></tr>
+<tr><td>ZecPaperWallet</td><td>a vanity address</td><td>lone</td></tr>
+<tr><td>YWallet, Zkool</td><td>the seed phrase</td><td>witnessed</td></tr>
+<tr><td>Ledger device with the Zondax application</td><td>the device’s recovery phrase</td><td>witnessed</td></tr>
+<tr><td>a FROST wallet for Orchard or Ironwood notes</td><td>a share of a group’s key</td><td>lone</td></tr>
+<tr><td>any wallet</td><td>an extended spending key that was pasted in, without its source</td><td>lone</td></tr>
+</tbody>
+</table>
+</div>
+<p>A key keeps its kind when it moves. A lone key that one wallet exported is a lone key in every
+wallet that imports it.</p>
+<h2 id="what-a-lone-extended-spending-key-holds"><a class="header" href="#what-a-lone-extended-spending-key-holds">What a lone extended spending key holds</a></h2>
+<p>The most common type of lone key is a Sapling extended spending key that was exported by itself. By
+ZIP 32, such a key is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nsk</span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ovk</span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">dk</span></span></span></span></span>, and a chain
+code. The extended full viewing key of the same address is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span>,
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ovk</span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">dk</span></span></span></span></span>, and the same chain code. The two differ only by discrete logarithms.</p>
+<p>Compare a user who has only the extended spending key with a holder of the extended full viewing
+key. The first does not hold any hashed secret that the second lacks. Once discrete logarithms can
+be found, a statement’s conditions cannot tell the two apart. Both hold <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">dk</span></span></span></span></span> and
+the chain code, which a holder of the plain full viewing key or of an incoming viewing key does not
+have.</p>
+<p>A lone key spends by the Sapling protocol’s own Spend statement for as long as that statement is
+accepted. After that, it spends as the next section says.</p>
+<h2 id="spending-under-a-lone-sapling-key"><a class="header" href="#spending-under-a-lone-sapling-key">Spending under a lone Sapling key</a></h2>
+<p>The key binding of the SaplingRecovery statement does not serve a lone key. The statement has one
+facility that does, the <a href="sapling-recovery.html#the-pre-quantum-spend-limit">pre-quantum spend
+limit</a>. Consensus gives the statement a
+limit, and a statement that takes at most that value out of the Sapling pool does not have to derive
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>. It accepts any <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span> for the key’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span>, as the Sapling protocol’s
+Spend statement does.</p>
+<ul>
+<li><strong>What a user can spend.</strong> Notes in a statement that takes at most the limit out of the Sapling
+pool. The limit is on the statement’s total, over both of its inputs. The user needs
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>, which an extended spending key has.</li>
+<li><strong>What a user cannot spend.</strong> A note of more value than the limit. A note is spent whole, so it
+cannot be recovered in parts.</li>
+<li><strong>Which lone keys are not served at all.</strong> A key that is shared so that its parties do not hold
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span> in one place, as a distributed key generation leaves it. Its parties would have to
+reconstruct <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>.</li>
+<li><strong>How well a spend is protected.</strong> As the Sapling protocol protects it, and no better. The
+comparison in the section above is why. At or under the limit, a holder of the extended full
+viewing key who can find discrete logarithms meets the same conditions as the user. That is an
+accepted limitation. It holds for the notes of a witnessed key as well, in any statement at or
+under the limit.</li>
+<li><strong>What the limit can become.</strong> Consensus sets the limit, and a soft fork can lower it, down to
+zero. So the facility is not a promise that a lone key’s notes stay spendable.</li>
+</ul>
+<p>So the advice to a user with a lone Sapling key is the same as before: move the funds to the
+Ironwood pool while the Sapling protocol’s Spend statement is still accepted, which has no limit.</p>
+<h2 id="zcashd"><a class="header" href="#zcashd">zcashd</a></h2>
+<p>This is from zcashd’s source <a href="#ref-zcashd">[zcashd]</a>.</p>
+<ul>
+<li><strong>Release 2.0.0</strong> made a Sapling key from a random spending key, as § 4.2.2 of the protocol
+specification derives it. It did not create Sapling addresses on mainnet.</li>
+<li><strong>Release 2.0.1</strong> enabled Sapling on mainnet, with ZIP 32 keys at <code>m/32'/133'/k'</code> from the
+wallet’s seed. So on mainnet the wallet’s own Sapling keys have always been ZIP 32 keys.</li>
+<li><strong>From release 4.7.0</strong> the seed is a mnemonic phrase, and a legacy Sapling key is at
+<code>m/32'/133'/0x7FFFFFFF'/k'</code>.</li>
+<li><strong>An export of the whole wallet</strong>, by <code>z_exportwallet</code> or <code>dumpwallet</code>, has the seed. The wallet
+file has it too. Either gives the ZIP 32 derivation its witness.</li>
+<li><strong><code>z_exportkey</code></strong> gives the extended spending key of one address, without the parent’s key. It
+refuses a unified address.</li>
+<li><strong>A key that the wallet imported</strong> stands alone in it.</li>
+<li><strong>A unified account</strong> sends its Sapling change to an address of the account’s internal key. The
+statement serves such a note with the account’s own derivation of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span>.</li>
+</ul>
+<h2 id="zecwallets-full-node-wallet"><a class="header" href="#zecwallets-full-node-wallet">ZecWallet’s full-node wallet</a></h2>
+<p>This is from the wallet’s source at three of its tags, and from the notes of its 107 releases
+<a href="#ref-zecwallet">[zecwallet]</a>.</p>
+<ul>
+<li><strong>Every key is zcashd’s.</strong> At each of those tags the wallet makes a Sapling address by
+<code>z_getnewaddress</code>, and exports and imports keys by <code>z_exportkey</code> and <code>z_importkey</code>. It does not
+generate a key itself. It has embedded a zcashd since release 0.3.0, of November 2018.</li>
+<li><strong>“Export All Private Keys” does not export the seed.</strong> It lists the wallet’s addresses and calls
+<code>z_exportkey</code> for each one. So the file that it saves has an extended spending key for each
+Sapling address, and each of those is a lone key.</li>
+<li><strong>“Backup wallet.dat” copies zcashd’s wallet file</strong>, which has the seed.</li>
+<li><strong>An imported key</strong> is given to zcashd, where it stands alone.</li>
+</ul>
+<h2 id="zecwallet-lite"><a class="header" href="#zecwallet-lite">ZecWallet Lite</a></h2>
+<p>This is from the wallet’s library, at the head of its master branch
+<a href="#ref-zecwallet-light-cli">[zecwallet-light-cli]</a>. The application that uses the library was not
+read.</p>
+<ul>
+<li><strong>The wallet’s seed</strong> is 32 random bytes, which a BIP 39 phrase of 24 words encodes. The seed for
+ZIP 32 is that phrase’s BIP 39 seed, with an empty passphrase.</li>
+<li><strong>Each Sapling address</strong> has its key at <code>m/32'/133'/k'</code>, so the phrase gives the ZIP 32 derivation
+its witness. The <code>seed</code> command shows the phrase, and the wallet file holds the seed.</li>
+<li><strong>The <code>export</code> command</strong> gives the extended spending key of an address, and not the seed. A user
+who kept only that key has a lone key.</li>
+<li><strong>The <code>import</code> command</strong> takes a spending key from elsewhere. The wallet file marks such a key as
+imported, and it stands alone.</li>
+</ul>
+<h2 id="zecpaperwallet"><a class="header" href="#zecpaperwallet">ZecPaperWallet</a></h2>
+<p>This is from the tool’s source at five of its tags <a href="#ref-zecpaperwallet">[zecpaperwallet]</a>.</p>
+<ul>
+<li><strong>An ordinary paper wallet</strong> has the key of each Sapling address at <code>m/32'/133'/k'</code>, from a seed
+of 32 random bytes. The JSON output, the PDF, and the web page each give the seed and the path
+beside the extended spending key. So a paper wallet that was kept whole holds a witnessed key.</li>
+<li><strong>A vanity address of release 0.4</strong> has its key at <code>m/i</code>, a non-hardened child of a master key,
+for the first <code>i</code> that gives the prefix. The master key’s seed is random, and it is not output.
+Release 0.4 was the latest release for two days in June 2019.</li>
+<li><strong>A vanity address from release 0.5 on</strong> takes the key at <code>m/32'/133'/0'</code> from a random seed. It
+replaces that key’s diversifier key by one that it makes from another seed, which is the seed
+that it searches for the prefix. It does not output either seed.</li>
+</ul>
+<p>A vanity address’s key is a lone key in both cases: the output is the address and the extended
+spending key. A key from release 0.4 would not be served even with its parent’s key, since the
+statement’s ZIP 32 step is a hardened one.</p>
+<h2 id="ywallet"><a class="header" href="#ywallet">YWallet</a></h2>
+<p>This is from the wallet’s library, at the head of its master branch
+<a href="#ref-zcash-sync">[zcash-sync]</a>. The repository has later work on other branches, which was not
+read.</p>
+<ul>
+<li><strong>An account from a seed phrase</strong> has its Sapling key at <code>m/32'/133'/a'</code>, for the account’s index
+<code>a</code>. The account’s backup holds the phrase and the index.</li>
+<li><strong>The backup also holds the account’s extended spending key</strong>, and the wallet gives that key out
+by itself too. A user who kept only that key has a lone key.</li>
+<li><strong>An account from a pasted extended spending key</strong> does not have a seed, and its backup is that
+key.</li>
+</ul>
+<h2 id="zkool"><a class="header" href="#zkool">Zkool</a></h2>
+<p>This is from the wallet’s source at the head of its main branch <a href="#ref-zkool">[zkool]</a>.</p>
+<ul>
+<li><strong>An account from a seed phrase</strong> has its Sapling key at <code>m/32'/133'/a'</code>.</li>
+<li><strong>A pasted extended spending key</strong> is accepted, and such an account does not have a seed.</li>
+<li><strong>An account of a Ledger device that ran the Zondax application</strong> is restored from the device’s
+recovery phrase, as the next section describes.</li>
+</ul>
+<h2 id="ledger-devices"><a class="header" href="#ledger-devices">Ledger devices</a></h2>
+<p>This is from the Zondax application for Ledger devices <a href="#ref-ledger-zcash">[ledger-zcash]</a>.</p>
+<ul>
+<li><strong>The application does not use the device’s seed as ZIP 32’s seed.</strong> It derives an Ed25519 key
+from the device’s seed at the fixed path <code>m/44'/133'/0'/0'/0'</code>, and takes 32 bytes of that key as
+the seed for ZIP 32.</li>
+<li><strong>A Sapling key is then at <code>m/32'/133'/a'</code>.</strong> The application refuses an account index that is
+not hardened.</li>
+</ul>
+<p>So the key is one hardened step below a parent, which is what the statement needs, and the parent’s
+key does not leave the device. The device’s recovery phrase gives that key, by the same derivation
+in software, and Zkool does that derivation. A proof for such a key therefore needs the recovery
+phrase to be entered outside the device.</p>
+<h2 id="frost-wallets"><a class="header" href="#frost-wallets">FROST wallets</a></h2>
+<p>A FROST group signs with a key <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> that comes out of a distributed key generation. The
+group does not have a spending key that <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> is derived from. The OrchardRecovery
+statement and the IronwoodJoinSplit both derive <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> from a spending key, so a group’s key
+is a lone key for both.</p>
+<p>ZIP 2005 <a href="#ref-zip2005">[ZIP-2005]</a> has a derivation for FROST groups, with
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathsf">use_qsk</span></span></span></span></span> true. In that derivation <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">rivk</span></span></span></span></span> is hashed from a key <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span> that
+the group’s members hold, and ZIP 2005’s Recovery Statement has a branch for such keys. The interim
+protocol’s statements, as their pages have them, do not have that branch.</p>
+<p><a href="https://github.com/zcash/pqzcash/issues/49">zcash/pqzcash#49</a> lists the wallets that have released
+FROST groups, and asks for the branch. The <a href="https://github.com/zcash/pqzcash/issues/49#issuecomment-7879162707">answer
+there</a> is that support for such
+keys will probably not be in the interim protocol at first. Funds that are in a FROST group when
+that protocol is deployed would then likely be frozen, and lost. The same goes for funds that are in
+one if the Ironwood pool has to be frozen in an emergency. So the recommendation is to move funds
+out of FROST groups now, to an ordinary Ironwood account or to a post-quantum transparent address,
+and not to deploy FROST any further. The Zcash Foundation recommends the same
+<a href="#ref-zf-frost">[zf-frost]</a>.</p>
+<p>The wallets are these, with one library. Of the wallets, only Zkool’s source was read for this page
+<a href="#ref-zkool">[zkool]</a>. The rest is as that issue and
+<a href="https://github.com/zcash/zips/pull/1459">zcash/zips#1459</a> report it.</p>
+<ul>
+<li><strong>Zkool.</strong> In the two earlier versions of its key generation, a group takes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> and
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">rivk</span></span></span></span></span> from an account’s spending key, and only <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> is the group’s. Zkool’s
+documentation says that notes at such an address are not quantum recoverable. Since release
+6.35.0, of October 2026, a new group has the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathsf">use_qsk</span></span></span></span></span> derivation, and the wallet offers
+an older group an upgrade.</li>
+<li><strong>frost-zec and OpenPGP Wallet</strong> have the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathsf">use_qsk</span></span></span></span></span> derivation, OpenPGP Wallet since
+release 2.16.0, of November 2026.</li>
+<li><strong>Zafe</strong> has the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathsf">use_qsk</span></span></span></span></span> derivation in its mainnet builds.</li>
+<li><strong>Konclave</strong> is a FROST vault that signs spends of the Ironwood pool on mainnet. Its developer
+reports that its vaults do not have keys of the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathsf">use_qsk</span></span></span></span></span> derivation. Since release
+0.27.3, of December 2026, the app does not create a new vault or join one.</li>
+<li><strong>Vultisig’s library</strong> <a href="#ref-frost-zcash">[frost-zcash]</a> is for Sapling keys. It is reported to
+be an experimental prototype that was not used in any wallet. Its distributed key generation makes
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span> a shared secret and takes the key’s other parts at random. So a key from it would
+be a lone key, with parties that do not hold <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ask</span></span></span></span></span> in one place.</li>
+</ul>
+<p>A lone key of the Orchard pool or the Ironwood pool cannot be recovered by another route. The
+statements need the keys derived from a spending key, since Orchard’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">Commi</span><span class="mord"><span class="mord mathsf">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">ivk</span></span></span></span></span></span></span></span></span></span></span></span></span> does
+not bind them against a discrete-logarithm-breaking adversary, as the
+<a href="orchard-recovery.html#why-each-condition-is-there">OrchardRecovery page</a> explains.</p>
+<h2 id="notes-sent-out-of-band"><a class="header" href="#notes-sent-out-of-band">Notes sent out of band</a></h2>
+<p>The SaplingRecovery and OrchardRecovery statements take a note from its ciphertext on the chain,
+which is the ciphertext to the note’s recipient. They do not use the outgoing ciphertext. A wallet
+can also be given a note in another way, with a ciphertext on the chain that does not encrypt the
+note to the recipient’s key. The earlier protocols could spend such a note, since their statements
+do not read a ciphertext. The recovery statements cannot, whatever the key is. This page does not
+survey which wallets were given notes in that way.</p>
+<h2 id="recovery-tools-and-the-interchange-format"><a class="header" href="#recovery-tools-and-the-interchange-format">Recovery tools and the interchange format</a></h2>
+<p>Three projects read old wallets. What they accept shows which kinds of backup users are known to
+hold.</p>
+<ul>
+<li><strong>Argos</strong> is a recovery tool, and it does not make keys <a href="#ref-argos">[argos]</a>. It accepts a
+seed phrase of ZecWallet Lite, a ZecWallet Lite wallet file, a zcashd wallet file, and a Sapling
+extended spending key as a string. Its documentation says of the last kind that the string is the
+whole of what such a user has. It names <code>z_exportkey</code>, zcashd’s wallet tool, and a paper backup
+as the places that such a string comes from.</li>
+<li><strong>ZeWIF</strong> is an interchange format for wallet data <a href="#ref-zewif">[zewif]</a>. By its README, it
+keeps seeds in a secret store. For each key it records where the key came from. A derived key has
+the fingerprint of its seed and its ZIP 32 derivation, and an imported key is marked as imported.
+So a witnessed key stays a witnessed key when a wallet is moved through the format with its secret
+store, and an imported key stays marked as imported. A companion project converts a zcashd wallet
+file to the format <a href="#ref-zewif-zcashd">[zewif-zcashd]</a>.</li>
+<li><strong>ZExCavator</strong> recovers funds from ZecWallet Lite wallet files, and builds on ZeWIF
+<a href="#ref-zexcavator">[zexcavator]</a>.</li>
+</ul>
+<h2 id="what-is-not-read"><a class="header" href="#what-is-not-read">What is not read</a></h2>
+<ul>
+<li>YWallet’s later branches.</li>
+<li>The applications of YWallet and of ZecWallet Lite, as distinct from their libraries.</li>
+<li>The zcashd that ZecWallet embeds, which is a build of the wallet’s author. Whether its wallet code
+is zcashd’s own was not checked.</li>
+<li>The sources of the FROST wallets other than Zkool’s.</li>
+<li>The sources of ZeWIF and of ZExCavator, beyond their READMEs.</li>
+<li>Every wallet that this page does not name.</li>
+</ul>
+<p>How much a holder of a lone Sapling key can spend depends on the policy for the limit, which is
+open, as the <a href="sapling-recovery.html#what-is-not-settled">SaplingRecovery page</a> says.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a id="ref-zcash"></a>[Zcash] Daira-Emma Hopwood, Sean Bowe, Taylor Hornby, Nathan Wilcox. Zcash
+Protocol Specification. <a href="https://zips.z.cash/protocol/protocol.pdf">https://zips.z.cash/protocol/protocol.pdf</a></li>
+<li><a id="ref-zip32"></a>[ZIP-32] Jack Grigg, Daira-Emma Hopwood. ZIP 32: Shielded Hierarchical
+Deterministic Wallets. <a href="https://zips.z.cash/zip-0032">https://zips.z.cash/zip-0032</a></li>
+<li><a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
+Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2005</a></li>
+<li><a id="ref-zecwallet-light-cli"></a>[zecwallet-light-cli] adityapk00/zecwallet-light-cli, at a
+revision of September 2022.
+<a href="https://github.com/adityapk00/zecwallet-light-cli/tree/fd5d11f0f28e0f1628ea8fdad0cce16d50e6bb98">https://github.com/adityapk00/zecwallet-light-cli/tree/fd5d11f0f28e0f1628ea8fdad0cce16d50e6bb98</a></li>
+<li><a id="ref-zcashd"></a>[zcashd] zcash/zcash, at its tags v2.0.0, v2.0.1, v4.7.0, and v6.20.0.
+<a href="https://github.com/zcash/zcash/tree/v6.20.0">https://github.com/zcash/zcash/tree/v6.20.0</a></li>
+<li><a id="ref-zecwallet"></a>[zecwallet] ZcashFoundation/zecwallet, at its tags v0.2.7, v0.3.0, and
+0.7.9. <a href="https://github.com/ZcashFoundation/zecwallet/tree/0.7.9">https://github.com/ZcashFoundation/zecwallet/tree/0.7.9</a></li>
+<li><a id="ref-zecpaperwallet"></a>[zecpaperwallet] adityapk00/zecpaperwallet, at its tags 0.1, 0.4,
+0.5, 0.6, and v1.2. <a href="https://github.com/adityapk00/zecpaperwallet/tree/v1.2">https://github.com/adityapk00/zecpaperwallet/tree/v1.2</a></li>
+<li><a id="ref-zcash-sync"></a>[zcash-sync] hhanh00/zcash-sync, at a revision of March 2023.
+<a href="https://github.com/hhanh00/zcash-sync/tree/d91b60309b9b414ad5359ae3da4407b8abe234df">https://github.com/hhanh00/zcash-sync/tree/d91b60309b9b414ad5359ae3da4407b8abe234df</a></li>
+<li><a id="ref-zkool"></a>[zkool] hhanh00/zkool2, at a revision of December 2026.
+<a href="https://github.com/hhanh00/zkool2/tree/f90193b58fdf5e4b8f0e3dd4be2f931fa865fddf">https://github.com/hhanh00/zkool2/tree/f90193b58fdf5e4b8f0e3dd4be2f931fa865fddf</a></li>
+<li><a id="ref-ledger-zcash"></a>[ledger-zcash] Zondax/ledger-zcash, at a revision of February 2025.
+<a href="https://github.com/Zondax/ledger-zcash/tree/d8c549c55a2f9c8e13ae50eca3212301034c142d">https://github.com/Zondax/ledger-zcash/tree/d8c549c55a2f9c8e13ae50eca3212301034c142d</a></li>
+<li><a id="ref-frost-zcash"></a>[frost-zcash] vultisig/frost-zcash, at a revision of March 2026.
+<a href="https://github.com/vultisig/frost-zcash/tree/f873ddbaf340edf09ce222944d60dc712bbea39e">https://github.com/vultisig/frost-zcash/tree/f873ddbaf340edf09ce222944d60dc712bbea39e</a></li>
+<li><a id="ref-argos"></a>[argos] sovright/argos, at a revision of December 2026.
+<a href="https://github.com/sovright/argos/tree/eed625cf4674a667bcffc1c680ca2dde870ec518">https://github.com/sovright/argos/tree/eed625cf4674a667bcffc1c680ca2dde870ec518</a></li>
+<li><a id="ref-zewif"></a>[zewif] zcash/zewif, at a revision of July 2026.
+<a href="https://github.com/zcash/zewif/tree/e669634a816a19871a48af1f54bc31be8dc14fb7">https://github.com/zcash/zewif/tree/e669634a816a19871a48af1f54bc31be8dc14fb7</a></li>
+<li><a id="ref-zewif-zcashd"></a>[zewif-zcashd] zcash/zewif-zcashd, at a revision of December 2026.
+<a href="https://github.com/zcash/zewif-zcashd/tree/d9df0320a1180ee2e58cf8b5b37d5d955e31534b">https://github.com/zcash/zewif-zcashd/tree/d9df0320a1180ee2e58cf8b5b37d5d955e31534b</a></li>
+<li><a id="ref-zexcavator"></a>[zexcavator] zingolabs/zexcavator, at a revision of October 2025.
+<a href="https://github.com/zingolabs/zexcavator/tree/9912ac9ffe76961b922e923b690ba3cd17d139a9">https://github.com/zingolabs/zexcavator/tree/9912ac9ffe76961b922e923b690ba3cd17d139a9</a></li>
+<li><a id="ref-zf-frost"></a>[zf-frost] Zcash Foundation, December 2026. FROST on Zcash: Stop New
+Deployments and Move Funds Out of FROST
+Multisigs. <a href="https://zfnd.org/frost-on-zcash-stop-new-deployments-and-move-funds-out-of-frost-multisigs/">https://zfnd.org/frost-on-zcash-stop-new-deployments-and-move-funds-out-of-frost-multisigs/</a></li>
+</ul>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/recovery-security.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/wallet-compatibility.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../interim-pq-protocol/shielded/recovery-security.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../formal-verification.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../interim-pq-protocol/shielded/recovery-security.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../formal-verification.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../mermaid-eefea253.min.js"></script>
+        <script src="../../mermaid-init-b127a902.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
