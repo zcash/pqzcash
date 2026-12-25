@@ -291,10 +291,12 @@ same pool.
 - **In the Sapling pool**, a nullifier is a hash of the nullifier key and of a point made from the
   commitment and the position. The statement does not tie the nullifier key to the spender, and a
   full viewing key holds it. So the argument has to be about the point. Two notes in leaves have two
-  points, as under [SaplingRecovery](#saplingrecovery). **For an input of value zero the argument
-  fails.** A discrete-logarithm-breaking adversary that has a recipient's nullifier key can give
-  such an input the nullifier of the recipient's note, as [the statement's
-  page](statement-sapling-recovery.md#what-is-not-settled) describes. That is open.
+  points, as under [SaplingRecovery](#saplingrecovery). An input of value zero is not in a leaf, and
+  its nullifier key, its commitment's opening, and its position are the spender's to choose. So it
+  does not reveal a nullifier. It reveals the output of the same hash under another personalization,
+  as [the statement's page](statement-sapling-recovery.md#why-each-condition-is-there) explains.
+  BLAKE2s under two personalizations is modelled as two independent random oracles. So that value
+  equals a given nullifier with probability $2^{-256}$ for each query.
 
 ## What is not argued
 

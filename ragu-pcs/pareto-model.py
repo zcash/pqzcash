@@ -4326,6 +4326,9 @@ def sprout_recovery_cost(field, hp):
 #   hash is a message of the tree's hash, with as many compressions as that hash needs.
 #
 # The path is the model's frozen tree from that leaf.
+#
+# An input of value zero reveals the nullifier's hash under another personalization. That
+# selection is not counted: it sets constant bits of the hash's initial state from one bit.
 SAPLING_NOTE_COMMIT_BITS = 6 + 2 * 256 + 64
 SAPLING_PEDERSEN_CHUNKS = ceil_div(SAPLING_NOTE_COMMIT_BITS, PEDERSEN_CHUNK_BITS)
 SAPLING_PEDERSEN_SEGMENTS = ceil_div(SAPLING_PEDERSEN_CHUNKS, 63)

@@ -65,13 +65,15 @@ closing a pool has to mean](recovery-security.md#what-closing-a-pool-has-to-mean
 
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash). The key
 derivation is that of its § 4.2.2, or ZIP 32's [\[ZIP-32\]](#ref-zip32).
-$\mathsf{Derive\_rcm^{Sapling}}$ is as ZIP 2005 [\[ZIP-2005\]](#ref-zip2005) defines it. The
-auxiliary input $\mathsf{derivation}$ says which, and its values $\textsf{ZIP32}$ and
-$\textsf{PROTOCOL\_SPEC\_422}$ are encoded as 0 and 1. Inputs are indexed by $i \in \{0, 1\}$. Each
-input has its own $\mathsf{nk}_i$, so that an input can be a note at an external address or at an
-internal one, which ZIP 32 derives for a wallet's internal transfers, such as change. The statement
-does not have any outputs. The value that it takes out of the pool is public. Where that value goes
-into the Ironwood pool, an IronwoodJoinSplit in the same transaction [makes the notes that receive
+$\mathsf{Derive\_rcm^{Sapling}}$ is as ZIP 2005 [\[ZIP-2005\]](#ref-zip2005) defines it.
+$\mathsf{PRF^{nfSaplingDummy}}$ is $\mathsf{PRF^{nfSapling}}$ with the BLAKE2s personalization
+$\texttt{“ZcashDnf”}$ in place of $\texttt{“Zcash\_nf”}$. The auxiliary input $\mathsf{derivation}$
+says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$ are encoded as 0 and
+1. Inputs are indexed by $i \in \{0, 1\}$. Each input has its own $\mathsf{nk}_i$, so that an input
+can be a note at an external address or at an internal one, which ZIP 32 derives for a wallet's
+internal transfers, such as change. The statement does not have any outputs. The value that it takes
+out of the pool is public. Where that value goes into the Ironwood pool, an IronwoodJoinSplit in the
+same transaction [makes the notes that receive
 it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
 the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
 commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
@@ -163,7 +165,10 @@ $$
 \wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sapling}} \\
 \qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
 \wedge\; \text{let } \text{ρ}{\star}_i = \mathsf{repr}_{\mathbb{J}}\big(\mathsf{MixingPedersenHash}(\mathsf{cm}^{\mathsf{old}}_i, \mathsf{pos}_i)\big) \\
-\wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{PRF^{nfSapling}_{nk{\star}_\mathit{i}}}(\text{ρ}{\star}_i)
+\wedge\; \mathsf{nf}^{\mathsf{old}}_i = \begin{cases}
+  \mathsf{PRF^{nfSapling}_{nk{\star}_\mathit{i}}}(\text{ρ}{\star}_i), &\text{if } \mathsf{v}^{\mathsf{old}}_i \neq 0 \\
+  \mathsf{PRF^{nfSaplingDummy}_{nk{\star}_\mathit{i}}}(\text{ρ}{\star}_i), &\text{otherwise}
+\end{cases}
 \;\}
 \end{array}
 $$
@@ -183,6 +188,11 @@ $\mathbb{J}$, so the statement checks that it is a point of the curve. Each valu
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
+
+For an input of value zero, $\mathsf{nf}^{\mathsf{old}}_i$ is not the nullifier of a note. It is a
+value of another domain, for the reason under [Why each condition is
+there](#why-each-condition-is-there). Consensus treats it as a nullifier, since a statement does not
+show which of its inputs have value zero.
 
 ## The pre-quantum spend limit
 
@@ -263,7 +273,9 @@ The first diagram is of one input. It starts from $\mathsf{ak}$, which the secon
 The $\mathsf{Sapling}$ superscripts on $\mathsf{Derive\_rcm^{Sapling}}$ and
 $\mathsf{MerkleLeafHash^{Sapling}}$ are omitted. $\mathsf{Derive\_rcm^{Sapling}}$ takes the note's
 lead byte as well, which is not drawn: where the lead byte is $\mathtt{0x01}$, the plaintext's
-$\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence).
+$\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence). The diagram is of an input of
+value other than zero. An input of value zero has $\mathsf{PRF^{nfSaplingDummy}}$ in place of
+$\mathsf{PRF^{nfSapling}}$, and its path is not checked.
 
 ```mermaid
 graph BT
@@ -419,10 +431,10 @@ graph BT
   holder of the full viewing key, or of the proof authorizing key, does not have a derivation of
   $\mathsf{ask}$. A discrete-logarithm-breaking adversary could find $\mathsf{nsk}$ from
   $\mathsf{nk}$, so a condition on $\mathsf{nsk}$ would not exclude anybody. Spendability is another
-  matter: a free $\mathsf{nk}$ is one of the things that [a roadblock by an input of value
-  zero](#what-is-not-settled) uses. This also has the advantage of removing the complexity that
-  would otherwise be needed to account for [derivation of internal spending
-  keys](https://zips.z.cash/zip-0032#deriving-a-sapling-internal-spending-key).
+  matter: a free $\mathsf{nk}$ is one of the things that a roadblock by an input of value zero would
+  use. That is why such an input does not reveal a nullifier. This also has the advantage of
+  removing the complexity that would otherwise be needed to account for [derivation of internal
+  spending keys](https://zips.z.cash/zip-0032#deriving-a-sapling-internal-spending-key).
 - **$\mathsf{nk}$ is in the subgroup.** The Spend statement's $\mathsf{nk}$ is
   $[\mathsf{nsk}]\, \mathcal{H}^{\mathsf{Sapling}}$, which can be any point of the subgroup of prime
   order. This statement accepts the same points. The auxiliary input $\mathsf{pre\_nk}_i$ is checked
@@ -464,6 +476,22 @@ graph BT
 - **The nullifier** is the Sapling pool's own, in the pool's own nullifier set, so that a note spent
   before the pool was closed to note creation cannot be recovered as well. It takes the note's
   position in the Sapling tree, which the rehashed tree keeps.
+- **An input of value zero** does not need a path, as in the Spend statement, so that a statement
+  does not show how many notes it spends. A leaf then does not pin it. Its $\mathsf{nk}$, its
+  commitment's opening, and its position are the spender's to choose, and for lead byte
+  $\mathtt{0x01}$ so is $\mathsf{rcm}$. If such an input revealed a nullifier, it could be a
+  roadblock. Take a discrete-logarithm-breaking adversary that has a recipient's $\mathsf{nk}$,
+  which a full viewing key holds. It could open the commitment of the recipient's note as a note of
+  value zero at an address of its own, by solving for $\mathsf{rcm}$. With the recipient's
+  $\mathsf{nk}$ and the note's position, that input would have the note's nullifier. Once it was
+  revealed, the note could not be recovered. The Spend statement is safe against the same input only
+  while a Pedersen commitment binds. So an input of value zero reveals
+  $\mathsf{PRF^{nfSaplingDummy}}$ of the same inputs. BLAKE2s under another personalization is
+  another hash, and that value equals a note's nullifier only by a collision between the two. A note
+  of value zero that is in the tree is treated in the same way. It does not carry any value, so its
+  recipient does not lose anything. A wallet makes a fresh note of value zero for each such input,
+  as § 4.8.2 of the protocol specification describes, since a given note always gives the same
+  value.
 - **Not checked**: the authentication tag, the memo, and the ephemeral key's derivation. The
   statement's checks are meant to be a subset of what recipients' wallets checked. A check stricter
   than theirs would let a sender, before the pool was closed to note creation, pay with a note that
@@ -574,28 +602,14 @@ The counts are first ones, and several rest on choices that are not final:
 - **The path** is charged as the model's tree for a pool that takes no more notes.
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
   two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
-  to be derived; the selection of $\mathsf{rcm}$ by the lead byte; and the check that a note from
-  before Canopy has $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
+  to be derived; the selection of $\mathsf{rcm}$ by the lead byte; the selection of the nullifier's
+  personalization by whether the value is zero; and the check that a note from before Canopy has
+  $\mathsf{rcm}$ below $r_{\mathbb{J}}$.
 
 ## What is not settled
 
 - **The number of inputs.** Two is the IronwoodJoinSplit's, taken here so that the statements can be
   compared. It has not been decided for recovery.
-- **A roadblock by an input of value zero.** An input of value zero does not need a path, so a leaf
-  does not pin it. Its $\mathsf{nk}$, its commitment's opening, and its position are then the
-  spender's to choose, and for lead byte $\mathtt{0x01}$ so is $\mathsf{rcm}$. Take a
-  discrete-logarithm-breaking adversary that has a recipient's $\mathsf{nk}$, which a full viewing
-  key holds. It can open the commitment of the recipient's note as a note of value zero at an
-  address of its own, by solving for $\mathsf{rcm}$. With the recipient's $\mathsf{nk}$ and the
-  note's position, that input has the note's nullifier. Once it is revealed, the note cannot be
-  recovered. The adversary does not take anything, and the pre-quantum spend limit does not bound
-  the attack. This is a sketch that has not been checked, and a remedy is not chosen. One candidate
-  is a domain of its own for an input of value zero. In place of a nullifier, such an input would
-  reveal the output of $\mathsf{PRF^{nfSapling}}$'s hash on the same inputs in that domain. That
-  value could equal a note's nullifier only by a collision of BLAKE2s between the two domains.
-  Another is to require a path of every input, which would show how many notes a statement spends.
-  Requiring lead byte $\mathtt{0x02}$ of an input of value zero would make its $\mathsf{rcm}$ a
-  hash's output, and would still leave a claw, with the input's position free as well.
 - **Which lead bytes are accepted where.** Canopy's activation is a position in the tree, so the
   lead byte that is allowed could follow the leaf's position, or both could be allowed anywhere.
 - **Lone keys.** An account's extended spending key can be exported by itself. Its holder then does
