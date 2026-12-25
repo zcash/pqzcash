@@ -201,11 +201,18 @@ For each capture:
   fixture reads its rounds or its columns after the first: the key check does, when it runs the
   bit sumcheck.
 - **The Lean verifier is run through its sixth stage, the binary circuit and the ring switch.**
-  The stage after it, the BEEP opening, is not written. The masked Pallas reduction, the bit
-  sumcheck, the BitZ reduction and the ring switch need the key, so no theorem of a fixture is
-  about them: the key check runs them. The binary circuit of a key is kept as its bytes, which
-  are hashed. Its wires are read and checked to name a bit or a derived wire of the circuit, and
-  they are not kept: the sixth stage reads them from the bytes again.
+  The masked Pallas reduction, the bit sumcheck, the BitZ reduction and the ring switch need the
+  key, so no theorem of a fixture is about them: the key check runs them. The binary circuit of
+  a key is kept as its bytes, which are hashed. Its wires are read and checked to name a bit or
+  a derived wire of the circuit, and they are not kept: the sixth stage reads them from the
+  bytes again.
+- **The last stage, the BEEP opening, is run on a packed claim that is read from the run.** The
+  ring switch, which leaves that claim, is not joined to it. So the key check takes the claim's
+  root, context and target from what the run records, and its weights from the recorded stream
+  of the opening's transcript, which absorbed them. The opening's transcript absorbs those
+  weights again, so that part of its comparison is of the recorded bytes with themselves. The
+  sixth stage derives those weights itself, and the key check compares them with the same
+  recorded bytes.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -355,7 +362,36 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
   fails too with a term more in the claim of the binary circuit, with one more in a number of
   weights that it compares, with a byte more in the ring switch's stream, and on a capture
   whose stages say that the run did not get past the stage, or that it was accepted where the
-  stage refused.
+  stage refused;
+- that the BEEP opening for the key does what each run did
+  ([`../Beep/Opening.lean`](../Beep/Opening.lean), `Capture.beepMatches` in
+  [`../Capture/Beep.lean`](../Capture/Beep.lean)): `Key.beepOpening` opens the packed claim that
+  the run records (`Capture.packedClaim?`) on the bytes of the proof's opening stream after the
+  3,584 that the stages before it read. On the accepted run it accepts. Its transcript and the
+  transcript of the witness binding have the bytes that the run hashed, all 883,411 and all 164
+  of them. The first 2,048 weights that the opening's transcript absorbs are the weights of the
+  mask's pads, which the Lean mixer derives from the proof's seed. The claims of the two levels
+  are the recorded ones: the root, the challenges of the folds, the running claim, and the 37
+  and the 28 positions of the queries. The two Merkle checks are the recorded ones: every field
+  element of the opened rows, with the lane of each of the second level's rows that the verifier
+  reconstructs, the salts, the siblings, and the decision. It refuses the two runs that the Rust
+  refused in that stage, with transcripts that have all the bytes of that run's and with the
+  levels and the Merkle checks that the run got to: one at its test of the final message, after
+  one level, and one at the second Merkle check. The nine runs that stopped before the opening
+  record no packed claim, and have nothing to run. The oracles are BLAKE3, computed with the
+  work of each recorded stream shared between its prefixes (`Capture.beepRunShared_eq`);
+- that this comparison fails on a capture with one digit changed in the weight of the first pad,
+  in the last byte of the opening's stream or of the stream of the witness binding, in the root,
+  the last fold challenge or the claim of the last level, or in the root, the rows, the salts or
+  the siblings of the last Merkle check. It fails as well with a byte more in the opening's
+  stream, with another position in the last level or in the last Merkle check, with another
+  number of leaves or another width of a row, with a level or a Merkle check less, and with
+  the decision of the last Merkle check or of the run changed. For a run that was refused, it
+  fails as well with a refused proof of work recorded where the run has none, so the kind of
+  the refusal is compared;
+- that the opening depends on the claim that it is run on: with one digit changed in the target
+  or the context of the packed claim that the accepted run records, or in the weight of the last
+  data word, the opening for the key is refused, and its comparison with the run fails.
 
 So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
 the key fixes, and `capture_instance`, which the kernel checks for each fixture against the

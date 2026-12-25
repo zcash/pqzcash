@@ -1,3 +1,4 @@
+import PQZcash.Hinoki.Capture.Beep
 import PQZcash.Hinoki.Capture.Key
 import PQZcash.Hinoki.Capture.RingSwitch
 import PQZcash.Hinoki.Capture.Verifier
@@ -87,6 +88,24 @@ It reads the whole file, and it exits with 1 if a check fails. The checks are:
   runs hashed, one of them with the two claims that it had by then.
 * That comparison fails on a capture that is changed in something that it reads
   (`changedRingSwitchCaptures`, `changedReducedCaptures`).
+* The BEEP opening for the key does what each run did (`Capture.beepAgrees`). The stage before
+  it is not joined to it, so it is run on the packed claim that the run records
+  (`Capture.packedClaim?`). On the accepted run it accepts, its transcript and the transcript of
+  the witness binding have the bytes that the run hashed, all of them, and the claims of its two
+  levels and its two Merkle checks are the recorded ones. It refuses the two runs that the Rust
+  refused in that stage, with transcripts that have all the bytes that the run hashed and with
+  the levels and the Merkle checks that the run got to: one at the test of the final message,
+  and one at the second Merkle check (`expectedReason`). The runs that stopped before the
+  opening record no packed claim, and have nothing to run.
+* That comparison fails on a capture that is changed in something that it reads
+  (`changedBeepCaptures`): the weight of a pad, the last byte and the length of the opening's
+  stream, the stream of the witness binding, each part of the claim of a level, each part of a
+  Merkle check, the number of the levels and of the checks, and whether the run was accepted.
+  For a run that was refused, it fails as well on a capture that records a refused proof of
+  work where the run has none (`changedRefusals`).
+* The opening depends on the claim that it is run on (`changedClaims`): with the target, the
+  context or the weight of a data word changed in what the accepted run records, the opening is
+  refused, and the comparison fails.
 
 It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
 its key, in the kernel, and the first check here compares that key with the file's. CI runs this
@@ -318,6 +337,107 @@ def keepAnswers (kept asked : List RingSwitch.Answer) : List RingSwitch.Answer :
   asked.foldl (fun kept answer =>
     if kept.any (·.query = answer.query) then kept else kept ++ [answer]) kept
 
+/-- Captures that the comparison of the BEEP opening has to refuse, each by what is changed in
+it: one hexadecimal digit of something that the comparison reads, a number, or a record that is
+left out. The weight of a pad is the first weight that the opening's transcript absorbs, which
+the mixer derives. The claim of a level and the Merkle check are the last ones that the run
+records. -/
+def changedBeepCaptures (c : Capture) : List (String × Capture) :=
+  let withStream (context : Context) (change : String → String) : Capture :=
+    { c with transcripts := c.transcripts.map fun t =>
+      if t.domain = context.string then { t with stream := change t.stream } else t }
+  let withLevel (change : LevelClaim → LevelClaim) : Capture :=
+    { c with claims :=
+      { c.claims with
+        levels := c.claims.levels.dropLast ++ (c.claims.levels.getLast?.map change).toList } }
+  let withOpening (change : OpeningCapture → OpeningCapture) : Capture :=
+    { c with openings := c.openings.dropLast ++ (c.openings.getLast?.map change).toList }
+  let padWeight :=
+    2 * (absorbedLength (c.beepHeader ((c.sampledLast? .ringSwitch).getD [])) + 9)
+  [("the weight of the first pad, in the opening's stream,",
+      withStream .opening fun stream => flipDigit stream padWeight),
+    ("the last byte of the opening's stream",
+      withStream .opening fun stream => flipDigit stream (stream.length - 1)),
+    ("the length of the opening's stream, by a byte more,", withStream .opening (· ++ "00")),
+    ("the last byte of the stream of the witness binding",
+      withStream .witnessBinding fun stream => flipDigit stream (stream.length - 1)),
+    ("the root of the last level",
+      withLevel fun level => { level with root := flipDigit level.root 0 }),
+    ("the last fold challenge of the last level",
+      withLevel fun level =>
+        { level with foldPoint := flipDigit level.foldPoint (level.foldPoint.length - 1) }),
+    ("the claim of the last level",
+      withLevel fun level => { level with claim := flipDigit level.claim 0 }),
+    ("the last position of the last level",
+      withLevel fun level =>
+        { level with positions := level.positions.dropLast
+            ++ (level.positions.getLast?.map (· + 1)).toList }),
+    ("the number of the levels, by one less,",
+      { c with claims := { c.claims with levels := c.claims.levels.dropLast } }),
+    ("the root of the last Merkle check",
+      withOpening fun opening => { opening with root := flipDigit opening.root 0 }),
+    ("the number of leaves of the last Merkle check",
+      withOpening fun opening => { opening with leaves := 2 * opening.leaves }),
+    ("the first position of the last Merkle check",
+      withOpening fun opening =>
+        { opening with positions := (opening.positions.head?.map (· + 1)).toList
+            ++ opening.positions.drop 1 }),
+    ("the width of a row of the last Merkle check",
+      withOpening fun opening => { opening with width := opening.width + 1 }),
+    ("the last field element of the rows of the last Merkle check",
+      withOpening fun opening =>
+        { opening with rows := flipDigit opening.rows (opening.rows.length - 1) }),
+    ("the first salt of the last Merkle check",
+      withOpening fun opening => { opening with salts := flipDigit opening.salts 0 }),
+    ("the last sibling of the last Merkle check",
+      withOpening fun opening =>
+        { opening with siblings := flipDigit opening.siblings (opening.siblings.length - 1) }),
+    ("the decision of the last Merkle check",
+      withOpening fun opening => { opening with accepted := !opening.accepted }),
+    ("the number of the Merkle checks, by one less,",
+      { c with openings := c.openings.dropLast }),
+    ("the decision of the run", { c with accepted := !c.accepted })]
+
+/-- Captures whose recorded packed claim is changed, so that the opening runs on another claim:
+one hexadecimal digit of the target, of the context, and of the weight of the last data word,
+which is the last weight that the recorded transcript of the opening absorbed. The opening for
+the key has to be run again on each, and the comparison of that run with the capture has to
+fail. -/
+def changedClaims (c : Capture) : List (String × Capture) :=
+  let withPacked (change : PackedClaim → PackedClaim) : Capture :=
+    { c with claims := { c.claims with packed := c.claims.packed.map change } }
+  let lastWeight :=
+    2 * (absorbedLength (c.beepHeader ((c.sampledLast? .ringSwitch).getD []))
+      + 25 * c.key.packedWords) - 1
+  [("the target of the recorded packed claim",
+      withPacked fun packed => { packed with target := flipDigit packed.target 0 }),
+    ("the context of the recorded packed claim",
+      withPacked fun packed => { packed with context := flipDigit packed.context 0 }),
+    ("the weight of the last data word, in the opening's stream,",
+      { c with transcripts := c.transcripts.map fun t =>
+        if t.domain = Context.opening.string then
+          { t with stream := flipDigit t.stream lastWeight }
+        else t })]
+
+/-- Captures that the comparison of the BEEP opening has to refuse, for a run that the stage
+refused, each by what is changed in it: a refused proof of work is recorded as the last call of
+the opening's transcript, where the run records none. So the kind of the refusal is compared,
+and not only the transcript that it left. -/
+def changedRefusals (c : Capture) : List (String × Capture) :=
+  [("the last call of the opening's transcript, to a refused proof of work,",
+    { c with transcripts := c.transcripts.map fun t =>
+      if t.domain = Context.opening.string then
+        { t with events := t.events ++ [.work 18 0 "" "" false] }
+      else t })]
+
+/-- Where the opening has to stop on a run that the Rust refused in it, by the fixture's name:
+the run whose final message was changed stops at the test of that message, and the run whose
+last salt was changed at a Merkle check. `Fixtures/README.md` says of each how it was made. -/
+def expectedReason (name : String) : Option Beep.Reason :=
+  if name = "RejectedEquation" then some .equation
+  else if name = "RejectedOpening" then some .merkle
+  else none
+
 /-- A capture whose transcripts each hashed one byte more. -/
 def longerStream (c : Capture) : Capture :=
   { c with transcripts := c.transcripts.map fun t => { t with stream := t.stream ++ "00" } }
@@ -516,5 +636,37 @@ def main (args : List String) : IO UInt32 := do
               values)
           s!"{name}: with a batched claim that the run did not get to, the ring switch's \
             comparison fails") || failed
+    | none => pure ()
+    -- `Capture.beepAgrees`, in its two parts, as above. The ring switch is not joined to the
+    -- opening, so the opening runs on the packed claim that the run records. Its oracles are
+    -- BLAKE3, computed with the work of each recorded stream shared between its prefixes
+    -- (`Capture.beepRunShared_eq`).
+    let opened := capture.beepRunShared key
+    let beep :=
+      if capture.rejectedIn == some .opening then
+        "refuses the run where the Rust did, with its transcripts, levels and Merkle checks"
+      else if capture.accepted then
+        "accepts the run, with its transcripts, levels and Merkle checks"
+      else "has nothing to run, as the run did not get to it"
+    failed := (← report (capture.beepMatches opened)
+      s!"{name}: the BEEP opening for the key {beep}") || failed
+    match opened with
+    | some result =>
+      match result with
+      | .error refusal =>
+        failed := (← report (refusal.exchange.reason == expectedReason name
+            && (expectedReason name).isSome)
+          s!"{name}: the BEEP opening stops where this run was made to stop") || failed
+        for (what, changed) in changedRefusals capture do
+          failed := (← report (!changed.beepMatches opened)
+            s!"{name}: with {what} changed, the BEEP opening's comparison fails") || failed
+      | .ok _ =>
+        for (what, changed) in changedClaims capture do
+          failed := (← report (!changed.beepMatches (changed.beepRunShared key))
+            s!"{name}: with {what} changed, the BEEP opening does not do what the run did")
+            || failed
+      for (what, changed) in changedBeepCaptures capture do
+        failed := (← report (!changed.beepMatches opened)
+          s!"{name}: with {what} changed, the BEEP opening's comparison fails") || failed
     | none => pure ()
   return if failed then 1 else 0
