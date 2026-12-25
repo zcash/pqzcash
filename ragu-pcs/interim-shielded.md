@@ -32,7 +32,8 @@ to have shared spend authority.
 
 Notes of the older pools are to be recovered, each pool by a statement of its own. A recovery
 statement spends notes and does not make any. It has not been decided how many input notes each of
-these will spend. They are first drafts, not priced by the model, and none is analysed:
+these will spend. They are first drafts, and none is analysed beyond [a sketch of the security
+argument](recovery-security.md):
 
 - The [OrchardRecovery statement](statement-orchard-recovery.md) uses Orchard's derivations,
   with a check of the note's ciphertext.

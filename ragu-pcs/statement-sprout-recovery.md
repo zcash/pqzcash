@@ -224,8 +224,9 @@ Two of these charges are not final:
 - **SHA-256's security here.** The statement rests on the collision resistance of SHA-256 and of
   its compression function, and on the functions $\mathsf{PRF^{addr}}$ and
   $\mathsf{PRF^{nfSprout}}$, against a quantum adversary. That has not been analysed for this use.
-- **Cost.** The model has SHA-256 compressions in every arithmetization, and does not price this
-  statement yet.
+- **The price in [Tanuki](tanuki.md) and [Hinoki](pareto-template.html#hinoki).** The circuit's
+  witness is shorter than the lengths at which the model prices those two, which are the lengths
+  near the measured circuits'. So the statement does not have a price in them yet.
 
 ## References
 

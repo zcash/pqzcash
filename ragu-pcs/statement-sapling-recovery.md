@@ -634,10 +634,6 @@ The counts are first ones, and several rest on choices that are not final:
 - **Small-order points.** The Spend statement checks that $\mathsf{g_d}$ and $\mathsf{ak}$ are not
   of small order. What this statement needs of $\mathsf{epk}$, $\mathsf{g_d}$, and $\mathsf{ak}$ is
   not worked out.
-- **Cost.** A first estimate by hand, with Jubjub's arithmetic priced as Pallas's, was about a
-  million digits an input for the decryption in Kishu, most of it the shared secret's
-  variable-base multiplication. The model has no ChaCha20 block and no arithmetic over Jubjub's
-  field yet.
 
 ## References
 
