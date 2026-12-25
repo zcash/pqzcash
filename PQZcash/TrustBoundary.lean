@@ -3,6 +3,7 @@ import PQZcash.Fields.Binary128
 import PQZcash.Fields.Fp64
 import PQZcash.Hash.Blake3
 import PQZcash.Hash.Blake3.Bytes
+import PQZcash.Hinoki.BitSumcheck
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Key
@@ -242,6 +243,29 @@ assert_axioms PQZcash.Hinoki.Pallas.eval_claim_of_batch
 assert_axioms PQZcash.Hinoki.Pallas.claim?_of_finish
 assert_axioms PQZcash.Hinoki.Pallas.eval_of_finish
 
+/-! ## The fp64 bit sumcheck (`PQZcash/Hinoki/BitSumcheck.lean`) -/
+
+-- The fourth stage of the verifier, for a key: the columns and the mixes, the rounds, and the
+-- claim. The key check runs it on the Recovery key, after the masked Pallas reduction.
+assert_computable PQZcash.Hinoki.Key.bitSumcheck +choice
+assert_computable PQZcash.Hinoki.Key.bitSumcheckOfBytes +choice
+assert_axioms PQZcash.Hinoki.Key.runTables_bitSumcheck
+assert_axioms PQZcash.Hinoki.Key.runTables_bitSumcheckOfBytes
+
+-- What a round does to the claim, and what the weights of a terminal are: the value that the
+-- rounds end with is linear in what the prover announced. The last is about the stage itself.
+assert_axioms PQZcash.Hinoki.BitSumcheck.evalRound_eq
+assert_axioms PQZcash.Hinoki.BitSumcheck.evalRound_zero_add_one
+assert_axioms PQZcash.Hinoki.BitSumcheck.claimAfter_eq
+assert_axioms PQZcash.Hinoki.BitSumcheck.dot_bridgeWeights
+assert_axioms PQZcash.Hinoki.BitSumcheck.claimAfter_add_bridge
+assert_axioms PQZcash.Hinoki.BitSumcheck.lengths_of_exchange
+assert_axioms PQZcash.Hinoki.Key.terminal_of_bitSumcheck
+
+-- The bound on the samples of a challenge, which the Rust does not have: how few strings of 16
+-- bytes are not an element of the extension.
+assert_axioms PQZcash.Hinoki.BitSumcheck.card_not_element_lt
+
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
 -- The start of the verifier, and what an accepted start leaves in the circuit transcript: the
@@ -330,6 +354,8 @@ assert_computable PQZcash.Hinoki.Capture.pallasMatches +choice
 assert_computable PQZcash.Hinoki.Capture.pallasAgreesWith +choice
 assert_computable PQZcash.Hinoki.Capture.slotWeightsAgree +choice
 assert_computable PQZcash.Hinoki.BitWeights.weightColumns +choice
+assert_computable PQZcash.Hinoki.BitWeights.weightAt +choice
+assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_ofField
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_mul
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_add
 
