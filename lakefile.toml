@@ -13,7 +13,7 @@ autoImplicit = false
 [[require]]
 name = "CompElliptic"
 git = "https://github.com/daira/CompElliptic"
-# Its main branch, which has the map to the x-coordinates of Pallas's twist.
+# A revision of its main branch.
 rev = "591847ab73459b64f1098f3205fd3b5e8b43f64f"
 
 [[require]]
