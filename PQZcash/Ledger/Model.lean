@@ -54,10 +54,10 @@ proof system that it breaks is turned off.
 ## Bundles
 
 The structure is that of the extensible transaction format of ZIP 248. A bundle is a list of
-descriptions, with a balance value for each shielded pool that it involves. A Sapling, Orchard,
-or Ironwood bundle involves one pool. A bundle of a ToIronwood statement involves two, the pool
-that it spends from and the Ironwood pool. How a ToIronwood bundle's two balance values are
-encoded in that format is not settled.
+descriptions, with a balance value for each shielded pool that it involves. Each bundle of the
+statements below involves one pool. A bundle of a recovery statement involves the pool that it
+spends from: such a statement reveals the value that leaves that pool, and does not create any
+note.
 
 The format's other bundles hold no notes, and they are not modelled as bundles. A transaction
 has their values, which are public: the net value that it adds to the transparent pool, the
@@ -119,9 +119,12 @@ inductive Statement where
   /-- The Action statement in the Ironwood pool. -/
   | ironwoodAction
   | ironwoodJoinSplit
-  | sproutToIronwood
-  | saplingToIronwood
-  | orchardToIronwood
+  /-- The SproutRecovery statement, which spends notes of the Sprout pool and creates none. -/
+  | sproutRecovery
+  /-- The SaplingRecovery statement, which spends notes of the Sapling pool and creates none. -/
+  | saplingRecovery
+  /-- The OrchardRecovery statement, which spends notes of the Orchard pool and creates none. -/
+  | orchardRecovery
 deriving DecidableEq, Repr
 
 /-- A statement's proof system. -/
@@ -129,27 +132,26 @@ def Statement.proofSystem : Statement → ProofSystem
   | .sproutJoinSplitBCTV14 => .bctv14
   | .sproutJoinSplitGroth16 | .saplingSpend | .saplingOutput => .groth16
   | .orchardAction | .ironwoodAction => .halo2
-  | .ironwoodJoinSplit | .sproutToIronwood | .saplingToIronwood | .orchardToIronwood => .interim
+  | .ironwoodJoinSplit | .sproutRecovery | .saplingRecovery | .orchardRecovery => .interim
 
 /-- A statement's input pool: the pool that it spends notes from, if it spends any. Sapling's
 Output statement spends none. -/
 def Statement.inputPool : Statement → Option ShieldedPool
-  | .sproutJoinSplitBCTV14 | .sproutJoinSplitGroth16 | .sproutToIronwood => some .sprout
-  | .saplingSpend | .saplingToIronwood => some .sapling
+  | .sproutJoinSplitBCTV14 | .sproutJoinSplitGroth16 | .sproutRecovery => some .sprout
+  | .saplingSpend | .saplingRecovery => some .sapling
   | .saplingOutput => none
-  | .orchardAction | .orchardToIronwood => some .orchard
+  | .orchardAction | .orchardRecovery => some .orchard
   | .ironwoodAction | .ironwoodJoinSplit => some .ironwood
 
 /-- A statement's output pool: the pool that it creates notes in, if it creates any. It is
-the input pool, except that Sapling's Spend statement creates none, and that a ToIronwood
-statement's output pool is the Ironwood pool. -/
+the input pool, except that Sapling's Spend statement and the three recovery statements do not
+create any note. -/
 def Statement.outputPool : Statement → Option ShieldedPool
   | .sproutJoinSplitBCTV14 | .sproutJoinSplitGroth16 => some .sprout
   | .saplingOutput => some .sapling
-  | .saplingSpend => none
+  | .saplingSpend | .sproutRecovery | .saplingRecovery | .orchardRecovery => none
   | .orchardAction => some .orchard
-  | .ironwoodAction | .ironwoodJoinSplit | .sproutToIronwood | .saplingToIronwood
-  | .orchardToIronwood => some .ironwood
+  | .ironwoodAction | .ironwoodJoinSplit => some .ironwood
 
 /-- A note at a position of its pool's note commitment tree: a leaf index. -/
 structure Positioned (N : Type) where

@@ -69,9 +69,9 @@ depends on when the output was made, and `Creation` has a case for each.
   adversary can find discrete logarithms while Actions are accepted. So if another opening
   of the same commitment can be computed from the prover's run, the two give a
   discrete-logarithm relation in the AGM, which is zcash/ironwood's argument.
-* **Under the interim protocol**, an IronwoodJoinSplit or a ToIronwood statement creates a
-  note (`Creation.interim`). Those statements derive the note's `ψ` and randomness by
-  hashing. So the witness holds a note tuple, and the note is the one that the tuple gives.
+* **Under the interim protocol**, an IronwoodJoinSplit creates a note (`Creation.interim`).
+  That statement derives the note's `ψ` and randomness by hashing. So the witness holds a
+  note tuple, and the note is the one that the tuple gives.
 
 An annotation does not change after its description is accepted. What a later adversary
 computes for an earlier commitment is in the witness of a later description: it is the note
