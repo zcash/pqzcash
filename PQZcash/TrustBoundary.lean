@@ -209,9 +209,10 @@ assert_axioms PQZcash.Hinoki.Key.digest_eq_of_start_eq
 /-! ## The steps of a stage (`PQZcash/Hinoki/Step.lean`) -/
 
 -- A sequence of steps is taken apart, so that what a stage leaves can be stated of the stage
--- itself.
+-- itself. One step extends another if it accepts whatever the other accepts.
 assert_axioms PQZcash.Hinoki.Step.result_bind
 assert_axioms PQZcash.Hinoki.Step.of_result_bind
+assert_axioms PQZcash.Hinoki.Step.Extends.bind
 
 /-! ## The masked Pallas reduction (`PQZcash/Hinoki/Pallas.lean`) -/
 
@@ -247,9 +248,10 @@ assert_axioms PQZcash.Hinoki.Pallas.eval_of_finish
 
 -- The fourth stage of the verifier, for a key: the columns and the mixes, the rounds, and the
 -- claim. The key check runs it on the Recovery key, after the masked Pallas reduction.
+assert_computable PQZcash.Hinoki.Key.bitSumcheckWithin +choice
 assert_computable PQZcash.Hinoki.Key.bitSumcheck +choice
 assert_computable PQZcash.Hinoki.Key.bitSumcheckOfBytes +choice
-assert_axioms PQZcash.Hinoki.Key.runTables_bitSumcheck
+assert_axioms PQZcash.Hinoki.Key.runTables_bitSumcheckWithin
 assert_axioms PQZcash.Hinoki.Key.runTables_bitSumcheckOfBytes
 
 -- What a round does to the claim, and what the weights of a terminal are: the value that the
@@ -260,10 +262,18 @@ assert_axioms PQZcash.Hinoki.BitSumcheck.claimAfter_eq
 assert_axioms PQZcash.Hinoki.BitSumcheck.dot_bridgeWeights
 assert_axioms PQZcash.Hinoki.BitSumcheck.claimAfter_add_bridge
 assert_axioms PQZcash.Hinoki.BitSumcheck.lengths_of_exchange
+assert_axioms PQZcash.Hinoki.Key.terminal_of_bitSumcheckWithin
 assert_axioms PQZcash.Hinoki.Key.terminal_of_bitSumcheck
 
--- The bound on the samples of a challenge, which the Rust does not have: how few strings of 16
--- bytes are not an element of the extension.
+-- The weight of a terminal is computed in coordinates, and it is the field's own sum.
+assert_axioms PQZcash.Hinoki.BitSumcheck.weight_terminal
+
+-- The bound on the samples of a challenge, which the Rust does not have. It only refuses: a
+-- larger bound changes nothing that is accepted. And few strings of 16 bytes are not an element
+-- of the extension.
+assert_axioms PQZcash.Hinoki.BitSumcheck.exchange_mono
+assert_axioms PQZcash.Hinoki.Key.bitSumcheckWithin_mono
+assert_axioms PQZcash.Hinoki.Key.bitSumcheckWithin_of_bitSumcheck
 assert_axioms PQZcash.Hinoki.BitSumcheck.card_not_element_lt
 
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
@@ -358,6 +368,7 @@ assert_computable PQZcash.Hinoki.BitWeights.weightAt +choice
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_ofField
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_mul
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_add
+assert_axioms PQZcash.Hinoki.BitWeights.toField_weightAt
 
 -- The fp64 bit sumcheck for a key, compared with a run: its transcript, and the five parts of
 -- its claim. The run through the fourth stage has the run through the third.

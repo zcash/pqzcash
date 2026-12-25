@@ -45,11 +45,15 @@ challenges, with no hash.
 ## One difference
 
 The Rust samples a challenge again for as long as its 16 bytes are not an element of the
-extension. A computation here is finite, so `BitSumcheck.challenge` samples at most
-`sampleAttempts` times, which is 3, and the stage is refused if none of the samples is an
-element. So a proof for which a challenge takes a fourth sample is refused here, where the Rust
-goes on. Of the `2 ^ 128` strings of 16 bytes, all but fewer than `2 ^ 71` are an element
-(`card_not_element_lt`).
+extension. A computation here is finite, so `BitSumcheck.challenge` takes a bound on the
+samples, and the stage is refused if none of them is an element. The verifier's bound is
+`sampleAttempts`, which is 3. So a proof for which a challenge takes a fourth sample is refused
+here, where the Rust goes on.
+
+The bound only refuses. With any larger bound the stage accepts whatever it accepted, and leaves
+the same claim and the same transcript (`Key.bitSumcheckWithin_of_bitSumcheck`). Of the `2 ^ 128`
+strings of 16 bytes, all but fewer than `2 ^ 71` are an element (`card_not_element_lt`). What
+that makes the chance of a fourth sample is not stated.
 
 ## What it leaves
 
@@ -68,6 +72,10 @@ coefficient with a weight (`claimAfter_eq`). The first claim is the mixed sum of
 the value, with each column times its bridge weight, is the sum of the coefficients, each times
 its round weight (`claimAfter_add_bridge`). `Key.terminal_of_bitSumcheck` says this of the stage:
 of the terminal of any run of `Key.bitSumcheck` that accepts, against any oracles.
+
+The weight of the terminal is computed in coordinates, and it is the element that the field's
+own arithmetic gives: the sum of the mixes, each times the value at the point of its coefficient
+(`weight_terminal`).
 
 That the claim says anything of the witness is not proved: the sumcheck, the chance of a
 challenge that hides an error, and the masks of the columns and of the coefficients are not
@@ -232,6 +240,18 @@ def terminal (r : Relation) (words : Array PallasBaseField) (proof : BitSumcheck
   roundWeights := roundWeights c.point
   bridgeWeights := bridgeWeights c.mixes c.point
 
+/-- **The weight of a terminal, in the extension field**: the sum of the mixes, each times the
+value at the point of its coefficient (`BitWeights.weightColumns`). The weight is computed in
+coordinates, and this says that it is the element that the field's own sum and product give. -/
+theorem weight_terminal (r : Relation) (words : Array PallasBaseField)
+    (proof : BitSumcheckProof) (c : Challenges) :
+    (terminal r words proof c).weight
+      = dot c.mixes
+        ((BitWeights.weightColumns r words (c.point.map .ofField)).toList.map (·.toField)) := by
+  show (BitWeights.weightAt r words (c.mixes.map .ofField) (c.point.map .ofField)).toField = _
+  rw [BitWeights.toField_weightAt, dot, List.zipWith_map_left, List.zipWith_map_right]
+  simp only [BitWeights.Coordinates.toField_ofField]
+
 /-! ## The exchange -/
 
 /-- A step of the stage, over the circuit transcript. It goes on with a new transcript, or it
@@ -243,10 +263,6 @@ open PQZcash.Hinoki.Step (refuse)
 /-- Absorb messages, one after another. -/
 def absorbAll (messages : List (List UInt8)) : Step Unit := modify (·.absorbAll messages)
 
-/-- The number of times that a challenge is sampled before the stage is refused. The Rust has no
-such number: it samples until the bytes are an element. -/
-def sampleAttempts : ℕ := 3
-
 /-- There are `2 ^ 128` strings of 16 bytes, and the extension has fewer elements by less than
 `2 ^ 71`. Each element is what one string reads as, and no other string reads as an element
 (`decode?_encode_fq2` and `eq_append_of_decode?_fq2` in `PQZcash/Hinoki/Proof.lean`), so this
@@ -255,26 +271,31 @@ theorem card_not_element_lt : 2 ^ 128 - Fintype.card Fq2 < 2 ^ 71 := by
   rw [card_Fq2]
   decide
 
-/-- Sample a challenge within a number of attempts: 16 bytes, which are an element of the
-extension if both coordinates are below the order of the fp64 field, and are sampled again if
-not. With no attempt left, the stage is refused. -/
-def challengeWithin : ℕ → Step Fq2
+/-- One sample of a challenge: 16 bytes, which are an element of the extension if both
+coordinates are below the order of the fp64 field. If they are not one, `otherwise` goes on. -/
+def sampleOr (otherwise : Step Fq2) : Step Fq2 :=
+  (get >>= fun t => t.sample 16) >>= fun (bytes, sampled) =>
+    set sampled >>= fun _ =>
+      match (decode? bytes.toList : Option (Fq2 × List UInt8)) with
+      | some (element, _) => Pure.pure element
+      | none => otherwise
+
+/-- **Sample a challenge** (`Fq2::sample`), within `attempts` samples. A sample that is not an
+element is sampled again, and with no sample left the stage is refused. The Rust has no such
+bound: it samples until the bytes are an element. -/
+def challenge : ℕ → Step Fq2
   | 0 => refuse
-  | attempts + 1 =>
-    (get >>= fun t => t.sample 16) >>= fun (bytes, sampled) =>
-      set sampled >>= fun _ =>
-        match (decode? bytes.toList : Option (Fq2 × List UInt8)) with
-        | some (element, _) => Pure.pure element
-        | none => challengeWithin attempts
+  | attempts + 1 => sampleOr (challenge attempts)
 
-/-- **Sample a challenge** (`Fq2::sample`), within `sampleAttempts` samples. -/
-def challenge : Step Fq2 := challengeWithin sampleAttempts
+/-- The number of samples that the verifier allows a challenge. -/
+def sampleAttempts : ℕ := 3
 
-/-- `count` challenges, one after another. -/
-def challenges : ℕ → Step (List Fq2)
+/-- `count` challenges, one after another, each within `attempts` samples. -/
+def challenges (attempts : ℕ) : ℕ → Step (List Fq2)
   | 0 => Pure.pure []
   | count + 1 =>
-    challenge >>= fun first => challenges count >>= fun rest => Pure.pure (first :: rest)
+    challenge attempts >>= fun first =>
+      challenges attempts count >>= fun rest => Pure.pure (first :: rest)
 
 /-- Check a proof of work on a nonce (`check_work`). A refused proof of work leaves the transcript
 with the seed that it sampled. -/
@@ -285,30 +306,34 @@ def checkWork (nonce : UInt64) : Step Unit :=
       | none => (t.sample 32 : Blake3Comp _) >>= fun (_, sampled) => throw sampled
 
 /-- **The rounds** (`replay`). A round absorbs its two coefficients, each as a message, checks the
-proof of work on its nonce, and samples its challenge. The result is the challenges, in order. -/
-def rounds : List BitRound → Step (List Fq2)
+proof of work on its nonce, and samples its challenge, within `attempts` samples. The result is
+the challenges, in order. -/
+def rounds (attempts : ℕ) : List BitRound → Step (List Fq2)
   | [] => Pure.pure []
   | round :: rest =>
     absorbAll [encode round.constant, encode round.quadratic] >>= fun _ =>
       checkWork round.nonce >>= fun _ =>
-        challenge >>= fun first => rounds rest >>= fun point => Pure.pure (first :: point)
+        challenge attempts >>= fun first =>
+          rounds attempts rest >>= fun point => Pure.pure (first :: point)
 
-/-- **What goes through the transcript** (`projection`, then `replay`), for the bound
-`2 ^ columnBits` on a column and a sumcheck of `logBits` rounds. A column that is not below the
-bound is refused before anything is absorbed. Then each column is absorbed, as a message of its
-8 bytes, and the 25 mixes are sampled, with no proof of work. A proof with another number of
-rounds is refused there, and the rounds follow. -/
-def exchange (columnBits logBits : ℕ) (proof : BitSumcheckProof) : Step Challenges :=
+/-- **What goes through the transcript** (`projection`, then `replay`), for `attempts` samples of
+a challenge at most, the bound `2 ^ columnBits` on a column, and a sumcheck of `logBits` rounds.
+A column that is not below the bound is refused before anything is absorbed. Then each column is
+absorbed, as a message of its 8 bytes, and the 25 mixes are sampled, with no proof of work. A
+proof with another number of rounds is refused there, and the rounds follow. -/
+def exchange (attempts columnBits logBits : ℕ) (proof : BitSumcheckProof) : Step Challenges :=
   if proof.columns.toList.any (fun column => 2 ^ columnBits ≤ column.toNat) then refuse
   else
     absorbAll (proof.columns.toList.map encode) >>= fun _ =>
-      challenges 25 >>= fun mixes =>
+      challenges attempts 25 >>= fun mixes =>
         if proof.rounds.length ≠ logBits then refuse
-        else rounds proof.rounds >>= fun point => Pure.pure { mixes := mixes, point := point }
+        else
+          rounds attempts proof.rounds >>= fun point =>
+            Pure.pure { mixes := mixes, point := point }
 
 /-- Challenges that are sampled one after another are as many as were asked for. -/
-theorem length_of_challenges {O : blake3.Tables} {count : ℕ} {t last : Transcript}
-    {found : List Fq2} (h : (challenges count).result O t = .ok (found, last)) :
+theorem length_of_challenges {O : blake3.Tables} {attempts count : ℕ} {t last : Transcript}
+    {found : List Fq2} (h : (challenges attempts count).result O t = .ok (found, last)) :
     found.length = count := by
   induction count generalizing t found with
   | zero =>
@@ -324,8 +349,9 @@ theorem length_of_challenges {O : blake3.Tables} {count : ℕ} {t last : Transcr
     rw [← h.1, List.length_cons, ih hrest]
 
 /-- Rounds that are accepted leave a challenge each. -/
-theorem length_of_rounds {O : blake3.Tables} {proof : List BitRound} {t last : Transcript}
-    {point : List Fq2} (h : (rounds proof).result O t = .ok (point, last)) :
+theorem length_of_rounds {O : blake3.Tables} {attempts : ℕ} {proof : List BitRound}
+    {t last : Transcript} {point : List Fq2}
+    (h : (rounds attempts proof).result O t = .ok (point, last)) :
     point.length = proof.length := by
   induction proof generalizing t point with
   | nil =>
@@ -344,9 +370,9 @@ theorem length_of_rounds {O : blake3.Tables} {proof : List BitRound} {t last : T
 
 /-- **What an accepted exchange leaves**: 25 mixes, and a challenge for each round of the
 proof. -/
-theorem lengths_of_exchange {O : blake3.Tables} {columnBits logBits : ℕ}
+theorem lengths_of_exchange {O : blake3.Tables} {attempts columnBits logBits : ℕ}
     {proof : BitSumcheckProof} {t last : Transcript} {c : Challenges}
-    (h : (exchange columnBits logBits proof).result O t = .ok (c, last)) :
+    (h : (exchange attempts columnBits logBits proof).result O t = .ok (c, last)) :
     c.mixes.length = 25 ∧ c.point.length = proof.rounds.length := by
   unfold exchange at h
   split at h
@@ -361,6 +387,74 @@ theorem lengths_of_exchange {O : blake3.Tables} {columnBits logBits : ℕ}
       rw [Step.result_pure, Except.ok.injEq, Prod.mk.injEq] at h
       rw [← h.1]
       exact ⟨length_of_challenges hmixes, length_of_rounds hpoint⟩
+
+/-! ### More samples for a challenge
+
+The bound on the samples of a challenge only refuses. With a larger bound, whatever was accepted
+is accepted, with the same challenges and the same transcript (`exchange_mono`): the samples
+that gave the challenges are the same ones, and the larger bound was not needed. -/
+
+/-- A sample that goes on to a step that extends another extends the sample that goes on to the
+other. -/
+theorem sampleOr_extends {a b : Step Fq2} (h : Step.Extends a b) :
+    Step.Extends (sampleOr a) (sampleOr b) := by
+  unfold sampleOr
+  refine Step.Extends.bind (Step.Extends.refl _) fun sampled => ?_
+  obtain ⟨bytes, sampled⟩ := sampled
+  refine Step.Extends.bind (Step.Extends.refl _) fun _ => ?_
+  split
+  · exact Step.Extends.refl _
+  · exact h
+
+/-- A challenge within one more sample extends the challenge. -/
+theorem challenge_succ_extends (attempts : ℕ) :
+    Step.Extends (challenge attempts) (challenge (attempts + 1)) := by
+  induction attempts with
+  | zero => exact Step.extends_refuse _
+  | succ attempts ih => exact sampleOr_extends ih
+
+/-- A challenge within more samples extends the challenge within fewer. -/
+theorem challenge_mono {few many : ℕ} (h : few ≤ many) :
+    Step.Extends (challenge few) (challenge many) := by
+  induction h with
+  | refl => exact Step.Extends.refl _
+  | step _ ih => exact ih.trans (challenge_succ_extends _)
+
+/-- Challenges within more samples extend the same number of challenges within fewer. -/
+theorem challenges_mono {few many : ℕ} (h : few ≤ many) (count : ℕ) :
+    Step.Extends (challenges few count) (challenges many count) := by
+  induction count with
+  | zero => exact Step.Extends.refl _
+  | succ count ih =>
+    unfold challenges
+    exact Step.Extends.bind (challenge_mono h) fun _ =>
+      Step.Extends.bind ih fun _ => Step.Extends.refl _
+
+/-- Rounds within more samples extend the same rounds within fewer. -/
+theorem rounds_mono {few many : ℕ} (h : few ≤ many) (proof : List BitRound) :
+    Step.Extends (rounds few proof) (rounds many proof) := by
+  induction proof with
+  | nil => exact Step.Extends.refl _
+  | cons round rest ih =>
+    unfold rounds
+    exact Step.Extends.bind (Step.Extends.refl _) fun _ =>
+      Step.Extends.bind (Step.Extends.refl _) fun _ =>
+        Step.Extends.bind (challenge_mono h) fun _ =>
+          Step.Extends.bind ih fun _ => Step.Extends.refl _
+
+/-- **A larger bound on the samples changes nothing that is accepted.** The exchange within more
+samples of a challenge accepts whatever the exchange within fewer accepts, and leaves the same
+challenges and the same transcript. -/
+theorem exchange_mono {few many : ℕ} (h : few ≤ many) (columnBits logBits : ℕ)
+    (proof : BitSumcheckProof) :
+    Step.Extends (exchange few columnBits logBits proof)
+      (exchange many columnBits logBits proof) := by
+  unfold exchange
+  refine Step.Extends.ite (Step.Extends.refl _) ?_
+  refine Step.Extends.bind (Step.Extends.refl _) fun _ => ?_
+  refine Step.Extends.bind (challenges_mono h 25) fun _ => ?_
+  refine Step.Extends.ite (Step.Extends.refl _) ?_
+  exact Step.Extends.bind (rounds_mono h _) fun _ => Step.Extends.refl _
 
 /-- What the stage leaves: the claim, and the circuit transcript. -/
 structure Output where
@@ -382,30 +476,61 @@ structure Run where
 end BitSumcheck
 
 open BitSumcheck in
-/-- **The fp64 bit sumcheck for a key** (`verify`), from the circuit transcript after the masked
-Pallas reduction, for the weights `words` that the reduction left the slots. A column is bounded
-by the bits that the key derives for the columns of the bridge (`Relation.columnBits`), and the
-sumcheck has a round for each bit of an address in the key's witness grid. The result is what
-the stage leaves, or the transcript where it was refused. -/
-def Key.bitSumcheck (key : Key) (words : Array PallasBaseField) (proof : Proof)
-    (t : Transcript) : Blake3Comp (Except Transcript BitSumcheck.Output) :=
-  ((exchange key.relation.columnBits key.logBits proof.bits).run t).run >>= fun result =>
+/-- The fp64 bit sumcheck for a key, with `attempts` samples of a challenge at most: the
+exchange, and then the claim of the challenges that it leaves. -/
+def Key.bitSumcheckWithin (key : Key) (attempts : ℕ) (words : Array PallasBaseField)
+    (proof : Proof) (t : Transcript) : Blake3Comp (Except Transcript BitSumcheck.Output) :=
+  ((exchange attempts key.relation.columnBits key.logBits proof.bits).run t).run >>= fun result =>
     Pure.pure (result.map fun (challenges, last) =>
       { terminal := terminal key.relation words proof.bits challenges, transcript := last })
 
+/-- **The fp64 bit sumcheck for a key** (`verify`), from the circuit transcript after the masked
+Pallas reduction, for the weights `words` that the reduction left the slots. A column is bounded
+by the bits that the key derives for the columns of the bridge (`Relation.columnBits`), the
+sumcheck has a round for each bit of an address in the key's witness grid, and a challenge has
+`BitSumcheck.sampleAttempts` samples at most. The result is what the stage leaves, or the
+transcript where it was refused. -/
+def Key.bitSumcheck (key : Key) (words : Array PallasBaseField) (proof : Proof)
+    (t : Transcript) : Blake3Comp (Except Transcript BitSumcheck.Output) :=
+  key.bitSumcheckWithin BitSumcheck.sampleAttempts words proof t
+
 open BitSumcheck in
-/-- What `Key.bitSumcheck` computes, against fixed oracles: the claim of the challenges that the
-exchange leaves, or the exchange's refusal. -/
-theorem Key.runTables_bitSumcheck (O : blake3.Tables) (key : Key)
+/-- What the stage computes, against fixed oracles: the claim of the challenges that the exchange
+leaves, or the exchange's refusal. -/
+theorem Key.runTables_bitSumcheckWithin (O : blake3.Tables) (key : Key) (attempts : ℕ)
     (words : Array PallasBaseField) (proof : Proof) (t : Transcript) :
-    (key.bitSumcheck words proof t).runTables O
-      = ((exchange key.relation.columnBits key.logBits proof.bits).result O t).map
+    (key.bitSumcheckWithin attempts words proof t).runTables O
+      = ((exchange attempts key.relation.columnBits key.logBits proof.bits).result O t).map
         fun (challenges, last) =>
           { terminal := terminal key.relation words proof.bits challenges
             transcript := last } := by
-  unfold Key.bitSumcheck
+  unfold Key.bitSumcheckWithin
   rw [runTables_bind, runTables_pure]
   rfl
+
+open BitSumcheck in
+/-- The terminal of an accepted stage, for any bound on the samples of a challenge: its value,
+with each column of the proof times its bridge weight, is the sum of the coefficients of the
+proof's rounds, each times its round weight. -/
+theorem Key.terminal_of_bitSumcheckWithin {O : blake3.Tables} {key : Key} {attempts : ℕ}
+    {words : Array PallasBaseField} {proof : Proof} {t : Transcript}
+    {output : BitSumcheck.Output}
+    (h : (key.bitSumcheckWithin attempts words proof t).runTables O = .ok output) :
+    output.terminal.value
+        + dot output.terminal.bridgeWeights (columnValues proof.bits.columns.toList)
+      = dot output.terminal.roundWeights (coefficients proof.bits.rounds) := by
+  rw [Key.runTables_bitSumcheckWithin] at h
+  cases hexchange :
+      (exchange attempts key.relation.columnBits key.logBits proof.bits).result O t with
+  | error stopped =>
+    rw [hexchange] at h
+    exact absurd h (by simp [Except.map])
+  | ok left =>
+    obtain ⟨challenges, last⟩ := left
+    rw [hexchange] at h
+    simp only [Except.map, Except.ok.injEq] at h
+    rw [← h]
+    exact claimAfter_add_bridge _ _ _ _ (lengths_of_exchange hexchange).2.symm
 
 open BitSumcheck in
 /-- **The terminal of an accepted stage.** If the stage accepts, against any oracles and from any
@@ -416,18 +541,35 @@ theorem Key.terminal_of_bitSumcheck {O : blake3.Tables} {key : Key}
     {output : BitSumcheck.Output} (h : (key.bitSumcheck words proof t).runTables O = .ok output) :
     output.terminal.value
         + dot output.terminal.bridgeWeights (columnValues proof.bits.columns.toList)
-      = dot output.terminal.roundWeights (coefficients proof.bits.rounds) := by
-  rw [Key.runTables_bitSumcheck] at h
-  cases hexchange : (exchange key.relation.columnBits key.logBits proof.bits).result O t with
+      = dot output.terminal.roundWeights (coefficients proof.bits.rounds) :=
+  Key.terminal_of_bitSumcheckWithin h
+
+open BitSumcheck in
+/-- With more samples for a challenge, the stage accepts whatever it accepted with fewer, and
+leaves the same. -/
+theorem Key.bitSumcheckWithin_mono {O : blake3.Tables} {key : Key} {few many : ℕ}
+    (hle : few ≤ many) {words : Array PallasBaseField} {proof : Proof} {t : Transcript}
+    {output : BitSumcheck.Output}
+    (h : (key.bitSumcheckWithin few words proof t).runTables O = .ok output) :
+    (key.bitSumcheckWithin many words proof t).runTables O = .ok output := by
+  rw [Key.runTables_bitSumcheckWithin] at h ⊢
+  cases hexchange : (exchange few key.relation.columnBits key.logBits proof.bits).result O t with
   | error stopped =>
     rw [hexchange] at h
     exact absurd h (by simp [Except.map])
   | ok left =>
-    obtain ⟨challenges, last⟩ := left
-    rw [hexchange] at h
-    simp only [Except.map, Except.ok.injEq] at h
-    rw [← h]
-    exact claimAfter_add_bridge _ _ _ _ (lengths_of_exchange hexchange).2.symm
+    rw [exchange_mono hle _ _ _ O t left hexchange, ← h, hexchange]
+
+/-- **The bound on the samples only refuses.** What the stage accepts, it accepts with any larger
+bound on the samples of a challenge, and it leaves the same claim and the same transcript. So a
+verifier that samples until the bytes are an element, as the Rust does, differs from this one
+only where this one refuses for want of a sample. -/
+theorem Key.bitSumcheckWithin_of_bitSumcheck {O : blake3.Tables} {key : Key} {attempts : ℕ}
+    (hle : BitSumcheck.sampleAttempts ≤ attempts) {words : Array PallasBaseField} {proof : Proof}
+    {t : Transcript} {output : BitSumcheck.Output}
+    (h : (key.bitSumcheck words proof t).runTables O = .ok output) :
+    (key.bitSumcheckWithin attempts words proof t).runTables O = .ok output :=
+  Key.bitSumcheckWithin_mono hle h
 
 /-- **The verifier through the fp64 bit sumcheck, on the bytes of a proof**: the verifier through
 the masked Pallas reduction (`Key.pallasOfBytes`), and then the bit sumcheck on the weights and
@@ -503,7 +645,7 @@ structure TestOutcome where
 
 /-- The exchange from an empty circuit transcript, for a bound of `2 ^ 10` on a column. -/
 def testExchange (O : blake3.Tables) (logBits : ℕ) (proof : BitSumcheckProof) : TestOutcome :=
-  match (exchange 10 logBits proof).result O (Transcript.new .circuitProof) with
+  match (exchange sampleAttempts 10 logBits proof).result O (Transcript.new .circuitProof) with
   | .ok (_, last) => { steps := last.history.length, refused := false }
   | .error stopped => { steps := stopped.history.length, refused := true }
 
@@ -525,7 +667,7 @@ coefficients, the seed and the nonce of its proof of work, and its challenge. Ev
 zero. -/
 example :
     testExchange (Pallas.testTables 0) 2 (testBits 1 [7, 8]) = { steps := 60, refused := false }
-      ∧ (match (exchange 10 2 (testBits 1 [7, 8])).result (Pallas.testTables 0)
+      ∧ (match (exchange sampleAttempts 10 2 (testBits 1 [7, 8])).result (Pallas.testTables 0)
           (Transcript.new .circuitProof) with
         | .ok (c, _) => c.mixes == List.replicate 25 0 && c.point == [0, 0]
         | .error _ => false) = true := by
@@ -538,16 +680,21 @@ example :
   decide +kernel
 
 /-- Against oracles that answer with bytes of 255, no sample is an element, and the first mix is
-refused after `sampleAttempts` samples. -/
+refused after `sampleAttempts` samples. With a bound of five samples, it is refused after
+five. -/
 example :
-    testExchange (Pallas.testTables 255) 0 (testBits 1 []) = { steps := 28, refused := true } := by
+    testExchange (Pallas.testTables 255) 0 (testBits 1 []) = { steps := 28, refused := true }
+      ∧ (match (exchange 5 10 0 (testBits 1 [])).result (Pallas.testTables 255)
+          (Transcript.new .circuitProof) with
+        | .ok _ => false
+        | .error stopped => stopped.history.length == 30) = true := by
   decide +kernel
 
 /-- Oracles that answer a query of the transcript with bytes of 255 if it is shorter than
 `length` bytes, and with ones if not. -/
 def testTablesFrom (length : ℕ) : blake3.Tables := fun i =>
   match i with
-  | .transcript => fun asked => Vector.replicate 64 (if asked.2.length < length then 255 else 1)
+  | .transcript => fun (_, bytes) => Vector.replicate 64 (if bytes.length < length then 255 else 1)
   | .merkleLeaf => fun _ => Vector.replicate 32 1
   | .merkleSaltedLeaf => fun _ => Vector.replicate 32 1
   | .merkleNode => fun _ => Vector.replicate 32 1
@@ -557,7 +704,8 @@ def testTablesFrom (length : ℕ) : blake3.Tables := fun i =>
 hashes 9 bytes and the second 34. Against oracles that give bytes of 255 to the first and ones to
 the second, the challenge is the element of the second, and the transcript has both samples. -/
 example :
-    (match challenge.result (testTablesFrom 20) (Transcript.new .circuitProof) with
+    (match (challenge sampleAttempts).result (testTablesFrom 20)
+        (Transcript.new .circuitProof) with
       | .ok (element, last) =>
         encode element == List.replicate 16 1 && last.history.length == 2
       | .error _ => false) = true := by

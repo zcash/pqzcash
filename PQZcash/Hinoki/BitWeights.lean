@@ -30,7 +30,8 @@ transcript or claim depends on.
 
 The arithmetic is in coordinates: `Coordinates` is an element `constant + root u` of the fp64
 extension by its two coordinates, and `Coordinates.toField_mul` and `Coordinates.toField_add` say
-that its product and its sum are the field's.
+that its product and its sum are the field's. So the value that `weightAt` computes in
+coordinates is the field's own (`toField_weightAt`).
 -/
 
 namespace PQZcash.Hinoki.BitWeights
@@ -161,6 +162,35 @@ def weightAt (r : Relation) (words : Array PallasBaseField) (mixes point : List 
     Coordinates :=
   (mixes.zip (weightColumns r words point).toList).foldl
     (fun sum (mix, column) => sum.add (mix.mul column)) { constant := 0, root := 0 }
+
+/-- The coordinates zero and zero are of the zero of the extension field. -/
+theorem Coordinates.toField_zero : ({ constant := 0, root := 0 } : Coordinates).toField = 0 := by
+  rw [Coordinates.toField, ofCoordinates_eq]
+  simp
+
+/-- A sum of products of coordinates, taken one pair after another, is the sum of the products
+in the extension field. -/
+private theorem toField_foldl (pairs : List (Coordinates × Coordinates)) (sum : Coordinates) :
+    (pairs.foldl (fun sum (mix, column) => sum.add (mix.mul column)) sum).toField
+      = sum.toField + (pairs.map fun (mix, column) => mix.toField * column.toField).sum := by
+  induction pairs generalizing sum with
+  | nil => simp
+  | cons pair pairs ih =>
+    obtain ⟨mix, column⟩ := pair
+    rw [List.foldl_cons, ih, Coordinates.toField_add, Coordinates.toField_mul, List.map_cons,
+      List.sum_cons]
+    ring
+
+/-- **The value at a point, in the extension field.** `weightAt` is computed in coordinates, and
+it is the element that the field's own sum and product give: the sum of the mixes, each times
+its coefficient. -/
+theorem toField_weightAt (r : Relation) (words : Array PallasBaseField)
+    (mixes point : List Coordinates) :
+    (weightAt r words mixes point).toField
+      = (List.zipWith (fun mix column => mix.toField * column.toField) mixes
+        (weightColumns r words point).toList).sum := by
+  rw [weightAt, toField_foldl, Coordinates.toField_zero, zero_add, List.zip_eq_zipWith,
+    List.map_zipWith]
 
 /-- **Whether a claim of the bit sumcheck is about these weights of the slots**: its `weight` is
 the value at `point` of the weights that the mixes give, where the claim has the mixes as
