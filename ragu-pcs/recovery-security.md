@@ -43,16 +43,19 @@ that it is derived from. Each is proved in a proof system that does not rely on 
 But it applies that to the commitment as it finds it. So the note that it accepts need not be the
 note that the earlier circuit's witness held.
 
-For example, the adversary can make two notes, $n$ and $n'$, with one commitment:
+For example, the adversary can make two notes, $\mathbf{n}$ and $\mathbf{n'}$, with one commitment:
 
-1. It chooses $n'$ with a value of its choice, and with $\mathsf{rcm}$ derived from the note's
-   seed. It computes the commitment of $n'$, and puts an encryption of $n'$ in the ciphertext.
-2. It shows the earlier circuit a note $n$ of value zero for that commitment. It can solve for an
-   $\mathsf{rcm}$ that opens the commitment as $n$, since the earlier circuit did not enforce how
-   $\mathsf{rcm}$ is derived. Or it can forge the proof, without any such $n$.
+1. It chooses $\mathbf{n'}$ with a value of its choice, and with $\mathsf{rcm}$ derived from the
+   note's seed. It computes the commitment of $\mathbf{n'}$, and puts an encryption of $\mathbf{n'}$
+   in the ciphertext.
+2. It shows the earlier circuit a note $\mathbf{n}$ of value zero for that commitment. It can solve
+   for an $\mathsf{rcm}$ that opens the commitment as $\mathbf{n}$, since the earlier circuit did
+   not enforce how $\mathsf{rcm}$ is derived. Or it can forge the proof, without any such
+   $\mathbf{n}$.
 
-Later, a recovery statement decrypts the ciphertext to $n'$, finds that $n'$ opens the
-commitment and that its $\mathsf{rcm}$ is derived correctly, and accepts $n'$ at its value.
+Later, a recovery statement decrypts the ciphertext to $\mathbf{n'}$, finds that $\mathbf{n'}$ opens
+the commitment and that its $\mathsf{rcm}$ is derived correctly, and accepts $\mathbf{n'}$ at its
+value.
 
 So what the earlier circuit established about a later note says nothing about the note that a
 recovery statement takes it to be. Closing a pool to note creation therefore has to mean that a
