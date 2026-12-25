@@ -1,4 +1,5 @@
 import PQZcash.Hinoki.Capture.Key
+import PQZcash.Hinoki.Capture.RingSwitch
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Relation.Bytes
 import PQZcash.Hinoki.Fixtures.Recovery.PinnedKey
@@ -74,6 +75,18 @@ It reads the whole file, and it exits with 1 if a check fails. The checks are:
   (`changedBitzCaptures`): the target, the weight of a mask, of a column and of a row, the
   number of the rows' weights, their value in the first term and in the last, and the last byte
   and the length of the reduction's stream.
+* The binary circuit and the ring switch for the key do what each run did
+  (`Capture.ringSwitchMatches`): the stage's transcript has the bytes that the run hashed, all
+  of them. Its two claims are the ones that the run records, each with its target, the weight
+  of each mask, its terms, and the value of all its weights at the capture's point, which is a
+  pass over the binary circuit. The weights of the bound bits start as the recorded stream
+  does. The packed claim is the recorded one, in its root, its context and its target, and in
+  each of its weights, which the run's BEEP transcript absorbed. And the stage leaves the bytes
+  of the opening stream after the ones that the key's layouts say it reads. It refuses the two
+  runs that the Rust refused in that stage, with transcripts that have all the bytes that the
+  runs hashed, one of them with the two claims that it had by then.
+* That comparison fails on a capture that is changed in something that it reads
+  (`changedRingSwitchCaptures`, `changedReducedCaptures`).
 
 It does not hash the key digest: each fixture's `capture_keyDigest` checks its key digest against
 its key, in the kernel, and the first check here compares that key with the file's. CI runs this
@@ -188,6 +201,123 @@ def changedBitzCaptures (c : Capture) : List (String × Capture) :=
       withStream fun stream => flipDigit stream (stream.length - 1)),
     ("the length of the reduction's stream, by a byte more,", withStream (· ++ "00"))]
 
+/-- A capture with one hexadecimal digit changed in the stream of the transcript `context`. -/
+def withStreamDigit (c : Capture) (context : Context) (index : String → ℕ) : Capture :=
+  { c with transcripts := c.transcripts.map fun t =>
+    if t.domain = context.string then { t with stream := flipDigit t.stream (index t.stream) }
+    else t }
+
+/-- Captures that the comparison of the ring switch has to refuse, for a run that had the claim
+of the binary circuit and the batched claim, each by what is changed in it: one hexadecimal digit
+of a part of a recorded claim, of the stream of the binding weights or of the point that the
+recorded values are at, a number of weights, and the number of the terms of the claim of the
+binary circuit, which has none. The terms are those of the batched claim: the first, and for the
+value of the rows' weights the last too, which is a term of the pads. -/
+def changedReducedCaptures (c : Capture) : List (String × Capture) :=
+  let withBinary (change : SumClaim → SumClaim) : Capture :=
+    { c with claims := { c.claims with binary := c.claims.binary.map change } }
+  let withBatched (change : SumClaim → SumClaim) : Capture :=
+    { c with claims := { c.claims with batched := c.claims.batched.map change } }
+  let withTerm (change : Term → Term) : Capture :=
+    withBatched fun claim =>
+      { claim with terms := (claim.terms.head?.map change).toList ++ claim.terms.drop 1 }
+  let withLastTerm (change : Term → Term) : Capture :=
+    withBatched fun claim =>
+      { claim with terms := claim.terms.dropLast ++ (claim.terms.getLast?.map change).toList }
+  let withWeights (change : ExpansionCapture → ExpansionCapture) : Capture :=
+    { c with bindingWeights := c.bindingWeights.map change }
+  [("the target of the recorded claim of the binary circuit",
+      withBinary fun claim => { claim with target := flipDigit claim.target 0 }),
+    ("the value of the weights of the binary circuit",
+      withBinary fun claim => { claim with evaluation := flipDigit claim.evaluation 0 }),
+    ("the weight of the last mask of the binary circuit's claim",
+      withBinary fun claim =>
+        { claim with maskWeights := flipDigit claim.maskWeights (claim.maskWeights.length - 1) }),
+    ("the number of the terms of the binary circuit's claim",
+      { c with claims := { c.claims with
+        binary := c.claims.binary.map fun claim =>
+          { claim with terms := (c.claims.batched.bind (·.terms.head?)).toList } } }),
+    ("the target of the recorded batched claim",
+      withBatched fun claim => { claim with target := flipDigit claim.target 0 }),
+    ("the value of the weights of the batched claim",
+      withBatched fun claim => { claim with evaluation := flipDigit claim.evaluation 0 }),
+    ("the weight of the last mask of the batched claim",
+      withBatched fun claim =>
+        { claim with maskWeights := flipDigit claim.maskWeights (claim.maskWeights.length - 1) }),
+    ("the weight of the first column of the batched claim",
+      withTerm fun term =>
+        { term with columns :=
+          { term.columns with entries := term.columns.entries.map (flipDigit · 0) } }),
+    ("the number of the columns' weights of the batched claim",
+      withTerm fun term =>
+        { term with columns := { term.columns with length := term.columns.length + 1 } }),
+    ("the number of the rows' weights of the batched claim",
+      withTerm fun term =>
+        { term with rows := { term.rows with length := term.rows.length + 1 } }),
+    ("the last sample of the rows' weights of the batched claim",
+      withTerm fun term =>
+        { term with rows :=
+          { term.rows with samples :=
+            term.rows.samples.dropLast
+              ++ (term.rows.samples.getLast?.map fun (index, value) =>
+                (index, flipDigit value 0)).toList } }),
+    ("the value of the rows' weights of the batched claim",
+      withTerm fun term =>
+        { term with rows := { term.rows with evaluation := flipDigit term.rows.evaluation 0 } }),
+    ("the value of the rows' weights of the batched claim's last term",
+      withLastTerm fun term =>
+        { term with rows := { term.rows with evaluation := flipDigit term.rows.evaluation 0 } }),
+    ("the first weight of a bound bit",
+      withWeights fun weights => { weights with start := flipDigit weights.start 0 }),
+    ("the number of the weights of the bound bits",
+      withWeights fun weights => { weights with length := weights.length + 16 }),
+    ("the point of the recorded values", { c with tablePoint := flipDigit c.tablePoint 0 })]
+
+/-- Captures that the comparison of the ring switch has to refuse, for a run that the stage
+accepted, each by what is changed in it: what `changedReducedCaptures` changes, one hexadecimal
+digit of a part of the recorded packed claim, of the first and of the last of its weights in the
+stream of BEEP's transcript, of the last byte of the ring switch's stream, and of the proof in
+its mixer seed, in its binding values and in its last byte, the number of the weights, a stream
+with a byte more, and the stages of a run that did not get to the opening. A weight of the
+packed claim is 16 bytes of BEEP's stream, behind a frame of 9, after the header and the weights
+of the pads. -/
+def changedRingSwitchCaptures (c : Capture) : List (String × Capture) :=
+  let withPacked (change : PackedClaim → PackedClaim) : Capture :=
+    { c with claims := { c.claims with packed := c.claims.packed.map change } }
+  let weightDigit (index : ℕ) : ℕ :=
+    2 * (absorbedLength (c.beepHeader ((c.sampledLast? .ringSwitch).getD []))
+      + 25 * (c.key.packedWords - c.key.dataWords + index) + 9)
+  changedReducedCaptures c
+    ++ [("the root of the recorded packed claim",
+        withPacked fun claim => { claim with root := flipDigit claim.root 0 }),
+      ("the context of the recorded packed claim",
+        withPacked fun claim => { claim with context := flipDigit claim.context 0 }),
+      ("the number of the weights of the recorded packed claim",
+        withPacked fun claim => { claim with weights := claim.weights + 1 }),
+      ("the target of the recorded packed claim",
+        withPacked fun claim => { claim with target := flipDigit claim.target 0 }),
+      ("the first weight of the packed claim, in BEEP's stream",
+        withStreamDigit c .opening fun _ => weightDigit 0),
+      ("the last weight of the packed claim, in BEEP's stream",
+        withStreamDigit c .opening fun _ => weightDigit (c.key.dataWords - 1)),
+      ("the last byte of the ring switch's stream",
+        withStreamDigit c .ringSwitch fun stream => stream.length - 1),
+      ("the length of the ring switch's stream, by a byte more,",
+        { c with transcripts := c.transcripts.map fun t =>
+          if t.domain = Context.ringSwitch.string then { t with stream := t.stream ++ "00" }
+          else t }),
+      ("the stages of the run, to one that did not get to the opening,",
+        { c with stages := c.stages.dropLast }),
+      ("the seed of the mixer, in the proof,", { c with proof := flipDigit c.proof 64 }),
+      ("the binding values, in the proof,", { c with proof := flipDigit c.proof 128 }),
+      ("the last byte of the proof", { c with proof := flipDigit c.proof (c.proof.length - 1) })]
+
+/-- The answers of the binary circuit that are kept, with those of `asked` whose questions are
+not among them. -/
+def keepAnswers (kept asked : List RingSwitch.Answer) : List RingSwitch.Answer :=
+  asked.foldl (fun kept answer =>
+    if kept.any (·.query = answer.query) then kept else kept ++ [answer]) kept
+
 /-- A capture whose transcripts each hashed one byte more. -/
 def longerStream (c : Capture) : Capture :=
   { c with transcripts := c.transcripts.map fun t => { t with stream := t.stream ++ "00" } }
@@ -250,6 +380,15 @@ def main (args : List String) : IO UInt32 := do
       && relation.instanceRule == Fixtures.Recovery.instanceRule)
     "the public inputs are declared as PinnedKey.lean has them") || failed
   let mut known : Option Bitz.Known := none
+  -- What the sixth stage takes from the key, the bytes of the opening stream that it reads, and
+  -- what the runs so far asked of the binary circuit, with the answers.
+  let some setup := key.ringSwitchSetup?
+    | IO.eprintln "the key has no setup for the ring switch"
+      return 1
+  let some openingPrefix := key.openingPrefix?
+    | IO.eprintln "the key has no layout"
+      return 1
+  let mut answers : List RingSwitch.Answer := []
   for (name, capture) in recoveryFixtures do
     failed := (← report (input.agrees capture.key && circuitAgrees relation capture
         && wordsAgree key capture)
@@ -276,13 +415,18 @@ def main (args : List String) : IO UInt32 := do
         "has the run's transcript and claim, and the slots' weights of its bit sumcheck"
       else if capture.entered .pallasReduction then "has the run's transcript and claim"
       else "is not reached, as in the run"
-    -- The verifier through its fifth stage, once: `Capture.bitzRun`. Its fourth stage's part is
+    -- The verifier through its sixth stage, once: `Capture.ringSwitchRun`. Its fifth stage's
+    -- part is `Capture.bitzRun` (`Capture.bitzRun_eq_map_ringSwitchRun`), its fourth stage's is
     -- `Capture.bitSumcheckRun` (`Capture.bitSumcheckRun_eq_map_bitzRun`), and the third's is
     -- `Capture.pallasRun` (`Capture.pallasRun_eq_map_bitSumcheckRun`). Runs that read the same
     -- reduction have the same claim, so the claim of an earlier run is taken where the layout,
-    -- the inputs and the messages are the same. That is still the verifier's run
-    -- (`Capture.bitzRunUsing_claimOfWith`, with `Capture.knownOf_bitzRun` for what is kept).
-    let reduced := capture.bitzRunUsing (Bitz.claimOfWith known) blake3Tables key
+    -- the inputs and the messages are the same, and so is what an earlier run asked of the
+    -- binary circuit. That is still the verifier's run (`Capture.bitzRunUsing_claimOfWith`
+    -- and `Capture.ringSwitchRunUsing_answerWith`, with `Capture.knownOf_bitzRun` and
+    -- `Capture.askedOf_ringSwitchRun` for what is kept).
+    let switched := capture.ringSwitchRunUsing (Bitz.claimOfWith known)
+      (RingSwitch.Circuit.answerWith answers) blake3Tables key
+    let reduced := switched.map fun result => result.map (·.through)
     if let some kept := Capture.knownOf key reduced then known := some kept
     let through := reduced.map fun result => result.map (·.through)
     -- `Capture.pallasAgreesWith`, in its two parts: the run is compared again below, with
@@ -334,5 +478,43 @@ def main (args : List String) : IO UInt32 := do
       failed := (← report (!(longerStream capture).bitzMatches reduced)
         s!"{name}: with a byte more in the transcripts' streams, the BitZ reduction's \
           comparison fails") || failed
+    | none => pure ()
+    -- `Capture.ringSwitchMatches`, with the values of the run's claims at the capture's point,
+    -- which are computed once (`Capture.evaluated`) and compared with the changed captures too.
+    let switch := switchOf switched
+    answers := keepAnswers answers (askedOf switch)
+    let values := capture.evaluated (RingSwitch.Circuit.answerWith answers) setup switch
+    answers := keepAnswers answers values.asked
+    let stage :=
+      if capture.rejectedIn == some .ringSwitch then "refuse the run where the Rust did"
+      else if capture.entered .opening then
+        "have the run's transcript, its two claims and its packed claim"
+      else "are not reached, as in the run"
+    failed := (← report (capture.ringSwitchMatches shape openingPrefix switch values)
+      s!"{name}: the binary circuit and the ring switch for the key {stage}") || failed
+    match switch with
+    | some (.ok _) =>
+      for (what, changed) in changedRingSwitchCaptures capture do
+        failed := (← report (!changed.ringSwitchMatches shape openingPrefix switch values)
+          s!"{name}: with {what} changed, the ring switch's comparison fails") || failed
+    | some (.error refusal) =>
+      failed := (← report (!(longerStream capture).ringSwitchMatches shape openingPrefix switch
+          values)
+        s!"{name}: with a byte more in the transcripts' streams, the ring switch's comparison \
+          fails") || failed
+      failed := (← report (!{ capture with accepted := true }.ringSwitchMatches shape
+          openingPrefix switch values)
+        s!"{name}: recorded as a run that was accepted, the ring switch's comparison fails")
+        || failed
+      if refusal.reduced.isSome then
+        for (what, changed) in changedReducedCaptures capture do
+          failed := (← report (!changed.ringSwitchMatches shape openingPrefix switch values)
+            s!"{name}: with {what} changed, the ring switch's comparison fails") || failed
+      else
+        failed := (← report (!{ capture with claims := { capture.claims with
+            batched := capture.claims.arithmetic } }.ringSwitchMatches shape openingPrefix switch
+              values)
+          s!"{name}: with a batched claim that the run did not get to, the ring switch's \
+            comparison fails") || failed
     | none => pure ()
   return if failed then 1 else 0

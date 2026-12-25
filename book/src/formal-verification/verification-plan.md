@@ -141,8 +141,26 @@ of that order, or concurrently, where it makes sense.
   bounded.
   The pads of the Recovery key lie in columns that no integer fold is over, so the recorded runs
   do not test the weights that the claim takes away from the pads: a small case does, on a
-  layout whose pads begin in a column that the folds are over. The two stages after it are not
-  written.
+  layout whose pads begin in a column that the folds are over.
+  `Key.ringSwitch` is the sixth stage, the binary circuit and the ring switch, and
+  `Key.ringSwitchOfBytes` is the verifier through it: on the Recovery key its transcript has the
+  bytes of every recorded run that got to it, its two claims and its packed claim are the
+  recorded ones, down to each of the 30,231 weights that the transcript of the BEEP opening
+  absorbed, and it refuses the two runs that the Rust refused there. It reads the binary circuit
+  from the key's bytes, in passes over the gates: one for the constant of the circuit's claim,
+  and one for the value of the claim's weights at a point. An accepted stage read blocks and
+  rounds of the lengths that they have to have, a sacrifice challenge that is not zero, and
+  128 values that pass the Rust's test of the trace, which is proved to be that the trace is
+  zero. Its packed claim has a weight for each word of the witness and its masks. A round of
+  either of its sumchecks is proved to leave the value of the round's polynomial at the
+  challenge, and the claim after the rounds of the opening's sumcheck to be linear in what the
+  prover sent, with the weights that the packed claim gives the masks. These are not put
+  together. That the claim of the binary circuit holds only if the gates do is not proved, nor
+  that a pass gives the weights that the gates give the bits, nor that the packed claim holds
+  only if the batched one does, and no chance is bounded. The dual basis of the trace is checked
+  when its file is built, and not proved to be one. A key without a binary circuit, and a
+  circuit that is not placed apart from the arithmetic witness, are tested on small cases only.
+  The stage after it, the BEEP opening, is not written.
 - [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
@@ -203,10 +221,16 @@ of that order, or concurrently, where it makes sense.
     the pinned source, recompute them on a grid of parameters.
   - [ ] The binary circuit as a structure. The key loader keeps it as the bytes that are hashed.
     It reads every wire and refuses one that names no bit and no derived wire of the circuit, and
-    it does not keep the wires, which the stage that checks the binary circuit needs.
+    it does not keep the wires. The stage that checks the binary circuit reads them from the
+    bytes again, in each of its passes (`RingSwitch.Circuit.pass`), and finds the parts of the
+    circuit there (`RingSwitch.Circuit.read?`).
   - [ ] The claims of each stage, compared with the Lean verifier. The captures carry them, down
     to the packed claim that BEEP opens, with each table of a sum claim by its multilinear
-    fingerprint and the weights of each sum claim by their evaluation at the same point.
+    fingerprint and the weights of each sum claim by their evaluation at the same point. The key
+    check compares them through the packed claim: the claim of the binary circuit and the
+    batched claim by the evaluation of all their weights, which is a pass over the binary
+    circuit, and the packed claim by each of its weights. What BEEP derived at each level is not
+    compared.
 
 ### Circuit track
 
