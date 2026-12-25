@@ -42,6 +42,16 @@ argument](recovery-security.md):
 - The [SproutRecovery statement](statement-sprout-recovery.md) checks the JoinSplit
   statement's conditions for an input, which are all hashes.
 
+### A nullifier is accepted once
+
+Each statement reveals a value for each of its inputs. That value is the nullifier of the note that
+the input spends, or what an input of value zero reveals in its place. Consensus accepts such a
+value once for a pool. It rejects a transaction where a value repeats within one statement or
+between two of them, or is already in the pool's nullifier set.
+
+The statements rely on that rule. A statement does not require its two inputs' nullifiers to differ.
+So without the rule, one note in both inputs would have its value counted twice.
+
 ### Recovering into the Ironwood pool
 
 A recovery statement reveals the value that it takes out of its pool, as that pool's balance value.

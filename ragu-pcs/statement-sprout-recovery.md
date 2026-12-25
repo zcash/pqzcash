@@ -85,6 +85,10 @@ negative.
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
+The statement does not require its two inputs' nullifiers to differ. [Consensus accepts a nullifier
+once](interim-shielded.md#a-nullifier-is-accepted-once), within a statement as well as between them,
+so one note cannot be in both inputs.
+
 ## Flow diagram for the SproutRecovery statement
 
 This diagram shows, approximately, the derivation of a Sprout note's paying key, commitment, and

@@ -144,6 +144,10 @@ statement does, as [Elliptic curve operations](#elliptic-curve-operations) expla
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
+The statement does not require its two inputs' nullifiers to differ. [Consensus accepts a nullifier
+once](interim-shielded.md#a-nullifier-is-accepted-once), within a statement as well as between them,
+so one note cannot be in both inputs.
+
 ## Flow diagram for the IronwoodJoinSplit statement
 
 These diagrams show, approximately, the derivation of the Orchard protocol's keys, notes, note

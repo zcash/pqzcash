@@ -200,6 +200,10 @@ the identity.
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.
 
+The statement does not require its two inputs' nullifiers to differ. [Consensus accepts a nullifier
+once](interim-shielded.md#a-nullifier-is-accepted-once), within a statement as well as between them,
+so one note cannot be in both inputs.
+
 For an input of value zero, $\mathsf{nf}^{\mathsf{old}}_i$ is not the nullifier of a note. It is a
 value of another domain, for the reason under [Why each condition is
 there](#why-each-condition-is-there). Consensus treats it as a nullifier, since a statement does not
