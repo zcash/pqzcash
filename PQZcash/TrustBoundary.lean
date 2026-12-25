@@ -359,6 +359,13 @@ assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_ofField
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_mul
 assert_axioms PQZcash.Hinoki.BitWeights.Coordinates.toField_add
 
+-- The fp64 bit sumcheck for a key, compared with a run: its transcript, and the five parts of
+-- its claim. The run through the fourth stage has the run through the third.
+assert_computable PQZcash.Hinoki.Capture.bitSumcheckRun +choice
+assert_computable PQZcash.Hinoki.Capture.bitSumcheckMatches +choice
+assert_computable PQZcash.Hinoki.Capture.bitSumcheckAgreesWith +choice
+assert_axioms PQZcash.Hinoki.Capture.pallasRun_eq_map_bitSumcheckRun
+
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?
 assert_computable PQZcash.Hinoki.Capture.firstColumn?

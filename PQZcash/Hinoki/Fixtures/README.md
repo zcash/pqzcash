@@ -196,14 +196,14 @@ For each capture:
   runs have.
 - **The proof is decoded only to its frame.** The three streams stay bytes. Of the Pallas stream
   the checks read the first field element, the BitZ reduction stream they take whole, and of the
-  opening stream only the length is read. The bit sumcheck is decoded, and no check yet reads its
-  rounds or its columns after the first.
-- **The Lean verifier is run through its third stage, the masked Pallas reduction.** The four stages
-  after it are not written. The reduction needs the key, so no theorem of a fixture is about it: the
-  key check runs it. Of the bit sumcheck, the stage after it, only the value of its weights is
-  written, which is what reads the weights that the reduction leaves the slots. The binary circuit
-  of a key is kept as its bytes, which are hashed. Its wires are read and checked to name a bit or a
-  derived wire of the circuit, and they are not kept.
+  opening stream only the length is read. The bit sumcheck is decoded, and no theorem of a
+  fixture reads its rounds or its columns after the first: the key check does, when it runs the
+  bit sumcheck.
+- **The Lean verifier is run through its fourth stage, the fp64 bit sumcheck.** The three stages
+  after it are not written. The masked Pallas reduction and the bit sumcheck need the key, so no
+  theorem of a fixture is about them: the key check runs them. The binary circuit of a key is kept
+  as its bytes, which are hashed. Its wires are read and checked to name a bit or a derived wire of
+  the circuit, and they are not kept.
 - A capture is one run. The checks are about that run, and are not a proof about the verifier.
 
 ## What the proofs trust
@@ -292,7 +292,18 @@ circuit ([`../Relation/Bytes.lean`](../Relation/Bytes.lean)) into a key
 - that this comparison fails on a capture with one digit changed in something that it reads: the
   constant of the recorded claim, the weight of a pad, the transcript's stream, and the value of
   the bit sumcheck's weights. For the two runs that were refused, it fails on a stream that goes
-  on after the refusal.
+  on after the refusal;
+- that the fp64 bit sumcheck for the key does what each run did
+  ([`../BitSumcheck.lean`](../BitSumcheck.lean), `Capture.bitSumcheckAgreesWith`):
+  `Key.bitSumcheckOfBytes` runs the verifier on the bytes of the proof, through that stage. On
+  the six runs that got past it, its transcript has the bytes that the run hashed, up to the
+  sample that the next stage starts with, and its claim is the recorded one in each of its five
+  parts: the point of 22 coordinates, the value, the weight, and the weights of the 44
+  coefficients and of the 25 columns. It refuses the two runs that the Rust refused in that
+  stage, one for a column that is out of range and one for a proof of work, each with a
+  transcript that has all the bytes of that run's;
+- that this comparison fails as well on a capture with one digit changed in each part of the
+  recorded claim, in the last byte that the stage hashed, or with a byte more in the stream.
 
 So `capture_proofDecodes`, which decodes each proof at the pinned shape, is about the shape that
 the key fixes, and `capture_instance`, which the kernel checks for each fixture against the
