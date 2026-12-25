@@ -75,22 +75,21 @@ derivation is that of its § 4.2.2, or ZIP 32's [\[ZIP-32\]](#ref-zip32).
 $\mathsf{Derive\_rcm^{Sapling}}$ is as ZIP 2005 [\[ZIP-2005\]](#ref-zip2005) defines it.
 $\mathsf{PRF^{nfSaplingDummy}}$ is $\mathsf{PRF^{nfSapling}}$ with the BLAKE2s personalization
 $\texttt{“ZcashDnf”}$ in place of $\texttt{“Zcash\_nf”}$. The auxiliary input $\mathsf{derivation}$
-says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$ are encoded as 0 and
-1. Inputs are indexed by $i \in \{0, 1\}$. Each input has its own $\mathsf{nk}_i$, so that an input
-   can be a note at an external address or at an internal one, which ZIP 32 derives for a wallet's
-   internal transfers, such as change. The statement does not have any outputs. The value that it
-   takes out of the pool is public. Where that value goes into the Ironwood pool, an
-   IronwoodJoinSplit in the same transaction [makes the notes that receive
-   it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$
-   is the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth.
-   The commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in
-   that tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
-   sibling. $\mathsf{MerkleRehashLast^{Sapling}}$ is the position of that tree's last leaf, which is
-   a constant, since the tree does not take any more notes. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$
-   is the ChaCha20 block of key $\mathsf{K}$, an all-zero nonce, and counter $c$. Let the Jubjub
-   cofactor $h_{\mathbb{J}}$ be as defined in § 5.4.9.3 ‘Jubjub’.
-   $\mathsf{saplingPreQuantumSpendLimit}$ is a value that consensus sets, as [The pre-quantum spend
-   limit](#the-pre-quantum-spend-limit) describes.
+says which, and its values $\textsf{ZIP32}$ and $\textsf{PROTOCOL\_SPEC\_422}$ are encoded as $0$
+and $1$. Inputs are indexed by $i \in \{0, 1\}$. Each input has its own $\mathsf{nk}_i$, so that an
+input can be a note at an external address or at an internal one, which ZIP 32 derives for a
+wallet's internal transfers, such as change. The statement does not have any outputs. The value that
+it takes out of the pool is public. Where that value goes into the Ironwood pool, an
+IronwoodJoinSplit in the same transaction [makes the notes that receive
+it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
+the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
+commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
+tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
+sibling. $\mathsf{MerkleRehashLast^{Sapling}}$ is the position of that tree's last leaf, which is a
+constant, since the tree does not take any more notes. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is
+the ChaCha20 block of key $\mathsf{K}$, an all-zero nonce, and counter $c$. Let the Jubjub cofactor
+$h_{\mathbb{J}}$ be as defined in § 5.4.9.3 ‘Jubjub’. $\mathsf{saplingPreQuantumSpendLimit}$ is a
+value that consensus sets, as [The pre-quantum spend limit](#the-pre-quantum-spend-limit) describes.
 
 A valid instance of a SaplingRecovery statement assures that given a primary input:
 
