@@ -1,9 +1,16 @@
 import CompElliptic.Fields.Pasta
 import PQZcash.Fields.Binary128
+import PQZcash.Fields.Binary128.Generator
+import PQZcash.Fields.Binary128.Product
 import PQZcash.Fields.Fp64
+import PQZcash.Fields.PowMod
 import PQZcash.Hash.Blake3
 import PQZcash.Hash.Blake3.Bytes
 import PQZcash.Hinoki.BitSumcheck
+import PQZcash.Hinoki.Bitz
+import PQZcash.Hinoki.Bitz.Claim
+import PQZcash.Hinoki.Bitz.Congruence
+import PQZcash.Hinoki.Bitz.Primality
 import PQZcash.Hinoki.Capture.Blake3
 import PQZcash.Hinoki.Capture.Fingerprint
 import PQZcash.Hinoki.Capture.Key
@@ -93,6 +100,22 @@ assert_axioms BF128Ghash.instFieldConcreteBF128Ghash
 assert_axioms BF128Ghash.toQuot_injective
 assert_axioms BF128Ghash.toQuot_add
 assert_axioms BF128Ghash.toQuot_mul
+-- A product of `F128` by nibbles (`PQZcash/Fields/Binary128/Product.lean`), which is faster under
+-- Lean's interpreter than CompPoly's and is the product of the field.
+assert_axioms PQZcash.Fields.F128.mulFast_eq
+assert_axioms PQZcash.Fields.F128.mulFast_eq_mul
+-- A power modulo a number by squaring, which the kernel can evaluate, is the power
+-- (`PQZcash/Fields/PowMod.lean`).
+assert_axioms PQZcash.Fields.powMod64_eq
+assert_axioms PQZcash.Fields.natCast_pow_eq_one_iff
+-- `X` generates the multiplicative group of `F128`: its order is `2 ^ 128 - 1`
+-- (`PQZcash/Fields/Binary128/Generator.lean`). The kernel evaluates nine powers of it, by a power
+-- that is proved to be the field's, and the largest prime factor of the order has a certificate.
+assert_axioms PQZcash.Fields.prime_67280421310721
+assert_axioms PQZcash.Fields.F128.powFast_eq
+assert_axioms PQZcash.Fields.F128.generator_pow_card_sub_one
+assert_axioms PQZcash.Fields.F128.orderOf_generator
+assert_axioms PQZcash.Fields.F128.generator_pow_eq_pow_iff
 
 -- The Pallas base field is CompElliptic's `PallasBaseField`, the integers modulo this prime.
 assert_axioms CompElliptic.Fields.Pasta.PALLAS_BASE_is_prime
@@ -276,6 +299,96 @@ assert_axioms PQZcash.Hinoki.Key.bitSumcheckWithin_mono
 assert_axioms PQZcash.Hinoki.Key.bitSumcheckWithin_of_bitSumcheck
 assert_axioms PQZcash.Hinoki.BitSumcheck.card_not_element_lt
 
+/-! ## The BitZ reduction (`PQZcash/Hinoki/Bitz.lean`, `PQZcash/Hinoki/Bitz/`) -/
+
+-- The fifth stage of the verifier, for a key: what goes through the reduction's transcript, and
+-- the claim that is computed from it. The key check runs it on the Recovery key, after the bit
+-- sumcheck.
+assert_computable PQZcash.Hinoki.Bitz.runExchange +choice
+assert_computable PQZcash.Hinoki.Bitz.claimOf +choice
+assert_computable PQZcash.Hinoki.Key.bitzReductionUsing +choice
+assert_computable PQZcash.Hinoki.Key.bitzReductionWithin +choice
+assert_computable PQZcash.Hinoki.Key.bitzReduction +choice
+assert_computable PQZcash.Hinoki.Key.bitzOfBytesUsing +choice
+assert_computable PQZcash.Hinoki.Key.bitzOfBytes +choice
+assert_axioms PQZcash.Hinoki.Key.runTables_bitzReductionWithin
+assert_axioms PQZcash.Hinoki.Key.runTables_bitzOfBytes
+
+-- A program that runs the stage on proofs that read the same reduction may take a claim that
+-- was computed before: it is the verifier's claim.
+assert_computable PQZcash.Hinoki.Bitz.claimOfWith +choice
+assert_axioms PQZcash.Hinoki.Bitz.claimOfWith_eq
+
+-- The bound on the candidates of a prime, which the Rust does not have, only refuses: a larger
+-- bound changes nothing that is accepted, in the exchange and in the stage.
+assert_axioms PQZcash.Hinoki.Bitz.exchange_mono
+assert_axioms PQZcash.Hinoki.Bitz.runExchange_mono
+assert_axioms PQZcash.Hinoki.Key.bitzReductionWithin_mono
+
+-- What an accepted stage read: masked folds and quotients in their ranges, three primes, no two
+-- of them the same, each of which passes the test of primality and is of 64 bits with its top
+-- bit set, and congruences none of which has more leaves than the product tree holds. The count
+-- that the exchange refuses by is the number of leaves of the congruences that the claim is
+-- computed from.
+assert_axioms PQZcash.Hinoki.Bitz.of_exchange
+assert_axioms PQZcash.Hinoki.Bitz.of_runExchange
+assert_axioms PQZcash.Hinoki.Bitz.size_congruences
+assert_axioms PQZcash.Hinoki.Key.of_bitzReductionWithin
+-- A congruence with no more leaves than that is laid out whole, in trees that have a row for
+-- each leaf.
+assert_axioms PQZcash.Hinoki.Bitz.mem_layOut
+assert_axioms PQZcash.Hinoki.Bitz.size_le_of_mem_layOut
+
+-- The test of primality takes every prime below `2 ^ 64`
+-- (`PQZcash/Hinoki/Bitz/Primality.lean`). That it takes only primes is the hypothesis
+-- `Bitz.TakesOnlyPrimes`, with which the three primes of an accepted exchange are primes.
+assert_axioms PQZcash.Hinoki.Bitz.isPrime_of_prime
+assert_axioms PQZcash.Hinoki.Bitz.isPrime_iff
+assert_axioms PQZcash.Hinoki.Bitz.prime_of_exchange
+
+-- The rounds that the exchange reads are what the layout of the masks counts, for every layout.
+-- So the test that the Rust makes of the two counts never refuses, and is not made here.
+assert_axioms PQZcash.Hinoki.Bitz.layerRounds_gkr
+
+-- The claim is computed with `F128.mulFast`, which is the product of the field. So the claim is
+-- the one that the field's own product gives.
+assert_axioms PQZcash.Hinoki.Bitz.claimOf_eq
+
+-- A round of the product tree: the claim after it is the value of the round's polynomial at
+-- the challenge. The inverse that the round takes is computed as a power, and it is the inverse
+-- of the field.
+assert_axioms PQZcash.Hinoki.Bitz.inverse_eq_inv
+assert_axioms PQZcash.Hinoki.Bitz.eval_roundClaim_of_ne_zero
+assert_axioms PQZcash.Hinoki.Bitz.eval_roundClaim_zero
+
+-- The end of a layer: the forms that have to be zero say that the claim is the product of the
+-- two children, if the sacrificed triple is a product, and the claim after is the children
+-- joined at the challenge.
+assert_axioms PQZcash.Hinoki.Bitz.eval_product_layerChecks
+assert_axioms PQZcash.Hinoki.Bitz.eval_third_layerChecks
+assert_axioms PQZcash.Hinoki.Bitz.eval_claim_of_layerChecks
+assert_axioms PQZcash.Hinoki.Bitz.eval_claim_endLayer
+
+-- What the leaves mean (`PQZcash/Hinoki/Bitz/Congruence.lean`). The images are powers of the
+-- generator. The leaves of a mask turn the image of what the prover sent into the image of what
+-- the mask hides. The leaves of a congruence multiply to 1 exactly if its integer equation
+-- holds, and the lane of a fold multiplies to the image of the masked fold exactly if the
+-- witness's fold is what the mask hides.
+assert_axioms PQZcash.Hinoki.Bitz.getD_powerTables
+assert_axioms PQZcash.Hinoki.Bitz.Powers.word_eq
+assert_axioms PQZcash.Hinoki.Bitz.Powers.power_eq
+assert_axioms PQZcash.Hinoki.Bitz.Powers.negative_mul
+assert_axioms PQZcash.Hinoki.Bitz.prod_maskLeaves
+assert_axioms PQZcash.Hinoki.Bitz.prod_foldLeaves
+assert_axioms PQZcash.Hinoki.Bitz.fold_mul_prod_eq_iff
+assert_axioms PQZcash.Hinoki.Bitz.prod_congruence_eq_one_iff
+assert_axioms PQZcash.Hinoki.Key.fold_of_bitzReductionWithin
+assert_axioms PQZcash.Hinoki.Key.congruence_of_bitzReductionWithin
+-- For the three fingerprints of an accepted stage, every hypothesis of the statement of a
+-- congruence is discharged.
+assert_axioms PQZcash.Hinoki.Bitz.coefficient_lt_of_mem_fingerprintTerms
+assert_axioms PQZcash.Hinoki.Key.fingerprint_of_bitzReductionWithin
+
 /-! ## The verifier (`PQZcash/Hinoki/Verifier.lean`) -/
 
 -- The start of the verifier, and what an accepted start leaves in the circuit transcript: the
@@ -376,6 +489,20 @@ assert_computable PQZcash.Hinoki.Capture.bitSumcheckRun +choice
 assert_computable PQZcash.Hinoki.Capture.bitSumcheckMatches +choice
 assert_computable PQZcash.Hinoki.Capture.bitSumcheckAgreesWith +choice
 assert_axioms PQZcash.Hinoki.Capture.pallasRun_eq_map_bitSumcheckRun
+
+-- The BitZ reduction for a key, compared with a run: its two transcripts and its claim. The run
+-- through the fifth stage has the run through the fourth.
+assert_computable PQZcash.Hinoki.Capture.bitzRunUsing +choice
+assert_computable PQZcash.Hinoki.Capture.bitzRun +choice
+assert_computable PQZcash.Hinoki.Capture.knownOf +choice
+assert_computable PQZcash.Hinoki.Capture.sumClaimMatches +choice
+assert_computable PQZcash.Hinoki.Capture.bitzMatches +choice
+assert_computable PQZcash.Hinoki.Capture.bitzAgreesWith +choice
+assert_axioms PQZcash.Hinoki.Capture.bitSumcheckRun_eq_map_bitzRun
+-- The key check takes the claim of an earlier run that read the same reduction. That run is
+-- still the verifier's, and the claim that is kept is the verifier's claim.
+assert_axioms PQZcash.Hinoki.Capture.bitzRunUsing_claimOfWith
+assert_axioms PQZcash.Hinoki.Capture.knownOf_bitzRun
 
 -- What the fixtures read a refused value with.
 assert_computable PQZcash.Hinoki.Capture.firstPallasElement?

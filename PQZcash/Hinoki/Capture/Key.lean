@@ -1,4 +1,5 @@
 import PQZcash.Hinoki.BitSumcheck
+import PQZcash.Hinoki.Bitz.Claim
 import PQZcash.Hinoki.BitWeights
 import PQZcash.Hinoki.Capture.Verifier
 import PQZcash.Hinoki.Key
@@ -34,6 +35,8 @@ compares its claim and its transcript with the run's, and the weights that it le
 with the claim that the run's bit sumcheck ended with (`Capture.slotWeightsAgree`).
 `Capture.bitSumcheckAgreesWith` goes on to the fp64 bit sumcheck (`Key.bitSumcheckOfBytes`), and
 compares its transcript and the five parts of its claim with the run's.
+`Capture.bitzAgreesWith` goes on to the BitZ reduction (`Key.bitzOfBytes`), and compares its two
+transcripts and its claim with the run's.
 
 This file does not hash. `Key.bindsCircuit` (`PQZcash/Hinoki/Key.lean`) says that a key's circuit
 digest is the hash of its compiled circuit, and the key check computes it for the Recovery key.
@@ -384,5 +387,187 @@ This names the comparison. The key check evaluates its two parts itself, since i
 one run with several changed captures too. -/
 def bitSumcheckAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :=
   c.bitSumcheckMatches (c.bitSumcheckRun O key)
+
+/-- **What the verifier for a key leaves at the end of its fifth stage, on a run**, for the
+oracles `O` and with the function `claimOf` for the claim: `Key.bitzOfBytesUsing` on the
+capture's public inputs and on the bytes of its proof. It is `none` if a stage before the masked
+Pallas reduction refuses, or if the capture's public inputs do not decode, and the state of the
+exchange where that reduction was refused if it was. If not, it is what the stages leave. -/
+def bitzRunUsing (c : Capture)
+    (claimOf : BitzLayout → Bitz.Inputs → Bitz.Messages → Bitz.SumClaim) (O : blake3.Tables)
+    (key : Key) : Option (Except Pallas.Exchange Bitz.Run) :=
+  c.publicInputs?.bind fun publicInputs =>
+    (key.bitzOfBytesUsing claimOf publicInputs (unhex c.proof)).runTables O
+
+/-- **What the verifier for a key leaves at the end of its fifth stage, on a run**, for the
+oracles `O`: with the verifier's claim, `Bitz.claimOf`, which makes it `Key.bitzOfBytes` on the
+capture's public inputs and on the bytes of its proof. -/
+def bitzRun (c : Capture) (O : blake3.Tables) (key : Key) :
+    Option (Except Pallas.Exchange Bitz.Run) :=
+  c.bitzRunUsing Bitz.claimOf O key
+
+/-- **A run with a claim that was computed before is the run.** If the known claim is the
+verifier's claim of what it is known for, the run that takes it where the layout, the inputs and
+the messages are the same is the verifier's run. -/
+theorem bitzRunUsing_claimOfWith (c : Capture) (O : blake3.Tables) (key : Key)
+    {known : Option Bitz.Known}
+    (h : ∀ k, known = some k → k.claim = Bitz.claimOf k.layout k.inputs k.messages) :
+    c.bitzRunUsing (Bitz.claimOfWith known) O key = c.bitzRun O key := by
+  rw [bitzRun, Bitz.claimOfWith_eq h]
+
+/-- The claim of a run through the fifth stage, with the layout, the inputs and the messages that
+it was computed from, to keep for a later run. It is `none` if the stage left no claim. -/
+def knownOf (key : Key) (run : Option (Except Pallas.Exchange Bitz.Run)) : Option Bitz.Known :=
+  match run, key.bitz? with
+  | some (.ok reached), some layout =>
+    match reached.reduction, reached.through.bits with
+    | some (.ok reduction), .ok bits =>
+      some
+        { layout := layout
+          inputs := Bitz.Inputs.of layout.grid reached.through.pallas.claim bits.terminal
+            reached.through.proof.bits
+          messages := reduction.exchange.messages
+          claim := reduction.claim }
+    | _, _ => none
+  | _, _ => none
+
+/-- **The claim that is kept of the verifier's run is the verifier's claim of what it is kept
+with.** So a later run may take it (`bitzRunUsing_claimOfWith`). -/
+theorem knownOf_bitzRun (c : Capture) (O : blake3.Tables) (key : Key) {k : Bitz.Known}
+    (h : knownOf key (c.bitzRun O key) = some k) :
+    k.claim = Bitz.claimOf k.layout k.inputs k.messages := by
+  unfold bitzRun bitzRunUsing at h
+  cases hinputs : c.publicInputs? with
+  | none =>
+    rw [hinputs] at h
+    exact absurd h (by simp [knownOf])
+  | some publicInputs =>
+    rw [hinputs, Option.bind_some] at h
+    have hrun : (key.bitzOfBytesUsing Bitz.claimOf publicInputs (unhex c.proof)).runTables O
+        = (key.bitzOfBytes publicInputs (unhex c.proof)).runTables O := rfl
+    rw [hrun, Key.runTables_bitzOfBytes] at h
+    cases hthrough : (key.bitSumcheckOfBytes publicInputs (unhex c.proof)).runTables O with
+    | none =>
+      rw [hthrough] at h
+      exact absurd h (by simp [knownOf])
+    | some result =>
+      cases result with
+      | error exchange =>
+        rw [hthrough] at h
+        exact absurd h (by simp [knownOf, Except.map])
+      | ok through =>
+        rw [hthrough] at h
+        cases hlayout : key.bitz? with
+        | none =>
+          simp only [knownOf, Option.map_some, Except.map, hlayout] at h
+          exact absurd h (by simp)
+        | some layout =>
+          cases hbits : through.bits with
+          | error stopped =>
+            simp only [knownOf, Option.map_some, Except.map, hlayout, hbits] at h
+            exact absurd h (by simp)
+          | ok bits =>
+            simp only [knownOf, Option.map_some, Except.map, hlayout, hbits] at h
+            have hreduction : (key.bitzReduction through.pallas.claim bits.terminal through.proof
+                bits.transcript).runTables O
+                = (key.bitzReductionWithin Bitz.primeAttempts through.pallas.claim bits.terminal
+                  through.proof bits.transcript).runTables O := rfl
+            rw [hreduction, Key.runTables_bitzReductionWithin O hlayout] at h
+            cases hexchange : (Bitz.runExchange Bitz.primeAttempts layout
+                (Bitz.fits layout
+                  (Bitz.Inputs.of layout.grid through.pallas.claim bits.terminal
+                    through.proof.bits))
+                key.frame key.relation.compactWork through.proof bits.transcript).runTables O with
+            | error refusal =>
+              rw [hexchange] at h
+              exact absurd h (by simp [Except.map])
+            | ok output =>
+              rw [hexchange] at h
+              simp only [Except.map, Option.some.injEq] at h
+              rw [← h]
+
+/-- The fourth stage's part of a run through the fifth is the run through the fourth. So a
+program that has the one need not run the other. -/
+theorem bitSumcheckRun_eq_map_bitzRun (c : Capture) (O : blake3.Tables) (key : Key) :
+    c.bitSumcheckRun O key = (c.bitzRun O key).map fun result => result.map (·.through) := by
+  unfold bitSumcheckRun bitzRun bitzRunUsing
+  cases c.publicInputs? with
+  | none => rfl
+  | some publicInputs =>
+    have hrun : (key.bitzOfBytesUsing Bitz.claimOf publicInputs (unhex c.proof)).runTables O
+        = (key.bitzOfBytes publicInputs (unhex c.proof)).runTables O := rfl
+    rw [Option.bind_some, Option.bind_some, hrun, Key.runTables_bitzOfBytes, Option.map_map]
+    cases (key.bitSumcheckOfBytes publicInputs (unhex c.proof)).runTables O with
+    | none => rfl
+    | some result =>
+      cases result with
+      | error exchange => rfl
+      | ok through => rfl
+
+/-- The 16 bytes of an element of the field with `2 ^ 128` elements, least significant first. -/
+def fieldBytes (x : Fields.F128) : List UInt8 := Bytes.toListLE 16 x.toBitVec.toNat
+
+/-- **Whether a sum claim is the one that a run records**, at the capture's table point. The
+target and the weight of each mask are the recorded ones, and so is the number of terms. A term
+has the recorded numbers of rows and of columns, and the recorded weight of each column. A run
+does not record the weight of each row: it records six of them, and the value of all of them at
+the first coordinates of the table point, with the weight of each row's place there. Those are
+the recorded ones too. A table whose columns the run does not record in full is not the recorded
+one. -/
+def sumClaimMatches (recorded : SumClaim) (point : List Fields.F128) (logRows : ℕ)
+    (claim : Bitz.SumClaim) : Bool :=
+  unhex? recorded.target == some (fieldBytes claim.target)
+    && unhex? recorded.maskWeights == some (claim.maskWeights.toList.flatMap fieldBytes)
+    && recorded.terms.length == claim.terms.size
+    && ((recorded.terms.zip claim.terms.toList).all fun (term, mine) =>
+      term.rows.length == mine.rows.size && term.columns.length == mine.columns.size
+      && term.columns.entries.any (fun entries =>
+        unhex? entries == some (mine.columns.toList.flatMap fieldBytes))
+      && term.rows.samples.all fun (index, value) =>
+        unhex? value == some (fieldBytes (mine.rows.getD index 0)))
+    && (let weights := Bitz.eqTable Fields.F128.mulFast (point.take logRows)
+      (recorded.terms.zip claim.terms.toList).all fun (term, mine) =>
+        let value := (mine.rows.zip weights).foldl
+          (fun sum (entry, weight) =>
+            if entry = 0 then sum else sum + Fields.F128.mulFast entry weight) 0
+        unhex? term.rows.evaluation == some (fieldBytes value))
+
+/-- **Whether what the fifth stage leaves is what the run did.**
+
+If the reduction accepted, the run got past that stage. The circuit transcript, with the context
+that it sampled, has the bytes of the stream of the run's circuit transcript, all of them. The
+reduction's transcript has the bytes of the stream of the run's, all of them. And the claim is
+the one that the run records (`sumClaimMatches`).
+
+If the reduction refused, the run was refused in that stage, and the two transcripts, the
+reduction's where it stopped, have all the bytes of the run's streams.
+
+If the verifier was refused before the reduction, the run did not get to that stage:
+`bitSumcheckMatches` compares what came before. -/
+def bitzMatches (c : Capture) (run : Option (Except Pallas.Exchange Bitz.Run)) : Bool :=
+  match run with
+  | some (.ok reached) =>
+    match reached.reduction, c.transcript? .circuitProof, c.transcript? .fp64Reduction with
+    | some (.ok reduction), some circuit, some transcript =>
+      c.entered .ringSwitch
+        && Transcript.encode reduction.exchange.circuit.history == unhex circuit.stream
+        && Transcript.encode reduction.exchange.transcript.history == unhex transcript.stream
+        && c.claims.arithmetic.any fun recorded =>
+          sumClaimMatches recorded (f128s (unhex c.tablePoint)) c.key.logRows reduction.claim
+    | some (.error refusal), some circuit, some transcript =>
+      c.rejectedIn == some .fp64Reduction
+        && Transcript.encode refusal.circuit.history == unhex circuit.stream
+        && Transcript.encode refusal.exchange.transcript.history == unhex transcript.stream
+    | _, _, _ => !c.entered .fp64Reduction
+  | _ => !c.entered .fp64Reduction
+
+/-- **The BitZ reduction for a key agrees with the run**, for the oracles `O`: the verifier for
+the key is run on the capture's public inputs and proof, through its fifth stage (`bitzRun`), and
+what it leaves is what the run did (`bitzMatches`).
+
+This names the comparison. The key check evaluates its two parts itself, since it compares the
+one run with several changed captures too. -/
+def bitzAgreesWith (c : Capture) (O : blake3.Tables) (key : Key) : Bool :=
+  c.bitzMatches (c.bitzRun O key)
 
 end PQZcash.Hinoki.Capture
