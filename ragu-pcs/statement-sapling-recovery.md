@@ -125,7 +125,7 @@ $$
 \begin{array}{l}
 \{\;\,   \text{let } I = \mathsf{PRF^{expand}_{c_{par}}}\big([\mathtt{0x11}] \,||\, \mathsf{EncodeExtSKParts}(\mathsf{ask_{par}}, \mathsf{nsk_{par}}, \mathsf{ovk_{par}}, \mathsf{dk_{par}}) \\
 \qquad\qquad \,||\, \mathsf{I2LEOSP}_{32}(\mathsf{index})\big) \\
-\wedge\; \text{let } I_L \text{ be the first 32 bytes of } I \\
+\wedge\; \text{let } I_L = \mathsf{truncate}_{32}(I) \\
 \wedge\; \text{let } \mathsf{ask^{derived}} = \\
 \qquad \begin{cases}
   \big(\mathsf{ToScalar^{Sapling}}(\mathsf{PRF^{expand}}_{I_L}([\mathtt{0x13}])) + \mathsf{ask_{par}}\big) \bmod r_{\mathbb{J}}, &\text{if } \mathsf{derivation} = \textsf{ZIP32} \\
@@ -152,7 +152,7 @@ $$
 \wedge\; \text{let } \mathsf{ivk}_i = \mathsf{CRH^{ivk}}(\mathsf{ak}{\star}, \mathsf{nk}{\star}_i) \\
 \wedge\; \mathsf{ivk}_i \neq 0 \\
 \wedge\; \text{let } \mathsf{K}_i = \mathsf{KDF^{Sapling}}\big([h_{\mathbb{J}} \cdot \mathsf{ivk}_i]\, \mathsf{epk}_i,\; \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i)\big) \\
-\wedge\; \text{let } \mathsf{P}_i = \mathsf{C}_i \oplus \text{the first 52 bytes of } \mathsf{ChaCha20Block}_{\mathsf{K}_\mathit{i}}(1) \\
+\wedge\; \text{let } \mathsf{P}_i = \mathsf{C}_i \oplus \mathsf{truncate}_{52}\big(\mathsf{ChaCha20Block}_{\mathsf{K}_\mathit{i}}(1)\big) \\
 \wedge\; \mathsf{P}_i = [\mathsf{leadByte}_i] \;||\; \mathsf{LEBS2OSP}_{88}(\mathsf{d}_i) \;||\; \mathsf{I2LEOSP}_{64}(\mathsf{v}^{\mathsf{old}}_i) \;||\; \mathsf{rseed}_i \\
 \wedge\; \mathsf{leadByte}_i \in \{ \mathtt{0x01}, \mathtt{0x02} \} \\
 \wedge\; \text{let } \mathsf{g_d}_i = \mathsf{DiversifyHash^{Sapling}}(\mathsf{d}_i) \\

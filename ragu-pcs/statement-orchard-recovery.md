@@ -117,7 +117,7 @@ $$
 \begin{array}{l}
 \{\;\,   \text{let } \mathsf{ivk}_i = \mathsf{ivk\_int} \text{ if } \mathsf{internal}_i = 1, \text{ otherwise } \mathsf{ivk\_ext} \\
 \wedge\; \text{let } \mathsf{K}_i = \mathsf{KDF^{Orchard}}\big([\mathsf{ivk}_i]\, \mathsf{epk}_i,\; \mathsf{repr}_{\mathbb{P}}(\mathsf{epk}_i)\big) \\
-\wedge\; \text{let } \mathsf{P}_i = \mathsf{C}_i \oplus \text{the first 52 bytes of } \mathsf{ChaCha20Block}_{\mathsf{K}_\mathit{i}}(1) \\
+\wedge\; \text{let } \mathsf{P}_i = \mathsf{C}_i \oplus \mathsf{truncate}_{52}\big(\mathsf{ChaCha20Block}_{\mathsf{K}_\mathit{i}}(1)\big) \\
 \wedge\; \mathsf{P}_i = [\mathtt{0x02}] \;||\; \mathsf{LEBS2OSP}_{88}(\mathsf{d}_i) \;||\; \mathsf{I2LEOSP}_{64}(\mathsf{v}^{\mathsf{old}}_i) \;||\; \mathsf{rseed}^{\mathsf{old}}_i \\
 \wedge\; \text{let } \mathsf{g_d}^{\mathsf{old}}_i = \mathsf{DiversifyHash^{Orchard}}(\mathsf{d}_i) \\
 \wedge\; \text{let } \mathsf{pk_d}^{\mathsf{old}}_i = [\mathsf{ivk}_i]\, \mathsf{g_d}^{\mathsf{old}}_i \\
