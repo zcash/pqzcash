@@ -212,10 +212,12 @@ which the second diagram derives. A label on a line into a conditional value is 
 which the line applies. An input's $\text{ρ}$ is an auxiliary input, since it is not in the note's
 ciphertext, and the leaf's hash takes it. The $\mathsf{Orchard}$ superscripts on
 $\mathsf{H^{\text{ψ},Orchard}}$, $\mathsf{Derive\_rcm^{Orchard}}$, and
-$\mathsf{MerkleLeafHash^{Orchard}}$ are omitted. The diagram is of an input of value other than
-zero. An input of value zero reveals
-$\mathsf{Extract}_{\mathbb{P}}\big([\text{ψ}]\, \mathcal{K}^{\mathsf{Orchard}}\big)$ in place of a
-nullifier, and its path is not checked.
+$\mathsf{MerkleLeafHash^{Orchard}}$ are omitted. $\mathsf{Derive\_rcm^{Orchard}}$ is drawn with
+$\mathsf{rseed}$ and $\text{ρ}$ alone. Its lead byte is not drawn, since it is always
+$\mathtt{0x02}$, which the statement checks of the plaintext. With that lead byte it does not use
+its other arguments. The diagram is of an input of value other than zero. An input of value zero
+reveals $\mathsf{Extract}_{\mathbb{P}}\big([\text{ψ}]\, \mathcal{K}^{\mathsf{Orchard}}\big)$ in
+place of a nullifier, and its path is not checked.
 
 ```mermaid
 graph BT

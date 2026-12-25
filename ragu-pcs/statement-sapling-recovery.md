@@ -286,10 +286,10 @@ does not read a ciphertext.
 The first diagram is of one input. It starts from $\mathsf{ak}$, which the second diagram derives.
 The $\mathsf{Sapling}$ superscripts on $\mathsf{Derive\_rcm^{Sapling}}$ and
 $\mathsf{MerkleLeafHash^{Sapling}}$ are omitted. $\mathsf{Derive\_rcm^{Sapling}}$ takes the note's
-lead byte as well, which is not drawn: where the lead byte is $\mathtt{0x01}$, the plaintext's
-$\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence). The diagram is of an input of
-value other than zero. An input of value zero has $\mathsf{PRF^{nfSaplingDummy}}$ in place of
-$\mathsf{PRF^{nfSapling}}$, and its path is not checked.
+lead byte and its $\mathsf{rseed}$, which are drawn as one value. Where the lead byte is
+$\mathtt{0x01}$, the plaintext's $\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence).
+The diagram is of an input of value other than zero. An input of value zero has
+$\mathsf{PRF^{nfSaplingDummy}}$ in place of $\mathsf{PRF^{nfSapling}}$, and its path is not checked.
 
 ```mermaid
 graph BT
@@ -305,7 +305,7 @@ graph BT
     direction BT
     Hrcm["Derive_rcm"]:::func
     rcm([rcm])
-    r([rseed])
+    r(["(leadByte, rseed)"])
     ivk([ivk])
     ivkmul["［ivk］g<sub>d</sub>"]:::func
     DiversifyHash:::func
