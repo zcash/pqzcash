@@ -83,8 +83,8 @@ $$
 \wedge\; \text{let } \mathsf{rivk\_int} = \mathsf{H^{rivk\_int}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
 \wedge\; \text{let } \mathsf{ivk\_ext} = \mathsf{Commit^{ivk}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
 \wedge\; \text{let } \mathsf{ivk\_int} = \mathsf{Commit^{ivk}_{rivk\_int}}(\mathsf{ak}, \mathsf{nk}) \\
-\wedge\; \mathsf{ivk\_ext} \neq 0 \\
-\wedge\; \mathsf{ivk\_int} \neq 0
+\wedge\; \mathsf{ivk\_ext} \notin \{0, \bot\} \\
+\wedge\; \mathsf{ivk\_int} \notin \{0, \bot\}
 \;\}
 \end{array}
 $$
@@ -100,6 +100,7 @@ $$
 \wedge\; \text{let } \mathsf{noterepr}^{\mathsf{old}}_i = \big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{old}}_i), \mathsf{v}^{\mathsf{old}}_i, \underline{\text{ρ}}^{\mathsf{old}}_i, \text{ψ}^{\mathsf{old}}_i\big) \\
 \wedge\; \text{let } \mathsf{rcm}^{\mathsf{old}}_i = \mathsf{H^{rcm,Orchard}_{rseed^{old}_\mathit{i}}}(\mathsf{noterepr}^{\mathsf{old}}_i) \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Orchard}_{rcm^{old}_\mathit{i}}}(\mathsf{noterepr}^{\mathsf{old}}_i) \\
+\wedge\; \mathsf{cm}^{\mathsf{old}}_i \neq \bot \\
 \wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Ironwood}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{old}}_i), \text{ρ}^{\mathsf{old}}_i\big) \\
 \wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Ironwood}} \\
 \qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
@@ -117,7 +118,9 @@ $$
 \wedge\; \text{let } \text{ψ}^{\mathsf{new}}_j = \mathsf{H^{\text{ψ},Orchard}_{rseed^{new}_\mathit{j}}}(\underline{\text{ρ}}^{\mathsf{new}}_j) \\
 \wedge\; \text{let } \mathsf{noterepr}^{\mathsf{new}}_j = \big(\mathsf{repr}_{\mathbb{P}}(\mathsf{g_d}^{\mathsf{new}}_j), \mathsf{repr}_{\mathbb{P}}(\mathsf{pk_d}^{\mathsf{new}}_j), \mathsf{v}^{\mathsf{new}}_j, \underline{\text{ρ}}^{\mathsf{new}}_j, \text{ψ}^{\mathsf{new}}_j\big) \\
 \wedge\; \text{let } \mathsf{rcm}^{\mathsf{new}}_j = \mathsf{H^{rcm,Orchard}_{rseed^{new}_\mathit{j}}}(\mathsf{noterepr}^{\mathsf{new}}_j) \\
-\wedge\; \mathsf{cm}^{\mathsf{new}}_{x,j} = \mathsf{Extract}_{\mathbb{P}}\big(\mathsf{NoteCommit^{Orchard}_{rcm^{new}_\mathit{j}}}(\mathsf{noterepr}^{\mathsf{new}}_j)\big)
+\wedge\; \text{let } \mathsf{cm}^{\mathsf{new}}_j = \mathsf{NoteCommit^{Orchard}_{rcm^{new}_\mathit{j}}}(\mathsf{noterepr}^{\mathsf{new}}_j) \\
+\wedge\; \mathsf{cm}^{\mathsf{new}}_j \neq \bot \\
+\wedge\; \mathsf{cm}^{\mathsf{new}}_{x,j} = \mathsf{Extract}_{\mathbb{P}}(\mathsf{cm}^{\mathsf{new}}_j)
 \;\}
 \end{array}
 $$
@@ -130,8 +133,13 @@ $$
 
 The types carry some of the conditions. Each $\mathsf{g_d}$ is in $\mathbb{P}^*$, so it is a point
 of the curve other than the identity, and each $\mathsf{pk_d}^{\mathsf{new}}$ is a point of the
-curve. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its encoding is the canonical one.
-Each value is in its range.
+curve. Each $\text{ρ}^{\mathsf{old}}$ is a field element, so its encoding is the canonical one. Each
+value is in its range.
+
+An incoming viewing key or a note commitment that is $\bot$ does not have a proof. The protocol
+specification's Sinsemilla gives $\bot$ in its exceptional cases, and an adversary that can find
+discrete logarithms can find such cases. So the statement does not accept them, where the Action
+statement does, as [Elliptic curve operations](#elliptic-curve-operations) explains.
 
 $\mathsf{SigHash}$ is not used in any condition. The proof is a signature of knowledge of the
 auxiliary input on it.

@@ -103,8 +103,8 @@ $$
 \wedge\; \text{let } \mathsf{rivk\_int} = \mathsf{H^{rivk\_int}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
 \wedge\; \text{let } \mathsf{ivk\_ext} = \mathsf{Commit^{ivk}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}) \\
 \wedge\; \text{let } \mathsf{ivk\_int} = \mathsf{Commit^{ivk}_{rivk\_int}}(\mathsf{ak}, \mathsf{nk}) \\
-\wedge\; \mathsf{ivk\_ext} \neq 0 \\
-\wedge\; \mathsf{ivk\_int} \neq 0
+\wedge\; \mathsf{ivk\_ext} \notin \{0, \bot\} \\
+\wedge\; \mathsf{ivk\_int} \notin \{0, \bot\}
 \;\}
 \end{array}
 $$
