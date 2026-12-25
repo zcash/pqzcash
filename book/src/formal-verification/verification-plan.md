@@ -125,16 +125,24 @@ of that order, or concurrently, where it makes sense.
   run that got to it, its claim is the recorded one, and it refuses the run that the Rust
   refused there. It computes with a faster product of the 128-bit binary field, which is proved
   to be the field's product. It samples at most 2,048 candidates for a prime, where the Rust
-  samples until one is prime, and that bound only refuses. An accepted stage read three primes,
-  no two of them the same, each of which passes the Rust's test of primality, and congruences
-  that fit its product tree. That the test takes only primes is not proved. A round of the
-  product tree is proved to leave the value of the round's polynomial at the challenge, and the
-  end of a layer to check that the claim is the product of the two children, if the triple that
-  it sacrifices is a product. The two are not put together, and nothing else is proved of what
-  the claim means. The pads of the Recovery key lie in columns that no integer fold is over, so
-  the recorded runs do not test the weights that the claim takes away from the pads: a small
-  case does, on a layout whose pads begin in a column that the folds are over. The two stages
-  after it are not written.
+  samples until one is prime, and that bound only refuses. An accepted stage read masked folds
+  and quotients in their ranges, three primes, no two of them the same, each of which passes the
+  Rust's test of primality, and congruences that fit its product tree. The test is proved to
+  take every prime below `2^64`. That it takes only primes is not proved: it is a named
+  hypothesis of what rests on it.
+  What the stage's leaves mean is proved. `X` generates the multiplicative group of the field,
+  the image of an integer is the power of `X`, the leaves of a congruence multiply to 1 exactly
+  if its integer equation holds with the quotient that its mask hides, and the lane of an
+  integer fold multiplies to the image of the masked fold exactly if the witness's fold is what
+  the mask hides. A round of the product tree is proved to leave the value of the round's
+  polynomial at the challenge, and the end of a layer to check that the claim is the product of
+  the two children, if the triple that it sacrifices is a product. These are not put together:
+  that the claim says of the witness what the reduction is for is not proved, and no chance is
+  bounded.
+  The pads of the Recovery key lie in columns that no integer fold is over, so the recorded runs
+  do not test the weights that the claim takes away from the pads: a small case does, on a
+  layout whose pads begin in a column that the folds are over. The two stages after it are not
+  written.
 - [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
