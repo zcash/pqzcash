@@ -61,6 +61,13 @@ The first two points rely on what it means for the pool to be closed to note cre
 afterward cannot be spent at all. It is not enough for such a note to have zero value, as [What
 closing a pool has to mean](recovery-security.md#what-closing-a-pool-has-to-mean) explains.
 
+**A note that was sent out of band cannot be recovered.** The statement takes a note from its
+ciphertext on the chain, and from nothing else. That is the ciphertext to the note's recipient. The
+statement does not use the outgoing ciphertext, which a sender need not make decryptable. A
+recipient can be given a note in another way, with a ciphertext on the chain that does not encrypt
+the note to the recipient's key. The Spend statement could spend such a note, since it does not read
+a ciphertext. This statement cannot.
+
 ## The statement
 
 The notation and the types are the protocol specification's [\[Zcash\]](#ref-zcash). The key

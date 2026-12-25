@@ -265,6 +265,15 @@ statements need the keys derived from a spending key, since Orchard's $\mathsf{C
 not bind them against a discrete-logarithm-breaking adversary, as the
 [OrchardRecovery page](statement-orchard-recovery.md#why-each-condition-is-there) explains.
 
+## Notes sent out of band
+
+The SaplingRecovery and OrchardRecovery statements take a note from its ciphertext on the chain,
+which is the ciphertext to the note's recipient. They do not use the outgoing ciphertext. A wallet
+can also be given a note in another way, with a ciphertext on the chain that does not encrypt the
+note to the recipient's key. The earlier protocols could spend such a note, since their statements
+do not read a ciphertext. The recovery statements cannot, whatever the key is. This page does not
+survey which wallets were given notes in that way.
+
 ## Recovery tools and the interchange format
 
 Three projects read old wallets. What they accept shows which kinds of backup users are known to

@@ -90,6 +90,10 @@ decrypting it, in § 4.20.2 of the protocol specification [\[Zcash\]](#ref-zcash
 Spendability has to end with a valid note that cannot be spent. The notes it uses on the way need
 not be valid.
 
+A note that its recipient was given out of band, and cannot decrypt from the chain, is not valid in
+this sense. The SaplingRecovery and OrchardRecovery statements cannot spend such a note, since they
+take a note from its ciphertext to the recipient. They do not use the outgoing ciphertext.
+
 ### What this page does not establish about them
 
 **None of the three is defined rigorously.** Each is a sentence, not a game with an adversary whose

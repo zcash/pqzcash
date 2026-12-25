@@ -41,8 +41,9 @@ The statement derives the ciphertext's key from an incoming viewing key, decrypt
 computes the diversified base from the diversifier that they hold, and accepts only if the note that
 they encode opens the commitment. The reasoning is on the [SaplingRecovery
 statement](statement-sapling-recovery.md#the-mechanism)'s page. As there, the authentication tag and
-the memo are not checked. The same argument applies to what closing the Orchard pool to note
-creation has to mean: a note made afterward cannot be spent at all, as [What closing a pool has to
+the memo are not checked, the outgoing ciphertext is not used, and a note that was sent out of band
+cannot be recovered. The same argument applies to what closing the Orchard pool to note creation has
+to mean: a note made afterward cannot be spent at all, as [What closing a pool has to
 mean](recovery-security.md#what-closing-a-pool-has-to-mean) explains.
 
 ## The statement
