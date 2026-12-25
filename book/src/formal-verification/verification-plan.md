@@ -119,7 +119,22 @@ of that order, or concurrently, where it makes sense.
   the weights that its claim carries. It samples a challenge at most three times, where the
   Rust samples until the bytes are an element. That bound only refuses: with a larger one the
   stage accepts whatever it accepted, and leaves the same. That its claim says anything of the
-  witness is not proved. The three stages after it are not written.
+  witness is not proved.
+  `Key.bitzReduction` is the fifth stage, the BitZ reduction, and `Key.bitzOfBytes` is the
+  verifier through it: on the Recovery key its two transcripts have the bytes of every recorded
+  run that got to it, its claim is the recorded one, and it refuses the run that the Rust
+  refused there. It computes with a faster product of the 128-bit binary field, which is proved
+  to be the field's product. It samples at most 2,048 candidates for a prime, where the Rust
+  samples until one is prime, and that bound only refuses. An accepted stage read three primes,
+  no two of them the same, each of which passes the Rust's test of primality, and congruences
+  that fit its product tree. That the test takes only primes is not proved. A round of the
+  product tree is proved to leave the value of the round's polynomial at the challenge, and the
+  end of a layer to check that the claim is the product of the two children, if the triple that
+  it sacrifices is a product. The two are not put together, and nothing else is proved of what
+  the claim means. The pads of the Recovery key lie in columns that no integer fold is over, so
+  the recorded runs do not test the weights that the claim takes away from the pads: a small
+  case does, on a layout whose pads begin in a column that the folds are over. The two stages
+  after it are not written.
 - [x] Statement binding: before the first challenge, the Lean transcript absorbs the domain, the
   circuit digest, the row count, each instance column with its length, the Merkle root, and the
   BEEP frame, as `verify` does.
