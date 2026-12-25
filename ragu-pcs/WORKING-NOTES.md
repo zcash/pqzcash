@@ -10090,10 +10090,11 @@ one $\text{ρ}$, which the rehashed leaf fixes.
 ### What was done
 
 - **The ledger's shape moved out of `Balance.lean`.** `Ledger/Model.lean` has the shape, the
-  statements, the nullifiers, block heights, and statement lifetimes. `Ledger/Effects.lean` has
-  what a ledger creates and spends. The layout is zcash/ironwood's. The three files and
+  statements, the nullifiers, block heights, and statement lifetimes. `Ledger/Effects.lean` has what
+  a ledger creates and spends. The layout is zcash/ironwood's. The three files and
   `BalanceSubset.lean` share the namespace `PQZcash.Ledger.Model`, as zcash/ironwood's files share
-  one, so that a method on `Tx` can be defined in any of them.
+  one, so that a method on `Tx` can be defined in any of them (later renamed to the namespaces of
+  their files, except for those methods).
 - **Positions.** A description's spends carry the position that the witness gives for each. A
   created note's position is its index among the pool's created notes.
 - **Balance-subset is one inclusion of positioned notes** (`BalanceSubset`). For each
@@ -10104,12 +10105,12 @@ one $\text{ρ}$, which the rehashed leaf fixes.
 - **Non-negativity** follows from Balance-subset by forgetting the positions, and balance
   integrity takes Balance-subset for each pool.
 - **The generic reduction** is restated over positions. A spend is pinned at its own position, so
-  nothing is searched for, and a clash is two spends at one position. The Ironwood pool's
-  reduction follows it.
+  nothing is searched for, and a clash (later renamed to a repeat) is two spends at one position.
+  The Ironwood pool's reduction follows it.
 - **Sprout's interstitial treestates** are not modelled, as decided. The effects' module docstring
   says what that leaves out.
 - **Every break structure subscripts both fields of a pair.** `NodeCollision`, `LeafCollision`, and
-  `KeyBindingBreak` follow `HashToTwistCollision` and `Clash` in that.
+  `KeyBindingBreak` follow `HashToTwistCollision` and `Clash` (later renamed to `Repeat`) in that.
 - **The Ironwood pool's model is at block heights.** A transaction of it has the height of its
   block, and heights do not decrease. An instance's anchor is the root of the pool's tree before
   some height that is not above its transaction's height, so a note that another transaction of
@@ -10145,7 +10146,8 @@ one $\text{ρ}$, which the rehashed leaf fixes.
   agree, the model's ledger has Balance-subset for the Ironwood pool, or the pool's ledger computes
   a break. The other hypotheses are the pool's: validity, and Balance-subset for the Actions'
   spends.
-- **A bundle of IronwoodJoinSplit descriptions conserves value** (`joinSplitBundle_conserves`), by
+- **A bundle of IronwoodJoinSplit descriptions conserves value** (`joinSplitBundle_conserves`,
+  later renamed to `ironwoodJoinSplitBundle_conserves`), by
   the statement's balance condition. The bundle declares the sum of its instances' balance values
   for the Ironwood pool, and zero for the others. How the transaction format gives a bundle its
   balance value is not settled.
@@ -10356,15 +10358,981 @@ does not imply the public property, which is why it was restated here.
 
 ### Next
 
-1. Post the replies to the review. The drafts are current.
-2. The description of zcash/pqzcash#60 does not have the fee model, the statement of balance
-   integrity for each block, or the two changes to the statements. It says "after a prefix of the
-   ledger", which is no longer how balance integrity is stated.
-3. Once the rest of the stack that zcash/pqzcash#59 began has merged, rebase zcash/pqzcash#60 onto
-   main.
-4. In a later pull request: factor the Ironwood pool's composition over what a statement supplies,
+1. Once the rest of the stack that zcash/pqzcash#59 began has merged, rebase zcash/pqzcash#60 onto
+   main again. It is rebased onto main as of the merge of zcash/pqzcash#70.
+2. In a later pull request: factor the Ironwood pool's composition over what a statement supplies,
    and then the three ToIronwood statements.
+
+The replies to the review are posted, and the description of zcash/pqzcash#60 is current.
 
 Still open with the user: closed em-dashes in the Lean sources; the five decisions for Epoch; and a
 branch and a fetch for the two proofs owed in CompElliptic. The proof-comment-style skill italicizes
 the either and or of a reduction's dichotomy, and the bulleted lists here do not.
+
+## 2026-12-21, later: what reconciling zcash/pqzcash#60 with the stack of zcash/pqzcash#63 needs
+
+The stack is zcash/pqzcash#63, zcash/pqzcash#64, and zcash/pqzcash#67. Its first pull request ports
+Ironwood's trust discipline. zcash/pqzcash#60 has its own census, on CompElliptic's commands. This
+entry lists what the rebase of zcash/pqzcash#60 onto the stack has to settle. The comparisons are
+with zcash/ironwood's main at the merge of zcash/ironwood#225, and with CompElliptic's main at the
+merge of daira/CompElliptic#42.
+
+### What differs
+
+- **Three copies of the census commands.** Ironwood has `Zcash/Meta/AxiomCheck.lean`, CompElliptic
+  has `CompElliptic/Meta/AxiomCheck.lean`, and zcash/pqzcash#63 adds `PQZcash/Meta/AxiomCheck.lean`.
+  The third is nearer to Ironwood's than to CompElliptic's. zcash/pqzcash#60 imports CompElliptic's.
+- **The module system.** CompElliptic's copy is a module, and so is every file of zcash/pqzcash#60.
+  The files of the stack have no module header, and its lakefile sets `allowNonModules`.
+- **The flags.** In zcash/pqzcash#63 the flags `+native(…)` and `+choice` are a `+` followed by a
+  keyword. In the other two copies each is one atom, which is then a reserved token in every file
+  that imports the commands, so that `decide +native` does not parse there. An entry is written
+  the same way under either.
+- **The endpoint census.** zcash/pqzcash#63 has Ironwood's: `scripts/check_endpoint_census.sh`,
+  `PQZcash/Meta/EndpointCensus.lean`, and the `CensusCheck` target. Its pattern keeps only the
+  semantic markers, and drops Ironwood's name prefixes. CompElliptic has no endpoint census.
+- **The csimp census.** All three have `scripts/check_csimp_census.sh`, with the same logic. The
+  stack keeps its forged test declarations under `PQZcash/Meta/Tests/`, as Ironwood does, where
+  CompElliptic has a top-level `MetaCheck/` directory.
+- **The ambient roots.** CompElliptic's list has `CompPoly`, and the list of zcash/pqzcash#63 does
+  not. Neither has `Halo2`, `Orchard`, or `Clean`.
+- **The dependencies.** zcash/pqzcash#63 requires Clean, CompElliptic at the merge of its port to
+  the module system, and Mathlib. No file of the stack imports Clean. zcash/pqzcash#60 requires
+  CompElliptic's main at the merge of daira/CompElliptic#42, the halo2 Lean library, the Orchard
+  Lean package, and Mathlib.
+- **The targets.** zcash/pqzcash#63 adds the default targets `MetaCheck` and `CensusCheck`, and CI
+  builds them with `--no-cache`.
+- **Headers.** No Lean file of the stack has a copyright header. The files of zcash/pqzcash#60
+  have one.
+
+### What to do at the rebase
+
+1. **Choose the commands.** Either the package imports CompElliptic's commands and keeps only the
+   endpoint census of its own, or it keeps the stack's copy. The user's ruling so far is that the
+   module differences are fine and are fixed at the rebase. With the stack's copy, that means
+   giving its files module headers, since a module cannot import a file that is not one. That
+   last point is to be confirmed by building.
+2. **One census file.** Both add `PQZcash/TrustBoundary.lean`. The entries of zcash/pqzcash#60 go
+   into the stack's file, under a heading for each layer, and its docstring is merged with the
+   stack's.
+3. **The compiled check across packages.** The entries of zcash/pqzcash#60 with
+   `+native(CompElliptic.Fields.Pasta.pallasBase)` need the owner's private declaration ranges,
+   for which its census has `import all CompElliptic.Fields.Pasta`. Check that the stack's copy
+   of the commands accepts those entries.
+4. **The ambient roots.** Decide whether `CompPoly` joins the stack's list, as in CompElliptic's.
+   Then build the census with the halo2 and Orchard packages in an entry's import closure, and
+   classify whatever the sweep for compiled-body overrides reports.
+5. **The dependencies.** One revision of CompElliptic, the later one. Clean stays only if
+   something imports it. The manifest is regenerated by Lake and is not merged by hand.
+6. **The lakefile and the workflow.** Keep the stack's default targets and its build arguments.
+   `allowNonModules` goes once every file is a module.
+7. **The endpoint and csimp scripts.** No declaration of zcash/pqzcash#60 has an endpoint marker
+   in its name, and none uses `@[csimp]`, `@[implemented_by]`, or `@[extern]`. So both scripts
+   should pass as they are, and the build confirms it.
+8. **The text that both change**: the verification plan, the root module `PQZcash.lean`, and the
+   version of Lake that the coverage script names.
+
+### Outside the rebase
+
+- **The flags' fix goes to the other two copies.** The docstring of the stack's copy says that a
+  change to the commands should be reflected in CompElliptic's and Ironwood's.
+- **The commands under-report some axioms** at this toolchain, in all three copies.
+  leanprover/lean4#15226 was closed on 2026-12-11, and Lean v4.35.0 was published before that.
+  zcash/ironwood#238 and daira/CompElliptic#39 track the audit, and whichever copy this package
+  uses needs the same care.
+- **Copyright headers** for the stack's files are the user's call.
+
+## 2026-12-21: a first review of the stack of zcash/pqzcash#63
+
+The user asked for a review of the stack for readiness, with a review for soundness to come later.
+What was read: all of zcash/pqzcash#63 against the two other copies of the census, the Lean files
+of zcash/pqzcash#64 in full, and of zcash/pqzcash#67 its README, its provenance, its workflow, its
+two scripts, one fixture, and the outline of its replay code. CI passes on all three.
+
+### What was checked against the Rust
+
+The comparison is with zcash/halo2 at the commit that the fixtures of zcash/pqzcash#67 pin, on the
+branch `hinoki-fingerprint-verifier`. A first pass had used an older state of that branch, which
+has since been rewritten, so the comparison was redone at the pin.
+
+- The fp64 field's modulus, and its quadratic extension by a square root of 2.
+- The 128-bit binary field's polynomial and bit order, and the product that pins both.
+- The context strings of BLAKE3: the ten of the model, and the tag of the binary cell bindings.
+- The transcript's framing of messages and samples.
+- What each of the two proofs of work hashes and tests.
+- What a salted Merkle leaf and a Merkle node hash.
+
+All of them agree.
+
+### Findings
+
+- **zcash/pqzcash#63 requires Clean, and no file of the stack imports it.** Its presence is also
+  the stated reason for the `--no-cache` build argument. The notes of 2026-12-16 record that the
+  circuit proofs do not use Clean, and the verification plan still lists it for the Halo 2 gadgets.
+- **The Lean files cite the Rust and its specification by path, with no revision.** The fixtures of
+  zcash/pqzcash#67 do pin their commits.
+- **The random-oracle bounds are for classical queries**, and no file says so.
+- **The context strings name the wrong things** (the user): "Halo2" should be "Hinoki", and "BitZ"
+  should name the technique, such as fingerprinting. "BEEP" stays, since it is the name of what is
+  reused directly. This is not blocking. It is a change to the Rust first, and the Lean table and
+  the fixtures follow.
+- **The fixtures are 9.1 Mbytes of generated text**, rewritten whenever a pin moves. A capture
+  carries every byte that the transcripts hashed, as hexadecimal, because Lean has neither BLAKE3
+  nor the verifier yet. In a full run, most of it is the transcript of the BEEP opening, which
+  absorbs 32,769 values of 16 bytes that are not in the proof.
+- **The regeneration script resets and cleans the checkout under `REGEN_WORK_DIR`**, and empties
+  its output directory there. It refuses a symbolic link, and nothing else marks the directory as
+  the script's own.
+- **Nothing was found that blocks the merge**, apart from the question about Clean, which is the
+  user's.
+
+### For the later review
+
+- The lift of the random-oracle bounds to quantum queries.
+- What the model of BLAKE3 assumes: that its modes and its contexts are independent oracles, and
+  that each 64-byte block of output is uniform. The model's own docstring says that a bound below
+  about q²/2²⁵⁶ says nothing about the real hash.
+- The uses of BLAKE3 that are not modelled: the key's digests, the mixer of the masks, and the
+  prover's keyed streams under secret seeds.
+- What a proof of work buys the challenge after it, which is not proved, and the binding of a
+  chain of four transcripts as one statement, which is not stated.
+- Merkle binding is about two openings. The rows that a prover committed to and did not open are
+  left to the proof of BEEP.
+- The replay code, `PQZcash/Hinoki/Capture/Replay.lean`. Every fact about a fixture means what
+  that file's checks mean. Its decoders fall back to a default on bad input (an empty list, zero
+  bytes), and a check of well-formedness is what guards them.
+- A fixture is one run of one circuit at one pinned revision. The fingerprint's point is a
+  constant, so it guards against mistakes and is no bound against chosen tables.
+- The key file is not checked against its digests in Lean.
+- The facts proved by `native_decide`, together with the census commands' under-reporting at
+  this toolchain (leanprover/lean4#15226).
+- What the 32,769 values are that the opening's transcript absorbs. Their count matches the
+  weights of the packed claim and its target, and that was not traced in the Rust.
+
+## 2026-12-21, later: the review posted, and what zcash/pqzcash#60 takes on
+
+### What was done
+
+- **The three reviews are posted**, on zcash/pqzcash#63, zcash/pqzcash#64, and zcash/pqzcash#67.
+  One point blocks zcash/pqzcash#67: with `REGEN_WORK_DIR` set, the regeneration script resets and
+  cleans a checkout named `orchard` there, and removes a directory named `out`, which can be a
+  person's own.
+- **Issues are filed** for what does not block: zcash/pqzcash#75 (citing the Rust by revision),
+  zcash/pqzcash#76 (the context strings' names), zcash/pqzcash#77 (the fixtures' size),
+  zcash/pqzcash#78 (the manifest's digests), and zcash/pqzcash#79 (uses of `native_decide`).
+- **An issue for the analysis under quantum queries is drafted.** It waits for the user to check
+  its references against the papers.
+- **The SaplingToIronwood page explains its key derivation.** It says why the keys are tied to a
+  hashed secret, and why one ZIP 32 step pins them.
+
+### Rulings (the user)
+
+- Clean is removed, in zcash/pqzcash#60.
+- Citing the Rust by path is fine for now, since revisions would go stale often. The docstrings
+  point to the fixtures' provenance file, and they cite revisions once the code is more stable.
+- The bounds that are for the classical random-oracle model say so.
+- The regeneration script may treat a subdirectory of `REGEN_WORK_DIR` as its own, to reset and
+  to clean, if the subdirectory is clearly named for its purpose with "temp" in its name. It must
+  not do so for `REGEN_WORK_DIR` itself.
+- The SaplingToIronwood statement keeps the tie of `ask` and `nsk` to a spending key or a parent's
+  key. `CRH^ivk` binds `ak` and `nk`, which is enough for balance. But a holder of the full
+  viewing key has both, and could find `ask` and `nsk` as discrete logarithms.
+- On the ZIP 32 branch, the argument depends on `I` committing to the parent's `ask` and `nsk`,
+  and on `I_L` being expanded again as a random oracle before the sums. Without the first, an
+  adversary could choose the parent's values last.
+
+### Next, in zcash/pqzcash#60 once it is rebased onto the stack
+
+1. Remove the dependency on Clean.
+2. Say in the docstrings which bounds are for the classical random-oracle model.
+3. Make the docstrings that cite the Rust point to the fixtures' provenance file.
+
+The entry above on reconciling the census has the rest of what the rebase has to settle.
+
+### Sapling keys in zcashd's wallet
+
+The user asked whether a person with only zcashd's wallet export files could lose Sapling funds
+under the SaplingToIronwood statement. This is from zcashd's own history.
+
+- **v2.0.0** made a Sapling key from a random spending key, as § 4.2.2 of the protocol
+  specification derives it. It did not create Sapling addresses on mainnet: only regtest could, or
+  testnet with two developer options. Sapling activated on mainnet at height 419200, and the
+  end-of-support height of v2.0.0 was 441512.
+- **v2.0.1**, tagged on 2018-10-14, enabled Sapling on mainnet with ZIP 32 keys at
+  `m/32'/133'/k'`, from the wallet's seed. So on mainnet the wallet's own Sapling keys have always
+  been ZIP 32 keys.
+- **From v4.7.0** the seed is a mnemonic phrase, and a legacy Sapling key is derived from it under
+  the legacy account.
+- **A wallet export**, by `z_exportwallet` or `dumpwallet`, has the seed. It has each Sapling key
+  as an extended spending key, with its key path and seed fingerprint where the wallet has them.
+  `z_exportkey` gives one extended spending key.
+
+So a full export gives the ZIP 32 derivation its witness, since the parent's key is rederived from
+the seed. An extended spending key alone does not: it has the child's parts and not the parent's.
+Neither does a key that the wallet imported from elsewhere. That is the case that the
+SaplingToIronwood page lists as not settled.
+
+### ZecWallet, not finished
+
+The user also asked for the history of ZcashFoundation/zecwallet. What was read, through the API:
+
+- Its releases run from v0.1.5 on 2018-10-16 to v1.8.7 on 2023-04-10. It was a Qt application
+  until the 0.9 releases, and is an Electron one from 1.4.
+- Its first release creates addresses by zcashd's `z_getnewaddress`. Its main branch calls
+  `z_getnewaddress` with `sapling`, `z_importkey`, and `z_exportkey`. It has no code for a
+  mnemonic phrase.
+
+Not read yet: the releases between 0.2 and 0.9, which zcashd each release bundled, and what the
+main branch's mention of a paper wallet is. So it is not yet established that no release made
+Sapling keys by itself.
+
+## 2026-12-22: SaplingToIronwood derives only ask, and flow diagrams for the statements
+
+### What was done
+
+- **The SaplingToIronwood statement derives only `ask`.** Each input witnesses a point `pre_nk`,
+  which is checked to be on the curve, and takes `nk` as its multiple by the cofactor. Its `ivk` is
+  `CRH^ivk` of `ak` and that `nk`. The statement does not have an `nsk`, a derivation of an internal
+  key, or an `ovk` or a `dk`. An input's `rcm` has to be below the order of Jubjub's subgroup, and
+  the plaintext's field is `rseed` for every note. By the model the circuit is 2,756,250 of Kishu's
+  digits, which is 1.6% less than it was, at every security floor.
+- **The security sketch's section on that statement follows the change.** Note binding rests on
+  `CRH^ivk` as an oracle, and key binding on its collision resistance. The derivation of `ask` is
+  what spend authority needs.
+- **Flow diagrams**, in mermaid, after ZIP 2005's flow diagram for the Orchard protocol. The
+  SaplingToIronwood and OrchardToIronwood pages each have a key, a diagram of one input, and a
+  diagram of the key derivation. The IronwoodJoinSplit's page has a key and diagrams of one output,
+  one input, and the key derivation. The SproutToIronwood page has a key and a diagram of one
+  input. A bold line is a derivation that the statement enforces and the pool's earlier statement
+  does not.
+- **The book draws every mermaid diagram in mermaid's default theme**, on a light ground that the
+  stylesheet gives it, in each of the book's themes.
+- **Clarifications on the other statements' pages.** The OrchardToIronwood page says that the
+  derivation of `ask` also keeps a holder of the full viewing key from spending, and that ZIP 32
+  derives every Orchard key as an `sk`. The sum of a statement's two balance values is "the net
+  value" that leaves the shielded pools. The IronwoodJoinSplit's page says that the types carry
+  "some of the conditions".
+- **Issues.** zcash/pqzcash#81 is for the analysis of the Hinoki bounds under quantum queries, with
+  its references checked against the papers. zcash/pqzcash#82 is to price Jubjub's scalar
+  multiplications on the Montgomery form.
+- **A page on wallets.** "Wallet compatibility with the recovery statements" is a page of the book.
+  It has the survey of wallets' keys that the sections below record. It adds the FROST wallets that
+  zcash/pqzcash#49 lists, with that issue's advice to move funds out of FROST groups, and the
+  recovery tools ZeWIF and ZExCavator.
+
+### What was learnt
+
+- **zcashd's `z_exportkey`** gives the extended spending key of the one address. That key is at
+  `m/32'/133'/k'` from v2.0.1, and at `m/32'/133'/0x7FFFFFFF'/k'` from v4.7.0. The export does not
+  hold the parent's key, and the command refuses a unified address. zcashd's wallet has always found
+  a note at any diversified address of a key that it holds. Its legacy commands never gave out more
+  than a key's default address.
+- **A witnessed `nk` does not cost any security.** A holder of the full viewing key can find `ask`
+  and `nsk` as discrete logarithms, and still does not have a derivation of `ask`. The best quantum
+  attack is a Grover search for a second `ak` and `nk` with a given `ivk`. It takes about 2^125.5
+  iterations whether `nsk` is derived or not, since `ivk` is 251 bits.
+- **The scalar multiplications on Jubjub are counted in twisted Edwards form**, at 13
+  multiplications a bit. Orchard's exception-avoiding multiplication, on the Montgomery form, would
+  be six a bit. By a count that is not in the model, that saves 46% of an input's multiplications
+  over Jubjub's base field, 35% of an input's digits, and 21% of the circuit's.
+- **The model does not have an estimate of Hinoki on this circuit.** Hinoki's prototype does not
+  have a gadget for BLAKE2s, ChaCha20, the Pedersen hash, or Jubjub's arithmetic. A rough estimate
+  that prices each by analogy puts the circuit at about 5.3 million witness bits, padded to 2^23.
+  With the Montgomery form it comes to about 4.1 million, which is between 96% and 98% of 2^22. That
+  is too close to call.
+- **Laying out a mermaid diagram.** The order in which a diagram's lines are declared sets its
+  layout, and a line that is declared earlier tends to be drawn further left. What worked, beside
+  reordering:
+  - a search over the orders of declaration, which renders each candidate in a headless browser and
+    counts the pairs of lines that cross;
+  - an invisible node with invisible links beside a line, which keeps another line from crossing
+    that line;
+  - an invisible neighbour at each end of a long line, which keeps the line straight;
+  - a longer link, which moves a node by a rank, and can make a diagram narrower or give a crowded
+    part of it more room.
+
+  The search's first counter excused any meeting of two lines near either line's end, and so missed
+  a line that ran under a box. It now excuses only two lines that end at the same box.
+
+### Rulings (the user)
+
+- Because `CRH^ivk` is collapsing, any `nsk` is safe. The argument that a viewing key must not be
+  equivalent to a spending key applies only to `ask`.
+- The witnessed point is called `pre_nk`, and it has to be checked to be on the curve.
+- The plaintext's field is `rseed` even where it holds `rcm`, as in the protocol specification.
+- The condition that `rcm` is below the subgroup's order does not have a case on the lead byte,
+  which matches §§ 4.20.2 and 4.20.3 of the protocol specification.
+- A master key is not used directly as a spending key, so the page does not mention one.
+- The Montgomery form is worth trying, though it is too close to call whether it lowers Hinoki's
+  padded length.
+- In a page's flow diagrams, the diagram of one input comes before the diagram of the key
+  derivation. A diagram does not have a border. Its lines cross as little as possible, and a diagram
+  of an input has the nullifier on the left and the Merkle path on the right. A crossing stays where
+  removing it would break a symmetry of the diagram.
+- In prose, a negative subject is replaced by its agent and a negated verb: "the statement does not
+  tie them", and not "nothing ties them".
+- "Witnessed key" and "lone key" are the technical terms, for every pool, for a key where the
+  holder has, or does not have, a secret that a statement derives the key from by hashing. They are
+  not terms for text that a wallet's user reads. The security sketch defines them.
+- A lone key of the Orchard pool cannot be recovered, and that is not an open point. For the
+  Sapling pool, which categories of lone keys can be served, if any, is open.
+
+### Sapling keys in ZecPaperWallet
+
+This is from the source of adityapk00/zecpaperwallet at five of its tags, which run from 0.1 of
+2019-06-13 to v1.2 of 2019-08-31.
+
+- **An ordinary paper wallet** has the key of each Sapling address at `m/32'/133'/k'`, from a seed
+  of 32 random bytes. With the option `--nohd`, each address has a seed of its own, at index 0. The
+  JSON output, the PDF, and the web page each give the seed and the path beside the extended
+  spending key. So a paper wallet that was kept whole gives the ZIP 32 derivation its witness. The
+  desktop version's window shows the address and the key, and the PDF that it saves is written by
+  the same code.
+- **A vanity address of release 0.4** has its key at `m/i`, a non-hardened child of a master key,
+  for the first `i` that gives the prefix. The master key's seed is random, and it is not output.
+  The output is the address and the child's extended spending key. Release 0.4 was the latest
+  release for two days, from 2019-06-26.
+- **A vanity address from release 0.5 on** takes the key at `m/32'/133'/0'` from a random seed. It
+  replaces that key's diversifier key by one that it makes from another seed, which is the seed
+  that it searches for the prefix. The output is again the address and the extended spending key,
+  and neither seed.
+
+So a vanity key does not have a witness for the SaplingToIronwood statement. Its holder has `ask`,
+and does not have a spending key or a parent's key that `ask` is derived from. A key from release
+0.4 would not have one even with its parent's key, since the statement's ZIP 32 step is a hardened
+one. At the two tags where this was checked, 0.4 and v1.2, only the command-line version makes
+vanity addresses.
+
+### Sapling keys in ZecWallet's full-node wallet
+
+This completes the entry of 2026-12-21. It is from the source of ZcashFoundation/zecwallet at the
+tags v0.2.7, v0.3.0, and 0.7.9, and from the notes of its 107 releases.
+
+- **Every key is zcashd's.** At each of those tags the wallet makes a Sapling address by
+  `z_getnewaddress`, and exports and imports keys by `z_exportkey` and `z_importkey`. It does not
+  generate a key itself. Sapling support came in v0.2.0, of 2018-10-22, when the wallet used a
+  zcashd that the person ran. It has embedded a zcashd since v0.3.0, of 2018-11-12.
+- **"Export All Private Keys" does not export the seed.** It lists the wallet's addresses and calls
+  `z_exportkey` for each one. So the file that it saves has an extended spending key for each
+  Sapling address, which is a child's key without its parent's.
+- **"Backup wallet.dat" copies zcashd's wallet file**, which has the seed.
+- **An imported key** is given to zcashd, where it stands alone. The import dialog's code mentions
+  keys pasted from a paper wallet.
+- **From v1.8.0**, of 2022-07-10, the embedded zcashd is version 5. The notes of that release's
+  first beta say that the person first has to back up the wallet's secret phrase with zcashd's own
+  tool.
+- **Not checked.** At 0.7.9 the release script looks for a marker string in the zcashd that it
+  embeds, so that zcashd is a build of the wallet's author. Whether its wallet code is zcashd's own
+  was not read.
+
+### Sapling keys in YWallet
+
+This is from hhanh00/zcash-sync, the wallet's library, at the head of its master branch, which is
+dated 2023-03-24. The repository has later work on other branches, and that was not read.
+
+- **An account from a seed phrase** has its Sapling key at `m/32'/133'/a'`, for the account's index
+  `a`. The seed is BIP 39's, and an extra word after the phrase is taken as its passphrase. The
+  account's backup holds the phrase and the index, so it gives the ZIP 32 derivation its witness.
+- **The backup also holds the account's extended spending key**, and the wallet gives that key out
+  by itself too. A person who kept only the key has a lone key.
+- **An account from a pasted extended spending key** does not have a seed, and its backup is that
+  key.
+- **Its key tool** derives keys at `m/32'/133'/a'` and at `m/32'/133'/a'/i'` from an account's
+  seed, for use elsewhere. Each is one hardened step below a key that the seed gives.
+
+### Sapling keys on a Ledger device, and in Zkool
+
+This is from Zondax/ledger-zcash at the head of its main branch, dated 2025-02-12, and from
+hhanh00/zkool2 at the head of its main branch, dated 2026-12-22.
+
+- **The Zondax application does not use the device's seed as ZIP 32's seed.** It derives an Ed25519
+  key from the device's seed at the fixed path `m/44'/133'/0'/0'/0'`, and takes 32 bytes of that key
+  as the seed for ZIP 32. A Sapling key is then at `m/32'/133'/a'`, and the application refuses an
+  account index that is not hardened.
+- **So such a key is one hardened ZIP 32 step below a parent**, which is what the statement needs.
+  The parent's key does not leave the device. The device's recovery phrase gives it, by the same
+  derivation in software.
+- **Zkool does that derivation.** It does not drive the Zondax application any more, and it
+  restores such an account from the device's recovery phrase as an account in software.
+- **Zkool's own accounts** have the Sapling key at `m/32'/133'/a'` from a seed phrase. It also
+  accepts a pasted extended spending key, which is then a lone key.
+- **The Ledger application that Zkool does drive** gives it a unified full viewing key, and Zkool's
+  code says that such an account has the transparent and the Ironwood pools only.
+- **Zkool's FROST key generation is for Orchard keys**, and not for Sapling ones. Its module's
+  documentation says that a group does not have a spending key, since `ak` comes out of the key
+  generation. It says that for the two earlier versions of the key generation `rivk` satisfies
+  neither branch of ZIP 2005's Recovery Statement. Such a group's keys do not satisfy the
+  OrchardToIronwood statement either, which derives `ak` from a spending key. Such a key is a lone
+  key, and its notes cannot be recovered.
+
+### Sapling keys from Vultisig's threshold library
+
+This is from vultisig/frost-zcash at the head of its main branch, dated 2026-03-02. The repository
+calls its scheme FROZT.
+
+- **Its distributed key generation** makes `ask` the shared secret of a FROST key generation, so a
+  single party does not hold it, and takes `nsk`, `ovk`, and `dk` at random. Such a key does not
+  have a spending key or a parent, and the parties do not have `ask` to put in a witness.
+- **Its key import** starts from a BIP 39 seed. It takes `ask` at `m/32'/133'/a'` and shares it
+  among the parties, and takes `nsk`, `ovk`, and `dk` from the same key. Whoever kept the seed has
+  the witness, and can also spend alone.
+- Whether a key of either kind holds funds on mainnet was not looked into.
+
+### Sapling keys that Argos recovers, and ZecWallet Lite
+
+Argos is Sovright's recovery tool, and it does not make keys. This is from sovright/argos at the
+head of its main branch, dated 2026-12-19. ZecWallet Lite's own library,
+adityapk00/zecwallet-light-cli at the head of its master branch, was read afterwards. It agrees with
+Argos's reading. Its `export` command gives the extended spending key of an address, and not the
+seed.
+
+- **Argos takes four kinds of source**: a BIP 39 seed phrase of ZecWallet Lite, a ZecWallet Lite
+  wallet file, a zcashd wallet file, and a Sapling extended spending key as a string.
+- **A ZecWallet Lite account** has its Sapling key at `m/32'/133'/a'` from the phrase's seed, so
+  the phrase gives the ZIP 32 derivation its witness. A ZecWallet Lite wallet file holds the seed.
+  It can also hold a Sapling key that was imported, which is a lone key.
+- **A key that is given as a string is taken as the whole of what a person has.** The module's
+  documentation names `z_exportkey`, zcashd's wallet tool, and a paper backup as the places that
+  such a string comes from.
+- **From a zcashd wallet file Argos takes the stored keys.** It reads the file's seed only to check
+  that the stored keys are all of the wallet's keys.
+- **Its rehearsal for NU8**, on a private network on 2026-12-19, spent a note of an imported
+  Sapling key after the activation height. A lone key spends by the Sapling protocol's own Spend
+  statement for as long as that statement is accepted.
+
+### Sapling change in zcashd's unified accounts
+
+In zcashd's source at v6.20.0, a unified account sends its Sapling change to an address of the
+account's internal key. ZIP 32 derives that key with the same `ask` and with another `nsk`. The
+statement derives only `ask`, and takes `nk` as a witness, so it serves such a note with the
+account's own derivation of `ask`.
+
+### Which of these keys the statement serves
+
+The SaplingToIronwood statement, as its page has it, serves a note of a *witnessed key*. That is a
+key where the person has kept a secret that `ask` is derived from by hashing:
+
+- a wallet file of zcashd, or an export of it that has the seed;
+- an ordinary paper wallet of ZecPaperWallet, with its seed;
+- a seed phrase of YWallet, of Zkool, of ZecWallet Lite, or of an account that Vultisig's library
+  imported;
+- the recovery phrase of a Ledger device that ran the Zondax application; and
+- any of those for a note at an internal address.
+
+It does not serve a note of a *lone key*. That is a key where the person does not have such a
+secret, and has `ask` itself at most:
+
+- a lone extended spending key, as from zcashd's `z_exportkey`, from ZecWallet's "Export All Private
+  Keys", or from a wallet that showed the key;
+- a key that was pasted into a wallet from one of those, when the place that it came from is lost;
+- a vanity address of ZecPaperWallet; and
+- a key from Vultisig's distributed key generation.
+
+### What a lone extended spending key holds
+
+By ZIP 32, a Sapling extended spending key is `ask`, `nsk`, `ovk`, `dk`, and a chain code, and the
+extended full viewing key of the same address is `ak`, `nk`, `ovk`, `dk`, and the same chain code.
+The two differ only by discrete logarithms. So a person who has only an extended spending key does
+not hold any hashed secret that a holder of the extended full viewing key lacks. Once discrete
+logarithms can be found, a statement's conditions cannot tell those two people apart. Both hold
+`dk` and the chain code, which a holder of the plain full viewing key or of an incoming viewing key
+does not have.
+
+### The split of zcash/pqzcash#60, decided and not yet finished
+
+- **The stack.** zcash/pqzcash#63 and zcash/pqzcash#64 are merged. zcash/pqzcash#67 is open, and
+  the point about its regeneration script stands.
+- **Ruling (the user).** A commit's Lean changes and its document changes are not separated,
+  since they correspond. So a split of this branch is a cut in the order of its commits.
+- **The split.** zcash/pqzcash#60 keeps the commits up to "PQZcash: docstrings say what is
+  annotated, assumed, or expected", followed by "Ledger: explicit fees and subsidies, and balance
+  integrity per block" and the notes entry for that work. A second pull request, on the branch
+  `keys-and-diagrams`, has the rest and is stacked on the first. It starts with the two page
+  changes of 2026-12-21, which are the specification's key derivation and the leaves without the
+  digest, and with the notes on reconciling the census. It ends with the wallet compatibility
+  page.
+- **The rebase of zcash/pqzcash#60 onto main.** The entry of 2026-12-21 on reconciling the census
+  lists what it has to settle. Seven files are changed on both sides: the root module, the census
+  file, the lakefile, the manifest, the toolchain file, the coverage script, and the book's
+  verification plan. The toolchain is the same on both sides. The plan is to keep the census
+  commands that main now has, and to move this branch's entries under them. Whether a module can
+  import main's files, which do not have a module header, is to be confirmed by building.
+- **Other reviews of the day.** Three pull requests of zcash/halo2 were reviewed, and
+  zcash/halo2#1048 was filed for two cases that MockProver's region checks do not see.
+
+### Next
+
+1. Still unread for Sapling keys: YWallet's later branches, the applications of YWallet and of
+   ZecWallet Lite, and whether a key from Vultisig's distributed key generation holds funds on
+   mainnet.
+2. Finish the split above: rebuild the second branch on the first, rebase the first onto main with
+   the census reconciled, and rebase the second onto it. Then the later pull request, as before.
+
+## 2026-12-23: modules first, and zcash/pqzcash#60 rebased onto main
+
+### What was done
+
+- **zcash/pqzcash#84 makes every Lean file of main a module**, and removes the dependency on
+  Clean. The conversion follows the port of zcash/ironwood#243. The census commands also take that
+  port's error for a `+native` entry, which names the `import all` that the entry needs. The
+  lakefile does not allow files that are not modules any more, so the files of zcash/pqzcash#67
+  need the same conversion.
+- **The split of zcash/pqzcash#60 is finished.** Its branch is rebased onto the branch of
+  zcash/pqzcash#84, and the branch `keys-and-diagrams` is rebased onto it.
+- **Every rebased commit has the four shared files by one rule.** Main and zcash/pqzcash#60 both
+  change the census, the root module, the lakefile, and the manifest. The census is main's file,
+  with this branch's imports, its `import all` of the module that owns the compiled check, its
+  paragraph on the entries' flags, and its sections. The root has this branch's imports and main's
+  comment. The lakefile and the manifest are main's, with this branch's pin of CompElliptic and its
+  two packages.
+- **Main's census commands accept every entry of this branch.** The package builds with warnings
+  as errors at the tip, and at the commit that updates the pins of the halo2 and Orchard packages.
+  The other commits were checked against the rule, and were not built.
+- **Two commit messages were reworded** for what the rebase changed. The package already requires
+  CompElliptic and Mathlib when the hash to the twist arrives, and main had already corrected the
+  coverage script's comment.
+- **Namespaces follow the files** in the part of the package that zcash/pqzcash#60 adds. The
+  IronwoodJoinSplit statement is in `PQZcash.Statements.IronwoodJoinSplit`. The ledger's effects,
+  its balances, and Balance-subset are each in the namespace of their file, and so are the two
+  ToIronwood files.
+- **The definition of Balance-subset moved to the file of that name.** It was in the file of the
+  balances, which uses it. The file of its name had only the reduction that establishes it.
+- **zcash/pqzcash#88 renames the file of the 128-bit field** to `Fields/F128.lean`, after its
+  namespace.
+- **Two spends at one position are a `Repeat`**, where the reduction to pinned spends had `Clash`.
+  The word follows the "without repeats" of the pages. Its docstring says that it is a fact about
+  a list and not a break, which is why it is not called a collision.
+- **The model's view of an instance of the IronwoodJoinSplit names the statement in full.** It is
+  `ironwoodJoinSplitDescription`, and a bundle of them is `ironwoodJoinSplitBundle`. The model
+  also has Sprout's JoinSplit statements, so `joinSplitDescription` and `joinSplitBundle` did not
+  say which statement they were for.
+- **The SaplingToIronwood statement has a pre-quantum spend limit.** `saplingPreQuantumSpendLimit`
+  is a primary input that consensus sets. A statement that takes at most that value out of the
+  Sapling pool, over both of its inputs, does not have to derive `ask`. So the holder of a lone key
+  who has `ask` can spend in such a statement. The statement's page, the security sketch, and the
+  wallet compatibility page have it. The model charges it at 129 of Kishu's digits. No proof was
+  attempted.
+- **zcash/pqzcash#89** asks that the docstrings say which bounds are for the classical
+  random-oracle model. That was to be done in zcash/pqzcash#60, and was not.
+
+### What was learnt
+
+- **A module cannot import a file that is not a module.** A file that is not a module sees
+  everything of a module that it imports, including what the module does not expose. Both were
+  checked at this toolchain.
+- **In a module, a proof inside an exposed definition is checked early.** A later proof cannot
+  fill in an implicit argument that such a proof's goal mentions, and the proof fails with a goal
+  that contains metavariables. One definition of main's needed its recursive call to name three
+  implicit arguments.
+- **The files' namespaces followed two schemes.** In both halves of the package, some files had
+  the namespace of their own name and some had that of their directory. Four files did neither.
+  Three of the ledger's files shared the namespace of a fourth, and the file of the 128-bit field
+  did not have the name of its namespace. The renames above bring this branch's files to the first
+  scheme, but for the ported key-binding file, which is `Basic.lean` in the namespace of its
+  directory. Main's files for the census commands, the oracles, the polynomials, and the model of
+  BLAKE3 keep the namespace of their directory.
+- **The package has two random-oracle vocabularies.** This branch has collision types over a
+  function. Main has them over a family of oracles, with the list of queries that the two points
+  are among, which is what its probability bounds need.
+- **GitHub's stacked pull requests need every branch in one repository.** So these pull requests,
+  which come from a fork, are a stack only in the order of their branches.
+
+### Rulings (the user)
+
+- The conversion to modules comes before the rebase, and is a pull request of its own.
+- Commits are granular, except that mechanical edits such as the conversion to modules can be one
+  commit.
+- The verification plan's mentions of Clean go in the change that removes the dependency.
+- The census commands stay in step with the port of zcash/ironwood#243.
+- Definitions that both halves use belong under `PQZcash/Oracle/`.
+- The user takes over zcash/pqzcash#67 after zcash/pqzcash#60, at its author's request.
+- A file's declarations are in the namespace of the file's name. The one exception is a function
+  that is called by dot notation on a type of another file, which stays in that type's namespace.
+  The three declarations that were already made that way stay as they are.
+- The oracle model of BLAKE3 keeps its namespace. zcash/pqzcash#80 adds the hash itself as
+  `PQZcash.Hash.Blake3`, and a second namespace of that name would sit beside it.
+- The spend limit is on the total that one SaplingToIronwood statement takes out of the pool. It is
+  not a limit on a note, or on a transaction.
+- Consensus gives the limit as a public input, so that a network upgrade can set it and a soft fork
+  can lower it. The policy that sets it for each statement is for a higher level. The policy has to
+  bound the overall rate. It can also mitigate unfairness and denial of service, and give a large
+  note an opportunity to be spent.
+- At or under the limit, a discrete-logarithm-breaking holder of a note's full viewing key can
+  spend the note. That is an accepted limitation. It does not apply to the Ironwood pool, so the
+  way to protect funds is still to move them there before such an attack is practical.
+- The OrchardToIronwood statement does not get such a limit. Its key derivation checks are required
+  for Balance as well as for spend authentication, since they fix the nullifier.
+- The definition of a lone key does not change with the limit.
+
+### Next
+
+1. Still unread for Sapling keys: YWallet's later branches, the applications of YWallet and of
+   ZecWallet Lite, and whether a key from Vultisig's distributed key generation holds funds on
+   mainnet.
+2. In zcash/pqzcash#60: say in the docstrings which bounds are for the classical random-oracle
+   model. The pointers from the docstrings that cite the Rust to the fixtures' provenance file wait
+   for zcash/pqzcash#67.
+3. zcash/pqzcash#67 and the branches after it import the file of the 128-bit field by its old
+   name, so they follow when the rename is merged.
+4. The later pull request, as before. It also restates this branch's two key-binding reductions
+   over main's collision types, which record the queries.
+5. The policy for the pre-quantum spend limit, and the arguments for the SaplingToIronwood
+   statement with it: Balance as before, and spend authority above the limit.
+
+## 2026-12-24: a simpler ρ for outputs, and what the Orchard keys' checks are for
+
+Nothing in this entry is in a page or in the model yet.
+
+### Decided (the user)
+
+- **The pre-quantum spend limit of the SaplingToIronwood statement is confirmed.**
+- **Hardware wallets.** The statements for the Orchard protocol's keys are to support ZIP 2005's
+  `SoK^sk`, proved on the device, with a link commitment to `nk`, `ak`, and `rivk_legacy` as its
+  public input. Consensus has to verify that proof for Balance as well as for authority, where an
+  input is at an external address. The SaplingToIronwood statement does not need such support.
+
+### Candidate design (later rejected)
+
+- **An output's ρ does not need the hash to the twist.** ρ is a Pallas base field element in one
+  place only, which is the input to Poseidon in the nullifier's derivation. Everywhere else it is
+  255 bits. So a ToIronwood output's ρ can be a value from `q_P` to `2^255 - 1`, which no existing
+  note has:
+  - `ToNonBase^Orchard(x) = q_P + (LEOS2IP(x) mod (2^255 - q_P))`;
+  - `H^ρ(pool^old, nf^old) = ToNonBase^Orchard(PRF^expand_{nf^old}([0x0E, pool^old]))`, where
+    `pool^old` is 0 for Sprout, 1 for Sapling, and 2 for Orchard; and
+  - `PRF^nfOrchard_nk(ρ) = PoseidonHash(nk, ρ mod q_P, floor(ρ / q_P))`. The third argument
+    chooses Poseidon's capacity element: `2^65` for 0, as now, and `LEOS2IP_32("Zcnf") * 2^32`
+    for 1.
+
+  The analysis of the hash to the twist is not needed any more.
+- **Where that work goes.** The pages and the model change in zcash/pqzcash#87. The Lean for the
+  hash to the twist is replaced in a pull request of its own. What CompElliptic gained for the
+  twist is reverted in a pull request there.
+
+### Checked
+
+- `0x0E` is not among the first bytes that the protocol specification lists for `PRF^expand`.
+- The specification's `PoseidonHash` has the capacity element `2^65`, so existing nullifiers do
+  not change.
+- The map from ρ to `(ρ mod q_P, floor(ρ / q_P))` is injective below `2^255`. The new range has
+  about `2^254` values.
+
+### What was learnt
+
+These are sketches. No one has checked them, and none is decided.
+
+- **`ivk_int` is binding against a discrete-logarithm-breaking adversary, and `ivk_ext` is not.**
+  The randomness of `ivk_int` is `H^rivk_int_{rivk_ext}(ak, nk)`, a hash of the commitment's own
+  message and of `rivk_ext`. For an existing key, `rivk_ext` is a hash of `sk` alone. So at an
+  internal address Balance needs only the check of `rivk_int`. At an external address it needs
+  all three derivations from `sk`, which also give the authority.
+- **A key could be anchored by a note at its internal address** (the user's argument). If the
+  tree had such a note at the cut-off, the key's `(ak, nk, rivk_ext)` was fixed while
+  `Commit^ivk` was binding, and `ivk_ext` is determined by it. So a lone key's external notes
+  could be recovered with Balance. For the Ironwood pool the note has to be under the root before
+  activation, since that pool still takes notes.
+- **The second input's slot could check the anchoring note**, under a mode bit, at the circuit's
+  present size. The slot's public nullifier cannot be left free.
+- **Authority in these forms is pre-quantum**: knowledge of `ask`. Whether a limit bounds it, as
+  for Sapling, is open.
+
+### Next
+
+1. The new ρ in the pages and the model, in zcash/pqzcash#87 (not done: that design was rejected).
+2. The pull request that replaces the Lean for the hash to the twist.
+3. The pull request in CompElliptic.
+4. For the user to decide: the authority at an internal address, and whether to take up the
+   anchoring form. An issue for it is drafted and not filed.
+
+## 2026-12-24, later: the recovery statements do not make notes
+
+### Decided (the user)
+
+- **The recovery spends are separated from the Ironwood outputs.** The statements are
+  SproutRecovery, SaplingRecovery, and OrchardRecovery. Each spends notes of its pool and reveals
+  the value that leaves the pool. An IronwoodJoinSplit in the same transaction makes the Ironwood
+  notes, with inputs of value zero. The reasons, as raised on an R&D call:
+  - an output's ρ is then the nullifier of a dummy Ironwood spend, which already has to be
+    analysed against roadblock attacks, so the analysis of ρ's uniqueness is simpler;
+  - privacy is not lost, since a recovery proof would have to reveal its total value in any case;
+    and
+  - the cost is proof size, and one IronwoodJoinSplit serves a transaction however many notes it
+    recovers.
+- **This replaces the candidate of the entry above**, which took an output's ρ from the values at
+  or above `q_P`.
+- **Each proof is a signature of knowledge on the sighash**, which is possible because proofs are
+  authorizing data. So the statements are bound to their transaction, and separating them does
+  not make a proof malleable. Absorbing the sighash early in the Fiat–Shamir transcript is enough
+  for a simulation-extractable signature of knowledge.
+- **The sketch of the security argument is `recovery-security.md`**, with a redirect from its old
+  address. The book's chapter on the Lean proof of the hash to the twist is deleted. The Lean
+  directory is to be named for the recovery statements as well, in another pull request.
+- **A choice in a statement's conditions** is written "x if a condition, otherwise y" only where it
+  fits on one line. A longer one is a `cases` environment. A row that is wider than the book's
+  column is wrapped.
+- **The diagram of a SaplingRecovery input has `rcm` left of `pk_d`**, as the OrchardRecovery one
+  has. The two decryptions have one structure, and now look alike.
+- **ELK, mermaid's other layout engine, is an acceptable dependency if it helps.** Its layout
+  library is under the EPL-2.0, and a pinned copy that is not modified is acceptable. Its layout of
+  the SaplingRecovery input's diagram was judged very different and not clearer, so the book does
+  not take it.
+- **The OrchardRecovery statement's leaf pins a note's ρ.** An Orchard note's ρ is not in its
+  ciphertext, so a spender could vary it, which a spender of a Sapling note cannot do. That was
+  not known to break anything: each value of ρ is a fresh query of the hash that gives `rcm`,
+  with one opening. With ρ in the leaf, a note is a function of the key and the leaf in both
+  statements, so the two arguments have one form, which is reason enough. The leaf is also the
+  IronwoodJoinSplit's with the ciphertext's part added. Its hash is three blocks of BLAKE3,
+  where it was two.
+- **Names.** A leaf's hash is `MerkleLeafHash` with its pool as a superscript, since the three
+  differ. The derivations of `rcm` and ψ have ZIP 2005's names: `Derive_rcm`, and `H^ψ`. A diagram
+  omits the superscripts of all three, and a sentence beside it says so. Each of the two key
+  derivation diagrams says that it is identical to the other statement's.
+
+### What was done
+
+- **The rename**, in the pages, the model's names, and the frontier page's applications.
+- **The three statements lost their outputs** in the pages and the model. The shielded protocol's
+  page has a section on how recovered value enters the Ironwood pool, and the sketch's section on
+  ρ became one on Faerie Gold. The page on an output's ρ, and the two scripts that the build ran
+  for it, are removed. A redirect takes that page's address to the new section.
+- **The circuits are smaller**, in Kishu's digits, which are the same at every security floor:
+
+  | Statement | With outputs | Without |
+  |---|---|---|
+  | SproutRecovery | 1,049,636 | 439,502 |
+  | SaplingRecovery | 2,756,379 | 2,146,245 |
+  | OrchardRecovery | 2,584,944 | 1,974,810 |
+
+  The IronwoodJoinSplit is 2,250,354 digits. The SaplingRecovery and OrchardRecovery circuits were
+  larger than it, and are smaller now.
+- **Tanuki's table does not have the SproutRecovery circuit any more.** Its witness is about
+  0.45 million bits, which pads to `2^19`. The model prices Tanuki and Hinoki only where a witness
+  pads to between `2^21` and `2^24`, the lengths near the measured circuits'.
+- **The conditions that ran past the book's column are wrapped**: the one on an input's Merkle
+  path on all four statements' pages, and three more on the SaplingRecovery page.
+- **ρ is in the OrchardRecovery leaf**, in the page, the sketch, and the model. The circuit is
+  1,997,242 digits with it, which is 1.1% more.
+- **Four diagrams were straightened by hand**, most of it by the user: the inputs of the
+  SaplingRecovery, OrchardRecovery, and IronwoodJoinSplit statements, and the key derivation.
+
+### What was learnt
+
+- **A ToIronwood statement was already two halves that only ρ joined.** It had a public balance
+  for each of its two pools, and no condition related them. The transaction's balance did that.
+- **A dummy input is covered by the IronwoodJoinSplit's own argument.** An input of value zero is
+  exempt from its path alone, and the statement enforces its derivations like any other input's.
+- **Mermaid's curve setting does not straighten a line.** A line that spans more than one rank is
+  drawn through a waypoint in each rank that it passes, and the layout places the waypoints. The
+  setting, for a diagram or for one line (`linkStyle N interpolate linear`), only changes how the
+  waypoints are joined.
+- **ELK with the book's mermaid build.** Mermaid 11 moved ELK to a package of its own. Version
+  0.1.7 of that package works with the book's build, mermaid 11.6.0, if it is registered before
+  the first diagram is drawn. Mermaid draws when the page has loaded, so a page has to turn that
+  off first. That version passes three of ELK's options on: the node placement strategy, the
+  merging of edges, and the cycle breaking strategy. It does not let a diagram choose ELK's edge
+  routing, so lines are right-angled.
+- **A formula that is wider than the column can be found by measuring the built pages** in a
+  browser, row by row for an array.
+- **An invisible link places a node, where reordering the declarations does not.** A node
+  lines up with the middle one of its neighbours on a side. So an invisible input or output,
+  to a hidden node, that makes the count odd with the wanted neighbour in the middle gives a
+  vertical line. An invisible link between two nodes pulls them together. Fifteen single
+  moves of a declaration had left one layout unchanged.
+- **Dagre takes the side with fewer crossings.** A line that is wanted on the other side of a node
+  has to be forced there, by a rank or by a spacer.
+
+### Next
+
+1. The pull request for the Lean sources: the hash to the twist and the argument for ρ that uses
+   it are removed, and the directory is renamed.
+2. The pull request in CompElliptic that reverts what it gained for the twist.
+3. A measurement of Hinoki at a witness that pads to `2^19` or `2^20`, so that the SproutRecovery
+   circuit is priced. It is a benchmark.
+4. How many inputs a recovery statement takes. One input of SproutRecovery is 219,633 digits, so
+   about ten would fit the IronwoodJoinSplit's size.
+5. The frontier page prices each statement alone. A transaction that recovers is one or more
+   recovery statements and an IronwoodJoinSplit, which it does not price as a whole.
+6. Stale prose. The shielded protocol's page says that the recovery statements are not priced by the
+   model. The SaplingRecovery and SproutRecovery pages each have an item "Cost" under what is not
+   settled.
+7. The anchoring form of the entry above is simpler now. A recovery statement has no output, so
+   no ρ is made from the second slot's nullifier.
+8. The policy for the pre-quantum spend limit, and the arguments for the SaplingRecovery statement
+   with it, as before.
+
+## 2026-12-25: the arguments reviewed, and what an input of value zero reveals
+
+### Decided (the user)
+
+- **A SaplingRecovery input of value zero reveals `PRF^nfSaplingDummy`**, which is
+  `PRF^nfSapling` with the BLAKE2s personalization "ZcashDnf". BLAKE2s is assumed to be
+  collision-resistant across personalizations, and in the random-oracle model the two are
+  independent oracles. Real Sapling notes of value zero exist. They are treated in the same way,
+  which does not matter.
+- **An OrchardRecovery input of value zero reveals `Extract_P([ψ] K^Orchard)`**, which leaves out
+  the commitment and `PRF^nfOrchard`. ψ is an element of the base field that is used as a scalar,
+  as in `DeriveNullifier`. The bias is of the order of `2^-168`, and is to be worked out when the
+  argument is formalized.
+- **The criteria for such a remedy.** A statement can still hide how many notes it spends. The
+  argument is as simple as possible. It is in the random-oracle model, with conventional assumptions
+  on the primitives and no additional heuristics. A straightforward lift to the quantum
+  random-oracle model is preferred. The bound is about `q / 2^125` or `q^2 / 2^250` classically. An
+  argument by claw-finding is acceptable, as ZIP 2005 has them, and nothing more complicated is.
+- **Rejected: lead byte `0x03` for an OrchardRecovery input of value zero.** Orchard never used
+  that lead byte, and it would put `H^rcm` in the circuit.
+- **The OrchardRecovery leaf's hash is confirmed** as its page has it:
+  `MerkleRehash^Orchard(LEAF_TAG, pos, cm || I2LEOSP_256(ρ) || ephemeralKey || C)`. So is the
+  IronwoodJoinSplit's: `MerkleRehash^Ironwood(LEAF_TAG, pos, cm || I2LEOSP_256(ρ))`.
+- **The anchoring form of the entry above is zcash/pqzcash#92.** Its second slot reveals what an
+  OrchardRecovery input of value zero reveals, made from a seed that is chosen afresh for each
+  statement, so one anchoring note serves any number of statements. If it is done, it is to be a
+  mode of the present circuits, so that such a spend cannot be told from another.
+- **A truncation in a statement is written `truncate_k`**, the protocol specification's notation.
+- **The Montgomery form for Jubjub's scalar multiplications is separate work.** The figures of
+  zcash/pqzcash#82 are from before the recovery statements lost their outputs. Its argument
+  stands.
+
+### What was done
+
+- **The OrchardRecovery page's argument for pinning the diversified base is completed.** It said
+  that with the base pinned, a note is a function of the key and the leaf. That needs every other
+  part of the note to be pinned as well. The page has a table of what fixes each part, and says
+  what a free part would give.
+- **The sketch of the security argument is corrected in the same places**, and in three smaller
+  ones. The ChaCha20 block is among the functions that it models. It names the two statements that
+  take a note by decrypting it. It gives a trial's probability for each pool.
+- **The two statements are changed for an input of value zero**, with the sketch's argument
+  against roadblocks. No figure of the model changes, since it does not count selections.
+
+### What was learnt
+
+These are sketches, and no one else has checked them.
+
+- **"One trial for each candidate key" needs every part of a note to be fixed by the key and the
+  leaf.** To an adversary that knows discrete logarithms, an Orchard commitment is a sum of terms:
+  one for each ten bits of the note's encoding, and one for `rcm`. For a given ρ the terms fall on
+  two sides. One side is made from `rseed` by the hashes: the terms of ψ and of `rcm`. The other
+  is made from the key, the diversified base, and the value. A free ρ, or a free part on the first
+  side alone, is one more trial for each value. A free part on the second side alone is a search
+  under Sinsemilla's hash. A free part on each side is a claw.
+- **An input of value zero was a way to block a Sapling note.** It does not need a path, so its
+  `nk`, its commitment's opening, and its position were free, and with lead byte `0x01` so was
+  `rcm`. A discrete-logarithm-breaking adversary with a recipient's `nk` could solve for the `rcm`
+  that opens a note's commitment as a note of value zero. With the note's position, that input would
+  reveal the note's nullifier. The Sapling protocol's Spend statement has the same exemption, and is
+  safe only while a commitment binds.
+- **A nullifier that is a hash and one that is a point fail differently.** A hash has to be hit by
+  reproducing its inputs. So one free scalar breaks it, and a domain of its own repairs it. A point
+  can be aimed at any target once logarithms are known. It is safe only where every term is a hash's
+  output, and a domain inside one term, or an added point, does not separate anything. ZIP 226's
+  split notes and the draft ZIP for Orchard balance proofs both keep the nullifier a sum in the
+  group, which separates domains only while discrete logarithms are hard.
+- **A bound for a claw needs only one of its two sides to be uniform.** The other side may have
+  any distribution. So such a bound needs no assumption about Sinsemilla's hash or the Pedersen
+  hash. Where a side is made from two kinds of query, as an address is from a key and a
+  diversifier, the bound in queries is a product of three counts.
+- **A trial matches with probability about `1/r` for Sapling and about `2/r` for Orchard.** A
+  Sapling leaf holds the u-coordinate, which determines a point of Jubjub's subgroup. An Orchard
+  leaf holds an x-coordinate, which two points share.
+- **The choice of personalization costs nothing in a circuit.** "ZcashDnf" differs from
+  "Zcash_nf" in one byte, and only in bits that are zero in the first and one in the second. So
+  the selected bits of the hash's initial state are the bit for a real input or its complement.
+
+### Next
+
+1. The pull request for the Lean sources, and the one in CompElliptic, as in the entry above.
+2. The Montgomery form in the model, and the figures of zcash/pqzcash#82.
+3. A measurement of Hinoki at a witness that pads to `2^19` or `2^20`. It is a benchmark.
+4. How many inputs a recovery statement takes, and the price of a transaction as a whole.
+5. Stale prose, as in the entry above.
+6. The bounds with their lift to a quantum adversary, and the bias of ψ as a scalar, when the
+   arguments are formalized.
+7. The policy for the pre-quantum spend limit, as before.
+
+## 2026-12-25, later: review of zcash/pqzcash#87, and a first search for more attacks
+
+### Decided (the user)
+
+- **SaplingRecovery's `ask` is not zero**, with the type of § 4.2.2 of the protocol
+  specification, at a reviewer's question. The identity is not valid as the `ak` of a full
+  viewing key, by § 5.6.3.3. The Spend statement's check for small order rejects it as well, so
+  the restricted form is the one that matches that statement.
+- **A note commitment or an incoming viewing key that is `⊥` has no proof.** The
+  IronwoodJoinSplit's conditions did not say so, which was a bug.
+- **SaplingRecovery takes an ephemeral key as a point.** `KDF^Sapling` hashes the field's bytes, and
+  those are a point's canonical encoding for every Output description on the chain. ZIP 216 records
+  that no publicly visible field of a transaction before NU5 has a non-canonical encoding, and the
+  rule is enforced for the whole chain.
+- **A recovery statement's positions are within its tree.** That is not strictly necessary, and
+  it is cleaner.
+- **Notes sent out of band cannot be recovered** from the Sapling pool or the Orchard pool, and
+  the pages say so.
+- **Consensus accepts a nullifier once, within a statement as well**, and the pages say so.
+- **The recovery statements do not use the outgoing ciphertext.** `pk_d` is only there, and a sender
+  need not make that ciphertext decryptable. The pages say so beside the note on notes sent out of
+  band.
+- **A diagram draws two values from one source as one value.** The SaplingRecovery input's diagram
+  has `(leadByte, rseed)` as the value that `Derive_rcm` takes, which keeps its layout. A value that
+  a statement fixes, such as an Orchard note's lead byte, is not drawn, and the prose beside the
+  diagram says why.
+- **Vultisig's threshold library** is reported to be an experimental prototype that was not used
+  in any wallet. So it is out of the wallet page's table.
+- **The order of the open pull requests.** zcash/pqzcash#88 first, then zcash/pqzcash#87, then the
+  removal of the hash to the twist from the Lean sources, and then the stack of
+  zcash/pqzcash#67, bottom-up. That order was put to the user, and is not confirmed.
+
+### What was done
+
+- **The CompElliptic revert** is merged as daira/CompElliptic#44. The tree is the one from before
+  daira/CompElliptic#42, except for the README's line on the Claude models that were used.
+- **The Lean sources**: zcash/pqzcash#94, which is merged, removes the hash to the twist, gives the
+  ledger's model the three recovery statements with no output pool, and moves the CompElliptic
+  revision to its main. Nothing was left in `PQZcash/ToIronwood`, so there is no directory to
+  rename.
+- **zcash/pqzcash#92** is filed for the anchoring form, with the slot's value as an
+  OrchardRecovery input of value zero has it.
+- **The pages** have the changes under "Decided", the stale remarks on pricing removed, and
+  truncations written as `truncate_k`.
+- **The consensus rules that the statements rely on** are on the shielded protocol's page. A proof
+  is bound to its transaction by its signature of knowledge on `SigHash`, which has to commit to
+  every statement's other primary inputs. A transaction balances by the v7 format's rule, and a
+  pool's balance does not go below zero. From activation the earlier statements are not accepted in
+  any shielded pool. The sketch argues that a note has one nullifier across the two eras, by key
+  binding.
+- **The prose wrapper keeps a list marker off the start of a line.** A rewrap had put `1.` at the
+  start of a line of the SaplingRecovery page, and Markdown made a list of the paragraph. The
+  wrapper glues such a word to the one before it.
+- **The pull request's last commits were rewritten once**, to fold a correction into the commit that
+  introduced the text. ZIP 216 activated with NU5, and its section on retroactive applicability
+  settles the check that the SaplingRecovery page had listed as open.
+
+### What was learnt
+
+These are sketches, and no one else has checked them.
+
+- **The first pass over the four statements found nothing as serious as the roadblock.** It
+  looked at every auxiliary input that a condition does not pin, every exemption and selection,
+  and the sets that two eras share.
+- **A second `nk` for one note would be a double spend.** It needs a collision of the map from
+  `sk` to `ivk` for Orchard, or of `CRH^ivk` for Sapling. Both are generic, and at the level that
+  the pools already accept.
+- **A Sapling ephemeral key of small order gives every key one plaintext.** An opening still
+  needs the committed `pk_d`, so it is not known to give an extra opening.
+- **`KDF^Sapling` hashes bytes and not a point.** A point of Jubjub with a zero u-coordinate has a
+  second encoding, which ZIP 216 disallows from NU5. A statement that hashed a point's canonical
+  encoding could not decrypt a note with a key that was encoded in that way. ZIP 216 records that
+  the chain does not have one.
+- **The Action statement accepts a commitment that is `⊥`**, since an exceptional case of
+  Sinsemilla is a discrete logarithm relation. A statement for this adversary cannot.
+- **Tal Derei's stack of six pull requests** sits on an older main from its second member up. Its
+  Lean files are not modules, which main has required since zcash/pqzcash#84.
+
+### Next
+
+1. A check of the consensus rules on the shielded protocol's page against the transaction format,
+   once that is specified. The argument for a note spent in both eras is a sketch, to be checked as
+   well.
+2. A small circuit of hashes alone, so that Hinoki can be measured at a witness that pads to
+   `2^19` or `2^20`.
+3. Then the tightening of the arguments, and a formalization.
+4. The pull request for the Lean sources, and the stack, as under "Decided".

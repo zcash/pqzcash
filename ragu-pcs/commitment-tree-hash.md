@@ -28,9 +28,10 @@ that is the root of its static tree.
 A rehashed tree is well defined at the end of each earlier block as well, but a full node has no
 index of those roots. Computing one would take $O(n)$ hashes for the $n$ leaves, and up to
 $\mathsf{MerkleRehashDepth^{pool}}$ more for each earlier block. A full node also need not have kept
-the earlier note commitments, or the note ciphertexts that the leaves of the Sapling and Orchard
-pools' rehashed trees hold. Without those commitments and ciphertexts, it could not compute the
-index at all. The index could be downloaded, but it would be undesirable to need that.
+the earlier note commitments, or what else the leaves of the Sapling and Orchard pools' rehashed
+trees hold: each note's ephemeral key and the first 52 bytes of its ciphertext, and for an Orchard
+note its $\text{ρ}$, the nullifier that the note's action revealed. Without those, it could not
+compute the index at all. The index could be downloaded, but it would be undesirable to need that.
 
 The Merkle tree hash is BLAKE3, at every security level. It is the most efficient well-trusted hash
 function to prove in a circuit, and its keyed mode takes a key with no additional compression,
@@ -84,9 +85,11 @@ it is only that the tree is no weaker than its leaves.
 The hash of a proof's transcript is not affected: it is still chosen by the security level, so the
 proof system is the same for these statements as for any other.
 
-Define $\mathsf{MerkleRehashNode^{pool}} = \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}$.
+Define
+$\mathsf{MerkleRehashNode^{pool}} = \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]} \cup \{[\,]\}$. A
+hash is 32 bytes. The empty byte sequence $[\,]$ is the root of an empty subtree, as defined below.
 
-A leaf has the same type, so a leaf is 32 bytes as a hash is. What a leaf holds is chosen by the
+A leaf is 32 bytes as a hash is. What a leaf holds is chosen by the
 pool-specific statement. It is a note commitment for the Sprout pool, and a hash for each of the
 other pools.
 
@@ -118,22 +121,23 @@ where:
 * $l$ is the height of the hash layer, counting from $0$ for the bottom layer of hashes that
   take leaves as input, up to $\mathsf{MerkleRehashDepth^{pool}} - 1$ for the root hash.
 * $\mathsf{pos}$ is the zero-based position of the node's leftmost descendant leaf.
-* $\mathsf{input}$ is the concatenation of the left and right child hashes (or leaves in the case of
-  the bottom layer), for a node that has both children. A tree fills from the left, so a node may
-  have a left child and no right child, and then $\mathsf{input}$ is the left child alone. The two
-  cases are separated by the length of $\mathsf{input}$. A node with no children is not part of the
-  tree, so no hash of an empty leaf or of an empty subtree is defined. Since an empty subtree has no
-  root, a completely empty tree has none either. This case does not occur for the existing pools:
-  the Ironwood pool is not empty when its tree is rehashed. It might occur for a new pool. A
-  protocol for such a pool would need an anchor field to be able to refer to the empty tree, and the
-  encoding of that is not specified here.
+* $\mathsf{input}$ is the concatenation of the roots of the node's left and right subtrees. The root
+  of a subtree that is one leaf is the leaf. The root of an empty subtree is defined to be the empty
+  byte sequence, $[\,]$. A tree fills from the left, so a node's right subtree may be empty where
+  its left one is not, and then $\mathsf{input}$ is the left subtree's root alone. So one rule
+  covers a node with a right child and a node without one, and the two are separated by the length
+  of $\mathsf{input}$. An empty subtree is not hashed: its root is the empty byte sequence, and not
+  a hash of it. The root of a completely empty tree is the empty byte sequence as well. That case
+  does not occur for the existing pools: the Ironwood pool is not empty when its tree is rehashed.
+  It might occur for a new pool. A protocol for such a pool would need an anchor field that can hold
+  the empty byte sequence, and the encoding of that is not specified here.
 
-The optional right child is there because of the position in each hash's key. In a tree whose hashes
-are personalized only by level, the roots of the empty subtrees of each depth can be cached. With a
-position as well, every empty subtree would have a root of its own. So that optimization does not
-work, and the empty part of the tree would have to be hashed explicitly. With an optional right
-child, no node of the empty part is hashed at all. This approach also avoids needing to define an
-$\mathsf{Uncommitted}$ sentinel.
+An empty subtree's root is not a hash because of the position in each hash's key. In a tree whose
+hashes are personalized only by level, the roots of the empty subtrees of each depth can be cached.
+With a position as well, every empty subtree would have a hash of its own. So that optimization does
+not work, and the empty part of the tree would have to be hashed explicitly. With the empty byte
+sequence as the root of an empty subtree, no node of the empty part is hashed at all. This approach
+also avoids needing to define an $\mathsf{Uncommitted}$ sentinel.
 
 We also define the constant $\textsf{LEAF\_TAG} = \mathtt{0xFF}$, which is distinct from any
 $l$ at a nonleaf node. This may be used as the $l$ input to $\mathsf{MerkleRehash}$ in order
@@ -147,42 +151,47 @@ trees.
 ## Merkle paths
 
 A *Merkle path* of depth $d$ is a sequence $\mathsf{path}_{0..d-1}$, with one entry for each layer
-of hashes. An entry is a value of type $\mathsf{MerkleRehashNode^{pool}}$, or $\bot$.
+of hashes. An entry is a value of type $\mathsf{MerkleRehashNode^{pool}}$.
 
 Let $\mathsf{M}_0$ be a leaf at position $\mathsf{pos}$, where $\mathsf{pos} < 2^d$. A path gives a
 node $\mathsf{M}_l$ on each layer above it. The entry $\mathsf{path}_l$ is the sibling of
-$\mathsf{M}_l$, or $\bot$ if $\mathsf{M}_l$ has no sibling. At layer $0$ the sibling is a leaf,
-which has the type of a hash.
+$\mathsf{M}_l$, or $[\,]$ if $\mathsf{M}_l$ has no sibling. That is the root of the subtree beside
+$\mathsf{M}_l$'s in either case. At layer $0$ the sibling is a leaf, which has the type of a hash.
 
 Let $\mathsf{pos}_l = \lfloor \mathsf{pos} / 2^{l+1} \rfloor \cdot 2^{l+1}$. That is the position of
 the leftmost descendant leaf of the parent of $\mathsf{M}_l$. Bit $l$ of $\mathsf{pos}$, counting
 from the least significant, says whether $\mathsf{M}_l$ is a left child or a right child. Then
 $\mathsf{M}_{l+1}$ is:
 
-* $\mathsf{MerkleRehash^{pool}}(l, \mathsf{pos}_l, \mathsf{M}_l \,||\, \mathsf{path}_l)$, if the bit
-  is $0$ and $\mathsf{path}_l \neq \bot$;
-* $\mathsf{MerkleRehash^{pool}}(l, \mathsf{pos}_l, \mathsf{M}_l)$, if the bit is $0$ and
-  $\mathsf{path}_l = \bot$;
-* $\mathsf{MerkleRehash^{pool}}(l, \mathsf{pos}_l, \mathsf{path}_l \,||\, \mathsf{M}_l)$, if the bit
-  is $1$ and $\mathsf{path}_l \neq \bot$.
+* $\mathsf{MerkleRehash^{pool}}(l, \mathsf{pos}_l, \mathsf{M}_l \,||\, \mathsf{path}_l)$, if
+  $\mathsf{M}_l \neq \bot$ and the bit is $0$;
+* $\mathsf{MerkleRehash^{pool}}(l, \mathsf{pos}_l, \mathsf{path}_l \,||\, \mathsf{M}_l)$, if
+  $\mathsf{M}_l \neq \bot$ and the bit is $1$ and $\mathsf{path}_l \neq [\,]$;
+* $\bot$, otherwise.
 
-A right child always has a sibling. So if the bit is $1$ and $\mathsf{path}_l = \bot$, then
-$\mathsf{M}_{l+1}$ is not defined.
+A left child is hashed by one rule, whether or not it has a sibling. A right child always has a
+sibling, so a path that gives a right child an empty one is not a path of any tree. If that
+constraint fails at any layer, the $\bot$ propagates to give $\mathsf{M}_d = \bot$, which cannot
+match $\mathsf{rt}$.
 
 $(\mathsf{path}, \mathsf{pos})$ is a *valid Merkle path of depth $d$ from $\mathsf{M}_0$ to
-$\mathsf{rt}$* when every $\mathsf{M}_l$ is defined and $\mathsf{M}_d = \mathsf{rt}$.
+$\mathsf{rt}$* when $\mathsf{M}_d = \mathsf{rt}$.
 
-Which entries are $\bot$ follows from $\mathsf{pos}$ and the position of the tree's last leaf,
-$\mathsf{last}$. On the last leaf's own path, the entry of layer $l$ is $\bot$ exactly when bit $l$
+The tree of a pool that is closed to note creation does not take any more leaves. So the position of
+its last leaf is a constant, $\mathsf{MerkleRehashLast^{pool}}$, and a recovery statement's
+positions are at most that.
+
+Which entries are empty follows from $\mathsf{pos}$ and the position of the tree's last leaf,
+$\mathsf{last}$. On the last leaf's own path, the entry of layer $l$ is empty exactly when bit $l$
 of $\mathsf{last}$ is $0$. For another leaf, let $k$ be the highest bit at which $\mathsf{pos}$ and
 $\mathsf{last}$ differ. Above layer $k$ the two positions have the same bits, and the entry of a
-layer is $\bot$ exactly when that bit is $0$. At layer $k$ and below, every node on the path has a
+layer is empty exactly when that bit is $0$. At layer $k$ and below, every node on the path has a
 sibling.
 
-A statement does not take $\mathsf{last}$ as an input, and does not check a path's $\bot$ entries
-against it. It does not need to. A node with a right child and a node without one hash inputs of
-different lengths. Suppose that a path has no sibling where the tree has one, or a sibling where the
-tree has none. Then it has the tree's root only if the hash has a collision. `leafOrCollision` in
+A statement does not check a path's empty entries against $\mathsf{last}$. It does not need to. A
+node with a right child and a node without one hash inputs of different lengths. Suppose that a path
+has no sibling where the tree has one, or a sibling where the tree has none. Then it has the tree's
+root only if the hash has a collision. `leafOrCollision` in
 [`PQZcash/Ledger/Merkle.lean`](https://github.com/zcash/pqzcash/blob/main/PQZcash/Ledger/Merkle.lean)
 is that argument. A path that has the root of a tree opens the tree's leaf at its position, or
 computes a collision in the hash of a node.

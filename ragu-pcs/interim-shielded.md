@@ -30,13 +30,94 @@ to have shared spend authority.
 - The [IronwoodJoinSplit statement](statement-ironwood-joinsplit.md) allows transfers within
   the Ironwood pool, two notes in and two out, by a variant of ZIP 2005's Recovery Statement.
 
-Notes of the older pools are to be recovered into the Ironwood pool, each pool by a statement of
-its own. It has not been decided how many input notes each of these will spend. They are first
-drafts, not priced by the model, and none is analysed:
+Notes of the older pools are to be recovered, each pool by a statement of its own. A recovery
+statement spends notes and does not make any. It has not been decided how many input notes each of
+these will spend. They are first drafts, and none is analysed beyond [a sketch of the security
+argument](recovery-security.md):
 
-- The [OrchardToIronwood statement](statement-orchard-recovery.md) uses Orchard's derivations,
+- The [OrchardRecovery statement](statement-orchard-recovery.md) uses Orchard's derivations,
   with a check of the note's ciphertext.
-- The [SaplingToIronwood statement](statement-sapling-recovery.md) takes a note from its
+- The [SaplingRecovery statement](statement-sapling-recovery.md) takes a note from its
   ciphertext, decrypted in the circuit, since a Pedersen commitment does not bind it.
-- The [SproutToIronwood statement](statement-sprout-recovery.md) checks the JoinSplit
+- The [SproutRecovery statement](statement-sprout-recovery.md) checks the JoinSplit
   statement's conditions for an input, which are all hashes.
+
+### A nullifier is accepted once
+
+Each statement reveals a value for each of its inputs. That value is the nullifier of the note that
+the input spends, or what an input of value zero reveals in its place. Consensus accepts such a
+value once for a pool. It rejects a transaction where a value repeats within one statement or
+between two of them, or is already in the pool's nullifier set.
+
+The statements rely on that rule. A statement does not require its two inputs' nullifiers to differ.
+So without the rule, one note in both inputs would have its value counted twice.
+
+### A proof is bound to its transaction
+
+Each statement has $\mathsf{SigHash}$ as a primary input, and its proof is a signature of knowledge
+on it. $\mathsf{SigHash}$ has to commit to every statement's other primary inputs that the
+transaction holds: the anchors, the nullifiers, the new note commitments, and the pool balance
+values. A proof is authorizing data, so it is not itself committed to.
+
+So a proof verifies only in the transaction that it was made for. The statements rely on that, and a
+transaction that recovers relies on it most. Its recovery statement and its IronwoodJoinSplit do not
+share any witness. Without the binding, someone could take the recovery statement's proof from a
+transaction, and pair it with an IronwoodJoinSplit of their own that makes notes for another
+recipient. The result would still balance. With the binding, that pairing has other note commitments
+and so another $\mathsf{SigHash}$, and the recovery statement's proof does not verify for it.
+
+### Balance
+
+Each statement reveals a pool balance value, the net value that leaves its pool. Consensus has two
+rules over those values, and both read public data only.
+
+- **A transaction balances**, by the v7 transaction format's rule that a transaction's value pool
+  deltas sum to zero ([ZIP 248](https://zips.z.cash/zip-0248)). What enters a transaction is the
+  pool balance values of its statements, its block subsidy, and the value of its fee bundle. That
+  equals what leaves it: the net value that it adds to the transparent pool, and the value that it
+  removes from circulation. `Tx.Balances` in
+  [`PQZcash/Ledger/Balance.lean`](https://github.com/zcash/pqzcash/blob/main/PQZcash/Ledger/Balance.lean)
+  is that rule.
+- **A pool's balance does not go below zero** ([ZIP 209](https://zips.z.cash/zip-0209)). A shielded
+  pool's chain value pool balance is the net value that has entered it, by the balance values that
+  transactions have revealed. So if a note of a closed pool could be counterfeited, no more value
+  could leave that pool than entered it. The holders of the pool's other notes would bear the loss,
+  since their spends would be refused.
+
+How the transaction format gives a bundle its balance value from its statements' values is not
+settled. The sum of the statements' values is taken here.
+
+### When each statement is accepted
+
+The interim protocol's statements are accepted from its activation. From that height consensus does
+not accept the earlier statements in any shielded pool. The JoinSplit statement has not been
+accepted since NU7. The Sapling protocol's Spend and Output statements, and the Action statement in
+the Orchard pool, stop at activation if they have not stopped earlier. The Action statement stops in
+the Ironwood pool at activation.
+
+So from activation an Ironwood note is made only by an IronwoodJoinSplit, which enforces the
+derivations of ZIP 2005 for its outputs. The [security argument](recovery-security.md#the-setting)
+assumes that nobody could find discrete logarithms while an earlier statement was accepted.
+
+### Recovering into the Ironwood pool
+
+A recovery statement reveals the value that it takes out of its pool, as that pool's balance value.
+It does not make any note. In the interim protocol, every Ironwood note is made by an
+IronwoodJoinSplit.
+
+So a transaction that moves recovered value into the Ironwood pool has an IronwoodJoinSplit as well.
+Its inputs can have value zero, which need no Merkle path, and its outputs are the new notes. The
+two statements do not share any witness. They are tied by the transaction's balance: the value that
+leaves the older pool pays for the value that enters the Ironwood pool. And each proof is [bound to
+the transaction](#a-proof-is-bound-to-its-transaction). One IronwoodJoinSplit makes two notes,
+however many notes the transaction recovers.
+
+That has three consequences:
+
+- **An output's $\text{ρ}$ has one source.** It is the nullifier of an input of the same
+  IronwoodJoinSplit, and consensus accepts a nullifier of the Ironwood pool once. So two notes do
+  not have the same $\text{ρ}$, as [the sketch of the security
+  argument](recovery-security.md#faerie-gold) says.
+- **Nothing more is revealed.** Even a statement that made the Ironwood notes itself would have to
+  reveal the value that crosses between the pools.
+- **A transaction that recovers has one more proof.** That is the cost.

@@ -38,14 +38,13 @@
   - [Shielded Protocol](interim-pq-protocol/shielded.md)
     - [Commitment Tree Rehashing](interim-pq-protocol/shielded/commitment-tree-hash.md) <!-- todo -->
     - [The IronwoodJoinSplit](interim-pq-protocol/shielded/ironwood-joinsplit.md)
-    - [The OrchardToIronwood Statement](interim-pq-protocol/shielded/orchard-recovery.md) <!-- todo -->
-    - [The SaplingToIronwood Statement](interim-pq-protocol/shielded/sapling-recovery.md) <!-- todo -->
-    - [The SproutToIronwood Statement](interim-pq-protocol/shielded/sprout-recovery.md) <!-- todo -->
-    - [ρ for Outputs of the ToIronwood Statements](interim-pq-protocol/shielded/output-rho.md) <!-- todo -->
-    - [Security Argument for the ToIronwood Statements](interim-pq-protocol/shielded/toironwood-security.md) <!-- todo -->
+    - [The OrchardRecovery Statement](interim-pq-protocol/shielded/orchard-recovery.md) <!-- todo -->
+    - [The SaplingRecovery Statement](interim-pq-protocol/shielded/sapling-recovery.md) <!-- todo -->
+    - [The SproutRecovery Statement](interim-pq-protocol/shielded/sprout-recovery.md) <!-- todo -->
+    - [Security Argument for the Recovery Statements](interim-pq-protocol/shielded/recovery-security.md) <!-- todo -->
+    - [Wallet Compatibility with the Recovery Statements](interim-pq-protocol/shielded/wallet-compatibility.md) <!-- todo -->
 - [Formal Verification](formal-verification.md)
   - [Formalizing the Hinoki Verifier, Recovery Circuits, and Ledger Security](formal-verification/verification-plan.md)
-  - [The Hash to the Twist](formal-verification/hash-to-twist.md)
 - [Zoodles](zoodles.md) <!-- todo -->
   - [What Zoodles Hashes](zoodles/messages.md) <!-- todo -->
   - [The Epoch's Tachygram Set](zoodles/epoch-set.md) <!-- todo -->
