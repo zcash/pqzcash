@@ -1031,6 +1031,10 @@ def testRun (stream : List UInt8) : Except Exchange Output :=
 #guard (testRun (testStream 240 518 515)).toOption.isNone
 #guard (testRun (testStream 240 517 516)).toOption.isNone
 
+-- A nonce is its 8 bytes: with `2 ^ 32` added to the first, it is refused. No recorded run has
+-- a nonce that long, so this is the test of the upper half of a nonce.
+#guard (testRun (testStream (240 + 2 ^ 32) 517 515)).toOption.isNone
+
 -- With a byte after the stream, it is refused: the stream is not used up.
 #guard (testRun (testStream 240 517 515 ++ [0])).toOption.isNone
 
