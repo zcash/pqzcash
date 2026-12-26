@@ -21,9 +21,10 @@ are:
 The hash-based families' rate and grinding, the security floor, zero knowledge, and the hashes
 allowed in circuits are selectable. For each class, pre-quantum and post-quantum, the
 comparison marks the frontier: the configurations that nothing else in the class dominates on
-proof bytes, the two chosen measures, and three requirements. Native support for the Pasta
+proof bytes, the two chosen measures, and four requirements. Native support for the Pasta
 base field is one requirement, since the Ironwood recovery circuit needs it; the others are
-the scheme's assumption and whether a configuration needs only parameter changes.
+the scheme's assumption, how well a configuration's figures are founded, and whether a
+configuration needs only parameter changes.
 
 No scheme has been selected. The comparison is an input to that choice, beside
 implementation experience with each route.

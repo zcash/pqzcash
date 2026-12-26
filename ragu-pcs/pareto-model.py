@@ -9380,7 +9380,7 @@ LATTICE_FAMILIES = (
 ASSUMPTION_LEVEL = {
     f: 2 if f == Family.FLOCK_AKITA_Q128 else 1 if f in LATTICE_FAMILIES else 0 for f in PASTA_ARITH
 }
-# The changes a configuration needs are the third requirement, parameters only below code
+# The changes a configuration needs are the fourth requirement, parameters only below code
 # changes below design changes (the user, 2026-11-21): a configuration is dominated only by one
 # that needs no more, which keeps the best parameter-only configurations on the frontier beside
 # what the changes buy.
@@ -9466,7 +9466,7 @@ for p in points:
 #
 # This is epsilon-dominance (Laumanns, Thiele, Deb and Zitzler, 2002): q epsilon-dominates p
 # when q is no more than a factor 1 + eps worse than p on every measure, and no worse on the
-# three requirements. The paper keeps its set on a grid of boxes, which has an artifact: two
+# requirements. The paper keeps its set on a grid of boxes, which has an artifact: two
 # configurations within the tolerance of each other on every measure both stay when a box
 # boundary falls between them. So the set is built without a grid (the user's construction,
 # 2026-11-26). The configurations are taken in increasing order of the product of their
