@@ -2,7 +2,7 @@ module
 
 public import CompPoly.Data.Bytes.Vector
 public import CompPoly.Fields.Binary.BF128Ghash.Bytes
-public import PQZcash.Fields.Binary128
+public import PQZcash.Fields.F128
 public import PQZcash.Hinoki.Blake3
 public import PQZcash.Oracle.Random
 

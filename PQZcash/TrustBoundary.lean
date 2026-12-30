@@ -1,7 +1,7 @@
 module
 
 public import CompElliptic.Fields.Pasta
-public import PQZcash.Fields.Binary128
+public import PQZcash.Fields.F128
 public import PQZcash.Fields.Fp64
 public import PQZcash.Hinoki.Merkle
 public import PQZcash.Hinoki.Transcript
