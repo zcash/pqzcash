@@ -119,11 +119,16 @@ def ring (r : Relation) (digest : Digest) (xs : History) : History :=
   let n := header r
   withoutSeed (xs.take n) ++ .absorbed digest.toList :: traces xs.length (xs.drop (n + 1))
 
-def query (key : Key) (folds : ℕ) (p : Option Beep.Policy) (rows : ℕ)
+def body (entries : History) (size : Option ℕ) : List UInt8 :=
+  Transcript.encode entries ++ size.elim [] Transcript.samplePrefix
+
+/-- The S1 byte input before domain separation, and whether the Pallas
+reader needs a zero-extended 16-byte answer. -/
+def frameQuery (key : Key) (folds : ℕ) (p : Option Beep.Policy) (rows : ℕ)
     (handoff : Thunk Digest)
-    (ctx : Context) (input : List UInt8) : Block :=
+    (ctx : Context) (input : List UInt8) : List UInt8 × Bool :=
   match ctx with
-  | .openingWork | .circuitWork => transcript ctx input
+  | .openingWork | .circuitWork => (input, false)
   | _ =>
     let (history, size) := read input.length input []
     let (entries, len) := match ctx with
@@ -133,11 +138,15 @@ def query (key : Key) (folds : ℕ) (p : Option Beep.Policy) (rows : ℕ)
       | .witnessBinding => (p.elim [] (policy · rows history) ++ history.drop 4, size)
       | .opening => (p.elim [] (opening · rows history), size)
       | _ => (history, size)
-    let bytes := Transcript.encode entries ++ len.elim [] Transcript.samplePrefix
-    let answer := transcript ctx bytes
-    if ctx == .circuitProof && size == some 64 && len == some 16 then
-      Vector.ofFn fun i => if i.val < 16 then answer[i] else 0
-    else answer
+    (body entries len, ctx == .circuitProof && size == some 64 && len == some 16)
+
+def query (key : Key) (folds : ℕ) (p : Option Beep.Policy) (rows : ℕ)
+    (handoff : Thunk Digest)
+    (ctx : Context) (input : List UInt8) : Block :=
+  let (bytes, upper) := frameQuery key folds p rows handoff ctx input
+  let answer := transcript ctx bytes
+  if upper then Vector.ofFn fun i => if i.val < 16 then answer[i] else 0
+  else answer
 
 def oracle (key : Key) (folds : ℕ) (p : Option Beep.Policy) (rows : ℕ)
     (handoff : Thunk Digest) :
@@ -163,7 +172,7 @@ def reductionDigest (key : Key) (inputs : List (List Fp)) (bytes : List UInt8)
   let x := Bitz.Inputs.of layout.grid pal.claim bits.terminal proof.bits
   let done ← ((Bitz.runExchange Bitz.primeAttempts layout (Bitz.fits layout x)
     key.frame key.relation.compactWork proof bits.transcript).runTables O).toOption
-  return domain "Halo2 BitZ reduction v2" (Transcript.encode
+  return domain (label .fp64Reduction) (Transcript.encode
     (reduction key.relation folds done.transcript.history))
 
 end Wire

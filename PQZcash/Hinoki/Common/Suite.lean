@@ -24,9 +24,12 @@ open CompPoly.Bytes CompPoly.DelimitedCodec
 def personal (kind : Char) : Vector UInt8 8 :=
   #v[72, 105, 110, 111, 107, 105, kind.toNat.toUInt8, 49]
 
-def domain (label : String) (input : List UInt8) : Digest :=
+def domainInput (label : String) (input : List UInt8) : List UInt8 :=
   let bytes := label.toUTF8.toList
-  digest (personal 'S') (encodeU64 bytes.length ++ bytes ++ input)
+  encodeU64 bytes.length ++ bytes ++ input
+
+def domain (label : String) (input : List UInt8) : Digest :=
+  digest (personal 'S') (domainInput label input)
 
 def stream (seed : Digest) (i : ℕ) : Block :=
   output seed (UInt32.ofNat (2 * i)) ++ output seed (UInt32.ofNat (2 * i + 1))
@@ -44,15 +47,16 @@ def pending : ℕ → List UInt8 → Bool
     if tail.isEmpty then tag == 1 && len != 0
     else pending fuel (tail.drop len)
 
+def label : Context → String
+  | .circuitWork => "zcash/halo2-blake2s-bitz/work/v1"
+  | .witnessBinding => "Halo2 BEEP witness binding v2"
+  | .opening => "Halo2 BEEP opening v2"
+  | .fp64Reduction => "Halo2 BitZ reduction v2"
+  | .ringSwitch => "Halo2 BitZ ring switch v2"
+  | ctx => ctx.string
+
 def transcript (ctx : Context) (input : List UInt8) : Block :=
-  let label := match ctx with
-    | .circuitWork => "zcash/halo2-blake2s-bitz/work/v1"
-    | .witnessBinding => "Halo2 BEEP witness binding v2"
-    | .opening => "Halo2 BEEP opening v2"
-    | .fp64Reduction => "Halo2 BitZ reduction v2"
-    | .ringSwitch => "Halo2 BitZ ring switch v2"
-    | _ => ctx.string
-  let hash := domain label input
+  let hash := domain (label ctx) input
   match ctx with
   | .circuitWork | .openingWork => hash ++ Vector.replicate 32 (0 : UInt8)
   | _ => if pending input.length input then stream (root none hash.toList) 0

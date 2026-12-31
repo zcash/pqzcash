@@ -151,11 +151,34 @@ claim that the seven bases suffice remains unproved in this repository.
 message. Both include Pallas, bit sumcheck, BitZ, ring switch and the opening. The prover
 can choose the statement and proof adaptively. The bounds assume ideal random oracles
 on logical transcript queries, the key checks, a domain shorter than $2^{64}$ bytes
-and work factors of at most 64 bits. `Common.Wire` regroups logical messages into
-the concrete Rust hash frames. Lean proves that its reader recovers valid logical
-queries. A probability-preserving reduction from this logical oracle model to oracles
-on raw Rust hash inputs remains open. The deterministic extraction theorem applies to
-the concrete BLAKE2s and BLAKE2Xs tables.
+and work factors of at most 64 bits. The deterministic extraction theorem applies
+to the concrete BLAKE2s and BLAKE2Xs tables.
+
+**Transcript bytes.** `Common.Wire.input_inj` recovers the domain, complete
+entries and pending sample length from an S1 hash input with valid lengths.
+`Wire.labelled_soundness_prob_le` transfers the checked soundness bound to a
+single ideal transcript byte oracle with the S1 domain labels and logical
+payloads. The prover can ask arbitrary bytes. More generally,
+`Wire.byte_soundness_prob_le` works for any fixed encoding injective on the
+verifier addresses reachable from the prover's possible submissions.
+
+`Wire.opening_fixes_claim` recovers the dense opening claim from equal grouped
+opening inputs of two accepted runs, with vector counts that fit in 64 bits.
+`Wire.opening_input_inj` also recovers the suffix if its tags and widths agree.
+`Wire.of_reductionDigest` identifies the bytes hashed on a successful BitZ
+recomputation. `Wire.ring_input_inj` recovers the logical ring-switch history
+for successful exchanges under common tables, with valid lengths and suffix
+entries shorter than the 2,048-byte trace frame, outside a digest collision.
+
+Both handoff digest lookups must be in the ideal oracle log.
+`Wire.handoff_risk_prob_le` bounds a collision enabling two distinct reduction
+streams to share a ring-switch input, or a query using a digest before its
+first lookup. For $Q$ total calls including $q$ transcript calls the combined
+bound is $(\binom{Q}{2}+\binom{q}{2})/2^{256}$. This is a separate log bound.
+The numerical checker below still concerns logical queries. A complete raw
+S1 game reduction must establish the framing conditions along verifier runs,
+simulate the digest-dependent lookup order, and account for the 16-byte
+Pallas answers. The fixed encoding theorem alone does not do that.
 
 For a trusted key, `Common.keyBits? key Q` computes the exponent $b$ for a bound of
 $2^{-b}$. The natural number $Q$ limits the combined prover and verifier oracle calls

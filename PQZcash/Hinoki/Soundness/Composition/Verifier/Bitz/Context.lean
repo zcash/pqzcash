@@ -68,36 +68,34 @@ theorem contextIn_digestQuery {s : Transcript} {context : Digest}
   rw [Transcript.digestQuery, hs, ← List.append_nil (Transcript.encode _)]
   exact contextIn_encode _ _ _ _
 
-/-- **A context was used before it was sampled.** An answer of the transcript oracle starts
-with 32 bytes that an earlier query to the transcript oracle holds as its first message. -/
-def ContextGuess (log : blake3.Log) : Prop :=
+/-- A transcript answer begins with a digest that a previous query
+already fixed. The reader may select at most one target per query. -/
+def HalfGuess (target : blake3.Query → Option Digest) (log : blake3.Log) : Prop :=
   ∃ (after : blake3.Log) (input : Context × List UInt8) (block : Block) (before : blake3.Log),
     log = after
         ++ (⟨⟨.transcript, input⟩, block⟩ : Σ x : blake3.Query, blake3.range x.1) :: before
-      ∧ Transcript.half block ∈ guessTargets contextIn before
+      ∧ Transcript.half block ∈ guessTargets target before
 
-/-- **The chance of a context that is used before it is sampled.** A computation with `Q`
-queries in all gets an answer of the transcript oracle that starts with a context of an
-earlier query with probability at most `C(Q, 2) / 2 ^ 256`. -/
-theorem contextGuess_prob_le {α : Type} {A : Blake3Comp α} {q : Blake3Oracle → ℕ}
+theorem halfGuess_prob_le (target : blake3.Query → Option Digest)
+    {α : Type} {A : Blake3Comp α} {q : Blake3Oracle → ℕ}
     (hq : A.QueryBound q) :
-    (A.runRandom []).toOuterMeasure {y | ContextGuess y.2}
+    (A.runRandom []).toOuterMeasure {y | HalfGuess target y.2}
       ≤ ((∑ i, q i).choose 2 : ℝ≥0∞) / 2 ^ 256 := by
   let bad : (log : blake3.Log) → (x : blake3.Query) → Set (blake3.range x.1) :=
     onTranscript fun log _ => {block : Block |
-      Transcript.half block ∈ guessTargets contextIn log}
+      Transcript.half block ∈ guessTargets target log}
   have hbad (log : blake3.Log) (x : blake3.Query) :
       (uniform (blake3.range x.1)).toOuterMeasure (bad log x)
         ≤ (log.length : ℝ≥0∞) / (2 ^ 256 : ℕ) := by
     obtain ⟨i, input⟩ := x
     cases i
     case transcript =>
-      have hsub : {block : Block | Transcript.half block ∈ guessTargets contextIn log}
+      have hsub : {block : Block | Transcript.half block ∈ guessTargets target log}
           ⊆ {b : Block | Transcript.half b
-            ∈ ((guessTargets contextIn log).toFinset : Set (Vector UInt8 32))} := by
+            ∈ ((guessTargets target log).toFinset : Set (Vector UInt8 32))} := by
         intro block hblock
         exact Finset.mem_coe.mpr (List.mem_toFinset.mpr hblock)
-      have hcard : ((guessTargets contextIn log).toFinset : Set (Vector UInt8 32)).ncard
+      have hcard : ((guessTargets target log).toFinset : Set (Vector UInt8 32)).ncard
           ≤ log.length := by
         rw [Set.ncard_coe_finset]
         exact (List.toFinset_card_le _).trans (List.length_filterMap_le _ _)
@@ -106,12 +104,25 @@ theorem contextGuess_prob_le {α : Type} {A : Blake3Comp α} {q : Blake3Oracle �
       show (uniform _).toOuterMeasure (∅ : Set _) ≤ _
       rw [MeasureTheory.measure_empty]
       exact zero_le
-  have hits_of_guess (log : blake3.Log) (h : ContextGuess log) : log.Hits bad := by
+  have hits_of_guess (log : blake3.Log) (h : HalfGuess target log) : log.Hits bad := by
     obtain ⟨after, input, block, before, rfl, hcontext⟩ := h
     exact OracleSpec.Log.hits_append_cons after ⟨.transcript, input⟩ block before hcontext
   refine (MeasureTheory.measure_mono fun y hy => hits_of_guess y.2 hy).trans
     ((guess_prob_le hbad hq).trans_eq ?_)
   rw [Nat.cast_pow, Nat.cast_ofNat]
+
+/-- **A context was used before it was sampled.** An answer of the transcript oracle starts
+with 32 bytes that an earlier query to the transcript oracle holds as its first message. -/
+def ContextGuess (log : blake3.Log) : Prop := HalfGuess contextIn log
+
+/-- **The chance of a context that is used before it is sampled.** A computation with `Q`
+queries in all gets an answer of the transcript oracle that starts with a context of an
+earlier query with probability at most `C(Q, 2) / 2 ^ 256`. -/
+theorem contextGuess_prob_le {α : Type} {A : Blake3Comp α} {q : Blake3Oracle → ℕ}
+    (hq : A.QueryBound q) :
+    (A.runRandom []).toOuterMeasure {y | ContextGuess y.2}
+      ≤ ((∑ i, q i).choose 2 : ℝ≥0∞) / 2 ^ 256 :=
+  halfGuess_prob_le contextIn hq
 
 /-- The chance of a context that is used before it is sampled is at most the term of two
 answers that agree, for the number of the computation's queries. -/

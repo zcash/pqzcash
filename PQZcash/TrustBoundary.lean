@@ -81,6 +81,9 @@ public import PQZcash.Hinoki.Encoding.RingSwitch
 public import PQZcash.Hinoki.Common.Key
 public import PQZcash.Hinoki.Common.Concrete
 public import PQZcash.Hinoki.Common.Deep
+public import PQZcash.Hinoki.Common.OpeningFrame
+public import PQZcash.Hinoki.Common.HandoffOrder
+public import PQZcash.Hinoki.Common.Transport
 public import PQZcash.Hinoki.Key
 public import PQZcash.Hinoki.Merkle
 public import PQZcash.Hinoki.Pallas
@@ -949,6 +952,23 @@ assert_axioms PQZcash.Hinoki.Common.support_default
 assert_axioms PQZcash.Hinoki.Composition.ncard_gate_preimage
 assert_axioms PQZcash.Hinoki.Common.Wire.read_digest
 assert_axioms PQZcash.Hinoki.Common.Wire.read_sample
+assert_axioms PQZcash.Hinoki.Common.Wire.input_inj
+assert_axioms PQZcash.Hinoki.Common.Wire.personalizations
+assert_axioms PQZcash.Hinoki.Common.Wire.frame_binding
+assert_axioms PQZcash.Hinoki.Common.Wire.binding_input_inj
+assert_axioms PQZcash.Hinoki.Common.Wire.frame_opening
+assert_axioms PQZcash.Hinoki.Common.Wire.frame_reduction
+assert_axioms PQZcash.Hinoki.Common.Wire.frame_ring
+assert_axioms PQZcash.Hinoki.Common.Wire.opening_fixes_claim
+assert_axioms PQZcash.Hinoki.Common.Wire.opening_input_inj
+assert_axioms PQZcash.Hinoki.Common.Wire.stream_eq_of_frame
+assert_axioms PQZcash.Hinoki.Common.Wire.of_reductionDigest
+assert_axioms PQZcash.Hinoki.Common.Wire.handoff_prob_le
+assert_axioms PQZcash.Hinoki.Common.Wire.handoff_risk_prob_le
+assert_axioms PQZcash.Hinoki.Common.Wire.ring_input_inj
+assert_axioms PQZcash.Hinoki.Common.Wire.reindex_prob_eq
+assert_axioms PQZcash.Hinoki.Common.Wire.byte_soundness_prob_le
+assert_axioms PQZcash.Hinoki.Common.Wire.labelled_soundness_prob_le
 assert_axioms PQZcash.Hinoki.Common.pending_digest
 assert_axioms PQZcash.Hinoki.Common.pending_sample
 assert_axioms PQZcash.Hinoki.Common.dot_extend
@@ -3815,6 +3835,7 @@ assert_axioms PQZcash.Hinoki.Composition.Opening.openingTies
 assert_axioms PQZcash.Hinoki.Composition.BitzTie.contextIn_encode
 assert_axioms PQZcash.Hinoki.Composition.BitzTie.contextIn_sampleQuery
 assert_axioms PQZcash.Hinoki.Composition.BitzTie.contextIn_digestQuery
+assert_axioms PQZcash.Hinoki.Composition.BitzTie.halfGuess_prob_le
 assert_axioms PQZcash.Hinoki.Composition.BitzTie.contextGuess_prob_le
 assert_axioms PQZcash.Hinoki.Composition.BitzTie.contextGuess_le
 
