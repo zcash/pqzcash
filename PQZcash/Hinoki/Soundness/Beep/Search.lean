@@ -19,10 +19,9 @@ numbers below `2 ^ 128` and reads each as the word with those bits (`fieldOfNat`
 tail finds a list, and then for its tail. Nothing is held in memory but the counter and the
 list built so far, and nothing goes through `Fintype F128`, whose instance is not computed.
 
-That is a function in the sense that it is computed and its result has no choice in it. It is
-not a decoder that one could run: at the sizes of a policy it would go through `2 ^ 128` words
-for each of thousands of elements. An efficient extractor would list decode the word at the
-first level's threshold, which is not formalized.
+This exhaustive search specifies the choice of a committed message. It
+remains in the legacy extractor. The S1 extractor uses lane-by-lane list
+decoding and returns the same choice by `Common.Decode.select_eq`.
 
 Two properties are proved, and are all that the extractor uses: what the search returns is a
 list of the length that `f` accepts (`findMessage_spec`), and if `f` accepts some list of the

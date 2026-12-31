@@ -81,6 +81,7 @@ public import PQZcash.Hinoki.Encoding.RingSwitch
 public import PQZcash.Hinoki.Common.Key
 public import PQZcash.Hinoki.Common.Concrete
 public import PQZcash.Hinoki.Common.KeySwitch
+public import PQZcash.Hinoki.Common.Decode.Game
 public import PQZcash.Hinoki.Common.Deep
 public import PQZcash.Hinoki.Common.OpeningFrame
 public import PQZcash.Hinoki.Common.HandoffOrder
@@ -996,6 +997,30 @@ assert_axioms PQZcash.Hinoki.Common.fingerprintWay_le
 assert_axioms PQZcash.Hinoki.Common.bitzWays
 assert_axioms PQZcash.Hinoki.Common.relation_of_run
 assert_axioms PQZcash.Hinoki.Common.relation_of_verify
+assert_computable PQZcash.Hinoki.Common.Decode.select +choice
+assert_computable PQZcash.Hinoki.Common.Decode.measured +choice
+assert_axioms PQZcash.Hinoki.Common.Decode.trace_bit
+assert_axioms PQZcash.Hinoki.Common.Decode.recover
+assert_axioms PQZcash.Hinoki.Common.Decode.cert
+assert_axioms PQZcash.Hinoki.Common.Decode.lane_complete
+assert_axioms PQZcash.Hinoki.Common.Decode.length_decode
+assert_axioms PQZcash.Hinoki.Common.Decode.length_prefixes
+assert_axioms PQZcash.Hinoki.Common.Decode.complete
+assert_axioms PQZcash.Hinoki.Common.Decode.mem_eligible
+assert_axioms PQZcash.Hinoki.Common.Decode.select_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.rows_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.cols_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.list_le
+assert_axioms PQZcash.Hinoki.Common.Decode.join_count
+assert_axioms PQZcash.Hinoki.Common.Decode.meter_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.meter_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.measured_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.measured_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.log_length_le
+assert_axioms PQZcash.Hinoki.Common.Decode.volume_le
+assert_axioms PQZcash.Hinoki.Common.Decode.inputSize_le
+assert_axioms PQZcash.Hinoki.Common.Decode.measured_bound_of_budget
+assert_axioms PQZcash.Hinoki.Common.Decode.measured_extract_prob_le
 assert_computable PQZcash.Hinoki.Common.extract +choice
 assert_axioms PQZcash.Hinoki.Common.firstWord_or_broken
 assert_axioms PQZcash.Hinoki.Common.opening_bounds

@@ -54,10 +54,11 @@ key checks.
 
 Under those key checks, `Common.extract_of_verify` gives a message computed from the proof
 and the verifier's query log. It satisfies the compiled equations and binary constraints
-unless a Merkle collision or an exceptional challenge occurs. The extractor reads unsalted
-leaves from the first tree and uses finite search to select a message consistent with
-both binding evaluations. It discards the zero suffix before unmasking. This is a
-specification of extraction. The search is too expensive for use as a decoder.
+unless a Merkle collision or an exceptional challenge occurs. The straight-line extractor
+uses the original classical random-oracle log, including the verifier's two binding queries.
+It reads the unsalted leaves of the first tree, decodes the lanes, checks both binding
+evaluations and discards the zero suffix before unmasking. It never rewinds the prover
+or asks a fresh query.
 
 `Common.Accepted.header_fixes_claim` proves that the compact transcript fixes the dense
 weights. The proof uses the point, the 128 coefficients of the bit-linear map and the mask
@@ -227,6 +228,50 @@ can choose the statement and proof adaptively. The bounds assume ideal random or
 on logical transcript queries, the key checks, a domain shorter than $2^{64}$ bytes
 and work factors of at most 64 bits. The deterministic extraction theorem applies
 to the concrete BLAKE2s and BLAKE2Xs tables.
+
+**Extraction work.** `Common.Decode.select` uses CompPoly's Guruswami–Sudan
+decoder and ArkLib's correctness theorem. It decodes one lane at a time at the
+first tree's full padded agreement threshold. After each join it keeps distinct
+prefixes that agree on enough rows in common. For Johnson list bound $L$, each
+join examines at most $(L+1)L$ pairs. Lean proves that every eligible message
+survives and that the decoder makes exactly the same choice as the exhaustive
+specification, even if the two evaluations admit several messages
+(`Common.Decode.select_eq`).
+
+`Common.Decode.measured_eq` proves that adding the work counter preserves the
+output on every proof and log for a prepared key. The model charges for parsing,
+reading the log, decoding, basis conversion, joining and checking candidates,
+binding evaluations and unmasking. It counts the actual list lengths at each
+join. `Common.Decode.measured_bound` gives a polynomial in the expanded code
+and layout sizes, proof length and log volume, including query input bytes.
+
+`Common.Decode.measured_bound_of_budget` uses the same global query budget
+as the soundness theorem. With at most $Q$ oracle queries and maximum entry
+size $B$, the log volume is at most $QB$. Repeated queries reuse the same
+entry. The bound counts payload bytes and the bit length of block counters,
+so a long input costs more than a short one. `Common.Decode.measured_extract_prob_le`
+includes exceeding the resulting polynomial in the failure event and preserves
+the checked soundness bound.
+
+The work theorem assumes `Common.Decode.BackendBound` for every received lane.
+The price includes dense interpolation and a polynomial allowance for the
+remaining backend work, including root finding and deduplication. CompPoly
+proves functional correctness. A runtime proof for that backend, key preparation
+and a translation from these arithmetic charges to machine steps remain open.
+
+The dense decoder is impractical at production sizes. `Fixtures/DecoderSizes.lean`
+checks the dimensions per lane without allocating the matrices.
+
+| S1 schedule | Multiplicity | Rows | Columns |
+|---|---:|---:|---:|
+| 2×2 JoinSplit | 820 | 88,240,291,840 | 88,253,885,850 |
+| 5×5 JoinSplit | 911 | 217,797,623,808 | 217,827,776,166 |
+| KeySwitch authorization | 257 | 271,589,376 | 271,859,244 |
+| KeySwitch validity or Orchard recovery | 911 | 217,797,623,808 | 217,827,776,166 |
+
+Run `lake env lean --run PQZcash/Hinoki/Fixtures/Decoder.lean` to check a
+small two-lane code. It recovers the message with five of eight rows correct
+and rejects altered binding values.
 
 **Transcript bytes.** `Common.Wire.input_inj` recovers the domain, complete
 entries and pending sample length from an S1 hash input with valid lengths.
@@ -1058,11 +1103,10 @@ of that order, or concurrently, where it makes sense.
   `Beep.Join.messageOfBytes`, read from the log of the game and the bytes of the proof, and the
   verifier accepts while the relation does not hold of that message with the same probability at
   most. The statements about some message follow from these. The committed word, the binding points
-  and the data words are read from the log by functions, and the committed message is the first
-  message near the word with the binding evaluations that a search through every message of the
-  length meets (`Beep.committed`), so the extractor is computed in every step. The search is not a
-  decoder that one could run at the policy's sizes: an efficient extractor would list decode the
-  word at the first level's threshold, which is not formalized. The theorems
+  and the data words are read from the log by functions. This legacy Halo 2 extractor
+  selects the first message that meets the agreement and binding checks by exhaustive
+  search (`Beep.committed`). The S1 extractor above implements this same choice with
+  list decoding (`Common.Decode.select_eq`). The theorems
   for the verifier within larger limits name it too
   (`Recovery.verifyWithin_soundness_read_extract_prob_le_of_adversary`), read from the log of that
   verifier's game: with no limit met it asks the model's queries, in the same order

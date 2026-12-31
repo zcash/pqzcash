@@ -2,6 +2,7 @@ module
 
 public import PQZcash.Hinoki.Common.Check
 public import PQZcash.Hinoki.Common.Committed
+public import PQZcash.Hinoki.Common.Decode.Select
 public import PQZcash.Hinoki.Common.Reduction
 public import PQZcash.Hinoki.Soundness.Beep.Analysis
 public import PQZcash.Hinoki.Soundness.Beep.Binding
@@ -30,9 +31,9 @@ private theorem guarded {p : Prop} [Decidable p] {u : Unit}
   by_contra hn
   simp [guard, hn] at h
 
-theorem ranges_of_schedule {logWords dataWords frame s}
+theorem decoder_ranges_of_schedule {logWords dataWords frame s}
     (hs : schedule? logWords dataWords frame = some s) :
-    Ranges s.policy ∧ s.policy.secondLog ≤ 14 := by
+    Ranges s.policy ∧ s.policy.secondLog ≤ 14 ∧ s.policy.first.lanesLog = 4 ∧ 10 ≤ s.policy.packedLog := by
   simp only [schedule?] at hs
   split at hs
   swap
@@ -47,7 +48,7 @@ theorem ranges_of_schedule {logWords dataWords frame s}
     cases hs
     obtain ⟨hlow, hlog, hrate, hrate', hnext, hnext'⟩ := guarded hsize
     have hhigh := (guarded hfold).2.1
-    refine ⟨?_, by simp only [schedule, Policy.secondLog]; omega⟩
+    refine ⟨?_, by simp only [schedule, Policy.secondLog]; omega, rfl, hlow⟩
     refine ⟨⟨⟨?_, ?_, ?_, ?_⟩, ?_, le_rfl, ?_⟩, ⟨⟨?_, ?_, ?_, ?_⟩, ?_, Nat.sub_le _ _, ?_⟩⟩
     all_goals
       simp only [setting, Tier.code, Tier.slack, Johnson.firstCode, Johnson.secondCode,
@@ -59,21 +60,33 @@ theorem ranges_of_schedule {logWords dataWords frame s}
       | apply Nat.pow_le_pow_right (by decide); omega
       | simp
 
-private theorem ranges_and_log (h : parameters? key = some params) :
-    Ranges params.schedule.policy ∧ params.schedule.policy.secondLog ≤ 14 := by
+theorem ranges_of_schedule {logWords dataWords frame s}
+    (hs : schedule? logWords dataWords frame = some s) :
+    Ranges s.policy ∧ s.policy.secondLog ≤ 14 :=
+  ⟨(decoder_ranges_of_schedule hs).1, (decoder_ranges_of_schedule hs).2.1⟩
+
+theorem decoder_ranges (h : parameters? key = some params) :
+    Ranges params.schedule.policy ∧ params.schedule.policy.secondLog ≤ 14 ∧
+      params.schedule.policy.first.lanesLog = 4 ∧ 10 ≤ params.schedule.policy.packedLog := by
   unfold parameters? at h
   obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨layout, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
-  exact ranges_of_schedule hs
+  exact decoder_ranges_of_schedule hs
 
 theorem ranges_of_parameters (h : parameters? key = some params) :
-    Ranges params.schedule.policy := (ranges_and_log h).1
+    Ranges params.schedule.policy := (decoder_ranges h).1
+
+theorem first_dimension (h : parameters? key = some params) :
+    1 < 2 ^ (setting params.schedule.policy .first).rank := by
+  obtain ⟨_, _, lanes, log⟩ := decoder_ranges h
+  change 1 < 2 ^ (params.schedule.policy.packedLog - params.schedule.policy.first.lanesLog)
+  exact one_lt_pow₀ (by decide) (by omega)
 
 theorem pin_pos (h : parameters? key = some params) :
     0 < params.schedule.second.bindingSamples params.schedule.policy.secondLog := by
-  have hlog := (ranges_and_log h).2
+  have hlog := (decoder_ranges h).2.1
   unfold Security.bindingSamples divCeil
   exact Nat.div_pos (by omega) (by omega)
 
@@ -92,11 +105,22 @@ def binding (p : Policy) (root seed : Digest) : Blake3Comp Binding :=
 def pointsOf (p : Policy) (log : blake3.Log) (root seed : Digest) : List F128 :=
   ((binding p root seed).runTables (Beep.Join.answersFrom Beep.Join.zeroTables log)).points
 
-/-- Specification extractor using the finite search for a listed message
-with both binding evaluations. This is not an efficient list decoder. -/
+/-- Read each row of the commitment log once. All lane decoders and
+prefix checks share the resulting table. -/
+def cacheRows {n : ℕ} (word : Fin n → List F128) : Fin n → List F128 :=
+  let rows := Array.ofFn word
+  fun i => rows[i.val]'(by simpa only [rows, Array.size_ofFn] using i.isLt)
+
+theorem cacheRows_eq {n : ℕ} (word : Fin n → List F128) : cacheRows word = word := by
+  funext i
+  simp [cacheRows]
+
+/-- Decode the lanes from the first tree of the original log, select the
+message with both binding evaluations and remove its fixed masks. -/
 def messageOf (p : Policy) (log : blake3.Log) (root : Digest)
     (points : List F128) (values : Vector UInt8 32) : List F128 :=
-  match committed p (firstWord log root (Johnson.firstCode p)) points (bindingClaims values) with
+  match Decode.select p (cacheRows (firstWord log root (Johnson.firstCode p))) points
+      (bindingClaims values) with
   | none => []
   | some full => Fixed.unmasked p full
 
@@ -182,7 +206,8 @@ theorem packed_or_event {out : Output} {switched : RingSwitch.Output}
     · exact .inr (.inl (.inl bad))
     obtain ⟨_, eq⟩ := dot_extend he full hc.1.1
     left
-    rw [messageOf, committed_eq_some hn bad hc]
+    rw [messageOf, cacheRows_eq, Decode.select_eq (ranges_of_parameters hp) (first_dimension hp),
+      committed_eq_some hn bad hc]
     simp only [PackedHolds]
     exact eq.symm.trans holds
   · exact .inr (.inl (.inr hit))

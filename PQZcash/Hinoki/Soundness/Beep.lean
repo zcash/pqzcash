@@ -36,9 +36,9 @@ messages of the list with those evaluations at those points, and `bindingSet p w
 pairs of points at which two messages of the list have the same evaluations. The set is small
 (`encard_bindingSet_le` in `PQZcash/Hinoki/Soundness/Beep/Binding.lean`). For points outside
 it there is one candidate at most (`subsingleton_candidates`), and `committed` is that
-message. It is computed, by a search through every message of the length that returns the first
-candidate it meets (`PQZcash/Hinoki/Soundness/Beep/Search.lean`): a function, but not a decoder
-that one could run at a policy's sizes. So the committed message is fixed when the word, the
+message. The specification returns the first candidate in the order of
+`findMessage`. The S1 extractor uses a list decoder with the same tie breaking
+(`Common.Decode.select_eq`). So the committed message is fixed when the word, the
 points and the evaluations are: by the prover's queries before the root is hashed, the root, and
 the header of the proof. The circuit's challenges come after all three.
 
@@ -259,13 +259,13 @@ the given points, if there is one. For points outside the set of the binding poi
 only one (`committed_eq_some`). It is a function of the word, the points and the evaluations,
 and of nothing that is sampled after them.
 
-It is computed, by a search through every message of `2 ^ packedLog` words (`findMessage` in
-`PQZcash/Hinoki/Soundness/Beep/Search.lean`), which returns the first candidate that it meets
-(`isCandidate`), and has no choice in what it returns. It is not a decoder that one could run at
-the sizes of a policy: an efficient extractor would list decode the word at the first level's
-threshold, and keep the message of the list with the binding evaluations at the points, which
-is not formalized. The word itself, the points and the data words are read from the log by
-functions (`committedWord`, `Join.pointsOf`, `Join.dataAt`). -/
+The legacy extractor searches through messages of `2 ^ packedLog` words by
+`findMessage` and returns the first that passes `isCandidate`. The S1
+extractor decodes the lanes at the first level's threshold and checks both
+binding evaluations. `Common.Decode.select_eq` proves that the two choices
+agree even when there are multiple candidates. The word itself, the
+points and the data words are read from the log by functions
+(`committedWord`, `Join.pointsOf`, `Join.dataAt`). -/
 def committed (p : Policy)
     (word : Fin (Johnson.firstCode p).positions → List F128) (points values : List F128) :
     Option (List F128) :=
