@@ -74,19 +74,38 @@ def units (c : Class) : ℕ :=
 def classes (c : Counts) (s : Schedule) : List Class :=
   stageClasses c ++ openingClasses s
 
-def checkBudget (c : Counts) (s : Schedule) (bits : ℕ) : Bool :=
-  let cs := classes c s
-  s.workFits && decide (Class.Proper cs ∧ bits ≤ 64 ∧
-    3 * (cs.map units).sum + 1 ≤ 2 ^ (64 - bits))
+/-- Numerator over 2^256 at a combined prover and verifier query limit.
+The ordered game adds at most two binding queries per transcript query.
+Each charged query costs `u` units of 2^-128. Each of the 36 digest events
+costs one unit of 2^-256 per unordered pair of charged queries. -/
+def budgetNumerator (queries u : ℕ) : ℕ :=
+  let n := 3 * queries
+  n * u * 2 ^ 128 + 36 * (n * (n - 1) / 2)
 
-/-- Everything needed from the key is checked by this function. The
-query bound is a separate hypothesis. -/
-def checkKey (key : Key) (bits : ℕ) : Bool :=
+/-- Round the upper bound up to a power of two. A zero numerator reports
+256 bits. Reject an improper schedule or a bound greater than one. -/
+def budgetBits? (c : Counts) (s : Schedule) (queries : ℕ) : Option ℕ :=
+  let cs := classes c s
+  let k := arity (budgetNumerator queries (cs.map units).sum)
+  if s.workFits && decide (Class.Proper cs ∧ k ≤ 256) then some (256 - k) else none
+
+def checkBudget (c : Counts) (s : Schedule) (bits : ℕ) (queries : ℕ := 2 ^ 64) : Bool :=
+  (budgetBits? c s queries).any (bits ≤ ·)
+
+/-- Compute the certified exponent for a total number of oracle queries.
+The caller must separately establish that the game stays within this limit. -/
+def keyBits? (key : Key) (queries : ℕ) : Option ℕ :=
   match parameters? key, hl : key.bitz?, hs : key.ringSwitchSetup? with
   | some params, some layout, some setup =>
     let P : StageParts key := ⟨layout, setup, params.schedule.policy, hl, hs⟩
-    decide (key.header.domain.length < 2 ^ 64) && key.soundnessConditions &&
-      key.relation.inRange && checkBudget P.counts params.schedule bits
-  | _, _, _ => false
+    if decide (key.header.domain.length < 2 ^ 64) && key.soundnessConditions &&
+        key.relation.inRange then budgetBits? P.counts params.schedule queries
+    else none
+  | _, _, _ => none
+
+/-- Check a requested bound of 2^-bits. The default preserves the original
+2^64-query benchmark. -/
+def checkKey (key : Key) (bits : ℕ) (queries : ℕ := 2 ^ 64) : Bool :=
+  (keyBits? key queries).any (bits ≤ ·)
 
 end PQZcash.Hinoki.Common

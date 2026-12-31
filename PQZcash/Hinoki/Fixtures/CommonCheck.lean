@@ -115,16 +115,21 @@ def describe : Failure → String
       | none => "unknown reason"
     s!"BEEP {why} with {remaining} bytes remaining"
 
-def checkedKey (directory : System.FilePath) (name : String) (bits : ℕ) : IO Key := do
+def checkedKey (directory : System.FilePath) (name : String) (bits : ℕ)
+    (budgets : List ℕ) : IO Key := do
   let key ← load (directory / s!"{name}.key")
   unless checkKey key bits do
     throw <| IO.userError s!"{name} failed the soundness check for {bits} bits"
   IO.println s!"{name} conditional soundness bound 2^-{bits} at 2^64 total queries"
+  for queries in budgets do
+    match keyBits? key queries with
+    | some b => IO.println s!"{name} conditional soundness bound 2^-{b} at {queries} total queries"
+    | none => IO.println s!"{name} has no certified bound at {queries} total queries"
   return key
 
-def compare (directory : System.FilePath) (name : String) (bits : ℕ)
+def compare (directory : System.FilePath) (name : String) (bits : ℕ) (budgets : List ℕ)
     (inputs : List (List CompElliptic.Fields.Pasta.Fp)) : IO Unit := do
-  let key ← checkedKey directory name bits
+  let key ← checkedKey directory name bits budgets
   let proof ← IO.FS.readBinFile (directory / s!"{name}.proof")
   -- The accepted proof and the altered Merkle path each run every stage.
   let accepted ← IO.asTask do
@@ -151,15 +156,18 @@ def compare (directory : System.FilePath) (name : String) (bits : ℕ)
 end CommonCheck
 
 def main (args : List String) : IO Unit := do
-  let [directory] := args | throw <| IO.userError "expected the exported key and proof directory"
+  let directory :: limits := args | throw <| IO.userError "expected the exported key and proof directory"
+  let budgets ← limits.mapM fun arg => do
+    let some n := arg.toNat? | throw <| IO.userError s!"expected a decimal query count, got {arg}"
+    return n
   let directory : System.FilePath := directory
-  let product ← CommonCheck.checkedKey directory "product_gate" 48
+  let product ← CommonCheck.checkedKey directory "product_gate" 48 budgets
   let some params := parameters? product | throw <| IO.userError "invalid product gate schedule"
   let raised ← IO.FS.readBinFile (directory / "product_gate.raised")
   unless params.schedule.permitsRaise 16 &&
       (keyDigest product params.schedule.policy 16).toList == raised.toList do
     throw <| IO.userError "raised product gate digest disagrees with Rust"
   IO.println "product_gate digests matched, including a 16-row raise"
-  let indexed ← IO.asTask (CommonCheck.compare directory "indexed_lookup" 48 [])
-  CommonCheck.compare directory "binary_circuit" 50 [[77]]
+  let indexed ← IO.asTask (CommonCheck.compare directory "indexed_lookup" 48 budgets [])
+  CommonCheck.compare directory "binary_circuit" 50 budgets [[77]]
   IO.ofExcept (← IO.wait indexed)

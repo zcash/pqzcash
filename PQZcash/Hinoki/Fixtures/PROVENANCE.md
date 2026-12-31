@@ -11,6 +11,12 @@ The script fetches its pinned commit into a temporary directory. To use a local 
 containing the commit, run `COMMON_SRC=../common ./scripts/check-hinoki-common.sh` from
 the repository root. The script archives the commit and ignores local changes.
 
+The script checks each key at a combined prover and verifier budget of $2^{64}$
+oracle calls. Pass additional total query counts in decimal to report their
+conditional bounds too. For example, `./scripts/check-hinoki-common.sh 4294967296 1000000000000`
+also reports the bounds at $2^{32}$ and $10^{12}$ calls. These limits affect only
+the soundness calculation. The script verifies the same stored proofs in every run.
+
 The script runs the upstream fixed-layout, fold-raise and known-answer tests with
 proof regeneration disabled. It makes the gate schedule and instance columns visible
 to a test module in the temporary copy. The extra test in `scripts/hinoki-common.rs` exports the compiled relations,

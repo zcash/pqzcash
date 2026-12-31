@@ -6,12 +6,12 @@ public import PQZcash.Hinoki.Soundness.Bound.Quotient
 @[expose] public section
 
 /-!
-# A computable S1 soundness check for a budget of 2^64 queries
+# A computable S1 soundness check for any total query budget
 
 For each class count units of 2^-128, rounding up by at most one unit.
-This lets short examples use their actual row-query costs. Charge each
-unit for at most three queries per original query, and reserve an extra
-unit per original query for all 36 digest events together.
+This lets short examples use their actual row-query costs. Account for
+the 36 digest events separately since they grow quadratically in the
+query budget. Round to whole bits only after adding both contributions.
 -/
 
 namespace PQZcash.Hinoki.Common
@@ -38,43 +38,78 @@ theorem sum_units_le {cs : List Class} (h : Class.Proper cs) :
     exact add_le_add (units_le c (h _ List.mem_cons_self))
       (ih fun d hd => h d (List.mem_cons_of_mem _ hd))
 
-theorem budget_le {cs : List Class} {n bits : ℕ}
-    (hn : n ≤ 3 * 2 ^ 64) (hs : Class.Proper cs) (hb : bits ≤ 64)
-    (hc : 3 * (cs.map units).sum + 1 ≤ 2 ^ (64 - bits)) :
+theorem budget_le {cs : List Class} {n bits queries : ℕ}
+    (hn : n ≤ 3 * queries) (hs : Class.Proper cs)
+    (hc : arity (budgetNumerator queries (cs.map units).sum) + bits ≤ 256) :
     epsilon n (Class.terms cs) 36 ≤ 1 / 2 ^ bits := by
   let u : ℕ := (cs.map units).sum
-  have hq : (n : ℚ≥0) ≤ 3 * 2 ^ 64 := by exact_mod_cast hn
-  have hu : (3 : ℚ≥0) * u + 1 ≤ 2 ^ (64 - bits) := by exact_mod_cast hc
-  have pair : (36 : ℚ≥0) * pairError n ≤ 2 ^ 64 / 2 ^ 128 := by
-    refine (mul_le_mul_of_nonneg_left (pairError_le hn) (by positivity)).trans ?_
-    refine le_trans (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_right hq (by positivity)) (by positivity)) (by positivity)) ?_
-    norm_num
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    norm_num
-  unfold epsilon
-  rw [Nat.cast_ofNat]
-  refine le_trans (add_le_add (mul_le_mul hq (sum_units_le hs) (by positivity)
-    (by positivity)) pair) ?_
+  let b := budgetNumerator queries u
+  have pair : pairError n ≤ pairError (3 * queries) :=
+    div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.choose_le_choose 2 hn)) (by positivity)
+  have limit : b * 2 ^ bits ≤ 2 ^ 256 := by
+    refine (Nat.mul_le_mul_right _ (le_two_pow_arity b)).trans ?_
+    rw [← pow_add]
+    exact Nat.pow_le_pow_right (by decide) hc
   calc
-    _ = ((3 : ℚ≥0) * u + 1) * 2 ^ 64 / 2 ^ 128 := by unfold u; ring
-    _ ≤ 2 ^ (64 - bits) * 2 ^ 64 / 2 ^ 128 := by gcongr
-    _ = 1 / 2 ^ bits := by
-      rw [div_eq_div_iff (by positivity) (by positivity), one_mul, ← pow_add, ← pow_add]
-      congr 1
-      omega
+    _ ≤ ((3 * queries : ℕ) : ℚ≥0) * (u / 2 ^ 128) + (36 : ℕ) * pairError (3 * queries) :=
+      add_le_add (mul_le_mul (Nat.cast_le.mpr hn) (sum_units_le hs) (by positivity)
+        (by positivity)) (mul_le_mul_of_nonneg_left pair (by positivity))
+    _ = (b : ℚ≥0) / 2 ^ 256 := by
+      unfold b budgetNumerator pairError
+      dsimp only
+      rw [← Nat.choose_two_right]
+      push_cast
+      ring
+    _ ≤ 1 / 2 ^ bits := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+      exact_mod_cast limit
 
-theorem verifier_error_bound {params : Parameters} {c : Counts} {bits : ℕ}
-    {q : Blake3Oracle → ℕ} (hc : checkBudget c params.schedule bits = true)
-    (hq : (∑ i, q i) ≤ 2 ^ 64) :
+theorem checkBudget_iff {c : Counts} {s : Schedule} {bits queries : ℕ} :
+    checkBudget c s bits queries = true ↔
+      s.workFits = true ∧ Class.Proper (classes c s) ∧
+      arity (budgetNumerator queries ((classes c s).map units).sum) + bits ≤ 256 := by
+  unfold checkBudget budgetBits?
+  dsimp only
+  split
+  · rename_i h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨hw, hs, hk⟩ := h
+    simp only [Option.any_some, decide_eq_true_eq, hw, hs, true_and]
+    omega
+  · rename_i h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [Option.any_none, Bool.false_eq_true, false_iff]
+    exact fun ⟨hw, hs, hlt⟩ => h ⟨hw, hs, by omega⟩
+
+/-- A certificate at a given query limit also works at every smaller limit. -/
+theorem checkKey_of_le {key : Key} {bits lo hi : ℕ} (h : lo ≤ hi)
+    (hc : checkKey key bits hi = true) : checkKey key bits lo = true := by
+  have ha (u) : arity (budgetNumerator lo u) ≤ arity (budgetNumerator hi u) := by
+    apply Nat.size_le_size
+    dsimp only [budgetNumerator]
+    gcongr
+  unfold checkKey keyBits? at hc ⊢
+  split at hc
+  · split at hc
+    · rename_i valid
+      simp only [valid, ↓reduceIte]
+      change checkBudget _ _ bits hi = true at hc
+      change checkBudget _ _ bits lo = true
+      obtain ⟨hw, hs, hk⟩ := checkBudget_iff.mp hc
+      exact checkBudget_iff.mpr ⟨hw, hs, (Nat.add_le_add_right (ha _) _).trans hk⟩
+    · cases hc
+  · cases hc
+
+theorem verifier_error_bound {params : Parameters} {c : Counts} {bits queries : ℕ}
+    {q : Blake3Oracle → ℕ} (hc : checkBudget c params.schedule bits queries = true)
+    (hq : (∑ i, q i) ≤ queries) :
     verifierError c params q ≤ bound (1 / 2 ^ bits) := by
-  obtain ⟨_, h⟩ := Bool.and_eq_true _ _ |>.mp hc
-  obtain ⟨hs, hb, limit⟩ := of_decide_eq_true h
+  obtain ⟨_, hs, limit⟩ := checkBudget_iff.mp hc
   let n := (∑ i, q i) + 2 * q .transcript
   have ht : q .transcript ≤ ∑ i, q i :=
     Finset.single_le_sum (fun j _ => Nat.zero_le (q j)) (Finset.mem_univ _)
-  have hn : n ≤ 3 * 2 ^ 64 := by unfold n; omega
-  refine le_trans (le_of_eq ?_) (bound_mono (budget_le hn hs hb limit))
+  have hn : n ≤ 3 * queries := by unfold n; omega
+  refine le_trans (le_of_eq ?_) (bound_mono (budget_le hn hs limit))
   rw [verifierError, openingError, ← bound_add]
   congr 1
   rw [stageError, classes, Class.terms_append]
@@ -84,26 +119,35 @@ theorem verifier_error_bound {params : Parameters} {c : Counts} {bits : ℕ}
   unfold n
   ring
 
-variable {key : Key} {A : Adversary} {bits : ℕ} {q : Blake3Oracle → ℕ}
+variable {key : Key} {A : Adversary} {bits queries : ℕ} {q : Blake3Oracle → ℕ}
 
-theorem extract_budget_prob_le (hc : checkKey key bits = true)
+/-- The exponent returned by the numerical checker is itself certified. -/
+theorem checkKey_of_keyBits (h : keyBits? key queries = some bits) :
+    checkKey key bits queries = true := by
+  simp [checkKey, h]
+
+theorem extract_budget_prob_le (hc : checkKey key bits queries = true)
     (hq : (game key A).QueryBound q)
-    (budget : (∑ i, q i) ≤ 2 ^ 64) :
+    (budget : (∑ i, q i) ≤ queries) :
     ((game key A).runRandom []).toOuterMeasure {y | ExtractionFailure key y} ≤
       bound (1 / 2 ^ bits) := by
-  unfold checkKey at hc
+  unfold checkKey keyBits? at hc
   split at hc
   · rename_i params layout setup hp hl hs
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-    obtain ⟨⟨⟨hd, hk⟩, hr⟩, hc⟩ := hc
-    have hw : params.schedule.workFits = true := (Bool.and_eq_true _ _ |>.mp hc).1
-    exact (extract_prob_le ⟨layout, setup, _, hl, hs⟩ hp hd hk hr hw hq).trans
-      (verifier_error_bound hc budget)
+    split at hc
+    · rename_i h
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+      obtain ⟨⟨hd, hk⟩, hr⟩ := h
+      change checkBudget _ params.schedule bits queries = true at hc
+      have hw := (checkBudget_iff.mp hc).1
+      exact (extract_prob_le ⟨layout, setup, _, hl, hs⟩ hp hd hk hr hw hq).trans
+        (verifier_error_bound hc budget)
+    · cases hc
   · cases hc
 
-theorem soundness_budget_prob_le (hc : checkKey key bits = true)
+theorem soundness_budget_prob_le (hc : checkKey key bits queries = true)
     (hq : (game key A).QueryBound q)
-    (budget : (∑ i, q i) ≤ 2 ^ 64) :
+    (budget : (∑ i, q i) ≤ queries) :
     ((game key A).runRandom []).toOuterMeasure
       {y | y.1.accepted = true ∧ ¬ ∃ msg, Satisfies key y.1.statement msg} ≤
       bound (1 / 2 ^ bits) := by
@@ -111,8 +155,8 @@ theorem soundness_budget_prob_le (hc : checkKey key bits = true)
   rintro y ⟨yes, no⟩
   exact ⟨yes, fun ⟨msg, _, sat⟩ => no ⟨msg, sat⟩⟩
 
--- The axiom census cannot detect an added premise. Check that both
--- conclusions follow from the key check and the query budget alone.
+-- Keep the original statements with the default budget. The axiom
+-- census alone cannot detect an added premise.
 example (hc : checkKey key bits = true) (hq : (game key A).QueryBound q)
     (budget : (∑ i, q i) ≤ 2 ^ 64) :
     ((game key A).runRandom []).toOuterMeasure {y | ExtractionFailure key y} ≤
@@ -122,14 +166,17 @@ example (hc : checkKey key bits = true) (hq : (game key A).QueryBound q)
       bound (1 / 2 ^ bits) :=
   ⟨extract_budget_prob_le hc hq budget, soundness_budget_prob_le hc hq budget⟩
 
-/-- Check the numerical part independently of parsing an exported key.
+/-- Evaluate the numerical bound independently of parsing an exported key.
 The Rust comparison also calls `checkKey` on each loaded key. -/
+def fixtureBits? (words equations rounds degree products factors : ℕ)
+    (binary : Option BinaryCounts) (queries : ℕ) : Option ℕ := do
+  let s ← schedule? 13 words #v[0xed, 18, 4, 0x76, 3, 0x38]
+  budgetBits? ⟨equations, rounds, degree * 2^129, products, factors, ⟨16, 4⟩, binary, s.policy⟩
+    s queries
+
 def checkFixtureCounts (words equations rounds degree products factors : ℕ)
-    (binary : Option BinaryCounts) (bits : ℕ) : Bool :=
-  match schedule? 13 words #v[0xed, 18, 4, 0x76, 3, 0x38] with
-  | none => false
-  | some s =>
-    checkBudget ⟨equations, rounds, degree * 2^129, products, factors, ⟨16, 4⟩, binary, s.policy⟩ s bits
+    (binary : Option BinaryCounts) (bits : ℕ) (queries : ℕ := 2 ^ 64) : Bool :=
+  (fixtureBits? words equations rounds degree products factors binary queries).any (bits ≤ ·)
 
 theorem product_gate_error_bound : checkFixtureCounts 857 3 0 2 1 2 none 48 = true := by
   decide +kernel
@@ -138,6 +185,14 @@ theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some �
   decide +kernel
 
 theorem indexed_lookup_error_bound : checkFixtureCounts 1038 226 8 3 5 8 none 48 = true := by
+  decide +kernel
+
+/-- Include a non-power-of-two budget, the zero-query convention, and the
+transition from the trivial probability bound to a rejected certificate. -/
+theorem binary_circuit_query_bounds :
+    [0, 1, 2^32, 10^12, 2^64, 2^80, 2^114, 2^115].map
+      (fixtureBits? 1384 257 8 2 1 2 (some ⟨8, 8, true⟩)) =
+      [some 256, some 114, some 82, some 75, some 50, some 34, some 0, none] := by
   decide +kernel
 
 end PQZcash.Hinoki.Common

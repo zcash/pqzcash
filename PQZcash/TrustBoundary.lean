@@ -1010,13 +1010,17 @@ assert_axioms PQZcash.Hinoki.Common.stage_cases
 assert_axioms PQZcash.Hinoki.Common.stage_prob_le
 assert_axioms PQZcash.Hinoki.Common.extract_prob_le
 assert_axioms PQZcash.Hinoki.Common.soundness_prob_le
+assert_computable PQZcash.Hinoki.Common.keyBits?
 assert_computable PQZcash.Hinoki.Common.checkKey
+assert_axioms PQZcash.Hinoki.Common.checkKey_of_keyBits
+assert_axioms PQZcash.Hinoki.Common.checkKey_of_le
 assert_axioms PQZcash.Hinoki.Common.verifier_error_bound
 assert_axioms PQZcash.Hinoki.Common.extract_budget_prob_le
 assert_axioms PQZcash.Hinoki.Common.soundness_budget_prob_le
 assert_axioms PQZcash.Hinoki.Common.product_gate_error_bound
 assert_axioms PQZcash.Hinoki.Common.binary_circuit_error_bound
 assert_axioms PQZcash.Hinoki.Common.indexed_lookup_error_bound
+assert_axioms PQZcash.Hinoki.Common.binary_circuit_query_bounds
 
 -- What an accepted verifier opened: a packed claim of the proof's commitment, with a weight
 -- for each data word of the key's policy, which the opening extended and read to the end of

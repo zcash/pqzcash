@@ -133,18 +133,34 @@ queries. A probability-preserving reduction from this logical oracle model to or
 on raw Rust hash inputs remains open. The deterministic extraction theorem applies to
 the concrete BLAKE2s and BLAKE2Xs tables.
 
-For a trusted key, `Common.checkKey key bits` checks the key conditions and the numerical
-bound. Given a successful check and a bound of $2^{64}$ on the combined prover and
-verifier queries, `Common.soundness_budget_prob_le` and `Common.extract_budget_prob_le`
-give an upper bound of $2^{-\mathrm{bits}}$ on the respective failure probabilities.
-Lean checks the arithmetic for the following circuit sizes. The
-comparison script checks the exported keys too.
+For a trusted key, `Common.keyBits? key Q` computes the exponent $b$ for a bound of
+$2^{-b}$. The natural number $Q$ limits the combined prover and verifier oracle calls
+in the game. The BEEP row counts are fixed by the key and stay the same as $Q$ varies.
+`Common.checkKey key bits Q` checks a requested exponent, with $Q = 2^{64}$ by default.
+`Common.checkKey_of_keyBits` proves that the returned exponent passes this check.
+`Common.checkKey_of_le` proves that the same exponent passes at any lower query limit.
+Given a successful check and a proof that the game stays within $Q$ calls,
+`Common.soundness_budget_prob_le` and `Common.extract_budget_prob_le` give the
+corresponding bounds on the two failure probabilities.
 
-| Upstream example | Data words | First tree queries | Second tree queries | Probability bound |
-| ---------------- | ---------: | -----------------: | ------------------: | ----------------: |
-| `product_gate`   |        857 |                 32 |                  25 |       $2^{-48}$   |
-| `binary_circuit` |      1,384 |                 33 |                  26 |       $2^{-50}$   |
-| `indexed_lookup` |      1,038 |                 32 |                  25 |       $2^{-48}$   |
+The reduction adds at most two binding queries per transcript call, so it charges
+at most $n = 3Q$ queries. Let $u$ be the sum of the per-class errors rounded up
+in units of $2^{-128}$. Including the 36 digest events, the checker bounds the error by
+
+$$
+\frac{n u}{2^{128}} + \frac{36\binom{n}{2}}{2^{256}}.
+$$
+
+It rounds this sum up to a power of two. A zero numerator reports 256 bits by
+convention. `some 0` gives only the trivial bound of one. `none` means that the
+key checks failed or the sum exceeded one. The following values use the exported
+example keys.
+
+| Upstream example | Data words | BEEP rows by level | $Q=2^{32}$ | $Q=2^{64}$ | $Q=2^{80}$ |
+| ---------------- | ---------: | -----------------: | ---------: | ---------: | ---------: |
+| `product_gate`   |        857 |            32 / 25 | $2^{-80}$  | $2^{-48}$  | $2^{-32}$  |
+| `binary_circuit` |      1,384 |            33 / 26 | $2^{-82}$  | $2^{-50}$  | $2^{-34}$  |
+| `indexed_lookup` |      1,038 |            32 / 25 | $2^{-80}$  | $2^{-48}$  | $2^{-32}$  |
 
 S1 completeness remains open. The Recovery probability bound and the checked-in Recovery
 captures still refer to the Halo 2 version above. The S1 comparison runs with

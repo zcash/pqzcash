@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Compare against an exact revision of zakura-core/common. Set COMMON_SRC to
 # a local Git checkout containing that revision to avoid a network fetch.
+# Optional arguments are additional total oracle query limits in decimal.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 pin=a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6
@@ -33,4 +34,4 @@ printf '\n#[path = "pqzcash.rs"]\nmod pqzcash;\n' >> "$tests/known_answers.rs"
     pcs::beep::tests::a_fold_raise pcs::beep::tests::an_opening_verifies_only_with_the_raise_it_was_made_with
 )
 lake build --wfail --no-cache PQZcash.Hinoki.Fixtures.CommonCheck
-lake env lean --run PQZcash/Hinoki/Fixtures/CommonCheck.lean "$work/answers"
+lake env lean --run PQZcash/Hinoki/Fixtures/CommonCheck.lean "$work/answers" "$@"
