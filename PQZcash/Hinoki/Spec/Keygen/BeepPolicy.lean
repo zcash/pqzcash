@@ -134,6 +134,26 @@ theorem policy_js2 :
       [30916, 65536, 128, 34048, 2082, 1009, 262144, 32, 15, 13, 2, 3, 3, 3, 3,
         131072, 25, 15, 9, 2, 3, 2, 2] := by decide +kernel
 
+/-- OrchardRecovery at 34525 data words. The key probe of common `a71b2fe4` printed these
+values for the production key (`ZK/notes/fixed-placement.md`, section 3). -/
+theorem policy_orchard_recovery :
+    policy 34525 16 6 8 14 10 18 =
+      [34525, 65536, 128, 37632, 2110, 1064, 262144, 33, 14, 13, 2, 3, 3, 3, 3,
+        131072, 26, 11, 9, 2, 3, 3, 3] := by decide +kernel
+
+/-- SaplingRecovery at 51932 data words, as the key probe of common `a71b2fe4` printed. -/
+theorem policy_sapling_recovery :
+    policy 51932 16 6 8 14 10 18 =
+      [51932, 65536, 128, 55040, 2246, 1262, 262144, 36, 14, 13, 2, 3, 3, 3, 3,
+        131072, 28, 11, 9, 2, 3, 3, 3] := by decide +kernel
+
+/-- IronwoodJoinSplit with five inputs at 69332 data words, as the key probe of common
+`a71b2fe4` printed. -/
+theorem policy_js5 :
+    policy 69332 17 6 8 14 10 18 =
+      [69332, 131072, 128, 72448, 2382, 1336, 524288, 33, 14, 13, 2, 3, 3, 3, 3,
+        262144, 26, 11, 9, 2, 3, 3, 3] := by decide +kernel
+
 theorem policy_ks_auth :
     policy 3692 13 4 7 12 10 13 =
       [3692, 8192, 128, 6784, 1624, 1195, 8192, 54, 13, 10, 2, 3, 3, 3, 3,

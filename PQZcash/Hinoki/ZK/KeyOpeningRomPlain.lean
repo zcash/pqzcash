@@ -83,9 +83,9 @@ data words of SaplingRecovery, at `18b3a519`; not a profile).
 | Prefix | `hblocks` | trees | squeezes | blocks of an attempt | `KeySizes` |
 | --- | --- | --- | --- | --- | --- |
 | `joinSplit2_` | 242 of 266 | `2 ^ 18`, `2 ^ 17` | 222 | 130811017 | 30916, 357 + 18 + 40 |
-| `orchardRecovery_` | 270 of 294 | `2 ^ 18`, `2 ^ 17` | 261 | 286917901 | 34525, 369 + 18 + 41 |
-| `saplingRecovery_` | 406 of 430 | `2 ^ 18`, `2 ^ 17` | 264 | 287245597 | 51932, 370 + 18 + 43 |
-| `joinSplit5_` | 542 of 566 | `2 ^ 19`, `2 ^ 18` | 265 | 473498939 | 69332, 394 + 18 + 44 |
+| `orchardRecovery_` | 270 of 294 | `2 ^ 18`, `2 ^ 17` | 227 | 111543463 | 34525, 369 + 18 + 41 |
+| `saplingRecovery_` | 406 of 430 | `2 ^ 18`, `2 ^ 17` | 230 | 111871159 | 51932, 370 + 18 + 43 |
+| `joinSplit5_` | 542 of 566 | `2 ^ 19`, `2 ^ 18` | 227 | 113575113 | 69332, 394 + 18 + 44 |
 
 `M` and `A` are `2 ^ 20` and `2 ^ 22`, and `2 ^ 21` and `2 ^ 23` at IronwoodJoinSplit with five
 inputs. The caps of the loops of the positions are `64`, and every number is `1 / 2 ^ 149`.
@@ -742,7 +742,7 @@ the step list with `cbits.length` searches of the compact proof and `nc` searche
 transcript: `orchardRecoveryRealGame` and `orchardRecoverySimGame` give every event probabilities
 that differ by at most `c * X * (2 ^ 22 + 8 * Tt) / 2 ^ 256`, with
 `X = Q₁ + Q₃ + c * (Tt + 2 ^ 20)`. `Tt` is any bound on the blocks of one attempt (`hTt`): `R₀.nh`
-header samples and the samples of the step list of `p`, `261` squeezes of the binding points and the
+header samples and the samples of the step list of `p`, `227` squeezes of the binding points and the
 opening, the digests and the roots of the streams, and the blocks of the searches.
 
 This is statement 3 of three, `key_rom_successOnly_finite_security` at this opening, with the sizes
@@ -756,11 +756,12 @@ the step list, which are not a site-by-site reading of the Rust. The others: `ha
 Where each number is read from.
 
 * The geometry `Geometry.orchardRecovery` (`33` and `26` positions, the DEEP counts, `294` final
-  words) and the trees of `2 ^ 18` and `2 ^ 17` columns: the key at the revision `9e958c4c` of the
-  Rust, on the occupied prefix of `37632` words with 3072 pad words, as at `9193b6fe`
-  (`KeyOpening.lean`).
-* The bits `recovery16Bits`: the formulas of the policy at the occupied words of the key
-  (`policyBits_orchardRecovery`), which give the bits measured at `9e958c4c`.
+  words) and the trees of `2 ^ 18` and `2 ^ 17` columns follow the DKT26 policy on the occupied
+  prefix of `37632` words with 3072 pad words (`Spec.policy_orchard_recovery`, `KeyOpening.lean`),
+  as the key probe of common `a71b2fe4` measured.
+* The bits `recovery16Bits`: the DKT26 levels at the occupied words of the key
+  (`policyBits_orchardRecovery`), with 14 bits per fold at level 0 and 11 at level 1, as the key
+  probe of common `a71b2fe4` measured (`notes/fixed-placement.md`, section 3).
 * The placement `orchardRecoveryS`, the fixed placement with its region of 3072 words, the reject of
   a zero coin and the public check: the design (`notes/fixed-placement.md`), not the Rust at
   `9e958c4c`.
@@ -792,7 +793,7 @@ theorem orchardRecovery_rom_successOnly_finite_security
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c Q₁ Q₃ : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -805,8 +806,8 @@ theorem orchardRecovery_rom_successOnly_finite_security
       (orchardRecoverySimGame fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
         hblocks x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + 2 ^ 20)) * (2 ^ 22 + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
-  have e : R₀.nh + Geometry.orchardRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 57 + 66 +
-      136 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261 := by
+  have e : R₀.nh + Geometry.orchardRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 35 + 66 +
+      124 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227 := by
     have h2 : Geometry.orchardRecovery.pins = 2 := rfl
     omega
   exact key_rom_successOnly_finite_security R₀ fq2 64 18 17 64 64 orchardRecovery_queries₀_le
@@ -825,7 +826,7 @@ observer that asks each oracle at most `2 ^ 64` times before the proof and `2 ^ 
 it.** `orchardRecovery_rom_successOnly_finite_security` with its distance evaluated, for a step list
 with at most `369` searches of the compact proof and at most `41` of the circuit transcript (`hcb`,
 `hnc`) and at most `2 ^ 16` samples of the header reading and the step list together (`hn`). Then an
-attempt reads at most `286917901` blocks (`orchardRecovery_keyBlocks`), and
+attempt reads at most `111543463` blocks (`orchardRecovery_keyBlocks`), and
 `c * X * (2 ^ 22 + 8 * Tt)` is at most `2 ^ 107`. The number is a bound that is proved, not the
 distance of the two games.
 
@@ -867,7 +868,7 @@ theorem orchardRecovery_rom_numeric_successOnly_finite_security_of_le
       (1 / 2 ^ 149) := by
   have h16 : (2 : ℕ) ^ 16 = 65536 := by norm_num
   have hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261) ≤ 286917901 := by
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ 111543463 := by
     refine ((keyBlocks_mono 18 128 recovery16Bits hcb hnc le_rfl).trans_eq
       (orchardRecovery_keyBlocks _)).trans ?_
     omega
@@ -977,7 +978,7 @@ the step list with `cbits.length` searches of the compact proof and `nc` searche
 transcript: `saplingRecoveryRealGame` and `saplingRecoverySimGame` give every event probabilities
 that differ by at most `c * X * (2 ^ 22 + 8 * Tt) / 2 ^ 256`, with
 `X = Q₁ + Q₃ + c * (Tt + 2 ^ 20)`. `Tt` is any bound on the blocks of one attempt (`hTt`): `R₀.nh`
-header samples and the samples of the step list of `p`, `264` squeezes of the binding points and the
+header samples and the samples of the step list of `p`, `230` squeezes of the binding points and the
 opening, the digests and the roots of the streams, and the blocks of the searches.
 
 This is statement 3 of three, `key_rom_successOnly_finite_security` at this opening, with the sizes
@@ -991,11 +992,12 @@ the step list, which are not a site-by-site reading of the Rust. The others: `ha
 Where each number is read from.
 
 * The geometry `Geometry.saplingRecovery` (`36` and `28` positions, the DEEP counts, `430` final
-  words) and the trees of `2 ^ 18` and `2 ^ 17` columns: the key at the revision `9e958c4c` of the
-  Rust, on the occupied prefix of `55040` words with 3072 pad words, as at `9193b6fe`
-  (`KeyOpening.lean`).
-* The bits `recovery16Bits`: the formulas of the policy at the occupied words of the key
-  (`policyBits_saplingRecovery`), which give the bits measured at `9e958c4c`.
+  words) and the trees of `2 ^ 18` and `2 ^ 17` columns follow the DKT26 policy on the occupied
+  prefix of `55040` words with 3072 pad words (`Spec.policy_sapling_recovery`, `KeyOpening.lean`),
+  as the key probe of common `a71b2fe4` measured.
+* The bits `recovery16Bits`: the DKT26 levels at the occupied words of the key
+  (`policyBits_saplingRecovery`), with 14 bits per fold at level 0 and 11 at level 1, as the key
+  probe of common `a71b2fe4` measured (`notes/fixed-placement.md`, section 3).
 * The placement `saplingRecoveryS`, the fixed placement with its region of 3072 words, the reject of
   a zero coin and the public check: the design (`notes/fixed-placement.md`), not the Rust at
   `9e958c4c`.
@@ -1027,7 +1029,7 @@ theorem saplingRecovery_rom_successOnly_finite_security
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c Q₁ Q₃ : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -1040,8 +1042,8 @@ theorem saplingRecovery_rom_successOnly_finite_security
       (saplingRecoverySimGame fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
         hblocks x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + 2 ^ 20)) * (2 ^ 22 + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
-  have e : R₀.nh + Geometry.saplingRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 57 + 66 +
-      139 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264 := by
+  have e : R₀.nh + Geometry.saplingRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 35 + 66 +
+      127 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230 := by
     have h2 : Geometry.saplingRecovery.pins = 2 := rfl
     omega
   exact key_rom_successOnly_finite_security R₀ fq2 64 18 17 64 64 saplingRecovery_queries₀_le
@@ -1060,7 +1062,7 @@ observer that asks each oracle at most `2 ^ 64` times before the proof and `2 ^ 
 it.** `saplingRecovery_rom_successOnly_finite_security` with its distance evaluated, for a step list
 with at most `370` searches of the compact proof and at most `43` of the circuit transcript (`hcb`,
 `hnc`) and at most `2 ^ 16` samples of the header reading and the step list together (`hn`). Then an
-attempt reads at most `287245597` blocks (`saplingRecovery_keyBlocks`), and
+attempt reads at most `111871159` blocks (`saplingRecovery_keyBlocks`), and
 `c * X * (2 ^ 22 + 8 * Tt)` is at most `2 ^ 107`. The number is a bound that is proved, not the
 distance of the two games.
 
@@ -1102,7 +1104,7 @@ theorem saplingRecovery_rom_numeric_successOnly_finite_security_of_le
       (1 / 2 ^ 149) := by
   have h16 : (2 : ℕ) ^ 16 = 65536 := by norm_num
   have hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264) ≤ 287245597 := by
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230) ≤ 111871159 := by
     refine ((keyBlocks_mono 18 128 recovery16Bits hcb hnc le_rfl).trans_eq
       (saplingRecovery_keyBlocks _)).trans ?_
     omega
@@ -1213,7 +1215,7 @@ committed words fill `542` blocks of 128 words (`hblocks`), every pair `x`, `w` 
 searches of the circuit transcript: `joinSplit5RealGame` and `joinSplit5SimGame` give every event
 probabilities that differ by at most `c * X * (2 ^ 23 + 8 * Tt) / 2 ^ 256`, with
 `X = Q₁ + Q₃ + c * (Tt + 2 ^ 21)`. `Tt` is any bound on the blocks of one attempt (`hTt`): `R₀.nh`
-header samples and the samples of the step list of `p`, `265` squeezes of the binding points and the
+header samples and the samples of the step list of `p`, `227` squeezes of the binding points and the
 opening, the digests and the roots of the streams, and the blocks of the searches.
 
 This is statement 3 of three, `key_rom_successOnly_finite_security` at this opening, with the sizes
@@ -1227,11 +1229,12 @@ which are not a site-by-site reading of the Rust. The others: `hall₀`; the len
 Where each number is read from.
 
 * The geometry `Geometry.joinSplit5` (`33` and `26` positions, the DEEP counts, `566` final words)
-  and the trees of `2 ^ 19` and `2 ^ 18` columns: the key at the revision `9e958c4c` of the Rust,
-  on the occupied prefix of `72448` words with 3072 pad words, as at `9193b6fe`
-  (`KeyOpening.lean`).
-* The bits `recovery17Bits`: the formulas of the policy at the occupied words of the key
-  (`policyBits_joinSplit5`), which give the bits measured at `9e958c4c`.
+  and the trees of `2 ^ 19` and `2 ^ 18` columns follow the DKT26 policy on the occupied prefix
+  of `72448` words with 3072 pad words (`Spec.policy_js5`, `KeyOpening.lean`), as the key probe of
+  common `a71b2fe4` measured.
+* The bits `recovery17Bits`: the DKT26 levels at the occupied words of the key
+  (`policyBits_joinSplit5`), with 14 bits per fold at level 0 and 11 at level 1, as the key
+  probe of common `a71b2fe4` measured (`notes/fixed-placement.md`, section 3).
 * The placement `joinSplit5S`, the fixed placement with its region of 3072 words, the reject of a
   zero coin and the public check: the design (`notes/fixed-placement.md`), not the Rust at
   `9e958c4c`.
@@ -1263,7 +1266,7 @@ theorem joinSplit5_rom_successOnly_finite_security
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery17Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c Q₁ Q₃ : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -1276,8 +1279,8 @@ theorem joinSplit5_rom_successOnly_finite_security
       (joinSplit5SimGame fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
         hblocks x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + 2 ^ 21)) * (2 ^ 23 + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
-  have e : R₀.nh + Geometry.joinSplit5.pins + nRounds (kind p) rustCnt (schedule p) + 59 + 66 +
-      138 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265 := by
+  have e : R₀.nh + Geometry.joinSplit5.pins + nRounds (kind p) rustCnt (schedule p) + 35 + 66 +
+      124 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227 := by
     have h2 : Geometry.joinSplit5.pins = 2 := rfl
     omega
   exact key_rom_successOnly_finite_security R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le
@@ -1296,7 +1299,7 @@ attempts and an observer that asks each oracle at most `2 ^ 64` times before the
 times after it.** `joinSplit5_rom_successOnly_finite_security` with its distance evaluated, for a
 step list with at most `394` searches of the compact proof and at most `44` of the circuit
 transcript (`hcb`, `hnc`) and at most `2 ^ 16` samples of the header reading and the step list
-together (`hn`). Then an attempt reads at most `473498939` blocks (`joinSplit5_keyBlocks`), and
+together (`hn`). Then an attempt reads at most `113575113` blocks (`joinSplit5_keyBlocks`), and
 `c * X * (2 ^ 23 + 8 * Tt)` is at most `2 ^ 107`. The number is a bound that is proved, not the
 distance of the two games.
 
@@ -1338,7 +1341,7 @@ theorem joinSplit5_rom_numeric_successOnly_finite_security_of_le
       (1 / 2 ^ 149) := by
   have h16 : (2 : ℕ) ^ 16 = 65536 := by norm_num
   have hTt : keyBlocks cbits.length nc 18 128 recovery17Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265) ≤ 473498939 := by
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ 113575113 := by
     refine ((keyBlocks_mono 18 128 recovery17Bits hcb hnc le_rfl).trans_eq
       (joinSplit5_keyBlocks _)).trans ?_
     omega

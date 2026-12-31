@@ -34,11 +34,11 @@ and at the key switch.
 | Opening | Stages | Queries | Trees |
 | --- | --- | --- | --- |
 | `joinSplit2` | `35`, `66`, `119` | `32`, `25` | `2 ^ 18`, `2 ^ 17` |
-| `orchardRecovery` | `57`, `66`, `136` | `33`, `26` | `2 ^ 18`, `2 ^ 17` |
-| `saplingRecovery` | `57`, `66`, `139` | `36`, `28` | `2 ^ 18`, `2 ^ 17` |
-| `joinSplit5` | `59`, `66`, `138` | `33`, `26` | `2 ^ 19`, `2 ^ 18` |
+| `orchardRecovery` | `35`, `66`, `124` | `33`, `26` | `2 ^ 18`, `2 ^ 17` |
+| `saplingRecovery` | `35`, `66`, `127` | `36`, `28` | `2 ^ 18`, `2 ^ 17` |
+| `joinSplit5` | `35`, `66`, `124` | `33`, `26` | `2 ^ 19`, `2 ^ 18` |
 
-At JS2 the DKT26 fold samples determine the first and third stage widths.
+At the four Recovery keys the DKT26 fold samples determine the first and third stage widths.
 
 ## Scope
 
@@ -91,36 +91,36 @@ theorem joinSplit2_squeezes (n : ℕ) :
   exact congrArg (n + ·) (by decide)
 
 /-- **The squeezes of the opening of OrchardRecovery.** With the caps `64`, the groups of the
-opening have `57` squeezes in the first stage, `66` in the second and `136` in the third, and no
+opening have `35` squeezes in the first stage, `66` in the second and `124` in the third, and no
 group has more than `64`. -/
 theorem orchardRecovery_squeezes (n : ℕ) :
-    (stage₁ Geometry.orchardRecovery 64 64 n).sum = n + 57 ∧
+    (stage₁ Geometry.orchardRecovery 64 64 n).sum = n + 35 ∧
       (stage₂ Geometry.orchardRecovery 64).sum = 66 ∧
-      (stage₃ Geometry.orchardRecovery 64 64).sum = 136 ∧
+      (stage₃ Geometry.orchardRecovery 64 64).sum = 124 ∧
       ∀ g, groupWidth Geometry.orchardRecovery 64 64 g ≤ 64 := by
   refine ⟨?_, by decide, by decide, groupWidth_le_of le_rfl (by decide)⟩
   rw [stage₁_sum]
   exact congrArg (n + ·) (by decide)
 
 /-- **The squeezes of the opening of SaplingRecovery.** With the caps `64`, the groups of the
-opening have `57` squeezes in the first stage, `66` in the second and `139` in the third, and no
+opening have `35` squeezes in the first stage, `66` in the second and `127` in the third, and no
 group has more than `64`. -/
 theorem saplingRecovery_squeezes (n : ℕ) :
-    (stage₁ Geometry.saplingRecovery 64 64 n).sum = n + 57 ∧
+    (stage₁ Geometry.saplingRecovery 64 64 n).sum = n + 35 ∧
       (stage₂ Geometry.saplingRecovery 64).sum = 66 ∧
-      (stage₃ Geometry.saplingRecovery 64 64).sum = 139 ∧
+      (stage₃ Geometry.saplingRecovery 64 64).sum = 127 ∧
       ∀ g, groupWidth Geometry.saplingRecovery 64 64 g ≤ 64 := by
   refine ⟨?_, by decide, by decide, groupWidth_le_of le_rfl (by decide)⟩
   rw [stage₁_sum]
   exact congrArg (n + ·) (by decide)
 
 /-- **The squeezes of the opening of IronwoodJoinSplit with five inputs.** With the caps `64`, the
-groups of the opening have `59` squeezes in the first stage, `66` in the second and `138` in the
+groups of the opening have `35` squeezes in the first stage, `66` in the second and `124` in the
 third, and no group has more than `64`. -/
 theorem joinSplit5_squeezes (n : ℕ) :
-    (stage₁ Geometry.joinSplit5 64 64 n).sum = n + 59 ∧
+    (stage₁ Geometry.joinSplit5 64 64 n).sum = n + 35 ∧
       (stage₂ Geometry.joinSplit5 64).sum = 66 ∧
-      (stage₃ Geometry.joinSplit5 64 64).sum = 138 ∧
+      (stage₃ Geometry.joinSplit5 64 64).sum = 124 ∧
       ∀ g, groupWidth Geometry.joinSplit5 64 64 g ≤ 64 := by
   refine ⟨?_, by decide, by decide, groupWidth_le_of le_rfl (by decide)⟩
   rw [stage₁_sum]

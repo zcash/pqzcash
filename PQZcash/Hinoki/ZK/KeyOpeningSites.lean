@@ -32,7 +32,9 @@ four Recovery keys are at the revision `9e958c4c` (`notes/key-profiles-tz.md`, s
 of the key switch at `8fd5d966` (`notes/rust-drift.md`, section 2). The probe of
 `notes/key-profiles-3072.md` (section 2) ran on a local branch of the Rust on top of `9193b6fe`,
 whose relations and policies are those of `9193b6fe`, and measures the same numbers at all five
-keys. They are not derived from a key in this file.
+keys. They are not derived from a key in this file. The key probe of common `a71b2fe4`
+(`notes/fixed-placement.md`, section 3) measured the data words and the opening policy of
+OrchardRecovery, SaplingRecovery and JS5 again, not these counts of searches.
 `KeyProfiles.lean` has the measured profiles of the five keys, and `KeyProfilesRom.lean` proves
 `StepSites.Sized` with these numbers for the sites `StepSites.ofProfile` of each profile. Review 9
 (`notes/review9.md`) compared the order of those sites with one measured honest proof of the Rust at
@@ -53,12 +55,12 @@ not by a theorem (`KeyProfilesRom.lean`, "What is fixed, and where it comes from
 | Key | Squeezes of the opening | Searches | `keyBlocks` at `n + s` |
 | --- | --- | --- | --- |
 | IronwoodJoinSplit, two inputs | `35 + 66 + 119` | `357 + 18 + 40` | `3 * n + 130614409` |
-| OrchardRecovery | `57 + 66 + 136` | `369 + 18 + 41` | `3 * n + 286721293` |
-| SaplingRecovery | `57 + 66 + 139` | `370 + 18 + 43` | `3 * n + 287048989` |
-| IronwoodJoinSplit, five inputs | `59 + 66 + 138` | `394 + 18 + 44` | `3 * n + 473302331` |
+| OrchardRecovery | `35 + 66 + 124` | `369 + 18 + 41` | `3 * n + 111346855` |
+| SaplingRecovery | `35 + 66 + 127` | `370 + 18 + 43` | `3 * n + 111674551` |
+| IronwoodJoinSplit, five inputs | `35 + 66 + 124` | `394 + 18 + 44` | `3 * n + 113378505` |
 | key switch | `35 + 130 + 203` | `300 + 18 + 34` | `3 * n + 32900602` |
 
-`s` is the squeezes of the opening and the two binding points: `222`, `261`, `264`, `265` and
+`s` is the squeezes of the opening and the two binding points: `222`, `227`, `230`, `227` and
 `370`.
 -/
 
@@ -87,8 +89,8 @@ theorem joinSplit2_openSized : OpenSized Geometry.joinSplit2 64 64 64 35 66 119 
   width := (joinSplit2_squeezes 0).2.2.2
 
 /-- **The sizes of the opening of OrchardRecovery**, with the caps `64` and a wide challenge of `64`
-blocks: `57`, `66` and `136` squeezes in the three stages, and 18 searches. -/
-theorem orchardRecovery_openSized : OpenSized Geometry.orchardRecovery 64 64 64 57 66 136 where
+blocks: `35`, `66` and `124` squeezes in the three stages, and 18 searches. -/
+theorem orchardRecovery_openSized : OpenSized Geometry.orchardRecovery 64 64 64 35 66 124 where
   good := by decide +kernel
   samples₁ := by decide +kernel
   samples₂ := by decide +kernel
@@ -103,8 +105,8 @@ theorem orchardRecovery_openSized : OpenSized Geometry.orchardRecovery 64 64 64 
   width := (orchardRecovery_squeezes 0).2.2.2
 
 /-- **The sizes of the opening of SaplingRecovery**, with the caps `64` and a wide challenge of `64`
-blocks: `57`, `66` and `139` squeezes in the three stages, and 18 searches. -/
-theorem saplingRecovery_openSized : OpenSized Geometry.saplingRecovery 64 64 64 57 66 139 where
+blocks: `35`, `66` and `127` squeezes in the three stages, and 18 searches. -/
+theorem saplingRecovery_openSized : OpenSized Geometry.saplingRecovery 64 64 64 35 66 127 where
   good := by decide +kernel
   samples₁ := by decide +kernel
   samples₂ := by decide +kernel
@@ -119,9 +121,9 @@ theorem saplingRecovery_openSized : OpenSized Geometry.saplingRecovery 64 64 64 
   width := (saplingRecovery_squeezes 0).2.2.2
 
 /-- **The sizes of the opening of IronwoodJoinSplit with five inputs**, with the caps `64` and a
-wide challenge of `64` blocks: `59`, `66` and `138` squeezes in the three stages, and 18 searches.
+wide challenge of `64` blocks: `35`, `66` and `124` squeezes in the three stages, and 18 searches.
 -/
-theorem joinSplit5_openSized : OpenSized Geometry.joinSplit5 64 64 64 59 66 138 where
+theorem joinSplit5_openSized : OpenSized Geometry.joinSplit5 64 64 64 35 66 124 where
   good := by decide +kernel
   samples₁ := by decide +kernel
   samples₂ := by decide +kernel
@@ -216,15 +218,15 @@ theorem joinSplit2_beepBlocks :
   decide +kernel
 
 /-- At cap 128, the 18 searches of the OrchardRecovery and SaplingRecovery openings consume
-`257163282` blocks with the widths `recovery16Bits`. -/
+`81788946` blocks with the widths `recovery16Bits`. -/
 theorem recovery16_beepBlocks :
-    ((List.range 18).map fun i => 1 + 2 ^ recovery16Bits i * 128).sum = 257163282 := by
+    ((List.range 18).map fun i => 1 + 2 ^ recovery16Bits i * 128).sum = 81788946 := by
   decide +kernel
 
-/-- The 18 searches of the opening at `2 ^ 17` words consume `441712658` blocks at the cap
+/-- The 18 searches of the opening at `2 ^ 17` words consume `81788946` blocks at the cap
 `128` and the bits `recovery17Bits`. -/
 theorem recovery17_beepBlocks :
-    ((List.range 18).map fun i => 1 + 2 ^ recovery17Bits i * 128).sum = 441712658 := by
+    ((List.range 18).map fun i => 1 + 2 ^ recovery17Bits i * 128).sum = 81788946 := by
   decide +kernel
 
 /-- The 18 searches of the opening of the key switch consume `8781842` blocks at the cap
@@ -245,22 +247,22 @@ theorem joinSplit2_keyBlocks (n : ℕ) :
   subst h
   ring
 
-/-- **An attempt at the sizes of OrchardRecovery reads at most `3 * n + 286721293` blocks**, for `n`
-squeezes of the header reading and the step list (the two binding points and the `259` squeezes of
-the opening are the `261`); `286720428` are blocks of the 428 searches at the cap `128`. -/
+/-- **An attempt at the sizes of OrchardRecovery reads at most `3 * n + 111346855` blocks**, for `n`
+squeezes of the header reading and the step list (the two binding points and the `225` squeezes of
+the opening are the `227`); `111346092` are blocks of the 428 searches at the cap `128`. -/
 theorem orchardRecovery_keyBlocks (n : ℕ) :
-    keyBlocks 369 41 18 128 recovery16Bits (n + 261) = 3 * n + 286721293 := by
+    keyBlocks 369 41 18 128 recovery16Bits (n + 227) = 3 * n + 111346855 := by
   have h := recovery16_beepBlocks
   unfold keyBlocks keySearchBlocks
   generalize ((List.range 18).map fun i => 1 + 2 ^ recovery16Bits i * 128).sum = S at h ⊢
   subst h
   ring
 
-/-- **An attempt at the sizes of SaplingRecovery reads at most `3 * n + 287048989` blocks**, for `n`
-squeezes of the header reading and the step list (the two binding points and the `262` squeezes of
-the opening are the `264`); `287048111` are blocks of the 431 searches at the cap `128`. -/
+/-- **An attempt at the sizes of SaplingRecovery reads at most `3 * n + 111674551` blocks**, for `n`
+squeezes of the header reading and the step list (the two binding points and the `228` squeezes of
+the opening are the `230`); `111673775` are blocks of the 431 searches at the cap `128`. -/
 theorem saplingRecovery_keyBlocks (n : ℕ) :
-    keyBlocks 370 43 18 128 recovery16Bits (n + 264) = 3 * n + 287048989 := by
+    keyBlocks 370 43 18 128 recovery16Bits (n + 230) = 3 * n + 111674551 := by
   have h := recovery16_beepBlocks
   unfold keyBlocks keySearchBlocks
   generalize ((List.range 18).map fun i => 1 + 2 ^ recovery16Bits i * 128).sum = S at h ⊢
@@ -268,11 +270,11 @@ theorem saplingRecovery_keyBlocks (n : ℕ) :
   ring
 
 /-- **An attempt at the sizes of IronwoodJoinSplit with five inputs reads at most
-`3 * n + 473302331` blocks**, for `n` squeezes of the header reading and the step list (the two
-binding points and the `263` squeezes of the opening are the `265`); `473301448` are blocks of the
+`3 * n + 113378505` blocks**, for `n` squeezes of the header reading and the step list (the two
+binding points and the `225` squeezes of the opening are the `227`); `113377736` are blocks of the
 456 searches at the cap `128`. -/
 theorem joinSplit5_keyBlocks (n : ℕ) :
-    keyBlocks 394 44 18 128 recovery17Bits (n + 265) = 3 * n + 473302331 := by
+    keyBlocks 394 44 18 128 recovery17Bits (n + 227) = 3 * n + 113378505 := by
   have h := recovery17_beepBlocks
   unfold keyBlocks keySearchBlocks
   generalize ((List.range 18).map fun i => 1 + 2 ^ recovery17Bits i * 128).sum = S at h ⊢

@@ -381,7 +381,7 @@ theorem orchardRecovery_plain_rom_close_of_columnGuess
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {δv δp εg : ℝ≥0∞}
     (hleaf : KeyPlainLeafLaw R₀ fq2 64 18 17 64 64 orchardRecovery_queries₀_le
@@ -406,8 +406,8 @@ theorem orchardRecovery_plain_rom_close_of_columnGuess
       (keyPlainBound R₀ fq2 64 18 17 64 64 orchardRecovery_queries₀_le orchardRecovery_queries₁_le T
           128
         recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame (Fp := Fp) (p := p) c q₁ q₃ δv δp εg) := by
-  have e : R₀.nh + Geometry.orchardRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 57 + 66 +
-      136 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261 := by
+  have e : R₀.nh + Geometry.orchardRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 35 + 66 +
+      124 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227 := by
     have h2 : Geometry.orchardRecovery.pins = 2 := rfl
     omega
   exact key_plain_rom_close_of_columnGuess R₀ fq2 64 18 17 64 64 orchardRecovery_queries₀_le
@@ -461,7 +461,7 @@ theorem saplingRecovery_plain_rom_close_of_columnGuess
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {δv δp εg : ℝ≥0∞}
     (hleaf : KeyPlainLeafLaw R₀ fq2 64 18 17 64 64 saplingRecovery_queries₀_le
@@ -486,8 +486,8 @@ theorem saplingRecovery_plain_rom_close_of_columnGuess
       (keyPlainBound R₀ fq2 64 18 17 64 64 saplingRecovery_queries₀_le saplingRecovery_queries₁_le T
           128
         recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame (Fp := Fp) (p := p) c q₁ q₃ δv δp εg) := by
-  have e : R₀.nh + Geometry.saplingRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 57 + 66 +
-      139 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264 := by
+  have e : R₀.nh + Geometry.saplingRecovery.pins + nRounds (kind p) rustCnt (schedule p) + 35 + 66 +
+      127 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230 := by
     have h2 : Geometry.saplingRecovery.pins = 2 := rfl
     omega
   exact key_plain_rom_close_of_columnGuess R₀ fq2 64 18 17 64 64 saplingRecovery_queries₀_le
@@ -541,7 +541,7 @@ theorem joinSplit5_plain_rom_close_of_columnGuess
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery17Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {δv δp εg : ℝ≥0∞}
     (hleaf : KeyPlainLeafLaw R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le joinSplit5_queries₁_le Why
@@ -562,8 +562,8 @@ theorem joinSplit5_plain_rom_close_of_columnGuess
             recovery17Bits stmt head hdr hdrO₁ hdrO₂ frame x c pre post)
       (keyPlainBound R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le joinSplit5_queries₁_le T 128
         recovery17Bits stmt head hdr hdrO₁ hdrO₂ frame (Fp := Fp) (p := p) c q₁ q₃ δv δp εg) := by
-  have e : R₀.nh + Geometry.joinSplit5.pins + nRounds (kind p) rustCnt (schedule p) + 59 + 66 +
-      138 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265 := by
+  have e : R₀.nh + Geometry.joinSplit5.pins + nRounds (kind p) rustCnt (schedule p) + 35 + 66 +
+      124 = R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227 := by
     have h2 : Geometry.joinSplit5.pins = 2 := rfl
     omega
   exact key_plain_rom_close_of_columnGuess R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le

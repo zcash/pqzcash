@@ -33,8 +33,9 @@ Paths are under `zakura-core/common/crates`, at `9e958c4c` unless another revisi
   `fold_work = ceil_log2(bad_positions + 1 + 2 * list)` (`:361`) and
   `batch_work = ceil_log2(list)` (`:362`), where `bad_positions` and `list` are the two values
   of `johnson(positions, code_dimension, slack)` (`:333`, `:430-443`) when the policy has
-  slacks. For JS2 and KS this file uses the DKT26 levels from `Spec.KeyPolicy.level` at
-  `a71b2fe4`. The other profiles use the earlier formula above.
+  slacks. For the four Recovery keys and KS this file uses the DKT26 levels from
+  `Spec.KeyPolicy.level` at `a71b2fe4`. Only the `2 ^ 15` design `policyBits_recovery` and the
+  Rust test of `policyBits_recovery_occupied` use the earlier formula above.
 * `prove_or_verify` passes these to its 18 searches in this order: the batch work of level 0
   (`:851`); for each of the 4 folds of level 0 its fold work (`:941`) and its batch work
   (`:960`); the query work (`:1030`); the batch work of level 1 (`:1075`); for each of the 3
@@ -50,9 +51,11 @@ Paths are under `zakura-core/common/crates`, at `9e958c4c` unless another revisi
 * `policyBits_recovery`: the `2 ^ 15` design of `Geometry.recovery`, whose final message is the
   whole message, gets `recoveryBitsList`; `recoveryBits` is its function of the index.
 * `policyBits_joinSplit2`: the DKT26 levels at 30916 data words give `joinSplit2BitsList`.
-* `policyBits_orchardRecovery`, `policyBits_saplingRecovery`, `policyBits_joinSplit5`: with 3072
-  pad words, the formulas give `recovery16BitsList` and `recovery17BitsList`. These are the widths
-  of one honest proof at `9193b6fe` for each key (`notes/key-profiles-3072.md`, section 2).
+* `policyBits_orchardRecovery`, `policyBits_saplingRecovery`, `policyBits_joinSplit5`: the DKT26
+  levels at 34525, 51932 and 69332 data words, with 3072 pad words, give `recovery16BitsList`
+  (the first two) and `recovery17BitsList`. The two lists are equal: 14 bits of fold work at
+  level 0 and 11 at level 1. The key probe of common `a71b2fe4` measured the same fold, batch and
+  query works at each of the three keys (`notes/fixed-placement.md`, section 3).
 * `policyBits_keySwitch`: at the occupied words of the key switch, 3072 pad words and 3692 data
   words rounded to 29 blocks (`KeyOpening.keySwitch_occupied`), and the ladder
   `4-7~12-10`, the formulas give `keySwitchBitsList`.
@@ -60,9 +63,10 @@ Paths are under `zakura-core/common/crates`, at `9e958c4c` unless another revisi
 ## What is not shown
 
 That the formulas below are those of the Rust is by reading, not a proof. The data words of the
-keys (30916, 34525, 51932, 69332, 3692) were measured by the key probe of
-`notes/key-profiles-tz.md`, SaplingRecovery's at upstream `18b3a519` (51931 at `9e958c4c`); they
-are inputs here. The floor of the key switch is not in the Rust. The number of opened columns of
+keys (30916, 34525, 51932, 69332, 3692) are measured inputs here: the key probe of
+`notes/key-profiles-tz.md` first measured them, and the key probe of common `a71b2fe4`
+(`notes/fixed-placement.md`, section 3) measured the same values for OrchardRecovery,
+SaplingRecovery and JS5. The floor of the key switch is not in the Rust. The number of opened columns of
 a level is not computed here: the geometries of `KeyOpening.lean` carry them as literals.
 -/
 
@@ -197,22 +201,32 @@ def joinSplit2Bits (i : ℕ) : ℕ := joinSplit2BitsList.getD i 0
 theorem joinSplit2Bits_le (i : ℕ) : joinSplit2Bits i ≤ 18 :=
   getD_le_of_forall (by decide) i
 
-/-- The opening widths of OrchardRecovery and SaplingRecovery at `2 ^ 16` words.
-They agree with the measured Rust traces at `9193b6fe` (`notes/key-profiles-3072.md`, section 2). -/
+/-- The DKT26 opening widths of OrchardRecovery and SaplingRecovery at `2 ^ 16` words, in
+transcript order: 14 bits of fold work at level 0 and 11 at level 1, and 18 for the two position
+searches. The key probe of common `a71b2fe4` measured these works (`notes/fixed-placement.md`,
+section 3). -/
 def recovery16BitsList : List ℕ :=
-  [13, 18, 13, 18, 13, 18, 13, 18, 13, 18, 9, 17, 9, 17, 9, 17, 9, 18]
+  [13, 14, 13, 14, 13, 14, 13, 14, 13, 18, 9, 11, 9, 11, 9, 11, 9, 18]
 
 /-- **OrchardRecovery gives the bits `recovery16BitsList`.** Its 34525 data words occupy 37632
-of the `2 ^ 16` words: code dimensions 2352 and 294, lists 5496 and 455. -/
+of the `2 ^ 16` words (code dimensions 2352 and 294); the DKT26 levels give these 18 widths. -/
 theorem policyBits_orchardRecovery :
-    policyBits 16 (occupiedWords 3072 34525) 4 6 14 3 8 10 18 = recovery16BitsList := by
-  decide +kernel
+    let stop := occupiedWords 3072 34525
+    let a := Spec.KeyPolicy.level 16 4 6 14 (stop / 16) 18
+    let b := Spec.KeyPolicy.level 12 3 8 10 (stop / 128) 18
+    [a.batchWork] ++ (List.replicate 4 [a.foldWork, a.batchWork]).flatten ++
+      [18, b.batchWork] ++ (List.replicate 3 [b.foldWork, b.batchWork]).flatten ++ [18] =
+      recovery16BitsList := by decide +kernel
 
 /-- **SaplingRecovery gives the bits `recovery16BitsList`.** Its 51932 data words occupy 55040
-of the `2 ^ 16` words: code dimensions 3440 and 430, lists 5584 and 454. -/
+of the `2 ^ 16` words (code dimensions 3440 and 430); the DKT26 levels give these 18 widths. -/
 theorem policyBits_saplingRecovery :
-    policyBits 16 (occupiedWords 3072 51932) 4 6 14 3 8 10 18 = recovery16BitsList := by
-  decide +kernel
+    let stop := occupiedWords 3072 51932
+    let a := Spec.KeyPolicy.level 16 4 6 14 (stop / 16) 18
+    let b := Spec.KeyPolicy.level 12 3 8 10 (stop / 128) 18
+    [a.batchWork] ++ (List.replicate 4 [a.foldWork, a.batchWork]).flatten ++
+      [18, b.batchWork] ++ (List.replicate 3 [b.foldWork, b.batchWork]).flatten ++ [18] =
+      recovery16BitsList := by decide +kernel
 
 /-- The width of opening search `i` for OrchardRecovery and SaplingRecovery, and `0` from
 index 18 on. -/
@@ -222,26 +236,30 @@ def recovery16Bits (i : ℕ) : ℕ := recovery16BitsList.getD i 0
 theorem recovery16Bits_le (i : ℕ) : recovery16Bits i ≤ 18 :=
   getD_le_of_forall (by decide) i
 
-/-- The bits of the 18 searches of the opening of IronwoodJoinSplit with five inputs, `2 ^ 17`
-words, as a list: the values of the formulas of the policy (`policyBits_joinSplit5`), and the
-widths of one honest proof of the Rust at `9193b6fe` (`notes/key-profiles-3072.md`,
-section 2). -/
+/-- The DKT26 widths of the 18 searches of the opening of IronwoodJoinSplit with five inputs,
+`2 ^ 17` words, in transcript order (`policyBits_joinSplit5`). They equal `recovery16BitsList`:
+14 bits of fold work at level 0 and 11 at level 1. The key probe measured these works at common
+`a71b2fe4` (`notes/fixed-placement.md`, section 3). -/
 def recovery17BitsList : List ℕ :=
-  [13, 19, 13, 19, 13, 19, 13, 19, 13, 18, 9, 18, 9, 18, 9, 18, 9, 18]
+  [13, 14, 13, 14, 13, 14, 13, 14, 13, 18, 9, 11, 9, 11, 9, 11, 9, 18]
 
 /-- **IronwoodJoinSplit with five inputs gives the bits `recovery17BitsList`.** Its 69332 data
-words occupy 72448 of the `2 ^ 17` words: code dimensions 4528 and 566, lists 6274 and 473, 13
-bits for the batch work and 19 for the fold work of level 0, 9 and 18 at level 1. -/
+words occupy 72448 of the `2 ^ 17` words (code dimensions 4528 and 566); the DKT26 levels give 13
+bits for the batch work and 14 for the fold work of level 0, 9 and 11 at level 1. -/
 theorem policyBits_joinSplit5 :
-    policyBits 17 (occupiedWords 3072 69332) 4 6 14 3 8 10 18 = recovery17BitsList := by
-  decide +kernel
+    let stop := occupiedWords 3072 69332
+    let a := Spec.KeyPolicy.level 17 4 6 14 (stop / 16) 18
+    let b := Spec.KeyPolicy.level 13 3 8 10 (stop / 128) 18
+    [a.batchWork] ++ (List.replicate 4 [a.foldWork, a.batchWork]).flatten ++
+      [18, b.batchWork] ++ (List.replicate 3 [b.foldWork, b.batchWork]).flatten ++ [18] =
+      recovery17BitsList := by decide +kernel
 
 /-- The number of bits of search `i` of the opening at `2 ^ 17` words, and `0` from index 18
 on. -/
 def recovery17Bits (i : ℕ) : ℕ := recovery17BitsList.getD i 0
 
-/-- A search of the opening at `2 ^ 17` words has at most 19 bits. -/
-theorem recovery17Bits_le (i : ℕ) : recovery17Bits i ≤ 19 :=
+/-- A search of the opening at `2 ^ 17` words has at most 18 bits. -/
+theorem recovery17Bits_le (i : ℕ) : recovery17Bits i ≤ 18 :=
   getD_le_of_forall (by decide) i
 
 /-- KS uses the DKT26 schedule. In particular its three second-level fold

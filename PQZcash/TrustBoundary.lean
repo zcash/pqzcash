@@ -4473,8 +4473,8 @@ assert_axioms PQZcash.Hinoki.ZK.Prune.joinSplit5_extraWide_prob_le
 -- fixed placement and committed words that fill its blocks (`hblocks`: 242, 270, 406, 542 blocks of
 -- 128 words, which fixes the data length to one window of 128 words per key), the closed form
 -- `_rom_successOnly_finite_security`, the number `_rom_numeric_successOnly_finite_security_of_le`
--- (`1/2^149`, at most 357/40, 369/41, 370/43, 394/44 searches; at most 130811017, 286917901,
--- 287245597, 473498939 blocks in an attempt) and the number at the sizes of the key,
+-- (`1/2^149`, at most 357/40, 369/41, 370/43, 394/44 searches; at most 130811017, 111543463,
+-- 111871159, 113575113 blocks in an attempt) and the number at the sizes of the key,
 -- `_rom_numeric_successOnly_finite_security` (`hdata`: 30916, 34525, 51932, 69332 data words); at
 -- the key switch `keySwitch_rom_numeric_successOnly_finite_security` (`1/2^152`, at most 3712
 -- committed words in its 53 occupied blocks) and `keySwitchKey_`. The closed form
@@ -4497,7 +4497,7 @@ assert_axioms PQZcash.Hinoki.ZK.Prune.joinSplit5_extraWide_prob_le
 -- (64; 128 at the key switch) are of the model.
 -- (2) Completeness of the retry policy, `KeyOpeningRomComplete.lean`, at the four Recovery keys,
 -- for the check of the designed prover (the pruned check AND the zero-coin rule: the terms
--- `81/2^128`, `82/2^128`, `85/2^128`, `84/2^128`): `joinSplit2_rom_exhaustion_tier2_prob_le` and
+-- `62/2^128`, `65/2^128`, `68/2^128`, `65/2^128`): `joinSplit2_rom_exhaustion_tier2_prob_le` and
 -- its siblings, `(b/10^6)^c + 1/2^149` with `b` = 101, 115, 160, 30, with no hypothesis on the
 -- positions; these are proved upper bounds, not measured rates. The `_indep_prob_le` forms,
 -- `(b/10^12)^c + 1/2^149` with `b` = 73, 81, 102, 11, are CONDITIONAL on `CoinFreeIndepPruned` at
@@ -4512,8 +4512,10 @@ assert_axioms PQZcash.Hinoki.ZK.Prune.joinSplit5_extraWide_prob_le
 -- Revisions: the tree heights, data lengths and search counts of the four Recovery keys are read
 -- at zakura-core `9e958c4c`, and those of the key switch at `8fd5d966`. The geometries are those of
 -- the fixed placement with 3072 pad words (`notes/fixed-placement.md`): the occupied blocks
--- follow from the data lengths. JS2 and KS use DKT26 at common a71b2fe4
--- (`policyBits_joinSplit2`, `policyBits_keySwitch`). The other profiles retain the earlier schedule.
+-- follow from the data lengths. All five profiles use DKT26 at common a71b2fe4
+-- (`policyBits_joinSplit2`, `policyBits_orchardRecovery`, `policyBits_saplingRecovery`,
+-- `policyBits_joinSplit5`, `policyBits_keySwitch`); a key probe at a71b2fe4 measured the same data
+-- lengths, queries and DEEP counts at OrchardRecovery, SaplingRecovery and JS5.
 -- The opening sites, step list and decoder reflect aebabca8. The model's public check
 -- and retries remain assumptions about the designed prover. Common a71b2fe4 uses
 -- fixed placement and a single attempt.

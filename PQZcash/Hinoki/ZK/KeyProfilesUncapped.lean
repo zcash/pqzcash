@@ -41,9 +41,11 @@ holds of the simulated game and of the key switch.
 ## Why the distance grew
 
 The bound of the random-oracle step grows with the blocks that one attempt may read, and the wide
-caps raise that count from about `2 ^ 28` to about `2 ^ 37` at SaplingRecovery, and from about
+caps raise that count from about `2 ^ 27` to at most `2 ^ 36` at SaplingRecovery, and from about
 `2 ^ 25` to about `2 ^ 33` at the key switch. So `1 / 2 ^ 149` becomes `1 / 2 ^ 140`, and
-`1 / 2 ^ 152` becomes `1 / 2 ^ 144`. The term of the caps in one attempt,
+`1 / 2 ^ 152` becomes `1 / 2 ^ 144`. At SaplingRecovery the stated `1 / 2 ^ 140` keeps the value
+proved before the DKT26 schedule, when the wide caps gave about `2 ^ 37` blocks; it is not
+tightened here. The term of the caps in one attempt,
 `(18 + 370 + 43) / 2 ^ 65536` at SaplingRecovery, falls inside the rounding of the existing
 per-attempt constants.
 
@@ -83,18 +85,18 @@ theorem wide_search_term_le {b : ℕ} (hb : b ≤ 2 ^ 10) :
   have h := search_terms_le (a := 0) (Nat.zero_le _) hb
   rwa [Nat.cast_zero, zero_mul, zero_add] at h
 
-/-- **An attempt of SaplingRecovery with wide caps reads at most `2 ^ 37` blocks**, for at most
-`2 ^ 16 + 266` squeezes: `153354610` for the `370` searches of the compact proof, `131667591186`
+/-- **An attempt of SaplingRecovery with wide caps reads at most `2 ^ 36` blocks**, for at most
+`2 ^ 16 + 266` squeezes: `153354610` for the `370` searches of the compact proof, `41875931154`
 for the `18` of the opening and `2885681195` for the `43` of the circuit transcript, three for
 each squeeze and two more for each search of the circuit transcript. -/
 theorem saplingRecovery_uncapBlocks_le (n : ℕ) (hn : n ≤ 2 ^ 16 + 266) :
     uncapBlocks saplingRecoveryCompactBits 43
       (2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4) (2 ^ 16)
-      recovery16Bits n ≤ 2 ^ 37 := by
+      recovery16Bits n ≤ 2 ^ 36 := by
   have hcb : (saplingRecoveryCompactBits.map fun b => 1 + 2 ^ b * 2 ^ 16).sum = 153354610 := by
     decide +kernel
   have hbeep : ((List.range 18).map fun i => 1 + 2 ^ recovery16Bits i * 2 ^ 16).sum =
-      131667591186 := by
+      41875931154 := by
     decide +kernel
   have h18 : 2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4 = 18 :=
     rfl
@@ -224,7 +226,7 @@ oracle before and after the proof. The games are
 
 Statement 3 of three, for the prover whose searches of `b` bits stop after `2 ^ b * 2 ^ 16`
 nonces. It is `keyUncap_rom_successOnly_finite_security` at the profile; an attempt reads at most
-`2 ^ 37` blocks. The simulated game is that of the wide caps (see the module docstring).
+`2 ^ 36` blocks. The simulated game is that of the wide caps (see the module docstring).
 
 The hypotheses are those of `saplingRecovery_profile_rom_finite_security`: **the facts on the
 compiled circuit `hshape`, `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`,
@@ -279,9 +281,9 @@ theorem saplingRecovery_uncapped_rom_finite_security
     exact hread
   have hTt := saplingRecovery_uncapBlocks_le (R₀.nh + Geometry.saplingRecovery.pins +
     nRounds (kind (Profile.saplingRecovery slackBits)) rustCnt
-      (schedule (Profile.saplingRecovery slackBits)) + 57 + 66 + 139)
+      (schedule (Profile.saplingRecovery slackBits)) + 35 + 66 + 127)
     (by rw [saplingRecovery_nRounds]; have h2 : Geometry.saplingRecovery.pins = 2 := rfl; omega)
-  have hX : 2 ^ 64 + 2 ^ 64 + c * (2 ^ 37 + 2 ^ 20) ≤ 2 ^ 237 :=
+  have hX : 2 ^ 64 + 2 ^ 64 + c * (2 ^ 36 + 2 ^ 20) ≤ 2 ^ 237 :=
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ hc) _).trans (by norm_num)
   exact (keyUncap_rom_successOnly_finite_security (P := 𝒫) R₀ fq2 64 18 17 64 64
     saplingRecovery_queries₀_le saplingRecovery_queries₁_le Why _ saplingRecoveryPiv paths₁ paths₂

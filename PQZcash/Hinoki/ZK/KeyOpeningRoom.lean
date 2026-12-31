@@ -24,9 +24,9 @@ fixed placement and `d = 88`. It has no probability.
 | --- | --- | --- | --- | --- | --- | --- |
 | `recovery15` | `2 ^ 17`, `2 ^ 16` | 57 | 74 | 155822 | 94, 85 | 61 of 64 |
 | `joinSplit2` | `2 ^ 18`, `2 ^ 17` | 30 | 57 | 98040 | 71, 62 | 46 of 80 |
-| `orchardRecovery` | `2 ^ 18`, `2 ^ 17` | 59 | 75 | 178914 | 91, 82 | 58 of 80 |
-| `saplingRecovery` | `2 ^ 18`, `2 ^ 17` | 59 | 75 | 261611 | 94, 85 | 61 of 80 |
-| `joinSplit5` | `2 ^ 19`, `2 ^ 18` | 60 | 75 | 371460 | 93, 84 | 59 of 80 |
+| `orchardRecovery` | `2 ^ 18`, `2 ^ 17` | 30 | 57 | 122460 | 74, 65 | 47 of 80 |
+| `saplingRecovery` | `2 ^ 18`, `2 ^ 17` | 30 | 57 | 179045 | 77, 68 | 50 of 80 |
+| `joinSplit5` | `2 ^ 19`, `2 ^ 18` | 30 | 57 | 235612 | 74, 65 | 47 of 80 |
 | key switch | `CheckRoom` false | 30 | 57 | | 92, 83 | 68 of 80 |
 
 "Level 1" is the count of the test of level 1, `4 + goodCount …`; "extra" is `h0ExtraCount`;
@@ -269,13 +269,13 @@ theorem joinSplit2_checkRoom :
 
 /-! ## OrchardRecovery -/
 
-/-- At OrchardRecovery the rounds of level 0 have `6 + 12 + 18 + 23 = 59` functionals with a coin,
+/-- At OrchardRecovery the rounds of level 0 have `3 + 6 + 9 + 12 = 30` functionals with a coin,
 when the binding points are given. -/
-theorem orchardRecovery_h2Count_zero : h2Count Geometry.orchardRecovery.deep₀ 0 = 59 := by
+theorem orchardRecovery_h2Count_zero : h2Count Geometry.orchardRecovery.deep₀ 0 = 30 := by
   decide
 
 /-- At OrchardRecovery the cube of 80 coefficients holds the opened lanes, the binding points and
-the DEEP points of every round of level 0. At the last round they are `58` of `80`. -/
+the DEEP points of every round of level 0. At the last round they are `47` of `80`. -/
 theorem orchardRecovery_room_pins :
     Room Geometry.orchardRecovery.queries₀ 80 Geometry.orchardRecovery.deep₀
       Geometry.orchardRecovery.pins 0 :=
@@ -295,7 +295,7 @@ theorem orchardRecovery_lowFinal_of_low (u : Final F128 Geometry.orchardRecovery
   Family.orchardRecovery.lowFinal_of_low u hu
 
 /-- At OrchardRecovery the blocks before the block pads hold the opened lanes of level 1, the
-singles of level 0 and the points of every round of level 1. At the last round they are `71` of
+singles of level 0 and the points of every round of level 1. At the last round they are `67` of
 `88`. -/
 theorem orchardRecovery_roomL :
     RoomL Geometry.orchardRecovery.queries₁ 88 Geometry.orchardRecovery.queries₀
@@ -303,22 +303,22 @@ theorem orchardRecovery_roomL :
       (Geometry.orchardRecovery.switchPins + Geometry.orchardRecovery.deep₀ ⟨3, by decide⟩) :=
   ⟨by decide, by decide, by decide, trivial⟩
 
-/-- At OrchardRecovery the count of the scalar conditions is `75`. -/
-theorem orchardRecovery_scalarCount : scalarCount Geometry.orchardRecovery = 75 := by decide
+/-- At OrchardRecovery the count of the scalar conditions is `57`. -/
+theorem orchardRecovery_scalarCount : scalarCount Geometry.orchardRecovery = 57 := by decide
 
-/-- At OrchardRecovery the count of the test of level 1 is `178914`. -/
+/-- At OrchardRecovery the count of the test of level 1 is `122460`. -/
 theorem orchardRecovery_goodCount :
     4 + goodCount (2 ^ (Geometry.orchardRecovery.lanes₁ + 1) * Geometry.orchardRecovery.finalWords)
       (2 ^ Geometry.orchardRecovery.lanes₁) Geometry.orchardRecovery.queries₀
       Geometry.orchardRecovery.deep₁ (Geometry.orchardRecovery.switchPins +
-        Geometry.orchardRecovery.deep₀ ⟨3, by decide⟩) = 178914 := by
+        Geometry.orchardRecovery.deep₀ ⟨3, by decide⟩) = 122460 := by
   decide
 
-/-- `H0` tests `91` coins at OrchardRecovery. -/
-theorem orchardRecovery_h0Count : h0Count Geometry.orchardRecovery = 91 := by decide
+/-- `H0` tests `74` coins at OrchardRecovery. -/
+theorem orchardRecovery_h0Count : h0Count Geometry.orchardRecovery = 74 := by decide
 
-/-- `82` of the `91` coins of `H0` at OrchardRecovery are not tested by `H0'`. -/
-theorem orchardRecovery_h0ExtraCount : h0ExtraCount Geometry.orchardRecovery = 82 := by decide
+/-- `65` of the `74` coins of `H0` at OrchardRecovery are not tested by `H0'`. -/
+theorem orchardRecovery_h0ExtraCount : h0ExtraCount Geometry.orchardRecovery = 65 := by decide
 
 /-- The count of the binding points that the bounds exclude at OrchardRecovery, for a tree of
 `2 ^ 18` positions: `2 · 2 + 1 + 2 · 2 ^ 18`. -/
@@ -354,13 +354,13 @@ theorem orchardRecovery_checkRoom :
 
 /-! ## SaplingRecovery -/
 
-/-- At SaplingRecovery the rounds of level 0 have `6 + 12 + 18 + 23 = 59` functionals with a coin,
+/-- At SaplingRecovery the rounds of level 0 have `3 + 6 + 9 + 12 = 30` functionals with a coin,
 when the binding points are given. -/
-theorem saplingRecovery_h2Count_zero : h2Count Geometry.saplingRecovery.deep₀ 0 = 59 := by
+theorem saplingRecovery_h2Count_zero : h2Count Geometry.saplingRecovery.deep₀ 0 = 30 := by
   decide
 
 /-- At SaplingRecovery the cube of 80 coefficients holds the opened lanes, the binding points and
-the DEEP points of every round of level 0. At the last round they are `61` of `80`. -/
+the DEEP points of every round of level 0. At the last round they are `50` of `80`. -/
 theorem saplingRecovery_room_pins :
     Room Geometry.saplingRecovery.queries₀ 80 Geometry.saplingRecovery.deep₀
       Geometry.saplingRecovery.pins 0 :=
@@ -380,7 +380,7 @@ theorem saplingRecovery_lowFinal_of_low (u : Final F128 Geometry.saplingRecovery
   Family.saplingRecovery.lowFinal_of_low u hu
 
 /-- At SaplingRecovery the blocks before the block pads hold the opened lanes of level 1, the
-singles of level 0 and the points of every round of level 1. At the last round they are `76` of
+singles of level 0 and the points of every round of level 1. At the last round they are `72` of
 `88`. -/
 theorem saplingRecovery_roomL :
     RoomL Geometry.saplingRecovery.queries₁ 88 Geometry.saplingRecovery.queries₀
@@ -388,22 +388,22 @@ theorem saplingRecovery_roomL :
       (Geometry.saplingRecovery.switchPins + Geometry.saplingRecovery.deep₀ ⟨3, by decide⟩) :=
   ⟨by decide, by decide, by decide, trivial⟩
 
-/-- At SaplingRecovery the count of the scalar conditions is `75`. -/
-theorem saplingRecovery_scalarCount : scalarCount Geometry.saplingRecovery = 75 := by decide
+/-- At SaplingRecovery the count of the scalar conditions is `57`. -/
+theorem saplingRecovery_scalarCount : scalarCount Geometry.saplingRecovery = 57 := by decide
 
-/-- At SaplingRecovery the count of the test of level 1 is `261611`. -/
+/-- At SaplingRecovery the count of the test of level 1 is `179045`. -/
 theorem saplingRecovery_goodCount :
     4 + goodCount (2 ^ (Geometry.saplingRecovery.lanes₁ + 1) * Geometry.saplingRecovery.finalWords)
       (2 ^ Geometry.saplingRecovery.lanes₁) Geometry.saplingRecovery.queries₀
       Geometry.saplingRecovery.deep₁ (Geometry.saplingRecovery.switchPins +
-        Geometry.saplingRecovery.deep₀ ⟨3, by decide⟩) = 261611 := by
+        Geometry.saplingRecovery.deep₀ ⟨3, by decide⟩) = 179045 := by
   decide
 
-/-- `H0` tests `94` coins at SaplingRecovery. -/
-theorem saplingRecovery_h0Count : h0Count Geometry.saplingRecovery = 94 := by decide
+/-- `H0` tests `77` coins at SaplingRecovery. -/
+theorem saplingRecovery_h0Count : h0Count Geometry.saplingRecovery = 77 := by decide
 
-/-- `85` of the `94` coins of `H0` at SaplingRecovery are not tested by `H0'`. -/
-theorem saplingRecovery_h0ExtraCount : h0ExtraCount Geometry.saplingRecovery = 85 := by decide
+/-- `68` of the `77` coins of `H0` at SaplingRecovery are not tested by `H0'`. -/
+theorem saplingRecovery_h0ExtraCount : h0ExtraCount Geometry.saplingRecovery = 68 := by decide
 
 /-- The count of the binding points that the bounds exclude at SaplingRecovery, for a tree of
 `2 ^ 18` positions: `2 · 2 + 1 + 2 · 2 ^ 18`. -/
@@ -439,13 +439,13 @@ theorem saplingRecovery_checkRoom :
 
 /-! ## IronwoodJoinSplit with five inputs -/
 
-/-- At IronwoodJoinSplit with five inputs the rounds of level 0 have `6 + 12 + 18 + 24 = 60`
+/-- At IronwoodJoinSplit with five inputs the rounds of level 0 have `3 + 6 + 9 + 12 = 30`
 functionals with a coin, when the binding points are given. -/
-theorem joinSplit5_h2Count_zero : h2Count Geometry.joinSplit5.deep₀ 0 = 60 := by
+theorem joinSplit5_h2Count_zero : h2Count Geometry.joinSplit5.deep₀ 0 = 30 := by
   decide
 
 /-- At IronwoodJoinSplit with five inputs the cube of 80 coefficients holds the opened lanes, the
-binding points and the DEEP points of every round of level 0. At the last round they are `59` of
+binding points and the DEEP points of every round of level 0. At the last round they are `47` of
 `80`. -/
 theorem joinSplit5_room_pins :
     Room Geometry.joinSplit5.queries₀ 80 Geometry.joinSplit5.deep₀
@@ -467,29 +467,29 @@ theorem joinSplit5_lowFinal_of_low (u : Final F128 Geometry.joinSplit5)
 
 /-- At IronwoodJoinSplit with five inputs the blocks before the block pads hold the opened lanes of
 level 1, the singles of level 0 and the points of every round of level 1. At the last round they are
-`71` of `88`. -/
+`67` of `88`. -/
 theorem joinSplit5_roomL :
     RoomL Geometry.joinSplit5.queries₁ 88 Geometry.joinSplit5.queries₀
       Geometry.joinSplit5.deep₁
       (Geometry.joinSplit5.switchPins + Geometry.joinSplit5.deep₀ ⟨3, by decide⟩) :=
   ⟨by decide, by decide, by decide, trivial⟩
 
-/-- At IronwoodJoinSplit with five inputs the count of the scalar conditions is `75`. -/
-theorem joinSplit5_scalarCount : scalarCount Geometry.joinSplit5 = 75 := by decide
+/-- At IronwoodJoinSplit with five inputs the count of the scalar conditions is `57`. -/
+theorem joinSplit5_scalarCount : scalarCount Geometry.joinSplit5 = 57 := by decide
 
-/-- At IronwoodJoinSplit with five inputs the count of the test of level 1 is `371460`. -/
+/-- At IronwoodJoinSplit with five inputs the count of the test of level 1 is `235612`. -/
 theorem joinSplit5_goodCount :
     4 + goodCount (2 ^ (Geometry.joinSplit5.lanes₁ + 1) * Geometry.joinSplit5.finalWords)
       (2 ^ Geometry.joinSplit5.lanes₁) Geometry.joinSplit5.queries₀
       Geometry.joinSplit5.deep₁ (Geometry.joinSplit5.switchPins +
-        Geometry.joinSplit5.deep₀ ⟨3, by decide⟩) = 371460 := by
+        Geometry.joinSplit5.deep₀ ⟨3, by decide⟩) = 235612 := by
   decide
 
-/-- `H0` tests `93` coins at IronwoodJoinSplit with five inputs. -/
-theorem joinSplit5_h0Count : h0Count Geometry.joinSplit5 = 93 := by decide
+/-- `H0` tests `74` coins at IronwoodJoinSplit with five inputs. -/
+theorem joinSplit5_h0Count : h0Count Geometry.joinSplit5 = 74 := by decide
 
-/-- `84` of the `93` coins of `H0` at IronwoodJoinSplit with five inputs are not tested by `H0'`. -/
-theorem joinSplit5_h0ExtraCount : h0ExtraCount Geometry.joinSplit5 = 84 := by decide
+/-- `65` of the `74` coins of `H0` at IronwoodJoinSplit with five inputs are not tested by `H0'`. -/
+theorem joinSplit5_h0ExtraCount : h0ExtraCount Geometry.joinSplit5 = 65 := by decide
 
 /-- The count of the binding points that the bounds exclude at IronwoodJoinSplit with five inputs,
 for a tree of `2 ^ 19` positions: `2 · 2 + 1 + 2 · 2 ^ 19`. -/

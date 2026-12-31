@@ -1163,7 +1163,7 @@ theorem orchardRecovery_pallas_rom_successOnly_finite_security
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
     {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Satisfies x w) (c Q₁ Q₃ : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -1618,7 +1618,7 @@ theorem saplingRecovery_pallas_rom_successOnly_finite_security
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
     {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Satisfies x w) (c Q₁ Q₃ : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -2073,7 +2073,7 @@ theorem joinSplit5_pallas_rom_successOnly_finite_security
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
     {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery17Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Satisfies x w) (c Q₁ Q₃ : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}

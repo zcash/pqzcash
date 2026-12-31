@@ -362,9 +362,9 @@ theorem orchardRecovery_plainLeafLaw
     Sat x w
 
 /-- **A closed plain column is hard to guess at OrchardRecovery**: `KeyPlainColumnGuess` with
-`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 26 · |F128| ^ -8` at the leaf oracle `ℓ`.
+`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 23 · |F128| ^ -8` at the leaf oracle `ℓ`.
 `key_plainColumnGuess_holds` at the parameters of `orchardRecovery_plain_rom_close_of_columnGuess`:
-`2 ^ 18` closed columns at most, `2 ^ 8` for the pins and the DEEP points of the first lane, and `8`
+`2 ^ 18` closed columns at most, `2 ^ 5` for the pins and the DEEP points of the first lane, and `8`
 field coins outside them, with the room `orchardRecovery_leafRoom` and the widths of
 `orchardRecovery_squeezes`. -/
 theorem orchardRecovery_plainColumnGuess
@@ -378,7 +378,7 @@ theorem orchardRecovery_plainColumnGuess
       orchardRecovery_queries₁_le
       Why (orchardRecoveryLayout p P.witnessWords hblocks) orchardRecoveryPiv paths₁ paths₂ ser serO
       Src T 128 recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w q₁ q₃ ((q₁ .merkleLeaf
-      + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 26 * 𝔠 ^ 8)) := by
+      + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 23 * 𝔠 ^ 8)) := by
   have h0 : 0 < Geometry.orchardRecovery.lanes₀ := by decide
   have h := key_plainColumnGuess_holds R₀ fq2 64 18 17 64 64 orchardRecovery_queries₀_le
     orchardRecovery_queries₁_le Why (orchardRecoveryLayout p P.witnessWords hblocks)
@@ -388,8 +388,8 @@ theorem orchardRecovery_plainColumnGuess
   have e : ((2 ^ 18 : ℕ) : ℝ≥0∞) *
       (2 ^ (Geometry.orchardRecovery.pins + Geometry.orchardRecovery.deep₀ ⟨0, h0⟩) *
         𝔠 ^ 2 ^ (Geometry.orchardRecovery.lanes₀ - 1)) =
-      2 ^ 26 * 𝔠 ^ 8 := by
-    rw [show Geometry.orchardRecovery.pins + Geometry.orchardRecovery.deep₀ ⟨0, h0⟩ = 8 from rfl,
+      2 ^ 23 * 𝔠 ^ 8 := by
+    rw [show Geometry.orchardRecovery.pins + Geometry.orchardRecovery.deep₀ ⟨0, h0⟩ = 5 from rfl,
       show 2 ^ (Geometry.orchardRecovery.lanes₀ - 1) = 8 from rfl]
     push_cast
     ring
@@ -398,7 +398,7 @@ theorem orchardRecovery_plainColumnGuess
 /-- **OrchardRecovery with the first tree without salts.** The games `keyPlainRealGame` and
 `keyPlainSimGame` at the parameters of `orchardRecovery_plain_rom_close_of_columnGuess` are within
 `keyPlainBound` at `δv = δp = |F128| ^ -16` and
-`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 26 · |F128| ^ -8`:
+`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 23 · |F128| ^ -8`:
 `orchardRecovery_plain_rom_close_of_columnGuess` with its two inputs `orchardRecovery_plainLeafLaw`
 and `orchardRecovery_plainColumnGuess`. The hypotheses are those of
 `orchardRecovery_plain_rom_close_of_columnGuess` without the two inputs. -/
@@ -422,7 +422,7 @@ theorem orchardRecovery_plain_rom_close
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 261) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ}
     {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -440,7 +440,7 @@ theorem orchardRecovery_plain_rom_close
           128
         recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame (Fp := Fp) (p := p) c q₁ q₃ (𝔠 ^ 16)
         (𝔠 ^ 16)
-        ((q₁ .merkleLeaf + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 26 * 𝔠 ^ 8))) :=
+        ((q₁ .merkleLeaf + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 23 * 𝔠 ^ 8))) :=
   orchardRecovery_plain_rom_close_of_columnGuess fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁
     paths₂ ser serO Src hblocks Cm M₀ Sat TF hall₀ hser hserO hT hstmt hhead hhdr hhdrO₁ hhdrO₂
     hframe hTt hsize hw c
@@ -480,9 +480,9 @@ theorem saplingRecovery_plainLeafLaw
     Sat x w
 
 /-- **A closed plain column is hard to guess at SaplingRecovery**: `KeyPlainColumnGuess` with
-`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 26 · |F128| ^ -8` at the leaf oracle `ℓ`.
+`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 23 · |F128| ^ -8` at the leaf oracle `ℓ`.
 `key_plainColumnGuess_holds` at the parameters of `saplingRecovery_plain_rom_close_of_columnGuess`:
-`2 ^ 18` closed columns at most, `2 ^ 8` for the pins and the DEEP points of the first lane, and `8`
+`2 ^ 18` closed columns at most, `2 ^ 5` for the pins and the DEEP points of the first lane, and `8`
 field coins outside them, with the room `saplingRecovery_leafRoom` and the widths of
 `saplingRecovery_squeezes`. -/
 theorem saplingRecovery_plainColumnGuess
@@ -496,7 +496,7 @@ theorem saplingRecovery_plainColumnGuess
       saplingRecovery_queries₁_le
       Why (saplingRecoveryLayout p P.witnessWords hblocks) saplingRecoveryPiv paths₁ paths₂ ser serO
       Src T 128 recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w q₁ q₃ ((q₁ .merkleLeaf
-      + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 26 * 𝔠 ^ 8)) := by
+      + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 23 * 𝔠 ^ 8)) := by
   have h0 : 0 < Geometry.saplingRecovery.lanes₀ := by decide
   have h := key_plainColumnGuess_holds R₀ fq2 64 18 17 64 64 saplingRecovery_queries₀_le
     saplingRecovery_queries₁_le Why (saplingRecoveryLayout p P.witnessWords hblocks)
@@ -506,8 +506,8 @@ theorem saplingRecovery_plainColumnGuess
   have e : ((2 ^ 18 : ℕ) : ℝ≥0∞) *
       (2 ^ (Geometry.saplingRecovery.pins + Geometry.saplingRecovery.deep₀ ⟨0, h0⟩) *
         𝔠 ^ 2 ^ (Geometry.saplingRecovery.lanes₀ - 1)) =
-      2 ^ 26 * 𝔠 ^ 8 := by
-    rw [show Geometry.saplingRecovery.pins + Geometry.saplingRecovery.deep₀ ⟨0, h0⟩ = 8 from rfl,
+      2 ^ 23 * 𝔠 ^ 8 := by
+    rw [show Geometry.saplingRecovery.pins + Geometry.saplingRecovery.deep₀ ⟨0, h0⟩ = 5 from rfl,
       show 2 ^ (Geometry.saplingRecovery.lanes₀ - 1) = 8 from rfl]
     push_cast
     ring
@@ -516,7 +516,7 @@ theorem saplingRecovery_plainColumnGuess
 /-- **SaplingRecovery with the first tree without salts.** The games `keyPlainRealGame` and
 `keyPlainSimGame` at the parameters of `saplingRecovery_plain_rom_close_of_columnGuess` are within
 `keyPlainBound` at `δv = δp = |F128| ^ -16` and
-`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 26 · |F128| ^ -8`:
+`εg = (q₁ ℓ + 2 ^ 18 + 2 · 2 ^ 17 + q₃ ℓ) · 2 ^ 23 · |F128| ^ -8`:
 `saplingRecovery_plain_rom_close_of_columnGuess` with its two inputs `saplingRecovery_plainLeafLaw`
 and `saplingRecovery_plainColumnGuess`. The hypotheses are those of
 `saplingRecovery_plain_rom_close_of_columnGuess` without the two inputs. -/
@@ -540,7 +540,7 @@ theorem saplingRecovery_plain_rom_close
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery16Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 264) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 230) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ}
     {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -558,7 +558,7 @@ theorem saplingRecovery_plain_rom_close
           128
         recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame (Fp := Fp) (p := p) c q₁ q₃ (𝔠 ^ 16)
         (𝔠 ^ 16)
-        ((q₁ .merkleLeaf + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 26 * 𝔠 ^ 8))) :=
+        ((q₁ .merkleLeaf + (2 ^ 18 + 2 * 2 ^ 17) + q₃ .merkleLeaf : ℕ) * (2 ^ 23 * 𝔠 ^ 8))) :=
   saplingRecovery_plain_rom_close_of_columnGuess fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁
     paths₂ ser serO Src hblocks Cm M₀ Sat TF hall₀ hser hserO hT hstmt hhead hhdr hhdrO₁ hhdrO₂
     hframe hTt hsize hw c
@@ -597,9 +597,9 @@ theorem joinSplit5_plainLeafLaw
     recovery17Bits stmt head hdr hdrO₁ hdrO₂ frame joinSplit5_leafRoom (by norm_num) Cm M₀ Sat x w
 
 /-- **A closed plain column is hard to guess at IronwoodJoinSplit with five inputs**:
-`KeyPlainColumnGuess` with `εg = (q₁ ℓ + 2 ^ 19 + 2 · 2 ^ 18 + q₃ ℓ) · 2 ^ 27 · |F128| ^ -8` at the
+`KeyPlainColumnGuess` with `εg = (q₁ ℓ + 2 ^ 19 + 2 · 2 ^ 18 + q₃ ℓ) · 2 ^ 24 · |F128| ^ -8` at the
 leaf oracle `ℓ`. `key_plainColumnGuess_holds` at the parameters of
-`joinSplit5_plain_rom_close_of_columnGuess`: `2 ^ 19` closed columns at most, `2 ^ 8` for the pins
+`joinSplit5_plain_rom_close_of_columnGuess`: `2 ^ 19` closed columns at most, `2 ^ 5` for the pins
 and the DEEP points of the first lane, and `8` field coins outside them, with the room
 `joinSplit5_leafRoom` and the widths of `joinSplit5_squeezes`. -/
 theorem joinSplit5_plainColumnGuess
@@ -612,7 +612,7 @@ theorem joinSplit5_plainColumnGuess
     KeyPlainColumnGuess R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le joinSplit5_queries₁_le Why
       (joinSplit5Layout p P.witnessWords hblocks) joinSplit5Piv paths₁ paths₂ ser serO Src T 128
       recovery17Bits stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w q₁ q₃ ((q₁ .merkleLeaf + (2 ^ 19
-      + 2 * 2 ^ 18) + q₃ .merkleLeaf : ℕ) * (2 ^ 27 * 𝔠 ^ 8)) := by
+      + 2 * 2 ^ 18) + q₃ .merkleLeaf : ℕ) * (2 ^ 24 * 𝔠 ^ 8)) := by
   have h0 : 0 < Geometry.joinSplit5.lanes₀ := by decide
   have h := key_plainColumnGuess_holds R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le
     joinSplit5_queries₁_le Why (joinSplit5Layout p P.witnessWords hblocks) joinSplit5Piv paths₁
@@ -621,8 +621,8 @@ theorem joinSplit5_plainColumnGuess
   have e : ((2 ^ 19 : ℕ) : ℝ≥0∞) *
       (2 ^ (Geometry.joinSplit5.pins + Geometry.joinSplit5.deep₀ ⟨0, h0⟩) *
         𝔠 ^ 2 ^ (Geometry.joinSplit5.lanes₀ - 1)) =
-      2 ^ 27 * 𝔠 ^ 8 := by
-    rw [show Geometry.joinSplit5.pins + Geometry.joinSplit5.deep₀ ⟨0, h0⟩ = 8 from rfl,
+      2 ^ 24 * 𝔠 ^ 8 := by
+    rw [show Geometry.joinSplit5.pins + Geometry.joinSplit5.deep₀ ⟨0, h0⟩ = 5 from rfl,
       show 2 ^ (Geometry.joinSplit5.lanes₀ - 1) = 8 from rfl]
     push_cast
     ring
@@ -631,7 +631,7 @@ theorem joinSplit5_plainColumnGuess
 /-- **IronwoodJoinSplit with five inputs with the first tree without salts.** The games
 `keyPlainRealGame` and `keyPlainSimGame` at the parameters of
 `joinSplit5_plain_rom_close_of_columnGuess` are within `keyPlainBound` at `δv = δp = |F128| ^ -16`
-and `εg = (q₁ ℓ + 2 ^ 19 + 2 · 2 ^ 18 + q₃ ℓ) · 2 ^ 27 · |F128| ^ -8`:
+and `εg = (q₁ ℓ + 2 ^ 19 + 2 · 2 ^ 18 + q₃ ℓ) · 2 ^ 24 · |F128| ^ -8`:
 `joinSplit5_plain_rom_close_of_columnGuess` with its two inputs `joinSplit5_plainLeafLaw` and
 `joinSplit5_plainColumnGuess`. The hypotheses are those of
 `joinSplit5_plain_rom_close_of_columnGuess` without the two inputs. -/
@@ -655,7 +655,7 @@ theorem joinSplit5_plain_rom_close
     (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64) {Tt : ℕ}
     (hTt : keyBlocks cbits.length nc 18 128 recovery17Bits
-      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 265) ≤ Tt)
+      (R₀.nh + nRounds (kind p) rustCnt (schedule p) + 227) ≤ Tt)
     (hsize : Tt ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
     {q₁ q₃ : Blake2sOracle → ℕ}
     {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
@@ -670,7 +670,7 @@ theorem joinSplit5_plain_rom_close
       (keyPlainBound R₀ fq2 64 19 18 64 64 joinSplit5_queries₀_le joinSplit5_queries₁_le T 128
         recovery17Bits stmt head hdr hdrO₁ hdrO₂ frame (Fp := Fp) (p := p) c q₁ q₃ (𝔠 ^ 16)
         (𝔠 ^ 16)
-        ((q₁ .merkleLeaf + (2 ^ 19 + 2 * 2 ^ 18) + q₃ .merkleLeaf : ℕ) * (2 ^ 27 * 𝔠 ^ 8))) :=
+        ((q₁ .merkleLeaf + (2 ^ 19 + 2 * 2 ^ 18) + q₃ .merkleLeaf : ℕ) * (2 ^ 24 * 𝔠 ^ 8))) :=
   joinSplit5_plain_rom_close_of_columnGuess fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁
     paths₂ ser serO Src hblocks Cm M₀ Sat TF hall₀ hser hserO hT hstmt hhead hhdr hhdrO₁ hhdrO₂
     hframe hTt hsize hw c

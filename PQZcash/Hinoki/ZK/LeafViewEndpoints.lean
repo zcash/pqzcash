@@ -28,8 +28,8 @@ Binding point `i` is `f128OfBlock` of block `0` of header challenge `R₀.nh + i
 `deepSlot`). These are `pins + deep₀ 0` distinct blocks of the uniform challenges when
 `1 + pins + deep₀ 0 ≤ k`, and `f128OfBlock` sends a uniform block to a uniform field element
 (`BlockField.map_f128OfBlock`). So the coins are uniform and independent
-(`withPoints_hunif`). With `k = 64`, the first challenge uses six slots for this reading at JoinSplit2 and the key
-switch, and nine at the other openings.
+(`withPoints_hunif`). With `k = 64`, the first challenge uses nine slots for this reading at
+`2 ^ 15` words and six at the five fixed-placement openings.
 
 ## Results
 
@@ -184,8 +184,8 @@ theorem withPoints_hunif (np : ℕ) (x : Stmt) (k₀ : Fin G.lanes₀) (hk₀ : 
     map_uniform_comp_injective ι hι, map_uniform_pi_map _ map_f128OfBlock]
 
 /-- **The hit coins of the first round fit in one challenge of 64 blocks** at the six openings
-of `LeafRankMembers.lean`: `1 + pins + deep₀ 0` is `6` at JoinSplit2 and the key switch and `9` at the other four
-openings. This is the hypothesis `hk` of `withPoints_hunif` for `k = 64`,
+of `LeafRankMembers.lean`: `1 + pins + deep₀ 0` is `9` at `2 ^ 15` words and `6` at the five
+fixed-placement openings. This is the hypothesis `hk` of `withPoints_hunif` for `k = 64`,
 and so for every `k ≥ 64`. -/
 theorem hitSlots_le_64 :
     1 + Geometry.recovery.pins + Geometry.recovery.deep₀ ⟨0, by decide⟩ ≤ 64 ∧

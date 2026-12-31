@@ -25,7 +25,7 @@ hiding given the check (`KeyOpeningHiding.lean`), and the zero-knowledge stateme
 `KeyOpeningComplete.lean` bounds the failure of the pruned check `Prune.goodCheckPruned`
 alone. An attempt of the designed prover also rejects a zero fold challenge or batching
 scalar (`CompactS.zeroBad`). The bounds of this file are for `Decoder.good`, which is both:
-they have the term `h0ExtraCount G / 2 ^ 128`: `62`, `82`, `85` and `84` over `2 ^ 128` at
+they have the term `h0ExtraCount G / 2 ^ 128`: `62`, `65`, `68` and `65` over `2 ^ 128` at
 IronwoodJoinSplit with two inputs, OrchardRecovery, SaplingRecovery and IronwoodJoinSplit with
 five inputs (`Prune.goodCheckPruned_h0_fail_pins_prob_le`).
 
@@ -693,13 +693,13 @@ theorem orchardRecovery_pairCount : pairCount Geometry.orchardRecovery.pins = 1 
 
 /-- **The terms of the failure of one attempt at OrchardRecovery that do not depend on the
 positions.** `1 / 2 ^ 128` for the pin solve; `(5 + 2 ^ 19) / 2 ^ 128` for the headers with
-binding points in `HeaderBad`; `75 / 2 ^ 128`, `59 * 37632 / 2 ^ 128` and `178914 / 2 ^ 128` for
-the field coins of the pruned check; `82 / 2 ^ 128` for a zero among the coins that only the
+binding points in `HeaderBad`; `57 / 2 ^ 128`, `30 * 37632 / 2 ^ 128` and `122460 / 2 ^ 128` for
+the field coins of the pruned check; `65 / 2 ^ 128` for a zero among the coins that only the
 zero-coin rule of the designed prover tests; `2 ^ -280 + 2 ^ -380` for the caps `64` of the
 two loops of the positions; and `stepStopBound p` for the stops of the step list. -/
 noncomputable def orchardRecoveryAttemptRest (p : Profile) : ℝ≥0∞ :=
   1 / 2 ^ 128 + ((5 + 2 ^ 19) / 2 ^ 128 +
-    ((75 / 2 ^ 128 + (59 * 37632 / 2 ^ 128 + 178914 / 2 ^ 128)) + 82 / 2 ^ 128) +
+    ((57 / 2 ^ 128 + (30 * 37632 / 2 ^ 128 + 122460 / 2 ^ 128)) + 65 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
 set_option exponentiation.threshold 512 in
@@ -731,7 +731,7 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 /-- **One attempt of the designed prover at OrchardRecovery fails with probability at most
 `pS + orchardRecoveryAttemptRest p`**, for a set `Struct` of positions of probability at most `pS`
 that contains `coinFreeBadPruned`. The check is that of the designed prover: the pruned check
-**and the reject of a zero coin** (the term `82 / 2 ^ 128` of `orchardRecoveryAttemptRest`). It is
+**and the reject of a zero coin** (the term `65 / 2 ^ 128` of `orchardRecoveryAttemptRest`). It is
 `key_attempt_fail_prob_le` with `hpins` proved
 (`Prune.orchardRecovery_goodCheckPruned_fail_pins_struct_prob_le`) and the caps bounded
 (`capBound_orchardRecovery₀`, `capBound_orchardRecovery₁`). Any profile, compiled relation and data
@@ -758,7 +758,7 @@ theorem orchardRecovery_attempt_fail_struct_prob_le (x : Stmt)
     orchardRecovery_queries₁_le D (⟨0, by decide⟩ : Fin orchardRecoveryS.cubeBlocks) rfl (by decide)
     ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide) x hz (orchardRecovery_squeezes 0).2.2.2 (by norm_num)
     (by norm_num) capBound_orchardRecovery₀ capBound_orchardRecovery₁
-    (ε := pS + (75 / 2 ^ 128 + (59 * 37632 / 2 ^ 128 + 178914 / 2 ^ 128)))
+    (ε := pS + (57 / 2 ^ 128 + (30 * 37632 / 2 ^ 128 + 122460 / 2 ^ 128)))
     (fun hd pub hbad =>
       (Prune.orchardRecovery_goodCheckPruned_fail_pins_struct_prob_le _ (R.z hd) hbad Struct
         hcf).trans
@@ -1035,13 +1035,13 @@ theorem saplingRecovery_pairCount : pairCount Geometry.saplingRecovery.pins = 1 
 
 /-- **The terms of the failure of one attempt at SaplingRecovery that do not depend on the
 positions.** `1 / 2 ^ 128` for the pin solve; `(5 + 2 ^ 19) / 2 ^ 128` for the headers with
-binding points in `HeaderBad`; `75 / 2 ^ 128`, `59 * 55040 / 2 ^ 128` and `261611 / 2 ^ 128` for
-the field coins of the pruned check; `85 / 2 ^ 128` for a zero among the coins that only the
+binding points in `HeaderBad`; `57 / 2 ^ 128`, `30 * 55040 / 2 ^ 128` and `179045 / 2 ^ 128` for
+the field coins of the pruned check; `68 / 2 ^ 128` for a zero among the coins that only the
 zero-coin rule of the designed prover tests; `2 ^ -280 + 2 ^ -380` for the caps `64` of the
 two loops of the positions; and `stepStopBound p` for the stops of the step list. -/
 noncomputable def saplingRecoveryAttemptRest (p : Profile) : ℝ≥0∞ :=
   1 / 2 ^ 128 + ((5 + 2 ^ 19) / 2 ^ 128 +
-    ((75 / 2 ^ 128 + (59 * 55040 / 2 ^ 128 + 261611 / 2 ^ 128)) + 85 / 2 ^ 128) +
+    ((57 / 2 ^ 128 + (30 * 55040 / 2 ^ 128 + 179045 / 2 ^ 128)) + 68 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
 set_option exponentiation.threshold 512 in
@@ -1073,7 +1073,7 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 /-- **One attempt of the designed prover at SaplingRecovery fails with probability at most
 `pS + saplingRecoveryAttemptRest p`**, for a set `Struct` of positions of probability at most `pS`
 that contains `coinFreeBadPruned`. The check is that of the designed prover: the pruned check
-**and the reject of a zero coin** (the term `85 / 2 ^ 128` of `saplingRecoveryAttemptRest`). It is
+**and the reject of a zero coin** (the term `68 / 2 ^ 128` of `saplingRecoveryAttemptRest`). It is
 `key_attempt_fail_prob_le` with `hpins` proved
 (`Prune.saplingRecovery_goodCheckPruned_fail_pins_struct_prob_le`) and the caps bounded
 (`capBound_saplingRecovery₀`, `capBound_saplingRecovery₁`). Any profile, compiled relation and data
@@ -1100,7 +1100,7 @@ theorem saplingRecovery_attempt_fail_struct_prob_le (x : Stmt)
     saplingRecovery_queries₁_le D (⟨0, by decide⟩ : Fin saplingRecoveryS.cubeBlocks) rfl (by decide)
     ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide) x hz (saplingRecovery_squeezes 0).2.2.2 (by norm_num)
     (by norm_num) capBound_saplingRecovery₀ capBound_saplingRecovery₁
-    (ε := pS + (75 / 2 ^ 128 + (59 * 55040 / 2 ^ 128 + 261611 / 2 ^ 128)))
+    (ε := pS + (57 / 2 ^ 128 + (30 * 55040 / 2 ^ 128 + 179045 / 2 ^ 128)))
     (fun hd pub hbad =>
       (Prune.saplingRecovery_goodCheckPruned_fail_pins_struct_prob_le _ (R.z hd) hbad Struct
         hcf).trans
@@ -1377,13 +1377,13 @@ theorem joinSplit5_pairCount : pairCount Geometry.joinSplit5.pins = 1 := by deci
 
 /-- **The terms of the failure of one attempt at IronwoodJoinSplit with five inputs that do not
 depend on the positions.** `1 / 2 ^ 128` for the pin solve; `(5 + 2 ^ 20) / 2 ^ 128` for the headers
-with binding points in `HeaderBad`; `75 / 2 ^ 128`, `60 * 72448 / 2 ^ 128` and `371460 / 2 ^ 128`
-for the field coins of the pruned check; `84 / 2 ^ 128` for a zero among the coins that only the
+with binding points in `HeaderBad`; `57 / 2 ^ 128`, `30 * 72448 / 2 ^ 128` and `235612 / 2 ^ 128`
+for the field coins of the pruned check; `65 / 2 ^ 128` for a zero among the coins that only the
 zero-coin rule of the designed prover tests; `2 ^ -280 + 2 ^ -380` for the caps `64` of the two
 loops of the positions; and `stepStopBound p` for the stops of the step list. -/
 noncomputable def joinSplit5AttemptRest (p : Profile) : ℝ≥0∞ :=
   1 / 2 ^ 128 + ((5 + 2 ^ 20) / 2 ^ 128 +
-    ((75 / 2 ^ 128 + (60 * 72448 / 2 ^ 128 + 371460 / 2 ^ 128)) + 84 / 2 ^ 128) +
+    ((57 / 2 ^ 128 + (30 * 72448 / 2 ^ 128 + 235612 / 2 ^ 128)) + 65 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
 set_option exponentiation.threshold 512 in
@@ -1415,7 +1415,7 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 /-- **One attempt of the designed prover at IronwoodJoinSplit with five inputs fails with
 probability at most `pS + joinSplit5AttemptRest p`**, for a set `Struct` of positions of probability
 at most `pS` that contains `coinFreeBadPruned`. The check is that of the designed prover: the pruned
-check **and the reject of a zero coin** (the term `84 / 2 ^ 128` of `joinSplit5AttemptRest`). It is
+check **and the reject of a zero coin** (the term `65 / 2 ^ 128` of `joinSplit5AttemptRest`). It is
 `key_attempt_fail_prob_le` with `hpins` proved
 (`Prune.joinSplit5_goodCheckPruned_fail_pins_struct_prob_le`) and the caps bounded
 (`capBound_joinSplit5₀`, `capBound_joinSplit5₁`). Any profile, compiled relation and data layout;
@@ -1442,7 +1442,7 @@ theorem joinSplit5_attempt_fail_struct_prob_le (x : Stmt)
     joinSplit5_queries₁_le D (⟨0, by decide⟩ : Fin joinSplit5S.cubeBlocks) rfl (by decide)
     ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide) x hz (joinSplit5_squeezes 0).2.2.2 (by norm_num)
     (by norm_num) capBound_joinSplit5₀ capBound_joinSplit5₁
-    (ε := pS + (75 / 2 ^ 128 + (60 * 72448 / 2 ^ 128 + 371460 / 2 ^ 128)))
+    (ε := pS + (57 / 2 ^ 128 + (30 * 72448 / 2 ^ 128 + 235612 / 2 ^ 128)))
     (fun hd pub hbad =>
       (Prune.joinSplit5_goodCheckPruned_fail_pins_struct_prob_le _ (R.z hd) hbad Struct hcf).trans
         (add_le_add hstruct le_rfl)) q hK hlo hhi

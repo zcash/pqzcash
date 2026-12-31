@@ -22,7 +22,7 @@ nothing about hiding (`KeyOpeningHiding.lean`) and nothing about the hashed prov
 `{raw | goodCheckPruned … = false}`. The designed prover also rejects an attempt in which a
 fold challenge or a batching scalar is zero (`CompactS.zeroBad`); that adds
 `h0ExtraCount G / 2 ^ 128` (`Prune.goodCheckPruned_h0_fail_pins_prob_le`, `GoodProbRom.lean`):
-`62`, `82`, `85` and `84` over `2 ^ 128` at the four keys (`KeyOpeningRoom.lean`).
+`62`, `65`, `68` and `65` over `2 ^ 128` at the four keys (`KeyOpeningRoom.lean`).
 
 ## For every geometry and placement with `CheckRoom`
 
@@ -43,13 +43,13 @@ For binding points `z` outside `HeaderBad`, under `coinLawPins`:
 | | `joinSplit2` | `orchardRecovery` | `saplingRecovery` | `joinSplit5` |
 | --- | --- | --- | --- | --- |
 | trees | `2 ^ 18`, `2 ^ 17` | `2 ^ 18`, `2 ^ 17` | `2 ^ 18`, `2 ^ 17` | `2 ^ 19`, `2 ^ 18` |
-| level 0, over `2 ^ 128` | `30 · 34048` | `59 · 37632` | `59 · 55040` | `60 · 72448` |
-| level 1, over `2 ^ 128` | `98040` | `178914` | `261611` | `371460` |
+| level 0, over `2 ^ 128` | `30 · 34048` | `30 · 37632` | `30 · 55040` | `30 · 72448` |
+| level 1, over `2 ^ 128` | `98040` | `122460` | `179045` | `235612` |
 | first bound | `800 / 131048` | `858 / 131047` | `1008 / 131045` | `858 / 262119` |
 | second bound | `100 / 10 ^ 6` | `114 / 10 ^ 6` | `159 / 10 ^ 6` | `29 / 10 ^ 6` |
 | `extraWide` | `72 / 10 ^ 12` | `80 / 10 ^ 12` | `101 / 10 ^ 12` | `10 / 10 ^ 12` |
 
-The scalar term is `57 / 2 ^ 128` at JoinSplit2 and `75 / 2 ^ 128` at the other three keys.
+The scalar term is `57 / 2 ^ 128` at all four keys.
 The level-0 term uses the `128 * finalWords` words of the occupied prefix. The level-1 term
 uses `finalWords` through the table of level 1. The first and second bounds are on `coinFreeBadPruned`, the positions at
 which the part of level 1 without a coin fails. `extraWide` is the family of patterns that
@@ -371,7 +371,7 @@ section OrchardRecovery
 /-- **Completeness of the pruned check at OrchardRecovery for one header.** For binding points `z`
 outside `HeaderBad` and a set `Struct` of positions that contains `coinFreeBadPruned`, under
 `coinLawPins` the pruned check fails with probability at most
-`Pr[Struct] + 75 / 2 ^ 128 + 59 · 37632 / 2 ^ 128 + 178914 / 2 ^ 128`. The trees have `2 ^ 18` and
+`Pr[Struct] + 57 / 2 ^ 128 + 30 · 37632 / 2 ^ 128 + 122460 / 2 ^ 128`. The trees have `2 ^ 18` and
 `2 ^ 17` positions, and `37632` is the number of words of the model, the occupied prefix. -/
 theorem orchardRecovery_goodCheckPruned_fail_pins_struct_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.orchardRecovery))
@@ -384,12 +384,12 @@ theorem orchardRecovery_goodCheckPruned_fail_pins_struct_prob_le
     (coinLawPins beta128 (2 ^ 18) (2 ^ 17) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned orchardRecoveryS (novelCoins beta128 raw) ℓ' = false} ≤
       (patternLaw (2 ^ 18) (2 ^ 17) (by decide) (by decide)).toOuterMeasure Struct +
-        (75 / 2 ^ 128 + (59 * 37632 / 2 ^ 128 + 178914 / 2 ^ 128)) := by
+        (57 / 2 ^ 128 + (30 * 37632 / 2 ^ 128 + 122460 / 2 ^ 128)) := by
   have h := checkRoom_goodCheckPruned_fail_pins_struct_prob_le orchardRecovery_checkRoom
     ⟨3, by decide⟩ rfl ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide) ℓ' z hz Struct hcf
   have e₃ : h2Count Geometry.orchardRecovery.deep₀ 0 *
       (2 ^ Geometry.orchardRecovery.lanes₀ * (2 ^ Geometry.orchardRecovery.lanes₁ *
-        Geometry.orchardRecovery.finalWords)) = 59 * 37632 := by
+        Geometry.orchardRecovery.finalWords)) = 30 * 37632 := by
     rw [orchardRecovery_h2Count_zero]
     rfl
   rw [orchardRecovery_scalarCount, e₃, orchardRecovery_goodCount] at h
@@ -455,7 +455,7 @@ theorem orchardRecovery_coinFreeBadPruned_tier2_prob_le :
   norm_num
 
 /-- **The pruned check at OrchardRecovery fails with probability at most
-`858 / 131047 + 75 / 2 ^ 128 + 59 · 37632 / 2 ^ 128 + 178914 / 2 ^ 128` for one header**, for
+`858 / 131047 + 57 / 2 ^ 128 + 30 · 37632 / 2 ^ 128 + 122460 / 2 ^ 128` for one header**, for
 binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
 a proved upper bound, not the rate of the check. -/
 theorem orchardRecovery_goodCheckPruned_fail_pins_free_prob_le
@@ -465,12 +465,12 @@ theorem orchardRecovery_goodCheckPruned_fail_pins_free_prob_le
       ⟨1, by decide⟩ z) :
     (coinLawPins beta128 (2 ^ 18) (2 ^ 17) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned orchardRecoveryS (novelCoins beta128 raw) ℓ' = false} ≤
-      858 / 131047 + (75 / 2 ^ 128 + (59 * 37632 / 2 ^ 128 + 178914 / 2 ^ 128)) :=
+      858 / 131047 + (57 / 2 ^ 128 + (30 * 37632 / 2 ^ 128 + 122460 / 2 ^ 128)) :=
   (orchardRecovery_goodCheckPruned_fail_pins_struct_prob_le ℓ' z hz _ subset_rfl).trans
     (add_le_add_left orchardRecovery_coinFreeBadPruned_prob_le _)
 
 /-- **The pruned check at OrchardRecovery fails with probability at most
-`114 / 10 ^ 6 + 75 / 2 ^ 128 + 59 · 37632 / 2 ^ 128 + 178914 / 2 ^ 128` for one header**, for
+`114 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 37632 / 2 ^ 128 + 122460 / 2 ^ 128` for one header**, for
 binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
 a proved upper bound, not the rate of the check; no measurement and no conditional bound is carried
 over from `2 ^ 15` words. -/
@@ -481,7 +481,7 @@ theorem orchardRecovery_goodCheckPruned_fail_pins_tier2_prob_le
       ⟨1, by decide⟩ z) :
     (coinLawPins beta128 (2 ^ 18) (2 ^ 17) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned orchardRecoveryS (novelCoins beta128 raw) ℓ' = false} ≤
-      114 / 10 ^ 6 + (75 / 2 ^ 128 + (59 * 37632 / 2 ^ 128 + 178914 / 2 ^ 128)) :=
+      114 / 10 ^ 6 + (57 / 2 ^ 128 + (30 * 37632 / 2 ^ 128 + 122460 / 2 ^ 128)) :=
   (orchardRecovery_goodCheckPruned_fail_pins_struct_prob_le ℓ' z hz _ subset_rfl).trans
     (add_le_add_left orchardRecovery_coinFreeBadPruned_tier2_prob_le _)
 
@@ -529,7 +529,7 @@ section SaplingRecovery
 /-- **Completeness of the pruned check at SaplingRecovery for one header.** For binding points `z`
 outside `HeaderBad` and a set `Struct` of positions that contains `coinFreeBadPruned`, under
 `coinLawPins` the pruned check fails with probability at most
-`Pr[Struct] + 75 / 2 ^ 128 + 59 · 55040 / 2 ^ 128 + 261611 / 2 ^ 128`. The trees have `2 ^ 18` and
+`Pr[Struct] + 57 / 2 ^ 128 + 30 · 55040 / 2 ^ 128 + 179045 / 2 ^ 128`. The trees have `2 ^ 18` and
 `2 ^ 17` positions, and `55040` is the number of words of the model, the occupied prefix. -/
 theorem saplingRecovery_goodCheckPruned_fail_pins_struct_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.saplingRecovery))
@@ -542,12 +542,12 @@ theorem saplingRecovery_goodCheckPruned_fail_pins_struct_prob_le
     (coinLawPins beta128 (2 ^ 18) (2 ^ 17) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned saplingRecoveryS (novelCoins beta128 raw) ℓ' = false} ≤
       (patternLaw (2 ^ 18) (2 ^ 17) (by decide) (by decide)).toOuterMeasure Struct +
-        (75 / 2 ^ 128 + (59 * 55040 / 2 ^ 128 + 261611 / 2 ^ 128)) := by
+        (57 / 2 ^ 128 + (30 * 55040 / 2 ^ 128 + 179045 / 2 ^ 128)) := by
   have h := checkRoom_goodCheckPruned_fail_pins_struct_prob_le saplingRecovery_checkRoom
     ⟨3, by decide⟩ rfl ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide) ℓ' z hz Struct hcf
   have e₃ : h2Count Geometry.saplingRecovery.deep₀ 0 *
       (2 ^ Geometry.saplingRecovery.lanes₀ * (2 ^ Geometry.saplingRecovery.lanes₁ *
-        Geometry.saplingRecovery.finalWords)) = 59 * 55040 := by
+        Geometry.saplingRecovery.finalWords)) = 30 * 55040 := by
     rw [saplingRecovery_h2Count_zero]
     rfl
   rw [saplingRecovery_scalarCount, e₃, saplingRecovery_goodCount] at h
@@ -614,7 +614,7 @@ theorem saplingRecovery_coinFreeBadPruned_tier2_prob_le :
   norm_num
 
 /-- **The pruned check at SaplingRecovery fails with probability at most
-`1008 / 131045 + 75 / 2 ^ 128 + 59 · 55040 / 2 ^ 128 + 261611 / 2 ^ 128` for one header**, for
+`1008 / 131045 + 57 / 2 ^ 128 + 30 · 55040 / 2 ^ 128 + 179045 / 2 ^ 128` for one header**, for
 binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
 a proved upper bound, not the rate of the check. -/
 theorem saplingRecovery_goodCheckPruned_fail_pins_free_prob_le
@@ -624,12 +624,12 @@ theorem saplingRecovery_goodCheckPruned_fail_pins_free_prob_le
       ⟨1, by decide⟩ z) :
     (coinLawPins beta128 (2 ^ 18) (2 ^ 17) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned saplingRecoveryS (novelCoins beta128 raw) ℓ' = false} ≤
-      1008 / 131045 + (75 / 2 ^ 128 + (59 * 55040 / 2 ^ 128 + 261611 / 2 ^ 128)) :=
+      1008 / 131045 + (57 / 2 ^ 128 + (30 * 55040 / 2 ^ 128 + 179045 / 2 ^ 128)) :=
   (saplingRecovery_goodCheckPruned_fail_pins_struct_prob_le ℓ' z hz _ subset_rfl).trans
     (add_le_add_left saplingRecovery_coinFreeBadPruned_prob_le _)
 
 /-- **The pruned check at SaplingRecovery fails with probability at most
-`159 / 10 ^ 6 + 75 / 2 ^ 128 + 59 · 55040 / 2 ^ 128 + 261611 / 2 ^ 128` for one header**, for
+`159 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 55040 / 2 ^ 128 + 179045 / 2 ^ 128` for one header**, for
 binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
 a proved upper bound, not the rate of the check; no measurement and no conditional bound is carried
 over from `2 ^ 15` words. -/
@@ -640,7 +640,7 @@ theorem saplingRecovery_goodCheckPruned_fail_pins_tier2_prob_le
       ⟨1, by decide⟩ z) :
     (coinLawPins beta128 (2 ^ 18) (2 ^ 17) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned saplingRecoveryS (novelCoins beta128 raw) ℓ' = false} ≤
-      159 / 10 ^ 6 + (75 / 2 ^ 128 + (59 * 55040 / 2 ^ 128 + 261611 / 2 ^ 128)) :=
+      159 / 10 ^ 6 + (57 / 2 ^ 128 + (30 * 55040 / 2 ^ 128 + 179045 / 2 ^ 128)) :=
   (saplingRecovery_goodCheckPruned_fail_pins_struct_prob_le ℓ' z hz _ subset_rfl).trans
     (add_le_add_left saplingRecovery_coinFreeBadPruned_tier2_prob_le _)
 
@@ -689,7 +689,7 @@ section JoinSplit5
 /-- **Completeness of the pruned check at IronwoodJoinSplit with five inputs for one header.** For
 binding points `z` outside `HeaderBad` and a set `Struct` of positions that contains
 `coinFreeBadPruned`, under `coinLawPins` the pruned check fails with probability at most
-`Pr[Struct] + 75 / 2 ^ 128 + 60 · 72448 / 2 ^ 128 + 371460 / 2 ^ 128`. The trees have `2 ^ 19` and
+`Pr[Struct] + 57 / 2 ^ 128 + 30 · 72448 / 2 ^ 128 + 235612 / 2 ^ 128`. The trees have `2 ^ 19` and
 `2 ^ 18` positions, and `72448` is the number of words of the model, the occupied prefix. -/
 theorem joinSplit5_goodCheckPruned_fail_pins_struct_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.joinSplit5))
@@ -702,12 +702,12 @@ theorem joinSplit5_goodCheckPruned_fail_pins_struct_prob_le
     (coinLawPins beta128 (2 ^ 19) (2 ^ 18) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned joinSplit5S (novelCoins beta128 raw) ℓ' = false} ≤
       (patternLaw (2 ^ 19) (2 ^ 18) (by decide) (by decide)).toOuterMeasure Struct +
-        (75 / 2 ^ 128 + (60 * 72448 / 2 ^ 128 + 371460 / 2 ^ 128)) := by
+        (57 / 2 ^ 128 + (30 * 72448 / 2 ^ 128 + 235612 / 2 ^ 128)) := by
   have h := checkRoom_goodCheckPruned_fail_pins_struct_prob_le joinSplit5_checkRoom
     ⟨3, by decide⟩ rfl ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide) ℓ' z hz Struct hcf
   have e₃ : h2Count Geometry.joinSplit5.deep₀ 0 *
       (2 ^ Geometry.joinSplit5.lanes₀ * (2 ^ Geometry.joinSplit5.lanes₁ *
-        Geometry.joinSplit5.finalWords)) = 60 * 72448 := by
+        Geometry.joinSplit5.finalWords)) = 30 * 72448 := by
     rw [joinSplit5_h2Count_zero]
     rfl
   rw [joinSplit5_scalarCount, e₃, joinSplit5_goodCount] at h
@@ -773,7 +773,7 @@ theorem joinSplit5_coinFreeBadPruned_tier2_prob_le :
   norm_num
 
 /-- **The pruned check at IronwoodJoinSplit with five inputs fails with probability at most
-`858 / 262119 + 75 / 2 ^ 128 + 60 · 72448 / 2 ^ 128 + 371460 / 2 ^ 128` for one header**, for
+`858 / 262119 + 57 / 2 ^ 128 + 30 · 72448 / 2 ^ 128 + 235612 / 2 ^ 128` for one header**, for
 binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
 a proved upper bound, not the rate of the check. -/
 theorem joinSplit5_goodCheckPruned_fail_pins_free_prob_le
@@ -783,12 +783,12 @@ theorem joinSplit5_goodCheckPruned_fail_pins_free_prob_le
       ⟨1, by decide⟩ z) :
     (coinLawPins beta128 (2 ^ 19) (2 ^ 18) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned joinSplit5S (novelCoins beta128 raw) ℓ' = false} ≤
-      858 / 262119 + (75 / 2 ^ 128 + (60 * 72448 / 2 ^ 128 + 371460 / 2 ^ 128)) :=
+      858 / 262119 + (57 / 2 ^ 128 + (30 * 72448 / 2 ^ 128 + 235612 / 2 ^ 128)) :=
   (joinSplit5_goodCheckPruned_fail_pins_struct_prob_le ℓ' z hz _ subset_rfl).trans
     (add_le_add_left joinSplit5_coinFreeBadPruned_prob_le _)
 
 /-- **The pruned check at IronwoodJoinSplit with five inputs fails with probability at most
-`29 / 10 ^ 6 + 75 / 2 ^ 128 + 60 · 72448 / 2 ^ 128 + 371460 / 2 ^ 128` for one header**, for binding
+`29 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 72448 / 2 ^ 128 + 235612 / 2 ^ 128` for one header**, for binding
 points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is a
 proved upper bound, not the rate of the check; no measurement and no conditional bound is carried
 over from `2 ^ 15` words. -/
@@ -799,7 +799,7 @@ theorem joinSplit5_goodCheckPruned_fail_pins_tier2_prob_le
       ⟨1, by decide⟩ z) :
     (coinLawPins beta128 (2 ^ 19) (2 ^ 18) (by decide) (by decide) z).toOuterMeasure
         {raw | goodCheckPruned joinSplit5S (novelCoins beta128 raw) ℓ' = false} ≤
-      29 / 10 ^ 6 + (75 / 2 ^ 128 + (60 * 72448 / 2 ^ 128 + 371460 / 2 ^ 128)) :=
+      29 / 10 ^ 6 + (57 / 2 ^ 128 + (30 * 72448 / 2 ^ 128 + 235612 / 2 ^ 128)) :=
   (joinSplit5_goodCheckPruned_fail_pins_struct_prob_le ℓ' z hz _ subset_rfl).trans
     (add_le_add_left joinSplit5_coinFreeBadPruned_tier2_prob_le _)
 

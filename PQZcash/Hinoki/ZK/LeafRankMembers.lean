@@ -26,9 +26,9 @@ and the first round’s DEEP points.
 | --- | --- | --- | --- | --- |
 | `2 ^ 15` words | 37 | 2 | 6 | 46 of 64 |
 | IronwoodJoinSplit with two inputs | 32 | 2 | 3 | 38 of 80 |
-| OrchardRecovery | 33 | 2 | 6 | 42 of 80 |
-| SaplingRecovery | 36 | 2 | 6 | 45 of 80 |
-| IronwoodJoinSplit with five inputs | 33 | 2 | 6 | 42 of 80 |
+| OrchardRecovery | 33 | 2 | 3 | 39 of 80 |
+| SaplingRecovery | 36 | 2 | 3 | 42 of 80 |
+| IronwoodJoinSplit with five inputs | 33 | 2 | 3 | 39 of 80 |
 | key switch | 54 | 2 | 3 | 60 of 80 |
 
 ## Results
@@ -50,9 +50,9 @@ and the first round’s DEEP points.
 
 These statements say what the pads leave of a column and mention no game; the game without salts at
 level 0 uses `LeafRoom.leaf_value_prob_le` and `LeafRoom.leaf_pair_prob_le` in
-`PlainColumnKeys.lean`. The maximum `pins + deep₀ 0` for `coinHits` is 5 at JoinSplit2 and
-the key switch, and 8 at the other openings. At JoinSplit2 and the key switch at least three
-dimensions remain even when all five points coincide with the position. The weights must vanish on the cube words (`hℓ'`), which
+`PlainColumnKeys.lean`. The maximum `pins + deep₀ 0` for `coinHits` is 8 at `2 ^ 15` words and
+5 at the five fixed-placement openings. At those five openings at least three dimensions remain
+even when all five points coincide with the position. The weights must vanish on the cube words (`hℓ'`), which
 holds for the weights `DataLayout.extend` of a placement of the family of `LayoutS.lean` (S, and the
 fixed placement on the occupied prefix). The earlier seeded witness masking
 puts weight on the pad words, and nothing here covers it. `LeafView.lean` ties the coins and the
@@ -177,7 +177,7 @@ theorem joinSplit2_leafRoom : LeafRoom Geometry.joinSplit2 joinSplit2S where
   pair := by decide
   size := by decide
 
-/-- **The room at OrchardRecovery**: 42 of 80. The opened positions, the binding points, the DEEP
+/-- **The room at OrchardRecovery**: 39 of 80. The opened positions, the binding points, the DEEP
 points of the first round and one closed position fit on the cube of a lane. -/
 theorem orchardRecovery_leafRoom : LeafRoom Geometry.orchardRecovery orchardRecoveryS where
   lanes₀ := rfl
@@ -186,7 +186,7 @@ theorem orchardRecovery_leafRoom : LeafRoom Geometry.orchardRecovery orchardReco
   pair := by decide
   size := by decide
 
-/-- **The room at SaplingRecovery**: 45 of 80. The opened positions, the binding points, the DEEP
+/-- **The room at SaplingRecovery**: 42 of 80. The opened positions, the binding points, the DEEP
 points of the first round and one closed position fit on the cube of a lane. -/
 theorem saplingRecovery_leafRoom : LeafRoom Geometry.saplingRecovery saplingRecoveryS where
   lanes₀ := rfl
@@ -195,7 +195,7 @@ theorem saplingRecovery_leafRoom : LeafRoom Geometry.saplingRecovery saplingReco
   pair := by decide
   size := by decide
 
-/-- **The room at IronwoodJoinSplit with five inputs**: 42 of 80. The opened positions, the binding
+/-- **The room at IronwoodJoinSplit with five inputs**: 39 of 80. The opened positions, the binding
 points, the DEEP points of the first round and one closed position fit on the cube of a lane. -/
 theorem joinSplit5_leafRoom : LeafRoom Geometry.joinSplit5 joinSplit5S where
   lanes₀ := rfl

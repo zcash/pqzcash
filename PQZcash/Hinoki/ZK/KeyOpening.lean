@@ -65,9 +65,9 @@ blocks are lane-pad blocks.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `recovery15` | 32768 | 256 | 37, 28 | `6,6,5,5`; `5,5,5` | 8, 8, 80 | 2048 | | |
 | `joinSplit2` | 34048 | 266 | 32, 25 | `3,3,3,3`; `3,2,2` | 10, 14, 88 | 3072 | 2082 | 1007 |
-| `orchardRecovery` | 37632 | 294 | 33, 26 | `6,6,6,5`; `5,5,5` | 10, 14, 88 | 3072 | 2110 | 1096 |
-| `saplingRecovery` | 55040 | 430 | 36, 28 | `6,6,6,5`; `5,5,5` | 10, 14, 88 | 3072 | 2246 | 1294 |
-| `joinSplit5` | 72448 | 566 | 33, 26 | `6,6,6,6`; `6,5,5` | 10, 14, 88 | 3072 | 2382 | 1372 |
+| `orchardRecovery` | 37632 | 294 | 33, 26 | `3,3,3,3`; `3,3,3` | 10, 14, 88 | 3072 | 2110 | 1062 |
+| `saplingRecovery` | 55040 | 430 | 36, 28 | `3,3,3,3`; `3,3,3` | 10, 14, 88 | 3072 | 2246 | 1260 |
+| `joinSplit5` | 72448 | 566 | 33, 26 | `3,3,3,3`; `3,3,3` | 10, 14, 88 | 3072 | 2382 | 1334 |
 | `keySwitch` | 6784 | 53 | 54, 32 | `3,3,3,3`; `2,2,2` | 10, 14, 53 | 3072 | 1624 | 1193 |
 
 `KeyOpening.recovery15` is the designed `recoveryS` with `recoveryData`, unchanged; every word
@@ -87,10 +87,15 @@ same at `9193b6fe` (`notes/key-profiles-3072.md`), except SaplingRecovery's, whi
 and 51932 at upstream `18b3a519` (one more witness word, from the public withdrawal limit of
 upstream `dfe5dda7`); its blocks are the same.
 
-* At the four Recovery keys `E` is the Rust's `message_end` with 3072 pad words, as at
-  `9193b6fe`. Their final words and queries match the probe of `notes/key-profiles-3072.md`.
-  OrchardRecovery, SaplingRecovery and JoinSplit5 also use its DEEP counts. JoinSplit2
-  uses the DKT26 schedule at common `a71b2fe4` and discloses 1007 values after the pins.
+* At the four Recovery keys `E` is the Rust's `message_end` with 3072 pad words. Measured: JS2's
+  numbers come from the trace capture at common `a71b2fe4` (`TraceRefinement/STATUS.md`). The
+  other three keys have no trace capture; a key probe of common `a71b2fe4` built each production
+  key and printed its policy (`notes/fixed-placement.md`, section 3): 34525, 51932 and 69332 data
+  words, the final words, queries and DEEP counts of the table, and `view_count` 1064, 1262 and
+  1336. Proved: the counts in this file follow from the literals of the geometries by `decide`,
+  and `Spec.policy_orchard_recovery`, `Spec.policy_sapling_recovery` and `Spec.policy_js5` derive
+  the same queries, DEEP counts and views from the data words with the DKT26 policy. That the Lean
+  policy is the Rust's is a reading.
 * The key switch uses the fixed layout at common `a71b2fe4`. The 3692 data words fill
   29 blocks after the 24 reserved blocks. The DKT26 schedule leaves room for all three
   grouped checks at this size (`KeyOpeningSwitch.lean`). The accepted trace comparison
@@ -126,39 +131,46 @@ def joinSplit2 : Geometry where
   switchPins := 2
 
 /-- The geometry of OrchardRecovery, `2 ^ 16` words: 294 final words (the occupied blocks), DEEP
-counts `6, 6, 6, 5` and `5, 5, 5`, 33 and 26 queries. -/
+counts `3, 3, 3, 3` and `3, 3, 3` (the DKT26 schedule), 33 and 26 queries. Measured, with no trace
+capture: the key probe of common `a71b2fe4` printed these numbers for the production key at
+34525 data words. Proved: `Spec.policy_orchard_recovery` derives them from the data words. -/
 def orchardRecovery : Geometry where
   lanes₀ := 4
   lanes₁ := 3
   finalWords := 294
-  deep₀ := ![6, 6, 6, 5]
-  deep₁ := ![5, 5, 5]
+  deep₀ := ![3, 3, 3, 3]
+  deep₁ := ![3, 3, 3]
   queries₀ := 33
   queries₁ := 26
   pins := 2
   switchPins := 2
 
 /-- The geometry of SaplingRecovery, `2 ^ 16` words: 430 final words (the occupied blocks), DEEP
-counts `6, 6, 6, 5` and `5, 5, 5`, 36 and 28 queries. -/
+counts `3, 3, 3, 3` and `3, 3, 3` (the DKT26 schedule), 36 and 28 queries. Measured, with no trace
+capture: the key probe of common `a71b2fe4` printed these numbers for the production key at
+51932 data words. Proved: `Spec.policy_sapling_recovery` derives them from the data words. -/
 def saplingRecovery : Geometry where
   lanes₀ := 4
   lanes₁ := 3
   finalWords := 430
-  deep₀ := ![6, 6, 6, 5]
-  deep₁ := ![5, 5, 5]
+  deep₀ := ![3, 3, 3, 3]
+  deep₁ := ![3, 3, 3]
   queries₀ := 36
   queries₁ := 28
   pins := 2
   switchPins := 2
 
 /-- The geometry of IronwoodJoinSplit with five inputs, `2 ^ 17` words: 566 final words (the
-occupied blocks), DEEP counts `6, 6, 6, 6` and `6, 5, 5`, 33 and 26 queries. -/
+occupied blocks), DEEP counts `3, 3, 3, 3` and `3, 3, 3` (the DKT26 schedule), 33 and 26
+queries. Measured, with no trace capture: the key probe of common `a71b2fe4` printed these
+numbers for the production key at 69332 data words. Proved: `Spec.policy_js5` derives them from
+the data words. -/
 def joinSplit5 : Geometry where
   lanes₀ := 4
   lanes₁ := 3
   finalWords := 566
-  deep₀ := ![6, 6, 6, 6]
-  deep₁ := ![6, 5, 5]
+  deep₀ := ![3, 3, 3, 3]
+  deep₁ := ![3, 3, 3]
   queries₀ := 33
   queries₁ := 26
   pins := 2
@@ -181,17 +193,17 @@ def keySwitch : Geometry where
 the Rust's `view_count` 1009 less the two binding evaluations. -/
 theorem joinSplit2_laterCount : joinSplit2.laterCount = 1007 := by decide
 
-/-- An opening of OrchardRecovery discloses `1096` values after the two pins (`view_count`
-1098). -/
-theorem orchardRecovery_laterCount : orchardRecovery.laterCount = 1096 := by decide
+/-- An opening of OrchardRecovery discloses `1062` values after the two pins (`view_count`
+1064). -/
+theorem orchardRecovery_laterCount : orchardRecovery.laterCount = 1062 := by decide
 
-/-- An opening of SaplingRecovery discloses `1294` values after the two pins (`view_count`
-1296). -/
-theorem saplingRecovery_laterCount : saplingRecovery.laterCount = 1294 := by decide
+/-- An opening of SaplingRecovery discloses `1260` values after the two pins (`view_count`
+1262). -/
+theorem saplingRecovery_laterCount : saplingRecovery.laterCount = 1260 := by decide
 
-/-- An opening of IronwoodJoinSplit with five inputs discloses `1372` values after the two pins
-(`view_count` 1374). -/
-theorem joinSplit5_laterCount : joinSplit5.laterCount = 1372 := by decide
+/-- An opening of IronwoodJoinSplit with five inputs discloses `1334` values after the two pins
+(`view_count` 1336). -/
+theorem joinSplit5_laterCount : joinSplit5.laterCount = 1334 := by decide
 
 /-- An opening of the key switch discloses `1193` values after the two pins (`view_count`
 1195). -/
