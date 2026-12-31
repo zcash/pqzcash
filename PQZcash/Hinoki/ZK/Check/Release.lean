@@ -45,29 +45,6 @@ namespace PQZcash.Hinoki.ZK.Release
 open PQZcash.Oracle
 open scoped ENNReal
 
-/-- The two marginals of a marked run. Erasing the mark gives the run with the observer `post`;
-reading the mark gives the run that reports whether a proof was published. It is the private
-lemma `marginals` of `Release.lean`. -/
-theorem mark_marginals {Aux γ Ω Out : Type} (coins : PMF Ω) (pre : Blake2sComp Aux)
-    (challenge : Ω → ProgComp blake2s Out) (decode : Out → Option Blake2sPlainProof₃)
-    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
-    let run := coins.bind fun r => twoPhase pre (challenge r) fun o a => mark post (decode o) a
-    run.map (Option.map Prod.snd) =
-      (coins.bind fun r => twoPhase pre (challenge r) fun o a => post (decode o) a) ∧
-    run.map (Option.map Prod.fst) =
-      (coins.bind fun r => twoPhase pre (challenge r) fun o _ =>
-        MultiOracleComp.pure (decode o).isSome) := by
-  dsimp only
-  constructor <;> simp only [twoPhase_eq, PMF.map_bind] <;>
-    refine congrArg _ (funext fun r => congrArg _ (funext fun y => congrArg _ (funext fun z => ?_)))
-  all_goals
-    cases z with
-    | none => simp [PMF.pure_map]
-    | some z =>
-      simp only [ProgComp.andThen_some, mark, MultiOracleComp.runRandom_bind,
-        MultiOracleComp.runRandom, PMF.map_bind, PMF.pure_map, Option.map]
-      first | rfl | exact PMF.bind_const _ _
-
 open Recovery PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS Checks
   RustDecoder Recovery.FinalInstance CompElliptic.Fields.Pasta GoodProb NovelCoins
 

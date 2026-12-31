@@ -29,27 +29,6 @@ open scoped ENNReal
 open Recovery PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS Checks
   RustDecoder Recovery.FinalInstance CompElliptic.Fields.Pasta
 
-/-- The two marginals of the marked run, as in `Release.lean` (where the lemma is private). -/
-private theorem marginals' {Aux γ Ω Out : Type} (coins : PMF Ω) (pre : Blake2sComp Aux)
-    (challenge : Ω → ProgComp blake2s Out) (decode : Out → Option Blake2sPlainProof₃)
-    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
-    let run := coins.bind fun r => twoPhase pre (challenge r) fun o a => mark post (decode o) a
-    run.map (Option.map Prod.snd) =
-      (coins.bind fun r => twoPhase pre (challenge r) fun o a => post (decode o) a) ∧
-    run.map (Option.map Prod.fst) =
-      (coins.bind fun r => twoPhase pre (challenge r) fun o _ =>
-        MultiOracleComp.pure (decode o).isSome) := by
-  dsimp only
-  constructor <;> simp only [twoPhase_eq, PMF.map_bind] <;>
-    refine congrArg _ (funext fun r => congrArg _ (funext fun y => congrArg _ (funext fun z => ?_)))
-  all_goals
-    cases z with
-    | none => simp [PMF.pure_map]
-    | some z =>
-      simp only [ProgComp.andThen_some, mark, MultiOracleComp.runRandom_bind,
-        MultiOracleComp.runRandom, PMF.map_bind, PMF.pure_map, Option.map]
-      first | rfl | exact PMF.bind_const _ _
-
 section JoinSplit2
 
 variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
@@ -137,7 +116,7 @@ theorem joinSplit2_rust_release_finite_security
         real (fun o _ => MultiOracleComp.pure o.isSome) := by
     unfold real joinSplit2OrderRealGame joinSplit2PallasOrderRealGame joinSplit2RealGame
       keyPlainRealGame fsPlainSeededGame seededGame
-    apply marginals' (post := post)
+    apply mark_marginals (post := post)
   refine simulation (run := real (mark post)) ?_ ?_ agree
   · rw [hm.1]
     exact joinSplit2_rust_rom_finite_security

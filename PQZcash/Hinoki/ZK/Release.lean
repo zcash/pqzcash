@@ -57,9 +57,11 @@ theorem agrees_of_shared_draw {Ω : Type} (μ : PMF Ω)
     obtain ⟨r, hr, rfl⟩ := hz
     exact agree r hr
 
-/-- Both marginals are computed on the same pre-observer, challenger and
-oracle cache. No independence between publication and the answer is required. -/
-private theorem marginals {Ω Out : Type} (coins : PMF Ω) (pre : Blake2sComp Aux)
+/-- The two marginals of a marked run. Erasing the mark gives the run with the observer `post`;
+reading the mark gives the run that reports whether a proof was published. Both are computed on
+the same pre-observer, challenger and oracle cache; no independence between publication and the
+answer is required. -/
+theorem mark_marginals {Ω Out : Type} (coins : PMF Ω) (pre : Blake2sComp Aux)
     (challenge : Ω → ProgComp blake2s Out) (decode : Out → Option Blake2sPlainProof₃)
     (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
     let run := coins.bind fun r => twoPhase pre (challenge r) fun o a => mark post (decode o) a
@@ -185,7 +187,7 @@ theorem joinSplit2_release_finite_security
         real (fun o _ => MultiOracleComp.pure o.isSome) := by
     unfold real joinSplit2ProfileRealGame joinSplit2PallasRealGame joinSplit2RealGame
       keyPlainRealGame fsPlainSeededGame seededGame
-    apply marginals (post := post)
+    apply mark_marginals (post := post)
   refine simulation (run := real (mark post)) ?_ ?_ agree
   · rw [hm.1]
     exact joinSplit2_profile_rom_finite_security
@@ -287,7 +289,7 @@ theorem keySwitchKey_release_finite_security
         real (fun o _ => MultiOracleComp.pure o.isSome) := by
     unfold real keySwitchKeyProfileRealGame keySwitchPallasRealGame keySwitchRealGame
       keyPlainRealGame fsPlainSeededGame seededGame
-    apply marginals (post := post)
+    apply mark_marginals (post := post)
   refine simulation (run := real (mark post)) ?_ ?_ agree
   · rw [hm.1]
     exact keySwitchKey_profile_rom_finite_security
