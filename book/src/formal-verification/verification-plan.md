@@ -94,6 +94,30 @@ levels without explicit slack or a successful integer search, the bound uses the
 field cardinality. `Common.ExceptionalSupport.points` then bounds the number of
 exceptional tuples of out-of-domain samples.
 
+The only direct ArkLib imports are in `Common.JohnsonAgreement`. Lake pins
+the dependency to `59e5b779`. ArkLib supplies the scalar and interleaving proofs.
+The integer search, the conversion of its certificate to the Johnson bound,
+the substitution $f=u$, $g=v-u$ for the line $f+zg$, and the application to the
+Hinoki encoder are local. The scalar theorem allows a single exceptional set
+chosen before the candidate polynomial. Interleaving preserves its size bound.
+
+**DEEP sampling in the payment schedules.** `Common.payment_two_deep` and
+`Common.payment_five_deep` check the 128-bit sampling inequality used for
+[parameter selection](https://github.com/zakura-core/common/pull/1476) on the
+occupied dimensions with the lossless agreement increase. Separately they
+bracket the exact ratios used in the end-to-end proof, which uses the full
+padded dimension and the original agreement threshold. Each entry $b$ in
+the last column means the proved upper bound on the sampling term is in
+$(2^{-(b+1)},2^{-b}]$. These are bounds on the DEEP points alone, before
+summing rounds or charging oracle queries.
+
+| Payment (data words) | Level | Fold work bits | Samples by fold | Proved bits by fold |
+| --- | ---: | ---: | --- | --- |
+| 2×2 (60,599) | 1 | 14 | 3, 3, 3, 3 | 173, 176, 179, 182 |
+| 2×2 (60,599) | 2 | 13 | 3, 3, 2, 2 | 236, 239, 123, 125 |
+| 5×5 (97,792) | 1 | 14 | 3, 3, 3, 3 | 167, 170, 173, 176 |
+| 5×5 (97,792) | 2 | 12 | 3, 3, 3, 3 | 231, 234, 237, 240 |
+
 `Common.History.reads_parse` recovers the earlier messages from the history at each opening
 challenge. `Common.Accepted.exchange_hit` relates every exceptional opening challenge to a
 test on the oracle log or a Merkle or work exception. `Common.Accepted.stable` proves that

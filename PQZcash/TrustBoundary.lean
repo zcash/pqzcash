@@ -80,6 +80,7 @@ public import PQZcash.Hinoki.Encoding.Reads
 public import PQZcash.Hinoki.Encoding.RingSwitch
 public import PQZcash.Hinoki.Common.Key
 public import PQZcash.Hinoki.Common.Concrete
+public import PQZcash.Hinoki.Common.Deep
 public import PQZcash.Hinoki.Key
 public import PQZcash.Hinoki.Merkle
 public import PQZcash.Hinoki.Pallas
@@ -940,6 +941,8 @@ assert_axioms PQZcash.Hinoki.Common.of_decodeProof
 assert_axioms PQZcash.Hinoki.Common.decodeProof_encode
 assert_axioms PQZcash.Hinoki.Common.Accepted.seedless
 assert_axioms PQZcash.Hinoki.Common.dkt26_interleaved
+assert_axioms PQZcash.Hinoki.Common.payment_two_deep
+assert_axioms PQZcash.Hinoki.Common.payment_five_deep
 assert_axioms PQZcash.Hinoki.Common.support_of_ranges
 assert_axioms PQZcash.Hinoki.Common.ExceptionalSupport.points
 assert_axioms PQZcash.Hinoki.Common.support_default
