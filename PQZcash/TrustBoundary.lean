@@ -129,6 +129,7 @@ public import PQZcash.Hinoki.ZK.KeyProfilesOrder
 public import PQZcash.Hinoki.ZK.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Release
 public import PQZcash.Hinoki.ZK.ReleaseRustOrder
+public import PQZcash.Hinoki.ZK.ReleaseInstances
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
@@ -374,7 +375,16 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_rare_chk_finite_sec
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_coverage_finite_security
 -- The JS2 bound at the Rust's Pallas pad order.
+-- The JS2 bound at the Rust's Pallas pad order, and both bounds at a fixed trivial header and
+-- truncating serializers, with the circuit hypotheses bundled in one record per profile. The
+-- records are proved for no circuit of Hinoki; the `exists_` entries show only that they can hold.
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.cap_of_length_lt
+assert_axioms PQZcash.Hinoki.ZK.Release.unitReading_hall
+assert_axioms PQZcash.Hinoki.ZK.Release.exists_joinSplit2CircuitFacts
+assert_axioms PQZcash.Hinoki.ZK.Release.exists_keySwitchKeyCircuitFacts
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security_of_facts
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
