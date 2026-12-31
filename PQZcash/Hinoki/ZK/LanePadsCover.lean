@@ -26,8 +26,8 @@ would start.
 `Peel.covers_prod_of_peeling` with two stages in place of the three of `coversSPruned`.
 
 1. A disclosed functional that vanishes on the cube is a multiple of the extended weights plus
-   a functional of the folded words. This is `LayoutS.Level0Forced`, proved from `H0'`, `H1`,
-   `H2` and `H3` as before (`level0Forced_extend`).
+   a functional of the folded words. `LayoutS.Level0Forced` implies it, and is proved from
+   `H0'`, `H1`, `H2` and `H3` as before (`level0Forced_extend`).
 2. A functional of the folded words that vanishes on all pads is zero, because the pads reach
    every folded word (`fold₀_step`, from `LayoutS.exists_pads_foldN`).
 
@@ -37,6 +37,8 @@ of level 1, or of the coins of level 1.
 ## Results
 
 * `GoodS₀`: the predicates `H0'`, `H1`, `H2`, `H3` on the coins of level 0.
+* `coversS_lanePads_of_forced`: for `S.blockBlocks = 0`, nonzero fold challenges of level 0
+  and the exact condition on level 0 imply `Covers`.
 * `coversS_lanePads`: for `S.blockBlocks = 0`, `GoodS₀` implies `Covers`, for every query.
 * `level₀Check`: the computable test of `GoodS₀`, the factors of `Prune.goodCheckPruned` other
   than its test of level 1. `goodS₀_of_level₀Check` is its soundness, and
@@ -111,16 +113,18 @@ theorem GoodS₀.of_goodSPruned {S : Placement G} {κ : Coins B G} {ℓ' : Dual 
     (h : Prune.GoodSPruned S κ ℓ') : GoodS₀ S κ :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
 
-/-- **Coverage of a placement S without block pads, from the predicate of level 0.** If the
-placement has no block-pad block (`hS`) and `GoodS₀` holds for the coins `κ`, the pads cover
-the data against the pins and the later disclosures, for every query `ℓ`. The two stages are
-in the module docstring. This is exact and conditional on `GoodS₀`. It does not say how often
-`GoodS₀` holds, and it is not a zero-knowledge statement. -/
-theorem coversS_lanePads [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
+/-- **Coverage of a placement S without block pads, from the exact condition on level 0.** If
+the placement has no block-pad block (`hS`), the fold challenges of level 0 are nonzero (`hx`),
+and every disclosed functional that vanishes on the cube is a multiple of the extended weights
+plus a functional of the folded words (`h₀`), the pads cover the data for the query `ℓ`. `h₀`
+is implied by `LayoutS.Level0Forced`. It asks nothing of level 1. The two stages are in the
+module docstring. -/
+theorem coversS_lanePads_of_forced [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
     (hS : S.blockBlocks = 0) (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B))
-    (h : GoodS₀ S κ) : Covers ℓ D.E (P S) ((J κ).prod (Lmap κ (D.extend ℓ))) := by
-  have hx : ∏ k, κ.x₀ k ≠ 0 := Finset.prod_ne_zero_iff.mpr fun k _ => (h.1.1 k).1
-  have h₀ : Level0Forced S κ (D.extend ℓ) := level0Forced_extend D κ ℓ h.1 h.2.1 h.2.2.1 h.2.2.2
+    (hx : ∏ k, κ.x₀ k ≠ 0)
+    (h₀ : rowSpace κ (D.extend ℓ) ⊓ (cubeWords S).dualAnnihilator ≤
+      range (fold₀ κ).dualMap ⊔ span B {D.extend ℓ}) :
+    Covers ℓ D.E (P S) ((J κ).prod (Lmap κ (D.extend ℓ))) := by
   refine covers_prod_of_peeling (D.extend ℓ) (D.extend_comp_E ℓ) (D.extend_comp_P ℓ) 2
     (fun t => match t with
       | 0 => rowSpace κ (D.extend ℓ)
@@ -137,9 +141,21 @@ theorem coversS_lanePads [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placemen
     | t + 2, ht => exact absurd ht (by omega)
   · intro t ht
     match t, ht with
-    | 0, _ => exact h₀.trans (sup_le_sup_right LinearMap.map_le_range _)
+    | 0, _ => exact h₀
     | 1, _ => exact (fold₀_step S hS κ hx).trans bot_le
     | t + 2, ht => exact absurd ht (by omega)
+
+/-- **Coverage of a placement S without block pads, from the predicate of level 0.** If the
+placement has no block-pad block (`hS`) and `GoodS₀` holds for the coins `κ`, the pads cover
+the data against the pins and the later disclosures, for every query `ℓ`. `GoodS₀` gives the
+two conditions of `coversS_lanePads_of_forced`. This is exact and conditional on `GoodS₀`. It
+does not say how often `GoodS₀` holds, and it is not a zero-knowledge statement. -/
+theorem coversS_lanePads [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
+    (hS : S.blockBlocks = 0) (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B))
+    (h : GoodS₀ S κ) : Covers ℓ D.E (P S) ((J κ).prod (Lmap κ (D.extend ℓ))) :=
+  coversS_lanePads_of_forced hS D κ ℓ (Finset.prod_ne_zero_iff.mpr fun k _ => (h.1.1 k).1)
+    ((level0Forced_extend D κ ℓ h.1 h.2.1 h.2.2.1 h.2.2.2).trans
+      (sup_le_sup_right LinearMap.map_le_range _))
 
 end Covers
 

@@ -517,6 +517,7 @@ assert_axioms PQZcash.Hinoki.ZK.LanePads.map_fold₀_range_P
 assert_axioms PQZcash.Hinoki.ZK.LanePads.fold₀_step
 assert_axioms PQZcash.Hinoki.ZK.LanePads.GoodS₀
 assert_axioms PQZcash.Hinoki.ZK.LanePads.GoodS₀.of_goodSPruned
+assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads_of_forced
 assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads
 assert_axioms PQZcash.Hinoki.ZK.LanePads.level₀Check
 assert_axioms PQZcash.Hinoki.ZK.LanePads.goodS₀_of_level₀Check
