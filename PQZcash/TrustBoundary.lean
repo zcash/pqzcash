@@ -133,6 +133,8 @@ public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
 public import PQZcash.Hinoki.ZK.Check.RecoveryPlainRom
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
+public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
+public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -324,6 +326,32 @@ assert_axioms
   PQZcash.Hinoki.ZK.Recovery.keySwitchKey_pallas_rom_numeric_successOnly_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_rom_chk_finite_security
+-- How often a public check rejects. The bounds take a hypothesis `CheckFailsRare` on the test
+-- under the model law of the coins. `CheckFailsRare.exact_of_pruned` gives it for the exact check
+-- from every bound proved for the pruned test. `ExactCoverageRare` is an OPEN statement on exact
+-- coverage, proved for no geometry with a small bound; it is a hypothesis where it is used.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk_iff
+assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare.mono
+assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare.of_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare.exact_of_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.ExactCoverageRare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.ExactCoverageRare.checkFailsRare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk_fail_close_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustDecoder_stepStop_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.key_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_sim_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_rom_exhaustion_prob_le_of_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_pallas_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_profile_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_exhaustion_prob_le_of_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_pallas_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_exhaustion_chk_prob_le
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 

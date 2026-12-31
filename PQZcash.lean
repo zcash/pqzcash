@@ -138,6 +138,13 @@ public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomPlain
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomPallas
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
+public import PQZcash.Hinoki.ZK.Check.GoodProbAssembled
+public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomComplete
+public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomPallasComplete
+public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
+public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchRom
+public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchDegree
+public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
