@@ -1218,6 +1218,8 @@ theorem readsAt_options (slots : List (Option ℕ))
 /-- The parts of a compiled circuit after the rule of its public inputs fit in the bytes that
 they are written in. The paths are under `halo2_proofs/src/plonk/hinoki/`. -/
 structure TailFits (r : Relation) : Prop where
+  /-- Interchange precedes selection of the S1 transcript. -/
+  legacy : r.upperLimbs = false
   /-- The first bit of the binary circuit is a `usize` written `as u64`
   (`proof/keygen.rs:211`). -/
   binaryStart : ∀ binary, r.binary = some binary → binary.start < 2 ^ 64
@@ -1351,6 +1353,7 @@ theorem readsEnd_afterBinary (r : Relation) (h : r.TailFits) :
       simp only [Bool.false_eq_true, ite_false]
       refine readsEnd_of_value_eq (readsEnd_pure _) ?_
       rw [← hbpEq, ← hsEq]
+      rw [← h.legacy]
       rfl
     · have hne : r.selections.size ≠ 0 := by simpa using hs
       rw [show selectionsBytes r = "shared Pallas point selection v2".toUTF8
@@ -1366,6 +1369,7 @@ theorem readsEnd_afterBinary (r : Relation) (h : r.TailFits) :
         fun selection hmem => readsAt_selection selection (h.selections selection hmem)) ?_
       refine readsEnd_of_value_eq (readsEnd_pure _) ?_
       rw [← hbpEq]
+      rw [← h.legacy]
       rfl
   · have hbpne : r.bitProducts.size ≠ 0 := by simpa using hbp
     rw [show bitProductsBytes r = "batched Pallas bit products v1".toUTF8
@@ -1385,6 +1389,7 @@ theorem readsEnd_afterBinary (r : Relation) (h : r.TailFits) :
       simp only [Bool.false_eq_true, ite_false]
       refine readsEnd_of_value_eq (readsEnd_pure _) ?_
       rw [← hsEq]
+      rw [← h.legacy]
       rfl
     · have hne : r.selections.size ≠ 0 := by simpa using hs
       rw [show selectionsBytes r = "shared Pallas point selection v2".toUTF8
@@ -1398,7 +1403,9 @@ theorem readsEnd_afterBinary (r : Relation) (h : r.TailFits) :
       simp only [hne, ite_false]
       refine readsEnd_bind (readsAt_many _ selectionBytes r.selections.toList
         fun selection hmem => readsAt_selection selection (h.selections selection hmem)) ?_
-      exact readsEnd_pure _
+      refine readsEnd_of_value_eq (readsEnd_pure _) ?_
+      rw [← h.legacy]
+      rfl
 
 /-- **The parts after the rule of the public inputs read back**, for a circuit whose parts fit
 (`Relation.TailFits`), if the binary circuit reads back from where it is in the bytes of the

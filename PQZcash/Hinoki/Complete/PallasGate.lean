@@ -143,7 +143,7 @@ noncomputable def honestGateRounds (O : blake3.Tables) (r : Relation) (pads : �
     let mut masked := #[]
     for k in [0:r.gateDegree] do
       masked := masked.push (← honestMessage pads (roundCoefficient (poly point.toList) k))
-    let coordinate ← honestGrind O
+    let coordinate := r.gateCoordinate (← honestGrind O)
     claim := (claim.scale coordinate).addScaled (masked[0]?.getD (Affine.public 0))
       (1 - 2 * coordinate)
     let mut power := coordinate * coordinate
@@ -198,7 +198,7 @@ theorem Outcome.gateSumcheckRounds (O : blake3.Tables) (r : Relation) (pads : �
       let mut masked := #[]
       for k in [0:r.gateDegree] do
         masked := masked.push (← honestMessage pads (roundCoefficient (S.poly b.2.toList) k))
-      let coordinate ← honestGrind O
+      let coordinate := r.gateCoordinate (← honestGrind O)
       let mut claim := (b.1.scale coordinate).addScaled (masked[0]?.getD (Affine.public 0))
         (1 - 2 * coordinate)
       let mut power := coordinate * coordinate
@@ -273,7 +273,7 @@ theorem Outcome.gateSumcheckRounds (O : blake3.Tables) (r : Relation) (pads : �
   -- the proof of work and the claim after the round
   obtain ⟨hmasked, hmpads, hlayout1, hmsg1, hprod1, hchecks1⟩ := hmasked
   refine Outcome.bind (Outcome.grind O s1) fun x s2 ⟨hl2, hm2, hp2, hc2⟩ => ?_
-  refine Outcome.bind (mid := fun (c : Affine × Fp) s3 => c.1 = roundClaim b.1 masked x ∧ s3 = s2)
+  refine Outcome.bind (mid := fun (c : Affine × Fp) s3 => c.1 = roundClaim b.1 masked (r.gateCoordinate x) ∧ s3 = s2)
     (Outcome.of_ok (result_forIn_pure _ _ _ s2) ⟨rfl, rfl⟩) fun c s3 ⟨hc, hs3⟩ => ?_
   subst hs3
   refine Outcome.of_ok (Step.result_pure _ O s3) ⟨_, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -285,7 +285,7 @@ theorem Outcome.gateSumcheckRounds (O : blake3.Tables) (r : Relation) (pads : �
       eval_sentPolynomial_honest _ hD (S.natDegree_poly _ hlt), S.eval_poly _ _ hlt,
       Array.toList_push]
   · rw [hc]
-    exact padsBelow_roundClaim x hpadsb hmpads
+    exact padsBelow_roundClaim (r.gateCoordinate x) hpadsb hmpads
   · rw [hl2, hlayout1]
   · rw [hm2, hmsg1, hmsg, List.length_append, List.length_singleton, Nat.mul_succ, Nat.add_assoc]
   · rw [hp2, hprod1]

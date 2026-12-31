@@ -72,7 +72,14 @@ theorem hashes_of_exchange {s : Schedule} {claim : RingSwitch.PackedClaim}
     firstHashes O claim.root s.first.positions.log2 m.folded.opening ⊆ qs ∧
       (m.opening.verify m.folded.root s.second.positions.log2).queries O ⊆ qs := by
   simp only [exchange] at h hq
-  iterate 6 obtain ⟨_, _, -, -, h, hq⟩ := splitStep h hq
+  iterate 3 obtain ⟨_, _, -, -, h, hq⟩ := splitStep h hq
+  split at h
+  · obtain ⟨_, _, fail, -⟩ := Step.of_result_bind h
+    rw [result_refuseFor] at fail
+    cases fail
+  rename_i nonzero
+  simp only [nonzero] at hq
+  iterate 3 obtain ⟨_, _, -, -, h, hq⟩ := splitStep h hq
   obtain ⟨_, _, hfirst, qfirst, h, hq⟩ := splitStep h hq
   iterate 4 obtain ⟨_, _, -, -, h, hq⟩ := splitStep h hq
   split at h

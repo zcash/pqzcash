@@ -656,7 +656,7 @@ theorem gate_claim_or_round_of_reduce {O : blake3.Tables} {r : Relation} {batch 
                     (asked (gateRounds r
                       ((Affine.public (-batch.constant)).addScaled linear (-1))) O e1)
                     i state masked x
-                  ∧ x ∈ gateRoundSetAt r batch tables slots pads state.1 state.2.toList masked)
+                  ∧ r.gateCoordinate x ∈ gateRoundSetAt r batch tables slots pads state.1 state.2.toList masked)
               ∨ (e.layout.batched = false ∧ ∃ j, e.products ≤ j ∧ j < e.layout.products
                 ∧ ∃ tau : Fp,
                   SampledBetween O e1 e2 (asked (gateRounds r

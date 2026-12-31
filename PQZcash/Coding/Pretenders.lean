@@ -219,22 +219,19 @@ theorem defect_mem (V : Submodule F M) (α₁ α₂ α₃ : F) {w₁ w₂ w₃ :
 
 variable [Fintype F]
 
-/-- **For most sample points, few challenges have a pretender with given evaluations** (the
-paper's Theorem 3.4). Suppose that each challenge has at most `L` pretenders, and that a
-message of `V` that is not zero is taken to zero by `φ z` for at most `E` of the sample points
-`z` of a set. Take sample points `z` of the set for each of which some `b₁`, `b₂` leave `T` or
-more challenges with a pretender that `φ z` takes to their line, with `T ≥ n - t + 2` for `n`
-positions. Then their number, times `T (T - 1) (T - (n - t) - 1)`, is at most
-`(|F| L)³ E`. -/
-theorem card_mul_le_of_pretenders (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+/-- Restrict the triple count to challenges admitting any pretender.
+A bound on this support can improve the count even when the list bound
+per challenge is unchanged. -/
+theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
     (t : ℕ) {L : ℕ} (hlist : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.encard ≤ L)
+    {N : ℕ} (hsupport : {α | ∃ w, Pretender enc V u₁ u₂ t α w}.encard ≤ N)
     (φ : Z → M →ₗ[F] B) (sample : Set Z) {E : ℕ}
     (hevader : ∀ w ∈ V, w ≠ 0 → {z ∈ sample | φ z w = 0}.encard ≤ E)
     {T : ℕ} (hT : Fintype.card ι - t + 2 ≤ T) (Zt : Finset Z)
     (hZt : ∀ z ∈ Zt, z ∈ sample ∧ ∃ b₁ b₂ : B,
       (T : ℕ∞) ≤ (consistent enc V u₁ u₂ t (φ z) b₁ b₂).encard) :
     #Zt * ((T * T - T) * (T - (Fintype.card ι - t + 1)))
-      ≤ (Fintype.card F * L) ^ 3 * E := by
+      ≤ (N * L) ^ 3 * E := by
   classical
   -- The pairs of a challenge and a pretender at it are finitely many.
   have hfinite : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.Finite := fun α =>
@@ -244,7 +241,11 @@ theorem card_mul_le_of_pretenders (enc : M →ₗ[F] ι → A) (V : Submodule F 
     have h := hlist α
     rw [(hfinite α).encard_eq_coe_toFinset_card] at h
     exact_mod_cast h
-  set P : Finset (F × M) := univ.biUnion fun α => (hfinite α).toFinset.image (Prod.mk α)
+  let S := Set.finite_of_encard_le_coe hsupport
+  have hS : #S.toFinset ≤ N := by
+    rw [S.encard_eq_coe_toFinset_card] at hsupport
+    exact_mod_cast hsupport
+  set P : Finset (F × M) := S.toFinset.biUnion fun α => (hfinite α).toFinset.image (Prod.mk α)
     with hP
   have hPmem : ∀ α w, (α, w) ∈ P ↔ Pretender enc V u₁ u₂ t α w := by
     intro α w
@@ -256,20 +257,20 @@ theorem card_mul_le_of_pretenders (enc : M →ₗ[F] ι → A) (V : Submodule F 
       obtain ⟨rfl, rfl⟩ := heq
       exact (hfinite β).mem_toFinset.mp hw'
     · intro h
-      exact mem_biUnion.mpr ⟨α, mem_univ α,
+      exact mem_biUnion.mpr ⟨α, S.mem_toFinset.mpr ⟨w, h⟩,
         mem_image.mpr ⟨w, (hfinite α).mem_toFinset.mpr h, rfl⟩⟩
-  have hPcard : #P ≤ Fintype.card F * L := by
+  have hPcard : #P ≤ N * L := by
     refine (card_biUnion_le_card_mul _ _ L fun α _ => card_image_le.trans (hcard α)).trans ?_
-    rw [card_univ]
+    exact Nat.mul_le_mul_right _ hS
   -- The triples of pairs that are not on a line.
   set U : (F × M) × (F × M) × (F × M) → M := fun τ =>
     defect τ.1.1 τ.2.1.1 τ.2.2.1 τ.1.2 τ.2.1.2 τ.2.2.2 with hU
   set Q : Finset ((F × M) × (F × M) × (F × M)) := (P ×ˢ P ×ˢ P).filter fun τ => U τ ≠ 0
     with hQ
-  have hQcard : #Q ≤ (Fintype.card F * L) ^ 3 := by
+  have hQcard : #Q ≤ (N * L) ^ 3 := by
     calc #Q ≤ #(P ×ˢ P ×ˢ P) := card_filter_le _ _
       _ = #P ^ 3 := by rw [card_product, card_product]; ring
-      _ ≤ (Fintype.card F * L) ^ 3 := Nat.pow_le_pow_left hPcard 3
+      _ ≤ (N * L) ^ 3 := Nat.pow_le_pow_left hPcard 3
   -- A triple is taken to zero by few sample points.
   have hfew : ∀ τ ∈ Q, #(Zt.filter fun z => φ z (U τ) = 0) ≤ E := by
     intro τ hτ
@@ -366,6 +367,25 @@ theorem card_mul_le_of_pretenders (enc : M →ₗ[F] ι → A) (V : Submodule F 
     _ = ∑ τ ∈ Q, #(Zt.filter fun z => φ z (U τ) = 0) := hswap
     _ ≤ ∑ _τ ∈ Q, E := sum_le_sum hfew
     _ = #Q * E := by rw [sum_const, smul_eq_mul]
-    _ ≤ (Fintype.card F * L) ^ 3 * E := Nat.mul_le_mul_right _ hQcard
+    _ ≤ (N * L) ^ 3 * E := Nat.mul_le_mul_right _ hQcard
+
+/-- **For most sample points, few challenges have a pretender with given evaluations** (the
+paper's Theorem 3.4). Suppose that each challenge has at most `L` pretenders, and that a
+message of `V` that is not zero is taken to zero by `φ z` for at most `E` of the sample points
+`z` of a set. Take sample points `z` of the set for each of which some `b₁`, `b₂` leave `T` or
+more challenges with a pretender that `φ z` takes to their line, with `T ≥ n - t + 2` for `n`
+positions. Then their number, times `T (T - 1) (T - (n - t) - 1)`, is at most
+`(|F| L)³ E`. -/
+theorem card_mul_le_of_pretenders (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+    (t : ℕ) {L : ℕ} (hlist : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.encard ≤ L)
+    (φ : Z → M →ₗ[F] B) (sample : Set Z) {E : ℕ}
+    (hevader : ∀ w ∈ V, w ≠ 0 → {z ∈ sample | φ z w = 0}.encard ≤ E)
+    {T : ℕ} (hT : Fintype.card ι - t + 2 ≤ T) (Zt : Finset Z)
+    (hZt : ∀ z ∈ Zt, z ∈ sample ∧ ∃ b₁ b₂ : B,
+      (T : ℕ∞) ≤ (consistent enc V u₁ u₂ t (φ z) b₁ b₂).encard) :
+    #Zt * ((T * T - T) * (T - (Fintype.card ι - t + 1)))
+      ≤ (Fintype.card F * L) ^ 3 * E := by
+  apply card_mul_le_of_support enc V u₁ u₂ t hlist _ φ sample hevader hT Zt hZt
+  exact (Set.encard_le_encard (Set.subset_univ _)).trans (by simp)
 
 end PQZcash.Coding

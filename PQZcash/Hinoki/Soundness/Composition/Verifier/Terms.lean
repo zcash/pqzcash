@@ -178,7 +178,8 @@ structure Counts where
   equations : ℕ
   /-- The number of rounds of the gate sumcheck. -/
   gateRounds : ℕ
-  /-- The degree of the gate sumcheck. -/
+  /-- Bound on the number of bad field samples in one gate round. This is
+  the degree times the multiplicity of the challenge map, one for Halo 2. -/
   gateDegree : ℕ
   /-- The number of products that are left to check after the gate sumcheck. -/
   products : ℕ
@@ -200,7 +201,7 @@ def Counts.ofKey? (key : Key) : Option Counts :=
     key.policy?.map fun policy =>
       { equations := key.relation.equations.size
         gateRounds := key.relation.gateRounds
-        gateDegree := key.relation.gateDegree
+        gateDegree := key.relation.gateBound
         products := key.relation.pallasLayout.products
         factors := key.relation.gateDegrees.sum
         grid := setup.grid

@@ -60,6 +60,7 @@ open Beep.Analysis
 structure Opened (O : blake3.Tables) (s : Schedule) (claim : RingSwitch.PackedClaim)
     (extended binding : List F128) (m : Messages) : Prop where
   shape : Shape s.policy s.first s.second binding m
+  nonzero : ∀ f ∈ m.folded.first, f.challenge ≠ 0
   first : FirstVerified O s.policy s.first claim.root m.folded.opening
   final : ∃ sent, sent.length = s.finalWords ∧
     m.folded.final = sent ++ List.replicate (2 ^ s.policy.finalLog - s.finalWords) 0
@@ -79,6 +80,11 @@ theorem of_exchange {s : Schedule} {claim : RingSwitch.PackedClaim} {extended bi
   obtain ⟨_, _, -, h⟩ := Step.of_result_bind h
   obtain ⟨batch, _, hbatchRead, h⟩ := Step.of_result_bind h
   obtain ⟨first, _, hfirstRead, h⟩ := Step.of_result_bind h
+  split at h
+  · obtain ⟨_, _, fail, -⟩ := Step.of_result_bind h
+    rw [result_refuseFor] at fail
+    cases fail
+  rename_i nonzero
   obtain ⟨roots, _, -, h⟩ := Step.of_result_bind h
   obtain ⟨pins, _, hpinsRead, h⟩ := Step.of_result_bind h
   obtain ⟨values, _, hvaluesRead, h⟩ := Step.of_result_bind h
@@ -112,7 +118,7 @@ theorem of_exchange {s : Schedule} {claim : RingSwitch.PackedClaim} {extended bi
   rw [List.length_map] at hlen
   have hr : rows.length = indices.length := by
     rw [hrebuilt, List.length_zipWith, List.length_map, hlen, Nat.min_self]
-  refine ⟨⟨?_, of_firstQueries hfirst, ⟨sent, of_fields hsent, rfl⟩,
+  refine ⟨⟨?_, by simpa using nonzero, of_firstQueries hfirst, ⟨sent, of_fields hsent, rfl⟩,
     by rw [← F128.mulFast_eq_mul]; simpa using equation, ?_, ?_, hauth⟩, by simpa using empty⟩
   · refine ⟨length_of_points hbatchRead, hfirstLen, ?_, length_of_points hpinsRead,
       of_fields hvaluesRead, length_of_points hjoinRead, hsecondLen, ?_⟩

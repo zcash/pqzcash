@@ -68,7 +68,7 @@ def gateSetsTest (key : Key) (layout : BitzLayout) (bits : ℕ → Bool)
         (Pallas.gateTables key.relation d.batch.equations
           (Pallas.selectionTables d.batch (Bitz.Join.slotValues key.relation bits))
           (Bitz.Join.slotValues key.relation bits))
-        d.result.fst.snd.toList) c
+        d.result.fst.snd.toList) (key.relation.gateCoordinate c)
 
 /-- **The test decides the set of a round of the gate sumcheck**, for every datum. -/
 theorem gateSetsTest_iff (key : Key) (layout : BitzLayout) (bits : ℕ → Bool)

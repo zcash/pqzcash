@@ -288,7 +288,7 @@ theorem gateRoundsBefore_sound {d : ℕ} (S : Sumcheck Fp d) (hS : S.IsSum) (pad
     claim.eval pads = S.claim []
       ∨ ∃ i < n, ∃ (state : Affine × Array Fp) (masked : Array Affine) (x : Fp),
         GateRoundRan r claim O e last (asked (gateRoundsBefore r claim n) O e) i state masked x
-          ∧ x ∈ agreeSet
+          ∧ r.gateCoordinate x ∈ agreeSet
             (Pallas.sentPolynomial (state.1.eval pads) (masked.toList.map (·.eval pads)))
             (S.poly state.2.toList) := by
   have hloop := result_forIn_cut (O := O)
@@ -296,7 +296,7 @@ theorem gateRoundsBefore_sound {d : ℕ} (S : Sumcheck Fp d) (hS : S.IsSum) (pad
       ∧ (b.1.eval pads = S.claim b.2.toList → claim.eval pads = S.claim []
         ∨ ∃ i < k, ∃ (state : Affine × Array Fp) (masked : Array Affine) (x : Fp),
           GateRoundRan r claim O e s (asked (gateRoundsBefore r claim n) O e) i state masked x
-            ∧ x ∈ agreeSet
+            ∧ r.gateCoordinate x ∈ agreeSet
               (Pallas.sentPolynomial (state.1.eval pads) (masked.toList.map (·.eval pads)))
               (S.poly state.2.toList)))
     (fun _ state => gateRound r state) (List.range' 0 n) ?_ ?_ h

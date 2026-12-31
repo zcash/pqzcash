@@ -105,25 +105,65 @@ def gateSets (key : Key) (layout : BitzLayout) (bits : ℕ → Bool)
     (d : PallasData ((Pallas.Affine × Array Fp) × Array Pallas.Affine)) : Set Fp :=
   {c | d.result.1.2.size < key.relation.gateRounds
     ∧ d.result.2.size ≤ key.relation.gateDegree
-    ∧ c ∈ gateRoundSetAt key.relation d.batch
+    ∧ key.relation.gateCoordinate c ∈ gateRoundSetAt key.relation d.batch
       (Pallas.selectionTables d.batch (Bitz.Join.slotValues key.relation bits))
       (Bitz.Join.slotValues key.relation bits) (Bitz.Bridge.pallasPad layout bits)
       d.result.1.1 d.result.1.2.toList d.result.2}
 
-/-- The set of a round has at most as many elements as the degree of the gate sumcheck. -/
+private theorem ncard_by_quotient (g : Fp → Fp) (q : Fp → ℕ) (s : Finset Fp) (k : ℕ)
+    (inj : Function.Injective (fun x => (g x, q x))) (upper : ∀ x, q x < k) :
+    {x | g x ∈ s}.ncard ≤ s.card * k := by
+  have sub : Set.MapsTo (fun x => (g x, q x)) {x | g x ∈ s}
+      (↑(s ×ˢ Finset.range k) : Set (Fp × ℕ)) := fun x hx =>
+    Finset.mem_product.mpr ⟨hx, Finset.mem_range.mpr (upper x)⟩
+  refine (Set.ncard_le_ncard_of_injOn _ sub inj.injOn (Finset.finite_toSet _)).trans ?_
+  rw [Set.ncard_coe_finset, Finset.card_product, Finset.card_range]
+
+/-- The gate challenge and the quotient discarded by the 126-bit
+projection determine the original field element. Count the preimages
+before applying the field-sampling bound shared with the other stages. -/
+theorem ncard_gate_preimage (r : Relation) (s : Finset Fp) :
+    {x | r.gateCoordinate x ∈ s}.ncard ≤ s.card * r.gateMultiplicity := by
+  classical
+  by_cases h : (r.upperLimbs && r.gateDegree ≤ 256) = true <;>
+    simp only [Relation.gateMultiplicity, Relation.gateCoordinate, h, ↓reduceIte, Bool.false_eq_true]
+  · let q := fun x : Fp => x.val / 2^126
+    let f := fun x : Fp => (((x.val % 2^126 : ℕ) : Fp) / 2^128, q x)
+    have inj : Function.Injective f := by
+      intro x y he
+      dsimp only [f] at he
+      have h := (Prod.mk.inj he).1
+      have scale : (2 : Fp)^128 ≠ 0 := pow_ne_zero _ (by decide)
+      have hc := (div_left_inj' scale).mp h
+      have hm := (ZMod.natCast_eq_natCast_iff' _ _ _).mp hc
+      have hx : x.val % 2^126 < PALLAS_BASE_CARD :=
+        lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+      have hy : y.val % 2^126 < PALLAS_BASE_CARD :=
+        lt_trans (Nat.mod_lt _ (by decide)) (by decide)
+      rw [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hm
+      have hq : x.val / 2^126 = y.val / 2^126 := (Prod.mk.inj he).2
+      apply ZMod.val_injective
+      omega
+    have upper : ∀ x : Fp, q x < 2^129 := fun x =>
+      (Nat.div_lt_iff_lt_mul (by decide)).mpr (lt_trans x.val_lt (by decide))
+    exact ncard_by_quotient (fun x => (((x.val % 2^126 : ℕ) : Fp) / 2^128)) q s _ inj upper
+  · simp
+
+/-- Bound the exceptional raw samples, including the upper-limb projection. -/
 theorem ncard_gateSets_le (key : Key) (layout : BitzLayout) (bits : ℕ → Bool)
     (d : PallasData ((Pallas.Affine × Array Fp) × Array Pallas.Affine)) :
-    (gateSets key layout bits d).ncard ≤ key.relation.gateDegree := by
+    (gateSets key layout bits d).ncard ≤ key.relation.gateBound := by
   by_cases hsize : d.result.1.2.size < key.relation.gateRounds
       ∧ d.result.2.size ≤ key.relation.gateDegree
   · have hset : gateSets key layout bits d
-        = ↑(gateRoundSetAt key.relation d.batch
+        = {c | key.relation.gateCoordinate c ∈ gateRoundSetAt key.relation d.batch
           (Pallas.selectionTables d.batch (Bitz.Join.slotValues key.relation bits))
           (Bitz.Join.slotValues key.relation bits) (Bitz.Bridge.pallasPad layout bits)
-          d.result.1.1 d.result.1.2.toList d.result.2) := by
+          d.result.1.1 d.result.1.2.toList d.result.2} := by
       ext c
       exact ⟨fun h => h.2.2, fun h => ⟨hsize.1, hsize.2, h⟩⟩
-    rw [hset, Set.ncard_coe_finset]
+    rw [hset]
+    refine (ncard_gate_preimage _ _).trans (Nat.mul_le_mul_right _ ?_)
     exact card_gateRoundSetAt_le _ _ _ _ _ _ (by rw [Array.length_toList]; exact hsize.1)
       hsize.2
   · have hempty : gateSets key layout bits d = ∅ :=

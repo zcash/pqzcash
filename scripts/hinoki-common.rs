@@ -202,6 +202,7 @@ fn export_key(name: &str, key: &HinokiKey) {
     out.put(&key.key_digest());
     out.put(&key.circuit_digest());
     out.put(&[key.shape.log_rows() as u8, key.shape.log_bits() as u8]);
+    assert_eq!(key.beep.fold_raise(), 0);
     out.put(&key.beep.frame());
     // The compiler chooses the order. Lean reconstructs every reference
     // to this table from the full field elements in the relation.
@@ -219,6 +220,8 @@ fn export(name: &str, key: HinokiKey, instance: &[&[Fp]]) {
     let bytes = check_stored_proof(&key, &file, instance, || unreachable!());
     // The Lean driver checks these same cases and their rejection stages.
     assert!(HinokiProof::from_bytes(&key, &bytes[..bytes.len() - 1]).is_none());
+    let seeded = [&bytes[..32], &[0; 32], &bytes[32..]].concat();
+    assert!(HinokiProof::from_bytes(&key, &seeded).is_none());
     let mut extra = bytes.clone();
     extra.push(0);
     assert!(HinokiProof::from_bytes(&key, &extra).is_none());
@@ -237,10 +240,11 @@ fn export(name: &str, key: HinokiKey, instance: &[&[Fp]]) {
 #[test]
 fn export_known_answers() {
     let shape = InstanceShape::unbounded([3]);
-    export_key(
-        "product_gate",
-        &key(4, &StaticCircuit, shape, BinaryCircuit::default()),
-    );
+    let mut product = key(4, &StaticCircuit, shape, BinaryCircuit::default());
+    export_key("product_gate", &product);
+    let dir = PathBuf::from(std::env::var_os("HINOKI_OUT").unwrap());
+    product.beep = product.beep.with_fold_raise(16).unwrap();
+    fs::write(dir.join("product_gate.raised"), product.key_digest()).unwrap();
     let (cells, public, _) = valid_words();
     assert_eq!(public, [Fp::from(77)]);
     let shape = InstanceShape::new([[InstanceValue::Unsigned(8)]]);

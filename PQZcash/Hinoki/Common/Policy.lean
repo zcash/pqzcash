@@ -2,7 +2,8 @@ module
 
 public import PQZcash.Hinoki.Common.Suite
 public import PQZcash.Hinoki.Key
-public import PQZcash.Hinoki.Beep.Mask
+public import PQZcash.Hinoki.Common.Fixed
+public import PQZcash.Hinoki.Common.FoldSchedule
 
 @[expose] public section
 
@@ -11,22 +12,12 @@ public import PQZcash.Hinoki.Beep.Mask
 
 The frame of this profile starts with three flag bits. Only the occupied
 prefix of the message contributes to the dimension at each BEEP level.
-See `crates/hinoki/src/pcs/beep/mod.rs` and `compact_mask.rs`.
+See `crates/hinoki/src/pcs/beep/mod.rs` and `fixed_mask.rs`.
 -/
 
 namespace PQZcash.Hinoki.Common
 
 open Beep CompPoly.Bytes CompPoly.DelimitedCodec
-
-def pads : ℕ := 3072
-
-def lanes (p : Policy) : ℕ := 2 ^ (p.first.lanesLog + p.second.lanesLog)
-
-/-- The pads and complete blocks of masked data precede the zero suffix. -/
-def occupied (p : Policy) : ℕ := pads + nextMultiple p.dataWords (lanes p)
-
-def maskLayout (p : Policy) : Mask.Layout :=
-  ⟨p.dataWords, occupied p, lanes p, pads⟩
 
 def frame (p : Policy) : Vector UInt8 6 :=
   p.frame.set 0 (p.frame[0] ||| 0x20)
@@ -43,8 +34,8 @@ def schedule (p : Policy) : Schedule :=
   let dim := occupied p / 2 ^ p.first.lanesLog
   let finalWords := occupied p / lanes p
   { policy := p
-    first := securityAt (p.first.code p.packedLog) dim (p.slackLogs.map (·.first)) p.queryWork
-    second := securityAt (p.second.code p.secondLog) finalWords
+    first := levelSecurity (p.first.code p.packedLog) dim (p.slackLogs.map (·.first)) p.queryWork
+    second := levelSecurity (p.second.code p.secondLog) finalWords
       (p.slackLogs.map (·.second)) p.queryWork
     finalWords := finalWords }
 
@@ -81,8 +72,8 @@ def schedule? (logWords dataWords : ℕ) (bytes : Vector UInt8 6) : Option Sched
   let s := schedule p
   guard (s.first.bindingSamples log ≤ 2 ∧ s.first.queries ≤ s.first.positions
     ∧ s.second.queries ≤ s.second.positions)
-  guard (divCeil dataWords (lanes p) ≤ pads - divCeil pads (lanes p)
-    ∧ s.views + 2 ^ p.first.lanesLog ≤ pads)
+  guard (Fixed.Fits p
+    ∧ s.views + 2 ^ p.first.lanesLog ≤ Fixed.padCount p)
   return s
 
 /-- The policy and proof shape are derived from the same grid and masks. -/
@@ -92,6 +83,7 @@ structure Parameters where
   shape : ProofShape
 
 def parameters? (key : Key) : Option Parameters := do
+  guard key.relation.upperLimbs
   let layout ← key.bitz?
   let masks := BinaryMasks.ofLayout layout key.relation.binaryArity
   let s ← schedule? layout.grid.logWords masks.committedWords key.frame
@@ -101,13 +93,39 @@ def parameters? (key : Key) : Option Parameters := do
                       reduction := lengths.reduction
                       opening := s.lengths lengths.openingPrefix } }
 
-/-- The v2 key digest, given the compiled circuit digest. The S1 fixture
+def bridgeTag := "Halo2 BitZ masked BEEP bridge v2".toUTF8.toList
+def pallasTag := "masked Pallas circuit reduction v2-upper-limb".toUTF8.toList
+
+def dktTag : List UInt8 := "beep-dkt26-v1".toUTF8.toList
+
+/-- An explicit first-level raise is permitted only within the range
+already covered by the lossless search. It changes the digest and binding
+transcript, while leaving sample counts, work and proof shape unchanged. -/
+def Schedule.permitsRaise (s : Schedule) (rows : ℕ) : Bool :=
+  if rows = 0 then true else
+  match s.policy.slackLogs with
+  | none => false
+  | some logs =>
+    let p := s.policy
+    let code := p.first.code p.packedLog
+    let dim := occupied p / 2 ^ p.first.lanesLog
+    let t := johnsonAt code dim logs.first
+    decide (rows ≤ 1024 ∧ rows ≤ lossless code t.outside (129 - p.queryWork) s.first.queries)
+
+def policySuffix (p : Policy) (rows : ℕ) : List (List UInt8) :=
+  (if rows = 0 then [] else
+    ["Halo2 BEEP fold agreement raise v1".toUTF8.toList, encodeU64 rows]) ++
+  (if p.slackLogs.isSome then [dktTag] else [])
+
+/-- The v3 key digest, given the compiled circuit digest. The S1 fixture
 loader computes the latter with `Common.circuitDigest?`. -/
-def keyDigest (key : Key) (p : Policy) : Digest :=
+def keyDigest (key : Key) (p : Policy) (foldRaise : ℕ := 0) : Digest :=
   let slack := p.slackLogs.getD ⟨8, 8⟩
-  domain "zcash/halo2-hinoki/key/v2" (encodeU64 key.domain.length ++ key.domain
+  domain "zcash/halo2-hinoki/key/v3" (encodeU64 bridgeTag.length ++ bridgeTag
+    ++ encodeU64 pallasTag.length ++ pallasTag ++ encodeU64 key.domain.length ++ key.domain
     ++ key.circuitDigest.toList ++ [key.logRows.toUInt8, key.logBits.toUInt8]
     ++ (frame p).toList ++ encodeU64 p.dataWords ++ encodeU64 128 ++ encodeU64 128
-    ++ toListLE 4 8 ++ encodeU64 2 ++ [slack.first.toUInt8, slack.second.toUInt8] ++ toListLE 4 10)
+    ++ toListLE 4 8 ++ encodeU64 2 ++ [slack.first.toUInt8, slack.second.toUInt8]
+    ++ (policySuffix p foldRaise).flatten ++ toListLE 4 10)
 
 end PQZcash.Hinoki.Common

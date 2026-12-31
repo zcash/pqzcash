@@ -78,11 +78,67 @@ theorem pending_sample (t : Transcript) (ht : t.Valid) {n : ℕ} (h : 0 < n) (hn
       List.drop_eq_nil_of_le (by simp), encodeU64, ofListLE_toListLE_of_lt (by exact hn)]
     simp [h.ne']
 
+namespace Wire
+
+open Transcript (Entry)
+
+theorem read_step (e : Entry) (h : e.payload.length < 2 ^ 64)
+    (rest : List UInt8) (fuel : ℕ) (rev : History) :
+    read (fuel + 1) (e.bytes ++ rest) rev = read fuel rest (e :: rev) := by
+  have ht : ∀ xs, (encodeU64 e.payload.length ++ xs).take 8 = encodeU64 e.payload.length :=
+    fun _ => List.take_left' (length_encodeU64 _)
+  have hd : ∀ xs, (encodeU64 e.payload.length ++ xs).drop 8 = xs :=
+    fun _ => List.drop_left' (length_encodeU64 _)
+  have complete : (e.tag == 1 && (e.payload ++ rest).isEmpty && e.payload.length != 0) = false := by
+    by_cases he : e.payload = [] <;> simp [he]
+  rw [Entry.bytes, List.cons_append, List.append_assoc, read, ht, hd,
+    encodeU64, ofListLE_toListLE_of_lt (by exact h)]
+  simp only [complete, Bool.false_eq_true, ↓reduceIte, List.take_left, List.drop_left]
+  cases e <;> rfl
+
+theorem read_history (history : History) (valid : ∀ e ∈ history, e.payload.length < 2 ^ 64)
+    (rest : List UInt8) (rev : History) (fuel : ℕ) (enough : history.length ≤ fuel) :
+    read fuel (Transcript.encode history ++ rest) rev =
+      read (fuel - history.length) rest (history.reverse ++ rev) := by
+  induction history generalizing fuel rev with
+  | nil => simp [Transcript.encode]
+  | cons e history ih =>
+    cases fuel with
+    | zero => simp at enough
+    | succ fuel =>
+      rw [List.forall_mem_cons] at valid
+      rw [Transcript.encode, List.flatMap_cons, List.append_assoc, read_step e valid.1,
+        List.length_cons, Nat.succ_sub_succ_eq_sub]
+      simpa [Transcript.encode] using ih valid.2 (e :: rev) fuel (by simpa using enough)
+
+theorem read_digest (t : Transcript) (ht : t.Valid) :
+    read t.digestQuery.2.length t.digestQuery.2 [] = (t.history, none) := by
+  have h := read_history t.history ht [] [] _ (history_length_le _)
+  simp only [List.append_nil] at h
+  rw [Transcript.digestQuery, h]
+  cases (Transcript.encode t.history).length - t.history.length <;> simp [read]
+
+theorem read_sample (t : Transcript) (ht : t.Valid) {n : ℕ} (h : 0 < n) (hn : n < 2 ^ 64) :
+    read (t.sampleQuery n).2.length (t.sampleQuery n).2 [] = (t.history, some n) := by
+  have hlen := history_length_le t.history
+  simp only [Transcript.sampleQuery, List.length_append, Transcript.length_samplePrefix]
+  rw [read_history t.history ht _ _ _ (by omega)]
+  generalize heq : (Transcript.encode t.history).length + 9 - t.history.length = k
+  cases k with
+  | zero => omega
+  | succ k =>
+    rw [Transcript.samplePrefix, read, List.take_of_length_le (by simp),
+      List.drop_eq_nil_of_le (by simp), encodeU64, ofListLE_toListLE_of_lt (by exact hn)]
+    simp [h.ne']
+
+end Wire
+
 /-- Policy parsing always uses the same counts as the verifier's schedule. -/
 theorem schedule_of_parameters {key : Key} {params : Parameters}
     (h : parameters? key = some params) :
     params.schedule = schedule params.schedule.policy := by
   unfold parameters? at h
+  obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨layout, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
@@ -99,16 +155,11 @@ theorem schedule_of_parameters {key : Key} {params : Parameters}
 theorem occupied_le_of_extend {p : Policy} {claim : RingSwitch.PackedClaim} {weights : List F128}
     (h : extend p claim = .ok weights) : occupied p ≤ 2 ^ p.packedLog := by
   unfold extend at h
-  cases he : Mask.extend F128.mulFast (maskLayout p) (mixer claim.mixerSeed) bounds.scales
-      claim.weights with
-  | error err => rw [he] at h; cases h
-  | ok w =>
-    rw [he] at h
-    have hw : w.size = occupied p := Mask.size_extend he
-    simp only [Bind.bind, Except.bind] at h
-    split at h
-    · cases h
-    · omega
+  split at h
+  · cases h
+  rename_i ok
+  have fits : Fixed.Fits p := not_not.mp (not_or.mp ok).1
+  exact fits.2.2.1
 
 /-- No accepted opening transmits more words than the final message holds. -/
 theorem finalWords_le {key : Key} {params : Parameters} {claim : RingSwitch.PackedClaim}
@@ -139,49 +190,56 @@ theorem dot_extend {p : Policy} {claim : RingSwitch.PackedClaim} {extended : Lis
     (h : extend p claim = .ok extended) (message : List F128)
     (hlen : message.length = 2 ^ p.packedLog) :
     extended.length = 2 ^ p.packedLog ∧
-    ∃ mixes, Mask.visit (maskLayout p) (mixer claim.mixerSeed) bounds.scales = .ok mixes ∧
-      dot (· * ·) extended message = dot (· * ·) claim.weights.toList
-        ((List.range p.dataWords).map (Mask.unmask (maskLayout p) mixes (message.take (occupied p)))) := by
+    dot (· * ·) extended message = dot (· * ·) claim.weights.toList (Fixed.unmasked p message) := by
+  have fits := occupied_le_of_extend h
   unfold extend at h
-  rw [F128.mulFast_eq_mul] at h
-  cases he : Mask.extend (· * ·) (maskLayout p) (mixer claim.mixerSeed) bounds.scales
-      claim.weights with
+  split at h
+  · cases h
+  rename_i ok
+  have hw : ¬ occupied p < p.dataWords := fun h => ok (.inr (.inl h))
+  have hs : ¬ claim.weights.size < p.dataWords := fun h => ok (.inr (.inr (.inl h)))
+  have hdata : (claim.weights.extract 0 p.dataWords).size = p.dataWords := by
+    rw [Array.size_extract]; omega
+  rw [F128.mulFast_eq_mul, Except.ok.injEq] at h
+  subst extended
+  have ht : (message.take (occupied p)).length = occupied p := by rw [List.length_take]; omega
+  have size : (Mask.spreadWeights (· * ·) (maskLayout p)
+      (claim.weights.extract 0 p.dataWords) (Fixed.copies p)).toList.length = occupied p := by
+    rw [Array.length_toList, Mask.size_spreadWeights, hdata]
+    change occupied p - p.dataWords + p.dataWords = _
+    omega
+  refine ⟨by rw [List.length_append, size, List.length_replicate]; omega, ?_⟩
+  conv_lhs => rhs; rw [← List.take_append_drop (occupied p) message]
+  rw [dot_append (size.trans ht.symm), dot_zero_suffix, add_zero,
+    Mask.dot_spreadWeights _ _ _ _ (by
+      rw [ht, hdata]; change occupied p ≤ occupied p - p.dataWords + p.dataWords; omega),
+    hdata, show (claim.weights.extract 0 p.dataWords).toList = claim.weights.toList.take p.dataWords by
+      simp [Array.toList_extract], Mask.dot_take_left (by simp)]
+  rfl
+
+theorem run_of_verify {key : Key} {inputs : List (List CompElliptic.Fields.Pasta.Fp)}
+    {bytes : List UInt8} {foldRaise : ℕ} (h : verify key inputs bytes foldRaise = true) :
+    (run key inputs bytes).runTables (tables key inputs bytes foldRaise).get = .ok () := by
+  unfold verify at h
+  replace h := (Bool.and_eq_true _ _ |>.mp h).2
+  cases he : (run key inputs bytes).runTables (tables key inputs bytes foldRaise).get with
   | error err => rw [he] at h; cases h
-  | ok weights =>
-    rw [he] at h
-    have hw : weights.size = occupied p := Mask.size_extend he
-    simp only [Bind.bind, Except.bind] at h
-    split at h
-    · cases h
-    rename_i hsize
-    change Except.ok _ = Except.ok extended at h
-    rw [Except.ok.injEq] at h
-    subst extended
-    refine ⟨by simp; omega, ?_⟩
-    have htake : (message.take (occupied p)).length = occupied p := by
-      rw [List.length_take]; omega
-    obtain ⟨mixes, hvisit, hdot⟩ := Mask.dot_extend he (message.take (occupied p)) htake
-    refine ⟨mixes, hvisit, ?_⟩
-    conv_lhs => rhs; rw [← List.take_append_drop (occupied p) message]
-    rw [dot_append (by simpa [hw] using htake.symm), dot_zero_suffix, add_zero]
-    exact hdot
+  | ok value => rfl
 
 theorem of_verify {key : Key} {inputs : List (List CompElliptic.Fields.Pasta.Fp)}
-    {bytes : List UInt8} (h : verify key inputs bytes = true) :
-    ∃ params proof, parameters? key = some params ∧ bytes = proof.encode ∧
+    {bytes : List UInt8} {foldRaise : ℕ} (h : verify key inputs bytes foldRaise = true) :
+    ∃ params proof, parameters? key = some params ∧ bytes = encodeProof proof ∧
       proof.HasShape params.shape ∧ proof.Encodable ∧
-      (check key params inputs proof).runTables tables = .ok () := by
-  unfold verify run at h
+      (check key params inputs proof).runTables (tables key inputs bytes foldRaise).get = .ok () := by
+  replace h := run_of_verify h
+  unfold run at h
   split at h
   · cases h
   · rename_i params hp
     split at h
     · cases h
     · rename_i proof hd
-      obtain ⟨hb, hs, he⟩ := Proof.eq_encode_of_decode? hd
-      refine ⟨params, proof, hp, hb, hs, he, ?_⟩
-      cases hc : (check key params inputs proof).runTables tables with
-      | error err => rw [hc] at h; cases h
-      | ok value => rfl
+      obtain ⟨hb, _, hs, he⟩ := of_decodeProof hd
+      exact ⟨params, proof, hp, hb, hs, he, h⟩
 
 end PQZcash.Hinoki.Common

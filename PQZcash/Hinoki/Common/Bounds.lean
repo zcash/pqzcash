@@ -47,17 +47,17 @@ theorem bindingAndTreeError_eq (s : Schedule) (q : ℕ) :
 
 /-- Check the actual row counts, all per-round ratios including work, and
 the binding and tree contribution at a budget of 2^64 queries. -/
-def Schedule.profile (s : Schedule) : ℕ × ℕ × ℕ × Bool × Bool :=
-  (s.first.queries, s.second.queries, (rounds s.policy).length, s.checkRounds 128,
+def Schedule.profile (bits : ℕ) (s : Schedule) : ℕ × ℕ × ℕ × Bool × Bool :=
+  (s.first.queries, s.second.queries, (rounds s.policy).length, s.checkRounds bits,
     decide (s.bindingAndTreeNumerator (2 ^ 64) ≤ 2 ^ 130))
 
 theorem compact_error_bound :
-    (schedule? 15 29076 #v[0xef, 18, 4, 0x76, 3, 0x38]).map Schedule.profile =
+    (schedule? 15 29076 #v[0xef, 18, 4, 0x76, 3, 0x38]).map (Schedule.profile 123) =
       some (37, 28, 27, true, true) := by
   decide +kernel
 
 theorem default_error_bound :
-    (schedule? 16 33427 #v[0xf0, 18, 4, 6, 4, 7]).map Schedule.profile =
+    (schedule? 16 33427 #v[0xf0, 18, 4, 6, 4, 7]).map (Schedule.profile 128) =
       some (39, 34, 30, true, true) := by
   decide +kernel
 

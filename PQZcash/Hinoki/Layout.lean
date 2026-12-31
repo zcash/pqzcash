@@ -102,6 +102,13 @@ def gateDegree (r : Relation) : ℕ :=
   let degree := (r.gateGroups.map (·.degree)).foldl max 2
   if r.selections.isEmpty then degree else max degree 3
 
+/-- An upper-limb round uses the low 126 bits. A residue has at most
+this many preimages in the base field. -/
+def gateMultiplicity (r : Relation) : ℕ :=
+  if r.upperLimbs && r.gateDegree ≤ 256 then 2 ^ 129 else 1
+
+def gateBound (r : Relation) : ℕ := r.gateDegree * r.gateMultiplicity
+
 /-- **The degree of the gate sumcheck, as halo2 computes it** (`Layout::new`,
 `proof/reductions/pallas_gate_sumcheck/mod.rs:119-138`), line for line:
 

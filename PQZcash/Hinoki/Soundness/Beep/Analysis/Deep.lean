@@ -348,20 +348,19 @@ theorem deepSet_subset (K : ℕ) (u : s.Word) (row : F128 → List F128)
 
 variable {s}
 
-/-- **The set of a fold's points is small** (the paper's `κ₁`). With rows that are a zero
-evader on the folded messages of `2 ^ log` words, at most
-`(2 ^ 128 L)³ (2 ^ log - 1) ^ m / (b + 1)²` lists of `m` points leave, for some evaluations, more
-than `b + 1` challenges with a pretender that has the evaluations: `L` is the level's list
-bound and `b` its positions outside the threshold. -/
-theorem Valid.encard_pointsSet_le (h : s.Valid) {K log : ℕ} (u : s.Word)
+/-- The bound with a separate count of the challenges that can have
+a pretender. This isolates the coding assumption from the zero evader. -/
+theorem Valid.encard_pointsSet_le_of_support (h : s.Valid) {K log : ℕ} (u : s.Word)
     {row : F128 → List F128} (hevader : ZeroEvader row log)
-    (hK : 2 ^ s.rank * K = 2 ^ log) (m : ℕ) :
+    (hK : 2 ^ s.rank * K = 2 ^ log) (m : ℕ) {N : ℕ}
+    (hsupport : {α | ∃ c, PQZcash.Coding.Pretender (s.encLinear K) (sequences (2 ^ s.rank * K))
+      (s.evenLanes K u) (s.oddLanes K u) s.agreement α c}.encard ≤ N) :
     (s.pointsSet K u row m).encard
-      ≤ (((2 ^ 128 * s.bound) ^ 3 * (2 ^ log - 1) ^ m / (s.outside + 1) ^ 2 : ℕ) : ℕ∞) := by
+      ≤ (((N * s.bound) ^ 3 * (2 ^ log - 1) ^ m / (s.outside + 1) ^ 2 : ℕ) : ℕ∞) := by
   classical
   refine encard_le_of_forall_finset fun Zt hZt => ?_
-  have hcount := card_mul_le_of_pretenders (s.encLinear K) (sequences (2 ^ s.rank * K))
-    (s.evenLanes K u) (s.oddLanes K u) s.agreement (h.encard_pretenders_le K u)
+  have hcount := card_mul_le_of_support (s.encLinear K) (sequences (2 ^ s.rank * K))
+    (s.evenLanes K u) (s.oddLanes K u) s.agreement (h.encard_pretenders_le K u) hsupport
     (fun z => samples row (2 ^ s.rank * K) z) {z : List F128 | z.length = m}
     (E := (2 ^ log - 1) ^ m)
     (fun c hc hne => by
@@ -377,7 +376,7 @@ theorem Valid.encard_pointsSet_le (h : s.Valid) {K log : ℕ} (u : s.Word)
       obtain ⟨hlength, evaluations, hlarge⟩ := hZt hz
       exact ⟨hlength, evenEvaluations evaluations, oddEvaluations evaluations,
         hlarge.trans (Set.encard_le_encard (s.deepSet_subset K u row z evaluations))⟩)
-  rw [Fintype.card_fin, F128.card] at hcount
+  rw [Fintype.card_fin] at hcount
   rw [Nat.le_div_iff_mul_le (by positivity)]
   have hsub : s.code.positions - s.agreement + 1 ≤ s.outside + 1 := by
     have : s.agreement = s.code.positions - s.outside := rfl
@@ -397,6 +396,19 @@ theorem Valid.encard_pointsSet_le (h : s.Valid) {K log : ℕ} (u : s.Word)
           * (s.outside + 2 - (s.code.positions - s.agreement + 1)) :=
           Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) hone
   exact (Nat.mul_le_mul_left _ hfactor).trans hcount
+
+/-- **The set of a fold's points is small** (the paper's `κ₁`). With rows that are a zero
+evader on the folded messages of `2 ^ log` words, at most
+`(2 ^ 128 L)³ (2 ^ log - 1) ^ m / (b + 1)²` lists of `m` points leave, for some evaluations, more
+than `b + 1` challenges with a pretender that has the evaluations: `L` is the level's list
+bound and `b` its positions outside the threshold. -/
+theorem Valid.encard_pointsSet_le (h : s.Valid) {K log : ℕ} (u : s.Word)
+    {row : F128 → List F128} (hevader : ZeroEvader row log)
+    (hK : 2 ^ s.rank * K = 2 ^ log) (m : ℕ) :
+    (s.pointsSet K u row m).encard
+      ≤ (((2 ^ 128 * s.bound) ^ 3 * (2 ^ log - 1) ^ m / (s.outside + 1) ^ 2 : ℕ) : ℕ∞) := by
+  refine h.encard_pointsSet_le_of_support u hevader hK m ?_
+  exact (Set.encard_le_encard (Set.subset_univ _)).trans (by simp [F128.card])
 
 end Setting
 

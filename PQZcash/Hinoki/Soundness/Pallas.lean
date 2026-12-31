@@ -767,7 +767,8 @@ round and the challenges with its own. -/
 def gateRound (r : Relation) (state : Affine × Array Fp) :
     Pallas.Step (ForInStep (Affine × Array Fp)) :=
   gateMessages r >>= fun masked =>
-    Pallas.grind >>= fun coordinate =>
+    Pallas.grind >>= fun raw =>
+      let coordinate := r.gateCoordinate raw
       (forIn (List.drop 1 masked.toList)
           ((state.1.scale coordinate).addScaled (masked[0]?.getD (Affine.public 0))
             (1 - 2 * coordinate), coordinate * coordinate)
@@ -831,7 +832,7 @@ theorem of_gateRound {e last : Exchange} {state : Affine × Array Fp}
     ∃ (masked : Array Affine) (mid : Exchange) (x : Fp),
       (gateMessages r).result O e = .ok (masked, mid)
         ∧ Pallas.grind.result O mid = .ok (x, last)
-        ∧ res = .yield (Pallas.roundClaim state.1 masked x, state.2.push x) := by
+        ∧ res = .yield (Pallas.roundClaim state.1 masked (r.gateCoordinate x), state.2.push (r.gateCoordinate x)) := by
   unfold gateRound at h
   obtain ⟨masked, s1, hmessages, h⟩ := Step.of_result_bind h
   obtain ⟨x, s2, hgrind, h⟩ := Step.of_result_bind h

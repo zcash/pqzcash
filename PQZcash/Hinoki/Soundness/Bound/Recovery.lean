@@ -100,7 +100,7 @@ theorem Counts.ofKey?_eq_some {key : Key} {setup : RingSwitch.Setup} {policy : B
     Counts.ofKey? key = some
       { equations := key.relation.equations.size
         gateRounds := key.relation.gateRounds
-        gateDegree := key.relation.gateDegree
+        gateDegree := key.relation.gateBound
         products := key.relation.pallasLayout.products
         factors := key.relation.gateDegrees.sum
         grid := setup.grid
@@ -161,7 +161,7 @@ theorem ofKey?_eq {key : Key} {setup : RingSwitch.Setup} {c : RingSwitch.Circuit
     (hcircuit : setup.circuit = some c) (hgates : c.gates = 1049872)
     (hproducts : c.products = 777994) (hplaced : c.placement.isSome = true)
     (hequations : key.relation.equations.size = 26696)
-    (hrounds : key.relation.gateRounds = 15) (hdegree : key.relation.gateDegree = 5)
+    (hrounds : key.relation.gateRounds = 15) (hdegree : key.relation.gateBound = 5)
     (hleft : key.relation.pallasLayout.products = 12)
     (hfactors : key.relation.gateDegrees.sum = 17) :
     Counts.ofKey? key = some counts := by

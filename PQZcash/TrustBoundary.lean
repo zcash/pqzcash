@@ -933,6 +933,19 @@ assert_axioms PQZcash.Hinoki.Key.runTables_verify
 assert_computable PQZcash.Hinoki.Common.verify +choice
 assert_computable PQZcash.Hinoki.Common.keyDigest
 assert_computable PQZcash.Hinoki.Common.circuitDigest? +choice
+assert_axioms PQZcash.Hinoki.Common.Fixed.home_bounds
+assert_axioms PQZcash.Hinoki.Common.Fixed.home_injective
+assert_axioms PQZcash.Hinoki.Common.Fixed.group_home
+assert_axioms PQZcash.Hinoki.Common.of_decodeProof
+assert_axioms PQZcash.Hinoki.Common.decodeProof_encode
+assert_axioms PQZcash.Hinoki.Common.Accepted.seedless
+assert_axioms PQZcash.Hinoki.Common.dkt26_interleaved
+assert_axioms PQZcash.Hinoki.Common.support_of_ranges
+assert_axioms PQZcash.Hinoki.Common.ExceptionalSupport.points
+assert_axioms PQZcash.Hinoki.Common.support_default
+assert_axioms PQZcash.Hinoki.Composition.ncard_gate_preimage
+assert_axioms PQZcash.Hinoki.Common.Wire.read_digest
+assert_axioms PQZcash.Hinoki.Common.Wire.read_sample
 assert_axioms PQZcash.Hinoki.Common.pending_digest
 assert_axioms PQZcash.Hinoki.Common.pending_sample
 assert_axioms PQZcash.Hinoki.Common.dot_extend

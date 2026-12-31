@@ -35,15 +35,40 @@ open CompPoly.Bytes PQZcash.Hash.Blake2s
   (toListLE 32 0xd6e538eec69ab4715f111c3fdab718a94fe48dedab3dd8fa339caf66e19530ac).reverse ++
   (toListLE 32 0x7aedf60ba28aeae4151d85ce7eb26a1b9ccd7b0aca2e85405024700e4233c393).reverse
 
+-- Pinned layouts from pcs/beep/fixed_mask.rs and both sides of block 88.
+private def layout (words fold : ℕ) : Beep.Policy :=
+  ⟨17, ⟨4, 6⟩, ⟨fold, 8⟩, 18, none, words⟩
+
+#guard [(61776, 4, 1382), (100352, 4, 1532), (3700, 3, 232), (125201, 3, 1427)].all
+  fun (words, fold, count) =>
+    let p := layout words fold
+    decide (Fixed.Fits p) && Fixed.copied p == count
+#guard [3, 4].all fun fold =>
+  let width := 2 ^ (4 + fold)
+  let boundary := 88 * width - pads
+  let p := layout (boundary + 1) fold
+  Fixed.group p (boundary - 1) == boundary / 16 - 1 &&
+    Fixed.group p boundary == boundary / 16 &&
+    Fixed.group p (boundary + width - 1) == boundary / 16 &&
+    Fixed.group p (boundary + width) == boundary / 16 + 1
+
 -- The two compact profiles in pcs/beep/mod.rs, including the slack
 -- nibbles, sibling bounds and fixed cost of the second tree's salts.
 #guard (schedule? 16 33427 #v[0xf0, 18, 4, 6, 4, 7]).any fun s =>
   (s.first.queries, s.second.queries, s.views) == (39, 34, 1383)
 #guard (schedule? 15 29076 #v[0xef, 18, 4, 0x76, 3, 0x38]).any fun s =>
   let lens := s.lengths 0
-  (s.first.queries, s.second.queries, s.views) == (37, 28, 1132) &&
-    (lens.fixed, lens.minHashes, lens.maxHashes) == (19152, 27, 746)
+  (s.first.queries, s.second.queries, s.views) == (37, 28, 1096) &&
+    (lens.fixed, lens.minHashes, lens.maxHashes) == (18576, 27, 746)
 #guard (schedule? 15 29076 #v[0xcf, 18, 4, 0x76, 3, 0x38]).isNone
+
+-- The first level can spend spare agreement only up to the next query.
+#guard (schedule? 17 98975 #v[0xf1, 18, 4, 0x76, 4, 0x38]).any fun s =>
+  s.permitsRaise 80 && !s.permitsRaise 81 && (s.first.foldWork, s.second.foldWork) == (15, 12)
+#guard (schedule? 17 99500 #v[0xf1, 18, 4, 0x76, 4, 0x38]).any fun s =>
+  s.permitsRaise 22 && !s.permitsRaise 64
+#guard (schedule? 16 33427 #v[0xf0, 18, 4, 6, 4, 7]).any fun s =>
+  s.permitsRaise 0 && !s.permitsRaise 1
 
 def load (path : System.FilePath) : IO Key := do
   let bytes ← IO.FS.readBinFile path
@@ -60,7 +85,7 @@ def load (path : System.FilePath) : IO Key := do
       circuitDigest := digest
       logRows := bytes[64]!.toNat, logBits := bytes[65]!.toNat
       frame := Vector.ofFn fun i => bytes[66 + i.val]!
-      relation := relation }
+      relation := { relation with upperLimbs := true } }
   let some params := parameters? key | throw <| IO.userError "invalid S1 parameters"
   unless key.soundnessConditions do throw <| IO.userError "key fails the reduction hypotheses"
   unless (keyDigest key params.schedule.policy).toList == (bytes.extract 0 32).toList do
@@ -94,18 +119,19 @@ def checkedKey (directory : System.FilePath) (name : String) (bits : ℕ) : IO K
   let key ← load (directory / s!"{name}.key")
   unless checkKey key bits do
     throw <| IO.userError s!"{name} failed the soundness check for {bits} bits"
-  IO.println s!"{name} soundness bound 2^-{bits} at 2^64 total queries"
+  IO.println s!"{name} conditional soundness bound 2^-{bits} at 2^64 total queries"
   return key
 
 def compare (directory : System.FilePath) (name : String) (bits : ℕ)
     (inputs : List (List CompElliptic.Fields.Pasta.Fp)) : IO Unit := do
   let key ← checkedKey directory name bits
   let proof ← IO.FS.readBinFile (directory / s!"{name}.proof")
-  match (Common.run key inputs proof.toList).runTables tables with
-  | .ok _ => IO.println s!"{name} accepted ({proof.size} bytes)"
-  | .error why => throw <| IO.userError s!"{name} failed at {describe why}"
+  -- The accepted proof and the altered Merkle path each run every stage.
+  let accepted ← IO.asTask do
+    unless Common.verify key inputs proof.toList do
+      throw <| IO.userError s!"{name} rejected the stored proof"
   let reject := fun input (bytes : ByteArray) expected => do
-    let result := (Common.run key input bytes.toList).runTables tables
+    let result := (Common.run key input bytes.toList).runTables (tables key input bytes.toList).get
     match result with
     | .error why =>
       unless why = expected do
@@ -113,17 +139,27 @@ def compare (directory : System.FilePath) (name : String) (bits : ℕ)
     | .ok _ => throw <| IO.userError s!"{name} accepted a case rejected by Rust"
   reject inputs (proof.extract 0 (proof.size - 1)) .encoding
   reject inputs (proof.push 0) .encoding
+  let seeded := proof.extract 0 32 ++ ByteArray.mk (Array.replicate 32 0) ++ proof.extract 32 proof.size
+  reject inputs seeded .encoding
   if name == "binary_circuit" then
     reject [[256]] proof .instance
     let last := proof.size - 1
     reject inputs (proof.set! last (proof[last]! ^^^ 1)) (.opening (some .merkle) 0)
-  IO.println s!"{name} rejection cases matched"
+  IO.ofExcept (← IO.wait accepted)
+  IO.println s!"{name} accepted ({proof.size} bytes), rejection cases matched"
 
 end CommonCheck
 
 def main (args : List String) : IO Unit := do
   let [directory] := args | throw <| IO.userError "expected the exported key and proof directory"
-  let _ ← CommonCheck.checkedKey directory "product_gate" 48
-  IO.println "product_gate digests matched"
-  CommonCheck.compare directory "binary_circuit" 51 [[77]]
-  CommonCheck.compare directory "indexed_lookup" 48 []
+  let directory : System.FilePath := directory
+  let product ← CommonCheck.checkedKey directory "product_gate" 48
+  let some params := parameters? product | throw <| IO.userError "invalid product gate schedule"
+  let raised ← IO.FS.readBinFile (directory / "product_gate.raised")
+  unless params.schedule.permitsRaise 16 &&
+      (keyDigest product params.schedule.policy 16).toList == raised.toList do
+    throw <| IO.userError "raised product gate digest disagrees with Rust"
+  IO.println "product_gate digests matched, including a 16-row raise"
+  let indexed ← IO.asTask (CommonCheck.compare directory "indexed_lookup" 48 [])
+  CommonCheck.compare directory "binary_circuit" 50 [[77]]
+  IO.ofExcept (← IO.wait indexed)

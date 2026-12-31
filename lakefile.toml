@@ -10,6 +10,12 @@ defaultTargets = ["PQZcash", "MetaCheck", "FixtureCheck", "CensusCheck"]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 autoImplicit = false
 
+# DKT26 Johnson-regime exact correlated agreement for S1 BEEP folds.
+[[require]]
+name = "Arklib"
+git = "https://github.com/Verified-zkEVM/ArkLib.git"
+rev = "59e5b779beff22f833a19c6bf2097f7d3e82e875"
+
 [[require]]
 name = "CompElliptic"
 git = "https://github.com/daira/CompElliptic"

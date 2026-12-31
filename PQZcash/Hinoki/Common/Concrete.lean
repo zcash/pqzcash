@@ -129,12 +129,12 @@ def checkFixtureCounts (words equations rounds degree products factors : ℕ)
   match schedule? 13 words #v[0xed, 18, 4, 0x76, 3, 0x38] with
   | none => false
   | some s =>
-    checkBudget ⟨equations, rounds, degree, products, factors, ⟨16, 4⟩, binary, s.policy⟩ s bits
+    checkBudget ⟨equations, rounds, degree * 2^129, products, factors, ⟨16, 4⟩, binary, s.policy⟩ s bits
 
 theorem product_gate_error_bound : checkFixtureCounts 857 3 0 2 1 2 none 48 = true := by
   decide +kernel
 
-theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some ⟨8, 8, true⟩) 51 = true := by
+theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some ⟨8, 8, true⟩) 50 = true := by
   decide +kernel
 
 theorem indexed_lookup_error_bound : checkFixtureCounts 1038 226 8 3 5 8 none 48 = true := by

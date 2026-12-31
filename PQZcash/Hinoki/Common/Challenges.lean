@@ -93,11 +93,30 @@ noncomputable def acceptsPositions (key : Key) (params : Parameters) (read : Rea
   decide (∀ i ∈ found, i ∈ (challengesAt key params log t).positions tier
     (previous params.schedule read (.queries tier) log t))
 
+theorem elements_le (hp : parameters? key = some params)
+    (log : blake3.Log) (t : Transcript)
+    (r : Round) (seen : Seen params.schedule.policy) :
+    ((challengesAt key params log t).elements r seen).encard ≤ (params.schedule.term r).set := by
+  have general := (challengesAt_bounded hp log t).1 r seen
+  cases r with
+  | fold tier i part =>
+    cases part with
+    | points =>
+      unfold challengesAt
+      split
+      · split
+        · have hr := ranges_of_parameters hp
+          exact (support_of_ranges hr).points hr tier i _ _ _
+        · simp
+      · simp
+    | _ => exact general
+  | _ => exact general
+
 theorem ncard_fields_le (hp : parameters? key = some params) (read : ReadBefore) (r : Round)
     (n : ℕ) (log : blake3.Log) (t : Transcript) :
     {x : Fin n → F128 | acceptsFields key params read r log t (List.ofFn x) = true}.ncard
       ≤ (params.schedule.term r).set := by
-  have hs := (challengesAt_bounded hp log t).1 r (previous params.schedule read r log t)
+  have hs := elements_le hp log t r (previous params.schedule read r log t)
   obtain ⟨finite, card⟩ := Set.encard_le_coe_iff_finite_ncard_le.mp hs
   refine (Set.ncard_le_ncard_of_injOn (fun x : Fin n → F128 => List.ofFn x) ?_
     List.ofFn_injective.injOn finite).trans card

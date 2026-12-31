@@ -1,6 +1,7 @@
 module
 
 public import PQZcash.Hinoki.Common.Policy
+public import PQZcash.Hinoki.Common.Wire
 public import PQZcash.Hinoki.Beep.Opening
 
 @[expose] public section
@@ -65,6 +66,7 @@ def exchange (s : Schedule) (claim : RingSwitch.PackedClaim)
   let batch ← points (binding.length + 1)
   let first ← folds s.first.foldWork s.first.batchWork
     (foldSamples s.first p.packedLog p.first.lanesLog) true
+  if first.any (fun f => f.challenge == 0) then refuseFor .zeroChallenge
   let roots ← hashes 1
   let pins ← points (s.second.bindingSamples p.secondLog)
   let values ← fields pins.length
@@ -87,12 +89,15 @@ def exchange (s : Schedule) (claim : RingSwitch.PackedClaim)
   if !(← get).bytes.isEmpty then refuseFor .leftover
   return ⟨folded, secondOpening⟩
 
-/-- Extend on the occupied prefix, then append zero weights for the unused suffix. -/
-def extend (p : Policy) (claim : RingSwitch.PackedClaim) : Except Mask.Failure (List F128) := do
-  let prefixWeights ← Mask.extend F128.mulFast (maskLayout p) (mixer claim.mixerSeed)
-    bounds.scales claim.weights
-  if 2 ^ p.packedLog < prefixWeights.size then throw .refused
-  return prefixWeights.toList ++ List.replicate (2 ^ p.packedLog - prefixWeights.size) 0
+/-- The occupied prefix ends in the data. Only copies at data positions
+contribute to their home's weight. Unoccupied suffix weights are zero. -/
+def extend (p : Policy) (claim : RingSwitch.PackedClaim) : Except Mask.Failure (List F128) :=
+  if ¬ Fixed.Fits p ∨ occupied p < p.dataWords ∨ claim.weights.size < p.dataWords ∨
+      (claim.weights.extract p.dataWords claim.weights.size).any (· != 0) then .error .refused
+  else
+    let w := Mask.spreadWeights F128.mulFast (maskLayout p)
+      (claim.weights.extract 0 p.dataWords) (Fixed.copies p)
+    .ok (w.toList ++ List.replicate (2 ^ p.packedLog - occupied p) 0)
 
 def opening (params : Parameters) (out : RingSwitch.Output) : Blake3Comp (Except Exchange Output) :=
   let p := params.schedule.policy
@@ -131,13 +136,14 @@ def run (key : Key) (inputs : List (List CompElliptic.Fields.Pasta.Fp)) (bytes :
   match parameters? key with
   | none => Pure.pure (.error .key)
   | some params =>
-    match Proof.decode? params.shape bytes with
+    match decodeProof? params.shape bytes with
     | none => Pure.pure (.error .encoding)
     | some proof => check key params inputs proof
 
 /-- The concrete verifier, with the bounds on sampling of the Lean model. -/
-def verify (key : Key) (inputs : List (List CompElliptic.Fields.Pasta.Fp)) (bytes : List UInt8) :
-    Bool :=
-  ((run key inputs bytes).runTables tables).isOk
+def verify (key : Key) (inputs : List (List CompElliptic.Fields.Pasta.Fp)) (bytes : List UInt8)
+    (foldRaise : ℕ := 0) : Bool :=
+  (parameters? key).any (·.schedule.permitsRaise foldRaise) &&
+    ((run key inputs bytes).runTables (tables key inputs bytes foldRaise).get).isOk
 
 end PQZcash.Hinoki.Common

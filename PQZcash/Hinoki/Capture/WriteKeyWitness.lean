@@ -218,6 +218,7 @@ theorem smallKey_fits : smallKey.relation.Fits where
     rowLimit := fun _ h => by cases h
     none := fun h => by cases h }
   tail := {
+    legacy := rfl
     binaryStart := by
       intro binary h
       cases h

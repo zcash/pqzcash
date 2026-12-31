@@ -47,7 +47,7 @@ theorem extract_or_event (h : (run key inputs bytes).runTables O = .ok ())
   rw [h₂] at hs
   obtain ⟨extended, he, cases⟩ := packed_or_event accepted.parameters accepted.opened hlog hlog
   let claim := s.switched.packed
-  let msg := messageOf params.schedule.policy log claim.root claim.mixerSeed
+  let msg := messageOf params.schedule.policy log claim.root
     s.opened.binding.points claim.bindingValues
   refine ⟨layout, setup, params, s, msg, extended, hl, hr, accepted, ?_, he, ?_⟩
   · obtain ⟨root, seed, values, _⟩ := accepted.openingChecks
@@ -85,22 +85,19 @@ def Satisfies (key : Key) (inputs : List (List Fp)) (message : List F128) : Prop
 
 /-- The concrete hash functions determine the log. No distributional assumption
 on their outputs occurs in this implication. -/
-theorem extract_of_verify (h : verify key inputs bytes = true)
+theorem extract_of_verify {foldRaise : ℕ} (h : verify key inputs bytes foldRaise = true)
     (hkey : key.soundnessConditions = true) (hrange : key.relation.inRange = true) :
-    let log := (run key inputs bytes).logFrom tables []
+    let concrete := (tables key inputs bytes foldRaise).get
+    let log := (run key inputs bytes).logFrom concrete []
     ∃ layout setup params s message extended,
       key.bitz? = some layout ∧ key.ringSwitchSetup? = some setup ∧
-      Accepted tables key inputs bytes params s ∧ extract key log bytes = some message ∧
+      Accepted concrete key inputs bytes params s ∧ extract key log bytes = some message ∧
       extend params.schedule.policy s.switched.packed = .ok extended ∧
-      (Satisfies key inputs message ∨ challengeEvent key inputs tables layout setup s message ∨
+      (Satisfies key inputs message ∨ challengeEvent key inputs concrete layout setup s message ∨
         OpeningHit params.schedule s.switched.packed extended log log s.opened ∨
         MerkleCollision log) := by
-  have hr : (run key inputs bytes).runTables tables = .ok () := by
-    unfold verify at h
-    cases he : (run key inputs bytes).runTables tables with
-    | error err => rw [he] at h; cases h
-    | ok value => rfl
-  obtain ⟨_, mem, valid⟩ := (run key inputs bytes).logFrom_spec tables
+  have hr := run_of_verify h
+  obtain ⟨_, mem, valid⟩ := (run key inputs bytes).logFrom_spec (tables key inputs bytes foldRaise).get
     (log := []) (by simp)
   obtain ⟨layout, setup, params, s, message, extended, hl, hs, accepted, extracted, he, cases⟩ :=
     extract_or_event hr valid (fun _ hx => List.mem_keys_of_mem (mem _ hx)) hkey hrange

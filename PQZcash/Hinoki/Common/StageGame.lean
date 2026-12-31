@@ -26,7 +26,7 @@ def stageModel (params : Parameters) : StageModel where
   read _ log t :=
     match commitment? t with
     | none => []
-    | some c => messageOf params.schedule.policy log c.root c.mixerSeed
+    | some c => messageOf params.schedule.policy log c.root
         (pointsOf params.schedule.policy log c.root c.mixerSeed) c.bindingValues
   extract key log bytes := (extract key log bytes).getD []
 
@@ -73,7 +73,7 @@ theorem Accepted.stable (h : Accepted O key (A.runTables O).1 (A.runTables O).2 
 theorem Accepted.checked (h : Accepted O key (A.runTables O).1 (A.runTables O).2 params s)
     (safe : ¬ TreeEvent rootOf ((orderedGame key A params).logFrom O [])) :
     s.Checked O key (stageModel params) A (A.runTables O).1 (A.runTables O).2 := by
-  have fits := (Proof.eq_encode_of_decode? h.decoded).2.2
+  have fits := (of_decodeProof h.decoded).2.2.2
   refine ⟨lt_of_lt_of_le fits.2.1 (by norm_num), h.starts, h.reductions.pallas,
     h.reductions.bits, h.reductions.reduction, h.reductions.switched, ?_, h.stable safe⟩
   simp only [stageModel, decision, run, h.parameters, h.decoded, check, h.takes,

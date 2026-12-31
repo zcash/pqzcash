@@ -206,6 +206,9 @@ structure Relation where
   bitProducts : Array BitProduct
   /-- The point selections. -/
   selections : Array Selection
+  /-- Select S1 upper-limb gate challenges after loading the compiled relation.
+  The legacy interchange format carries only circuit data. -/
+  upperLimbs : Bool := false
   deriving DecidableEq
 
 namespace Relation

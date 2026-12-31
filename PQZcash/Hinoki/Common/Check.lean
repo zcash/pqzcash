@@ -1,7 +1,6 @@
 module
 
-public import PQZcash.Hinoki.Common.Policy
-public import PQZcash.Hinoki.Soundness.Beep.Analysis
+public import PQZcash.Hinoki.Common.Exceptional
 public import PQZcash.Hinoki.Soundness.Bound.Quotient
 public import PQZcash.Hinoki.Soundness.Composition.Verifier.Parts
 public import PQZcash.Hinoki.Soundness.KeyConditions.Checks
@@ -45,8 +44,13 @@ def Schedule.space (s : Schedule) : Round → ℕ
   | .queries tier => (tier.positions s.policy).descFactorial (s.security tier).queries
   | round => (2 ^ 128) ^ s.coordinates round
 
+def Schedule.setSize (s : Schedule) : Round → ℕ
+  | .fold tier i .points =>
+    pointCount (setting s.policy tier) (samplesFor s.policy s.security tier i) i
+  | r => setSizeFor s.policy s.security r
+
 def Schedule.term (s : Schedule) (round : Round) : Term :=
-  ⟨setSizeFor s.policy s.security round, s.space round, s.work round⟩
+  ⟨s.setSize round, s.space round, s.work round⟩
 
 def openingClasses (s : Schedule) : List Class :=
   (rounds s.policy).map fun r => ⟨1, s.term r⟩

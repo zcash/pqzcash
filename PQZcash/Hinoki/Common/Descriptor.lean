@@ -50,6 +50,7 @@ theorem witnessWords_eq (hp : parameters? key = some params)
     params.witnessWords = setup.masks.witnessWords := by
   obtain ⟨layout, hl, _, hm⟩ := Key.of_ringSwitchSetup? hs
   unfold parameters? at hp
+  obtain ⟨_, _, hp⟩ := Option.bind_eq_some_iff.mp hp
   obtain ⟨_, hl', hp⟩ := Option.bind_eq_some_iff.mp hp
   cases Option.some.inj (hl.symm.trans hl')
   obtain ⟨_, _, hp⟩ := Option.bind_eq_some_iff.mp hp

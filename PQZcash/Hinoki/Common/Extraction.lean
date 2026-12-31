@@ -33,6 +33,7 @@ private theorem guarded {p : Prop} [Decidable p] {u : Unit}
 private theorem ranges_and_log (h : parameters? key = some params) :
     Ranges params.schedule.policy ∧ params.schedule.policy.secondLog ≤ 14 := by
   unfold parameters? at h
+  obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨layout, _, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
@@ -75,9 +76,10 @@ theorem positions_of_parameters (h : parameters? key = some params) :
     params.schedule.first.positions = (Johnson.firstCode params.schedule.policy).positions ∧
     params.schedule.second.positions = (Johnson.secondCode params.schedule.policy).positions := by
   rw [schedule_of_parameters h]
-  exact ⟨rfl, rfl⟩
+  simp only [schedule, levelSecurity_positions, Johnson.firstCode, Johnson.secondCode, and_self]
 
-/-- The binding challenges are read only from the root, mixer seed and policy. -/
+/-- The logical header includes the legacy slot, fixed to zero by `Accepted.seedless`.
+The concrete binding transcript uses only the root and policy. -/
 def binding (p : Policy) (root seed : Digest) : Blake3Comp Binding :=
   samplePoints 2 ((Transcript.new .witnessBinding).absorbAll
     (policyHeader p (Beep.Join.seededClaim root seed)))
@@ -85,25 +87,19 @@ def binding (p : Policy) (root seed : Digest) : Blake3Comp Binding :=
 def pointsOf (p : Policy) (log : blake3.Log) (root seed : Digest) : List F128 :=
   ((binding p root seed).runTables (Beep.Join.answersFrom Beep.Join.zeroTables log)).points
 
-def unmasked (p : Policy) (seed : Digest) (full : List F128) : List F128 :=
-  match Mask.visit (maskLayout p) (mixer seed) bounds.scales with
-  | .error _ => []
-  | .ok mixes => (List.range p.dataWords).map
-      (Mask.unmask (maskLayout p) mixes (full.take (occupied p)))
-
 /-- Specification extractor using the finite search for a listed message
 with both binding evaluations. This is not an efficient list decoder. -/
-def messageOf (p : Policy) (log : blake3.Log) (root seed : Digest)
+def messageOf (p : Policy) (log : blake3.Log) (root : Digest)
     (points : List F128) (values : Vector UInt8 32) : List F128 :=
   match committed p (firstWord log root (Johnson.firstCode p)) points (bindingClaims values) with
   | none => []
-  | some full => unmasked p seed full
+  | some full => Fixed.unmasked p full
 
 def extract (key : Key) (log : blake3.Log) (bytes : List UInt8) : Option (List F128) := do
   let params ← parameters? key
-  let proof ← Proof.decode? params.shape bytes
+  let proof ← decodeProof? params.shape bytes
   let p := params.schedule.policy
-  return messageOf p log proof.root proof.mixerSeed (pointsOf p log proof.root proof.mixerSeed)
+  return messageOf p log proof.root (pointsOf p log proof.root proof.mixerSeed)
     proof.bindingValues
 
 /-- The bad sets for S1 have the sizes of the full code evaluated at
@@ -143,7 +139,7 @@ theorem packed_or_event {out : Output} {switched : RingSwitch.Output}
     let claim := switched.packed
     ∃ extended, extend p claim = .ok extended ∧
       (PackedHolds claim.weights claim.target
-          (messageOf p first claim.root claim.mixerSeed out.binding.points claim.bindingValues)
+          (messageOf p first claim.root out.binding.points claim.bindingValues)
         ∨ OpeningHit params.schedule claim extended first second out
         ∨ FirstBroken O first claim.root (Johnson.firstCode p) out.messages.folded.opening
         ∨ Beep.Join.Broken O second out.messages.folded.root (Johnson.secondCode p)
@@ -179,10 +175,10 @@ theorem packed_or_event {out : Output} {switched : RingSwitch.Output}
   · by_cases bad : out.binding.points ∈ bindingSet params.schedule.policy
         (firstWord first switched.packed.root (Johnson.firstCode params.schedule.policy))
     · exact .inr (.inl (.inl bad))
-    obtain ⟨_, mixes, visit, eq⟩ := dot_extend he full hc.1.1
+    obtain ⟨_, eq⟩ := dot_extend he full hc.1.1
     left
     rw [messageOf, committed_eq_some hn bad hc]
-    simp only [unmasked, visit, PackedHolds]
+    simp only [PackedHolds]
     exact eq.symm.trans holds
   · exact .inr (.inl (.inr hit))
 

@@ -29,7 +29,7 @@ variable {key : Key}
 def StageParts.counts (P : StageParts key) : Counts where
   equations := key.relation.equations.size
   gateRounds := key.relation.gateRounds
-  gateDegree := key.relation.gateDegree
+  gateDegree := key.relation.gateBound
   products := key.relation.pallasLayout.products
   factors := key.relation.gateDegrees.sum
   grid := P.setup.grid

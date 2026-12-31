@@ -21,12 +21,29 @@ repository.
 ### Hinoki in zakura-core/common
 
 The S1 verifier in zakura-core/common at
-[51cd96d3](https://github.com/zakura-core/common/tree/51cd96d3009a6814306f480de319568ad317402c/crates/hinoki)
+[a71b2fe4](https://github.com/zakura-core/common/tree/a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6/crates/hinoki)
 has a separate Lean entry point, `PQZcash.Hinoki.Common.verify`. It takes a compiled key,
-public inputs and proof bytes. The caller supplies a trusted key. The model reuses the proof
-decoder and the Pallas, bit sumcheck, BitZ and ring-switch reductions. It uses BLAKE2s and
-BLAKE2Xs, absorbs a compact description of the packed weights, and checks an unsalted first
-tree and a salted second tree. The final message omits its trailing zero words.
+public inputs, proof bytes and an optional first-level fold raise (zero by default).
+The caller supplies a trusted key. The S1 loader sets `Relation.upperLimbs` after reading
+the circuit. For gate degree at most 256, a 16-byte sample contributes 126 bits to the
+Pallas gate coordinate. The concrete verifier uses BLAKE2s and BLAKE2Xs. It passes the
+digest of the completed BitZ exchange to ring switch.
+
+The fixed layout in [common#1431](https://github.com/zakura-core/common/pull/1431)
+puts the binding evaluations immediately after the root. The decoder fixes the old seed
+slot of the shared arithmetic record to zero. No seed appears on the wire. The first
+3,072 words include 1,280 reserved pads and 112 groups of 15 homes and one independent
+pad each. Before final-fold block 88, each group of 16 masked words shares a pad.
+Starting at block 88, each final-fold block shares a pad. `Common.Fixed.group_home`
+and `Common.Fixed.home_injective` establish that different groups use distinct,
+in-range homes.
+`Common.dot_extend` proves that extending weights preserves the unmasked claim.
+
+The opening rejects a zero challenge at any first-level fold. The first tree uses
+unsalted leaves and the second uses salted leaves. The final message omits its trailing
+zero words. The policy derives the fold work and sample counts from each level's
+occupied dimension. An explicit raise must fit within the first level's existing query
+budget. It enters both the v3 key digest and the binding and opening transcripts.
 
 `Common.of_verify` establishes the shape and canonical encoding of an accepted proof.
 `Common.of_opening` shows that the opening authenticated both trees, checked the final
@@ -53,10 +70,29 @@ and `Common.default_error_bound`.
 |     29,076 |                 37 |                  28 |             27 |
 |     33,427 |                 39 |                  34 |             30 |
 
-For these two profiles, each round's exceptional set size divided by its challenge space
-and work factor is at most $2^{-128}$. The three known-answer keys use smaller schedules.
-The proof sums their individual round costs. It uses a conservative list bound for the
-full padded code, including when the last message omits trailing zeros.
+The checked upper bounds per round, including work, are $2^{-123}$ for the first
+profile and $2^{-128}$ for the second. The proof sums individual round costs and uses
+the full padded code for its list and agreement estimates, even when the final message
+omits trailing zeros.
+
+**Correlated agreement.** The shorter sampling schedule uses the Johnson-regime bound
+of [DKT26](https://eprint.iacr.org/2026/2056). For a code of length $n$ and dimension
+$2 \le k < n$, put $D = k - 1$ and let $a$ be the required number of agreeing rows.
+When [the integer search](https://github.com/zakura-core/common/blob/a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6/crates/hinoki/src/pcs/beep/mod.rs)
+succeeds, Lean proves that it found $m \ge 3$ with $(2m+1)^2 Dn \le (2ma)^2$.
+Taking the slack to be $\sqrt{D/n}/(2m)$ lets `Common.dkt26_interleaved` apply
+ArkLib's [exact agreement theorem](https://github.com/Verified-zkEVM/ArkLib/blob/59e5b779beff22f833a19c6bf2097f7d3e82e875/ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/Johnson/Agreement.lean)
+and [interleaving theorem](https://github.com/Verified-zkEVM/ArkLib/blob/59e5b779beff22f833a19c6bf2097f7d3e82e875/ArkLib/Data/CodingTheory/ReedSolomon/Interleaved/PowerAgreement.lean).
+One exceptional set of at most $\lceil n^2(2m+1)^3/(3D)\rceil + 1$ challenges covers
+all lanes and all candidate polynomials for a given pair of input words.
+
+Outside that set, whenever a folded codeword agrees on at least $a$ rows, both input
+words agree with codewords on those same rows. `Common.support_of_ranges` reconstructs
+the two messages in the encoder's novel basis using the full padded dimension. It
+proves `Common.ExceptionalSupport` for every policy passing the range checks. For
+levels without explicit slack or a successful integer search, the bound uses the
+field cardinality. `Common.ExceptionalSupport.points` then bounds the number of
+exceptional tuples of out-of-domain samples.
 
 `Common.History.reads_parse` recovers the earlier messages from the history at each opening
 challenge. `Common.Accepted.exchange_hit` relates every exceptional opening challenge to a
@@ -89,21 +125,25 @@ claim that the seven bases suffice remains unproved in this repository.
 `Common.soundness_prob_le` bounds the probability of accepting a false statement.
 `Common.extract_prob_le` gives the same bound for accepting without extracting a satisfying
 message. Both include Pallas, bit sumcheck, BitZ, ring switch and the opening. The prover
-can choose the statement and proof adaptively. The bounds assume ideal random oracles,
-the key checks above, a domain shorter than $2^{64}$ bytes and work factors of at most
-64 bits. The deterministic extraction theorem applies to the concrete BLAKE2s and
-BLAKE2Xs tables.
+can choose the statement and proof adaptively. The bounds assume ideal random oracles
+on logical transcript queries, the key checks, a domain shorter than $2^{64}$ bytes
+and work factors of at most 64 bits. `Common.Wire` regroups logical messages into
+the concrete Rust hash frames. Lean proves that its reader recovers valid logical
+queries. A probability-preserving reduction from this logical oracle model to oracles
+on raw Rust hash inputs remains open. The deterministic extraction theorem applies to
+the concrete BLAKE2s and BLAKE2Xs tables.
 
 For a trusted key, `Common.checkKey key bits` checks the key conditions and the numerical
-bound. If it succeeds, `Common.soundness_budget_prob_le` and `Common.extract_budget_prob_le`
-give an upper bound of $2^{-\mathrm{bits}}$ at a combined budget of $2^{64}$ prover and
-verifier queries. Lean checks the arithmetic for the following circuit sizes. The
+bound. Given a successful check and a bound of $2^{64}$ on the combined prover and
+verifier queries, `Common.soundness_budget_prob_le` and `Common.extract_budget_prob_le`
+give an upper bound of $2^{-\mathrm{bits}}$ on the respective failure probabilities.
+Lean checks the arithmetic for the following circuit sizes. The
 comparison script checks the exported keys too.
 
 | Upstream example | Data words | First tree queries | Second tree queries | Probability bound |
 | ---------------- | ---------: | -----------------: | ------------------: | ----------------: |
 | `product_gate`   |        857 |                 32 |                  25 |       $2^{-48}$   |
-| `binary_circuit` |      1,384 |                 33 |                  26 |       $2^{-51}$   |
+| `binary_circuit` |      1,384 |                 33 |                  26 |       $2^{-50}$   |
 | `indexed_lookup` |      1,038 |                 32 |                  25 |       $2^{-48}$   |
 
 S1 completeness remains open. The Recovery probability bound and the checked-in Recovery

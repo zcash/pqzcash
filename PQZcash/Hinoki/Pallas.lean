@@ -694,6 +694,12 @@ degrees, and 3 for each point selection. -/
 def Relation.gateDegrees (r : Relation) : List ℕ :=
   r.gateGroups.map (·.degree) ++ List.replicate r.selections.size 3
 
+/-- The two high Montgomery limbs represent an integer times 2^(-128)
+in the base field. The S1 wire samples sixteen bytes, with the top two
+bits ignored. Other challenges retain the full field reduction. -/
+def Relation.gateCoordinate (r : Relation) (x : Fp) : Fp :=
+  if r.upperLimbs && r.gateDegree ≤ 256 then ((x.val % 2^126 : ℕ) : Fp) / 2^128 else x
+
 namespace Pallas
 
 /-- **The rounds of the gate sumcheck** (`reduce_masked`), from the claim `claim` about the sum
@@ -709,7 +715,7 @@ def gateRounds (r : Relation) (claim : Affine) : Step (List Fp × Array Affine) 
     let mut masked := #[]
     for _ in [0:r.gateDegree] do
       masked := masked.push (← message)
-    let coordinate ← grind
+    let coordinate := r.gateCoordinate (← grind)
     claim := (claim.scale coordinate).addScaled (masked[0]?.getD (Affine.public 0))
       (1 - 2 * coordinate)
     let mut power := coordinate * coordinate

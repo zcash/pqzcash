@@ -77,6 +77,11 @@ theorem ran_of_exchange
   obtain ⟨worked, s₁, h₁, h⟩ := h.bind
   obtain ⟨batch, s₂, h₂, h⟩ := h.bind
   obtain ⟨firstFolds, s₃, h₃, h⟩ := h.bind
+  rcases h.of_ite with ⟨-, h⟩ | ⟨-, h⟩
+  · obtain ⟨_, _, fail, -⟩ := h.bind
+    have bad := fail.result
+    rw [result_refuseFor] at bad
+    cases bad
   obtain ⟨roots, s₄, h₄, h⟩ := h.bind
   obtain ⟨pinPoints, s₅, h₅, h⟩ := h.bind
   obtain ⟨pinClaims, s₆, h₆, h⟩ := h.bind

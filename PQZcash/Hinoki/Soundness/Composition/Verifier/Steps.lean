@@ -151,7 +151,7 @@ def GateWrong (key : Key) (O : blake3.Tables) (publicInputs : List (List Fp)) (p
             (-((key.relation.batch publicInputs t).runTables O).1.constant)).addScaled n.linear
             (-1))) O n.afterMessage)
           i state masked x
-        ∧ x ∈ gateRoundSetAt key.relation ((key.relation.batch publicInputs t).runTables O).1
+        ∧ key.relation.gateCoordinate x ∈ gateRoundSetAt key.relation ((key.relation.batch publicInputs t).runTables O).1
           (selectionTables ((key.relation.batch publicInputs t).runTables O).1 slots)
           slots pads state.1 state.2.toList masked
 

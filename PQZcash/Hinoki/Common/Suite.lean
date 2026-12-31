@@ -31,9 +31,6 @@ def domain (label : String) (input : List UInt8) : Digest :=
 def stream (seed : Digest) (i : ℕ) : Block :=
   output seed (UInt32.ofNat (2 * i)) ++ output seed (UInt32.ofNat (2 * i + 1))
 
-def mixer (seed : Digest) : ℕ → Block :=
-  stream (root none (domain "Halo2 BEEP compact mixer v1" seed.toList).toList)
-
 def weights (seed : Digest) : ℕ → Block :=
   stream (root (some seed) "Hinoki/S1/binary-weights".toUTF8.toList)
 
@@ -48,14 +45,20 @@ def pending : ℕ → List UInt8 → Bool
     else pending fuel (tail.drop len)
 
 def transcript (ctx : Context) (input : List UInt8) : Block :=
-  let label := if ctx = .circuitWork then "zcash/halo2-blake2s-bitz/work/v1" else ctx.string
+  let label := match ctx with
+    | .circuitWork => "zcash/halo2-blake2s-bitz/work/v1"
+    | .witnessBinding => "Halo2 BEEP witness binding v2"
+    | .opening => "Halo2 BEEP opening v2"
+    | .fp64Reduction => "Halo2 BitZ reduction v2"
+    | .ringSwitch => "Halo2 BitZ ring switch v2"
+    | _ => ctx.string
   let hash := domain label input
   match ctx with
   | .circuitWork | .openingWork => hash ++ Vector.replicate 32 (0 : UInt8)
   | _ => if pending input.length input then stream (root none hash.toList) 0
          else hash ++ Vector.replicate 32 (0 : UInt8)
 
-def tables : blake3.Tables := fun i =>
+def tablesBase : blake3.Tables := fun i =>
   match i with
   | .transcript => fun (ctx, input) => transcript ctx input
   | .merkleLeaf => digest (personal 'L')

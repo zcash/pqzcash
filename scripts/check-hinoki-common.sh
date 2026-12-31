@@ -3,7 +3,7 @@
 # a local Git checkout containing that revision to avoid a network fetch.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-pin=51cd96d3009a6814306f480de319568ad317402c
+pin=a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/common" "$work/answers"
@@ -29,7 +29,8 @@ printf '\n#[path = "pqzcash.rs"]\nmod pqzcash;\n' >> "$tests/known_answers.rs"
   cd "$work/common"
   unset HALO2_HINOKI_TEST_GENERATE_NEW_PROOFS
   HINOKI_OUT="$work/answers" cargo test --locked --release -p zakura-hinoki --lib \
-    proof::tests::known_answers
+    -- proof::tests::known_answers pcs::beep::fixed_mask::tests \
+    pcs::beep::tests::a_fold_raise pcs::beep::tests::an_opening_verifies_only_with_the_raise_it_was_made_with
 )
 lake build --wfail --no-cache PQZcash.Hinoki.Fixtures.CommonCheck
 lake env lean --run PQZcash/Hinoki/Fixtures/CommonCheck.lean "$work/answers"

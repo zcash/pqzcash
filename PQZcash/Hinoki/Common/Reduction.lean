@@ -26,7 +26,7 @@ open PQZcash.Hinoki.Composition RingSwitch.Join RingSwitch.Packing
 structure Accepted (O : blake3.Tables) (key : Key) (inputs : List (List Fp))
     (bytes : List UInt8) (params : Parameters) (s : Stages) : Prop where
   parameters : parameters? key = some params
-  decoded : Proof.decode? params.shape bytes = some s.proof
+  decoded : decodeProof? params.shape bytes = some s.proof
   takes : key.relation.acceptsInstance inputs = true
   starts : (Verifier.start key.header inputs s.proof).runTables O = some s.start
   reductions : s.Reductions O key inputs
@@ -117,7 +117,7 @@ theorem relation_of_run (h : (run key inputs bytes).runTables O = .ok ())
     · exact .inr (.inr (.inl hit))
   · exact .inr (.inl hit)
 
-/-- The opening checked the commitment, seed and binding evaluations from
+/-- The opening checked the commitment and binding evaluations from
 the decoded proof, using the weights computed by the ring switch. -/
 theorem Accepted.openingChecks {params : Parameters} {s : Stages}
     (h : Accepted O key inputs bytes params s) :
@@ -130,6 +130,12 @@ theorem Accepted.openingChecks {params : Parameters} {s : Stages}
   obtain ⟨root, seed, values⟩ := Key.packed_of_ringSwitchUsing h.reductions.switched
   obtain ⟨weights, he, _, checked, done_⟩ := of_opening h.opened
   exact ⟨root, seed, values, weights, he, checked, done_⟩
+
+/-- No accepted S1 proof can choose the seed field in the shared arithmetic record. -/
+theorem Accepted.seedless {params : Parameters} {s : Stages}
+    (h : Accepted O key inputs bytes params s) :
+    s.switched.packed.mixerSeed = Vector.replicate 32 0 :=
+  h.openingChecks.2.1.trans (of_decodeProof h.decoded).2.1
 
 open Beep
 
@@ -148,28 +154,22 @@ theorem Accepted.layouts {params : Parameters} {s : Stages}
 /-- For the concrete verifier the remaining opening obligation can be
 stated on a full length *masked* message. The suffix is discarded and
 each occupied data word is unmasked with the key's compact layout. -/
-theorem relation_of_verify (h : verify key inputs bytes = true)
+theorem relation_of_verify {foldRaise : ℕ} (h : verify key inputs bytes foldRaise = true)
     (hkey : key.soundnessConditions = true) (hrange : key.relation.inRange = true) :
+    let concrete := (tables key inputs bytes foldRaise).get
     ∃ layout setup params s weights, key.bitz? = some layout ∧ key.ringSwitchSetup? = some setup ∧
-      Accepted tables key inputs bytes params s ∧
+      Accepted concrete key inputs bytes params s ∧
       extend params.schedule.policy s.switched.packed = .ok weights ∧
-      Opened tables params.schedule s.switched.packed weights s.opened.binding.points
+      Opened concrete params.schedule s.switched.packed weights s.opened.binding.points
         s.opened.messages ∧ s.opened.exchange.bytes = [] ∧
       s.opened.messages.folded.final.length = 2 ^ params.schedule.policy.finalLog ∧
       ∀ masked : List F128, masked.length = 2 ^ params.schedule.policy.packedLog →
         dot (· * ·) weights masked = s.switched.packed.target →
         let p := params.schedule.policy
-        ∃ mixes, Mask.visit (maskLayout p) (mixer s.switched.packed.mixerSeed) bounds.scales
-            = .ok mixes ∧
-          let message := (List.range p.dataWords).map
-            (Mask.unmask (maskLayout p) mixes (masked.take (occupied p)))
-          relation key inputs layout setup message ∨
-            challengeEvent key inputs tables layout setup s message := by
-  have hr : (run key inputs bytes).runTables tables = .ok () := by
-    unfold verify at h
-    cases he : (run key inputs bytes).runTables tables with
-    | error err => rw [he] at h; cases h
-    | ok value => rfl
+        let message := Fixed.unmasked p masked
+        relation key inputs layout setup message ∨
+          challengeEvent key inputs concrete layout setup s message := by
+  have hr := run_of_verify h
   obtain ⟨_, _, ran⟩ := stages_of_run hr
   obtain ⟨layout, setup, hl, hs⟩ := ran.layouts
   obtain ⟨params, s, accepted, reduce⟩ := relation_of_run hr hl hs hkey hrange
@@ -179,7 +179,7 @@ theorem relation_of_verify (h : verify key inputs bytes = true)
     rw [eq, List.length_append, List.length_replicate, hlen,
       Nat.add_sub_of_le (finalWords_le accepted.parameters he)]
   intro masked hlen hdot
-  obtain ⟨_, mixes, visit, eq⟩ := dot_extend he masked hlen
-  exact ⟨mixes, visit, reduce _ (eq.symm.trans hdot)⟩
+  obtain ⟨_, eq⟩ := dot_extend he masked hlen
+  exact reduce _ (eq.symm.trans hdot)
 
 end PQZcash.Hinoki.Common

@@ -88,7 +88,7 @@ gates and the products that is placed apart. -/
 def hasCounts (key : Key) : Bool :=
   key.relation.equations.size == equations
     && key.relation.gateRounds == gateRounds
-    && key.relation.gateDegree == gateDegree
+    && key.relation.gateBound == gateDegree
     && key.relation.pallasLayout.products == products
     && key.relation.gateDegrees.sum == gateFactors
     && key.policy? == some policy
