@@ -26,19 +26,22 @@ they form a `DualBasis`:
 Two facts are evaluated by the kernel, on numbers, with `decide +kernel`:
 
 * `frobOk_eq`: the parity of bits 121 and 127 of `X ^ (2 * a)` is that of `X ^ a`, for
-  `a < 128` (255 doublings);
+  `a < 128` (254 doublings);
 * `gramOk_dualWords`: each word of the table is below `2 ^ 128`, and the parity of bits 121 and
   127 of `dualWords[i] * X ^ j` is one exactly when `i = j`, for `i, j < 128` (16384 doublings).
 
-The rest is proof. The parity of bits 121 and 127 is additive and, by the first fact, invariant
-under squaring, so it vanishes on every `s ^ 2 + s`. These are the words of trace zero
-(`Trace.exists_hilbert_eq`), and the parity is one at `X ^ 121`, so the parity is the trace
-(`tr_eq_maskHom`). The second fact is then the Gram identity `tr_dual_mul_basis`, and `dualBasis`
-follows by expanding a word in the basis. `dual_unique` shows that the Gram identity determines
-the dual family, so any computation that passes the Rust's own duality test returns `dual`.
+The length of the table and `X ≠ 0` are also decided. The rest is proof. The parity of bits 121
+and 127 is additive and, by the first fact, invariant under squaring, so it vanishes on every
+`s ^ 2 + s`. These are the words of trace zero (`Trace.exists_hilbert_eq`), and the parity is one
+at `X ^ 121`, so the parity is the trace (`tr_eq_maskHom`). The second fact is then the Gram
+identity `tr_dual_mul_basis`, and `dualBasis` follows by expanding a word in the basis.
+`dual_unique` shows that the Gram identity determines the dual family.
 
-The table itself was produced by evaluating `Spec.RingSwitch.traceBasis`. That the specification
-returns this table is `RustBasisSpec.traceBasis_eq`.
+The table was produced by evaluating `Spec.RingSwitch.traceBasis`. That the specification returns
+this table is proved, not evaluated, in `RustBasisSpec.traceBasis_eq`.
+
+`g` has no hypothesis in the release theorems. That the BitZ powers of the specification
+(`Spec.BitZ.powers`, `image`) are the powers of `g` is not proved here.
 -/
 
 namespace PQZcash.Hinoki.ZK.RustBasis
@@ -240,6 +243,13 @@ def gramOk (words : List ℕ) : Bool :=
 
 /-- Computed by the kernel. -/
 theorem gramOk_dualWords : gramOk dualWords = true := by decide +kernel
+
+theorem dualWords_length : dualWords.length = 128 := by decide +kernel
+
+theorem dualWords_lt {i : ℕ} (hi : i < 128) : dualWords.getD i 0 < 2 ^ 128 := by
+  have hall := List.all_eq_true.mp gramOk_dualWords i (List.mem_range.mpr hi)
+  rw [Bool.and_eq_true, decide_eq_true_iff] at hall
+  exact hall.1
 
 /-- Coordinate `i` in the basis of the Rust: bit `i` of the word, as `0` or `1`. -/
 def coord (x : F128) (i : Fin 128) : F128 := F128.coord x i

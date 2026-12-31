@@ -132,6 +132,7 @@ public import PQZcash.Hinoki.ZK.Release
 public import PQZcash.Hinoki.ZK.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.ReleaseInstances
 public import PQZcash.Hinoki.ZK.ReleaseRustBasis
+public import PQZcash.Hinoki.ZK.RustBasisSpec
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
@@ -404,12 +405,23 @@ assert_axioms
 -- of dual words, `rho = X ^ 121`, `g = X`. `D` is `RustBasis.dualBasis`, so it is no longer a
 -- hypothesis; every other hypothesis is unchanged. The kernel evaluates two tests on numbers
 -- (`frobOk_eq`, `gramOk_dualWords`, by `decide +kernel`); the rest is proof.
--- `Binary128Nat.lean` relates words to `F128`.
+-- `Binary128Nat.lean` relates words to `F128`, and `SpecField.lean` shows that `gfMul`,
+-- `doubleField` and `fieldTrace` of the executable specification are the multiplication, the
+-- multiplication by `X` and the trace of `F128` (first word below `2 ^ 128`).
+-- `RustBasisSpec.traceBasis_eq`: `Spec.RingSwitch.traceBasis` returns the trace mask, the table
+-- and `rho` of `RustBasis`, by an invariant of its elimination, not by evaluation. THE SPEC IS
+-- NOT THE RUST: that `TraceBasis::new` of the Rust computes what the specification computes is
+-- read off the source, as for the rest of `Spec/`. `g`: no theorem relates `Spec.BitZ.powers`
+-- to the powers of `g`.
 assert_axioms PQZcash.Fields.F128.X_mul_ofNat
 assert_axioms PQZcash.Fields.F128.ofNat_mulNat
 assert_axioms PQZcash.Fields.F128.toNat_mul
 assert_axioms PQZcash.Fields.F128.ofNat_eq_sum
 assert_axioms PQZcash.Fields.F128.sum_coord_mul
+assert_axioms PQZcash.Hinoki.ZK.SpecField.ofNat_gfMul
+assert_axioms PQZcash.Hinoki.ZK.SpecField.toNat_mul
+assert_axioms PQZcash.Hinoki.ZK.SpecField.ofNat_doubleField
+assert_axioms PQZcash.Hinoki.ZK.SpecField.ofNat_fieldTrace
 assert_axioms PQZcash.Hinoki.ZK.RustBasis.frobOk_eq
 assert_axioms PQZcash.Hinoki.ZK.RustBasis.gramOk_dualWords
 assert_axioms PQZcash.Hinoki.ZK.RustBasis.tr_eq_maskHom
@@ -417,6 +429,8 @@ assert_axioms PQZcash.Hinoki.ZK.RustBasis.tr_X_pow
 assert_axioms PQZcash.Hinoki.ZK.RustBasis.tr_dual_mul_basis
 assert_axioms PQZcash.Hinoki.ZK.RustBasis.dualBasis
 assert_axioms PQZcash.Hinoki.ZK.RustBasis.dual_unique
+assert_axioms PQZcash.Hinoki.ZK.RustBasisSpec.traceBasis_eq
+assert_axioms PQZcash.Hinoki.ZK.RustBasisSpec.traceBasis_spec
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_finite_security_at_rustBasis
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security_at_rustBasis
 
@@ -4937,8 +4951,10 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_exhaustion_prob_le_of
 -- WHAT REMAINS HYPOTHESIS: the facts on the compiled circuit (`hshape`, `hread`, `hcirc`, `hrel`
 -- and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`), PROVED FOR NO CIRCUIT OF HINOKI
 -- (scope: the proof system, not one circuit); `D`, the basis is trace-dual (THE BASIS IS A
--- PARAMETER; the basis of the Rust is not defined in the Lean, and `exists_dualBasis` proves that
--- one exists); the header (`hall₀`, `hn`), the encodings, the witness, the budgets.
+-- PARAMETER of these theorems; `exists_dualBasis` proves that one exists, and
+-- `RustBasis.dualBasis` proves `D` for the basis of the Rust, used only by the two
+-- `_at_rustBasis` release theorems); the header (`hall₀`, `hn`), the encodings, the witness, the
+-- budgets.
 -- SaplingRecovery AND THE KEY SWITCH have one product, with its own sacrifice (part 1); their
 -- relations have no selection, so the Rust does NOT cap the searches of the compact proof
 -- (`compact_opening_work`) and THE CAP `2^16` OF `Site.work` IS OF THE MODEL ALONE there. Kind (2)
