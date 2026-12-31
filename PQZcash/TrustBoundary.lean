@@ -420,7 +420,6 @@ assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_chk_finite_secur
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_rare_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_exact_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_exact_coverage_finite_security
--- The JS2 bound at the Rust's Pallas pad order.
 -- The JS2 bound at the Rust's Pallas pad order, and both bounds at a fixed trivial header and
 -- truncating serializers, with the circuit hypotheses bundled in one record per profile. The
 -- records are proved for no circuit of Hinoki; the `exists_` entries show only that they can hold.
@@ -445,8 +444,8 @@ assert_axioms
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_facts
 -- The same two bounds at the basis of the Rust (`RustBasis.lean`): the monomial basis, the table
--- of dual words, `rho = X ^ 121`, `g = X`. `D` is `RustBasis.dualBasis`, so it is no longer a
--- hypothesis; every other hypothesis is unchanged. The kernel evaluates two tests on numbers
+-- of dual words, `rho = X ^ 121`, `g = X`. `D` is `RustBasis.dualBasis`, so these two theorems
+-- do not take it; every other hypothesis is unchanged. The kernel evaluates two tests on numbers
 -- (`frobOk_eq`, `gramOk_dualWords`, by `decide +kernel`); the rest is proof.
 -- `Binary128Nat.lean` relates words to `F128`, and `SpecField.lean` shows that `gfMul`,
 -- `doubleField` and `fieldTrace` of the executable specification are the multiplication, the
@@ -1497,8 +1496,10 @@ assert_computable PQZcash.Hinoki.ZK.seededTry +choice
 -- (`zeroBad`: every coin of `H0`, 94 at Recovery), a pin solve and a capped retry loop. The Rust at
 -- `aebabca8` is the earlier prover with the seeded witness masking. It has no public check and no
 -- pin solve, rejects only a zero first fold challenge, and makes one attempt. So the endpoints
--- below are not statements about that Rust. Nothing here bounds how often an attempt passes. The
--- column code and its reader are parameters.
+-- below are not statements about that Rust. The Rust at common `a71b2fe4` uses the fixed
+-- placement S, but it too has no public check, makes one attempt, and among the coins of the
+-- opening rejects a zero only at the four fold challenges of level 0. Nothing here bounds how
+-- often an attempt passes. The column code and its reader are parameters.
 assert_axioms PQZcash.Hinoki.ZK.Schedule.Val
 assert_axioms PQZcash.Hinoki.ZK.Schedule.Chunk
 assert_computable PQZcash.Hinoki.ZK.Schedule.Chunk.cons
@@ -1585,8 +1586,9 @@ assert_computable PQZcash.Hinoki.ZK.openedRowsAt +choice
 -- most as often, and `PruneComplete.lean` has the same statements for it. The check of the
 -- hashed prover, `Decoder.good`, also rejects a zero among the coins of `H0`
 -- (`Decoder.good_eq_checkOf`): `h0Count` coins, 94 at Recovery, of which `h0ExtraCount`, 85 at
--- Recovery, are not tested by the pruned check and add `h0ExtraCount / |B|` to its failure
--- (`goodCheckPruned_h0_fail_pins_prob_le`). The coin law is a model of the Rust's opening coins
+-- Recovery, are outside `H0'`; `goodCheckPruned_h0_fail_pins_prob_le` charges them
+-- `h0ExtraCount / |B|`. That over-counts: the pruned check also tests the fold challenges and
+-- weight scalars of level 1 (`Level.Good`). The coin law is a model of the Rust's opening coins
 -- without proofs of work.
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.prob_mono
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.prob_union_le

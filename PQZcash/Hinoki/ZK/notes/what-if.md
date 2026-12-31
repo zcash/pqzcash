@@ -13,15 +13,21 @@ There are three layers. A change can break one and leave the others.
 
 1. **Hiding given the check.** If the public check passes, the published view has the law of a
    simulator without the witness. `opening_successOnly_checked_hvzk_capstone`
-   (`KeyOpeningHiding.lean`) states it for every `KeyOpening` whose words hold the data. It has no
-   room condition.
+   (`KeyOpeningHiding.lean`) states it for every `KeyOpening` whose words hold the data, for the
+   pruned check, assuming the step facts of the clear prover (`StepFacts`) and that every header
+   is possible. It has no room condition.
 2. **The check passes often enough.** This needs `GoodProb.CheckRoom` (`KeyOpeningRoom.lean`) at the
    four Recovery keys, and `GoodProb.CheckRoomHalf` (`KeyOpeningSwitch.lean`) with a degree count
    (`CoinFreeDegree.lean`) at KS.
 3. **The random-oracle bound and the one-attempt comparison.** The generic bound
    `key_rom_successOnly_chk_finite_security` (`KeyOpeningRomPlain.lean`) needs `LeafRank.LeafRoom`
-   (`LeafRankMembers.lean`), sizes and caps, but neither room condition of layer 2. The release
-   theorems (`Release.lean`, `Check/Release.lean`) also pay the rejection probability of layer 2.
+   (`LeafRankMembers.lean`), sizes and caps, but neither room condition of layer 2. It also takes
+   `TableFacts`, that every header is reachable (`hall₀`), bounds on the encoding lengths and a
+   satisfying witness. The release theorems (`Release.lean`, `Check/Release.lean`) also pay the
+   rejection probability of layer 2.
+
+All three layers keep the hypotheses on the model inputs (circuit and table facts, header,
+encodings, a satisfying witness); they are proved for no Hinoki circuit.
 
 So a variant fails in one of three ways:
 
@@ -150,16 +156,18 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
   theorems.
 * **COMPUTED**: integer arithmetic outside Lean. **EVAL**: the value of a Lean definition by `#eval`.
 * **READ**: read in the Rust at common `a71b2fe4`. **INFERRED**: an argument, not machine-checked.
+* **MEASURED**: counted in runs of the exact-coverage harness on the Rust at common `a71b2fe4`
+  ([`exact-coverage.md`](exact-coverage.md)); not a proof.
 
 "Holds" means that the conditions of layers 2 and 3 above hold at that member and schedule.
 
 | What if | Answer | Status |
 | --- | --- | --- |
-| 2,048 pad words, reserve 1,280, `m₁ = 88` as on main | No key is covered. The four Recovery keys have no placement: 746, 774, 910 and 1,046 copied pads for 720 home slots. KS has a placement, but level 1 needs 50 blocks and has 45 | PROVED |
+| 2,048 pad words, reserve 1,280, `m₁ = 88` as at `a71b2fe4` | No key is covered. The four Recovery keys have no placement: 746, 774, 910 and 1,046 copied pads for 720 home slots. KS has a placement, but level 1 needs 50 blocks and has 45 | PROVED |
 | 2,048 pad words, reserve 1,024 | The four Recovery keys hold at `m₁ = 75` (any of 71 to 75). At `m₁ = 88` JS5 has 86 slots too few. KS fails | PROVED |
-| Least pad words for KS | 2,816, with reserve 1,152 or 1,280 | member PROVED, that no smaller region works COMPUTED |
+| Least pad words for KS | 2,816, for example with reserve 1,152 or 1,280 | member PROVED, that no smaller region works COMPUTED |
 | Reserve 1,024 with 3,072 pad words | Holds at the four Recovery keys, level-0 slack 18, 17, 14 and 17. KS fails: it needs 68 coefficients of 64 | PROVED |
-| Reserve 1,152 with 3,072 pad words | Holds at all five, KS with 68 of 72. Main asks for a multiple of 256, so 1,280 is the least reserve that main can express and the model accepts at KS | PROVED, the multiple is READ |
+| Reserve 1,152 with 3,072 pad words | Holds at all five, KS with 68 of 72. The Rust at `a71b2fe4` asks for a multiple of 256, so 1,280 is the least reserve that it can express and the model accepts at KS | PROVED, the multiple is READ |
 | Is the Rust's own guard enough (disclosed values + 16 ≤ pads)? | No. The room conditions imply it. KS with reserve 1,024 passes it and fails level-0 room | PROVED |
 | More queries at KS, placement and DEEP counts fixed | Room for 9 more at level 0, or 2 more at level 1, or 1 more at each | PROVED at the edges |
 | More DEEP points at KS level 1 | `3, 3, 3` fits with no slack | PROVED |
@@ -167,12 +175,13 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
 | Query work 17 instead of 18 | The queries and DEEP counts stay at OrchardRecovery, SaplingRecovery and JS5. JS2 moves to 33 / 26 queries and `3,3,3` at level 1, with positions bound 113.6 per million. Every condition holds | schedule PROVED from `Spec.KeyPolicy.level`, rooms and bound COMPUTED |
 | Data grows or shrinks by one block | JS2 (`F = 266`) and KS (`F = 53`) change schedule at once. The schedule is constant for `F` in 268–304 (Orchard), 426–451 (Sapling), 535–605 (JS5) | EVAL |
 | Which nonzero coins does the coverage proof use? | 15 at 16 and 8 lanes: every fold challenge and weight scalar of both levels (8 and 6), and the scalar at the switch | that a passing pruned check makes them all nonzero is PROVED, that the proof uses each is by reading it |
-| Which does Rust main reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. Whether coverage fails when one of them is zero is not known | READ, COMPUTED |
-| Does hiding the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone` holds for all coins | PROVED, in the library |
+| Which does the Rust at `a71b2fe4` reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. With one draw at a time set to zero, at one position pattern each of JS2 and KS, only a zero fold challenge of level 0 leaked; no other single zero did ([`exact-coverage.md`](exact-coverage.md) §5.4, §7). That measures single zeros at two keys; it is not a proof | READ, COMPUTED; the zeros MEASURED |
+| Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
 
-What binds: KS is the tight key everywhere. It leaves 2 blocks at level 1 (51 of 53) and 12
-coefficients at level 0 (68 of 80). The tightest Recovery key is SaplingRecovery, with 72 of 88 and
-50 of 80 (`KeyOpeningRoom.lean`).
+What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)
+and 12 coefficients at level 0 (68 of 80). The tightest Recovery key is SaplingRecovery, with 72 of
+88 and 50 of 80 (`KeyOpeningRoom.lean`). The home slots bind the other way: KS copies 232 pads into
+the 1,680 home slots, JS5 990.
 
 Not answered here: whether a variant that fails a condition leaks. That is the question of exact
 coverage. [`exact-coverage.md`](exact-coverage.md) measures it at the present geometry of JS2 and KS.

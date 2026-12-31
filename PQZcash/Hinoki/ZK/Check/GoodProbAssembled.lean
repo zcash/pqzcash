@@ -14,7 +14,8 @@ the test is the hypothesis `CheckFailsRare`.
 
 * `CheckFailsRare D β N₀ N₁ h₀ h₁ i₀ i₁ ε`: for every weight functional and all binding points
   outside `HeaderBad`, under `coinLawPins` the test fails or `H0'` fails with probability at
-  most `ε`. `H0'` says that the fold challenges of level 0 and two batching scalars are nonzero.
+  most `ε`. `H0'` says that the fold challenges and the weight scalars of level 0, and the scalar
+  of the weights at the switch, are nonzero.
 * `CheckFailsRare.of_pruned`: a check that passes whenever the pruned test does inherits every
   bound on the pruned test. The exact check is one (`CheckFailsRare.exact_of_pruned`).
 * `ExactCoverageRare`: the statement on exact coverage, for each pattern of opened positions.
@@ -99,9 +100,9 @@ theorem unless it is a named hypothesis there. Exact coverage holds for every pa
 positions outside a small event of the field coins.** For every weight functional `ℓ`, all
 binding points `z` outside `HeaderBad` and every pair `s` of sets of opened positions outside
 `Struct`: over the uniform field coins of the opening, with probability at most `η` the pads
-fail to cover the data or `H0'` fails. `H0'` says that the fold challenges of level 0 and two
-batching scalars are nonzero. With `Struct = ∅` it says that no pattern of positions breaks
-coverage.
+fail to cover the data or `H0'` fails. `H0'` says that the fold challenges and the weight
+scalars of level 0, and the scalar of the weights at the switch, are nonzero. With `Struct = ∅`
+it says that no pattern of positions breaks coverage.
 
 It is proved for one production geometry, the key switch authorization, with `Struct = ∅` and
 `η = 57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128` (`Release.keySwitch_exactCoverageRare`,

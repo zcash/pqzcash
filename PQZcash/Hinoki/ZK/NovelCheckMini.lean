@@ -514,8 +514,8 @@ theorem nv_h0ExtraCount (n : ℕ) : h0ExtraCount (nvG n) = 13 := by
 most `1 / 4`**, for every weight vector and at most `2 ^ 64` block-pad blocks. The check is
 the pruned check with the reject of a zero among the `20` coins of `H0`. The bound for the
 pruned check is proved for the check without pruning `goodCheck`; the pruned check passes
-whenever that one does (`Prune.goodCheckPruned_of_goodCheck`). The `13` coins of `H0` that it
-does not test add `13 / 2 ^ 128` (`Prune.goodCheckPruned_h0_fail_pins_prob_le`). -/
+whenever that one does (`Prune.goodCheckPruned_of_goodCheck`). The `13` coins of `H0` outside
+`H0'` add `13 / 2 ^ 128` (`Prune.goodCheckPruned_h0_fail_pins_prob_le`). -/
 theorem nv_coinLawPins_fail_le (n : ℕ) (hn : n ≤ 2 ^ 64)
     (ℓ' : Dual F128 (Words F128 (nvG n))) :
     (coinLawPins (G := nvG n) beta128 (2 ^ 1) (2 ^ 1) nv_queries_le nv_queries_le

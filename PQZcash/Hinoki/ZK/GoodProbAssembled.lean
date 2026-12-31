@@ -140,8 +140,8 @@ that the frame reads (`Decoder.good_eq_checkOf`). Under the hypotheses of
 `checkOf_fail_close_prob_le`, with the same bound `ε` for the pruned check alone (`hpins`), it
 fails with probability at most
 `(pins ^ 2 + 1 + pins · N₀) / 2 ^ 128 + (ε + h0ExtraCount G / 2 ^ 128) + δ`. The term
-`h0ExtraCount G / 2 ^ 128` is for a zero among the coins of `H0` that the pruned check does not
-test (`Prune.goodCheckPruned_h0_fail_pins_prob_le`). Conditional on `hzlaw`, `hdec` and
+`h0ExtraCount G / 2 ^ 128` is for a zero among the coins of `H0` outside `H0'`
+(`Prune.goodCheckPruned_h0_fail_pins_prob_le`). Conditional on `hzlaw`, `hdec` and
 `hpins`. This is completeness. -/
 theorem Decoder.good_fail_close_prob_le (piv : Fin G.pins → S.PadIdx) (x : Stmt) (β : ℕ → F128)
     (N₀ N₁ : ℕ) (hN₀ : G.queries₀ ≤ N₀) (hN₁ : G.queries₁ ≤ N₁) (i₀ i₁ : Fin G.pins)

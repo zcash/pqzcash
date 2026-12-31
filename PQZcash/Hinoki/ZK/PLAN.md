@@ -41,7 +41,7 @@ do not measure a leak.
 JS2 has the same bound with the Pallas pads in the Rust's order,
 `joinSplit2_rust_release_finite_security` ([Rust order](ReleaseRustOrder.lean)). At KS the
 Rust order is the order of the draws (`keySwitchKey_rustOrder`). That these Lean orders are
-the Rust's is a reading.
+the Rust's is a reading of the Rust at `8fd5d966`.
 
 ### The public check is a parameter
 
@@ -49,8 +49,8 @@ A [PublicCheck](RecoveryRom.lean) is any public test whose success implies cover
 property explained in the next section. `PublicCheck.pruned` is the computable rank test
 `Prune.goodCheckPruned`, which the bounds above use. `PublicCheck.exact` decides coverage
 itself, classically. It passes whenever any other `PublicCheck` passes (`chk_le_exact`), and
-its games are laws, not programs. A name with `Chk` or `_chk` is stated for any check. The
-name without it is the pruned case.
+its games are laws, not programs. A name with `Chk` or `_chk` is stated for any check, and a
+name with `exact` for the exact check. A name with none of these is the pruned case.
 
 [Check/Release](Check/Release.lean) states the one-attempt comparison for JS2
 (`joinSplit2_release_…`) and KS (`keySwitchKey_release_…`), and
@@ -73,8 +73,8 @@ at most η. **This statement is open.** No production geometry has a proof with 
 *Measured*: on the real prover at common `a71b2fe4`, exact coverage was never observed to
 fail at JS2 or KS, and the known failing patterns of the conservative test are redundancies
 among sent values, not leaks. *Paper, not Lean*: an argument says that at KS coverage holds
-for every position pattern, outside a small exceptional set of field challenges. At JS2 the
-question reduces to a conjecture. [Note](notes/exact-coverage.md)
+for every position pattern, outside a proper algebraic set of field challenges, whose
+probability the note does not compute. At JS2 the question reduces to a conjecture. [Note](notes/exact-coverage.md)
 
 ### From the model proof to published bytes
 
@@ -186,39 +186,44 @@ separate provenance. [Release theorem](../TraceRefinement/Release.lean) ·
 The profile hypotheses have example instances on empty circuits. Establishing
 them for the intended Orchard circuits is a separate obligation.
 
-For KS the DKT26 schedule reduces the last grouped round from 57 functionals
-to 51. The proof now fits the 53 blocks that Rust actually uses. The model
-uses this geometry for the degree count, retry bound and conditional ROM
-theorem. JS2 uses its DKT26 schedule throughout. Its 1,007 later disclosures
-and two pins fit the 266-block placement. The 18 work widths cap the modeled
-attempt at 130,811,017 blocks with the full prefix budget. OrchardRecovery,
-SaplingRecovery and IronwoodJoinSplit 5×5 also use the DKT26 schedule. A key
-probe at common `a71b2fe4` measured them, without a trace capture: 34,525,
-51,932 and 69,332 active words in 294, 430 and 566 blocks, the queries of the
-earlier schedule, DEEP counts 3,3,3,3 / 3,3,3 and 1,064, 1,262 and 1,336
-disclosed words. Their 18 work widths cap an attempt at 111,543,463,
-111,871,159 and 113,575,113 blocks. The ε and exhaustion bounds above did not
-change. [Key probe](notes/fixed-placement.md) ·
+For KS the DKT26 schedule has 51 functionals in the last grouped round, so the
+proof fits the 53 blocks that the Rust uses. The model uses this geometry for
+the degree count, retry bound and conditional ROM theorem. JS2 uses its DKT26
+schedule throughout. Its 1,007 later disclosures and two pins fit the 266-block
+placement. The 18 work widths cap the modeled attempt at 130,811,017 blocks
+with the full prefix budget. OrchardRecovery, SaplingRecovery and
+IronwoodJoinSplit 5×5 also use the DKT26 schedule. A key probe at common
+`a71b2fe4` measured them, without a trace capture: 34,525, 51,932 and 69,332
+active words in 294, 430 and 566 blocks, 33 / 26, 36 / 28 and 33 / 26 queries,
+DEEP counts 3,3,3,3 / 3,3,3 and 1,064, 1,262 and 1,336 disclosed words. Their
+18 work widths cap an attempt at 111,543,463, 111,871,159 and 113,575,113
+blocks. The ε and exhaustion bounds in the table above are at these
+geometries. [Key probe](notes/fixed-placement.md) ·
 [Grouped proof](KeyOpeningSwitch.lean) · [Accepted policy](../TraceRefinement/Internal/ZK.lean)
 
 ## What is not proved
 
-* **A small rejection term.** `ExactCoverageRare` is open at every production geometry. So
-  is `CoinFreeIndepPruned`, which the sharper retry estimates assume.
+* **A small rejection term.** `ExactCoverageRare` with small pₛ + η is open at every
+  production geometry. So is `CoinFreeIndepPruned`, which the sharper retry estimates assume.
 * **Circuit facts.** The circuit records, and the same hypotheses of the other three
   profiles, are proved for no Hinoki circuit. Table facts for all satisfying assignments and
   the correspondence between the compiler and the intended circuit are open.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
-  transcript it is **false** against today's model (read from both sources, not a theorem).
+  transcript it is **false** against the model at this revision (read from both sources, not
+  a theorem).
   They differ in the Pallas round challenges, the digest handed to the ring switch, a
   context sample, the order of message and nonce search, the sampling of primes and Fp64
   elements, labels inside the chains and the framing of the first opening. The model
-  transcript has to be reworked first.
-* **Three gaps that no proof here can close**, which a final statement must name.
+  transcript has to be reworked first. Satisfiability of `Matches` is not shown either: no
+  theorem exhibits a byte prover and grouping for which it holds, alone or jointly with the
+  circuit record and `Satisfies x w`.
+* **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production
-  relation only through the digest of its key. *One attempt*: the Rust has no rank check, so
-  the bound pays for the whole rejection probability of the model's check.
+  relation only through the digest of its key.
+* **One attempt.** The Rust has no rank check, so the bound pays for the whole rejection
+  probability of the reference check; only a proof of `ExactCoverageRare` with small pₛ + η
+  would make that term small.
 * **Three profiles without a capture.** OrchardRecovery, SaplingRecovery and
   IronwoodJoinSplit 5×5 rest on the key probe, and have no release or composed theorem of
   their own.

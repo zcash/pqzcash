@@ -35,7 +35,7 @@ circuit record, `Satisfies x w`, the observer's query budgets and `Matches` for 
 * `*_exact_finite_security_of_facts`: at the exact check, with the constants of
   `Composed.lean` (`101 / 10 ^ 6` and `2601 / 10 ^ 4`).
 * `*_exact_coverage_finite_security_of_facts`: **CONDITIONAL** on the open statement
-  `ExactCoverageRare`, a small error.
+  `ExactCoverageRare`, with error `pS + η` plus the stop and oracle terms.
 
 ## What changes in the premise
 
@@ -452,7 +452,8 @@ theorem joinSplit2_rust_publication_rare_chk_finite_security_of_facts
 game that checks exact coverage.** At the fixed choices of `ReleaseInstances.lean`, if the byte
 prover matches the attempt of the exact check (`Matches`), the observer's law against it is within
 `101 / 10 ^ 6 + 1 / 2 ^ 149 + 1 / 2 ^ 149` of the simulator of the exact check: the bound of
-`joinSplit2_rust_publication_finite_security_of_facts`, unconditionally.
+`joinSplit2_rust_publication_finite_security_of_facts`, without `ExactCoverageRare`; the
+circuit record, `Satisfies x w`, the query budgets and `Matches` remain hypotheses.
 
 What changes against `joinSplit2_rust_publication_finite_security_of_facts`: the reference game
 rejects only when the pads fail to cover the data, when a coin of `H0` is zero, or when a step of
@@ -531,11 +532,11 @@ theorem joinSplit2_rust_publication_exact_finite_security_of_facts
       post hmatch)
 
 /-- **CONDITIONAL on the open statement `ExactCoverageRare`. One JS2 publication by a byte prover at
-the Rust's Pallas pad order, against the reference game that checks exact coverage, with a small
-error.** Suppose that outside a set `Struct` of patterns of opened positions, exact coverage or
-`H0'` fails with probability at most `η` over the field coins (`hcov`), and that the positions are
-in `Struct` with probability at most `pS` (`hstruct`). Then the observer's law against a byte prover
-that matches the attempt of the exact check is within
+the Rust's Pallas pad order, against the reference game that checks exact coverage, with
+error `pS + η + …`.** Suppose that outside a set `Struct` of patterns of opened positions, exact
+coverage or `H0'` fails with probability at most `η` over the field coins (`hcov`), and that the
+positions are in `Struct` with probability at most `pS` (`hstruct`). Then the observer's law
+against a byte prover that matches the attempt of the exact check is within
 `pS + η + 2 / 10 ^ 30 + 1 / 2 ^ 149 + 1 / 2 ^ 149` of the simulator of the exact check. `hcov` is a
 hypothesis and is proved for no small `pS + η`; if it is false this theorem says nothing. The other
 hypotheses are those of `joinSplit2_rust_publication_exact_finite_security_of_facts`, which is the
@@ -781,7 +782,8 @@ theorem keySwitchKey_publication_rare_chk_finite_security_of_facts
 checks exact coverage.** At the fixed choices of `ReleaseInstances.lean`, if the byte prover matches
 the attempt of the exact check (`Matches`), the observer's law against it is within
 `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` of the simulator of the exact check: the bound of
-`keySwitchKey_publication_finite_security_of_facts`, unconditionally.
+`keySwitchKey_publication_finite_security_of_facts`, without `ExactCoverageRare`; the
+circuit record, `Satisfies x w`, the query budgets and `Matches` remain hypotheses.
 
 What changes against `keySwitchKey_publication_finite_security_of_facts`: the reference game rejects
 only when the pads fail to cover the data, when a coin of `H0` is zero, or when a step of the model
@@ -857,11 +859,11 @@ theorem keySwitchKey_publication_exact_finite_security_of_facts
       (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) Satisfies x w pre grp prover post hmatch)
 
 /-- **CONDITIONAL on the statement `ExactCoverageRare`. One key switch authorization
-publication by a byte prover, against the reference game that checks exact coverage, with a small
-error.** Suppose that outside a set `Struct` of patterns of opened positions, exact coverage or
-`H0'` fails with probability at most `η` over the field coins (`hcov`), and that the positions are
-in `Struct` with probability at most `pS` (`hstruct`). Then the observer's law against a byte prover
-that matches the attempt of the exact check is within
+publication by a byte prover, against the reference game that checks exact coverage, with
+error `pS + η + …`.** Suppose that outside a set `Struct` of patterns of opened positions, exact
+coverage or `H0'` fails with probability at most `η` over the field coins (`hcov`), and that the
+positions are in `Struct` with probability at most `pS` (`hstruct`). Then the observer's law
+against a byte prover that matches the attempt of the exact check is within
 `pS + η + 2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` of the simulator of the exact check. `hcov` is a
 hypothesis; if it is false this theorem says nothing. It is proved for `Struct = ∅`, and
 `keySwitchKey_publication_exact_lanePads_finite_security_of_facts` (`ComposedFree.lean`) is the

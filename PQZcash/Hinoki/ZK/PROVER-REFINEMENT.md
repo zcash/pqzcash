@@ -82,11 +82,12 @@ hypothesis of the release theorems.
 | Hypothesis | State | Where |
 | --- | --- | --- |
 | Pallas pad order of the Rust, JS2 | Bound proved at `joinSplit2RustOrder`. That this is the Rust's order is a reading | [ReleaseRustOrder](ReleaseRustOrder.lean) |
-| Pallas pad order of the Rust, KS | It is the order of the draws, `keySwitchKey_rustOrder` | [KeyProfilesOrder](KeyProfilesOrder.lean) |
+| Pallas pad order of the Rust, KS | The Lean `rustOrder` is the order of the draws (`keySwitchKey_rustOrder`); that it is the Rust's order is a reading | [KeyProfilesOrder](KeyProfilesOrder.lean) |
 | Header reading and encoding lengths | Discharged, for an empty header and strings cut below 2⁶⁴ bytes | [ReleaseInstances](ReleaseInstances.lean) |
-| Trace-dual basis | Proved at the Rust's basis, `RustBasis.dualBasis`. The Lean specification of the Rust function returns it, `traceBasis_eq` | [RustBasis](RustBasis.lean), [RustBasisSpec](RustBasisSpec.lean) |
+| Trace-dual basis | Proved at the Rust's basis, `RustBasis.dualBasis`. The Lean specification of the Rust function returns it, `traceBasis_eq`. That the specification is the Rust is a reading | [RustBasis](RustBasis.lean), [RustBasisSpec](RustBasisSpec.lean) |
 | Limbs, gate and circuit | Bundled in `JoinSplit2CircuitFacts` and `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit | [ReleaseInstances](ReleaseInstances.lean) |
 | Agreement on checked successes | Reduced to `Matches`. Proved for no prover | [Composed](../TraceRefinement/Internal/Composed.lean) |
+| Satisfying witness and observer budgets | Kept: `Satisfies x w` and the query budgets of the two observer phases remain hypotheses | [Composed](../TraceRefinement/Internal/Composed.lean) |
 
 `…_at_rustBasis` in [ReleaseRustBasis](ReleaseRustBasis.lean) restates the two
 theorems of `Release.lean` at the Rust's basis. The composed theorems keep the
@@ -108,8 +109,8 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
 * **Model connection.** Applying the fixed-effects observation result requires
   model inputs, a proof of the model steps and aligned public message grouping,
   including the upper-limb Pallas draws and the BitZ digest handoff. At these and
-  other steps the model transcript differs from the Rust's, so today `Matches` is
-  false for a byte prover that follows the Rust. This was read from both sources
+  other steps the model transcript differs from the Rust's, so `Matches` is false
+  for a byte prover that follows the Rust. This was read from both sources
   and is not a theorem. The model transcript has to change before `Matches` can be
   proved. Universal table facts, agreement at arbitrary challenges, joint oracle and
   randomness laws, and the games’ good events and caps remain open.
@@ -118,8 +119,8 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   identifies the production relation only through the digest of its key. Neither
   gap can be closed by a proof about the present statement.
 * **Rust execution.** Transferring a model ZK bound to the implementation
-  requires a separate Rust refinement and distributional argument. Today the Rust
-  is reached only through the trace checker, on captures of JS2 and KS.
+  requires a separate Rust refinement and distributional argument. The Rust is
+  reached only through the trace checker, on captures of JS2 and KS.
 
 For changes to the checker or recorder, regenerate both circuits with synthetic
 inputs, compare runs with the sink enabled and disabled, and run the variation

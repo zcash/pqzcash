@@ -21,6 +21,9 @@ they form a `DualBasis`:
 * `rho = X ^ 121`, the basis word at the lowest set bit of the trace mask;
 * `g = X`, the base of the BitZ powers.
 
+That these are the Rust's is read off `trace_packing.rs`; `RustBasisSpec.traceBasis_eq` relates
+them to `Spec.RingSwitch.traceBasis` only.
+
 ## What is proved and what is computed
 
 Two facts are evaluated by the kernel, on numbers, with `decide +kernel`:

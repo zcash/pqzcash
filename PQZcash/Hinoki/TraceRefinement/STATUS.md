@@ -9,6 +9,11 @@ own provenance and synthetic inputs.
 
 The merged common #1431 commit is `a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6`.
 The signed adapter ends at `bd7955017a85abb9cc8d06a4b59f7f342cb43128`.
+Common `main` at `4e2bb997` (2026-12-31, three commits after `a71b2fe4`) changes no
+Rust source under `crates/hinoki`. Measured by a local replay, not by CI: with the
+recorder rebuilt on `4e2bb997`, the captures of both circuits were byte-identical to
+those of the pinned recorder, and both key digests equal the Lean pins. The pin was
+not moved.
 [PR #100](https://github.com/zcash/pqzcash/pull/100) adds the [model](../ZK/PLAN.md)
 and the results connecting it to [the checker in #140](https://github.com/zcash/pqzcash/pull/140).
 See the [prover handoff](../ZK/PROVER-REFINEMENT.md) for the outstanding assumptions.
@@ -69,11 +74,11 @@ discharged by collecting more successful traces.
 | Sat | Satisfying witness from input program checked. Orchard synthesis assumed | Same boundary |
 | TableFacts | Open for all satisfying assignments | Open for all satisfying assignments |
 | Limbs, gates and circuit | Named as one record, `JoinSplit2CircuitFacts`. Proved for no Hinoki circuit | Named as `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit |
-| Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model. One-attempt bound proved at `joinSplit2RustOrder`. That this is the Rust's pad order is a reading | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model. The Rust's pad order is that of the draws |
+| Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model. One-attempt bound proved at `joinSplit2RustOrder`. That this is the Rust's pad order is a reading | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model. The Lean `rustOrder` is the order of the draws (`keySwitchKey_rustOrder`); that it is the Rust's order is a reading |
 | Header and serializers | Length and header hypotheses of the model discharged for an empty header and strings cut below 2⁶⁴ bytes, [ReleaseInstances](../ZK/ReleaseInstances.lean). Concrete initialization and wire checked. [Normalized observation](Internal/Public.lean) proved. Model message grouping open | Same, with full-width reduction nonces |
 | Byte equality, `Matches` | Open for every prover. False, by reading, for a prover that follows the Rust transcript, until the model transcript is reworked | Same |
 | Oracle and randomness | Concrete BLAKE2s, seed expansion and successful searches checked. Uniform raw-tape restriction proved. Joint laws open | Same restriction proved at 53 blocks. Joint laws open |
-| Good events and caps | Room and model retry bounds proved. Exact check: same bounds proved, `ExactCoverageRare` open. Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Exact check: same bounds proved, `ExactCoverageRare` open. Production has no public rank check or retry loop |
+| Good events and caps | Room and model retry bounds proved. Exact check: same one-attempt bound proved; retry bound only from a `CheckFailsRare` bound; `ExactCoverageRare` open. Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Exact check: same one-attempt bound proved; retry bound only from a `CheckFailsRare` bound; `ExactCoverageRare` open. Production has no public rank check or retry loop |
 | Rust execution | Trusted recorder, native input and verifier report. Rust refinement open | Same |
 
 The v3 key binds the upper-limb Pallas challenge format. The grouped BitZ
@@ -100,7 +105,9 @@ any `PublicCheck` and the exact check. With the fixed choices of
 circuit record, a witness in the relation, the observer's query budgets and
 `Matches`. No Hinoki circuit has a proof of the record, and no prover has a
 proof of `Matches`. The statements that contain `exact_coverage` assume the open
-`ExactCoverageRare` as well.
+`ExactCoverageRare` as well. The `rare_chk` statements also assume a bound
+`CheckFailsRare`, and the `exact_coverage` statements a bound pₛ on the excluded
+position patterns.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

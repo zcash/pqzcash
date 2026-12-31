@@ -102,7 +102,8 @@ theorem game_mk {Ω : Type} {lay : Layout₃ h₁ h₂}
       (SeededAttempt.mk Ω lay P S good μ).game pre post :=
   rfl
 
-/-- `MatchesPublication` for the data of `A`. -/
+/-- `MatchesPublication` for the data of `A`. Its satisfiability, alone or jointly with the
+circuit record, is not shown (see `MatchesPublication`). -/
 abbrev Matches (prover : A.Ω → Digest → Blake2sComp (Option ByteArray)) (grp : Grouping) :
     Prop :=
   MatchesPublication A.P A.S A.good A.μ prover grp

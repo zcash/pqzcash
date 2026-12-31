@@ -24,7 +24,7 @@ original.
 * `joinSplit2_rust_release_exact_finite_security`: the exact check, with the constants of
   `joinSplit2_rust_release_finite_security`.
 * `joinSplit2_rust_release_exact_coverage_finite_security`: **CONDITIONAL** on the open statement
-  `ExactCoverageRare`, a small error.
+  `ExactCoverageRare`, with error `pS + η` plus the stop and oracle terms.
 * `joinSplit2RustGame_pruned`: at the pruned check the games are those of
   `ReleaseRustOrder.lean`.
 
@@ -79,8 +79,8 @@ reference game of a `PublicCheck`.** `joinSplit2_release_chk_finite_security` ov
 `joinSplit2RustOrder`. The release `actual` is within the probability that one reference attempt
 publishes no proof, plus `1 / 2 ^ 149`, of the simulator of that game. The simulator uses only the
 statement and the public model parameters. The hypotheses on the circuit, the encoding and the
-queries are those of `joinSplit2_rust_rom_chk_finite_security`; `agree` compares two real
-executions. -/
+queries are those of `joinSplit2_rust_rom_chk_finite_security`. `agree` compares the release with
+the reference game of the check; at the exact check that game is a law, not an execution. -/
 theorem joinSplit2_rust_release_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (D : DualBasis 128 coord basis dual rho)
     (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
@@ -288,13 +288,13 @@ theorem joinSplit2_rust_release_exact_finite_security
     (add_le_add (add_le_add joinSplit2_tier2_round_le le_rfl) le_rfl)
 
 /-- **CONDITIONAL on the open statement `ExactCoverageRare`. One attempt at JoinSplit2 at the
-Rust's pad order with a small error.** `joinSplit2_release_exact_coverage_finite_security` over the
-games at `joinSplit2RustOrder`. Suppose that outside a set `Struct` of patterns of opened positions, exact
-coverage or `H0'` fails with probability at most `η` over the field coins (`hcov`), and that
-the positions are in `Struct` with probability at most `pS` (`hstruct`). Then the release is
-within `pS + η + 2 / 10 ^ 30 + 1 / 2 ^ 149 + 1 / 2 ^ 149` of the simulator of the game that checks
-exact coverage. `hcov` is a hypothesis and is proved for no small `pS + η`; if it is false
-this theorem says nothing. The other hypotheses are those of
+Rust's pad order with error `pS + η + …`.** `joinSplit2_release_exact_coverage_finite_security`
+over the games at `joinSplit2RustOrder`. Suppose that outside a set `Struct` of patterns of opened
+positions, exact coverage or `H0'` fails with probability at most `η` over the field coins
+(`hcov`), and that the positions are in `Struct` with probability at most `pS` (`hstruct`). Then
+the release is within `pS + η + 2 / 10 ^ 30 + 1 / 2 ^ 149 + 1 / 2 ^ 149` of the simulator of the
+game that checks exact coverage. `hcov` is a hypothesis and is proved for no small `pS + η`; if it
+is false this theorem says nothing. The other hypotheses are those of
 `joinSplit2_rust_release_exact_finite_security`, which is the statement without `hcov`. -/
 theorem joinSplit2_rust_release_exact_coverage_finite_security
     {Satisfies : Stmt → Wit → Prop} (D : DualBasis 128 coord basis dual rho)

@@ -20,8 +20,8 @@ the field. The span gives a pivot in every column (`exists_pivot`), so the speci
 fail. At the end each word satisfies the Gram identity, which determines it
 (`RustBasis.dual_unique`).
 
-Two small facts are evaluated by the kernel, with `decide +kernel`: the trace mask assembled from
-its 128 bits, and the position of its lowest set bit.
+Three small facts are evaluated by the kernel, with `decide +kernel`: the trace mask assembled
+from its 128 bits, the list of its set bits, and the position of its lowest set bit.
 -/
 
 namespace PQZcash.Hinoki.ZK.RustBasisSpec

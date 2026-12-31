@@ -61,7 +61,10 @@ def bytesObserver (prover : Ω → Digest → Blake2sComp (Option ByteArray))
 
 /-- On each successful script, both programs must publish the same bytes.
 The grouping is fixed independently of the draw. Requiring a concrete-hash
-capture here would exclude general random-oracle tables. -/
+capture here would exclude general random-oracle tables. Satisfiability is
+not shown: no theorem exhibits a byte prover and a grouping for which this
+holds, alone or jointly with a circuit record and `Satisfies x w`. It fails
+whenever `encodeObservation` returns `none` on a successful script. -/
 def MatchesPublication (prover : Ω → Digest → Blake2sComp (Option ByteArray))
     (g : Grouping) : Prop :=
   ∀ r ∈ (prodLaw μ (uniform Digest)).support, ∀ (O : blake2s.Tables) b₁ b₂ b₃,

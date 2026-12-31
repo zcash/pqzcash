@@ -77,7 +77,7 @@ conditional number) and `RecoveryCompleteTier2.lean` (the proved number).
   `Recovery.recovery_rom_check_fail_indep_prob_le`: for the hashed prover and its check
   `Decoder.good`, with `Pr[Struct]` and, under `CoinFreeIndepPruned`, with `825 / 10 ^ 12`.
   `Decoder.good` also rejects a zero among the `94` fold challenges and batching scalars of
-  the opening. The pruned check tests `9` of them, and the other `85` make the coin term
+  the opening. `9` of them are in `H0'`, and the other `85`, outside `H0'`, make the coin term
   `159 / 2 ^ 128` where `t` has `74 / 2 ^ 128`.
 -/
 
@@ -690,8 +690,8 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 for a set `Struct` of positions of probability at most `pS` that contains `coinFreeBadPruned`.
 The check is `Decoder.good`: the pruned check and the reject of a zero fold challenge or
 batching scalar. Its bound is that of `recovery_checkOf_fail_struct_prob_le` for the pruned
-check, with `159 = 74 + 85` in place of `74`: the `85` are the coins of `H0` that the pruned
-check does not test (`Decoder.good_fail_close_prob_le`, `recovery_h0ExtraCount`). Conditional
+check, with `159 = 74 + 85` in place of `74`: the `85` are the coins of `H0` outside `H0'`
+(`Decoder.good_fail_close_prob_le`, `recovery_h0ExtraCount`). Conditional
 on `hzlaw` and `hdec`; neither is proved here. This is completeness of the retry policy, not
 zero knowledge in the random-oracle model. -/
 theorem recovery_rom_check_fail_struct_prob_le

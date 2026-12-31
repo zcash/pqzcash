@@ -181,7 +181,7 @@ designed prover, `Decoder.good`: the pruned check and the reject of a zero coin.
 * `(pins ^ 2 + 1 + pins · 2 ^ h₁) / 2 ^ 128` for the headers with binding points in
   `HeaderBad`;
 * `ε`, a bound on the failure of the pruned check alone for one header (`hpins`), and
-  `h0ExtraCount G / 2 ^ 128` for a zero among the coins that only the zero-coin rule tests;
+  `h0ExtraCount G / 2 ^ 128` for a zero among the coins of `H0` outside `H0'`;
 * `δ₀ + δ₁`, bounds on the two loops of the positions at their caps (`hδ₀`, `hδ₁`);
 * `stepStopBound p` for the stops of the step list.
 
