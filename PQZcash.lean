@@ -116,6 +116,7 @@ public import PQZcash.Hinoki.ZK.KeyOpeningRomOrder
 public import PQZcash.Hinoki.ZK.KeyProfilesOrder
 public import PQZcash.Hinoki.ZK.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Release
+public import PQZcash.Hinoki.ZK.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.Basic
 public import PQZcash.Hinoki.ZK.Check.RecoveryRom

@@ -128,6 +128,7 @@ public import PQZcash.Hinoki.ZK.KeyOpeningRomOrder
 public import PQZcash.Hinoki.ZK.KeyProfilesOrder
 public import PQZcash.Hinoki.ZK.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Release
+public import PQZcash.Hinoki.ZK.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
@@ -372,6 +373,8 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_rare_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_coverage_finite_security
+-- The JS2 bound at the Rust's Pallas pad order.
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_finite_security
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
