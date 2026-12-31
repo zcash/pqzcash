@@ -34,8 +34,10 @@ by the implementation, and the exact check is not computable.
 
 ## What is not proved
 
-`ExactCoverageRare` is not proved for any geometry with a small bound. The unconditional
-theorems for the exact check have the constants of `Release.lean`, not smaller ones.
+`ExactCoverageRare` is not proved for JoinSplit2 with a small bound. The unconditional
+theorems for the exact check in this file have the constants of `Release.lean`, not smaller
+ones. For the key switch authorization `Check/KeySwitchFree.lean` proves `ExactCoverageRare`
+with no excepted pattern and states the release bound without the charge for the positions.
 -/
 
 namespace PQZcash.Hinoki.ZK.Release
@@ -655,14 +657,16 @@ theorem keySwitchKey_release_exact_finite_security
       (keySwitch_exact_checkFailsRare _) agree).mono
     (add_le_add (add_le_add keySwitch_degree_round_le le_rfl) le_rfl)
 
-/-- **CONDITIONAL on the open statement `ExactCoverageRare`. One attempt at the key switch
+/-- **CONDITIONAL on the statement `ExactCoverageRare`. One attempt at the key switch
 authorization with a small error.** Suppose that outside a set `Struct` of patterns of opened
 positions, exact coverage or `H0'` fails with probability at most `η` over the field coins (`hcov`),
 and that the positions are in `Struct` with probability at most `pS` (`hstruct`). Then the release
 is within `pS + η + 2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` of the simulator of the game that
-checks exact coverage. `hcov` is a hypothesis and is proved for no small `pS + η`; if it is false
-this theorem says nothing. The other hypotheses are those of
-`keySwitchKey_release_exact_finite_security`, which is the statement without `hcov`. -/
+checks exact coverage. `hcov` is a hypothesis; if it is false this theorem says nothing. It is
+proved for `Struct = ∅` (`keySwitch_exactCoverageRare`, `Check/KeySwitchFree.lean`), and
+`keySwitchKey_release_exact_lanePads_finite_security` there is the statement without `hcov` and
+without the term `η`. The other hypotheses are those of
+`keySwitchKey_release_exact_finite_security`. -/
 theorem keySwitchKey_release_exact_coverage_finite_security
     {Satisfies : Stmt → Wit → Prop} (D : DualBasis 128 coord basis dual rho)
     (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)

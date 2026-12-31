@@ -7,6 +7,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Seeded
 public import PQZcash.Hinoki.TraceRefinement.Internal.Publication
 public import PQZcash.Hinoki.TraceRefinement.Internal.Composed
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -139,6 +140,9 @@ public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Check.Release
 public import PQZcash.Hinoki.ZK.Check.ReleaseRustOrder
+public import PQZcash.Hinoki.ZK.LanePadsCover
+public import PQZcash.Hinoki.ZK.Check.LanePads
+public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -345,8 +349,9 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_profile_rom_chk_finite_secur
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_rom_chk_finite_security
 -- How often a public check rejects. The bounds take a hypothesis `CheckFailsRare` on the test
 -- under the model law of the coins. `CheckFailsRare.exact_of_pruned` gives it for the exact check
--- from every bound proved for the pruned test. `ExactCoverageRare` is an OPEN statement on exact
--- coverage, proved for no geometry with a small bound; it is a hypothesis where it is used. The
+-- from every bound proved for the pruned test. `ExactCoverageRare` is a statement on exact
+-- coverage that is proved at the key switch only (pinned below with `Check/KeySwitchFree.lean`)
+-- and open at the other profiles; it is a hypothesis where it is used. The
 -- statements that take `CheckFailsRare` are under `PQZcash/Hinoki/ZK/Check/`.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk_iff
 assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare
@@ -499,6 +504,47 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_finite_security_of_facts
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_coverage_finite_security_of_facts
+-- A placement S with no block-pad block (`LanePadsCover.lean`, `Check/LanePads.lean`): coverage
+-- follows from the predicate `LanePads.GoodS₀` of level 0, whose test fails on no pattern of
+-- opened positions, so `ExactCoverageRare` holds with the empty set of excepted patterns and a
+-- bound of field coins. The fixed placement at the key switch is such a placement
+-- (`Check/KeySwitchFree.lean`, `Internal/ComposedFree.lean`): its release bounds at the exact
+-- check and at the test of level 0 are `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152`. The other four
+-- profiles have block-pad blocks and are not covered. The agreement premise and
+-- `MatchesPublication` stay premises.
+assert_axioms PQZcash.Hinoki.ZK.LanePads.map_fold₀_range_P
+assert_axioms PQZcash.Hinoki.ZK.LanePads.fold₀_step
+assert_axioms PQZcash.Hinoki.ZK.LanePads.GoodS₀
+assert_axioms PQZcash.Hinoki.ZK.LanePads.GoodS₀.of_goodSPruned
+assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads
+assert_axioms PQZcash.Hinoki.ZK.LanePads.level₀Check
+assert_axioms PQZcash.Hinoki.ZK.LanePads.goodS₀_of_level₀Check
+assert_axioms PQZcash.Hinoki.ZK.LanePads.goodCheckPruned_eq_level₀
+assert_axioms PQZcash.Hinoki.ZK.LanePads.level₀Check_of_goodCheckPruned
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.blockBlocks_eq_zero_iff
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom₀
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomHalf.level₀
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom₀.lanes₀_le
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.level₀Bound
+assert_axioms PQZcash.Hinoki.ZK.LanePads.level₀Check_fail_posOf_pins_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.level₀
+assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare.exact_of_check
+assert_axioms PQZcash.Hinoki.ZK.Recovery.exactCoverageRare_lanePads
+assert_axioms PQZcash.Hinoki.ZK.Recovery.checkFailsRare_level₀
+assert_axioms PQZcash.Hinoki.ZK.Recovery.checkFailsRare_exact_lanePads
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchS_blockBlocks
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_checkRoom₀
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_level₀Bound
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_exactCoverageRare
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_level₀_checkFailsRare
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_exact_checkFailsRare_lanePads
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_level₀Bound_le
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_lanePads_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_level₀_finite_security
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_level₀_finite_security_of_facts
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 

@@ -136,6 +136,10 @@ public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomOrder
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesOrder
 public import PQZcash.Hinoki.ZK.Check.ReleaseRustOrder
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
+public import PQZcash.Hinoki.ZK.LanePadsCover
+public import PQZcash.Hinoki.ZK.Check.LanePads
+public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep

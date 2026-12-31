@@ -49,7 +49,8 @@ The simulator still reads only the statement and public parameters.
 ## What is not shown
 
 `Matches` stays a hypothesis and is proved for no byte prover. The circuit records are proved for
-no circuit of Hinoki. `ExactCoverageRare` is proved for no geometry with a small bound. That
+no circuit of Hinoki. `ExactCoverageRare` is proved for JoinSplit2 with no small bound; for the
+key switch authorization it is proved, and `ComposedFree.lean` has the bounds that use it. That
 `joinSplit2RustOrder` is the Rust's order is a reading of the Rust, not a theorem. Nothing here
 is a statement about the Rust prover.
 -/
@@ -855,17 +856,18 @@ theorem keySwitchKey_publication_exact_finite_security_of_facts
       bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr)
       (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) Satisfies x w pre grp prover post hmatch)
 
-/-- **CONDITIONAL on the open statement `ExactCoverageRare`. One key switch authorization
+/-- **CONDITIONAL on the statement `ExactCoverageRare`. One key switch authorization
 publication by a byte prover, against the reference game that checks exact coverage, with a small
 error.** Suppose that outside a set `Struct` of patterns of opened positions, exact coverage or
 `H0'` fails with probability at most `η` over the field coins (`hcov`), and that the positions are
 in `Struct` with probability at most `pS` (`hstruct`). Then the observer's law against a byte prover
 that matches the attempt of the exact check is within
 `pS + η + 2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` of the simulator of the exact check. `hcov` is a
-hypothesis and is proved for no small `pS + η`; if it is false this theorem says nothing. The other
-hypotheses are those of `keySwitchKey_publication_exact_finite_security_of_facts`, which is the
-statement without `hcov`. This is a statement about the model; it says nothing about the Rust
-prover. -/
+hypothesis; if it is false this theorem says nothing. It is proved for `Struct = ∅`, and
+`keySwitchKey_publication_exact_lanePads_finite_security_of_facts` (`ComposedFree.lean`) is the
+statement without `hcov` and without the term `η`. The other hypotheses are those of
+`keySwitchKey_publication_exact_finite_security_of_facts`. This is a statement about the model; it
+says nothing about the Rust prover. -/
 theorem keySwitchKey_publication_exact_coverage_finite_security_of_facts
     (limbs : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
       (Fin Geometry.keySwitch.pins → F128) → List Limb)

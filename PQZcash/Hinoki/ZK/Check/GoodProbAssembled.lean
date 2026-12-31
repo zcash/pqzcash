@@ -17,9 +17,9 @@ the test is the hypothesis `CheckFailsRare`.
   most `ε`. `H0'` says that the fold challenges of level 0 and two batching scalars are nonzero.
 * `CheckFailsRare.of_pruned`: a check that passes whenever the pruned test does inherits every
   bound on the pruned test. The exact check is one (`CheckFailsRare.exact_of_pruned`).
-* `ExactCoverageRare`: the open statement on exact coverage, for each pattern of opened
-  positions. `ExactCoverageRare.checkFailsRare` turns it into `CheckFailsRare` for the exact
-  check.
+* `ExactCoverageRare`: the statement on exact coverage, for each pattern of opened positions.
+  It is proved at the key switch (`Check/KeySwitchFree.lean`) and open at the other profiles.
+  `ExactCoverageRare.checkFailsRare` turns it into `CheckFailsRare` for the exact check.
 * `Decoder.goodChk_fail_close_chk_prob_le`: the failure of `Decoder.goodChk` in the game.
 
 These are statements about how often an attempt is rejected. None is a hiding statement.
@@ -94,16 +94,21 @@ theorem CheckFailsRare.exact_of_pruned (D : LayoutS.DataLayout S ι) (β : ℕ �
   CheckFailsRare.of_pruned (chk := PublicCheck.exact S) D β N₀ N₁ hN₀ hN₁ i₀ i₁
     (fun κ ℓ h => (PublicCheck.pruned S).chk_le_exact D κ ℓ h) hpruned
 
-/-- **OPEN STATEMENT, assumed by no theorem unless it is a named hypothesis there. Exact
-coverage holds for every pattern of opened positions outside a small event of the field
-coins.** For every weight functional `ℓ`, all binding points `z` outside `HeaderBad` and every
-pair `s` of sets of opened positions outside `Struct`: over the uniform field coins of the
-opening, with probability at most `η` the pads fail to cover the data or `H0'` fails. `H0'`
-says that the fold challenges of level 0 and two batching scalars are nonzero.
+/-- **A STATEMENT THAT IS OPEN EXCEPT WHERE NAMED BELOW, assumed by no theorem unless it is a
+named hypothesis there. Exact coverage holds for every pattern of opened positions outside a
+small event of the field coins.** For every weight functional `ℓ`, all binding points `z`
+outside `HeaderBad` and every pair `s` of sets of opened positions outside `Struct`: over the
+uniform field coins of the opening, with probability at most `η` the pads fail to cover the
+data or `H0'` fails. `H0'` says that the fold challenges of level 0 and two batching scalars
+are nonzero. With `Struct = ∅` it says that no pattern of positions breaks coverage.
 
-Nothing in this development proves it for a production geometry with a small `η` and a small
-`Struct`. `CheckFailsRare.exact_of_pruned` gives the bounds already proved for the pruned test,
-which are not small. With `Struct = ∅` it says that no pattern of positions breaks coverage. -/
+It is proved for one production geometry, the key switch authorization, with `Struct = ∅` and
+`η = 57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128` (`Release.keySwitch_exactCoverageRare`,
+`Check/KeySwitchFree.lean`). The proof is for every placement with no block-pad block
+(`exactCoverageRare_lanePads`, `Check/LanePads.lean`). The four other profiles have block-pad
+blocks, and nothing proves it for them with a small `η` and a small `Struct`: there
+`CheckFailsRare.exact_of_pruned` gives the bounds already proved for the pruned test, which
+are not small. -/
 def ExactCoverageRare (D : LayoutS.DataLayout S ι) (β : ℕ → F128) (N₀ N₁ : ℕ) (i₀ i₁ : Fin G.pins)
     (Struct : Set (PosSet N₀ G.queries₀ × PosSet N₁ G.queries₁)) (η : ℝ≥0∞) : Prop :=
   ∀ (ℓ : Module.Dual F128 (ι → F128)) (z : Fin G.pins → F128),
