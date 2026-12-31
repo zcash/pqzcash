@@ -135,6 +135,9 @@ public import PQZcash.Hinoki.ZK.Check.RecoveryPlainRom
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKey
 public import PQZcash.Hinoki.ZK.Check.KeyPlainRom
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
+public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomPlain
+public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomPallas
+public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep

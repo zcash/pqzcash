@@ -132,6 +132,7 @@ public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
 public import PQZcash.Hinoki.ZK.Check.RecoveryPlainRom
+public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -305,6 +306,24 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSimGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plain_rom_close_of_columnGuess_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainLeafLaw_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuess_holds_chk
+-- The keys: JoinSplit2 and the key switch (`Check/KeyOpeningRomPlain.lean`,
+-- `Check/KeyOpeningRomPallas.lean`, `Check/KeyProfilesRom.lean`).
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_rom_successOnly_chk_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.joinSplit2_rom_numeric_successOnly_finite_security_of_le_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_numeric_successOnly_chk_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le_chk
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.joinSplit2_pallas_rom_numeric_successOnly_chk_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitch_pallas_rom_numeric_successOnly_chk_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchKey_pallas_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_profile_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_rom_chk_finite_security
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
