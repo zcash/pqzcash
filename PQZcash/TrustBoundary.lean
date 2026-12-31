@@ -5,6 +5,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Policy
 public import PQZcash.Hinoki.TraceRefinement.Internal.Packed
 public import PQZcash.Hinoki.TraceRefinement.Internal.Seeded
 public import PQZcash.Hinoki.TraceRefinement.Internal.Publication
+public import PQZcash.Hinoki.TraceRefinement.Internal.Composed
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -385,6 +386,19 @@ assert_axioms PQZcash.Hinoki.ZK.Release.exists_joinSplit2CircuitFacts
 assert_axioms PQZcash.Hinoki.ZK.Release.exists_keySwitchKeyCircuitFacts
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_finite_security_of_facts
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security_of_facts
+
+-- The release bounds composed with `agrees_of_publications`: from `MatchesPublication` for a byte
+-- prover to the law of the observer that sees its bytes. `MatchesPublication` stays a premise.
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.SeededAttempt.agrees
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttempt_game
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyAttempt_game
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_facts
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
