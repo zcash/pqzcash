@@ -140,6 +140,12 @@ public import PQZcash.Hinoki.ZK.LanePadsCover
 public import PQZcash.Hinoki.ZK.Check.LanePads
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
+public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
+public import PQZcash.Hinoki.ZK.KeyOpeningWide
+public import PQZcash.Hinoki.ZK.PruneStructLanes
+public import PQZcash.Hinoki.ZK.KeyOpeningRoomLanes
+public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
+public import PQZcash.Hinoki.ZK.Check.LanePadsLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
