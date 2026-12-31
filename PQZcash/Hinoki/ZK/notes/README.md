@@ -11,8 +11,10 @@ before the model results could apply to the Rust prover.
 The [fixed-placement note](fixed-placement.md) describes the five profile
 theorems. KS and the [recorder](https://github.com/zakura-core/common/pull/1483)
 now use the same 53 blocks. References to a proposed 59-block floor in
-earlier studies concern the old five-point schedule. The JS2 ROM theorem
-retains its earlier sampling schedule.
+earlier studies concern the old five-point schedule. All five profiles now use
+the DKT26 sampling schedule: JS2 and KS as their trace captures record it, and
+OrchardRecovery, SaplingRecovery and JS5 as a key probe at common `a71b2fe4`
+measured it (section 3 of the fixed-placement note).
 
 The [3,072-pad study](s-3072.md) and the [zero-suffix design](s-trailing-zero.md)
 explain the earlier choices that led to this layout. The [profile measurements](key-profiles-3072.md)

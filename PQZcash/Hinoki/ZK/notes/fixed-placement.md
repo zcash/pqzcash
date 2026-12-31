@@ -50,39 +50,84 @@ region `128 · 24 = 3072 ≤ E − a`.
 
 ## 3. The keys [computed]
 
-The data words are those of the key probe (`notes/key-profiles-tz.md` at `9e958c4c`,
+The data words were first measured by the key probe (`notes/key-profiles-tz.md` at `9e958c4c`,
 `notes/key-profiles-3072.md` at `9193b6fe`; SaplingRecovery's 51,932 is from `18b3a519`) [read].
 The [capture ledger](../../TraceRefinement/STATUS.md#identities-and-geometry) gives the
-separate measurements for JS2 and key switch authorization at the recorder pin. The
+separate measurements for JS2 and key switch authorization at the recorder pin. The key probe of
+section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a71b2fe4`. The
 “later disclosures” column below excludes the two initial pins included in that ledger.
 
 | Key | `a` | `E` | `F′` | `(C, H, m₁)` | queries | DEEP L0 / L1 | pads | later disclosures | Lean |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IronwoodJoinSplit, N=2 | 30,916 | 34,048 | 266 | 10, 14, 88 | 32 / 25 | 3,3,3,3 / 3,2,2 | 2,082 | 1,007 | `KeyOpening.joinSplit2` |
-| OrchardRecovery | 34,525 | 37,632 | 294 | 10, 14, 88 | 33 / 26 | 6,6,6,5 / 5,5,5 | 2,110 | 1,096 | `KeyOpening.orchardRecovery` |
-| SaplingRecovery | 51,932 | 55,040 | 430 | 10, 14, 88 | 36 / 28 | 6,6,6,5 / 5,5,5 | 2,246 | 1,294 | `KeyOpening.saplingRecovery` |
-| IronwoodJoinSplit, N=5 | 69,332 | 72,448 | 566 | 10, 14, 88 | 33 / 26 | 6,6,6,6 / 6,5,5 | 2,382 | 1,372 | `KeyOpening.joinSplit5` |
+| OrchardRecovery | 34,525 | 37,632 | 294 | 10, 14, 88 | 33 / 26 | 3,3,3,3 / 3,3,3 | 2,110 | 1,062 | `KeyOpening.orchardRecovery` |
+| SaplingRecovery | 51,932 | 55,040 | 430 | 10, 14, 88 | 36 / 28 | 3,3,3,3 / 3,3,3 | 2,246 | 1,260 | `KeyOpening.saplingRecovery` |
+| IronwoodJoinSplit, N=5 | 69,332 | 72,448 | 566 | 10, 14, 88 | 33 / 26 | 3,3,3,3 / 3,3,3 | 2,382 | 1,334 | `KeyOpening.joinSplit5` |
 | key switch authorization | 3,692 | 6,784 | 53 | 10, 14, 53 | 54 / 32 | 3,3,3,3 / 2,2,2 | 1,624 | 1,193 | `KeyOpening.keySwitch` |
 
-* At the four Recovery keys `E` is upstream's `message_end` with 3,072 pads, and the final words,
-  queries and, except for JS2, DEEP counts and disclosed values (`2 +` later disclosures) are the seeded key's at
-  `9193b6fe` [read: measured by the probe of `notes/key-profiles-3072.md`]. The fixed placement
-  moves the pads, not these numbers. The final words 266 and 566 are those of the key table of
+* At the four Recovery keys `E` is upstream's `message_end` with 3,072 pads. The final words,
+  queries, DEEP counts and disclosed values (`2 +` later disclosures) are those of common
+  `a71b2fe4`: for JS2 from the trace capture, for the other three from the key probe of
+  section 3.0 [read: measured]. The final words and queries are the same as at `9193b6fe`; the
+  DEEP counts and disclosures are not. The final words 266 and 566 are those of the key table of
   "How Hinoki Works" for the signed Recovery 2×2 and 5×5 keys [read].
-* JS2 and KS use the DKT26 schedules proved in `RecoveryPolicyBits.lean`. The other
-  three profiles retain the earlier schedules.
+* All five profiles use the DKT26 schedules proved in `RecoveryPolicyBits.lean`
+  (`policyBits_*`) and `Spec/Keygen/BeepPolicy.lean` (`policy_js2`, `policy_orchard_recovery`,
+  `policy_sapling_recovery`, `policy_js5`, `policy_ks_auth`).
 * The occupancy theorems (`joinSplit2_occupied` and its siblings) give the data lengths each opening
   serves: 30,849–30,976, 34,433–34,560, 51,841–51,968, 69,249–69,376, and at the key switch every
   `3,585 ≤ a ≤ 3,712` (`keySwitch_occupied`).
+
+### 3.0 The key probe at common `a71b2fe4` [read: measured]
+
+OrchardRecovery, SaplingRecovery and JS5 have no trace capture. A probe built each production key
+at common `a71b2fe4` (`a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6`) and printed its BEEP policy. The
+probe adds a print to `Policy` and to the key's `opening_policy` and three tests that build the
+key: `OrchardRecoveryKey::from_circuit` (no pinned digest exists for this key),
+`SaplingRecoveryKey::from_circuit` (its digest equals the pinned digest) and
+`RecoveryKey::<5>::from_circuit` (equal to the pinned digest). The same test built JS2, and its
+numbers equal those of the trace capture. All three keys use the opening profile
+`beep-mask-pallas-compact:6-8~14-10`, row log 16, second fold 3, 18 bits of query work and no
+fold raise.
+
+```sh
+git -C <common> worktree add --detach .agents/worktrees/probe-dkt26 a71b2fe4
+# apply the print patch (not committed anywhere), then
+cargo test --offline --locked --release -j 3 -p zakura-orchard --features recovery-circuit \
+  --lib --no-run
+HINOKI_DKT26_PROBE=1 <test binary> <path>::dkt26_probe_<key> --exact --nocapture
+```
+
+| Quantity | OrchardRecovery | SaplingRecovery | JS5 |
+| --- | ---: | ---: | ---: |
+| Active data words | 34,525 | 51,932 | 69,332 |
+| Packed log, occupied words, blocks of 128 | 16, 37,632, 294 | 16, 55,040, 430 | 17, 72,448, 566 |
+| Live pads, `view_count` | 2,110, 1,064 | 2,246, 1,262 | 2,382, 1,336 |
+| Positions at levels 0 / 1 | 2^18 / 2^17 | 2^18 / 2^17 | 2^19 / 2^18 |
+| Code dimensions at levels 0 / 1 | 2,352 / 294 | 3,440 / 430 | 4,528 / 566 |
+| Lists at levels 0 / 1 | 5,496 / 455 | 5,584 / 454 | 6,274 / 473 |
+| Queries at levels 0 / 1 | 33 / 26 | 36 / 28 | 33 / 26 |
+| Binding samples at levels 0 / 1 | 2 / 2 | 2 / 2 | 2 / 2 |
+| DEEP points by fold | 3,3,3,3 / 3,3,3 | 3,3,3,3 / 3,3,3 | 3,3,3,3 / 3,3,3 |
+| Fold, batch, query bits | 14 13 18 / 11 9 18 | 14 13 18 / 11 9 18 | 14 13 18 / 11 9 18 |
+
+Against the earlier schedule (`9193b6fe`): the data words, blocks, queries, pads and binding
+samples did not move. The DEEP counts fell from 6,6,6,5 / 5,5,5 (JS5: 6,6,6,6 / 6,5,5), the
+disclosed values from 1,098 / 1,296 / 1,374 to 1,064 / 1,262 / 1,336, and the fold work from
+18 / 17 (JS5: 19 / 18) to 14 / 11. `Spec.policy_orchard_recovery`, `Spec.policy_sapling_recovery`
+and `Spec.policy_js5` derive every row of this table from the data words with the Lean DKT26
+policy [computed, by `decide`]. That this policy is the Rust's is a reading. The probe did not
+measure the search counts of the compact proof and the circuit transcript (`KeySizes`), which
+remain those of `9e958c4c`.
 
 ### 3.1 Layout conditions and available capacity
 
 | Key | R0, last round | `RoomL`, last round | `q₀ + q₁ ≤ m₁` | Lean |
 | --- | --- | --- | --- | --- |
 | N=2 | 46 / 80 | 63 / 88 | 57 / 88 | `joinSplit2_checkRoom` |
-| Orchard | 58 / 80 | 71 / 88 | 59 / 88 | `orchardRecovery_checkRoom` |
-| Sapling | 61 / 80 | 76 / 88 | 64 / 88 | `saplingRecovery_checkRoom` |
-| N=5 | 59 / 80 | 71 / 88 | 59 / 88 | `joinSplit5_checkRoom` |
+| Orchard | 47 / 80 | 67 / 88 | 59 / 88 | `orchardRecovery_checkRoom` |
+| Sapling | 50 / 80 | 72 / 88 | 64 / 88 | `saplingRecovery_checkRoom` |
+| N=5 | 47 / 80 | 67 / 88 | 59 / 88 | `joinSplit5_checkRoom` |
 | key switch | 68 / 80 | 92 > 53 (fails) | 86 > 53 (fails) | `keySwitch_roomH` uses 191 / 212, 97 / 106, 51 / 53 |
 
 ### 3.2 Completeness per attempt, as the Lean proves it
@@ -96,7 +141,8 @@ separate measurements for JS2 and key switch authorization at the recorder pin. 
 | key switch | `13 / 50` (degree count, `d = 14`) | `2601 / 10^4` | 66 | `keySwitch_rom_exhaustion_degree_cap_prob_le` |
 
 SaplingRecovery's bound moves with its level-1 query (27 at 2,048 pads, 28 here); the other three
-depend only on the queries and the tree sizes, which are unchanged.
+depend only on the queries and the tree sizes, which are unchanged. The DKT26 move of section 3.0
+changes no row: the DEEP counts enter only the coin terms, which stay below `10 ^ -30`.
 
 ## 4. Why the key switch fits 53 blocks
 

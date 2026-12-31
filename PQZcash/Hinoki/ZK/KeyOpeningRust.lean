@@ -44,7 +44,7 @@ At the four Recovery keys the DKT26 fold samples determine the first and third s
 
 The caps are of the model: the loop of the Rust has no cap. The cap `128` at the key switch
 is a choice of this file. With the cap `64` the bound `capBound` says nothing there, since a
-level opens `56` columns; the bounds at the cap `128` are in `KeyOpeningSwitchRom.lean`.
+level opens `54` columns; the bounds at the cap `128` are in `KeyOpeningSwitchRom.lean`.
 -/
 
 namespace PQZcash.Hinoki.ZK

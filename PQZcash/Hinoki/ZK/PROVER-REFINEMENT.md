@@ -35,6 +35,11 @@ transcript labels, wire format, key identity and measured geometry again.
 | JS2 at the recorder pin | 30,916 | 266 | 32 / 25 |
 | Key switch at the recorder pin | 3,692 | 53 | 54 / 32 |
 
+OrchardRecovery, SaplingRecovery and JS5 have no capture. Their model profiles
+use the DKT26 geometry that a key probe at common `a71b2fe4` printed
+([fixed placement](notes/fixed-placement.md), section 3), so no checked trace
+premise covers them.
+
 The 53-block KS policy now instantiates the
 [grouped proof](KeyOpeningSwitch.lean) directly. The two pins and 1,193 later
 disclosures use 1,624 live pad draws. [Accepted KS room](../TraceRefinement/Internal/ZK.lean)

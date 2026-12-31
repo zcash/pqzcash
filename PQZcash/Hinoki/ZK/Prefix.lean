@@ -43,8 +43,14 @@ Rust's order rests on `notes/schedule.md`.
   that read the secret never fail for a valid witness: its terminal check after the 64-bit
   sumcheck (`sumcheck.rs:257-259`), the congruence and quotient checks of the bridge
   (`pcs/bitz/mod.rs:286-289`, `prime_fingerprints.rs:206-223`), and the width check of a masked
-  integer (`pcs/mod.rs:521-523`). None is proved. If one could fail, the abort would depend on
-  the witness.
+  integer (`pcs/mod.rs:521-523`). None is proved here, where the prover is a parameter. For the
+  model of the designed Recovery prover, later files prove some of them under their stated
+  hypotheses: the widths (`Shape.columns_lt`, `Shape.folds_lt` and their siblings in
+  `RecoveryBase.lean`) from `Rows.Shape`, which `Pallas.shape` gives from integers of the key
+  that `*_keyNumbers` (`KeyProfiles.lean`) checks at the five profiles; and the Pallas
+  congruence before row 15 (`Pallas.incoming`, `PallasBridge.lean`). `Forest.tableFacts`
+  (`RootRows.lean`) still assumes the congruences of rows 15 to 17 (`Rows.Incoming`). None of
+  this is about the Rust prover. If a check could fail, the abort would depend on the witness.
 * **Three counts of Recovery.** The split of the terminal factors into groups, the number of
   unused committed bits, and the column width 58 are not computed from the key. See
   `Profile.recovery`.

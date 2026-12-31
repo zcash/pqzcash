@@ -333,7 +333,7 @@ def Family.joinSplit5 : Family Geometry.joinSplit5 where
   slots := by decide
 
 /-- The member of the fixed placement at the key switch: 10 cube blocks, 14 home blocks, and
-lane-pad blocks up to the last occupied block 58. No block has a block pad. -/
+lane-pad blocks up to the 53 occupied blocks (the last is block 52). No block has a block pad. -/
 def Family.keySwitch : Family Geometry.keySwitch where
   lanes₀ := rfl
   lanes₁ := rfl
@@ -360,7 +360,7 @@ def saplingRecoveryS : Placement Geometry.saplingRecovery := Family.saplingRecov
 home, `24..87` lane-pad, `88..565` block-pad. -/
 def joinSplit5S : Placement Geometry.joinSplit5 := Family.joinSplit5.placement
 
-/-- The fixed placement at the key switch: blocks `0..9` cube, `10..23` home, `24..58`
+/-- The fixed placement at the key switch: blocks `0..9` cube, `10..23` home, `24..52`
 lane-pad. -/
 def keySwitchS : Placement Geometry.keySwitch := Family.keySwitch.placement
 

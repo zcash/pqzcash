@@ -115,8 +115,14 @@ to 51. The proof now fits the 53 blocks that Rust actually uses. The model
 uses this geometry for the degree count, retry bound and conditional ROM
 theorem. JS2 uses its DKT26 schedule throughout. Its 1,007 later disclosures
 and two pins fit the 266-block placement. The 18 work widths cap the modeled
-attempt at 130,811,017 blocks with the full prefix budget. The other three
-profiles retain their earlier schedules.
+attempt at 130,811,017 blocks with the full prefix budget. OrchardRecovery,
+SaplingRecovery and IronwoodJoinSplit 5×5 also use the DKT26 schedule. A key
+probe at common `a71b2fe4` measured them, without a trace capture: 34,525,
+51,932 and 69,332 active words in 294, 430 and 566 blocks, the queries of the
+earlier schedule, DEEP counts 3,3,3,3 / 3,3,3 and 1,064, 1,262 and 1,336
+disclosed words. Their 18 work widths cap an attempt at 111,543,463,
+111,871,159 and 113,575,113 blocks. The ε and exhaustion bounds above did not
+change. [Key probe](notes/fixed-placement.md)
 [Grouped proof](KeyOpeningSwitch.lean) · [Accepted policy](../TraceRefinement/Internal/ZK.lean)
 
 Even where geometry agrees, the application still needs circuit and table
