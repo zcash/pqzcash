@@ -5,7 +5,10 @@ change X" for the Hinoki/BEEP opening. It lists the parameters, what each one mo
 change, and the changes already studied. Lean paths are relative to `PQZcash/Hinoki/ZK/`.
 
 It speaks only for the five modeled openings: JS2, OrchardRecovery, SaplingRecovery, JS5 and key
-switch authorization (KS). The payment keys and the key switch validity key are not modeled.
+switch authorization (KS). For the two Bonsai payment keys and the key switch validity key, which
+have 16 lanes at level 1, the library has a placement, the room conditions, a rank bound on closed
+first-tree columns and a bound on the failure of the pruned check. It has no game, no bound in the
+random-oracle model and no profile for them ([`sixteen-lanes.md`](sixteen-lanes.md)).
 
 ## What "still holds" means
 
@@ -80,8 +83,12 @@ For 16 and 8 lanes, two pins and two switch pins:
 | Low coordinates | `q₀ + q₁ ≤ m₁` (KS: some `d` with `2 q₀ ≤ 8 d`, `d + q₁ ≤ m₁`) | `CheckRoom.queries_low`, `coinFreeBadPruned_degree_prob_le` |
 | DEEP counts | `deep₀[0] ≥ 1`, `deep₀[2] ≥ 2` | `CheckRoom.deep_first`, `.deep_fold` |
 
-The room predicates also contain the earlier rounds. At every production key the last round of level
-1 is the tightest there.
+With 16 lanes at level 1 the blocks have 256 words. `FamilyL.slots` has 16 and 240 in place of 8
+and 120, the level-0 rooms have `16 C` in place of `8 C`, and the last round of level 1 reads
+`deep₁[2] + deep₁[3]`.
+
+The room predicates also contain the earlier rounds. At each of the five modeled keys the last round
+of level 1 is the tightest there.
 
 ## What moves with each parameter
 
@@ -91,6 +98,7 @@ The room predicates also contain the earlier rounds. At every production key the
 | `(C, H, m₁)`, reserve, pad words | generic theorems. If `F` is unchanged, also squeeze and block counts | pad counts, slack of the rooms. New pad words also change `F` | layers 2 and 3 at a key whose room fails |
 | `q₀`, `q₁` | generic theorems | the per-key positions bound (100, 114, 159, 29 per million, 13/50 at KS), exhaustion and release bounds, `laterCount`, squeezes, loop caps | layer 2 when a room fails |
 | `deep₀`, `deep₁` | generic theorems, positions bounds, pad counts | `laterCount`, coin counts, squeezes, work bits, block budgets | layer 2 when a room fails |
+| 16 lanes at level 1 | the generic theorems listed in [`sixteen-lanes.md`](sixteen-lanes.md#3-what-was-already-generic-in-the-number-of-lanes): hiding given the check, `LeafRoom` and its bounds, coverage without block pads, the generic bound in the random-oracle model | `FamilyL` and `CheckRoomL` in place of `Family` and `CheckRoom`, which fix `lanes₁ = 3`. The second tier counts 120 pairs of positions in a block, not 28 | every per-key game and profile, exact coverage with block-pad blocks, and the temporary products of the payments, which the model does not have |
 | Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
 | Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
 | No salts on the second tree | layers 1 and 2 | none yet | the whole of layer 3: a new leaf argument is needed |
@@ -177,6 +185,8 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
 | Which nonzero coins does the coverage proof use? | 15 at 16 and 8 lanes: every fold challenge and weight scalar of both levels (8 and 6), and the scalar at the switch | that a passing pruned check makes them all nonzero is PROVED, that the proof uses each is by reading it |
 | Which does the Rust at `a71b2fe4` reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. With one draw at a time set to zero, at one position pattern each of JS2 and KS, only a zero fold challenge of level 0 leaked; no other single zero did ([`exact-coverage.md`](exact-coverage.md) §5.4, §7). That measures single zeros at two keys; it is not a proof | READ, COMPUTED; the zeros MEASURED |
 | Lane pads on every occupied block at JS2, so that nothing is charged for the positions | With 14 home blocks there is no such placement: 1,936 copied pads for 1,680 home slots. With 17 home blocks (a pad region of 27 blocks, 3,456 words, and `F = 269`) `ExactCoverageRare` holds for every pattern of positions with `η = 57 / 2¹²⁸ + 30 · 34,432 / 2¹²⁸`. Supplied: the `Family` record and `CheckRoom₀`. No release theorem was instantiated, and the schedule at 269 blocks was not re-evaluated | PROVED from `exactCoverageRare_lanePads`; the schedule INFERRED |
+| First tree without salts at the three keys with 16 lanes at level 1 | The room for a closed column holds, 43, 41 and 43 of 80 at the payments 2×2 and 5×5 and the key switch validity, and with it the rank bound. No game at these keys is in the library. The generic bound in the random-oracle model was instantiated at the opening of the payment 2×2 only, with `TableFacts` and the sizes as hypotheses, and it does not cover temporary products ([`sixteen-lanes.md`](sixteen-lanes.md)) | room and rank PROVED, in the library; the instance PROVED in a scratch file at `75c8186f` |
+| Lane pads on every occupied block at the same three keys | With the present 7 home blocks there is no such placement. With 16, 26 and 31 home blocks (5,376, 7,936 and 9,216 pad words, `F` = 258, 413 and 487) `ExactCoverageRare` holds for every pattern of positions with `η = level₀Bound`, at the production queries, DEEP counts and tree sizes. At the payment 2×2 the 258 blocks are 66,048 words, more than its 2¹⁶ packed words | PROVED in a scratch file at `75c8186f`; that the domain is exceeded COMPUTED; the schedule at the new `F` not evaluated |
 | Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
 
 What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)

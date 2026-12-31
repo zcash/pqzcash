@@ -18,6 +18,10 @@ the DKT26 sampling schedule: JS2 and KS as their trace captures record it, and
 OrchardRecovery, SaplingRecovery and JS5 as a key probe at common `a71b2fe4`
 measured it (section 3 of the fixed-placement note).
 
+The two Bonsai payment keys and the key switch validity key have 16 lanes at level 1
+and are not among the five profiles. [The note on 16 lanes](sixteen-lanes.md) says which
+conditions and bounds the library has for them and what is missing.
+
 The [3,072-pad study](s-3072.md) and the [zero-suffix design](s-trailing-zero.md)
 explain the earlier choices that led to this layout. The [profile measurements](key-profiles-3072.md)
 give the source revisions and distinguish measured values from calculations.

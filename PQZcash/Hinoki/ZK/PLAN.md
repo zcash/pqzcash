@@ -195,6 +195,19 @@ which remains open. The model also has variants for Pallas pad order and for
 wider search caps. [Recovery retry](KeyOpeningRomComplete.lean) ·
 [Pad order](KeyProfilesOrder.lean) · [Wider caps](KeyProfilesUncapped.lean)
 
+### Openings with 16 lanes at level 1
+
+Three production keys fold four variables at the second level and are **not** among the five
+profiles: the Bonsai payments 2×2 and 5×5 and the key switch validity. For them the library has
+the placement family for any number of lanes at level 1 ([FamilyL](LayoutSFamilyLanes.lean)), the
+room conditions, a lower bound on the rank of a closed first-tree column modulo the view, and a
+bound on how often the pruned check fails: 727, 149 and 182 per million for the positions, plus
+coin terms, for one header ([rooms and bounds](KeyOpeningWideRoom.lean)). It has **no game, no ROM
+bound, no release theorem and no profile** for them. The [geometries](KeyOpeningWide.lean) are
+literals copied from a key probe at common `a71b2fe4`. The two payments use a layer of temporary
+products that the model does not have. All three placements have block-pad blocks, so exact
+coverage is open there as at JS2. [Note](notes/sixteen-lanes.md)
+
 ## What connects to the Rust prover
 
 The trace checker covers successful decoded captures for IronwoodJoinSplit 2×2
@@ -256,6 +269,10 @@ geometries. [Key probe](notes/fixed-placement.md) ·
 * **Three profiles without a capture.** OrchardRecovery, SaplingRecovery and
   IronwoodJoinSplit 5×5 rest on the key probe, and have no release or composed theorem of
   their own.
+* **Keys outside the five profiles.** The Bonsai payments 2×2 and 5×5 and the key switch validity
+  have [conditions and bounds only](#openings-with-16-lanes-at-level-1): no game, ROM bound,
+  release theorem, profile or capture. The temporary products of the two payments are in no step
+  list of the model. The production key `KeySwitchOrchardKey` is not modeled at all.
 * **Rust execution.** It is reached only through the trace checker, on captures of JS2 and
   KS, with a trusted recorder. In the opening the Rust rejects a zero only at the four
   first-level folds.
