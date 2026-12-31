@@ -129,6 +129,9 @@ public import PQZcash.Hinoki.ZK.KeyProfilesOrder
 public import PQZcash.Hinoki.ZK.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Release
 public import PQZcash.Hinoki.ZK.SharedOracle
+public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
+public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
+public import PQZcash.Hinoki.ZK.Check.RecoveryPlainRom
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -280,6 +283,28 @@ assert_axioms PQZcash.Hinoki.ZK.Release.agrees_of_tables
 assert_axioms PQZcash.Hinoki.ZK.Release.simulation
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security
+
+-- Reference games that run another public check (`PQZcash/Hinoki/ZK/Check/`). `PublicCheck` is
+-- a test of the coins and the weights that implies exact coverage `Covers`. `PublicCheck.pruned`
+-- is the pruned test and gives back the games of the model. `PublicCheck.exact` is `Covers`
+-- itself, decided classically, so its games are laws and not programs. The `*_chk_*` endpoints
+-- are the theorems of the model chain with `Decoder.goodChk` in place of `Decoder.good`, with the
+-- same hiding bounds.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck
+assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.exact
+assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.exact_chk_iff
+assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.chk_le_exact
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.covers_of_goodChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_wide_rounds_successOnly_hvzk_chk_error_bound
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_work_sim_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plain_rom_close_of_columnGuess_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainLeafLaw_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuess_holds_chk
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
