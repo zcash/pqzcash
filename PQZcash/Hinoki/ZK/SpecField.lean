@@ -58,6 +58,7 @@ theorem ofNat_gfMul {a : ℕ} (ha : a < 2 ^ 128) (b : ℕ) :
     F128.ofNat (gfMul a b) = F128.ofNat a * F128.ofNat b := by
   rw [gfMul_eq_mulNat, F128.ofNat_mulNat ha]
 
+/-- `gfMul` gives a word below `2 ^ 128` when the first word is. -/
 theorem gfMul_lt {a : ℕ} (ha : a < 2 ^ 128) (b : ℕ) : gfMul a b < 2 ^ 128 := by
   rw [gfMul_eq_mulNat]
   exact F128.mulNat_lt ha b
@@ -73,6 +74,7 @@ theorem gfMul_eq_toNat {a : ℕ} (ha : a < 2 ^ 128) (b : ℕ) :
 
 /-! ## Multiplication by `X` -/
 
+/-- `HonestRows.doubleField` is `F128.mulXNat`, by definition. -/
 theorem doubleField_eq_mulXNat (x : ℕ) : HonestRows.doubleField x = F128.mulXNat x := rfl
 
 /-- **`doubleField` is multiplication by `X`**, on words below `2 ^ 128`. -/
@@ -80,6 +82,7 @@ theorem ofNat_doubleField {x : ℕ} (hx : x < 2 ^ 128) :
     F128.ofNat (HonestRows.doubleField x) = F128.X * F128.ofNat x :=
   (F128.X_mul_ofNat hx).symm
 
+/-- `doubleField` keeps a word below `2 ^ 128`. -/
 theorem doubleField_lt {x : ℕ} (hx : x < 2 ^ 128) : HonestRows.doubleField x < 2 ^ 128 :=
   F128.mulXNat_lt hx
 
@@ -99,6 +102,8 @@ theorem fieldTrace_eq_iterate (a : ℕ) : RingSwitch.fieldTrace a = (traceStep^[
   rw [List.forIn_pure_yield_eq_foldl]
   simp [foldl_const_iterate, RingSwitch.lanes, RingSwitch.laneLog]
 
+/-- The invariant of the trace loop. After `k` steps from `(a, a)` with `a < 2 ^ 128`, the state is
+`(t, p)` with both words below `2 ^ 128`, `p = a ^ 2 ^ k` and `t = tr (k + 1) a` in `F128`. -/
 theorem traceStep_iterate {a : ℕ} (ha : a < 2 ^ 128) (k : ℕ) :
     ∃ t p, traceStep^[k] (a, a) = (t, p) ∧ t < 2 ^ 128 ∧ p < 2 ^ 128 ∧
       F128.ofNat p = F128.ofNat a ^ 2 ^ k ∧ F128.ofNat t = tr (k + 1) (F128.ofNat a) := by
@@ -119,6 +124,7 @@ theorem ofNat_fieldTrace {a : ℕ} (ha : a < 2 ^ 128) :
   obtain ⟨t, p, hs, -, -, -, htv⟩ := traceStep_iterate ha 127
   rw [fieldTrace_eq_iterate, hs, htv]
 
+/-- `fieldTrace` gives a word below `2 ^ 128` when its argument is. -/
 theorem fieldTrace_lt {a : ℕ} (ha : a < 2 ^ 128) : RingSwitch.fieldTrace a < 2 ^ 128 := by
   obtain ⟨t, p, hs, ht, -, -, -⟩ := traceStep_iterate ha 127
   rw [fieldTrace_eq_iterate, hs]

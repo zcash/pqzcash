@@ -57,12 +57,15 @@ def maskBit (n : ℕ) : Bool := n.testBit 121 ^^ n.testBit 127
 /-- The sum of coordinates 121 and 127, as an additive map. -/
 def maskHom : F128 →+ F128 := F128.coordHom 121 + F128.coordHom 127
 
+/-- `maskHom` adds coordinates 121 and 127. -/
 theorem maskHom_apply (x : F128) : maskHom x = F128.coord x 121 + F128.coord x 127 := rfl
 
+/-- On a word, `maskHom` is `1` when the mask parity `maskBit` is set and `0` otherwise. -/
 theorem maskHom_ofNat (n : ℕ) : maskHom (F128.ofNat n) = if maskBit n then 1 else 0 := by
   rw [maskHom_apply, F128.coord_ofNat n (by norm_num), F128.coord_ofNat n (by norm_num), maskBit]
   cases n.testBit 121 <;> cases n.testBit 127 <;> simp [CharTwo.add_self_eq_zero]
 
+/-- `maskHom` commutes with multiplication by `0` or `1`. -/
 theorem maskHom_bit_mul {c : F128} (hc : c = 0 ∨ c = 1) (y : F128) :
     maskHom (c * y) = c * maskHom y := by
   rcases hc with rfl | rfl <;> simp
@@ -73,6 +76,8 @@ def scan (step : ℕ → ℕ) (want : ℕ → Bool) : ℕ → ℕ → ℕ → Bo
   | 0, _, _ => true
   | n + 1, j, d => (maskBit d == want j) && scan step want n (j + 1) (step d)
 
+/-- A passing `scan` gives its tests: for every `k < n`, the mask parity of `step^[k] d` is
+`want (j + k)`. -/
 theorem scan_spec {step : ℕ → ℕ} {want : ℕ → Bool} :
     ∀ {n j d : ℕ}, scan step want n j d = true →
       ∀ k < n, maskBit (step^[k] d) = want (j + k)
@@ -244,8 +249,10 @@ def gramOk (words : List ℕ) : Bool :=
 /-- Computed by the kernel. -/
 theorem gramOk_dualWords : gramOk dualWords = true := by decide +kernel
 
+/-- The table has 128 words. -/
 theorem dualWords_length : dualWords.length = 128 := by decide +kernel
 
+/-- Every word of the table is below `2 ^ 128`, from `gramOk_dualWords`. -/
 theorem dualWords_lt {i : ℕ} (hi : i < 128) : dualWords.getD i 0 < 2 ^ 128 := by
   have hall := List.all_eq_true.mp gramOk_dualWords i (List.mem_range.mpr hi)
   rw [Bool.and_eq_true, decide_eq_true_iff] at hall
@@ -263,17 +270,21 @@ def dual (i : Fin 128) : F128 := F128.ofNat (dualWords.getD i 0)
 /-- The word of trace one of the Rust: the basis word at the lowest set bit of the trace mask. -/
 def rho : F128 := F128.X ^ 121
 
+/-- `X` is not zero. -/
 theorem X_ne_zero : F128.X ≠ 0 := by decide
 
 /-- The base of the BitZ powers of the Rust: `X`. -/
 def g : F128ˣ := Units.mk0 F128.X X_ne_zero
 
+/-- Basis word `i` is the word `2 ^ i`. -/
 theorem basis_eq_ofNat (i : Fin 128) : basis i = F128.ofNat (2 ^ (i : ℕ)) :=
   (F128.ofNat_two_pow i.isLt).symm
 
+/-- `rho` is the word `2 ^ 121`. -/
 theorem rho_eq_ofNat : rho = F128.ofNat (2 ^ 121) :=
   (F128.ofNat_two_pow (by norm_num)).symm
 
+/-- `g` is the word `2`. -/
 theorem g_eq_ofNat : (g : F128) = F128.ofNat 2 := rfl
 
 /-- A field element is the sum of its coordinates times the basis words. -/

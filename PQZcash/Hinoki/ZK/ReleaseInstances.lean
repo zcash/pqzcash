@@ -55,6 +55,7 @@ open Recovery PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS C
 /-- A byte string cut to at most `2 ^ 64 - 1` bytes. -/
 def cap (a : List UInt8) : List UInt8 := a.take (2 ^ 64 - 1)
 
+/-- A string cut by `cap` is shorter than `2 ^ 64`. -/
 theorem cap_length_lt (a : List UInt8) : (cap a).length < 2 ^ 64 := by
   have := List.length_take_le (2 ^ 64 - 1) a
   unfold cap
@@ -67,6 +68,7 @@ theorem cap_of_length_lt {a : List UInt8} (h : a.length < 2 ^ 64) : cap a = a :=
 /-- Every string of a list cut by `cap`. -/
 def capAll (l : List (List UInt8)) : List (List UInt8) := l.map cap
 
+/-- Every string of `capAll l` is shorter than `2 ^ 64`. -/
 theorem capAll_length_lt (l : List (List UInt8)) : ∀ a ∈ capAll l, a.length < 2 ^ 64 := by
   intro a ha
   obtain ⟨b, -, rfl⟩ := List.mem_map.mp ha

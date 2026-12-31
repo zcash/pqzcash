@@ -40,17 +40,21 @@ def ofNat (n : ℕ) : F128 := ofBitVec (BitVec.ofNat 128 n)
 /-- The coefficients of a field element as a number below `2 ^ 128`. -/
 def toNat (x : F128) : ℕ := x.toBitVec.toNat
 
+/-- The word of a field element is below `2 ^ 128`. -/
 theorem toNat_lt (x : F128) : toNat x < 2 ^ 128 := x.toBitVec.isLt
 
 @[simp] theorem ofNat_toNat (x : F128) : ofNat (toNat x) = x := by
   simp [ofNat, toNat]
 
+/-- `toNat` after `ofNat` keeps the low 128 bits: `toNat (ofNat n) = n % 2 ^ 128`. -/
 theorem toNat_ofNat (n : ℕ) : toNat (ofNat n) = n % 2 ^ 128 := by
   simp [ofNat, toNat]
 
+/-- A number below `2 ^ 128` is the word of its field element. -/
 theorem toNat_ofNat_of_lt {n : ℕ} (h : n < 2 ^ 128) : toNat (ofNat n) = n := by
   rw [toNat_ofNat, Nat.mod_eq_of_lt h]
 
+/-- Distinct field elements have distinct words. -/
 theorem toNat_injective : Function.Injective toNat := fun x y h => by
   rw [← ofNat_toNat x, ← ofNat_toNat y, h]
 
@@ -85,6 +89,7 @@ def X : F128 := ofNat 2
 `X ^ 128 = X ^ 7 + X ^ 2 + X + 1`. -/
 def mulXNat (n : ℕ) : ℕ := (n <<< 1) % 2 ^ 128 ^^^ (n >>> 127) * 135
 
+/-- `X` maps to the root of the GHASH polynomial in the quotient ring. -/
 theorem toQuot_X : toQuot X = AdjoinRoot.root ghashPoly := by
   have h := X_ZMod2Poly_eq_X
   unfold X_ZMod2Poly X_val at h
@@ -148,6 +153,7 @@ theorem X_mul_ofNat {n : ℕ} (h : n < 2 ^ 128) : X * ofNat n = ofNat (mulXNat n
     rw [hd]
     simp [hb]
 
+/-- Multiplication by `X` on words keeps a word below `2 ^ 128`. -/
 theorem mulXNat_lt {n : ℕ} (h : n < 2 ^ 128) : mulXNat n < 2 ^ 128 := by
   refine Nat.xor_lt_two_pow (Nat.mod_lt _ (by positivity)) ?_
   rw [Nat.shiftRight_eq_div_pow]
@@ -161,6 +167,8 @@ theorem ofNat_two_pow {k : ℕ} (hk : k < 128) : ofNat (2 ^ k) = X ^ k := by
     have h1 : 2 ^ k < 2 ^ 127 := Nat.pow_lt_pow_right (by norm_num) (by omega)
     rw [pow_succ' (2 : ℕ), pow_succ' X, ← ih (by omega), X_mul_ofNat_of_lt h1]
 
+/-- The low `k ≤ 128` bits of a number are the sum of the powers of `X` at its set bits below
+`k`. The induction behind `ofNat_eq_sum`. -/
 theorem ofNat_mod_two_pow_eq_sum (n : ℕ) {k : ℕ} (hk : k ≤ 128) :
     ofNat (n % 2 ^ k) = ∑ i ∈ Finset.range k, if n.testBit i then X ^ i else 0 := by
   induction k with
@@ -183,6 +191,7 @@ theorem ofNat_eq_sum (n : ℕ) :
 field: bit `i` of its word. -/
 def coord (x : F128) (i : ℕ) : F128 := if (toNat x).testBit i then 1 else 0
 
+/-- Coordinate `i < 128` of `ofNat n` is bit `i` of `n`. -/
 theorem coord_ofNat (n : ℕ) {i : ℕ} (hi : i < 128) :
     coord (ofNat n) i = if n.testBit i then 1 else 0 := by
   rw [coord, toNat_ofNat, Nat.testBit_mod_two_pow]
@@ -231,6 +240,9 @@ def mulStep (s : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ :=
 /-- Multiplication on words: 128 steps of shift-and-add. The bits of `b` above 128 are ignored. -/
 def mulNat (a b : ℕ) : ℕ := (mulStep^[128] (a, b, 0)).2.2
 
+/-- The invariant of shift-and-add. After `k ≤ 128` steps from `(a, b, 0)` with `a < 2 ^ 128`,
+the state is `(x, b >>> k, acc)` with both words below `2 ^ 128`, `x = X ^ k * a` and
+`acc = a * (b % 2 ^ k)` in the field. -/
 theorem mulStep_iterate {a : ℕ} (ha : a < 2 ^ 128) (b : ℕ) {k : ℕ} (hk : k ≤ 128) :
     ∃ x acc, mulStep^[k] (a, b, 0) = (x, b >>> k, acc) ∧ x < 2 ^ 128 ∧ acc < 2 ^ 128 ∧
       ofNat x = X ^ k * ofNat a ∧ ofNat acc = ofNat a * ofNat (b % 2 ^ k) := by
@@ -260,6 +272,7 @@ theorem ofNat_mulNat {a : ℕ} (ha : a < 2 ^ 128) (b : ℕ) :
   obtain ⟨x, acc, hs, -, -, -, haccv⟩ := mulStep_iterate ha b (le_refl 128)
   rw [mulNat, hs, haccv, ofNat_mod]
 
+/-- Multiplication on words gives a word below `2 ^ 128` when the first word is. -/
 theorem mulNat_lt {a : ℕ} (ha : a < 2 ^ 128) (b : ℕ) : mulNat a b < 2 ^ 128 := by
   obtain ⟨x, acc, hs, -, hacc, -, -⟩ := mulStep_iterate ha b (le_refl 128)
   rw [mulNat, hs]

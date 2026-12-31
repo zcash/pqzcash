@@ -30,6 +30,8 @@ open PQZcash.Fields PQZcash.Hinoki.Spec Trace
 
 /-! ## Loops -/
 
+/-- A conditional between two `yield`s is the `yield` of the conditional. It turns the bodies of
+the loops of the specification into pure steps. -/
 theorem ite_pure_yield {m : Type → Type} [Monad m] {β : Type} (c : Prop) [Decidable c]
     (x y : β) :
     (if c then (pure (ForInStep.yield x) : m _) else pure (ForInStep.yield y)) =
@@ -117,11 +119,15 @@ theorem forIn_find {ε : Type} (c : ℕ → Bool) (l : List ℕ) (init : ℕ) :
 
 /-! ## Reading arrays -/
 
+/-- Reading a pushed array: position `a.size` holds the new element, and the other positions are
+unchanged. -/
 theorem getElem!_push {α : Type} [Inhabited α] (a : Array α) (x : α) (r : ℕ) :
     (a.push x)[r]! = if r = a.size then x else a[r]! := by
   simp only [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, Array.getElem?_push]
   split <;> rfl
 
+/-- Reading after `set!`: position `j` holds `v` when `j` is in bounds, and the other positions are
+unchanged. -/
 theorem getElem!_set! (a : Array ℕ) (j v r : ℕ) :
     (a.set! j v)[r]! = if j = r ∧ j < a.size then v else a[r]! := by
   simp only [Array.set!, Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?,
@@ -133,6 +139,7 @@ theorem getElem!_set! (a : Array ℕ) (j v r : ℕ) :
     · simp [h2]
   · simp [h1]
 
+/-- Reading after a swap of the in-bounds positions `i` and `j`. -/
 theorem getElem!_swapIfInBounds (a : Array ℕ) {i j : ℕ} (hi : i < a.size) (hj : j < a.size)
     (r : ℕ) :
     (a.swapIfInBounds i j)[r]! = if r = i then a[j]! else if r = j then a[i]! else a[r]! := by
@@ -164,6 +171,8 @@ theorem fieldTrace_two_pow {i : ℕ} (hi : i < 128) :
     RustBasis.tr_X_pow hi]
   split <;> rfl
 
+/-- Over the positions `l`, toggling the parity at the bits set in both `m` and `v` is toggling it
+at the bits of `v` among the positions of `l` set in `m`. -/
 theorem foldl_filter_toggle (m v : ℕ) (l : List ℕ) (b : Bool) :
     l.foldl (fun odd i => if m.testBit i && v.testBit i then !odd else odd) b =
       (l.filter m.testBit).foldl (fun odd i => if v.testBit i then !odd else odd) b := by
@@ -196,6 +205,7 @@ theorem tr_ofNat_eq_one_iff (v : ℕ) :
 /-- Whether the trace of the word `v` times `X ^ j` is one. -/
 def Tb (v j : ℕ) : Bool := decide (tr 128 (F128.ofNat v * F128.X ^ j) = 1)
 
+/-- `Tb` is additive: the traces of `a ^^^ b` are the sums of those of `a` and `b`. -/
 theorem Tb_xor (a b j : ℕ) : Tb (a ^^^ b) j = (Tb a j ^^ Tb b j) := by
   unfold Tb
   rw [F128.ofNat_xor, add_mul, tr_add]
@@ -203,6 +213,8 @@ theorem Tb_xor (a b j : ℕ) : Tb (a ^^^ b) j = (Tb a j ^^ Tb b j) := by
     rcases tr_eq_zero_or_eq_one F128.card (F128.ofNat b * F128.X ^ j) with hb | hb <;>
     simp [ha, hb, CharTwo.add_self_eq_zero]
 
+/-- For the word `2 ^ r`, `Tb` at `j` is the mask parity of `X ^ (r + j)`, computed by `r + j`
+multiplications by `X`. -/
 theorem Tb_two_pow {r : ℕ} (hr : r < 128) (j : ℕ) :
     Tb (2 ^ r) j = RustBasis.maskBit (F128.mulXNat^[r + j] 1) := by
   obtain ⟨-, hv⟩ := F128.ofNat_mulXNat_iterate (n := 1) (by norm_num) (r + j)
@@ -217,6 +229,8 @@ def traces : Array Bool :=
     (fun (b : ℕ × Array Bool) (_ : ℕ) =>
       (HonestRows.doubleField b.1, b.2.push (RingSwitch.traceParity traceMask b.1))) (1, #[])).2
 
+/-- Entry `k < 255` of `traces` is the mask parity of `X ^ k`, computed by `k` multiplications by
+`X`. -/
 theorem traces_spec {k : ℕ} (hk : k < 255) :
     traces[k]! = RustBasis.maskBit (F128.mulXNat^[k] 1) := by
   have h := foldl_range'_inv
@@ -237,6 +251,7 @@ theorem traces_spec {k : ℕ} (hk : k < 255) :
 def gramRow (i : ℕ) : ℕ :=
   (List.range' 0 128).foldl (fun b j => if traces[i + j]! = true then b ||| 1 <<< j else b) 0
 
+/-- `gramRow i` is a word below `2 ^ 128` whose bit `j < 128` is entry `i + j` of `traces`. -/
 theorem gramRow_spec (i : ℕ) :
     gramRow i < 2 ^ 128 ∧ ∀ j < 128, (gramRow i).testBit j = traces[i + j]! := by
   refine foldl_range'_inv (fun b j => if traces[i + j]! = true then b ||| 1 <<< j else b)
@@ -270,6 +285,8 @@ def gramInit : Array ℕ × Array ℕ :=
           (fun b j => if traces[i + j]! = true then b ||| 1 <<< j else b) 0),
         b.2.push (1 <<< i))) (#[], #[])
 
+/-- Both matrices of `gramInit` have 128 rows; row `r` of the first is `gramRow r`, and row `r`
+of the second is the word `1 <<< r`. -/
 theorem gramInit_spec :
     gramInit.1.size = 128 ∧ gramInit.2.size = 128 ∧
       ∀ r < 128, gramInit.1[r]! = gramRow r ∧ gramInit.2[r]! = 1 <<< r := by
@@ -292,6 +309,7 @@ theorem gramInit_spec :
 holds the traces of the word against the basis. -/
 def RowOK (g v : ℕ) : Prop := g < 2 ^ 128 ∧ v < 2 ^ 128 ∧ ∀ j < 128, g.testBit j = Tb v j
 
+/-- Adding two rows, and the two words beside them, keeps `RowOK`. -/
 theorem RowOK.xor {g v g' v' : ℕ} (h : RowOK g v) (h' : RowOK g' v') :
     RowOK (g ^^^ g') (v ^^^ v') :=
   ⟨Nat.xor_lt_two_pow h.1 h'.1, Nat.xor_lt_two_pow h.2.1 h'.2.1, fun j hj => by
@@ -330,6 +348,7 @@ theorem eq_zero_of_tr_basis {y : F128} (h : ∀ r < 128, tr 128 (F128.X ^ r * y)
   rw [h0] at h1
   exact zero_ne_one h1
 
+/-- Swapping two rows keeps `Spans`. -/
 theorem Spans.swap {v : Array ℕ} (h : Spans v) (hv : v.size = 128) {k p : ℕ} (hk : k < 128)
     (hp : p < 128) : Spans (v.swapIfInBounds k p) := by
   intro y hy
@@ -349,6 +368,7 @@ theorem Spans.swap {v : Array ℕ} (h : Spans v) (hv : v.size = 128) {k p : ℕ}
       rw [getElem!_swapIfInBounds _ (by omega) (by omega)] at this
       simpa [h1, h2] using this
 
+/-- Adding row `k` to a different row `m` keeps `Spans`. -/
 theorem Spans.set_xor {v : Array ℕ} (h : Spans v) (hv : v.size = 128) {k m : ℕ} (hk : k < 128)
     (hm : m < 128) (hkm : k ≠ m) : Spans (v.set! m (v[m]! ^^^ v[k]!)) := by
   intro y hy
@@ -373,6 +393,7 @@ def Inv (k : ℕ) (s : Array ℕ × Array ℕ) : Prop :=
   s.1.size = 128 ∧ s.2.size = 128 ∧ Spans s.2 ∧
     ∀ r < 128, RowOK s.1[r]! s.2[r]! ∧ ∀ c < k, s.1[r]!.testBit c = decide (r = c)
 
+/-- The matrices of `gramInit` satisfy the invariant before the first column. -/
 theorem inv_gramInit : Inv 0 gramInit := by
   obtain ⟨h1, h2, h3⟩ := gramInit_spec
   refine ⟨h1, h2, fun y hy => eq_zero_of_tr_basis fun r hr => ?_,
