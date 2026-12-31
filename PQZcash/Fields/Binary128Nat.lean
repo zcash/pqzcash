@@ -23,8 +23,9 @@ computes in `F128`. This file relates the two.
   evaluates them on literals.
 * A word is the sum of the powers of `X` at its set bits (`ofNat_eq_sum`, `sum_coord_mul`).
 
-One product is evaluated by the kernel: `X ^ 127 * X`, in `F128.reduction`. The rest is proved
-from the field laws of `F128` and from the map to the quotient ring.
+One product is evaluated by the kernel: `X * X ^ 127 = X ^ 7 + X ^ 2 + X + 1`, inside
+`X_mul_ofNat`. The rest is proved from the field laws of `F128` and from the map to the quotient
+ring. The statements about multiplication need the first word to be below `2 ^ 128`.
 -/
 
 namespace PQZcash.Fields.F128

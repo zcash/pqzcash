@@ -321,8 +321,9 @@ theorem dual_ne_zero (i : Fin 128) : dual i ≠ 0 := fun h => by
   rw [h, zero_mul, tr_zero] at h1
   simp at h1
 
-/-- **The Gram identity determines the dual family.** A family that passes the duality test of
-the Rust (`trace_packing.rs`, the test of `TraceBasis`) is `dual`. -/
+/-- **The Gram identity determines the dual family.** A family whose traces against the basis
+are those of `dual` is `dual`. The Rust tests this identity through the trace mask
+(`trace_packing.rs`, `trace_dual_extracts_each_coordinate`). -/
 theorem dual_unique {dual' : Fin 128 → F128}
     (h : ∀ i j, tr 128 (dual' i * basis j) = if i = j then 1 else 0) : dual' = dual := by
   funext i
