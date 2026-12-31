@@ -231,7 +231,7 @@ Endpoint: `recovery_source_compact_successOnly_hvzk_capstone`, and its sampled f
 
 | Field | Says | Kind | Status |
 | --- | --- | --- | --- |
-| `basis` | `P.dual` is a trace-dual basis of `P.basis` for `P.coord`, and `rho` has trace one | public parameters | exists by `Checks.exists_dualBasis`. For the basis of the Rust it is a finite computation, not done |
+| `basis` | `P.dual` is a trace-dual basis of `P.basis` for `P.coord`, and `rho` has trace one | public parameters | exists by `Checks.exists_dualBasis`. For the basis of the Rust it is `RustBasis.dualBasis` (since 2027-01-01) |
 | `packing` | `P.packingLog ≤ p.logBits` | counts | `7 ≤ 22` for Recovery, with `128` lanes |
 | `agrees` | the two constants of the replay are those of the two forms | public | holds by definition for `Source.compiled` |
 | `weight_at` | the weight of the opened bit is entry zero of the folded weight table | public | holds by definition for `Source.compiled` |

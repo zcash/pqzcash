@@ -425,8 +425,9 @@ the Rust for the items on the schedule and on the transcript.
   (`GoodProb.recovery_h0Count`). The DEEP points, the binding points and the positions are not
   tested. A local branch of the Rust, not published, rejects the same coins, in its prover and
   in its verifier (`Transcript::coins`, `pcs/beep/mod.rs`), so the model and that branch agree
-  on which coins are rejected. The pinned revision `aebabca8` rejected only a zero first fold
-  challenge (`pcs/beep/mod.rs:839-841`). The agreement is a reading: no theorem compares
+  on which coins are rejected. The two pinned revisions reject fewer: `aebabca8` only a zero
+  first fold challenge (`pcs/beep/mod.rs:839-841`), and `a71b2fe4` a zero among the four fold
+  challenges of level 0 (`:1446`). This is a reading: no theorem compares
   `zeroBad` with the Rust, and the development has no statement about the decision of a
   verifier.
 * The profile. `Profile.recovery [2, 3, 4, 5, 3]` has the counts of the pinned key read off a

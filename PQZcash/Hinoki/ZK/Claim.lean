@@ -51,8 +51,8 @@ section (c) is the proof of `trace_zero`, not of `claim`.
   `IncomingHolds` from `StepFacts`. See the module docstring of `ClaimLocal.lean` for what those
   hypotheses still contain. `MasksLayout` and `maskWordsOf` state how the mask words are tied to the
   draws by position, for that proof.
-* `Checks.DualBasis` for the basis of the Rust. `TraceBasis.lean` shows that a trace-dual basis with
-  128 lanes exists, by choice.
+* `Checks.DualBasis`, which is a hypothesis here. `TraceBasis.lean` shows that a trace-dual basis
+  with 128 lanes exists, and `RustBasis.dualBasis` proves it for the basis of the Rust.
 * That `Recovery.replay` is the Rust verifier. See the module docstring of `Replay.lean`.
 -/
 

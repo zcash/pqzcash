@@ -42,7 +42,8 @@ is a consistency check of the hypotheses. The sizes are not those of Recovery.
 ## What it does not show
 
 * The gates of the binary circuit are empty.
-* The basis is that of `Checks.exists_dualBasis`, so it is not computed.
+* The basis is that of `Checks.exists_dualBasis`, so it is not computed. The
+  basis of the Rust, for which `RustBasis.dualBasis` proves the same facts, is not used here.
 * The committed vector has 711 words: 166 witness words, 415 mask words, 128 trace seeds, the
   blind and its square. No opening is in this file.
 * The pad words are placed in the order of the draws, which is one choice of

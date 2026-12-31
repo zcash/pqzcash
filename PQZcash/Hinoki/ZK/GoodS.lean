@@ -35,11 +35,11 @@ which does: the note's H4 with equal upper functionals grouped, on the singles w
 functional is not an opened column of level 1.
 
 The coins are those of `Disclosures.Coins`: the batching scalars of the binding points
-(`pcs/beep/mod.rs:773-782`) and the challenges and scalars of the rounds (`:796-857`). At the
-pinned revision `aebabca8` the verifier rejects only a zero challenge of the first fold
-(`:839-841`), so `H0'` asks for more than that verifier checks. The designed prover rejects
-every coin of `H0` (`CompactS.zeroBad`), and so does the Rust branch that draws them with
-`Transcript::coins`. How often the predicates hold is not addressed in this file.
+(`pcs/beep/mod.rs:773-782` at `aebabca8`) and the challenges and scalars of the rounds
+(`:796-857`). The Rust tests fewer coins than `H0'`: at `aebabca8` only the challenge of the first
+fold (`:839-841`), and at common `a71b2fe4` the four fold challenges of level 0 (`:1446`). It
+tests no batching scalar and no coin of level 1. The designed prover rejects every zero coin of
+`H0` (`CompactS.zeroBad`). How often the predicates hold is not addressed in this file.
 
 ## What is proved
 
@@ -142,8 +142,9 @@ def H0' (κ : Coins B G) : Prop := Level0.Nonzero (level₀ κ) ∧ κ.switchSca
 /-- The note's H0 in full: no fold challenge and no batching scalar of the opening is zero. The
 fold challenges are those of the rounds of both levels. The batching scalars are those of the
 first batch, of each round of both levels, and of the batch at the switch. The binding points,
-the DEEP points and the opened positions are not tested. The implementation draws exactly
-these coins with `Transcript::coins`, which rejects a zero (`pcs/beep/mod.rs`). -/
+the DEEP points and the opened positions are not tested. This is the test of the designed
+prover; the Rust at common `a71b2fe4` rejects a zero only among the four fold challenges of
+level 0 (`pcs/beep/mod.rs:1446`). -/
 structure H0 (κ : Coins B G) : Prop where
   /-- The first batch: the scalars of the claim and of each binding point. -/
   pin : κ.pinScale ≠ 0 ∧ ∀ i, κ.pinCoeff i ≠ 0

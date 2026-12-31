@@ -583,7 +583,8 @@ agree with `Replay.lean`.
 
 **Remaining.** (1) Table models of a product-tree layer and of the binary gates, to split
 `GkrProducts`, `GateProduct` into rounds and to derive the two projections. (2) An instance with
-an opening round. (3) `DualBasis` for the basis of the Rust, rows 1–17, work nonces: as before.
+an opening round. (3) `DualBasis` for the basis of the Rust (proved since: `RustBasis.dualBasis`), rows 1–17,
+work nonces: as before.
 
 ### Fourth pass (2026-12-24): a table model of the clear prover for the product trees and the gates
 
@@ -657,7 +658,8 @@ after the first step is reachable.
 **Remaining.** (1) `RootTable` and `GatesHold` for Hinoki: needs rows 14–17 (the announced values
 are the lane products of the committed bits) and the Recovery circuit with its bindings as a
 `Source`. (2) That the Rust's streamed tables give `layerRound` and `roundCoeffs`, and its storage
-order. (3) `DualBasis` for the basis of the Rust, rows 1–17, work nonces: as before.
+order. (3) `DualBasis` for the basis of the Rust (proved since: `RustBasis.dualBasis`), rows 1–17,
+work nonces: as before.
 
 ### Fifth pass (2026-12-24): the honest integers of rows 11 and 14 to 17, and the root identity
 

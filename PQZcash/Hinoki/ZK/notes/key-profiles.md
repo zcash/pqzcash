@@ -128,7 +128,7 @@ What every endpoint still assumes (the same list at the five keys; the numerals 
 |---|---|---|
 | `hshape`, `hread`, `hcirc`, `hrel` | the binary circuit is well formed, reads no pad, holds on the witness bits; the Pallas gate sums to minus its constant minus its linear part | circuit fact, **proved for no circuit of Hinoki** |
 | `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb` | the limbs of the relation | circuit fact, same |
-| `D` | the basis of the trace packing is trace-dual | **the basis is a parameter; the basis of the Rust is not defined in the Lean.** `exists_dualBasis` proves that a trace-dual basis exists and the instances use it |
+| `D` | the basis of the trace packing is trace-dual | **the basis is a parameter.** *Since 2027-01-01* `RustBasis.lean` defines the basis of the Rust and `RustBasis.dualBasis` proves `D` for it; the profile theorems are not restated at it. The instances use a basis from `exists_dualBasis` |
 | `hall₀`, `hn` | the header reading: every header is read from some blocks; `R₀.nh +` samples `≤ 2 ^ 16` | header |
 | `hser`, `hserO`, `hstmt`, `hhdr`, `hhdrO₁`, `hhdrO₂`, `hframe` | lengths of the encodings below `2 ^ 64` | encodings |
 | `hw` | the witness satisfies the relation | witness |
@@ -686,8 +686,9 @@ changed. Changed:
   of the simulator and the instance (`KeyProfilesSwitchDegree.lean`). Still not done there: the
   sharp constant, which is conditional on `CoinFreeIndepPruned`.
 * The circuit facts for a circuit of Hinoki (out of scope by the owner's decision).
-* The trace-dual basis of the Rust (`D`): a hypothesis; the basis is a parameter and the
-  Rust's own basis is not defined in the Lean.
+* The trace-dual basis of the Rust (`D`): a hypothesis; the basis is a parameter. *Done since
+  (2027-01-01)*: `RustBasis.dualBasis` proves `D` for the basis of the Rust, and
+  `ReleaseRustBasis.lean` states the two release theorems at it.
 * The order of the step sites against a production proof, and a second reading of
   `labelSites` at `8fd5d966`.
 * A theorem that the Rust prover is the model at the Rust's order of the pad words

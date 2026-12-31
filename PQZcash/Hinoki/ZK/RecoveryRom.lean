@@ -63,13 +63,14 @@ with a reject of zero coins (`zeroBad`), a pin solve on the pivots `piv`, and a 
 cap `c`. The Rust at `aebabca8` is the earlier prover, which mixes the pads from a seed
 (`pcs/beep/compact_mask.rs:26-93`). It has no public check and no pin solve, rejects only a zero
 first fold challenge (`pcs/beep/mod.rs:839-841`), and makes one attempt. The theorems are not
-statements about that Rust.
+statements about that Rust. The Rust at common `a71b2fe4` uses the fixed placement S, but it too
+has no public check, makes one attempt, and among the coins of the opening rejects a zero only at
+the four fold challenges of level 0 (`:1446`).
 
 `zeroBad` rejects a zero among every fold challenge and every batching scalar of the opening:
 the coins of `LayoutS.H0`, `94` at Recovery (`GoodProb.recovery_h0Count`). A local branch of
-the Rust, not published, rejects the same coins, in its prover and in its verifier
-(`Transcript::coins`, `pcs/beep/mod.rs`). No theorem compares the two. The development has no
-statement about the decision of a verifier.
+the Rust, not published, rejects the same coins; neither revision above does. The development has
+no statement about the decision of a verifier.
 
 ## Why the interactive error is zero
 
@@ -283,9 +284,10 @@ noncomputable def romLayout :
 variable {D piv} in
 omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
 /-- The check of a `Decoder` implies the public predicate with pruned singles,
-`Prune.GoodSPruned`, at the coins of the opening. Only the pruned check is used: of the zero
-coins that `zeroBad` rejects, the coverage argument needs those of `H0'`, which the pruned
-check tests itself. -/
+`Prune.GoodSPruned`, at the coins of the opening. Only the pruned check is used. Of the zero
+coins that `zeroBad` rejects, the coverage argument needs those of `H0'` and, through
+`Level.Good`, the fold challenges and the weight scalars of level 1. The pruned check tests
+them itself. -/
 theorem Decoder.goodSPruned_of_good {hd : Hd} {h : Fin G.pins → F128}
     {pub : Pub (sorts Fp Fq2) (kind p) Stmt Hd (Fin G.pins → F128)} {oc : Fin G.groups → C}
     (hg : E.good (Why := Why) D hd h (hd, pub, oc) = true) :

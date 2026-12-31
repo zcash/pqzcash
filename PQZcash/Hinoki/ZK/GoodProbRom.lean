@@ -19,8 +19,10 @@ nothing about hiding.
 `zeroBad` rejects a zero among all the coins of `LayoutS.H0`: every fold challenge and every
 batching scalar of the opening, `h0Count G` coins. `goodCheckPruned` already fails on a zero
 among the coins of `LayoutS.H0'`: the fold challenges of level 0, the scalars of its weights
-and the scalar of the weights at the switch. So the second test adds the other
-`h0ExtraCount G` coins. At Recovery these are `85` of `94`.
+and the scalar of the weights at the switch. The bound here counts the other `h0ExtraCount G`
+coins, `85` of `94` at Recovery. That is more than the second test adds: `goodCheckPruned` also
+fails on a zero fold challenge or weight scalar of level 1 (`Level.Good`), and these are counted
+again. The bound is an upper bound either way.
 
 ## Results
 

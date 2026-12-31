@@ -120,9 +120,11 @@ product sumcheck. Two things differ from the other three keys.
   development, by its owner's decision, is zero knowledge of the proof system and not of one
   circuit. So no theorem here is about the circuit of IronwoodJoinSplit, of a recovery or of
   the key switch.
-* `D`: the basis of the trace packing is trace-dual. **The basis is a parameter, and the basis
-  of the Rust is not defined in this development.** `exists_dualBasis` proves that a
-  trace-dual basis exists, and the instances use that one.
+* `D`: the basis of the trace packing is trace-dual. **The basis is a parameter of the theorems
+  here.** `RustBasis.lean` defines the basis of the Rust, and `RustBasis.dualBasis` proves `D`
+  for it. No theorem of this file is restated at that basis; `ReleaseRustBasis.lean` does so for
+  the two release theorems. The instances here use a basis that `exists_dualBasis` gives by
+  choice.
 * The header: `hall₀`, and `hn`, the samples of the header reading and of the step list are
   at most `2 ^ 16`. The encodings: `hser`, `hserO`, `hstmt`, `hhead`, `hhdr`, `hhdrO₁`, `hhdrO₂`,
   `hframe`. The witness `hw`. The budgets `hc`, `hpre`, `hpost`, `hQ₁`, `hQ₃`.
@@ -687,8 +689,8 @@ profile are measured at `9e958c4c` (`KeyProfiles.lean`). Its key is checked agai
 
 **The facts on the compiled circuit are assumed and proved for no circuit of Hinoki**: `hshape`,
 `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
-hypotheses: `D`, the basis is trace-dual (the basis is a parameter: that of the Rust is not defined
-in this development, and `exists_dualBasis` proves that one exists); the header `hall₀`, `hn`; the
+hypotheses: `D`, the basis is trace-dual (the basis is a parameter; `RustBasis.dualBasis` proves
+`D` at the basis of the Rust); the header `hall₀`, `hn`; the
 encodings `hser`, `hserO`, `hstmt`, `hhead`, `hhdr`, `hhdrO₁`, `hhdrO₂`, `hframe`; the witness `hw`;
 the budgets `hc`, `hpre`, `hpost`, `hQ₁`, `hQ₃`. See the module docstring for what is not shown. -/
 theorem joinSplit2_profile_rom_finite_security
@@ -908,8 +910,8 @@ profile are measured at `9e958c4c` (`KeyProfiles.lean`). No digest is pinned for
 
 **The facts on the compiled circuit are assumed and proved for no circuit of Hinoki**: `hshape`,
 `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
-hypotheses: `D`, the basis is trace-dual (the basis is a parameter: that of the Rust is not defined
-in this development, and `exists_dualBasis` proves that one exists); the header `hall₀`, `hn`; the
+hypotheses: `D`, the basis is trace-dual (the basis is a parameter; `RustBasis.dualBasis` proves
+`D` at the basis of the Rust); the header `hall₀`, `hn`; the
 encodings `hser`, `hserO`, `hstmt`, `hhead`, `hhdr`, `hhdrO₁`, `hhdrO₂`, `hframe`; the witness `hw`;
 the budgets `hc`, `hpre`, `hpost`, `hQ₁`, `hQ₃`. See the module docstring for what is not shown. -/
 theorem orchardRecovery_profile_rom_finite_security
@@ -1140,8 +1142,8 @@ profile are measured at `9e958c4c` (`KeyProfiles.lean`). Its key is checked agai
 
 **The facts on the compiled circuit are assumed and proved for no circuit of Hinoki**: `hshape`,
 `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
-hypotheses: `D`, the basis is trace-dual (the basis is a parameter: that of the Rust is not defined
-in this development, and `exists_dualBasis` proves that one exists); the header `hall₀`, `hn`; the
+hypotheses: `D`, the basis is trace-dual (the basis is a parameter; `RustBasis.dualBasis` proves
+`D` at the basis of the Rust); the header `hall₀`, `hn`; the
 encodings `hser`, `hserO`, `hstmt`, `hhead`, `hhdr`, `hhdrO₁`, `hhdrO₂`, `hframe`; the witness `hw`;
 the budgets `hc`, `hpre`, `hpost`, `hQ₁`, `hQ₃`. See the module docstring for what is not shown. -/
 theorem joinSplit5_profile_rom_finite_security
@@ -1386,8 +1388,8 @@ distance is in no theorem.**
 
 **The facts on the compiled circuit are assumed and proved for no circuit of Hinoki**: `hshape`,
 `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
-hypotheses: `D`, the basis is trace-dual (the basis is a parameter: that of the Rust is not defined
-in this development, and `exists_dualBasis` proves that one exists); the header `hall₀`, `hn`; the
+hypotheses: `D`, the basis is trace-dual (the basis is a parameter; `RustBasis.dualBasis` proves
+`D` at the basis of the Rust); the header `hall₀`, `hn`; the
 encodings `hser`, `hserO`, `hstmt`, `hhead`, `hhdr`, `hhdrO₁`, `hhdrO₂`, `hframe`; the witness `hw`;
 the budgets `hc`, `hpre`, `hpost`, `hQ₁`, `hQ₃`. See the module docstring for what is not shown. -/
 theorem saplingRecovery_profile_rom_finite_security
@@ -1742,8 +1744,8 @@ positions, and a weak constant, `2601 / 10 ^ 4` per attempt.
 
 **The facts on the compiled circuit are assumed and proved for no circuit of Hinoki**: `hshape`,
 `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
-hypotheses: `D`, the basis is trace-dual (the basis is a parameter: that of the Rust is not defined
-in this development, and `exists_dualBasis` proves that one exists); the header `hall₀`, `hn`; the
+hypotheses: `D`, the basis is trace-dual (the basis is a parameter; `RustBasis.dualBasis` proves
+`D` at the basis of the Rust); the header `hall₀`, `hn`; the
 encodings `hser`, `hserO`, `hstmt`, `hhead`, `hhdr`, `hhdrO₁`, `hhdrO₂`, `hframe`; the witness `hw`;
 the budgets `hc`, `hpre`, `hpost`, `hQ₁`, `hQ₃`. See the module docstring for what is not shown. -/
 theorem keySwitchKey_profile_rom_finite_security

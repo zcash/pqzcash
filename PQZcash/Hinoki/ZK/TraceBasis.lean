@@ -17,24 +17,16 @@ coordinates, and a word of trace one. This file shows that it is satisfiable: a 
 elements has such a basis with `n` lanes, and every dual word is nonzero.
 
 The proof takes any basis and its dual for the trace form, which is nondegenerate. It uses
-choice, and the basis is not computed. It is not the basis of the Rust
-(`pcs/ring_switch/trace_packing.rs:16-69`), which is the polynomial basis of the GHASH field with
-the dual that the Rust computes by inverting a Gram matrix. `DualBasis` for that basis is not
-proved here.
+choice, and the basis is not computed.
 
-## The basis of the Rust: statement and cost
+## The basis of the Rust
 
-The statement is `DualBasis 128 coord basis dual rho` with `basis i` the word with bit `i` set,
-`coord x i` bit `i` of `x`, `dual` the 128 words that `TraceBasis::new` computes, and `rho` the
-basis word at the lowest set bit of the trace mask.
-
-A check by evaluation is too slow for the kernel: `tr (dual i * basis j)` for all `i, j` is 16384
-traces, each 127 squarings. A structural proof avoids it. The field is `AdjoinRoot ghashPoly`
-(`CompPoly.Fields.Binary.BF128Ghash`), the basis is its power basis, and Mathlib gives the dual of
-a power basis for the trace form in closed form (`Module.Basis.traceDual_powerBasis_eq`). What
-remains is the transfer from `AdjoinRoot ghashPoly` to the concrete words, that bit `i` is the
-coordinate of the power basis, and 128 equalities between the closed form and the words of the
-Rust, which are not in the repository. None of it is done.
+The basis of the Rust (`pcs/ring_switch/trace_packing.rs:16-69`) is the polynomial basis of the
+GHASH field, with the dual that the Rust computes by inverting a Gram matrix. This file does not
+treat it. `RustBasis.lean` writes that dual out as 128 words and proves `DualBasis` for it
+(`RustBasis.dualBasis`). `RustBasisSpec.lean` proves that `Spec.RingSwitch.traceBasis`, the Lean
+specification of the Rust function, returns these words. That the specification is the Rust
+function is a reading.
 -/
 
 namespace PQZcash.Hinoki.ZK.Checks

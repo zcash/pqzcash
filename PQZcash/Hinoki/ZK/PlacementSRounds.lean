@@ -672,8 +672,9 @@ challenge and the scalars of round `k` of level 1. The other three groups draw p
 positions only, which are not tested. No group is rejected exactly when the coins satisfy
 `LayoutS.H0` (`zeroBad_any_eq_false_iff`).
 
-The implementation tests the same coins in `Transcript::coins` (`pcs/beep/mod.rs`). At the
-pinned revision `aebabca8` it rejects a zero challenge of the first fold only (`:839-841`). -/
+The Rust tests fewer coins: at `aebabca8` the challenge of the first fold only
+(`pcs/beep/mod.rs:839-841`), and at common `a71b2fe4` the four fold challenges of level 0
+(`:1446`). -/
 def zeroBad [Field B] [DecidableEq B] (rd : Hd → C → Coins B G) (hd : Hd) (i : ℕ) (c : C) :
     Bool :=
   (decide (i = 0) &&

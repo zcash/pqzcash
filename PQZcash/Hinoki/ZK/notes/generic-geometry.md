@@ -36,6 +36,12 @@ reading of `compact_mask.rs`. No published Rust revision implements S′; a loca
 (`rust-placement-s-tz.md`). The key switch stays at the full-message opening of `8fd5d966`,
 with the bits of that revision.
 
+**The numerals of this note are older than the present geometries.** All five keys now use the
+fixed placement with 3,072 pad words and the DKT26 schedule
+([`fixed-placement.md`](fixed-placement.md)). Only the table "Numbers per key" of section 6 was
+brought up to date (2027-01-01). The other tables keep the values of the revision they were
+written for.
+
 ## 0. Scope and the three statements
 
 The owner's scope is zero knowledge of the Hinoki proof system, not of one circuit. Circuit
@@ -408,12 +414,12 @@ Numbers per key (all proved; `n` = squeezes of the header reading and the step l
 | | `joinSplit2` | `orchardRecovery` | `saplingRecovery` | `joinSplit5` | key switch `2^13` |
 | --- | --- | --- | --- | --- | --- |
 | heights, caps, `k` | 18, 17; 64, 64; 64 | 18, 17; 64, 64; 64 | 18, 17; 64, 64; 64 | 19, 18; 64, 64; 64 | 13, 13; 128, 128; 128 |
-| squeezes of the opening | 57, 66, 135 | 57, 66, 136 | 57, 66, 139 | 59, 66, 138 | 51, 130, 225 |
-| blocks of an attempt, `keyBlocks` at `n + s` squeezes | `3 n + 285803771`, `s = 260` | `3 n + 286721293`, `s = 261` | `3 n + 287048989`, `s = 264` | `3 n + 473302331`, `s = 265` | `3 n + 34473580`, `s = 408` |
+| squeezes of the opening | 35, 66, 119 | 35, 66, 124 | 35, 66, 127 | 35, 66, 124 | 35, 130, 203 |
+| blocks of an attempt, `keyBlocks` at `n + s` squeezes | `3 n + 130614409`, `s = 222` | `3 n + 111346855`, `s = 227` | `3 n + 111674551`, `s = 230` | `3 n + 113378505`, `s = 227` | `3 n + 32900602`, `s = 370` |
 | ε of statement 3 (`c ≤ 2^10`, `2^64` queries, `n ≤ 2^16`) | `1/2^149` | `1/2^149` | `1/2^149` | `1/2^149` | `1/2^152` |
-| one attempt, no hypothesis | `100/10^6 + rest` | `114/10^6 + rest` | `153/10^6 + rest` | `29/10^6 + rest` | none |
+| one attempt, no hypothesis | `100/10^6 + rest` | `114/10^6 + rest` | `159/10^6 + rest` | `29/10^6 + rest` | `13/50 + rest` |
 | one attempt, under `CoinFreeIndepPruned` | `72/10^12 + rest` | `80/10^12 + rest` | `94/10^12 + rest` | `10/10^12 + rest` | none |
-| no proof after `c` attempts | `(101/10^6)^c + 1/2^149` | `(115/10^6)^c + 1/2^149` | `(154/10^6)^c + 1/2^149` | `(30/10^6)^c + 1/2^149` | none |
+| no proof after `c` attempts | `(101/10^6)^c + 1/2^149` | `(115/10^6)^c + 1/2^149` | `(160/10^6)^c + 1/2^149` | `(30/10^6)^c + 1/2^149` | `(2601/10^4)^c + 1/2^152` |
 
 `rest ≤ 10^-30` under at most `2^16` sacrifices of each kind in the step list.
 
@@ -642,7 +648,7 @@ the tree, pinned), **PAPER** (argued here, not in Lean), **MEASURED** (the harne
 at most `2^-430` at level 0 (58 among `2^13`) and `2^-725` at level 1 (33 among `2^13`):
 `RustDecoder.capBound_keySwitch₀`, `capBound_keySwitch₁`. The cap 64 gives a number above 1 at
 level 0 (`2^27.5`), which is why Phase B chose 128. The squeeze counts are those of Phase B
-(`keySwitch_openSized`: 51, 130, 225, `k = 128`), so the distance of statement 3 is unchanged:
+(`keySwitch_openSized`: then 51, 130, 225, now 35, 130, 203; `k = 128`), so the distance of statement 3 is unchanged:
 `1/2^152`.
 
 **(b) The room of level 1: a sharper condition that holds (LEAN).** `RoomL` counts the 58
