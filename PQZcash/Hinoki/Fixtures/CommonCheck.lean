@@ -169,5 +169,5 @@ def main (args : List String) : IO Unit := do
     throw <| IO.userError "raised product gate digest disagrees with Rust"
   IO.println "product_gate digests matched, including a 16-row raise"
   let indexed ← IO.asTask (CommonCheck.compare directory "indexed_lookup" 50 budgets [])
-  CommonCheck.compare directory "binary_circuit" 52 budgets [[77]]
+  CommonCheck.compare directory "binary_circuit" 53 budgets [[77]]
   IO.ofExcept (← IO.wait indexed)

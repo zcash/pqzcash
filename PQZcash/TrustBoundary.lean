@@ -1051,6 +1051,13 @@ assert_axioms PQZcash.Hinoki.Common.Accepted.checked
 assert_axioms PQZcash.Hinoki.Common.stage_cases
 assert_axioms PQZcash.Hinoki.Common.fingerprintWay_stage
 assert_axioms PQZcash.Hinoki.Common.bitzWays_charged
+assert_axioms PQZcash.Hinoki.Composition.pallasGrind_work
+assert_axioms PQZcash.Hinoki.Common.bound_pallas_work
+assert_axioms PQZcash.Hinoki.Common.workedPallas_stage
+assert_axioms PQZcash.Hinoki.Common.worked_breaks
+assert_axioms PQZcash.Hinoki.Common.pallasList_stage
+assert_axioms PQZcash.Hinoki.Common.pallasList_terms
+assert_axioms PQZcash.Hinoki.Common.circuitWays_stage
 assert_axioms PQZcash.Hinoki.Common.shared_prob_le
 assert_axioms PQZcash.Hinoki.Common.stage_prob_le
 assert_axioms PQZcash.Hinoki.Common.extract_prob_le
@@ -1066,6 +1073,8 @@ assert_axioms PQZcash.Hinoki.Common.verifierUnits_le
 assert_axioms PQZcash.Hinoki.Common.verifier_error_bound
 assert_axioms PQZcash.Hinoki.Common.extract_budget_prob_le
 assert_axioms PQZcash.Hinoki.Common.soundness_budget_prob_le
+assert_axioms PQZcash.Hinoki.Common.payment_budget_checks
+assert_axioms PQZcash.Hinoki.Common.payment_soundness_prob_le
 assert_axioms PQZcash.Hinoki.Common.product_gate_error_bound
 assert_axioms PQZcash.Hinoki.Common.binary_circuit_error_bound
 assert_axioms PQZcash.Hinoki.Common.indexed_lookup_error_bound

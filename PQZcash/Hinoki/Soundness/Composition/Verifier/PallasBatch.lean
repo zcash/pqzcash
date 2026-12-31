@@ -241,9 +241,8 @@ def batchRoundWay (M : StageModel) (key : Key) (P : StageParts key) (i : ℕ) : 
 
 /-- **The class of the challenge of the sacrifice of the batch's last product.** -/
 def batchSacrificeWay (M : StageModel) (key : Key) (P : StageParts key) : Way :=
-  Way.ofPallasStates (fun log state => batchSacrificeSets key P.layout (bitsAt M key P log
-      state))
-    1
+  Way.ofPallasStates (circuitPallas fun log state =>
+    batchSacrificeSets key P.layout (bitsAt M key P log state)) 1
 
 /-! ## The ties -/
 
@@ -400,8 +399,8 @@ def batchSacrificeTies (P : StageParts key)
     simp [Class.terms, batchSacrificeClasses]
   le w hw q hq := by
     obtain ⟨i, -, rfl⟩ := List.mem_map.mp hw
-    exact Way.ofPallasStates_le
-      (fun log state => (ncard_batchSacrificeSets key P.layout _).le) hq
+    exact Way.ofPallasStates_le (ncard_circuitPallas_le
+      (fun log state => (ncard_batchSacrificeSets key P.layout _).le)) hq
   extra := []
   extra_le B hB := absurd hB (by simp)
   bad O s hrun hwrong := by

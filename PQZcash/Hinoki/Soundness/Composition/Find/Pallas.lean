@@ -65,8 +65,12 @@ def gateWayFinder (scales : ℕ) (key : Key) (P : KeyParts key) (i : ℕ) :
 whose answer passes `ownSetsTest` at the state that its query samples from. -/
 def ownWayFinder (scales : ℕ) (key : Key) (P : KeyParts key) (j : ℕ) :
     Finder (ownWay (.original scales) key P.toStageParts j).Bad :=
-  Finder.ofPallasStates (fun log s => ownSets key P.layout j (bitsAt (.original scales) key P.toStageParts log s)) 1
-    (ownSetsTest scales key P j) fun log s c _ => ownSetsTest_iff scales key P j log s c
+  Finder.ofPallasStates (circuitPallas fun log s =>
+    ownSets key P.layout j (bitsAt (.original scales) key P.toStageParts log s)) 1
+    (fun log s c => decide (s.context = .circuitProof) && ownSetsTest scales key P j log s c)
+    fun log s c _ => by
+      rw [Bool.and_eq_true, decide_eq_true_eq, ownSetsTest_iff]
+      rfl
 
 /-- **The finder of the class of the challenge of the projection** (`projectionWay`):
 `projectionFinder` with the datum of a state found by the replay of the exchange before the
@@ -105,10 +109,12 @@ def batchRoundWayFinder (scales : ℕ) (key : Key) (P : KeyParts key) (i : ℕ) 
 state that its query samples from. -/
 def batchSacrificeWayFinder (scales : ℕ) (key : Key) (P : KeyParts key) :
     Finder (batchSacrificeWay (.original scales) key P.toStageParts).Bad :=
-  Finder.ofPallasStates
-    (fun log s => batchSacrificeSets key P.layout (bitsAt (.original scales) key P.toStageParts log s)) 1
-    (batchSacrificeSetsTest scales key P)
-    fun log s c _ => batchSacrificeSetsTest_iff scales key P log s c
+  Finder.ofPallasStates (circuitPallas fun log s =>
+    batchSacrificeSets key P.layout (bitsAt (.original scales) key P.toStageParts log s)) 1
+    (fun log s c => decide (s.context = .circuitProof) && batchSacrificeSetsTest scales key P log s c)
+    fun log s c _ => by
+      rw [Bool.and_eq_true, decide_eq_true_eq, batchSacrificeSetsTest_iff]
+      rfl
 
 /-- **The finder of the class of the challenge of the batch of the forms** (`formsWay`):
 `formsFinder` with the datum of a state found by the replay of the exchange before the

@@ -311,6 +311,17 @@ theorem pallas_breaks (P : StageParts key) {O : blake3.Tables} {s : Stages}
     exact hmem
   · exact .inr hpair
 
+/-- Sacrifices have no replay datum. Restrict their tests to the circuit
+context explicitly so that binding prefetches cannot start these tests. -/
+def circuitPallas (sets : blake3.Log → Transcript → Set Fp)
+    (log : blake3.Log) (s : Transcript) : Set Fp :=
+  {x | s.context = .circuitProof ∧ x ∈ sets log s}
+
+theorem ncard_circuitPallas_le {sets : blake3.Log → Transcript → Set Fp} {n : ℕ}
+    (h : ∀ log t, (sets log t).ncard ≤ n) (log : blake3.Log) (t : Transcript) :
+    (circuitPallas sets log t).ncard ≤ n :=
+  (Set.ncard_le_ncard (fun _ hx => hx.2) (Set.toFinite (sets log t))).trans (h log t)
+
 /-- **A challenge of the exchange in a set that the message fixes makes the run go wrong.** In
 an accepted run, take a state `t` with the context of the verifier's start, whose history
 starts with that one's and is a start of the history that the third stage leaves, and from
@@ -331,7 +342,7 @@ theorem pallasState_breaks (P : StageParts key) {O : blake3.Tables} {s : Stages}
     {S : (ℕ → Bool) → Set Fp} (n : ℕ)
     (hmem : pallasOfBlock (O .transcript (t.sampleQuery 64))
       ∈ S (P.bits (M.message key A O))) :
-    (Way.ofPallasStates (fun log state => S (bitsAt M key P log state)) n).Bad (M.log
+    (Way.ofPallasStates (circuitPallas (fun log state => S (bitsAt M key P log state))) n).Bad (M.log
         key A O)
       ∨ ∃ B ∈ pairEvents, B (M.log key A O) := by
   obtain ⟨hvalid, hholds⟩ := state_of_pallas hdomain hrun hcontext hfrom hto
@@ -340,6 +351,8 @@ theorem pallasState_breaks (P : StageParts key) {O : blake3.Tables} {s : Stages}
     hquery with hread | hpair
   · refine .inl (Way.ofStates_bad (M.ordered key A) O hvalid
       (M.mem_ordered key A O hquery) fun after before hlog => ?_)
+    obtain ⟨_, hcircuit, -, -⟩ := Verifier.history_of_start hrun.starts
+    refine ⟨hcontext.trans hcircuit, ?_⟩
     change _ ∈ S (P.bits (M.read key before t))
     rw [hread after before hlog]
     exact hmem

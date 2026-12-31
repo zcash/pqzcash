@@ -256,14 +256,22 @@ corresponding bounds on the two failure probabilities.
 
 The reduction adds at most two binding queries per transcript call. These extra
 queries all use the witness binding context. `Common.shared_prob_le` charges
-the original $Q$ calls at the largest of four rates, for bit sumcheck, BitZ,
-ring switch and the BEEP opening. BitZ uses the separate product-tree bounds
-for rounds, joins and the last block. Pallas and witness binding retain a
-separate conservative charge on the enlarged log of at most $n=3Q$ calls.
+the original $Q$ calls at the largest of four rates, for the circuit proof,
+BitZ, ring switch and the BEEP opening. Pallas and the fp64 bit sumcheck share
+the circuit transcript, so their rates add inside that context. BitZ uses
+the separate product-tree bounds for rounds, joins and the last block.
+
+`Common.worked_breaks` connects the Pallas gate rounds, projection and final
+batch of forms to their 10-bit work checks. The first query touching the
+work hash or the following challenge fixes the log used to read the message.
+`Common.workedPallas_stage` bounds the joint event by the field-sample bound
+times $2^{-10}$. A guessed work seed or a digest collision is already covered
+by the pair events. The other five Pallas classes receive no work factor.
 
 The checker rounds individual terms up in units of $2^{-256}$. Let $u$ be the
-largest of the four rates in these units and $v$ the sum of the Pallas and
-binding rates in the same units. Including the 36 digest events, the bound is
+largest of the four rates in these units and $v$ the witness binding rate.
+Only binding and the 36 digest events use the enlarged log of at most $n=3Q$
+calls. The resulting bound is
 
 $$
 \frac{Q u + n v + 36\binom{n}{2}}{2^{256}}.
@@ -271,14 +279,27 @@ $$
 
 It rounds this sum up to a power of two. A zero numerator reports 256 bits by
 convention. `some 0` gives only the trivial bound of one. `none` means that the
-key checks failed or the sum exceeded one. The following values use the exported
-example keys. The comparison checks the exact exponent at $Q=2^{64}$ on each
-exported key.
+key checks failed or the sum exceeded one.
+
+For both 2×2 and 5×5 payments, BitZ sets the largest rate. The checker gives
+$2^{-119}$ at one query, $2^{-87}$ at $2^{32}$ queries, $2^{-55}$ at $2^{64}$
+queries and $2^{-39}$ at $2^{80}$ queries. These are upper bounds on the
+probability of accepting a false statement in the logical oracle model.
+
+`Common.payment_budget_checks` uses the counts from the payment keys at
+`a71b2fe4` (60,579 and 97,561 data words). The example schedules in the
+DEEP table above have the same padded dimensions. For a valid key matching
+the payment counts and schedule, `Common.payment_soundness_prob_le` proves
+the $2^{-55}$ bound given a total query limit of $2^{64}$. Matching the Rust
+payment keys to those counts is an external check.
+
+The Rust comparison also checks the exact exponent at $Q=2^{64}$ on each
+of the following exported example keys.
 
 | Upstream example | Data words | BEEP rows by level | $Q=2^{32}$ | $Q=2^{64}$ | $Q=2^{80}$ |
 | ---------------- | ---------: | -----------------: | ---------: | ---------: | ---------: |
 | `product_gate`   |        857 |            32 / 25 | $2^{-82}$  | $2^{-50}$  | $2^{-34}$  |
-| `binary_circuit` |      1,384 |            33 / 26 | $2^{-84}$  | $2^{-52}$  | $2^{-36}$  |
+| `binary_circuit` |      1,384 |            33 / 26 | $2^{-85}$  | $2^{-53}$  | $2^{-37}$  |
 | `indexed_lookup` |      1,038 |            32 / 25 | $2^{-82}$  | $2^{-50}$  | $2^{-34}$  |
 
 S1 completeness remains open. The Recovery probability bound and the checked-in Recovery

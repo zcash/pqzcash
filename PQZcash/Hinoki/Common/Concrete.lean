@@ -82,30 +82,28 @@ theorem bitzRate_le (c : Counts) : bitzRate c ≤ (bitzUnits c : ℚ≥0) / 2 ^ 
       (single_units _ (by decide)) (single_units _ (by simp [Term.block, Term.bytes16])))
 
 theorem verifierUnits_le {c : Counts} {s : Schedule} (hs : Class.Proper (classes c s)) :
-    sharedRate c s + 3 * enlargedRate c s ≤ (verifierUnits c s : ℚ≥0) / 2 ^ 256 := by
+    sharedRate c s + 3 * enlargedRate s ≤ (verifierUnits c s : ℚ≥0) / 2 ^ 256 := by
   have proper : Class.Proper (stageClasses c) :=
     fun d hd => hs d (List.mem_append_left _ hd)
-  have bits : Class.Proper c.bitSumcheck := fun d hd =>
-    proper d (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ hd)))
+  have circuit : Class.Proper (circuitClasses c) := fun d hd =>
+    proper d (List.mem_append_right _ (List.mem_append_right _ hd))
   have sixth : Class.Proper (sixthClasses c) := fun d hd =>
     proper d (List.mem_append_left _ hd)
-  have pallas : Class.Proper c.pallas := fun d hd =>
-    proper d (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ hd)))
   have opening : Class.Proper (openingClasses s) :=
     fun d hd => hs d (List.mem_append_right _ hd)
   unfold verifierUnits sharedRate enlargedRate
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add, add_div, mul_div_assoc, add_div]
-  exact add_le_add (max_units (max_units (sum_units_le bits) (bitzRate_le c))
+  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, add_div, mul_div_assoc]
+  exact add_le_add (max_units (max_units (sum_units_le circuit) (bitzRate_le c))
       (max_units (sum_units_le sixth) (openingRate_le opening)))
-    (mul_le_mul_of_nonneg_left (add_le_add (sum_units_le pallas)
-      (single_units _ (by change (2 ^ 128 : ℕ) ^ 2 ≠ 0; positivity))) (by positivity))
+    (mul_le_mul_of_nonneg_left
+      (single_units _ (by change (2 ^ 128 : ℕ) ^ 2 ≠ 0; positivity)) (by positivity))
 
 theorem budget_le {c : Counts} {s : Schedule} {m n bits queries : ℕ}
     (hm : m ≤ queries) (hn : n ≤ 3 * queries) (hs : Class.Proper (classes c s))
     (hc : arity (budgetNumerator queries (verifierUnits c s)) + bits ≤ 256) :
     gameError c s m n 36 ≤ 1 / 2 ^ bits := by
   let u := verifierUnits c s
-  have rate : (m : ℚ≥0) * sharedRate c s + n * enlargedRate c s ≤
+  have rate : (m : ℚ≥0) * sharedRate c s + n * enlargedRate s ≤
       (queries : ℚ≥0) * (u / 2 ^ 256) := by
     refine le_trans (add_le_add
       (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm) (by positivity))
@@ -262,6 +260,50 @@ theorem payment_five_opening_bound :
   apply opening_bound_of_schedule
   decide +kernel
 
+/-- Counts from the two pinned Rust payment keys at common a71b2fe4.
+Matching an actual relation to these counts is a premise of the payment theorem. -/
+inductive PaymentSize | two | five
+
+def PaymentSize.schedule? : PaymentSize → Option Schedule
+  | .two => Common.schedule? 16 60579 #v[0xf0, 18, 4, 0x76, 4, 0x38]
+  | .five => Common.schedule? 17 97561 #v[0xf1, 18, 4, 0x76, 4, 0x38]
+
+def PaymentSize.counts (size : PaymentSize) (s : Schedule) : Counts :=
+  match size with
+  | .two => ⟨20503, 15, 5 * 2^129, 12, 17, ⟨16, 7⟩, some ⟨5249254, 4468175, true⟩, s.policy⟩
+  | .five => ⟨47589, 17, 5 * 2^129, 12, 17, ⟨16, 8⟩, some ⟨7174777, 6287102, true⟩, s.policy⟩
+
+/-- BitZ sets the maximum rate for both payment sizes. Check the full
+query bound, including witness binding and all 36 pair events. -/
+theorem payment_budget_checks (size : PaymentSize) :
+    size.schedule?.any (fun s =>
+      let c := size.counts s
+      s.permitsRaise (match size with | .two => 0 | .five => 64) &&
+      decide (verifierUnits c s = bitzUnits c + 3 * units ⟨1, s.term .binding⟩) &&
+      ([1, 2^32, 2^48, 2^64, 2^80].map (budgetBits? c s) ==
+        [some 119, some 87, some 71, some 55, some 39]) &&
+      checkBudget c s 55 (2^64)) = true := by
+  cases size <;> decide +kernel
+
+/-- The S1 logical oracle bound for a valid key with a matching payment
+schedule and counts. The budget includes both prover and verifier calls. -/
+theorem payment_soundness_prob_le (size : PaymentSize) {params : Parameters}
+    (P : StageParts key) (hp : parameters? key = some params)
+    (hd : key.header.domain.length < 2 ^ 64)
+    (hkey : key.soundnessConditions = true) (hrange : key.relation.inRange = true)
+    (hs : size.schedule? = some params.schedule) (hc : P.counts = size.counts params.schedule)
+    (hq : (game key A).QueryBound q) (budget : (∑ i, q i) ≤ 2^64) :
+    ((game key A).runRandom []).toOuterMeasure
+      {y | y.1.accepted = true ∧ ¬ ∃ msg, Satisfies key y.1.statement msg} ≤
+      bound (1 / 2 ^ 55) := by
+  have h := payment_budget_checks size
+  simp only [hs, Option.any_some, Bool.and_eq_true] at h
+  have check : checkBudget P.counts params.schedule 55 (2^64) = true := by
+    rw [hc]
+    exact h.2
+  exact (soundness_prob_le P hp hd hkey hrange (checkBudget_iff.mp check).1 hq).trans
+    (verifier_error_bound check budget)
+
 /-- Evaluate the numerical bound independently of parsing an exported key.
 The Rust comparison also calls `checkKey` on each loaded key. -/
 def fixtureBits? (words equations rounds degree products factors : ℕ)
@@ -277,7 +319,7 @@ def checkFixtureCounts (words equations rounds degree products factors : ℕ)
 theorem product_gate_error_bound : checkFixtureCounts 857 3 0 2 1 2 none 50 = true := by
   decide +kernel
 
-theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some ⟨8, 8, true⟩) 52 = true := by
+theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some ⟨8, 8, true⟩) 53 = true := by
   decide +kernel
 
 theorem indexed_lookup_error_bound : checkFixtureCounts 1038 226 8 3 5 8 none 50 = true := by
@@ -286,9 +328,9 @@ theorem indexed_lookup_error_bound : checkFixtureCounts 1038 226 8 3 5 8 none 50
 /-- Include a non-power-of-two budget, the zero-query convention, and the
 transition from the trivial probability bound to a rejected certificate. -/
 theorem binary_circuit_query_bounds :
-    [0, 1, 2^32, 10^12, 2^64, 2^80, 2^116, 2^117].map
+    [0, 1, 2^32, 10^12, 2^64, 2^80, 2^117, 2^118].map
       (fixtureBits? 1384 257 8 2 1 2 (some ⟨8, 8, true⟩)) =
-      [some 256, some 116, some 84, some 77, some 52, some 36, some 0, none] := by
+      [some 256, some 117, some 85, some 77, some 53, some 37, some 0, none] := by
   decide +kernel
 
 end PQZcash.Hinoki.Common

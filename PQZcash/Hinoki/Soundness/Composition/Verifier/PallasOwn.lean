@@ -58,7 +58,8 @@ variable {key : Key} {A : Adversary}
 
 /-- **The class of the challenge of the sacrifice of product `j`.** -/
 def ownWay (M : StageModel) (key : Key) (P : StageParts key) (j : ℕ) : Way :=
-  Way.ofPallasStates (fun log state => ownSets key P.layout j (bitsAt M key P log state)) 1
+  Way.ofPallasStates (circuitPallas fun log state =>
+    ownSets key P.layout j (bitsAt M key P log state)) 1
 
 /-! ## The ties -/
 
@@ -101,7 +102,8 @@ def ownTies (P : StageParts key) (hdomain : key.header.domain.length < 2 ^ 64) :
     simp [Class.terms, ownClasses]
   le w hw q hq := by
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hw
-    exact Way.ofPallasStates_le (fun log state => (ncard_ownSets key P.layout j _).le) hq
+    exact Way.ofPallasStates_le (ncard_circuitPallas_le
+      (fun log state => (ncard_ownSets key P.layout j _).le)) hq
   extra := []
   extra_le B hB := absurd hB (by simp)
   bad O s hrun hwrong := by

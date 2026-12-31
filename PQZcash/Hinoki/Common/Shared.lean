@@ -1,6 +1,7 @@
 module
 
 public import PQZcash.Hinoki.Common.Bitz
+public import PQZcash.Hinoki.Common.Pallas
 public import PQZcash.Hinoki.Common.StageGame
 public import PQZcash.Hinoki.Soundness.Composition.Verifier.Tied
 
@@ -11,7 +12,8 @@ public import PQZcash.Hinoki.Soundness.Composition.Verifier.Tied
 
 Binding prefetches use their own context. Each other query can be charged
 to at most one of the circuit proof, BitZ, ring switch and opening contexts.
-Pallas and binding are bounded separately on the enlarged log.
+Pallas and the fp64 bit sumcheck share the circuit context. Their rates add
+inside that context. Only binding and the pair events use the enlarged log.
 -/
 
 namespace PQZcash.Hinoki.Common
@@ -35,18 +37,17 @@ theorem ordered_counted {α : Type} {G : Blake3Comp α} (p : Beep.Policy)
   all_goals exact ChargeBound.pure _ _
 
 def sharedRate (c : Counts) (s : Schedule) : ℚ≥0 :=
-  max (max (Class.sumError c.bitSumcheck) (bitzRate c))
+  max (max (Class.sumError (circuitClasses c)) (bitzRate c))
     (max (Class.sumError (sixthClasses c)) s.openingRate)
 
-def enlargedRate (c : Counts) (s : Schedule) : ℚ≥0 :=
-  Class.sumError c.pallas + (s.term .binding).error
+def enlargedRate (s : Schedule) : ℚ≥0 := (s.term .binding).error
 
 def wayHit (ways : List Way) (log : blake3.Log) : Prop := ∃ w ∈ ways, w.Bad log
 
 def SharedHit (params : Parameters) (A : Adversary) (P : StageParts key)
     (hd : key.header.domain.length < 2 ^ 64) (log : blake3.Log) : Prop :=
   let M := stageModel params
-  (wayHit (bitSumcheckWays (M := M) (A := A) P hd).ways log ∨
+  (wayHit (circuitWays (M := M) (A := A) P hd).ways log ∨
     wayHit (bitzWays (M := M) (A := A) P hd).ways log) ∨
   (wayHit (RingSwitchTie.sixthWays (M := M) (A := A) P hd).ways log ∨
     BodyHit key params (reader key params) log)
@@ -67,16 +68,16 @@ theorem shared_prob_le (P : StageParts key) (hd : key.header.domain.length < 2 ^
       {y | SharedHit params A P hd y.2} ≤
       bound ((∑ i, q i : ℕ) * sharedRate P.counts params.schedule) := by
   let M := stageModel params
-  have bits := Way.charged_of_ofStage (bitSumcheckWays_stage (M := M) (A := A) P hd)
+  have circuit := Way.charged_of_ofStage (circuitWays_stage (M := M) (A := A) P hd)
   have bitz := bitzWays_charged (M := M) (A := A) P hd
   have ringSwitch := Way.charged_of_ofStage
     (RingSwitchTie.sixthWays_stage (M := M) (A := A) P hd)
   have opening := body_charged hp (reader key params) hc
   rw [bound_mul, bound_natCast, sharedRate, bound_max, bound_max, bound_max]
-  refine ((bits.or bitz).or (ringSwitch.or opening)).prob_le (P := Counted)
+  refine ((circuit.or bitz).or (ringSwitch.or opening)).prob_le (P := Counted)
     ?_ ?_ (ordered_counted _ hq)
   · intro log x _ _ _
-    rw [(bitSumcheckWays (M := M) (A := A) P hd).terms_eq,
+    rw [(circuitWays (M := M) (A := A) P hd).terms_eq,
       (RingSwitchTie.sixthWays (M := M) (A := A) P hd).terms_eq]
     exact disjoint_le _ _ _ _ _ _
   · intro log x _ _ hx

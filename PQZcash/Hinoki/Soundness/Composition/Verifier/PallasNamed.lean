@@ -136,18 +136,20 @@ theorem pallasChallenge_state (O : blake3.Tables) {e last : Exchange} {x : Fp}
   · change _ ∈ [(⟨.transcript, e.transcript.sampleQuery 64⟩ : blake3.Query)]
     exact List.mem_singleton_self _
 
-/-- **The state that a challenge behind a proof of work is sampled from, with its query.**
-There is a state `t`, which is the exchange's transcript with the two entries of the work,
-the sampled seed and the nonce, such that the challenge is the element that the answer to the
-sample at `t` gives. The history of `t` is a start of the history that the step leaves, and
-the sample's query is one of the step's. -/
-theorem pallasGrind_state {O : blake3.Tables} {e last : Exchange} {x : Fp}
+/-- The successful work check, all its queries, and the following Pallas sample. -/
+theorem pallasGrind_work {O : blake3.Tables} {e last : Exchange} {x : Fp}
     (h : Pallas.grind.result O e = .ok (x, last)) :
-    ∃ (entries : List Transcript.Entry) (t : Transcript), entries.length = 2
-      ∧ t = ⟨e.transcript.context, e.transcript.history ++ entries⟩
+    ∃ (nonce : UInt64) (t : Transcript),
+      (e.transcript.checkCircuitWork nonce).runTables O = some t
+      ∧ (∀ q ∈ (e.transcript.checkCircuitWork nonce).queries O, q ∈ asked Pallas.grind O e)
       ∧ x = pallasOfBlock (O .transcript (t.sampleQuery 64))
       ∧ t.history <+: last.transcript.history
       ∧ (⟨.transcript, t.sampleQuery 64⟩ : blake3.Query) ∈ asked Pallas.grind O e := by
+  have liftQueries {α : Type} (comp : Blake3Comp α) :
+      asked (liftM comp : Pallas.Step α) O e = comp.queries O := by
+    induction comp with
+    | pure a => rfl
+    | query i input k ih => exact congrArg (List.cons _) (ih (O i input))
   have hasked : ∀ (nonce rest : List UInt8) (transcript : Transcript) (state : Exchange),
       readBytes 8 e.bytes = some (nonce, rest) →
       (liftM (e.transcript.checkCircuitWork (UInt64.ofNat (ofListLE nonce)))
@@ -179,14 +181,13 @@ theorem pallasGrind_state {O : blake3.Tables} {e last : Exchange} {x : Fp}
       have hset' := hset
       rw [Pallas.result_set, Except.ok.injEq, Prod.mk.injEq] at hset'
       obtain ⟨hx, hgrows, hquery⟩ := pallasChallenge_state O hchallenge
-      obtain ⟨ht, -, -⟩ := Transcript.of_checkCircuitWork hchecked
-      refine ⟨[.sampled ((e.transcript.sample 32).runTables O).1.toList,
-        .absorbed (encodeU64 (UInt64.ofNat (ofListLE nonce)).toNat)], transcript, rfl, ?_, ?_,
-        ?_, ?_⟩
-      · rw [ht]
-        change (⟨_, _ ++ [_] ++ [_]⟩ : Transcript) = _
-        rw [List.append_assoc]
-        rfl
+      refine ⟨_, transcript, hchecked, ?_, ?_, ?_, ?_⟩
+      · intro q hq
+        unfold Pallas.grind
+        rw [asked_get_bind]
+        simp only [hread]
+        apply mem_asked_bind_left
+        rwa [liftQueries]
       · rw [hx, ← hset'.2]
       · rw [← hset'.2] at hgrows
         exact hgrows
@@ -199,6 +200,27 @@ theorem pallasGrind_state {O : blake3.Tables} {e last : Exchange} {x : Fp}
       exact absurd hthrow (by simp)
   · rw [Step.result_refuse] at h
     exact absurd h (by simp)
+
+/-- **The state that a challenge behind a proof of work is sampled from, with its query.**
+There is a state `t`, which is the exchange's transcript with the two entries of the work,
+the sampled seed and the nonce, such that the challenge is the element that the answer to the
+sample at `t` gives. The history of `t` is a start of the history that the step leaves, and
+the sample's query is one of the step's. -/
+theorem pallasGrind_state {O : blake3.Tables} {e last : Exchange} {x : Fp}
+    (h : Pallas.grind.result O e = .ok (x, last)) :
+    ∃ (entries : List Transcript.Entry) (t : Transcript), entries.length = 2
+      ∧ t = ⟨e.transcript.context, e.transcript.history ++ entries⟩
+      ∧ x = pallasOfBlock (O .transcript (t.sampleQuery 64))
+      ∧ t.history <+: last.transcript.history
+      ∧ (⟨.transcript, t.sampleQuery 64⟩ : blake3.Query) ∈ asked Pallas.grind O e := by
+  obtain ⟨nonce, t, checked, _, hx, hto, asked⟩ := pallasGrind_work h
+  obtain ⟨ht, -, -⟩ := Transcript.of_checkCircuitWork checked
+  refine ⟨[.sampled ((e.transcript.sample 32).runTables O).1.toList,
+    .absorbed (encodeU64 nonce.toNat)], t, rfl, ?_, hx, hto, asked⟩
+  rw [ht]
+  change (⟨_, _ ++ [_] ++ [_]⟩ : Transcript) = _
+  rw [List.append_assoc]
+  rfl
 
 /-! ## The parts of the gate sumcheck -/
 

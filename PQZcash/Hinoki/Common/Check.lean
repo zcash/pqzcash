@@ -65,8 +65,22 @@ def fingerprintTerm : Term := ⟨(50 * 105000) ^ 3, (2 ^ 62) ^ 3, 0⟩
 /-- Only the first class of BitZ changes. The product tree is unchanged. -/
 def bitzClasses (c : Counts) : List Class := ⟨1, fingerprintTerm⟩ :: c.bitz.tail
 
+/-- Only the gate rounds, projection and final batch of forms call
+`Pallas.grind`. The other five classes use plain Pallas challenges. -/
+def pallasClasses (c : Counts) : List Class :=
+  [⟨arity c.equations, Term.pallas 1⟩,
+   ⟨c.gateRounds, Term.pallas c.gateDegree 10⟩,
+   ⟨c.ownSacrifices, Term.pallas 1⟩,
+   ⟨1, Term.pallas c.factors 10⟩,
+   ⟨c.batchRounds, Term.pallas 1⟩,
+   ⟨c.batchRounds, Term.pallas 2⟩,
+   ⟨if c.batched then 1 else 0, Term.pallas 1⟩,
+   ⟨1, Term.pallas c.forms 10⟩]
+
+def circuitClasses (c : Counts) : List Class := c.bitSumcheck ++ pallasClasses c
+
 def stageClasses (c : Counts) : List Class :=
-  sixthClasses c ++ (bitzClasses c ++ (c.bitSumcheck ++ c.pallas))
+  sixthClasses c ++ (bitzClasses c ++ circuitClasses c)
 
 /-- Upper approximation in units of 2^-256, rounded once per class. -/
 def units (c : Class) : ℕ :=
@@ -117,12 +131,13 @@ def bitzUnits (c : Counts) : ℕ :=
     units ⟨(Bitz.layerRounds c.grid).length, Term.block 1 2⟩ +
     max (units ⟨1, Term.block 1 2⟩) (units ⟨1, Term.block rows (2 * rows)⟩)
 
-/-- The four disjoint contexts share the original query budget. Pallas and
-binding still use the enlarged log, with up to three entries per query. -/
+/-- The four disjoint contexts share the original query budget. The two
+sumchecks share one context, so add their charges before taking the
+maximum. Only binding can use the additional prefetched queries. -/
 def verifierUnits (c : Counts) (s : Schedule) : ℕ :=
-  max (max ((c.bitSumcheck.map units).sum) (bitzUnits c))
+  max (max (((circuitClasses c).map units).sum) (bitzUnits c))
       (max (((sixthClasses c).map units).sum) s.openingUnits) +
-    3 * ((c.pallas.map units).sum + units ⟨1, s.term .binding⟩)
+    3 * units ⟨1, s.term .binding⟩
 
 def classes (c : Counts) (s : Schedule) : List Class :=
   stageClasses c ++ openingClasses s
