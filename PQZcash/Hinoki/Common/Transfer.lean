@@ -63,6 +63,19 @@ theorem extract_ordered (p : Policy)
   simp only [extract, h.parameters, Bind.bind, Option.bind, h.decoded, pointsOf_log hb,
     pointsOf_log ho, messageOf, firstWord_ordered]
 
+theorem extract_ordered_le (key : Key) (A : Adversary) (params : Parameters) :
+    let G := orderedGame key A params
+    ((game key A).runRandom []).toOuterMeasure {y | ExtractionFailure key y} ≤
+      (G.runRandom []).toOuterMeasure {y | ExtractionFailure key y} := by
+  intro G
+  refine event_prob_le_of_tables_log G (game key A) (fun O failed => ?_)
+  have hr : G.runTables O = (game key A).runTables O := runTables_intercept _ _ _
+  have eq := extract_ordered (key := key) (A := A) (O := O) params.schedule.policy failed.1
+  rw [hr]
+  simp only [Set.mem_ofPred, ExtractionFailure, game, runTables_soundnessGame] at failed ⊢
+  rw [show G = ordered params.schedule.policy (game key A) from rfl, eq]
+  exact failed
+
 /-- For the original log the same bound applies to failure to extract a
 satisfying message, even if some other satisfying message exists. -/
 theorem extract_reduction_prob_le (hp : parameters? key = some params)
@@ -73,14 +86,7 @@ theorem extract_reduction_prob_le (hp : parameters? key = some params)
     ((game key A).runRandom []).toOuterMeasure {y | ExtractionFailure key y} ≤
       (G.runRandom []).toOuterMeasure {y | StageEvent key G params y} +
         openingError params.schedule q := by
-  intro G
-  refine (event_prob_le_of_tables_log G (game key A) (fun O failed => ?_)).trans
+  exact (extract_ordered_le key A params).trans
     (ordered_reduction_prob_le hp hkey hrange hc hq)
-  have hr : G.runTables O = (game key A).runTables O := runTables_intercept _ _ _
-  have eq := extract_ordered (key := key) (A := A) (O := O) params.schedule.policy failed.1
-  rw [hr]
-  simp only [Set.mem_ofPred, ExtractionFailure, game, runTables_soundnessGame] at failed ⊢
-  rw [show G = ordered params.schedule.policy (game key A) from rfl, eq]
-  exact failed
 
 end PQZcash.Hinoki.Common

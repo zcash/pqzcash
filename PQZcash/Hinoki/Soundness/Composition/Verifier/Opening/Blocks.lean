@@ -36,6 +36,38 @@ open scoped ENNReal NNRat
 
 /-! ## Blocks with no proof of work -/
 
+/-- Charge a block according to its accepted set at its first fresh query. -/
+theorem blockHit_charged_of_card
+    {accept : blake3.Log → Transcript → List F128 → Bool} {count : ℕ}
+    {c : blake3.Log → blake3.Query → ℝ≥0∞}
+    (hc : ∀ before t x, t.Valid → StartsBlock t → InBlock count t x →
+      ({p : Fin count → F128 | accept before t (List.ofFn p) = true}.ncard : ℝ≥0∞) *
+        (((2 ^ 128 : ℕ) : ℝ≥0∞)⁻¹) ^ count ≤ c before x) :
+    Charged (BlockHit accept count) c := by
+  refine (tests_charged (fun p : blake3.Log × Transcript => blockTest (accept p.1 p.2) count p.2)
+    (blockStarts count) (c := c) (Excl := fun _ => False)
+    (fun _ _ h => h) ?_).mono ?_ fun _ _ _ _ => le_rfl
+  · intro log x _ _ _
+    unfold blockStarts
+    split
+    · next h =>
+      obtain ⟨hs, start, touch, huntouched⟩ := Classical.choose_spec h
+      have hchance := chance_of_untouched
+        (blockTest (accept log (Classical.choose h)) count (Classical.choose h)) [] log
+        fun e he hreach => huntouched e he (inBlock_of_reaches hreach)
+      rw [List.nil_append] at hchance
+      rw [List.map_singleton, List.sum_singleton, hchance]
+      exact (chance_blockTest_le _ count hs).trans (hc _ _ _ hs start touch)
+    · exact zero_le
+  · rintro log ⟨s, O, after, e, before, hs, hstart, hlog, hx, hbefore, hagrees, hqueries, hacc⟩
+    refine ⟨not_false, (before, s), ?_, ?_⟩
+    · rw [hlog]
+      exact mem_startedBy_append _ after e before (mem_blockStarts hs hstart hx hbefore)
+    · change chance (blockTest (accept before s) count s) log = 1
+      rw [chance_of_agrees _ O hagrees (by rw [queries_blockTest]; exact hqueries),
+        runTables_blockTest, hacc]
+      rfl
+
 /-- **The chance of a block in its set, by the number of blocks.** Suppose that, for each log
 and state, `accept` holds of at most `n` blocks of `count` elements. Then a computation ends
 with a block in its set with probability at most `n / (2 ^ 128) ^ count` for each of its
@@ -47,33 +79,13 @@ theorem blockHit_prob_le_of_card {α : Type}
     {A : Blake3Comp α} {q : Blake3Oracle → ℕ} (hq : A.QueryBound q) :
     (A.runRandom []).toOuterMeasure {y | BlockHit accept count y.2}
       ≤ ((∑ i, q i : ℕ) : ℝ≥0∞) * ((n : ℝ≥0∞) * (((2 ^ 128 : ℕ) : ℝ≥0∞)⁻¹) ^ count) := by
-  refine (MeasureTheory.measure_mono ?_).trans
-    ((tests_prob_le (fun p : blake3.Log × Transcript => blockTest (accept p.1 p.2) count p.2)
-      (blockStarts count) (δ := fun _ => (n : ℝ≥0∞) * (((2 ^ 128 : ℕ) : ℝ≥0∞)⁻¹) ^ count)
-      (Excl := fun _ => False) (fun _ _ h => h) ?_ hq).trans_eq ?_)
-  · rintro y ⟨s, O, after, e, before, hs, hstart, hlog, hx, hbefore, hagrees, hqueries, hacc⟩
-    refine ⟨not_false, (before, s), ?_, ?_⟩
-    · rw [hlog]
-      exact mem_startedBy_append _ after e before (mem_blockStarts hs hstart hx hbefore)
-    · change chance (blockTest (accept before s) count s) y.2 = 1
-      rw [chance_of_agrees _ O hagrees (by rw [queries_blockTest]; exact hqueries),
-        runTables_blockTest, hacc]
-      rfl
-  · intro log x _ _ _
-    unfold blockStarts
-    split
-    · next h =>
-      obtain ⟨hs, -, -, huntouched⟩ := Classical.choose_spec h
-      have hchance := chance_of_untouched
-        (blockTest (accept log (Classical.choose h)) count (Classical.choose h)) [] log
-        fun e he hreach => huntouched e he (inBlock_of_reaches hreach)
-      rw [List.nil_append] at hchance
-      rw [List.map_singleton, List.sum_singleton, hchance]
-      refine (chance_blockTest_le _ count hs).trans ?_
-      gcongr
-      exact_mod_cast hcard _ _
-    · exact zero_le
-  · rw [Nat.cast_sum, Finset.sum_mul]
+  refine Charged.queries_prob_le
+    (blockHit_charged_of_card
+      (c := fun _ _ => (n : ℝ≥0∞) * (((2 ^ 128 : ℕ) : ℝ≥0∞)⁻¹) ^ count) ?_)
+    (fun _ _ => le_rfl) hq
+  intro before t x _ _ _
+  gcongr
+  exact_mod_cast hcard before t
 
 /-- **The class of the blocks of `count` elements, with no proof of work, whose sets have at
 most `n` blocks.** The sets are those that `accept` gives for the log before the block and the

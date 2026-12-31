@@ -118,7 +118,7 @@ def describe : Failure → String
 def checkedKey (directory : System.FilePath) (name : String) (bits : ℕ)
     (budgets : List ℕ) : IO Key := do
   let key ← load (directory / s!"{name}.key")
-  unless checkKey key bits do
+  unless checkKey key bits && keyBits? key (2^64) == some bits do
     throw <| IO.userError s!"{name} failed the soundness check for {bits} bits"
   IO.println s!"{name} conditional soundness bound 2^-{bits} at 2^64 total queries"
   for queries in budgets do
@@ -161,13 +161,13 @@ def main (args : List String) : IO Unit := do
     let some n := arg.toNat? | throw <| IO.userError s!"expected a decimal query count, got {arg}"
     return n
   let directory : System.FilePath := directory
-  let product ← CommonCheck.checkedKey directory "product_gate" 48 budgets
+  let product ← CommonCheck.checkedKey directory "product_gate" 50 budgets
   let some params := parameters? product | throw <| IO.userError "invalid product gate schedule"
   let raised ← IO.FS.readBinFile (directory / "product_gate.raised")
   unless params.schedule.permitsRaise 16 &&
       (keyDigest product params.schedule.policy 16).toList == raised.toList do
     throw <| IO.userError "raised product gate digest disagrees with Rust"
   IO.println "product_gate digests matched, including a 16-row raise"
-  let indexed ← IO.asTask (CommonCheck.compare directory "indexed_lookup" 48 budgets [])
-  CommonCheck.compare directory "binary_circuit" 50 budgets [[77]]
+  let indexed ← IO.asTask (CommonCheck.compare directory "indexed_lookup" 50 budgets [])
+  CommonCheck.compare directory "binary_circuit" 52 budgets [[77]]
   IO.ofExcept (← IO.wait indexed)

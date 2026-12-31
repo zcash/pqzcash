@@ -219,6 +219,58 @@ def WorkTestHit (C : blake3.Log → Transcript → Blake3Comp Bool) (bits count 
         (O .transcript (Transcript.workQuery (O .transcript t.digestQuery) bits nonce))
       ∧ (C before (afterWork t nonce)).runTables O = true
 
+/-- Charge a worked test at the first query that touches it. Its cost
+may depend on the preceding log and on the transcript of the test. -/
+theorem workTestHit_charged {C : blake3.Log → Transcript → Blake3Comp Bool}
+    {bits count : ℕ} (hbits : bits ≤ 64)
+    (hreach : ∀ before s x, (C before s).Reaches x → InBlock count s x)
+    {c : blake3.Log → blake3.Query → ℝ≥0∞}
+    (hc : ∀ before t nonce x, t.Valid → t.context ≠ .openingWork →
+      TouchesWork bits count before (t, nonce) x →
+      ¬before.HasProjCollision .transcript Transcript.half →
+      (2 ^ bits : ℝ≥0∞)⁻¹ * chance (C before (afterWork t nonce)) [] ≤ c before x) :
+    Charged (fun log => WorkTestHit C bits count log
+      ∧ ¬log.HasProjCollision .transcript Transcript.half) c := by
+  refine (tests_charged
+    (fun p : WorkStart =>
+      workThen (C p.log (afterWork p.transcript p.nonce)) p.log.keys bits p.transcript p.nonce)
+    (workStarts bits count) (c := c)
+    (Excl := fun log => log.HasProjCollision .transcript Transcript.half)
+    ?_ ?_).mono ?_ fun _ _ _ _ => le_rfl
+  · rintro log e ⟨x, x', r, r', hne, hf, hx, hx'⟩
+    exact ⟨x, x', r, r', hne, hf, List.mem_cons_of_mem _ hx, List.mem_cons_of_mem _ hx'⟩
+  · intro log x _ _ safe
+    unfold workStarts
+    split
+    · next h =>
+      obtain ⟨hp, hcontext, touch, huntouched⟩ := Classical.choose_spec h
+      rw [List.map_singleton, List.sum_singleton]
+      refine le_trans ?_ (hc _ _ _ _ hp hcontext touch safe)
+      refine chance_workThen_le hcontext hbits (hreach _ _) le_rfl fun e he hin => huntouched ?_
+      obtain ⟨after, before, hsplit⟩ := List.append_of_mem he
+      exact ⟨after, e, before, hsplit, Or.inl hin⟩
+    · exact zero_le
+  · rintro log ⟨⟨t, nonce, O, after, e, before, ht, hcontext, hlog, htouches, huntouched, hagrees,
+      hdigest, hwork, hasked, htest, hpass, hacc⟩, hcollision⟩
+    have hqueries : ∀ x ∈ (workThen (C before (afterWork t nonce)) before.keys bits t
+        nonce).queries O, x ∈ log.keys := by
+      intro x hx
+      rcases mem_queries_workThen hx with rfl | rfl | hx
+      · exact hdigest
+      · exact hwork
+      · exact htest x hx
+    refine ⟨hcollision, { log := before, transcript := t, nonce := nonce }, ?_, ?_⟩
+    · rw [hlog]
+      refine mem_startedBy_append _ after e before
+        (mem_workStarts ht hcontext htouches huntouched fun hbefore => hcollision ?_)
+      obtain ⟨x, x', r, r', hne, hf, hx, hx'⟩ := hbefore
+      rw [hlog]
+      exact ⟨x, x', r, r', hne, hf, List.mem_append_right _ (List.mem_cons_of_mem _ hx),
+        List.mem_append_right _ (List.mem_cons_of_mem _ hx')⟩
+    · change chance (workThen (C before (afterWork t nonce)) before.keys bits t nonce) log = 1
+      rw [chance_of_agrees _ O hagrees hqueries, runTables_workThen hasked hpass, hacc]
+      rfl
+
 /-- **The product for a test behind a proof of work.** Suppose that each test `C before s`
 asks only samples among the first `count` from `s`, and passes against fresh answers with
 probability at most `d` when `s` is valid, and that the work has at most 64 bits. Then a
@@ -234,49 +286,11 @@ theorem workTestHit_prob_le {α : Type} {C : blake3.Log → Transcript → Blake
         {y | WorkTestHit C bits count y.2
           ∧ ¬y.2.HasProjCollision .transcript Transcript.half}
       ≤ ((∑ i, q i : ℕ) : ℝ≥0∞) * ((2 ^ bits : ℝ≥0∞)⁻¹ * d) := by
-  refine (MeasureTheory.measure_mono ?_).trans
-    ((tests_prob_le
-      (fun p : WorkStart =>
-        workThen (C p.log (afterWork p.transcript p.nonce)) p.log.keys bits p.transcript
-          p.nonce)
-      (workStarts bits count)
-      (δ := fun _ => (2 ^ bits : ℝ≥0∞)⁻¹ * d)
-      (Excl := fun log => log.HasProjCollision .transcript Transcript.half)
-      ?_ ?_ hq).trans_eq ?_)
-  · rintro y ⟨⟨t, nonce, O, after, e, before, ht, hcontext, hlog, htouches, huntouched, hagrees,
-      hdigest, hwork, hasked, htest, hpass, hacc⟩, hcollision⟩
-    have hqueries : ∀ x ∈ (workThen (C before (afterWork t nonce)) before.keys bits t
-        nonce).queries O, x ∈ y.2.keys := by
-      intro x hx
-      rcases mem_queries_workThen hx with rfl | rfl | hx
-      · exact hdigest
-      · exact hwork
-      · exact htest x hx
-    refine ⟨hcollision, { log := before, transcript := t, nonce := nonce }, ?_, ?_⟩
-    · rw [hlog]
-      refine mem_startedBy_append _ after e before
-        (mem_workStarts ht hcontext htouches huntouched fun hbefore => hcollision ?_)
-      obtain ⟨x, x', r, r', hne, hf, hx, hx'⟩ := hbefore
-      rw [hlog]
-      exact ⟨x, x', r, r', hne, hf, List.mem_append_right _ (List.mem_cons_of_mem _ hx),
-        List.mem_append_right _ (List.mem_cons_of_mem _ hx')⟩
-    · change chance (workThen (C before (afterWork t nonce)) before.keys bits t nonce) y.2 = 1
-      rw [chance_of_agrees _ O hagrees hqueries, runTables_workThen hasked hpass, hacc]
-      rfl
-  · rintro log e ⟨x, x', r, r', hne, hf, hx, hx'⟩
-    exact ⟨x, x', r, r', hne, hf, List.mem_cons_of_mem _ hx, List.mem_cons_of_mem _ hx'⟩
-  · intro log x _ _ _
-    unfold workStarts
-    split
-    · next h =>
-      obtain ⟨hp, hcontext, -, huntouched⟩ := Classical.choose_spec h
-      rw [List.map_singleton, List.sum_singleton]
-      refine chance_workThen_le hcontext hbits (hreach _ _)
-        (hchance _ _ (valid_afterWork hp _)) fun e he hin => huntouched ?_
-      obtain ⟨after, before, hsplit⟩ := List.append_of_mem he
-      exact ⟨after, e, before, hsplit, Or.inl hin⟩
-    · exact zero_le
-  · rw [Nat.cast_sum, Finset.sum_mul]
+  refine Charged.queries_prob_le
+    (workTestHit_charged (c := fun _ _ => (2 ^ bits : ℝ≥0∞)⁻¹ * d) hbits hreach ?_)
+    (fun _ _ => le_rfl) hq
+  intro before t nonce x ht _ _ _
+  exact mul_le_mul_of_nonneg_left (hchance _ _ (valid_afterWork ht _)) zero_le
 
 /-! ## The test of a run behind a proof of work -/
 

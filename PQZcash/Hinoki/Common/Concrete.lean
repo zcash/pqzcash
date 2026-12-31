@@ -8,7 +8,7 @@ public import PQZcash.Hinoki.Soundness.Bound.Quotient
 /-!
 # A computable S1 soundness check for any total query budget
 
-For each class count units of 2^-128, rounding up by at most one unit.
+For each class count units of 2^-256, rounding up by at most one unit.
 This lets short examples use their actual row-query costs. Account for
 the 36 digest events separately since they grow quadratically in the
 query budget. Round to whole bits only after adding both contributions.
@@ -16,20 +16,24 @@ query budget. Round to whole bits only after adding both contributions.
 
 namespace PQZcash.Hinoki.Common
 
-open PQZcash.Oracle PQZcash.Oracle.MultiOracleComp PQZcash.Hinoki.Composition
+open Beep PQZcash.Oracle PQZcash.Oracle.MultiOracleComp PQZcash.Hinoki.Composition
 open scoped NNRat ENNReal
 
 theorem units_le (c : Class) (h : c.term.space ≠ 0) :
-    (c.count : ℚ≥0) * c.term.error ≤ (units c : ℚ≥0) / 2 ^ 128 := by
+    (c.count : ℚ≥0) * c.term.error ≤ (units c : ℚ≥0) / 2 ^ 256 := by
   have hd := Nat.pos_of_ne_zero (Term.denominator_ne_zero h)
-  have hmul : c.count * c.term.set * 2 ^ 128 ≤ units c * c.term.denominator :=
-    (Nat.div_lt_iff_lt_mul hd |>.mp (Nat.lt_succ_self _)).le
+  have hmul : c.count * c.term.set * 2 ^ 256 ≤ units c * c.term.denominator := by
+    have ht := (Nat.div_lt_iff_lt_mul hd).mp
+      (show (c.count * c.term.set * 2 ^ 256 + c.term.denominator - 1) / c.term.denominator
+        < units c + 1 from Nat.lt_succ_self _)
+    rw [Nat.add_mul, one_mul] at ht
+    omega
   change (c.count : ℚ≥0) * ((c.term.set : ℚ≥0) / c.term.denominator) ≤ _
   rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
   exact_mod_cast hmul
 
 theorem sum_units_le {cs : List Class} (h : Class.Proper cs) :
-    Class.sumError cs ≤ ((cs.map units).sum : ℚ≥0) / 2 ^ 128 := by
+    Class.sumError cs ≤ ((cs.map units).sum : ℚ≥0) / 2 ^ 256 := by
   rw [Class.sumError, Class.sum_error_terms]
   induction cs with
   | nil => simp
@@ -38,11 +42,76 @@ theorem sum_units_le {cs : List Class} (h : Class.Proper cs) :
     exact add_le_add (units_le c (h _ List.mem_cons_self))
       (ih fun d hd => h d (List.mem_cons_of_mem _ hd))
 
-theorem budget_le {cs : List Class} {n bits queries : ℕ}
-    (hn : n ≤ 3 * queries) (hs : Class.Proper cs)
-    (hc : arity (budgetNumerator queries (cs.map units).sum) + bits ≤ 256) :
-    epsilon n (Class.terms cs) 36 ≤ 1 / 2 ^ bits := by
-  let u : ℕ := (cs.map units).sum
+theorem openingRate_le {s : Schedule} (hs : Class.Proper (openingClasses s)) :
+    s.openingRate ≤ (s.openingUnits : ℚ≥0) / 2 ^ 256 := by
+  apply Schedule.maxCost_le _ (by positivity)
+  intro k
+  refine le_trans ?_ (div_le_div_of_nonneg_right
+    (Nat.cast_le.mpr (s.slotCost_le_maxCost (fun r => units ⟨1, s.term r⟩) k)) (by positivity))
+  unfold Schedule.slotCost
+  have ht : ∀ r ∈ rounds s.policy, (s.term r).space ≠ 0 :=
+    fun r hr => hs ⟨1, s.term r⟩ (List.mem_map_of_mem hr)
+  clear hs
+  generalize rounds s.policy = rs at ht ⊢
+  induction rs with
+  | nil => simp
+  | cons r rs ih =>
+    rw [List.map_cons, List.map_cons, List.sum_cons, List.sum_cons, Nat.cast_add, add_div]
+    refine add_le_add ?_ (ih fun t h => ht t (List.mem_cons_of_mem _ h))
+    split
+    · simpa using units_le ⟨1, s.term r⟩ (ht r List.mem_cons_self)
+    · simp
+
+private theorem max_units {a b : ℚ≥0} {m n : ℕ}
+    (ha : a ≤ (m : ℚ≥0) / 2 ^ 256) (hb : b ≤ (n : ℚ≥0) / 2 ^ 256) :
+    max a b ≤ ((max m n : ℕ) : ℚ≥0) / 2 ^ 256 :=
+  max_le (ha.trans (div_le_div_of_nonneg_right (Nat.cast_le.mpr (le_max_left _ _))
+    (by positivity))) (hb.trans (div_le_div_of_nonneg_right
+      (Nat.cast_le.mpr (le_max_right _ _)) (by positivity)))
+
+private theorem single_units (t : Term) (h : t.space ≠ 0) :
+    t.error ≤ (units ⟨1, t⟩ : ℚ≥0) / 2 ^ 256 := by
+  simpa using units_le ⟨1, t⟩ h
+
+theorem bitzRate_le (c : Counts) : bitzRate c ≤ (bitzUnits c : ℚ≥0) / 2 ^ 256 := by
+  unfold bitzRate bitzUnits
+  simp only [Nat.cast_add, add_div]
+  refine add_le_add (add_le_add (add_le_add
+    (single_units _ (by decide)) (single_units _ (by simp [Term.block, Term.bytes16])))
+    (units_le _ (by simp [Term.block, Term.bytes16]))) (max_units
+      (single_units _ (by decide)) (single_units _ (by simp [Term.block, Term.bytes16])))
+
+theorem verifierUnits_le {c : Counts} {s : Schedule} (hs : Class.Proper (classes c s)) :
+    sharedRate c s + 3 * enlargedRate c s ≤ (verifierUnits c s : ℚ≥0) / 2 ^ 256 := by
+  have proper : Class.Proper (stageClasses c) :=
+    fun d hd => hs d (List.mem_append_left _ hd)
+  have bits : Class.Proper c.bitSumcheck := fun d hd =>
+    proper d (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ hd)))
+  have sixth : Class.Proper (sixthClasses c) := fun d hd =>
+    proper d (List.mem_append_left _ hd)
+  have pallas : Class.Proper c.pallas := fun d hd =>
+    proper d (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ hd)))
+  have opening : Class.Proper (openingClasses s) :=
+    fun d hd => hs d (List.mem_append_right _ hd)
+  unfold verifierUnits sharedRate enlargedRate
+  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add, add_div, mul_div_assoc, add_div]
+  exact add_le_add (max_units (max_units (sum_units_le bits) (bitzRate_le c))
+      (max_units (sum_units_le sixth) (openingRate_le opening)))
+    (mul_le_mul_of_nonneg_left (add_le_add (sum_units_le pallas)
+      (single_units _ (by change (2 ^ 128 : ℕ) ^ 2 ≠ 0; positivity))) (by positivity))
+
+theorem budget_le {c : Counts} {s : Schedule} {m n bits queries : ℕ}
+    (hm : m ≤ queries) (hn : n ≤ 3 * queries) (hs : Class.Proper (classes c s))
+    (hc : arity (budgetNumerator queries (verifierUnits c s)) + bits ≤ 256) :
+    gameError c s m n 36 ≤ 1 / 2 ^ bits := by
+  let u := verifierUnits c s
+  have rate : (m : ℚ≥0) * sharedRate c s + n * enlargedRate c s ≤
+      (queries : ℚ≥0) * (u / 2 ^ 256) := by
+    refine le_trans (add_le_add
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm) (by positivity))
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) (by positivity))) ?_
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (verifierUnits_le hs) (by positivity))
+    rw [Nat.cast_mul, Nat.cast_ofNat, mul_add, mul_comm 3 (queries : ℚ≥0), mul_assoc]
   let b := budgetNumerator queries u
   have pair : pairError n ≤ pairError (3 * queries) :=
     div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.choose_le_choose 2 hn)) (by positivity)
@@ -51,9 +120,8 @@ theorem budget_le {cs : List Class} {n bits queries : ℕ}
     rw [← pow_add]
     exact Nat.pow_le_pow_right (by decide) hc
   calc
-    _ ≤ ((3 * queries : ℕ) : ℚ≥0) * (u / 2 ^ 128) + (36 : ℕ) * pairError (3 * queries) :=
-      add_le_add (mul_le_mul (Nat.cast_le.mpr hn) (sum_units_le hs) (by positivity)
-        (by positivity)) (mul_le_mul_of_nonneg_left pair (by positivity))
+    _ ≤ (queries : ℚ≥0) * (u / 2 ^ 256) + (36 : ℕ) * pairError (3 * queries) :=
+      add_le_add rate (mul_le_mul_of_nonneg_left pair (by positivity))
     _ = (b : ℚ≥0) / 2 ^ 256 := by
       unfold b budgetNumerator pairError
       dsimp only
@@ -67,7 +135,7 @@ theorem budget_le {cs : List Class} {n bits queries : ℕ}
 theorem checkBudget_iff {c : Counts} {s : Schedule} {bits queries : ℕ} :
     checkBudget c s bits queries = true ↔
       s.workFits = true ∧ Class.Proper (classes c s) ∧
-      arity (budgetNumerator queries ((classes c s).map units).sum) + bits ≤ 256 := by
+      arity (budgetNumerator queries (verifierUnits c s)) + bits ≤ 256 := by
   unfold checkBudget budgetBits?
   dsimp only
   split
@@ -109,15 +177,7 @@ theorem verifier_error_bound {params : Parameters} {c : Counts} {bits queries : 
   have ht : q .transcript ≤ ∑ i, q i :=
     Finset.single_le_sum (fun j _ => Nat.zero_le (q j)) (Finset.mem_univ _)
   have hn : n ≤ 3 * queries := by unfold n; omega
-  refine le_trans (le_of_eq ?_) (bound_mono (budget_le hn hs limit))
-  rw [verifierError, openingError, ← bound_add]
-  congr 1
-  rw [stageError, classes, Class.terms_append]
-  unfold epsilon
-  rw [List.map_append, List.sum_append]
-  simp only [Nat.cast_ofNat]
-  unfold n
-  ring
+  exact bound_mono (budget_le hq hn hs limit)
 
 variable {key : Key} {A : Adversary} {bits queries : ℕ} {q : Blake3Oracle → ℕ}
 
@@ -166,6 +226,42 @@ example (hc : checkKey key bits = true) (hq : (game key A).QueryBound q)
       bound (1 / 2 ^ bits) :=
   ⟨extract_budget_prob_le hc hq budget, soundness_budget_prob_le hc hq budget⟩
 
+/-- Compare the old sum and the largest simultaneous charge at the same
+precision. The last two exponents are for the separate row tests. -/
+def Schedule.openingProfile (s : Schedule) : ℕ × ℕ × ℕ × ℕ :=
+  let bits := fun n => 256 - arity n
+  let row := fun tier => bits (units ⟨1, s.term (.queries tier)⟩)
+  (bits ((openingClasses s).map units).sum, bits s.openingUnits, row .first, row .second)
+
+private theorem opening_bound_of_schedule {logWords dataWords frame old bits first second}
+    (hc : (schedule? logWords dataWords frame).any (fun s =>
+      decide (Class.Proper (openingClasses s) ∧ s.workFits = true ∧
+        s.openingProfile = (old, bits, first, second) ∧
+        s.openingUnits * 2 ^ bits ≤ 2 ^ 256)) = true) :
+    ∃ s, schedule? logWords dataWords frame = some s ∧ s.workFits = true ∧
+      s.openingProfile = (old, bits, first, second) ∧
+      s.openingRate ≤ 1 / 2 ^ bits := by
+  cases eq : schedule? logWords dataWords frame with
+  | none => simp [eq] at hc
+  | some s =>
+    simp only [eq, Option.any_some, decide_eq_true_eq] at hc
+    obtain ⟨hs, hw, profile, h⟩ := hc
+    refine ⟨s, rfl, hw, profile, (openingRate_le hs).trans ?_⟩
+    rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+    exact_mod_cast h
+
+theorem payment_two_opening_bound :
+    ∃ s, schedule? 16 60599 #v[0xf0, 18, 4, 0x76, 4, 0x38] = some s ∧ s.workFits = true ∧
+      s.openingProfile = (121, 124, 128, 129) ∧ s.openingRate ≤ 1 / 2 ^ 124 := by
+  apply opening_bound_of_schedule
+  decide +kernel
+
+theorem payment_five_opening_bound :
+    ∃ s, schedule? 17 97792 #v[0xf1, 18, 4, 0x76, 4, 0x38] = some s ∧ s.workFits = true ∧
+      s.openingProfile = (119, 122, 122, 125) ∧ s.openingRate ≤ 1 / 2 ^ 122 := by
+  apply opening_bound_of_schedule
+  decide +kernel
+
 /-- Evaluate the numerical bound independently of parsing an exported key.
 The Rust comparison also calls `checkKey` on each loaded key. -/
 def fixtureBits? (words equations rounds degree products factors : ℕ)
@@ -178,21 +274,21 @@ def checkFixtureCounts (words equations rounds degree products factors : ℕ)
     (binary : Option BinaryCounts) (bits : ℕ) (queries : ℕ := 2 ^ 64) : Bool :=
   (fixtureBits? words equations rounds degree products factors binary queries).any (bits ≤ ·)
 
-theorem product_gate_error_bound : checkFixtureCounts 857 3 0 2 1 2 none 48 = true := by
+theorem product_gate_error_bound : checkFixtureCounts 857 3 0 2 1 2 none 50 = true := by
   decide +kernel
 
-theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some ⟨8, 8, true⟩) 50 = true := by
+theorem binary_circuit_error_bound : checkFixtureCounts 1384 257 8 2 1 2 (some ⟨8, 8, true⟩) 52 = true := by
   decide +kernel
 
-theorem indexed_lookup_error_bound : checkFixtureCounts 1038 226 8 3 5 8 none 48 = true := by
+theorem indexed_lookup_error_bound : checkFixtureCounts 1038 226 8 3 5 8 none 50 = true := by
   decide +kernel
 
 /-- Include a non-power-of-two budget, the zero-query convention, and the
 transition from the trivial probability bound to a rejected certificate. -/
 theorem binary_circuit_query_bounds :
-    [0, 1, 2^32, 10^12, 2^64, 2^80, 2^114, 2^115].map
+    [0, 1, 2^32, 10^12, 2^64, 2^80, 2^116, 2^117].map
       (fixtureBits? 1384 257 8 2 1 2 (some ⟨8, 8, true⟩)) =
-      [some 256, some 114, some 82, some 75, some 50, some 34, some 0, none] := by
+      [some 256, some 116, some 84, some 77, some 52, some 36, some 0, none] := by
   decide +kernel
 
 end PQZcash.Hinoki.Common

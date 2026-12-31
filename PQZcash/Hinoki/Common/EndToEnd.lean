@@ -1,8 +1,6 @@
 module
 
-public import PQZcash.Hinoki.Common.Bitz
-public import PQZcash.Hinoki.Common.StageGame
-public import PQZcash.Hinoki.Soundness.Composition.Verifier.Tied
+public import PQZcash.Hinoki.Common.Shared
 
 @[expose] public section
 
@@ -55,27 +53,36 @@ theorem stage_cases (P : StageParts key) (hd : key.header.domain.length < 2 ^ 64
   rw [same]
   exact event
 
-/-- The original eight pair events, a context guess for each of BitZ and
-ring switch, and six bounds for reading the first tree. -/
-def stageError (c : Counts) (budget : ℕ) : ℚ≥0 :=
-  epsilon budget (Class.terms (stageClasses c)) 16
+/-- The two query budgets and the digest events. Only the ordered log
+contains binding prefetches. -/
+def gameError (c : Counts) (s : Schedule) (queries enlarged pairs : ℕ) : ℚ≥0 :=
+  queries * sharedRate c s + enlarged * enlargedRate c s + pairs * pairError enlarged
 
+/-- Combine the challenge events before applying the budget. There are
+eight original pair events, a context guess for each of BitZ and ring
+switch, and six bounds for reading the first tree. -/
 theorem stage_prob_le (P : StageParts key) (hd : key.header.domain.length < 2 ^ 64)
+    (hp : parameters? key = some params) (hc : params.schedule.workFits = true)
     {q : Blake3Oracle → ℕ} (hq : (game key A).QueryBound q) :
     let G := orderedGame key A params
-    (G.runRandom []).toOuterMeasure {y | StageEvent key G params y} ≤
-      bound (stageError P.counts ((∑ i, q i) + 2 * q .transcript)) := by
-  intro G
+    let m := ∑ i, q i
+    (G.runRandom []).toOuterMeasure {y | StageEvent key G params y ∨
+      RoutedHit key params (reader key params) y.2} ≤
+      bound (gameError P.counts params.schedule m (m + 2 * q .transcript) 16) := by
+  intro G m
   let T := stages params A P hd
   let q' := fun j => if j = Blake3Oracle.transcript then 3 * q .transcript else q j
   have ho : G.QueryBound q' := ordered_bound _ hq
   let n := ∑ i, q' i
-  have ways : (G.runRandom []).toOuterMeasure {y | ∃ w ∈ T.ways, w.Bad y.2} ≤
-      bound (n * ((Class.terms (stageClasses P.counts)).map Term.error).sum) := by
-    refine (toOuterMeasure_exists_mem_le (G.runRandom []) T.ways
+  let pallas := pallasStageWays (M := stageModel params) (A := A) P hd
+  have hw : (G.runRandom []).toOuterMeasure {y | wayHit pallas.ways y.2} ≤
+      bound (n * Class.sumError P.counts.pallas) := by
+    refine (toOuterMeasure_exists_mem_le (G.runRandom []) pallas.ways
       (fun w => {y | w.Bad y.2}) (fun w => bound (n * w.term.error))
-      (fun w hw => T.le w hw ho)).trans_eq ?_
-    rw [sum_bound_ways, T.terms_eq]
+      (fun w hw => pallas.le w hw ho)).trans_eq ?_
+    rw [sum_bound_ways, pallas.terms_eq, Class.sumError]
+  have binding := bindingWay_le (ranges_of_parameters hp) ho
+  have shared := shared_prob_le P hd hp hc hq
   have events : (G.runRandom []).toOuterMeasure {y | ∃ B ∈ pairEvents ++ T.extra, B y.2} ≤
       10 * bound (pairError n) := by
     refine (toOuterMeasure_exists_mem_le (G.runRandom []) (pairEvents ++ T.extra)
@@ -91,18 +98,35 @@ theorem stage_prob_le (P : StageParts key) (hd : key.header.domain.length < 2 ^ 
       6 * bound (pairError n) := by
     refine (treeEvent_le rootOf ho).trans_eq ?_
     rw [pairError, bound_div_natCast _ (by positivity), Nat.cast_pow, Nat.cast_ofNat]
-  refine (MeasureTheory.measure_mono (fun y hy => stage_cases P hd hy)).trans
-    ((or_le (or_le ways events) tree).trans_eq ?_)
-  have budget : n = (∑ i, q i) + 2 * q .transcript := sum_pointsFirst_budget q
-  rw [stageError, epsilon, ← budget, bound_add, bound_mul (16 : ℕ), add_assoc, ← add_mul]
-  norm_num [bound]
+  refine (MeasureTheory.measure_mono ?_).trans
+    ((or_le (or_le shared (or_le hw binding)) (or_le events tree)).trans_eq ?_)
+  · intro y hy
+    rcases hy with stage | ⟨r, hr, bad⟩
+    · rcases stage_cases P hd stage with (⟨w, mem, bad⟩ | event) | broken
+      · change w ∈ (RingSwitchTie.sixthWays (M := stageModel params) (A := A) P hd).ways ++
+          ((bitzWays (M := stageModel params) (A := A) P hd).ways ++
+          ((bitSumcheckWays (M := stageModel params) (A := A) P hd).ways ++ pallas.ways)) at mem
+        simp only [List.mem_append] at mem
+        rcases mem with h | h | h | h
+        · exact .inl (.inl (.inr (.inl ⟨w, h, bad⟩)))
+        · exact .inl (.inl (.inl (.inr ⟨w, h, bad⟩)))
+        · exact .inl (.inl (.inl (.inl ⟨w, h, bad⟩)))
+        · exact .inl (.inr (.inl ⟨w, h, bad⟩))
+      · exact .inr (.inl event)
+      · exact .inr (.inr broken)
+    · by_cases eq : r = .binding
+      · subst r
+        exact .inl (.inr (.inr bad))
+      · exact .inl (.inl (.inr (.inr ⟨r, hr, eq, bad⟩)))
+  have budget : n = m + 2 * q .transcript := sum_pointsFirst_budget q
+  rw [gameError, enlargedRate, ← budget, binding_term params.schedule, mul_add,
+    bound_add, bound_add, bound_add, bound_mul (16 : ℕ), ← add_mul]
+  norm_num [bound, n, m]
 
-/-- S1 uses the actual compact schedule in the opening term. The earlier
-stage terms depend only on the layout, circuit and grid of the key. -/
 noncomputable def verifierError (c : Counts) (params : Parameters)
     (q : Blake3Oracle → ℕ) : ℝ≥0∞ :=
-  bound (stageError c ((∑ i, q i) + 2 * q .transcript)) +
-    openingError params.schedule q
+  let m := ∑ i, q i
+  bound (gameError c params.schedule m (m + 2 * q .transcript) 36)
 
 /-- The extractor reads the proof and the original log. The bound covers
 all challenges of all five stages and all Merkle and digest events. -/
@@ -112,9 +136,13 @@ theorem extract_prob_le (P : StageParts key) (hp : parameters? key = some params
     (hc : params.schedule.workFits = true)
     {q : Blake3Oracle → ℕ} (hq : (game key A).QueryBound q) :
     ((game key A).runRandom []).toOuterMeasure {y | ExtractionFailure key y} ≤
-      verifierError P.counts params q :=
-  (extract_reduction_prob_le hp hkey hrange hc hq).trans
-    (add_le_add (stage_prob_le P hd hq) le_rfl)
+      verifierError P.counts params q := by
+  refine (extract_ordered_le key A params).trans ((ordered_events_le hp hkey hrange hq).trans
+    ((add_le_add (stage_prob_le P hd hp hc hq) le_rfl).trans_eq ?_))
+  rw [verifierError, ← bound_add]
+  simp only [gameError, Nat.cast_ofNat]
+  congr 1
+  ring
 
 /-- A false statement has no satisfying extracted message. -/
 theorem soundness_prob_le (P : StageParts key) (hp : parameters? key = some params)

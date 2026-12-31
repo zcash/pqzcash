@@ -71,9 +71,8 @@ and `Common.default_error_bound`.
 |     33,427 |                 39 |                  34 |             30 |
 
 The checked upper bounds per round, including work, are $2^{-125}$ for the first
-profile and $2^{-128}$ for the second. The proof sums individual round costs and uses
-the full padded code for its list and agreement estimates, even when the final message
-omits trailing zeros.
+profile and $2^{-128}$ for the second. The proof uses the full padded code for
+its list and agreement estimates, even when the final message omits trailing zeros.
 
 **Correlated agreement.** The shorter sampling schedule uses the Johnson-regime bound
 of [DKT26](https://eprint.iacr.org/2026/2056). For a code of length $n$ and dimension
@@ -106,8 +105,7 @@ chosen before the candidate polynomial. Interleaving preserves its size bound.
 points leaves too many consistent challenges with probability at most
 $2^{-138}$ for 2×2 and $2^{-185}$ for 5×5. These bounds hold for every
 state before each fold, even if the prover chooses evaluations after seeing
-the points. They cover sampling alone, before summing rounds or charging
-oracle queries.
+the points. They cover sampling alone, before accounting for oracle queries.
 
 `Common.payment_two_deep` and `Common.payment_five_deep` also check the
 128-bit sampling inequality used for
@@ -159,6 +157,37 @@ test on the oracle log or a Merkle or work exception. `Common.Accepted.stable` p
 the arithmetic stages read the same message as the extractor outside the first tree's
 exceptional events. The proofs account for asking both binding queries before using a
 commitment. The extractor still uses the original log.
+
+**Adaptive oracle queries.** Each BEEP round has its own error bound, including
+its work factor. The two row tests use their respective probabilities of sampling
+without replacement. There is no fixed allocation of a sampling budget between
+the levels. The prover can choose its next query after seeing all previous answers.
+
+`Common.Trace.nonceCount` locates a round by counting eight-byte nonces after the
+opening header. The binding context and the 32-byte second root identify the two
+blocks that start without a nonce. Outside the separately bounded digest events,
+`Common.Touch.unique` shows that a sample or a work query identifies a single
+block. `Schedule.slot_queries` proves that each row test has a block to itself.
+`Schedule.slot_points` puts each batch and its following DEEP points in the
+same block, so the proof adds their rates. It takes the maximum across distinct
+blocks. This argument uses no independence assumption.
+
+`Common.routedWay_charged` bounds each test's contribution when a fresh query
+first touches its block. `Common.routed_prob_le` bounds the probability of any
+opening hit by the query count times the largest block rate.
+`Common.Schedule.openingRate_le_sum` compares this rate with the previous sum.
+The table gives upper bounds in bits per query, before multiplying by the query
+limit or adding digest events. Lean checks both schedules with
+`Common.payment_two_opening_bound` and `Common.payment_five_opening_bound`.
+
+| Payment | First row test | Second row test | Sum of all round rates | Largest block rate |
+| --- | ---: | ---: | ---: | ---: |
+| 2×2 | 128 | 129 | 121 | 124 |
+| 5×5 | 122 | 125 | 119 | 122 |
+
+These use the same row counts, work factors and padded-code estimates as the
+individual round proofs. The DEEP sampling exponents above apply only to the
+point tests. In particular, the first row test limits the 5×5 opening bound.
 
 The S1 proof accounts for every modulus that passes the BitZ primality test, including
 possible composites. If the integer equation fails, each of the three moduli must divide
@@ -225,24 +254,32 @@ Given a successful check and a proof that the game stays within $Q$ calls,
 `Common.soundness_budget_prob_le` and `Common.extract_budget_prob_le` give the
 corresponding bounds on the two failure probabilities.
 
-The reduction adds at most two binding queries per transcript call, so it charges
-at most $n = 3Q$ queries. Let $u$ be the sum of the per-class errors rounded up
-in units of $2^{-128}$. Including the 36 digest events, the checker bounds the error by
+The reduction adds at most two binding queries per transcript call. These extra
+queries all use the witness binding context. `Common.shared_prob_le` charges
+the original $Q$ calls at the largest of four rates, for bit sumcheck, BitZ,
+ring switch and the BEEP opening. BitZ uses the separate product-tree bounds
+for rounds, joins and the last block. Pallas and witness binding retain a
+separate conservative charge on the enlarged log of at most $n=3Q$ calls.
+
+The checker rounds individual terms up in units of $2^{-256}$. Let $u$ be the
+largest of the four rates in these units and $v$ the sum of the Pallas and
+binding rates in the same units. Including the 36 digest events, the bound is
 
 $$
-\frac{n u}{2^{128}} + \frac{36\binom{n}{2}}{2^{256}}.
+\frac{Q u + n v + 36\binom{n}{2}}{2^{256}}.
 $$
 
 It rounds this sum up to a power of two. A zero numerator reports 256 bits by
 convention. `some 0` gives only the trivial bound of one. `none` means that the
 key checks failed or the sum exceeded one. The following values use the exported
-example keys.
+example keys. The comparison checks the exact exponent at $Q=2^{64}$ on each
+exported key.
 
 | Upstream example | Data words | BEEP rows by level | $Q=2^{32}$ | $Q=2^{64}$ | $Q=2^{80}$ |
 | ---------------- | ---------: | -----------------: | ---------: | ---------: | ---------: |
-| `product_gate`   |        857 |            32 / 25 | $2^{-80}$  | $2^{-48}$  | $2^{-32}$  |
-| `binary_circuit` |      1,384 |            33 / 26 | $2^{-82}$  | $2^{-50}$  | $2^{-34}$  |
-| `indexed_lookup` |      1,038 |            32 / 25 | $2^{-80}$  | $2^{-48}$  | $2^{-32}$  |
+| `product_gate`   |        857 |            32 / 25 | $2^{-82}$  | $2^{-50}$  | $2^{-34}$  |
+| `binary_circuit` |      1,384 |            33 / 26 | $2^{-84}$  | $2^{-52}$  | $2^{-36}$  |
+| `indexed_lookup` |      1,038 |            32 / 25 | $2^{-82}$  | $2^{-50}$  | $2^{-34}$  |
 
 S1 completeness remains open. The Recovery probability bound and the checked-in Recovery
 captures still refer to the Halo 2 version above. The S1 comparison runs with

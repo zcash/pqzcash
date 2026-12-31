@@ -58,11 +58,38 @@ noncomputable def bitzWays (P : StageParts key) (hd : key.header.domain.length <
         hrun.reduction (M.ordered key A) queries
         ((reads.primes O s hrun).resolve_right event)
         (accept := targets P.layout (bitzReading M key P)) ?_⟩
-      intro before t _ eq quotient p hp
+      intro before t ctx eq quotient p hp
       classical
       unfold targets
       apply decide_eq_true
       rw [eq, quotient]
-      exact moduli p hp
+      exact ⟨ctx, moduli p hp⟩
+
+open scoped NNRat
+
+def bitzRate (c : Counts) : ℚ≥0 :=
+  fingerprintTerm.error
+    + (Term.block (c.grid.logColumns + 2) (2 * (c.grid.logColumns + 2))).error
+    + (Bitz.layerRounds c.grid).length * (Term.block 1 2).error
+    + max (Term.block 1 2).error
+      (Term.block (4 * (c.grid.logRows + 1)) (2 * (4 * (c.grid.logRows + 1)))).error
+
+/-- Reuse the product tree's separation of rounds, joins and the last block
+with the S1 fingerprint test and its retry bound. -/
+theorem bitzWays_charged (P : StageParts key) (hd : key.header.domain.length < 2 ^ 64) :
+    Charged (fun log => ∃ w ∈ (bitzWays (M := M) (A := A) P hd).ways, w.Bad log)
+      (stageCharge .fp64Reduction (bound (bitzRate P.counts))) := by
+  let reading := bitzReading M key P
+  refine ((fingerprintWay_stage P.layout reading).or
+    (treeWays_charged key.relation.compactWork P.layout reading
+      (Bitz.Bridge.keyLayout_of_bitz? P.layout_eq).valid)).mono ?_ fun log x _ _ => le_of_eq ?_
+  · rintro log ⟨w, hw, hbad⟩
+    rcases List.mem_cons.mp hw with rfl | hw
+    · exact Or.inl hbad
+    · exact Or.inr ⟨w, hw, hbad⟩
+  · show stageCharge _ _ log x + stageCharge _ _ log x = _
+    rw [stageCharge_add, ← bound_add, bitzRate, grid_counts P]
+    simp only [add_assoc]
+    rfl
 
 end PQZcash.Hinoki.Common

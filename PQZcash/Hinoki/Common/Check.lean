@@ -68,25 +68,78 @@ def bitzClasses (c : Counts) : List Class := ⟨1, fingerprintTerm⟩ :: c.bitz.
 def stageClasses (c : Counts) : List Class :=
   sixthClasses c ++ (bitzClasses c ++ (c.bitSumcheck ++ c.pallas))
 
+/-- Upper approximation in units of 2^-256, rounded once per class. -/
 def units (c : Class) : ℕ :=
-  (c.count * c.term.set * 2 ^ 128) / c.term.denominator + 1
+  (c.count * c.term.set * 2 ^ 256 + c.term.denominator - 1) / c.term.denominator
+
+/-- Number of nonces absorbed by the start of the block, excluding the header. -/
+def Schedule.nonceCount (s : Schedule) : Round → ℕ
+  | .binding => 0
+  | .batch => 1
+  | .fold tier i part =>
+    let base := match tier with
+      | .first => 1
+      | .second => 3 + 2 * s.policy.first.lanesLog
+    base + 2 * i + (match part with | .points => 0 | .challenge => 1 | .batch => 2)
+  | .pin => 1 + 2 * s.policy.first.lanesLog
+  | .queries .first => 2 + 2 * s.policy.first.lanesLog
+  | .join => 3 + 2 * s.policy.first.lanesLog
+  | .queries .second => 4 + 2 * s.policy.first.lanesLog + 2 * s.policy.second.lanesLog
+
+/-- Each block begins in the binding context, after the second root, or
+after a nonce. A batch and the DEEP points following it share a block. -/
+inductive Slot
+  | binding
+  | pin
+  | worked (nonces : ℕ)
+  deriving DecidableEq
+
+def Schedule.slot (s : Schedule) : Round → Slot
+  | .binding => .binding
+  | .pin => .pin
+  | r => .worked (s.nonceCount r)
+
+/-- Only tests that can be charged together contribute to this sum. -/
+def Schedule.slotCost {α : Type} [AddMonoid α] (s : Schedule) (cost : Round → α) (k : Slot) :
+    α :=
+  ((rounds s.policy).map fun r => if s.slot r = k then cost r else 0).sum
+
+def Schedule.maxCost {α : Type} [AddMonoid α] [Max α] (s : Schedule) (cost : Round → α) : α :=
+  ((rounds s.policy).map fun r => s.slotCost cost (s.slot r)).foldr max 0
+
+def Schedule.openingUnits (s : Schedule) : ℕ :=
+  s.maxCost fun r => units ⟨1, s.term r⟩
+
+def bitzUnits (c : Counts) : ℕ :=
+  let cols := c.grid.logColumns + 2
+  let rows := 4 * (c.grid.logRows + 1)
+  units ⟨1, fingerprintTerm⟩ + units ⟨1, Term.block cols (2 * cols)⟩ +
+    units ⟨(Bitz.layerRounds c.grid).length, Term.block 1 2⟩ +
+    max (units ⟨1, Term.block 1 2⟩) (units ⟨1, Term.block rows (2 * rows)⟩)
+
+/-- The four disjoint contexts share the original query budget. Pallas and
+binding still use the enlarged log, with up to three entries per query. -/
+def verifierUnits (c : Counts) (s : Schedule) : ℕ :=
+  max (max ((c.bitSumcheck.map units).sum) (bitzUnits c))
+      (max (((sixthClasses c).map units).sum) s.openingUnits) +
+    3 * ((c.pallas.map units).sum + units ⟨1, s.term .binding⟩)
 
 def classes (c : Counts) (s : Schedule) : List Class :=
   stageClasses c ++ openingClasses s
 
 /-- Numerator over 2^256 at a combined prover and verifier query limit.
 The ordered game adds at most two binding queries per transcript query.
-Each charged query costs `u` units of 2^-128. Each of the 36 digest events
+Each original query costs `u` units of 2^-256. Each of the 36 digest events
 costs one unit of 2^-256 per unordered pair of charged queries. -/
 def budgetNumerator (queries u : ℕ) : ℕ :=
   let n := 3 * queries
-  n * u * 2 ^ 128 + 36 * (n * (n - 1) / 2)
+  queries * u + 36 * (n * (n - 1) / 2)
 
 /-- Round the upper bound up to a power of two. A zero numerator reports
 256 bits. Reject an improper schedule or a bound greater than one. -/
 def budgetBits? (c : Counts) (s : Schedule) (queries : ℕ) : Option ℕ :=
   let cs := classes c s
-  let k := arity (budgetNumerator queries (cs.map units).sum)
+  let k := arity (budgetNumerator queries (verifierUnits c s))
   if s.workFits && decide (Class.Proper cs ∧ k ≤ 256) then some (256 - k) else none
 
 def checkBudget (c : Counts) (s : Schedule) (bits : ℕ) (queries : ℕ := 2 ^ 64) : Bool :=

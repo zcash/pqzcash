@@ -87,7 +87,7 @@ theorem fingerprint_error :
 open Classical in
 noncomputable def targets (layout : BitzLayout) (reading : blake3.Log → Transcript → Reading)
     (before : blake3.Log) (s : Transcript) (p : ℕ) : Bool :=
-  decide (target (Bitz.Bridge.residual (reading before s).bit
+  decide (s.context = .fp64Reduction ∧ target (Bitz.Bridge.residual (reading before s).bit
     (Bitz.pallasBridge layout (reading before s).inputs) layout.quotientStart
     (bridgeQuotientOf s)) p)
 
@@ -95,17 +95,30 @@ noncomputable def fingerprintWay (layout : BitzLayout)
     (reading : blake3.Log → Transcript → Reading) : Way :=
   ⟨PrimesHit (targets layout reading) Bitz.primeAttempts, fingerprintTerm⟩
 
+theorem fingerprintWay_stage (layout : BitzLayout)
+    (reading : blake3.Log → Transcript → Reading) :
+    (fingerprintWay layout reading).OfStage .fp64Reduction := by
+  refine primesHit_charged_of_chance ?_
+  intro before t x ht later
+  by_cases ctx : t.context = .fp64Reduction
+  · obtain ⟨more, -, rfl⟩ := later
+    have stage := stageOf_sampleQuery (s := ⟨t.context, t.history ++ more⟩)
+      (by change t.context ≠ _; rw [ctx]; decide)
+      (by change t.context ≠ _; rw [ctx]; decide) before 8
+    rw [stageCharge_of_stageOf (stage.trans (congrArg some ctx))]
+    change _ ≤ bound fingerprintTerm.error
+    rw [← fingerprint_error]
+    refine samples_le _ _ ?_ 3 [] t ht (by decide)
+    simp only [targets, decide_eq_true_eq, ctx, true_and]
+    exact target_count _
+  · refine (chance_primesTest_le _ _ 3 [] 0 _ ht ?_).trans ?_
+    · simp [targets, ctx]
+    · simp [primesBound]
+
 theorem fingerprintWay_le (layout : BitzLayout) (reading : blake3.Log → Transcript → Reading)
     {α : Type} {G : Blake3Comp α} {q : Blake3Oracle → ℕ} (hq : G.QueryBound q) :
     (G.runRandom []).toOuterMeasure {y | (fingerprintWay layout reading).Bad y.2} ≤
       bound ((∑ i, q i : ℕ) * fingerprintTerm.error) := by
-  rw [bound_mul, bound_natCast]
-  refine Charged.queries_prob_le (c := fun _ _ => bound fingerprintTerm.error)
-    (primesHit_charged_of_chance ?_) (fun _ _ => le_rfl) hq
-  intro before t x ht _
-  rw [← fingerprint_error]
-  refine samples_le _ _ ?_ 3 [] t ht (by decide)
-  simp only [targets, decide_eq_true_eq]
-  exact target_count _
+  exact (fingerprintWay_stage layout reading).le hq
 
 end PQZcash.Hinoki.Common
