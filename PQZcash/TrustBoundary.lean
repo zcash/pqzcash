@@ -259,6 +259,14 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_profile
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_policy
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_js2_room
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_ks_room
+-- The DKT26 policy at the probed data words of the three Recovery keys with no trace capture,
+-- and its geometry against the literals of `KeyOpening`. The data words are measured.
+assert_axioms PQZcash.Hinoki.Spec.policy_orchard_recovery
+assert_axioms PQZcash.Hinoki.Spec.policy_sapling_recovery
+assert_axioms PQZcash.Hinoki.Spec.policy_js5
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.orchard_geometry
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.sapling_geometry
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.js5_geometry
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Measured.accepted_geometry
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Measured.draw_image
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Measured.uniform_pads

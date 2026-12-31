@@ -12,7 +12,9 @@ public import PQZcash.Hinoki.ZK.RecoveryPolicyBits
 
 The projections below read the 23-field Rust trace record and compare it with the
 occupied-prefix geometry used by `KeyOpening`. Both measured schedules use the very same
-families and work widths as the conditional security proofs.
+families and work widths as the conditional security proofs. For the three Recovery keys with no
+trace capture, `orchard_geometry`, `sapling_geometry` and `js5_geometry` evaluate the same policy
+at the data words of the key probe and obtain the geometries of `KeyOpening`.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal
@@ -66,6 +68,30 @@ theorem ks_payload_start : messageEnd 3692 128 - 3692 =
 theorem ks_work_widths :
     traceWorkWidths (policy 3692 13 4 7 12 10 13) 13 = Recovery.keySwitchBitsList := by
   rw [policy_ks_auth]
+  decide +kernel
+
+/-- The DKT26 policy at the 34525 data words of OrchardRecovery gives the geometry of
+`KeyOpening.orchardRecovery`: words, queries, binding samples, views and DEEP counts. The data
+words come from the key probe of common `a71b2fe4`; there is no trace capture of this key. -/
+theorem orchard_geometry :
+    traceGeometry (policy 34525 16 6 8 14 10 18) = openingGeometry KeyOpening.orchardRecovery := by
+  rw [policy_orchard_recovery]
+  decide +kernel
+
+/-- The DKT26 policy at the 51932 data words of SaplingRecovery gives the geometry of
+`KeyOpening.saplingRecovery`. The data words come from the key probe; there is no trace
+capture. -/
+theorem sapling_geometry :
+    traceGeometry (policy 51932 16 6 8 14 10 18) = openingGeometry KeyOpening.saplingRecovery := by
+  rw [policy_sapling_recovery]
+  decide +kernel
+
+/-- The DKT26 policy at the 69332 data words of IronwoodJoinSplit with five inputs gives the
+geometry of `KeyOpening.joinSplit5`. The data words come from the key probe; there is no trace
+capture. -/
+theorem js5_geometry :
+    traceGeometry (policy 69332 17 6 8 14 10 18) = openingGeometry KeyOpening.joinSplit5 := by
+  rw [policy_js5]
   decide +kernel
 
 /-- Flatten the two model lanes and block into the Rust word number. -/

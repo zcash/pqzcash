@@ -93,9 +93,9 @@ upstream `dfe5dda7`); its blocks are the same.
   key and printed its policy (`notes/fixed-placement.md`, section 3): 34525, 51932 and 69332 data
   words, the final words, queries and DEEP counts of the table, and `view_count` 1064, 1262 and
   1336. Proved: the counts in this file follow from the literals of the geometries by `decide`,
-  and `Spec.policy_orchard_recovery`, `Spec.policy_sapling_recovery` and `Spec.policy_js5` derive
-  the same queries, DEEP counts and views from the data words with the DKT26 policy. That the Lean
-  policy is the Rust's is a reading.
+  and the DKT26 policy at these data words gives the geometries of the three openings
+  (`TraceRefinement.Internal.orchard_geometry`, `sapling_geometry`, `js5_geometry`). That the
+  Lean policy is the Rust's is a reading.
 * The key switch uses the fixed layout at common `a71b2fe4`. The 3692 data words fill
   29 blocks after the 24 reserved blocks. The DKT26 schedule leaves room for all three
   grouped checks at this size (`KeyOpeningSwitch.lean`). The accepted trace comparison
@@ -133,7 +133,8 @@ def joinSplit2 : Geometry where
 /-- The geometry of OrchardRecovery, `2 ^ 16` words: 294 final words (the occupied blocks), DEEP
 counts `3, 3, 3, 3` and `3, 3, 3` (the DKT26 schedule), 33 and 26 queries. Measured, with no trace
 capture: the key probe of common `a71b2fe4` printed these numbers for the production key at
-34525 data words. Proved: `Spec.policy_orchard_recovery` derives them from the data words. -/
+34525 data words. Proved: the DKT26 policy at these data words gives them
+(`TraceRefinement.Internal.orchard_geometry`). -/
 def orchardRecovery : Geometry where
   lanes₀ := 4
   lanes₁ := 3
@@ -148,7 +149,8 @@ def orchardRecovery : Geometry where
 /-- The geometry of SaplingRecovery, `2 ^ 16` words: 430 final words (the occupied blocks), DEEP
 counts `3, 3, 3, 3` and `3, 3, 3` (the DKT26 schedule), 36 and 28 queries. Measured, with no trace
 capture: the key probe of common `a71b2fe4` printed these numbers for the production key at
-51932 data words. Proved: `Spec.policy_sapling_recovery` derives them from the data words. -/
+51932 data words. Proved: the DKT26 policy at these data words gives them
+(`TraceRefinement.Internal.sapling_geometry`). -/
 def saplingRecovery : Geometry where
   lanes₀ := 4
   lanes₁ := 3
@@ -163,8 +165,8 @@ def saplingRecovery : Geometry where
 /-- The geometry of IronwoodJoinSplit with five inputs, `2 ^ 17` words: 566 final words (the
 occupied blocks), DEEP counts `3, 3, 3, 3` and `3, 3, 3` (the DKT26 schedule), 33 and 26
 queries. Measured, with no trace capture: the key probe of common `a71b2fe4` printed these
-numbers for the production key at 69332 data words. Proved: `Spec.policy_js5` derives them from
-the data words. -/
+numbers for the production key at 69332 data words. Proved: the DKT26 policy at these data words
+gives them (`TraceRefinement.Internal.js5_geometry`). -/
 def joinSplit5 : Geometry where
   lanes₀ := 4
   lanes₁ := 3
