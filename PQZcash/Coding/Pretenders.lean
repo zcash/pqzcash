@@ -89,17 +89,38 @@ def consistent (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι 
 
 /-! ## A line of messages has few pretenders -/
 
-/-- **A line of messages has few pretenders** (the paper's Lemma 3.7): the challenges at which
-the message of a line is a pretender are at most the positions less `t`, plus one. -/
-theorem encard_pretenders_line_le (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
-    (t : ℕ) {c₁ c₂ : M} (hc₁ : c₁ ∈ V) (hc₂ : c₂ ∈ V) :
-    {α : F | Pretender enc V u₁ u₂ t α (line c₁ c₂ α)}.encard
-      ≤ ((Fintype.card ι - t + 1 : ℕ) : ℕ∞) := by
+omit [Fintype ι] in
+private theorem line_eq_of_pair {α β : F} {a b c d : A} (hne : α ≠ β)
+    (hα : line a b α = line c d α) (hβ : line a b β = line c d β) : a = c ∧ b = d := by
+  have hslope : (α - β) • ((b - a) - (d - c)) = 0 := by
+    calc _ = (line a b α - line c d α) - (line a b β - line c d β) := by
+            unfold line
+            module
+         _ = 0 := by rw [hα, hβ, sub_self, sub_self, sub_zero]
+  have slope := sub_eq_zero.mp ((smul_eq_zero.mp hslope).resolve_left (sub_ne_zero.mpr hne))
+  unfold line at hα
+  rw [slope] at hα
+  have left := add_right_cancel hα
+  rw [left] at slope
+  exact ⟨left, sub_left_injective slope⟩
+
+/-- Messages whose codeword agrees with a received word in at least
+`t` positions. This formulation needs no decidable equality on the alphabet. -/
+def closeMessages (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u : ι → A) (t : ℕ) : Set M :=
+  {c | c ∈ V ∧ ∃ S : Finset ι, t ≤ #S ∧ ∀ i ∈ S, enc c i = u i}
+
+/-- Count mismatches of the two endpoints. Each pretender on the line
+uses at least one mismatch and each mismatch can occur only once. -/
+private theorem line_mismatches (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+    (t : ℕ) {c₁ c₂ : M} (hc₁ : c₁ ∈ V) (hc₂ : c₂ ∈ V) (T : Finset F)
+    (hT : ∀ α ∈ T, Pretender enc V u₁ u₂ t α (line c₁ c₂ α)) :
+    ∃ d ≤ Fintype.card ι, #T ≤ d ∧ #T * (t + d - Fintype.card ι) ≤ d ∧
+      c₁ ∈ closeMessages enc V u₁ (Fintype.card ι - d) ∧
+      c₂ ∈ closeMessages enc V u₂ (Fintype.card ι - d) := by
   classical
-  refine encard_le_of_forall_finset fun T hT => ?_
   have hall : ∀ α ∈ T, ∃ S : Finset ι, t ≤ #S
       ∧ (∀ i ∈ S, enc (line c₁ c₂ α) i = line (u₁ i) (u₂ i) α)
-      ∧ ¬Correlated enc V u₁ u₂ S := fun α hα => (hT hα).2
+      ∧ ¬Correlated enc V u₁ u₂ S := fun α hα => (hT α hα).2
   choose! S hS using hall
   -- The positions where one of the two words differs from the codeword of its end of the line.
   set D : Finset ι := univ.filter fun i => ¬(enc c₁ i = u₁ i ∧ enc c₂ i = u₂ i) with hD
@@ -126,22 +147,8 @@ theorem encard_pretenders_line_le (enc : M →ₗ[F] ι → A) (V : Submodule F 
     simp only [line, map_add, map_smul, map_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply]
       at hα' hβ'
     -- The two equations, for two different challenges, give both ends of the line.
-    have hslope : (α - β) • ((enc c₂ i - enc c₁ i) - (u₂ i - u₁ i)) = 0 := by
-      have : (α - β) • ((enc c₂ i - enc c₁ i) - (u₂ i - u₁ i))
-          = (enc c₁ i + α • (enc c₂ i - enc c₁ i)) - (u₁ i + α • (u₂ i - u₁ i))
-            - ((enc c₁ i + β • (enc c₂ i - enc c₁ i)) - (u₁ i + β • (u₂ i - u₁ i))) := by
-        module
-      rw [this, hα', hβ', sub_self, sub_self, sub_zero]
-    have hslope' : enc c₂ i - enc c₁ i = u₂ i - u₁ i :=
-      sub_eq_zero.mp ((smul_eq_zero.mp hslope).resolve_left (sub_ne_zero.mpr hne))
-    have hfirst : enc c₁ i = u₁ i := by
-      rw [hslope'] at hα'
-      exact add_right_cancel hα'
-    have hsecond : enc c₂ i = u₂ i := by
-      have := hslope'
-      rw [hfirst] at this
-      exact sub_left_injective this
-    exact (mem_filter.mp (mem_inter.mp hiα).2).2 ⟨hfirst, hsecond⟩
+    exact (mem_filter.mp (mem_inter.mp hiα).2).2
+      (line_eq_of_pair hne hα' hβ')
   have hsum : ∑ α ∈ T, #(S α ∩ D) ≤ #D := by
     rw [← card_biUnion hdisjoint]
     exact card_le_card fun i hi => by
@@ -163,16 +170,52 @@ theorem encard_pretenders_line_le (enc : M →ₗ[F] ι → A) (V : Submodule F 
     calc #T * (t + #D - Fintype.card ι) = ∑ _α ∈ T, (t + #D - Fintype.card ι) := by simp
       _ ≤ ∑ α ∈ T, #(S α ∩ D) := sum_le_sum hlow
       _ ≤ #D := hsum
+  refine ⟨#D, card_le_univ _, hone, hmany, ⟨hc₁, Dᶜ, by simp, ?_⟩, ⟨hc₂, Dᶜ, by simp, ?_⟩⟩
+  · intro i hi
+    by_contra h
+    exact mem_compl.mp hi (mem_filter.mpr ⟨mem_univ i, fun e => h e.1⟩)
+  · intro i hi
+    by_contra h
+    exact mem_compl.mp hi (mem_filter.mpr ⟨mem_univ i, fun e => h e.2⟩)
+
+/-- **A line of messages has few pretenders** (the paper's Lemma 3.7): the challenges at which
+the message of a line is a pretender are at most the positions less `t`, plus one. -/
+theorem encard_pretenders_line_le (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+    (t : ℕ) {c₁ c₂ : M} (hc₁ : c₁ ∈ V) (hc₂ : c₂ ∈ V) :
+    {α : F | Pretender enc V u₁ u₂ t α (line c₁ c₂ α)}.encard
+      ≤ ((Fintype.card ι - t + 1 : ℕ) : ℕ∞) := by
+  classical
+  refine encard_le_of_forall_finset fun T hT => ?_
+  obtain ⟨d, _, hone, hmany, _, _⟩ := line_mismatches enc V u₁ u₂ t hc₁ hc₂ T hT
   by_contra hgt
   rw [not_le] at hgt
   obtain ⟨α, hα⟩ : T.Nonempty := card_pos.mp (by omega)
-  have htn : t ≤ Fintype.card ι := (hS α hα).1.trans (card_le_univ _)
-  -- More challenges than `n - t + 1` leave more than that many positions in `D`.
-  obtain ⟨e, he⟩ : ∃ e, #D = Fintype.card ι - t + e := ⟨#D - (Fintype.card ι - t), by omega⟩
+  have htn : t ≤ Fintype.card ι := (hT hα).2.choose_spec.1.trans (card_le_univ _)
+  -- More challenges than `n - t + 1` leave more than that many positions that disagree.
+  obtain ⟨e, he⟩ : ∃ e, d = Fintype.card ι - t + e := ⟨d - (Fintype.card ι - t), by omega⟩
   have he2 : 2 ≤ e := by omega
-  have hsub : t + #D - Fintype.card ι = e := by omega
+  have hsub : t + d - Fintype.card ι = e := by omega
   rw [hsub, he] at hmany
   nlinarith [Nat.mul_le_mul_right e hgt]
+
+/-- If a line has pretenders at more than `n / 2` challenges for a code
+of length `n`, both endpoints agree with their respective words on at
+least `t - 1` positions. Otherwise each pretender uses two mismatches. -/
+theorem encard_line_le_or_close (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+    (t : ℕ) {c₁ c₂ : M} (hc₁ : c₁ ∈ V) (hc₂ : c₂ ∈ V) :
+    {α : F | Pretender enc V u₁ u₂ t α (line c₁ c₂ α)}.encard ≤ ((Fintype.card ι / 2 : ℕ) : ℕ∞)
+      ∨ c₁ ∈ closeMessages enc V u₁ (t - 1) ∧ c₂ ∈ closeMessages enc V u₂ (t - 1) := by
+  by_cases h : c₁ ∈ closeMessages enc V u₁ (t - 1) ∧ c₂ ∈ closeMessages enc V u₂ (t - 1)
+  · exact Or.inr h
+  left
+  refine encard_le_of_forall_finset fun T hT => ?_
+  obtain ⟨d, hd, _, hmany, ⟨_, S, hS, h₁⟩, ⟨_, R, hR, h₂⟩⟩ :=
+    line_mismatches enc V u₁ u₂ t hc₁ hc₂ T hT
+  have two : 2 ≤ t + d - Fintype.card ι := by
+    by_contra hsmall
+    exact h ⟨⟨hc₁, S, by omega, h₁⟩, ⟨hc₂, R, by omega, h₂⟩⟩
+  exact (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr
+    ((Nat.mul_le_mul_left _ two).trans (hmany.trans hd))
 
 /-! ## Three messages on a line -/
 
@@ -219,19 +262,12 @@ theorem defect_mem (V : Submodule F M) (α₁ α₂ α₃ : F) {w₁ w₂ w₃ :
 
 variable [Fintype F]
 
-/-- Restrict the triple count to challenges admitting any pretender.
-A bound on this support can improve the count even when the list bound
-per challenge is unchanged. -/
-theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+omit [Fintype ι] [Fintype F] in
+/-- Collect the supported challenge-message pairs once, for both counts. -/
+theorem exists_pretender_pairs (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
     (t : ℕ) {L : ℕ} (hlist : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.encard ≤ L)
-    {N : ℕ} (hsupport : {α | ∃ w, Pretender enc V u₁ u₂ t α w}.encard ≤ N)
-    (φ : Z → M →ₗ[F] B) (sample : Set Z) {E : ℕ}
-    (hevader : ∀ w ∈ V, w ≠ 0 → {z ∈ sample | φ z w = 0}.encard ≤ E)
-    {T : ℕ} (hT : Fintype.card ι - t + 2 ≤ T) (Zt : Finset Z)
-    (hZt : ∀ z ∈ Zt, z ∈ sample ∧ ∃ b₁ b₂ : B,
-      (T : ℕ∞) ≤ (consistent enc V u₁ u₂ t (φ z) b₁ b₂).encard) :
-    #Zt * ((T * T - T) * (T - (Fintype.card ι - t + 1)))
-      ≤ (N * L) ^ 3 * E := by
+    {N : ℕ} (hsupport : {α | ∃ w, Pretender enc V u₁ u₂ t α w}.encard ≤ N) :
+    ∃ P : Finset (F × M), #P ≤ N * L ∧ ∀ α w, (α, w) ∈ P ↔ Pretender enc V u₁ u₂ t α w := by
   classical
   -- The pairs of a challenge and a pretender at it are finitely many.
   have hfinite : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.Finite := fun α =>
@@ -262,6 +298,25 @@ theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) 
   have hPcard : #P ≤ N * L := by
     refine (card_biUnion_le_card_mul _ _ L fun α _ => card_image_le.trans (hcard α)).trans ?_
     exact Nat.mul_le_mul_right _ hS
+  exact ⟨P, hPcard, hPmem⟩
+
+omit [Fintype ι] in
+/-- Count triples using a bound only on lines whose two endpoints
+map to the two prescribed evaluations at this sample. -/
+theorem card_mul_le_of_lines (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+    (t : ℕ) {L : ℕ} (hlist : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.encard ≤ L)
+    {N : ℕ} (hsupport : {α | ∃ w, Pretender enc V u₁ u₂ t α w}.encard ≤ N)
+    (φ : Z → M →ₗ[F] B) (sample : Set Z) {E : ℕ}
+    (hevader : ∀ w ∈ V, w ≠ 0 → {z ∈ sample | φ z w = 0}.encard ≤ E)
+    {T R : ℕ} (Zt : Finset Z)
+    (hZt : ∀ z ∈ Zt, z ∈ sample ∧ ∃ b₁ b₂ : B,
+      (T : ℕ∞) ≤ (consistent enc V u₁ u₂ t (φ z) b₁ b₂).encard ∧
+      ∀ c₁ ∈ V, ∀ c₂ ∈ V, φ z c₁ = b₁ → φ z c₂ = b₂ →
+        {α | Pretender enc V u₁ u₂ t α (line c₁ c₂ α)}.encard ≤ R) :
+    #Zt * ((T * T - T) * (T - R))
+      ≤ (N * L) ^ 3 * E := by
+  classical
+  obtain ⟨P, hPcard, hPmem⟩ := exists_pretender_pairs enc V u₁ u₂ t hlist hsupport
   -- The triples of pairs that are not on a line.
   set U : (F × M) × (F × M) × (F × M) → M := fun τ =>
     defect τ.1.1 τ.2.1.1 τ.2.2.1 τ.1.2 τ.2.1.2 τ.2.2.2 with hU
@@ -289,10 +344,10 @@ theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) 
     rw [Set.encard_coe_eq_coe_finsetCard] at hle'
     exact_mod_cast hle'
   -- A sample point with many challenges takes many triples to zero.
-  have hmany : ∀ z ∈ Zt, (T * T - T) * (T - (Fintype.card ι - t + 1))
+  have hmany : ∀ z ∈ Zt, (T * T - T) * (T - R)
       ≤ #(Q.filter fun τ => φ z (U τ) = 0) := by
     intro z hz
-    obtain ⟨-, b₁, b₂, hlarge⟩ := hZt z hz
+    obtain ⟨-, b₁, b₂, hlarge, lines⟩ := hZt z hz
     have hfin : (consistent enc V u₁ u₂ t (φ z) b₁ b₂).Finite := Set.toFinite _
     rw [hfin.encard_eq_coe_toFinset_card, Nat.cast_le] at hlarge
     obtain ⟨A, hAsub, hAcard⟩ := exists_subset_card_eq hlarge
@@ -300,15 +355,24 @@ theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) 
       fun α hα => hfin.mem_toFinset.mp (hAsub hα)
     choose! w hw using hAmem
     -- For two challenges, the third ones that are on their line are few.
-    have hline : ∀ pair ∈ A.offDiag, T - (Fintype.card ι - t + 1)
+    have hline : ∀ pair ∈ A.offDiag, T - R
         ≤ #(A.filter fun α₃ =>
           ¬defect pair.1 pair.2 α₃ (w pair.1) (w pair.2) (w α₃) = 0) := by
       intro pair hpair
       obtain ⟨h₁, h₂, hne⟩ := mem_offDiag.mp hpair
       obtain ⟨c₁, hc₁, c₂, hc₂, hall⟩ := exists_line_of_ne V hne (hw _ h₁).1.1 (hw _ h₂).1.1
+      have heval (α : F) (ha : α ∈ A)
+          (hz : defect pair.1 pair.2 α (w pair.1) (w pair.2) (w α) = 0) :
+          line (φ z c₁) (φ z c₂) α = line b₁ b₂ α := by
+        have he := (hw α ha).2
+        rw [hall _ _ hz] at he
+        simpa only [line, map_add, map_smul, map_sub] using he
+      have e₁ := heval _ h₁ (by simp [defect])
+      have e₂ := heval _ h₂ (by simp [defect])
+      obtain ⟨left, right⟩ := line_eq_of_pair hne e₁ e₂
       have hon : #(A.filter fun α₃ =>
           defect pair.1 pair.2 α₃ (w pair.1) (w pair.2) (w α₃) = 0)
-          ≤ Fintype.card ι - t + 1 := by
+          ≤ R := by
         have hsub : ((A.filter fun α₃ =>
             defect pair.1 pair.2 α₃ (w pair.1) (w pair.2) (w α₃) = 0 : Finset F) : Set F)
             ⊆ {α | Pretender enc V u₁ u₂ t α (line c₁ c₂ α)} := by
@@ -318,7 +382,7 @@ theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) 
           rw [← hall α₃ (w α₃) hzero]
           exact (hw _ h₃).1
         have hle := (Set.encard_le_encard hsub).trans
-          (encard_pretenders_line_le enc V u₁ u₂ t hc₁ hc₂)
+          (lines c₁ hc₁ c₂ hc₂ left right)
         rw [Set.encard_coe_eq_coe_finsetCard] at hle
         exact_mod_cast hle
       have hsplit := card_filter_add_card_filter_not (s := A) fun α₃ =>
@@ -333,10 +397,10 @@ theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) 
       intro q q' h
       simp only [he, Prod.mk.injEq] at h
       exact Prod.ext (Prod.ext h.1.1 h.2.1.1) h.2.2.1
-    have hcount : (T * T - T) * (T - (Fintype.card ι - t + 1)) ≤ #source := by
+    have hcount : (T * T - T) * (T - R) ≤ #source := by
       rw [hsource, card_filter, sum_product]
-      calc (T * T - T) * (T - (Fintype.card ι - t + 1))
-          = ∑ _pair ∈ A.offDiag, (T - (Fintype.card ι - t + 1)) := by
+      calc (T * T - T) * (T - R)
+          = ∑ _pair ∈ A.offDiag, (T - R) := by
             rw [sum_const, offDiag_card, hAcard, smul_eq_mul]
         _ ≤ ∑ pair ∈ A.offDiag, ∑ α₃ ∈ A,
             if ¬defect pair.1 pair.2 α₃ (w pair.1) (w pair.2) (w α₃) = 0 then 1 else 0 :=
@@ -353,21 +417,40 @@ theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) 
         map_defect_eq_zero (φ z) (hw _ h₁).2 (hw _ h₂).2 (hw _ h₃).2⟩
       exact mem_product.mpr ⟨(hPmem _ _).mpr (hw _ h₁).1,
         mem_product.mpr ⟨(hPmem _ _).mpr (hw _ h₂).1, (hPmem _ _).mpr (hw _ h₃).1⟩⟩
-    calc (T * T - T) * (T - (Fintype.card ι - t + 1)) ≤ #source := hcount
+    calc (T * T - T) * (T - R) ≤ #source := hcount
       _ = #(source.image e) := (card_image_of_injective _ hinjective).symm
       _ ≤ #(Q.filter fun τ => φ z (U τ) = 0) := card_le_card himage
   -- Count the pairs of a sample point and a triple that it takes to zero, both ways.
   have hswap : ∑ z ∈ Zt, #(Q.filter fun τ => φ z (U τ) = 0)
       = ∑ τ ∈ Q, #(Zt.filter fun z => φ z (U τ) = 0) :=
     sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun z τ => φ z (U τ) = 0)
-  calc #Zt * ((T * T - T) * (T - (Fintype.card ι - t + 1)))
-      = ∑ _z ∈ Zt, (T * T - T) * (T - (Fintype.card ι - t + 1)) := by
+  calc #Zt * ((T * T - T) * (T - R))
+      = ∑ _z ∈ Zt, (T * T - T) * (T - R) := by
         rw [sum_const, smul_eq_mul]
     _ ≤ ∑ z ∈ Zt, #(Q.filter fun τ => φ z (U τ) = 0) := sum_le_sum hmany
     _ = ∑ τ ∈ Q, #(Zt.filter fun z => φ z (U τ) = 0) := hswap
     _ ≤ ∑ _τ ∈ Q, E := sum_le_sum hfew
     _ = #Q * E := by rw [sum_const, smul_eq_mul]
     _ ≤ (N * L) ^ 3 * E := Nat.mul_le_mul_right _ hQcard
+
+/-- Restrict the triple count to challenges admitting any pretender.
+A bound on this support can improve the count even when the list bound
+per challenge is unchanged. -/
+theorem card_mul_le_of_support (enc : M →ₗ[F] ι → A) (V : Submodule F M) (u₁ u₂ : ι → A)
+    (t : ℕ) {L : ℕ} (hlist : ∀ α : F, {w | Pretender enc V u₁ u₂ t α w}.encard ≤ L)
+    {N : ℕ} (hsupport : {α | ∃ w, Pretender enc V u₁ u₂ t α w}.encard ≤ N)
+    (φ : Z → M →ₗ[F] B) (sample : Set Z) {E : ℕ}
+    (hevader : ∀ w ∈ V, w ≠ 0 → {z ∈ sample | φ z w = 0}.encard ≤ E)
+    {T : ℕ} (_hT : Fintype.card ι - t + 2 ≤ T) (Zt : Finset Z)
+    (hZt : ∀ z ∈ Zt, z ∈ sample ∧ ∃ b₁ b₂ : B,
+      (T : ℕ∞) ≤ (consistent enc V u₁ u₂ t (φ z) b₁ b₂).encard) :
+    #Zt * ((T * T - T) * (T - (Fintype.card ι - t + 1)))
+      ≤ (N * L) ^ 3 * E := by
+  refine card_mul_le_of_lines enc V u₁ u₂ t hlist hsupport φ sample hevader Zt ?_
+  intro z hz
+  obtain ⟨mem, b₁, b₂, large⟩ := hZt z hz
+  exact ⟨mem, b₁, b₂, large, fun _ hc₁ _ hc₂ _ _ =>
+    encard_pretenders_line_le enc V u₁ u₂ t hc₁ hc₂⟩
 
 /-- **For most sample points, few challenges have a pretender with given evaluations** (the
 paper's Theorem 3.4). Suppose that each challenge has at most `L` pretenders, and that a

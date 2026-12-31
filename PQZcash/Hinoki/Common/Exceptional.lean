@@ -3,6 +3,7 @@ module
 public import PQZcash.Hinoki.Common.Policy
 public import PQZcash.Hinoki.Common.JohnsonAgreement
 public import PQZcash.Hinoki.Soundness.Beep.Analysis
+public import PQZcash.Hinoki.Soundness.Beep.Analysis.NearLines
 
 @[expose] public section
 
@@ -137,7 +138,19 @@ theorem support_of_ranges {p : Policy} (hr : Ranges p) : ExceptionalSupport p :=
       exact_mod_cast size
 
 def pointCount (s : Setting) (samples i : ℕ) : ℕ :=
-  (exceptionalCount s * s.bound)^3 * (2 ^ s.logAt i - 1)^samples / (s.outside + 1)^2
+  s.pointBound (exceptionalCount s) (s.logAt i) samples
+
+/-- A bound for every state, even before restricting to reachable
+histories and the sample sizes in a particular payment schedule. -/
+theorem ExceptionalSupport.foldPoints {p : Policy} (hc : ExceptionalSupport p) (hr : Ranges p)
+    (tier : Tier) (i samples : ℕ) (hi : i < (setting p tier).code.lanesLog)
+    (st : State (setting p tier)) :
+    let s := setting p tier
+    (s.foldPoints (interleavedOf p tier) i st samples).encard ≤ pointCount s samples i := by
+  have h := hr.valid tier
+  exact h.encard_pointsSet_le_pointBound st.word
+    (h.zeroEvader_deepRow (Setting.lanesAt_le (interleavedOf_le hr tier) i) (h.logAt_le i))
+    (h.rank_mul_widthAt hi) samples (hc tier i hi st.word)
 
 theorem ExceptionalSupport.points {p : Policy} (hc : ExceptionalSupport p) (hr : Ranges p)
     (tier : Tier) (i samples : ℕ) (start : State (setting p tier)) (folds : List Fold) :
@@ -146,13 +159,8 @@ theorem ExceptionalSupport.points {p : Policy} (hc : ExceptionalSupport p) (hr :
       pointCount s samples i := by
   intro s
   by_cases hi : i < s.code.lanesLog
-  · let st := s.stateAt (interleavedOf p tier) start folds i
-    have h := hr.valid tier
-    refine (Set.encard_le_encard (t := s.foldPoints (interleavedOf p tier) i st samples)
-      fun _ hz => hz.2).trans ?_
-    exact h.encard_pointsSet_le_of_support st.word
-      (h.zeroEvader_deepRow (Setting.lanesAt_le (interleavedOf_le hr tier) i) (h.logAt_le i))
-      (h.rank_mul_widthAt hi) samples (hc tier i hi st.word)
+  · exact (Set.encard_le_encard (fun _ hz => hz.2)).trans
+      (hc.foldPoints hr tier i samples hi (s.stateAt (interleavedOf p tier) start folds i))
   · have empty : s.partSet (interleavedOf p tier) samples start folds i .points = ∅ :=
       Set.eq_empty_of_forall_notMem fun _ hz => hi hz.1.1
     rw [empty, Set.encard_empty]

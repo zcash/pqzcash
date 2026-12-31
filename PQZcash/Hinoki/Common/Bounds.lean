@@ -52,7 +52,7 @@ def Schedule.profile (bits : ℕ) (s : Schedule) : ℕ × ℕ × ℕ × Bool × 
     decide (s.bindingAndTreeNumerator (2 ^ 64) ≤ 2 ^ 130))
 
 theorem compact_error_bound :
-    (schedule? 15 29076 #v[0xef, 18, 4, 0x76, 3, 0x38]).map (Schedule.profile 123) =
+    (schedule? 15 29076 #v[0xef, 18, 4, 0x76, 3, 0x38]).map (Schedule.profile 125) =
       some (37, 28, 27, true, true) := by
   decide +kernel
 

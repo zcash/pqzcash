@@ -30,13 +30,9 @@ private theorem guarded {p : Prop} [Decidable p] {u : Unit}
   by_contra hn
   simp [guard, hn] at h
 
-private theorem ranges_and_log (h : parameters? key = some params) :
-    Ranges params.schedule.policy ∧ params.schedule.policy.secondLog ≤ 14 := by
-  unfold parameters? at h
-  obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨layout, _, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
+theorem ranges_of_schedule {logWords dataWords frame s}
+    (hs : schedule? logWords dataWords frame = some s) :
+    Ranges s.policy ∧ s.policy.secondLog ≤ 14 := by
   simp only [schedule?] at hs
   split at hs
   swap
@@ -62,6 +58,15 @@ private theorem ranges_and_log (h : parameters? key = some params) :
       | omega
       | apply Nat.pow_le_pow_right (by decide); omega
       | simp
+
+private theorem ranges_and_log (h : parameters? key = some params) :
+    Ranges params.schedule.policy ∧ params.schedule.policy.secondLog ≤ 14 := by
+  unfold parameters? at h
+  obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨layout, _, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨s, hs, h⟩ := Option.bind_eq_some_iff.mp h
+  cases h
+  exact ranges_of_schedule hs
 
 theorem ranges_of_parameters (h : parameters? key = some params) :
     Ranges params.schedule.policy := (ranges_and_log h).1

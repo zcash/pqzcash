@@ -70,7 +70,7 @@ and `Common.default_error_bound`.
 |     29,076 |                 37 |                  28 |             27 |
 |     33,427 |                 39 |                  34 |             30 |
 
-The checked upper bounds per round, including work, are $2^{-123}$ for the first
+The checked upper bounds per round, including work, are $2^{-125}$ for the first
 profile and $2^{-128}$ for the second. The proof sums individual round costs and uses
 the full padded code for its list and agreement estimates, even when the final message
 omits trailing zeros.
@@ -101,22 +101,57 @@ the substitution $f=u$, $g=v-u$ for the line $f+zg$, and the application to the
 Hinoki encoder are local. The scalar theorem allows a single exceptional set
 chosen before the candidate polynomial. Interleaving preserves its size bound.
 
-**DEEP sampling in the payment schedules.** `Common.payment_two_deep` and
-`Common.payment_five_deep` check the 128-bit sampling inequality used for
+**DEEP sampling in the payment schedules.** `Common.payment_two_deep_bound` and
+`Common.payment_five_deep_bound` prove that a fresh uniform tuple of DEEP
+points leaves too many consistent challenges with probability at most
+$2^{-138}$ for 2×2 and $2^{-185}$ for 5×5. These bounds hold for every
+state before each fold, even if the prover chooses evaluations after seeing
+the points. They cover sampling alone, before summing rounds or charging
+oracle queries.
+
+`Common.payment_two_deep` and `Common.payment_five_deep` also check the
+128-bit sampling inequality used for
 [parameter selection](https://github.com/zakura-core/common/pull/1476) on the
-occupied dimensions with the lossless agreement increase. Separately they
-bracket the exact ratios used in the end-to-end proof, which uses the full
+occupied dimensions with the lossless agreement increase. The table gives
+the separate bounds used in the end-to-end proof, which retains the full
 padded dimension and the original agreement threshold. Each entry $b$ in
-the last column means the proved upper bound on the sampling term is in
-$(2^{-(b+1)},2^{-b}]$. These are bounds on the DEEP points alone, before
-summing rounds or charging oracle queries.
+the last column means the proved upper bound lies in $(2^{-(b+1)},2^{-b}]$.
 
 | Payment (data words) | Level | Fold work bits | Samples by fold | Proved bits by fold |
 | --- | ---: | ---: | --- | --- |
-| 2×2 (60,599) | 1 | 14 | 3, 3, 3, 3 | 173, 176, 179, 182 |
-| 2×2 (60,599) | 2 | 13 | 3, 3, 2, 2 | 236, 239, 123, 125 |
-| 5×5 (97,792) | 1 | 14 | 3, 3, 3, 3 | 167, 170, 173, 176 |
-| 5×5 (97,792) | 2 | 12 | 3, 3, 3, 3 | 231, 234, 237, 240 |
+| 2×2 (60,599) | 1 | 14 | 3, 3, 3, 3 | 190, 193, 196, 199 |
+| 2×2 (60,599) | 2 | 13 | 3, 3, 2, 2 | 251, 254, 138, 140 |
+| 5×5 (97,792) | 1 | 14 | 3, 3, 3, 3 | 185, 188, 191, 194 |
+| 5×5 (97,792) | 2 | 12 | 3, 3, 3, 3 | 247, 250, 253, 256 |
+
+**Counting exceptional tuples.** Put $T=n-a+2$. A tuple is exceptional if
+some choice of evaluations leaves at least $T$ challenges consistent with
+pretenders. On any line of messages with pretenders at more than $n/2$
+challenges, both endpoints must agree with their respective received words
+on at least $a-1$ common rows. Otherwise each challenge would need at least
+two additional rows, and distinct challenges cannot use the same additional
+row. Let $L'$ be the Johnson list bound at $a-1$. This gives at most
+$(L')^2$ possible endpoint pairs. If the endpoints evaluate to the prover's
+claims, at most $T-1$ challenges can have a pretender on that line. At
+least one consistent pretender must then lie off the line, and its nonzero
+difference from the line vanishes at the sampled points.
+
+Let $P$ be the exceptional challenge bound times the list bound at $a$.
+For $u$ samples and folded message length $2^\ell$, a nonzero difference
+vanishes on at most $E=(2^\ell-1)^u$ tuples. `Coding.card_le_of_close_lists`
+counts the endpoint pairs and the off-line pretender separately from the
+remaining tuples, for which any consistent line has at most $\lfloor n/2\rfloor$
+pretender challenges. Counting triples in the latter case gives a combined
+upper bound of
+
+$$
+(L')^2 P E +
+\left\lfloor \frac{P^3 E}{T(T-1)(T-\lfloor n/2\rfloor)} \right\rfloor.
+$$
+
+`Setting.pointBound` takes the smaller of this count and the original
+$\lfloor P^3 E/(T-1)^2\rfloor$ when $(a-1)^2 > n(k-1)$ and
+$T>\lfloor n/2\rfloor$. Otherwise it keeps the original count.
 
 `Common.History.reads_parse` recovers the earlier messages from the history at each opening
 challenge. `Common.Accepted.exchange_hit` relates every exceptional opening challenge to a

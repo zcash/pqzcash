@@ -946,7 +946,12 @@ assert_axioms PQZcash.Hinoki.Common.Accepted.seedless
 assert_axioms PQZcash.Hinoki.Common.dkt26_interleaved
 assert_axioms PQZcash.Hinoki.Common.payment_two_deep
 assert_axioms PQZcash.Hinoki.Common.payment_five_deep
+assert_axioms PQZcash.Hinoki.Common.ranges_of_schedule
+assert_axioms PQZcash.Hinoki.Common.Schedule.deepBound_of_check
+assert_axioms PQZcash.Hinoki.Common.payment_two_deep_bound
+assert_axioms PQZcash.Hinoki.Common.payment_five_deep_bound
 assert_axioms PQZcash.Hinoki.Common.support_of_ranges
+assert_axioms PQZcash.Hinoki.Common.ExceptionalSupport.foldPoints
 assert_axioms PQZcash.Hinoki.Common.ExceptionalSupport.points
 assert_axioms PQZcash.Hinoki.Common.support_default
 assert_axioms PQZcash.Hinoki.Composition.ncard_gate_preimage
@@ -2608,10 +2613,14 @@ assert_axioms PQZcash.Hinoki.Beep.Analysis.Setting.join_step
 -- paper's Theorem 3.4, for a linear encoder with a list bound and a zero evader. It takes no
 -- correlated agreement of the code.
 assert_axioms PQZcash.Coding.encard_pretenders_line_le
+assert_axioms PQZcash.Coding.encard_line_le_or_close
 assert_axioms PQZcash.Coding.exists_line_of_ne
 assert_axioms PQZcash.Coding.map_defect_eq_zero
 assert_axioms PQZcash.Coding.defect_mem
 assert_axioms PQZcash.Coding.card_mul_le_of_pretenders
+assert_axioms PQZcash.Coding.card_mul_le_of_support
+assert_axioms PQZcash.Coding.card_mul_le_of_lines
+assert_axioms PQZcash.Coding.card_le_of_close_lists
 
 -- The points of a fold (`PQZcash/Hinoki/Soundness/Beep/Analysis/Deep.lean`). The count of
 -- `PQZcash/Coding/Pretenders.lean`, for the level's encoder on sequences and the sums with the
@@ -2632,6 +2641,9 @@ assert_axioms PQZcash.Hinoki.Beep.Analysis.length_bindLow_div
 assert_axioms PQZcash.Hinoki.Beep.Analysis.getD_bindLow_of_lt
 assert_axioms PQZcash.Hinoki.Beep.Analysis.Setting.deepSet_subset
 assert_axioms PQZcash.Hinoki.Beep.Analysis.Setting.Valid.encard_pointsSet_le
+assert_axioms PQZcash.Hinoki.Beep.Analysis.Setting.Valid.encard_closeMessages_le
+assert_axioms PQZcash.Hinoki.Beep.Analysis.Setting.Valid.encard_pointsSet_le_pointBound
+assert_axioms PQZcash.Hinoki.Beep.Analysis.Setting.pointBound_le
 
 -- The folds of a level, one after another
 -- (`PQZcash/Hinoki/Soundness/Beep/Analysis/States.lean`): the state in front of each fold, the
