@@ -379,8 +379,9 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_exhaustion_chk_pro
 -- One publication against the reference game of a check (`Check/Release.lean`). The first two
 -- theorems of each profile hold for every `PublicCheck`. `*_release_exact_finite_security` is the
 -- exact check with the constants of the two release theorems above.
--- `*_release_exact_coverage_finite_security` is CONDITIONAL on the open statement
--- `ExactCoverageRare`. None of these establishes the agreement premise for the Rust binary.
+-- `*_release_exact_coverage_finite_security` is CONDITIONAL on the statement
+-- `ExactCoverageRare`, open at JS2. None of these establishes the agreement premise for the Rust
+-- binary.
 assert_axioms PQZcash.Hinoki.ZK.Release.mark_marginals
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_exact_checkFailsRare
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_exact_checkFailsRare
@@ -478,8 +479,8 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security_at_
 -- The same against the reference game of a `PublicCheck` (`Internal/ComposedCheck.lean`), for JS2
 -- at the Rust's Pallas pad order and for the key switch. At the exact check the reference game
 -- publishes on more runs, so `MatchesPublication` asks for agreement on more tables.
--- `*_exact_coverage_finite_security_of_facts` is CONDITIONAL on the open statement
--- `ExactCoverageRare`. `MatchesPublication` stays a premise.
+-- `*_exact_coverage_finite_security_of_facts` is CONDITIONAL on the statement
+-- `ExactCoverageRare`, open at JS2. `MatchesPublication` stays a premise.
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk_game
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk_agrees

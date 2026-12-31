@@ -94,13 +94,14 @@ theorem CheckFailsRare.exact_of_pruned (D : LayoutS.DataLayout S ι) (β : ℕ �
   CheckFailsRare.of_pruned (chk := PublicCheck.exact S) D β N₀ N₁ hN₀ hN₁ i₀ i₁
     (fun κ ℓ h => (PublicCheck.pruned S).chk_le_exact D κ ℓ h) hpruned
 
-/-- **A STATEMENT THAT IS OPEN EXCEPT WHERE NAMED BELOW, assumed by no theorem unless it is a
-named hypothesis there. Exact coverage holds for every pattern of opened positions outside a
-small event of the field coins.** For every weight functional `ℓ`, all binding points `z`
-outside `HeaderBad` and every pair `s` of sets of opened positions outside `Struct`: over the
-uniform field coins of the opening, with probability at most `η` the pads fail to cover the
-data or `H0'` fails. `H0'` says that the fold challenges of level 0 and two batching scalars
-are nonzero. With `Struct = ∅` it says that no pattern of positions breaks coverage.
+/-- **A STATEMENT, PROVED AT THE KEY SWITCH AND OPEN AT THE OTHER PROFILES, assumed by no
+theorem unless it is a named hypothesis there. Exact coverage holds for every pattern of opened
+positions outside a small event of the field coins.** For every weight functional `ℓ`, all
+binding points `z` outside `HeaderBad` and every pair `s` of sets of opened positions outside
+`Struct`: over the uniform field coins of the opening, with probability at most `η` the pads
+fail to cover the data or `H0'` fails. `H0'` says that the fold challenges of level 0 and two
+batching scalars are nonzero. With `Struct = ∅` it says that no pattern of positions breaks
+coverage.
 
 It is proved for one production geometry, the key switch authorization, with `Struct = ∅` and
 `η = 57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128` (`Release.keySwitch_exactCoverageRare`,
@@ -120,7 +121,7 @@ def ExactCoverageRare (D : LayoutS.DataLayout S ι) (β : ℕ → F128) (N₀ N�
                   (D.extend ℓ))) ∨
             ¬ H0' (novelCoins β (rawOf (withPins z f) (posOf β s.1) (posOf β s.2)))} ≤ η
 
-/-- **From the open statement to the failure of the exact check.** If `ExactCoverageRare`
+/-- **From `ExactCoverageRare` to the failure of the exact check.** If `ExactCoverageRare`
 holds with `η` outside `Struct`, and the positions are in `Struct` with probability at most
 `pS`, the exact check fails or `H0'` fails with probability at most `pS + η` under
 `coinLawPins`. -/
