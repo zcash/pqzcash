@@ -141,6 +141,7 @@ public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Check.Release
+public import PQZcash.Hinoki.ZK.Check.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -377,6 +378,30 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_rare_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_coverage_finite_security
+-- The same at JoinSplit2 with the Pallas pad words at `joinSplit2RustOrder`
+-- (`Check/KeyOpeningRomOrder.lean`, `Check/KeyProfilesOrder.lean`, `Check/ReleaseRustOrder.lean`).
+-- `joinSplit2_rust_release_exact_coverage_finite_security` is CONDITIONAL on the open statement
+-- `ExactCoverageRare`.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasOrderRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasOrderSimGameChk
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.joinSplit2_order_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_order_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasOrderRealGameChk_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasOrderSimGameChk_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2OrderRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2OrderSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_order_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_order_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_rust_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_rust_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2OrderRealGameChk_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2OrderSimGameChk_draws
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2RustGame_pruned
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_rare_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_exact_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_rust_release_exact_coverage_finite_security
 -- The JS2 bound at the Rust's Pallas pad order.
 -- The JS2 bound at the Rust's Pallas pad order, and both bounds at a fixed trivial header and
 -- truncating serializers, with the circuit hypotheses bundled in one record per profile. The
