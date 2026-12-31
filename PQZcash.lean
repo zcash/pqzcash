@@ -99,6 +99,7 @@ public import PQZcash.Hinoki.ZK.Trace
 public import PQZcash.Hinoki.ZK.TraceBasis
 public import PQZcash.Fields.Binary128Nat
 public import PQZcash.Hinoki.ZK.RustBasis
+public import PQZcash.Hinoki.ZK.SpecField
 public import PQZcash.Hinoki.ZK.Trees
 public import PQZcash.Hinoki.ZK.Xor
 public import PQZcash.Hinoki.ZK.CoinFreeCantor
