@@ -131,6 +131,7 @@ public import PQZcash.Hinoki.ZK.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Release
 public import PQZcash.Hinoki.ZK.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.ReleaseInstances
+public import PQZcash.Hinoki.ZK.ReleaseRustBasis
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
 public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
@@ -399,6 +400,25 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security_of_facts
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_facts
+-- The same two bounds at the basis of the Rust (`RustBasis.lean`): the monomial basis, the table
+-- of dual words, `rho = X ^ 121`, `g = X`. `D` is `RustBasis.dualBasis`, so it is no longer a
+-- hypothesis; every other hypothesis is unchanged. The kernel evaluates two tests on numbers
+-- (`frobOk_eq`, `gramOk_dualWords`, by `decide +kernel`); the rest is proof.
+-- `Binary128Nat.lean` relates words to `F128`.
+assert_axioms PQZcash.Fields.F128.X_mul_ofNat
+assert_axioms PQZcash.Fields.F128.ofNat_mulNat
+assert_axioms PQZcash.Fields.F128.toNat_mul
+assert_axioms PQZcash.Fields.F128.ofNat_eq_sum
+assert_axioms PQZcash.Fields.F128.sum_coord_mul
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.frobOk_eq
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.gramOk_dualWords
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.tr_eq_maskHom
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.tr_X_pow
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.tr_dual_mul_basis
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.dualBasis
+assert_axioms PQZcash.Hinoki.ZK.RustBasis.dual_unique
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_finite_security_at_rustBasis
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security_at_rustBasis
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
