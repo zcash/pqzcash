@@ -72,10 +72,13 @@ structure CheckRoom₀ (G : Geometry) (S : Placement G) (N₀ : ℕ) : Prop wher
   /-- The cube holds the opened lanes, the binding points and the DEEP points of every round
   of level 0. -/
   room₀ : Room G.queries₀ (2 ^ G.lanes₁ * S.cubeBlocks) G.deep₀ G.pins 0
+  /-- The cube has a coefficient for each opened position of level 0 and each binding point. -/
   queries_pins : G.queries₀ + G.pins ≤ 2 ^ G.lanes₁ * S.cubeBlocks
   /-- The first round of level 0 has a DEEP point. -/
   deep_first : ∀ k : Fin G.lanes₀, (k : ℕ) = 0 → 0 < G.deep₀ k
+  /-- The first tree has at least as many positions as level 0 opens. -/
   queries₀_le : G.queries₀ ≤ N₀
+  /-- The positions of the first tree fit the field. -/
   size₀ : N₀ ≤ 2 ^ 128
 
 /-- `CheckRoomHalf` gives `CheckRoom₀`: it has every condition of level 0. -/

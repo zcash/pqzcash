@@ -22,8 +22,10 @@ For each of the two profiles:
   rejects, plus the oracle term.
 * `*_release_rare_chk_finite_security`: the same from a bound `CheckFailsRare` on the test.
 * `*_release_exact_finite_security`: the exact check, with the constants of `Release.lean`.
-* `*_release_exact_coverage_finite_security`: **conditional** on the open statement
-  `ExactCoverageRare`, with error `pS + η` plus the stop and oracle terms.
+* `*_release_exact_coverage_finite_security`: **conditional** on the statement
+  `ExactCoverageRare` (open with a small bound at JoinSplit2; proved at the key switch
+  authorization, where `Check/KeySwitchFree.lean` gives the bound without it), with error
+  `pS + η` plus the stop and oracle terms.
 
 ## What changes in the premise
 
@@ -394,7 +396,9 @@ section KeySwitchKey
 /-- **The exact check at the geometry of the key switch authorization fails at most as often as the
 pruned test.** For every layout of the data, under `coinLawPins` the pads fail to cover the data or
 `H0'` fails with probability at most `13 / 50` plus the terms of the field coins. The bound is the
-one proved for `Prune.goodCheckPruned` at this geometry. -/
+one proved for `Prune.goodCheckPruned` at this geometry.
+`keySwitch_exact_checkFailsRare_lanePads` (`Check/KeySwitchFree.lean`) has no term for the
+positions. -/
 theorem keySwitch_exact_checkFailsRare {ι : Type} [Fintype ι] [DecidableEq ι]
     (D : LayoutS.DataLayout keySwitchS ι) :
     CheckFailsRare (chk := PublicCheck.exact keySwitchS) D Novel.beta128 (2 ^ 13) (2 ^ 13)
@@ -579,7 +583,9 @@ reference game rejects an attempt only when the pads fail to cover the data, whe
 zero, or when a step of the model prover stops. The release is within `2601 / 10 ^ 4 + 1 / 2 ^ 152 +
 1 / 2 ^ 152` of its simulator: the constants of `keySwitchKey_release_finite_security`, because the
 exact check passes whenever the pruned test does. The hypotheses are those of
-`keySwitchKey_release_chk_finite_security`. -/
+`keySwitchKey_release_chk_finite_security`.
+`keySwitchKey_release_exact_lanePads_finite_security` (`Check/KeySwitchFree.lean`) improves the
+bound to `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` under the same hypotheses. -/
 theorem keySwitchKey_release_exact_finite_security
     {Satisfies : Stmt → Wit → Prop} (D : DualBasis 128 coord basis dual rho)
     (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)

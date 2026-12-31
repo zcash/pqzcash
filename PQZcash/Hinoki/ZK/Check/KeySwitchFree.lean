@@ -13,9 +13,11 @@ of the game that checks exact coverage, and charges `2601 / 10 ^ 4`. Of that, `1
 the patterns of opened positions on which the pruned rank test of level 1 fails. It is a bound
 on the failure of a sufficient test, not on a failure of coverage.
 
-The fixed placement at the key switch has no block-pad block: all 53 occupied blocks have a
-copied pad for each lane of level 1 (`keySwitchS_blockBlocks`). So coverage follows from the
-predicate of level 0 (`LanePads.coversS_lanePads`), whose test fails on no pattern of positions
+The fixed placement at the key switch has no block-pad block: every block after the 10 cube
+and 14 home blocks, up to the last of the 53 occupied blocks, is a lane-pad block with a copied
+pad for each lane of level 1 (`keySwitchS_blockBlocks`). So coverage follows from the predicate
+of level 0 (`LanePads.coversS_lanePads`). Its test reads the opened positions of level 0 only
+through their points, and the bound on its failure holds for every pattern of positions
 (`Check/LanePads.lean`). This file instantiates those results at the key switch.
 
 ## Results

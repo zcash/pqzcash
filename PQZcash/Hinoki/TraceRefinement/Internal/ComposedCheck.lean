@@ -33,9 +33,12 @@ circuit record, `Satisfies x w`, the observer's query budgets and `Matches` for 
 * `*_rare_chk_finite_security_of_facts`: for every `PublicCheck`, from a bound `CheckFailsRare`
   on its test.
 * `*_exact_finite_security_of_facts`: at the exact check, with the constants of
-  `Composed.lean` (`101 / 10 ^ 6` and `2601 / 10 ^ 4`).
-* `*_exact_coverage_finite_security_of_facts`: **CONDITIONAL** on the open statement
-  `ExactCoverageRare`, with error `pS + η` plus the stop and oracle terms.
+  `Composed.lean` (`101 / 10 ^ 6` and `2601 / 10 ^ 4`). For the key switch authorization
+  `ComposedFree.lean` has `2 / 10 ^ 30` in place of `2601 / 10 ^ 4`.
+* `*_exact_coverage_finite_security_of_facts`: **CONDITIONAL** on the statement
+  `ExactCoverageRare` (open with a small bound at JoinSplit2; proved at the key switch
+  authorization, where `ComposedFree.lean` gives the bound without it), with error `pS + η` plus
+  the stop and oracle terms.
 
 ## What changes in the premise
 
@@ -49,8 +52,9 @@ The simulator still reads only the statement and public parameters.
 ## What is not shown
 
 `Matches` stays a hypothesis and is proved for no byte prover. The circuit records are proved for
-no circuit of Hinoki. `ExactCoverageRare` is proved for JoinSplit2 with no small bound; for the
-key switch authorization it is proved, and `ComposedFree.lean` has the bounds that use it. That
+no circuit of Hinoki. `ExactCoverageRare` is not proved for JoinSplit2 with a small bound. At the
+key switch authorization it is proved (`Release.keySwitch_exactCoverageRare`), and
+`ComposedFree.lean` states the publication bounds without a charge for the positions. That
 `joinSplit2RustOrder` is the Rust's order is a reading of the Rust, not a theorem. Nothing here
 is a statement about the Rust prover.
 -/
@@ -790,8 +794,10 @@ only when the pads fail to cover the data, when a coin of `H0` is zero, or when 
 prover stops. It publishes on every run on which the game of the pruned test publishes and possibly
 on more, so `Matches` asks for byte agreement on more oracle tables. The exact check is a classical
 decision of a public predicate, so the simulator is a law, not a program; it reads only public
-values. The other hypotheses are those of `keySwitchKey_publication_finite_security_of_facts`. This
-is a statement about the model; it says nothing about the Rust prover. -/
+values. The other hypotheses are those of `keySwitchKey_publication_finite_security_of_facts`.
+`keySwitchKey_publication_exact_lanePads_finite_security_of_facts` (`ComposedFree.lean`) improves
+the bound to `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` under the same hypotheses. This is a
+statement about the model; it says nothing about the Rust prover. -/
 theorem keySwitchKey_publication_exact_finite_security_of_facts
     (limbs : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
       (Fin Geometry.keySwitch.pins → F128) → List Limb)

@@ -110,7 +110,9 @@ assume a bound `CheckFailsRare`, and the `exact_coverage` statements a bound p�
 the excluded position patterns. At KS
 [ComposedFree](Internal/ComposedFree.lean) states the publication bound
 2 / 10³⁰ + 2⁻¹⁵¹ against the exact check without either, from
-`keySwitch_exactCoverageRare`; its other premises are the same.
+`keySwitch_exact_checkFailsRare_lanePads` (the test of level 0 at KS, whose
+coverage proof also gives `keySwitch_exactCoverageRare`); its other premises are
+the same.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

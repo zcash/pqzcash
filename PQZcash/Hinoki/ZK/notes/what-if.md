@@ -176,7 +176,7 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
 | Data grows or shrinks by one block | JS2 (`F = 266`) and KS (`F = 53`) change schedule at once. The schedule is constant for `F` in 268–304 (Orchard), 426–451 (Sapling), 535–605 (JS5) | EVAL |
 | Which nonzero coins does the coverage proof use? | 15 at 16 and 8 lanes: every fold challenge and weight scalar of both levels (8 and 6), and the scalar at the switch | that a passing pruned check makes them all nonzero is PROVED, that the proof uses each is by reading it |
 | Which does the Rust at `a71b2fe4` reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. With one draw at a time set to zero, at one position pattern each of JS2 and KS, only a zero fold challenge of level 0 leaked; no other single zero did ([`exact-coverage.md`](exact-coverage.md) §5.4, §7). That measures single zeros at two keys; it is not a proof | READ, COMPUTED; the zeros MEASURED |
-| Lane pads on every occupied block at JS2, so that no check is needed | With 14 home blocks there is no such placement: 1,936 copied pads for 1,680 home slots. With 17 home blocks (a pad region of 27 blocks, 3,456 words, and `F = 269`) `ExactCoverageRare` holds for every pattern of positions with `η = 57 / 2¹²⁸ + 30 · 34,432 / 2¹²⁸`. Supplied: the `Family` record and `CheckRoom₀`. No release theorem was instantiated, and the schedule at 269 blocks was not re-evaluated | PROVED from `exactCoverageRare_lanePads`; the schedule INFERRED |
+| Lane pads on every occupied block at JS2, so that nothing is charged for the positions | With 14 home blocks there is no such placement: 1,936 copied pads for 1,680 home slots. With 17 home blocks (a pad region of 27 blocks, 3,456 words, and `F = 269`) `ExactCoverageRare` holds for every pattern of positions with `η = 57 / 2¹²⁸ + 30 · 34,432 / 2¹²⁸`. Supplied: the `Family` record and `CheckRoom₀`. No release theorem was instantiated, and the schedule at 269 blocks was not re-evaluated | PROVED from `exactCoverageRare_lanePads`; the schedule INFERRED |
 | Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
 
 What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)
@@ -184,7 +184,7 @@ and 12 coefficients at level 0 (68 of 80). The tightest Recovery key is SaplingR
 88 and 50 of 80 (`KeyOpeningRoom.lean`). The home slots bind the other way: KS copies 232 pads into
 the 1,680 home slots, JS5 990.
 
-## A variant that needs no check
+## A variant with no charge for the positions
 
 `exactCoverageRare_lanePads` (`Check/LanePads.lean`) is the one result here that asks nothing of
 the opened positions. It applies to every placement with no block-pad block, `m₁ = F`

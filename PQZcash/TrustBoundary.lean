@@ -454,7 +454,8 @@ assert_axioms
 -- The same two bounds at the basis of the Rust (`RustBasis.lean`): the monomial basis, the table
 -- of dual words, `rho = X ^ 121`, `g = X`. `D` is `RustBasis.dualBasis`, so these two theorems
 -- do not take it; every other hypothesis is unchanged. The kernel evaluates two tests on numbers
--- (`frobOk_eq`, `gramOk_dualWords`, by `decide +kernel`); the rest is proof.
+-- (`frobOk_eq`, `gramOk_dualWords`) and the length of the table, by `decide +kernel`; the rest is
+-- proof.
 -- `Binary128Nat.lean` relates words to `F128`, and `SpecField.lean` shows that `gfMul`,
 -- `doubleField` and `fieldTrace` of the executable specification are the multiplication, the
 -- multiplication by `X` and the trace of `F128` (first word below `2 ^ 128`).

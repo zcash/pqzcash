@@ -8,9 +8,11 @@ public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 # One key switch publication of a byte prover, with no charge for the positions
 
 `ComposedCheck.lean` composes `Matches` for a byte prover with the release bounds of the
-reference game of a `PublicCheck`. At the exact check its unconditional bound for the key switch
-authorization is `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152`. This file does the same with the
-bounds of `Check/KeySwitchFree.lean`, which have no term for the opened positions.
+reference game of a `PublicCheck`. At the exact check its bound for the key switch authorization
+that does not assume `ExactCoverageRare` is `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152`; the
+circuit record, `Satisfies x w`, the query budgets and `Matches` remain hypotheses. This file
+does the same with the bounds of `Check/KeySwitchFree.lean`, which have no term for the opened
+positions.
 
 ## Results
 

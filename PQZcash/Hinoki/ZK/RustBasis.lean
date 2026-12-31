@@ -33,7 +33,8 @@ Two facts are evaluated by the kernel, on numbers, with `decide +kernel`:
 * `gramOk_dualWords`: each word of the table is below `2 ^ 128`, and the parity of bits 121 and
   127 of `dualWords[i] * X ^ j` is one exactly when `i = j`, for `i, j < 128` (16384 doublings).
 
-The length of the table and `X ≠ 0` are also decided. The rest is proof. The parity of bits 121
+The length of the table is evaluated the same way (`dualWords_length`), and `X ≠ 0` is decided.
+The rest is proof. The parity of bits 121
 and 127 is additive and, by the first fact, invariant under squaring, so it vanishes on every
 `s ^ 2 + s`. These are the words of trace zero (`Trace.exists_hilbert_eq`), and the parity is one
 at `X ^ 121`, so the parity is the trace (`tr_eq_maskHom`). The second fact is then the Gram

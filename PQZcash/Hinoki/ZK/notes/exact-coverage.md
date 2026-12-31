@@ -1,6 +1,7 @@
 # Exact pad coverage of the check-free prover at `a71b2fe4`
 
-**Status (2027-01-01): a measurement and a paper analysis, not a Lean result. All tables are
+**Status (2027-01-01): a measurement and a paper analysis, not a Lean result; §6 records the
+later Lean proof of the KS case. All tables are
 computed from recorded runs; §5 says which job lists completed and which were cut short. The
 harness is a local research branch on common `a71b2fe4` and is not published (§9). Not reviewed.**
 
@@ -24,8 +25,9 @@ Lean), **COMPUTED** (a finite computation that settles the statement), **CONJECT
 
 ## 0. Answers
 
-**1. How often does exact coverage fail?** It was never observed, and at the key switch it
-cannot happen for any pattern of positions.
+**1. How often does exact coverage fail?** It was never observed, and at the key switch no
+pattern of positions makes it fail: it fails only on an event of the field coins of probability
+at most `η` (Lean, §6).
 
 * MEASURED on the real prover (§2, §5.1): honest Fiat-Shamir openings (200 + 200), uniform
   patterns (300 + 300), patterns of the law of `keyswitch-completeness.md` §5 (260 + 260) and
@@ -40,7 +42,8 @@ cannot happen for any pattern of positions.
   its own. The pads cancel the
   whole change of the folded message, the second level sees nothing, and the reserve absorbs the
   first level. Exact coverage holds for **every** position pattern, for field challenges outside
-  a proper algebraic set (its probability is not computed here). The `2601 / 10^4` of the Lean
+  a proper algebraic set (its probability is not computed here; the Lean bounds the failure of
+  its sufficient test by `η = 57 / 2^128 + 30 · 6784 / 2^128`). The `2601 / 10^4` of the Lean
   bounds the failure of the conservative check, not a leak.
 * JS2 (§4, §5.2): under the criterion of §3.3, which agreed with the black box in every run of
   §5.1: 0 failing patterns among 3,300,000 uniform patterns (one-sided 95% bound `9.1·10^-7`),
@@ -701,7 +704,7 @@ for both results.
 
 ## 7. Design remarks
 
-* **A pad for every cell makes coverage unconditional.** If every occupied block had lane pads
+* **A pad for every cell makes coverage independent of the opened positions.** If every occupied block had lane pads
   (`m₁ = F′`), §3.4 would apply to every key: no position pattern could leak, with a proof that
   uses no property of the basis. Cost: `8 (F′ − 24)` copied pads in place of
   `8 · 64 + (F′ − 88)`: 1,936 at JS2, where the 3,072 pad words have 1,680 homes. With 15 homes

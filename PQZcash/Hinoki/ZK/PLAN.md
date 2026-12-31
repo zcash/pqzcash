@@ -51,7 +51,8 @@ property explained in the next section. `PublicCheck.pruned` is the computable r
 `Prune.goodCheckPruned`, which the bounds above use. `PublicCheck.exact` decides coverage
 itself, classically. It passes whenever any other `PublicCheck` passes (`chk_le_exact`), and
 its games are laws, not programs. A name with `Chk` or `_chk` is stated for any check, and a
-name with `exact` for the exact check. A name with none of these is the pruned case.
+name with `exact` for the exact check, and a name with `level₀` for the test of level 0
+(`PublicCheck.level₀`). A name with none of these is the pruned case.
 
 [Check/Release](Check/Release.lean) states the one-attempt comparison for JS2
 (`joinSplit2_release_…`) and KS (`keySwitchKey_release_…`), and
@@ -64,31 +65,37 @@ name with `exact` for the exact check. A name with none of these is the pruned c
 | `rare_chk_finite_security` | any, with a bound `CheckFailsRare` | pₛ + 2 / 10³⁰ + 2 ROM |
 | `exact_finite_security` | exact | 101 / 10⁶ + 2 ROM, or 2601 / 10⁴ + 2 ROM |
 | `exact_coverage_finite_security` | exact, **conditional** | pₛ + η + 2 / 10³⁰ + 2 ROM |
+| `exact_lanePads_finite_security` | exact, KS only | 2 / 10³⁰ + 2 ROM |
+| `level₀_finite_security` | test of level 0, KS only | 2 / 10³⁰ + 2 ROM |
 
 In the third row the exact check does not improve the numerals, because the bound used for
 its failure is inherited from the pruned test. The last row assumes
 [ExactCoverageRare](Check/GoodProbAssembled.lean): for position patterns outside a set of
 probability at most pₛ, coverage fails or one of nine coins (`H0'`) is zero with probability
-at most η. **This statement is proved at KS and open at the other four profiles.**
+at most η. **This statement is proved at KS and open, with small pₛ + η, at the other four
+profiles.**
 
 **KS without a charge for the positions.** The fixed placement at KS has no block-pad block:
 each of the 53 occupied blocks of the folded message has a pad for each of its 8 cells
 (`keySwitchS_blockBlocks`). For every placement of that kind, coverage follows from
-conditions on level 0 alone, with nothing asked of the opened positions
-(`LanePads.coversS_lanePads`, [LanePadsCover](LanePadsCover.lean)). So
+conditions on level 0 alone (`LanePads.coversS_lanePads`, [LanePadsCover](LanePadsCover.lean)).
+Their test fails on no whole pattern of opened positions: its rank part reads the positions of
+level 0 only through their points, and its failure bound holds for every pattern. So
 `keySwitch_exactCoverageRare` proves `ExactCoverageRare` at KS for every pattern of
 positions, with η = 57 / 2¹²⁸ + 30 · 6784 / 2¹²⁸, and
 `keySwitchKey_release_exact_lanePads_finite_security` bounds one release against the game
 that checks exact coverage by 2 / 10³⁰ + 2 ROM, in place of 2601 / 10⁴ + 2 ROM. The term
-2 / 10³⁰ is the rounded bound of the earlier theorems on the other ways one reference attempt
-publishes nothing. The same bound holds against a computable test of level 0 only
+2 / 10³⁰ is the bound of `keySwitchKey_profile_exhaustion_chk_prob_le` on one reference
+attempt that publishes nothing, which absorbs η. The same bound holds against a computable test of level 0 only
 (`PublicCheck.level₀`, `keySwitchKey_release_level₀_finite_security`), and for a byte prover
 in [ComposedFree](../TraceRefinement/Internal/ComposedFree.lean).
 [Any placement](Check/LanePads.lean) · [Key switch](Check/KeySwitchFree.lean)
 
 The hypotheses of these theorems are those of the other release theorems. The reference game
-still rejects on a zero coin of `H0` and on the capped searches, which the Rust does not, and
-agreement with a release is still a premise proved for no release.
+still rejects on a zero among the coins of `H0` other than the four fold challenges of level
+0, and on the capped searches, which the Rust does not. Agreement with a release is still a
+premise proved for no release. These are statements about the model, not about an execution
+of the Rust prover.
 
 JS2, JS5, OrchardRecovery and SaplingRecovery have block-pad blocks from block 88 on, and
 the argument does not apply. *Measured*: on the real prover at common `a71b2fe4`, exact
@@ -242,9 +249,10 @@ geometries. [Key probe](notes/fixed-placement.md) ·
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production
   relation only through the digest of its key.
-* **One attempt.** The Rust has no rank check, so the bound pays for the whole rejection
-  probability of the reference check. At KS that is 2 / 10³⁰ for the exact check. At JS2 it
-  is 101 / 10⁶; only a proof of `ExactCoverageRare` with small pₛ + η would make it small.
+* **One attempt.** The Rust has no rank check, so the bound pays for the probability that
+  one reference attempt publishes nothing. At KS, against the exact check or the test of
+  level 0, that is at most 2 / 10³⁰. At JS2 the proved bound is 101 / 10⁶; only a proof of
+  `ExactCoverageRare` with small pₛ + η would make it small. Agreement remains a premise.
 * **Three profiles without a capture.** OrchardRecovery, SaplingRecovery and
   IronwoodJoinSplit 5×5 rest on the key probe, and have no release or composed theorem of
   their own.

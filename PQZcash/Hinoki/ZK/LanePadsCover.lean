@@ -18,8 +18,8 @@ level 1 that are constant along the lanes there.
 This file treats the placements with no block-pad block, `S.blockBlocks = 0`. Then the pads
 reach every message of level 1 after the folds of level 0, and coverage follows from the part of
 the predicate about level 0. The fixed placement at the key switch is such a placement
-(`keySwitchS_blockBlocks`): its 53 occupied blocks end before block 88, where the block pads
-would start.
+(`keySwitchS_blockBlocks`): its lane-pad blocks run to the last of its 53 occupied blocks
+(`laneEnd = finalWords`).
 
 ## The argument
 
