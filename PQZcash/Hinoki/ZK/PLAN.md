@@ -36,7 +36,8 @@ failure rates. The smaller ε values below concern the checked game.
 The pinned Rust prover makes one attempt and runs no rank check (read from the Rust). It can
 publish where the reference game rejects, and the comparison pays for every such run. The
 terms 101 / 10⁶ and 2601 / 10⁴ bound how often the model's conservative test rejects. They
-do not measure a leak.
+do not measure a leak. At KS the comparison against the game that checks exact coverage has
+the bound 2 / 10³⁰ + 2⁻¹⁵¹ instead, see [below](#the-public-check-is-a-parameter).
 
 JS2 has the same bound with the Pallas pads in the Rust's order,
 `joinSplit2_rust_release_finite_security` ([Rust order](ReleaseRustOrder.lean)). At KS the
@@ -64,17 +65,36 @@ name with `exact` for the exact check. A name with none of these is the pruned c
 | `exact_finite_security` | exact | 101 / 10⁶ + 2 ROM, or 2601 / 10⁴ + 2 ROM |
 | `exact_coverage_finite_security` | exact, **conditional** | pₛ + η + 2 / 10³⁰ + 2 ROM |
 
-The exact check does not improve the numerals, because the only bound proved for its failure
-is inherited from the pruned test. The last row assumes
+In the third row the exact check does not improve the numerals, because the bound used for
+its failure is inherited from the pruned test. The last row assumes
 [ExactCoverageRare](Check/GoodProbAssembled.lean): for position patterns outside a set of
 probability at most pₛ, coverage fails or one of nine coins (`H0'`) is zero with probability
-at most η. **This statement is open.** No production geometry has a proof with small pₛ + η.
+at most η. **This statement is proved at KS and open at the other four profiles.**
 
-*Measured*: on the real prover at common `a71b2fe4`, exact coverage was never observed to
-fail at JS2 or KS, and the known failing patterns of the conservative test are redundancies
-among sent values, not leaks. *Paper, not Lean*: an argument says that at KS coverage holds
-for every position pattern, outside a proper algebraic set of field challenges, whose
-probability the note does not compute. At JS2 the question reduces to a conjecture. [Note](notes/exact-coverage.md)
+**KS without a charge for the positions.** The fixed placement at KS has no block-pad block:
+each of the 53 occupied blocks of the folded message has a pad for each of its 8 cells
+(`keySwitchS_blockBlocks`). For every placement of that kind, coverage follows from
+conditions on level 0 alone, with nothing asked of the opened positions
+(`LanePads.coversS_lanePads`, [LanePadsCover](LanePadsCover.lean)). So
+`keySwitch_exactCoverageRare` proves `ExactCoverageRare` at KS for every pattern of
+positions, with η = 57 / 2¹²⁸ + 30 · 6784 / 2¹²⁸, and
+`keySwitchKey_release_exact_lanePads_finite_security` bounds one release against the game
+that checks exact coverage by 2 / 10³⁰ + 2 ROM, in place of 2601 / 10⁴ + 2 ROM. The term
+2 / 10³⁰ is the rounded bound of the earlier theorems on the other ways one reference attempt
+publishes nothing. The same bound holds against a computable test of level 0 only
+(`PublicCheck.level₀`, `keySwitchKey_release_level₀_finite_security`), and for a byte prover
+in [ComposedFree](../TraceRefinement/Internal/ComposedFree.lean).
+[Any placement](Check/LanePads.lean) · [Key switch](Check/KeySwitchFree.lean)
+
+The hypotheses of these theorems are those of the other release theorems. The reference game
+still rejects on a zero coin of `H0` and on the capped searches, which the Rust does not, and
+agreement with a release is still a premise proved for no release.
+
+JS2, JS5, OrchardRecovery and SaplingRecovery have block-pad blocks from block 88 on, and
+the argument does not apply. *Measured*: on the real prover at common `a71b2fe4`, exact
+coverage was never observed to fail at JS2 or KS, and the known failing patterns of the
+conservative test are redundancies among sent values, not leaks. *Paper, not Lean*: at JS2
+coverage reduces to a conjecture on the first 88 final words. [Note](notes/exact-coverage.md)
 
 ### From the model proof to published bytes
 
@@ -203,8 +223,9 @@ geometries. [Key probe](notes/fixed-placement.md) ·
 
 ## What is not proved
 
-* **A small rejection term.** `ExactCoverageRare` with small pₛ + η is open at every
-  production geometry. So is `CoinFreeIndepPruned`, which the sharper retry estimates assume.
+* **A small rejection term outside KS.** `ExactCoverageRare` with small pₛ + η is proved at
+  KS and open at JS2, JS5, OrchardRecovery and SaplingRecovery. So is `CoinFreeIndepPruned`,
+  which the sharper retry estimates assume.
 * **Circuit facts.** The circuit records, and the same hypotheses of the other three
   profiles, are proved for no Hinoki circuit. Table facts for all satisfying assignments and
   the correspondence between the compiler and the intended circuit are open.
@@ -222,8 +243,8 @@ geometries. [Key probe](notes/fixed-placement.md) ·
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production
   relation only through the digest of its key.
 * **One attempt.** The Rust has no rank check, so the bound pays for the whole rejection
-  probability of the reference check; only a proof of `ExactCoverageRare` with small pₛ + η
-  would make that term small.
+  probability of the reference check. At KS that is 2 / 10³⁰ for the exact check. At JS2 it
+  is 101 / 10⁶; only a proof of `ExactCoverageRare` with small pₛ + η would make it small.
 * **Three profiles without a capture.** OrchardRecovery, SaplingRecovery and
   IronwoodJoinSplit 5×5 rest on the key probe, and have no release or composed theorem of
   their own.

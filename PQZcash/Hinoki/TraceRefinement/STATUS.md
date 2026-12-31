@@ -78,7 +78,7 @@ discharged by collecting more successful traces.
 | Header and serializers | Length and header hypotheses of the model discharged for an empty header and strings cut below 2⁶⁴ bytes, [ReleaseInstances](../ZK/ReleaseInstances.lean). Concrete initialization and wire checked. [Normalized observation](Internal/Public.lean) proved. Model message grouping open | Same, with full-width reduction nonces |
 | Byte equality, `Matches` | Open for every prover. False, by reading, for a prover that follows the Rust transcript, until the model transcript is reworked | Same |
 | Oracle and randomness | Concrete BLAKE2s, seed expansion and successful searches checked. Uniform raw-tape restriction proved. Joint laws open | Same restriction proved at 53 blocks. Joint laws open |
-| Good events and caps | Room and model retry bounds proved. Exact check: same one-attempt bound proved; retry bound only from a `CheckFailsRare` bound; `ExactCoverageRare` open. Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Exact check: same one-attempt bound proved; retry bound only from a `CheckFailsRare` bound; `ExactCoverageRare` open. Production has no public rank check or retry loop |
+| Good events and caps | Room and model retry bounds proved. Exact check: same one-attempt bound proved; retry bound only from a `CheckFailsRare` bound; `ExactCoverageRare` open (JS2 has block-pad blocks). Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Exact check: `ExactCoverageRare` proved for every pattern of positions (`keySwitch_exactCoverageRare`), one-attempt bound 2 / 10³⁰ + 2 ROM (`keySwitchKey_release_exact_lanePads_finite_security`). Production has no public rank check or retry loop |
 | Rust execution | Trusted recorder, native input and verifier report. Rust refinement open | Same |
 
 The v3 key binds the upper-limb Pallas challenge format. The grouped BitZ
@@ -104,10 +104,13 @@ any `PublicCheck` and the exact check. With the fixed choices of
 [ReleaseInstances](../ZK/ReleaseInstances.lean) the remaining premises are a
 circuit record, a witness in the relation, the observer's query budgets and
 `Matches`. No Hinoki circuit has a proof of the record, and no prover has a
-proof of `Matches`. The statements that contain `exact_coverage` assume the open
-`ExactCoverageRare` as well. The `rare_chk` statements also assume a bound
-`CheckFailsRare`, and the `exact_coverage` statements a bound pₛ on the excluded
-position patterns.
+proof of `Matches`. The statements that contain `exact_coverage` assume
+`ExactCoverageRare` as well, which is open at JS2. The `rare_chk` statements also
+assume a bound `CheckFailsRare`, and the `exact_coverage` statements a bound pₛ on
+the excluded position patterns. At KS
+[ComposedFree](Internal/ComposedFree.lean) states the publication bound
+2 / 10³⁰ + 2⁻¹⁵¹ against the exact check without either, from
+`keySwitch_exactCoverageRare`; its other premises are the same.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

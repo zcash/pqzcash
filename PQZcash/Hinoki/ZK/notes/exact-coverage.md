@@ -36,7 +36,8 @@ cannot happen for any pattern of positions.
   there is a redundancy among sent values: the folded row of the level-0 position is a
   combination of the two opened level-1 rows. The sent values have 4 linear relations instead of
   3, and the fourth vanishes on the data as on the pads.
-* KS (PAPER, §3.4): every cell of the folded message has a pad of its own. The pads cancel the
+* KS (PAPER, §3.4; since proved in Lean, §6): every cell of the folded message has a pad of
+  its own. The pads cancel the
   whole change of the folded message, the second level sees nothing, and the reserve absorbs the
   first level. Exact coverage holds for **every** position pattern, for field challenges outside
   a proper algebraic set (its probability is not computed here). The `2601 / 10^4` of the Lean
@@ -679,16 +680,17 @@ fails there, which is why those runs are listed in `results/zero-1.err`.
 `ExactCoverageRare D β N₀ N₁ i₀ i₁ Struct η` (`Check/GoodProbAssembled.lean`) is the right shape
 for both results.
 
-* **KS**: it holds with `Struct = ∅` and `η` the probability that a level-0 fold challenge is 0
-  or (G0) fails. The proof is §3.4, and it has the shape of `Peel.covers_of_peeling_capstone`
-  with one stage in place of the three rounds of level 1: after the stages of level 0 (pad
-  vectors inside the reserve) the functionals left are functionals of the folded message and
-  the claim; take `Y = range P` for the last stage; a functional of the folded message that
-  vanishes on all pads is 0, because the pads reach every folded message (§3.1). No `CoinFree`
-  statement and no room condition of level 1 is used (`RoomL` fails at KS and is not needed).
-  This would replace `2601 / 10^4` by a term of field coins. I did not re-read the level-0
-  stages of the Lean; that they end in "functionals of the folded message" is what §3.2 says
-  on paper.
+* **KS: now proved in Lean.** `Release.keySwitch_exactCoverageRare` (`Check/KeySwitchFree.lean`)
+  is `ExactCoverageRare` at KS with `Struct = ∅` and `η = 57 / 2^128 + 30 · 6784 / 2^128`. The
+  proof is §3.4 in the form of `covers_prod_of_peeling` with two stages: the stage of level 0,
+  then one stage with `Y = range P` (`LanePads.coversS_lanePads_of_forced`,
+  `LanePadsCover.lean`). No `CoinFree` statement and no room condition of level 1 is used. It is
+  stated for every placement with no block-pad block. Two differences from §3.4: the Lean
+  condition of level 0 is the one the earlier proof already used (the dual form of (G0); no
+  equivalence with the rank form above is proved), and the sufficient test also asks that the
+  weight scalars of level 0 and the scalar at the switch are nonzero, charged inside `η`. The
+  release bound at the exact check becomes `2 / 10^30 + 2 / 2^152` in place of
+  `2601 / 10^4 + 2 / 2^152` (`keySwitchKey_release_exact_lanePads_finite_security`).
 * **JS2**: it holds with `Struct = { patterns with a dependency of the two curves on the first 88
   final words that does not extend }` and `η` for (G0), (G1) and `t_15 ≠ 0`. The conjecture is
   `Struct = ∅`. What is proved about the probability of a failure is still the `100 / 10^6` of

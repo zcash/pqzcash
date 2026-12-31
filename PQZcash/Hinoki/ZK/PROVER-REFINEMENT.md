@@ -63,10 +63,12 @@ conservative test rejects, not a leak.
 
 The check is a parameter, [PublicCheck](RecoveryRom.lean). [Check/Release](Check/Release.lean)
 states the comparison for any check and for the exact check, which decides
-coverage itself. The proved numerals of the exact check are those of the
-conservative test. A smaller error follows only from the open statement
-`ExactCoverageRare`, a named hypothesis of the theorems whose names contain
-`exact_coverage`. [The statements side by side](PLAN.md#the-public-check-is-a-parameter)
+coverage itself. At JS2 the proved numerals of the exact check are those of
+the conservative test, and a smaller error follows only from the statement
+`ExactCoverageRare`, open there and a named hypothesis of the theorems whose
+names contain `exact_coverage`. At KS it is proved for every pattern of
+positions, and [KeySwitchFree](Check/KeySwitchFree.lean) bounds one release
+against the exact check by 2 / 10³⁰ + 2⁻¹⁵¹. [The statements side by side](PLAN.md#the-public-check-is-a-parameter)
 
 [MatchesPublication](../TraceRefinement/Internal/Publication.lean) states the
 byte equality required for every successful model script at fixed effects.

@@ -94,7 +94,7 @@ The room predicates also contain the earlier rounds. At every production key the
 | Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
 | Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
 | No salts on the second tree | layers 1 and 2 | none yet | the whole of layer 3: a new leaf argument is needed |
-| Public check | the generic bound of layer 3, for any `PublicCheck`. Layer 1 is stated for checks that imply `Prune.GoodSPruned` | the rejection term | a bound `CheckFailsRare` for the new check. For `.exact` a small one is the open `ExactCoverageRare` |
+| Public check | the generic bound of layer 3, for any `PublicCheck`. Layer 1 is stated for checks that imply `Prune.GoodSPruned` | the rejection term | a bound `CheckFailsRare` for the new check. For `.exact` a small one is `ExactCoverageRare`, proved for placements with no block-pad block (KS) and open otherwise |
 | Trace-packing basis | all theorems, they take any `DualBasis` | none | `DualBasis` for the new basis |
 | Code basis | layer 1 | the positions bounds | the position facts of `beta128`, and layer 3, which is stated at `beta128`. `CoinFreeCantor.lean` studies a basis equal to its own twist |
 
@@ -176,12 +176,58 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
 | Data grows or shrinks by one block | JS2 (`F = 266`) and KS (`F = 53`) change schedule at once. The schedule is constant for `F` in 268–304 (Orchard), 426–451 (Sapling), 535–605 (JS5) | EVAL |
 | Which nonzero coins does the coverage proof use? | 15 at 16 and 8 lanes: every fold challenge and weight scalar of both levels (8 and 6), and the scalar at the switch | that a passing pruned check makes them all nonzero is PROVED, that the proof uses each is by reading it |
 | Which does the Rust at `a71b2fe4` reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. With one draw at a time set to zero, at one position pattern each of JS2 and KS, only a zero fold challenge of level 0 leaked; no other single zero did ([`exact-coverage.md`](exact-coverage.md) §5.4, §7). That measures single zeros at two keys; it is not a proof | READ, COMPUTED; the zeros MEASURED |
+| Lane pads on every occupied block at JS2, so that no check is needed | With 14 home blocks there is no such placement: 1,936 copied pads for 1,680 home slots. With 17 home blocks (a pad region of 27 blocks, 3,456 words, and `F = 269`) `ExactCoverageRare` holds for every pattern of positions with `η = 57 / 2¹²⁸ + 30 · 34,432 / 2¹²⁸`. Supplied: the `Family` record and `CheckRoom₀`. No release theorem was instantiated, and the schedule at 269 blocks was not re-evaluated | PROVED from `exactCoverageRare_lanePads`; the schedule INFERRED |
 | Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
 
 What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)
 and 12 coefficients at level 0 (68 of 80). The tightest Recovery key is SaplingRecovery, with 72 of
 88 and 50 of 80 (`KeyOpeningRoom.lean`). The home slots bind the other way: KS copies 232 pads into
 the 1,680 home slots, JS5 990.
+
+## A variant that needs no check
+
+`exactCoverageRare_lanePads` (`Check/LanePads.lean`) is the one result here that asks nothing of
+the opened positions. It applies to every placement with no block-pad block, `m₁ = F`
+(`Family.blockBlocks_eq_zero_iff`), and needs only the level-0 half of the room conditions,
+`CheckRoom₀`. KS is such a placement. For another geometry, give the `Family` member and
+`CheckRoom₀`:
+
+```lean
+import PQZcash.Hinoki.ZK.Check.KeySwitchFree
+import PQZcash.Hinoki.ZK.KeyOpeningRoom
+open PQZcash.Hinoki.ZK Recovery LayoutS Disclosures GoodProb NovelCoins
+
+def G269 : Geometry := { Geometry.joinSplit2 with finalWords := 269 }
+def A : Family G269 where
+  lanes₀ := rfl
+  lanes₁ := rfl
+  cube := 10
+  home := 17
+  laneEnd := 269
+  cube_home_le := by decide
+  laneEnd_le := by decide
+  slots := by decide
+
+theorem room : CheckRoom₀ G269 A.placement (2 ^ 18) where
+  lanes₀ := by decide
+  final_pos := by decide
+  words := by decide
+  cube_first := A.cube_first
+  room₀ := ⟨by decide, by decide, by decide, by decide, trivial⟩
+  queries_pins := by decide
+  deep_first := by decide
+  queries₀_le := by decide
+  size₀ := by decide
+
+example {ι : Type} [Fintype ι] [DecidableEq ι] (D : LayoutS.DataLayout A.placement ι) :
+    ExactCoverageRare D Novel.beta128 (2 ^ 18) (2 ^ 17) ⟨0, by decide⟩ ⟨1, by decide⟩ ∅
+      (level₀Bound G269) :=
+  exactCoverageRare_lanePads ((Family.blockBlocks_eq_zero_iff A).mpr rfl) room D (2 ^ 17) _ _
+    (by decide)
+```
+
+The family needs `8 (F − C − H) ≤ 120 H` for such a member, so the pad region grows with the
+data: about `1,280 + 128 ⌈8 (F − C − H) / 120⌉` words.
 
 Not answered here: whether a variant that fails a condition leaks. That is the question of exact
 coverage. [`exact-coverage.md`](exact-coverage.md) measures it at the present geometry of JS2 and KS.
