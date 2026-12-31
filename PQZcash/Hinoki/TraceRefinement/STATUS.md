@@ -63,14 +63,17 @@ discharged by collecting more successful traces.
 | Supplied compiled relation and key | Proved from checked sections, expansion and explicit profile | Proved at the same boundary |
 | Compiler | Structural HAS1 comparison checked, lowering open | Structural HAS1 comparison checked, lowering open |
 | Cm and data embedding | [Packed words](Internal/Packed.lean), [pad law](Internal/PadLaw.lean) and [dual extension](Internal/WeightLaw.lean) proved at the measured geometry | Same proofs using the 53-block model placement |
+| Trace-packing basis | `DualBasis` proved at the Rust's basis, [RustBasis](../ZK/RustBasis.lean). The Lean specification of the Rust function returns it, [`traceBasis_eq`](../ZK/RustBasisSpec.lean). Specification against Rust is a reading | Same |
 | M₀ | Concrete table and transition checks. Universal model instantiation open | Same, with one unbatched product |
 | Src and compiled functions | Derived Pallas and binary projections, GKR factors, trace basis and ring weights checked. Agreement with arbitrary model challenges open | Same, with listed binary gates |
 | Sat | Satisfying witness from input program checked. Orchard synthesis assumed | Same boundary |
 | TableFacts | Open for all satisfying assignments | Open for all satisfying assignments |
-| Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model |
-| Header and serializers | Concrete initialization and wire checked. [Normalized observation](Internal/Public.lean) proved. Model message grouping open | Same, with full-width reduction nonces |
+| Limbs, gates and circuit | Named as one record, `JoinSplit2CircuitFacts`. Proved for no Hinoki circuit | Named as `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit |
+| Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model. One-attempt bound proved at `joinSplit2RustOrder`. That this is the Rust's pad order is a reading | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model. The Rust's pad order is that of the draws |
+| Header and serializers | Length and header hypotheses of the model discharged for an empty header and strings cut below 2⁶⁴ bytes, [ReleaseInstances](../ZK/ReleaseInstances.lean). Concrete initialization and wire checked. [Normalized observation](Internal/Public.lean) proved. Model message grouping open | Same, with full-width reduction nonces |
+| Byte equality, `Matches` | Open for every prover. False, by reading, for a prover that follows the Rust transcript, until the model transcript is reworked | Same |
 | Oracle and randomness | Concrete BLAKE2s, seed expansion and successful searches checked. Uniform raw-tape restriction proved. Joint laws open | Same restriction proved at 53 blocks. Joint laws open |
-| Good events and caps | Room and model retry bounds proved. Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Production has no public rank check or retry loop |
+| Good events and caps | Room and model retry bounds proved. Exact check: same bounds proved, `ExactCoverageRare` open. Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Exact check: same bounds proved, `ExactCoverageRare` open. Production has no public rank check or retry loop |
 | Rust execution | Trusted recorder, native input and verifier report. Rust refinement open | Same |
 
 The v3 key binds the upper-limb Pallas challenge format. The grouped BitZ
@@ -89,6 +92,15 @@ couples two such programs on the same tables. If the proposed prover meets
 agreement premise of [Release.simulation](../ZK/Release.lean). The proof
 charges all checked rejections, including the public rank test. The resulting
 [conditional bounds](../ZK/PLAN.md#start-with-one-publication) are loose.
+
+[Composed](Internal/Composed.lean) composes these steps into one statement per
+profile, for the pruned check. [ComposedCheck](Internal/ComposedCheck.lean) covers
+any `PublicCheck` and the exact check. With the fixed choices of
+[ReleaseInstances](../ZK/ReleaseInstances.lean) the remaining premises are a
+circuit record, a witness in the relation, the observer's query budgets and
+`Matches`. No Hinoki circuit has a proof of the record, and no prover has a
+proof of `Matches`. The statements that contain `exact_coverage` assume the open
+`ExactCoverageRare` as well.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

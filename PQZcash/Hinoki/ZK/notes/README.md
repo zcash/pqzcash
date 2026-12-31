@@ -5,6 +5,8 @@ The [prover handoff](../PROVER-REFINEMENT.md) explains what the
 [trace checker in #140](https://github.com/zcash/pqzcash/pull/140) establishes.
 The [premise ledger](../../TraceRefinement/STATUS.md) tracks what remains
 before the model results could apply to the Rust prover.
+To ask whether a result survives a change of parameters, start with
+[What if a parameter changes?](what-if.md)
 
 ## Which layout does a note describe?
 

@@ -6,7 +6,9 @@ public input. The comparison covers one publication, including exhaustion of
 the prover's attempts, in a programmable classical random-oracle model (ROM).
 The theorems apply to five fixed profiles under explicit circuit and encoding
 hypotheses. Transferring them to an execution of the pinned Rust prover remains
-open. [Profile theorems](KeyProfilesRom.lean) · [Trace premises](../TraceRefinement/STATUS.md)
+open. The section [What is not proved](#what-is-not-proved) lists every gap in one place.
+[Profile theorems](KeyProfilesRom.lean) · [Trace premises](../TraceRefinement/STATUS.md) ·
+[What if a parameter changes](notes/what-if.md)
 
 [PR #100](https://github.com/zcash/pqzcash/pull/100) (`fv-hinoki-zk`) builds on
 [the checker in #140](https://github.com/zcash/pqzcash/pull/140) (`hinoki-refinement`).
@@ -31,6 +33,51 @@ estimate already includes one. These conservative bounds do not establish
 negligible error for an unchecked release. They make no prediction about observed
 failure rates. The smaller ε values below concern the checked game.
 
+The pinned Rust prover makes one attempt and runs no rank check (read from the Rust). It can
+publish where the reference game rejects, and the comparison pays for every such run. The
+terms 101 / 10⁶ and 2601 / 10⁴ bound how often the model's conservative test rejects. They
+do not measure a leak.
+
+JS2 has the same bound with the Pallas pads in the Rust's order,
+`joinSplit2_rust_release_finite_security` ([Rust order](ReleaseRustOrder.lean)). At KS the
+Rust order is the order of the draws (`keySwitchKey_rustOrder`). That these Lean orders are
+the Rust's is a reading.
+
+### The public check is a parameter
+
+A [PublicCheck](RecoveryRom.lean) is any public test whose success implies coverage, the
+property explained in the next section. `PublicCheck.pruned` is the computable rank test
+`Prune.goodCheckPruned`, which the bounds above use. `PublicCheck.exact` decides coverage
+itself, classically. It passes whenever any other `PublicCheck` passes (`chk_le_exact`), and
+its games are laws, not programs. A name with `Chk` or `_chk` is stated for any check. The
+name without it is the pruned case.
+
+[Check/Release](Check/Release.lean) states the one-attempt comparison for JS2
+(`joinSplit2_release_…`) and KS (`keySwitchKey_release_…`), and
+[Check/ReleaseRustOrder](Check/ReleaseRustOrder.lean) for JS2 at the Rust's pad order
+(`joinSplit2_rust_release_…`). Here ROM is 2⁻¹⁴⁹ for JS2 and 2⁻¹⁵² for KS.
+
+| Name ends in | Check | Error |
+| --- | --- | --- |
+| `chk_finite_security` | any | Pr[one reference attempt publishes nothing] + ROM |
+| `rare_chk_finite_security` | any, with a bound `CheckFailsRare` | pₛ + 2 / 10³⁰ + 2 ROM |
+| `exact_finite_security` | exact | 101 / 10⁶ + 2 ROM, or 2601 / 10⁴ + 2 ROM |
+| `exact_coverage_finite_security` | exact, **conditional** | pₛ + η + 2 / 10³⁰ + 2 ROM |
+
+The exact check does not improve the numerals, because the only bound proved for its failure
+is inherited from the pruned test. The last row assumes
+[ExactCoverageRare](Check/GoodProbAssembled.lean): for position patterns outside a set of
+probability at most pₛ, coverage fails or one of nine coins (`H0'`) is zero with probability
+at most η. **This statement is open.** No production geometry has a proof with small pₛ + η.
+
+*Measured*: on the real prover at common `a71b2fe4`, exact coverage was never observed to
+fail at JS2 or KS, and the known failing patterns of the conservative test are redundancies
+among sent values, not leaks. *Paper, not Lean*: an argument says that at KS coverage holds
+for every position pattern, outside a small exceptional set of field challenges. At JS2 the
+question reduces to a conjecture. [Note](notes/exact-coverage.md)
+
+### From the model proof to published bytes
+
 [SharedOracle](SharedOracle.lean) proves that running both observer programs
 against the same lazy oracle preserves each marginal distribution, even if
 their queries differ. [Publication](../TraceRefinement/Internal/Publication.lean)
@@ -39,6 +86,31 @@ and every fixed table on which the checked attempt succeeds, prove that the
 byte prover publishes the grouped model proof. This uses the model's coin law.
 A capture can witness the bytes for one aligned execution. It cannot establish
 this universal statement or the Rust coin law.
+
+[Composed](../TraceRefinement/Internal/Composed.lean) puts the pieces into one statement per
+profile: `joinSplit2_rust_publication_finite_security_of_facts` and
+`keySwitchKey_publication_finite_security_of_facts`. The observer of the byte prover's
+output is within the bound above of the observer of the simulated proof, encoded to bytes.
+The hypotheses are:
+
+* a circuit record, `JoinSplit2CircuitFacts` or `KeySwitchKeyCircuitFacts`, **proved for no
+  Hinoki circuit**;
+* `Satisfies x w`, and at most 2⁶⁴ queries per oracle in each observer phase;
+* `Matches`, the universal byte equality above, **proved for no prover**.
+
+[ReleaseInstances](ReleaseInstances.lean) discharges the hypotheses on the header and the
+encodings, by fixing an empty header and cutting every serialized string below 2⁶⁴ bytes. It
+proves each circuit record satisfiable at an empty circuit with the relation `True`, a
+consistency check only. [ComposedCheck](../TraceRefinement/Internal/ComposedCheck.lean) has
+the same statements for the four rows of the table.
+
+The circuit records include the hypothesis `DualBasis`, that the basis of trace packing is
+trace-dual. `RustBasis.dualBasis` proves it for the bit basis and the dual words of
+[RustBasis](RustBasis.lean). `RustBasisSpec.traceBasis_eq` proves that the Lean
+specification `Spec.RingSwitch.traceBasis` returns those words. That the specification is
+the Rust function is a reading. The two theorems `…_at_rustBasis` in
+[ReleaseRustBasis](ReleaseRustBasis.lean) are the bounds of `Release.lean` at this basis
+without that hypothesis. Their other hypotheses remain.
 
 ## How the simulation works
 
@@ -53,8 +125,8 @@ this universal statement or the Rust coin law.
 2. **Account for the pins and opened rows together.** The same pads mask both.
    Coverage means that for every change in data that preserves the public
    claim, a change in pads can cancel its effect on *all* disclosed values.
-   The fixed placement and the public test `goodCheckPruned` provide this
-   coverage when the check passes. With ideal private coins,
+   The fixed placement and any `PublicCheck`, here `goodCheckPruned`, provide
+   this coverage when the check passes. With ideal private coins,
    `joinSplit2_successOnly_checked_hvzk_capstone` proves exact equality for
    the algebraic publication game. Its result is the first successful view
    or exhaustion. [Coverage](Covers.lean) · [Per-key hiding](KeyOpeningHiding.lean)
@@ -83,6 +155,10 @@ publishes no proof. Both results retain the hypotheses on the model inputs.
 | OrchardRecovery | 2⁻¹⁴⁹ | (115 / 10⁶)ᶜ + ε |
 | SaplingRecovery | 2⁻¹⁴⁹ | (160 / 10⁶)ᶜ + ε |
 | Key switch authorization, 53 blocks | 2⁻¹⁵² | (2601 / 10⁴)ᶜ + ε |
+
+The exhaustion column is about the pruned check. For JS2 and KS the ε column also holds for
+any `PublicCheck` (`joinSplit2_profile_rom_chk_finite_security`,
+`keySwitchKey_profile_rom_chk_finite_security`).
 
 For one key, read `joinSplit2_profile_rom_finite_security` alongside
 `joinSplit2_profile_exhaustion_prob_le`. The latter accounts for the public
@@ -122,18 +198,38 @@ probe at common `a71b2fe4` measured them, without a trace capture: 34,525,
 earlier schedule, DEEP counts 3,3,3,3 / 3,3,3 and 1,064, 1,262 and 1,336
 disclosed words. Their 18 work widths cap an attempt at 111,543,463,
 111,871,159 and 113,575,113 blocks. The ε and exhaustion bounds above did not
-change. [Key probe](notes/fixed-placement.md)
+change. [Key probe](notes/fixed-placement.md) ·
 [Grouped proof](KeyOpeningSwitch.lean) · [Accepted policy](../TraceRefinement/Internal/ZK.lean)
 
-Even where geometry agrees, the application still needs circuit and table
-facts for all satisfying assignments, correspondence between the compiler and
-the intended circuit, agreement of model and wire observations, and a joint
-law for randomness and oracle effects. The pinned production recipes make
-one attempt and reject zero challenges at every first-level fold. The model's public check,
-additional zero rejections and retry and search caps are further differences.
-The ROM theorem bounds games with ideal oracles. A claim about concrete
-BLAKE2s or end-to-end Orchard privacy would require additional results.
-[Premise ledger](../TraceRefinement/STATUS.md)
+## What is not proved
+
+* **A small rejection term.** `ExactCoverageRare` is open at every production geometry. So
+  is `CoinFreeIndepPruned`, which the sharper retry estimates assume.
+* **Circuit facts.** The circuit records, and the same hypotheses of the other three
+  profiles, are proved for no Hinoki circuit. Table facts for all satisfying assignments and
+  the correspondence between the compiler and the intended circuit are open.
+* **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
+  transcript it is **false** against today's model (read from both sources, not a theorem).
+  They differ in the Pallas round challenges, the digest handed to the ring switch, a
+  context sample, the order of message and nonce search, the sampling of primes and Fp64
+  elements, labels inside the chains and the framing of the first opening. The model
+  transcript has to be reworked first.
+* **Three gaps that no proof here can close**, which a final statement must name.
+  *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
+  seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production
+  relation only through the digest of its key. *One attempt*: the Rust has no rank check, so
+  the bound pays for the whole rejection probability of the model's check.
+* **Three profiles without a capture.** OrchardRecovery, SaplingRecovery and
+  IronwoodJoinSplit 5×5 rest on the key probe, and have no release or composed theorem of
+  their own.
+* **Rust execution.** It is reached only through the trace checker, on captures of JS2 and
+  KS, with a trusted recorder. In the opening the Rust rejects a zero only at the four
+  first-level folds.
+  The model rejects every zero fold challenge and batching scalar and caps its searches.
+* **Concrete hashes.** The ROM theorems bound games with ideal oracles. A claim about
+  concrete BLAKE2s or end-to-end Orchard privacy needs further results.
+
+[Premise ledger](../TraceRefinement/STATUS.md) · [Prover handoff](PROVER-REFINEMENT.md)
 
 ## Earlier designs
 

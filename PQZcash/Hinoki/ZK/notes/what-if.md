@@ -1,0 +1,178 @@
+# What if a parameter changes?
+
+This note says how to use the Lean development to answer "does zero knowledge still hold if we
+change X" for the Hinoki/BEEP opening. It lists the parameters, what each one moves, how to test a
+change, and the changes already studied. Lean paths are relative to `PQZcash/Hinoki/ZK/`.
+
+It speaks only for the five modeled openings: JS2, OrchardRecovery, SaplingRecovery, JS5 and key
+switch authorization (KS). The payment keys and the key switch validity key are not modeled.
+
+## What "still holds" means
+
+There are three layers. A change can break one and leave the others.
+
+1. **Hiding given the check.** If the public check passes, the published view has the law of a
+   simulator without the witness. `opening_successOnly_checked_hvzk_capstone`
+   (`KeyOpeningHiding.lean`) states it for every `KeyOpening` whose words hold the data. It has no
+   room condition.
+2. **The check passes often enough.** This needs `GoodProb.CheckRoom` (`KeyOpeningRoom.lean`) at the
+   four Recovery keys, and `GoodProb.CheckRoomHalf` (`KeyOpeningSwitch.lean`) with a degree count
+   (`CoinFreeDegree.lean`) at KS.
+3. **The random-oracle bound and the one-attempt comparison.** The generic bound
+   `key_rom_successOnly_chk_finite_security` (`KeyOpeningRomPlain.lean`) needs `LeafRank.LeafRoom`
+   (`LeafRankMembers.lean`), sizes and caps, but neither room condition of layer 2. The release
+   theorems (`Release.lean`, `Check/Release.lean`) also pay the rejection probability of layer 2.
+
+So a variant fails in one of three ways:
+
+* **No placement.** `Family.slots` is false. The model has no object to talk about.
+* **No room at level 0.** Layer 1 is still a theorem, but the check asks for more independent
+  functionals than the cube holds, so by counting it should never pass [INFERRED].
+* **No room at level 1.** Layer 1 holds and the check may pass, but no rejection bound is proved.
+
+**A failure here means that this proof does not cover the variant. It does not mean that the
+variant leaks.**
+
+## The parameters
+
+Write `q₀, q₁` for the queries, `deep₀, deep₁` for the DEEP counts per round, `F` for the occupied
+blocks of 128 words (`finalWords`), and `(C, H, m₁)` for the member of the placement family: cube
+blocks, home blocks, first block-pad block. In the Rust's terms `C = reserve / 128`,
+`H = (pad words − reserve) / 128` and `m₁ = min(F, 88)`.
+
+| Parameter | Where in Lean | Present value |
+| --- | --- | --- |
+| Geometry: lanes, `F`, queries, DEEP counts, pins | `Geometry` (`Disclosures.lean`), one literal per key in `KeyOpening.lean` | [table](fixed-placement.md#3-the-keys-computed) |
+| Pad placement | `LayoutS.Family` (`LayoutSFamily.lean`), members `Family.joinSplit2`, … (`KeyOpening.lean`) | `(10, 14, 88)`, KS `(10, 14, 53)` |
+| Reserve, the words with fresh pads only | `Family.cube` | 1,280 words |
+| Pad words | `Family.region = 128 (C + H)`. The live pads are `120 C + 7 m₁ + F` (`card_padIdx_eq`) | 3,072 words |
+| Schedule policy: queries, DEEP counts, work bits | `Spec.KeyPolicy.level`, `policy_*` (`../Spec/Keygen/BeepPolicy.lean`), `policyBits_*` (`RecoveryPolicyBits.lean`) | DKT26, query work 18, KS 13 |
+| Salts | the game, see below | second tree only |
+| Public check | `PublicCheck` (`RecoveryRom.lean`) | `.pruned`, also `.exact` |
+| Zero-coin rule of the model | `CompactS.zeroBad` (`PlacementSRounds.lean`) | every coin of `LayoutS.H0` |
+| Basis of trace packing | parameters `coord basis dual rho` with `DualBasis` | the Rust's is in `RustBasis.lean` |
+| Basis of the code | `Novel.beta128` (`Novel.lean`) | bit basis of `F128` |
+
+**Salts.** `keyPlainRealGame` (`KeyPlainRom.lean`) hashes the first tree without salts and the second
+with salts from one seed per attempt. All five profile theorems use it. That the unsalted first tree
+hides its closed columns rests on `LeafRank.leaf_rank_novel_capstone` (`LeafRankNovel.lean`) and on
+the inputs proved in `PlainColumnKeys.lean`. `keyRealGame` (`KeyOpeningRom.lean`) and `finalRealGame`
+(`RecoveryFinal.lean`) salt both trees and model older revisions. No theorem here covers a second
+tree without salts.
+
+## The conditions
+
+For 16 and 8 lanes, two pins and two switch pins:
+
+| Condition | Formula | Lean |
+| --- | --- | --- |
+| A placement exists | `C + H ≤ m₁ ≤ F` and `8 (m₁ − C − H) + (F − m₁) ≤ 120 H` | `Family.cube_home_le`, `.laneEnd_le`, `.slots` |
+| Closed first-tree columns hide | `q₀ + 2 + deep₀[0] + 1 ≤ 8 C` | `LeafRoom.room` |
+| Room at level 0, last round | `q₀ + 2 + Σ deep₀ ≤ 8 C` | `CheckRoom.room₀` |
+| Room at level 1, last round | `q₀ + q₁ + deep₁[1] + deep₁[2] + 2 ≤ m₁` | `CheckRoom.room₁` |
+| The same at KS | `⌊q₀/4⌋` in place of `q₀` | `CheckRoomHalf.room₁` |
+| Low coordinates | `q₀ + q₁ ≤ m₁` (KS: some `d` with `2 q₀ ≤ 8 d`, `d + q₁ ≤ m₁`) | `CheckRoom.queries_low`, `coinFreeBadPruned_degree_prob_le` |
+| DEEP counts | `deep₀[0] ≥ 1`, `deep₀[2] ≥ 2` | `CheckRoom.deep_first`, `.deep_fold` |
+
+The room predicates also contain the earlier rounds. At every production key the last round of level
+1 is the tightest there.
+
+## What moves with each parameter
+
+| Change | Stays without edits | Numerals that move | What can become open |
+| --- | --- | --- | --- |
+| `F` (data length) | generic theorems of layers 1–3 | `*_laterCount`, pad counts, `*_goodCount`, coin terms, and the schedule if the policy crosses a step | `hblocks` of the per-key theorems is false until `finalWords` is updated |
+| `(C, H, m₁)`, reserve, pad words | generic theorems. If `F` is unchanged, also squeeze and block counts | pad counts, slack of the rooms. New pad words also change `F` | layers 2 and 3 at a key whose room fails |
+| `q₀`, `q₁` | generic theorems | the per-key positions bound (100, 114, 159, 29 per million, 13/50 at KS), exhaustion and release bounds, `laterCount`, squeezes, loop caps | layer 2 when a room fails |
+| `deep₀`, `deep₁` | generic theorems, positions bounds, pad counts | `laterCount`, coin counts, squeezes, work bits, block budgets | layer 2 when a room fails |
+| Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
+| Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
+| No salts on the second tree | layers 1 and 2 | none yet | the whole of layer 3: a new leaf argument is needed |
+| Public check | the generic bound of layer 3, for any `PublicCheck`. Layer 1 is stated for checks that imply `Prune.GoodSPruned` | the rejection term | a bound `CheckFailsRare` for the new check. For `.exact` a small one is the open `ExactCoverageRare` |
+| Trace-packing basis | all theorems, they take any `DualBasis` | none | `DualBasis` for the new basis |
+| Code basis | layer 1 | the positions bounds | the position facts of `beta128`, and layer 3, which is stated at `beta128`. `CoinFreeCantor.lean` studies a basis equal to its own twist |
+
+"Generic theorems" are those stated for a parameter `G`, `S` or `O`:
+`opening_successOnly_checked_hvzk_capstone`, `Prune.checkRoom_coinFreeBadPruned_tier2_prob_le`,
+`DegreeCount.coinFreeBadPruned_degree_prob_le`, `key_plainLeafLaw`, `key_plainColumnGuess_holds`,
+`key_rom_successOnly_chk_finite_security`, `key_rom_exhaustion_prob_le`, `Release.simulation`. The
+literals of a key enter in the theorems whose names begin with that key.
+
+## Recipe
+
+1. **Get the schedule.** Evaluate `Spec.KeyPolicy.level` at the new data length, pad words and work
+   bits. If the Rust policy itself changed, change the Lean policy first.
+2. **Test the conditions in a scratch file**, before editing the library. Both examples below
+   elaborate at the present branch.
+
+   ```lean
+   import PQZcash.Hinoki.ZK.KeyOpeningSwitch
+   open PQZcash.Hinoki.ZK Disclosures LayoutS GoodProb
+
+   -- 2,048 pad words, reserve 1,280, m₁ = 88, at JS2: 258 blocks and too few home slots.
+   example : ¬ ∃ A : Family { Geometry.joinSplit2 with finalWords := 258 },
+       A.cube = 10 ∧ A.home = 6 ∧ A.laneEnd = 88 := by
+     rintro ⟨A, hc, hh, hl⟩
+     have h := A.slots
+     rw [hc, hh, hl] at h
+     exact absurd h (by decide)
+
+   -- Reserve 1,024 at KS: a lane of the cube has 64 coefficients, the last round needs 68.
+   example : ¬ Room Geometry.keySwitch.queries₀ (2 ^ 3 * 8) Geometry.keySwitch.deep₀
+       Geometry.keySwitch.pins 0 :=
+     fun h => absurd h.2.2.2.1 (by decide)
+   ```
+
+3. **Edit the literals.** `KeyOpening.lean` has the `Geometry` and `Family` of each key. Commit
+   `4f30ef3b` ("use the DKT26 schedule at the Orchard, Sapling and JS5 profiles") is a template for
+   a schedule change. After `KeyOpening.lean` come, in the order of the proof, `KeyOpeningRoom`,
+   `KeyOpeningComplete`, `LeafRankMembers`, `RecoveryPolicyBits`, `KeyOpeningRust`,
+   `KeyOpeningSites`, `KeyPlainRom`, `PlainColumnKeys`, `KeyOpeningRomPlain`, `KeyOpeningRomPallas`,
+   `KeyOpeningRomComplete` and `KeyProfilesUncapped`. A new pad region or reserve also changes
+   `../Spec/Keygen/FixedMask.lean` and `../TraceRefinement/Internal/{Measured,ZK}.lean`.
+4. **Rebuild** with `lake build PQZcash MetaCheck CensusCheck --wfail`.
+5. **Read the first failure.**
+   * `Family.*`, field `slots`, `cube_home_le` or `laneEnd_le`: there is no placement.
+   * `*_leafRoom`: the unsalted first tree loses its argument, and with it layer 3.
+   * `*_room_pins`: no room at level 0. `*_roomL`, `keySwitch_roomH`: no room at level 1.
+   * `*_laterCount`, `*_goodCount`, `*_squeezes`, `*_keyBlocks`: a literal to update, not a problem.
+   * `*_tier2_prob_le`, `*_degree_prob_le` at the numeral step: the bound is weaker than the
+     stated numeral. State the new one, and follow it into the exhaustion and release bounds.
+6. **Check the statement, not only the build.** The numerals of `Release.lean`, `PLAN.md` and
+   `TrustBoundary.lean` must say the same.
+
+## Changes already studied
+
+The study (2027-01-01) used scratch Lean files that are **not in the library**. Marks:
+
+* **PROVED**: elaborated in such a file against this development, with no `sorry`. The
+  statements below elaborate at `995f89f8`. They prove the conditions, not a full set of per-key
+  theorems.
+* **COMPUTED**: integer arithmetic outside Lean. **EVAL**: the value of a Lean definition by `#eval`.
+* **READ**: read in the Rust at common `a71b2fe4`. **INFERRED**: an argument, not machine-checked.
+
+"Holds" means that the conditions of layers 2 and 3 above hold at that member and schedule.
+
+| What if | Answer | Status |
+| --- | --- | --- |
+| 2,048 pad words, reserve 1,280, `m₁ = 88` as on main | No key is covered. The four Recovery keys have no placement: 746, 774, 910 and 1,046 copied pads for 720 home slots. KS has a placement, but level 1 needs 50 blocks and has 45 | PROVED |
+| 2,048 pad words, reserve 1,024 | The four Recovery keys hold at `m₁ = 75` (any of 71 to 75). At `m₁ = 88` JS5 has 86 slots too few. KS fails | PROVED |
+| Least pad words for KS | 2,816, with reserve 1,152 or 1,280 | member PROVED, that no smaller region works COMPUTED |
+| Reserve 1,024 with 3,072 pad words | Holds at the four Recovery keys, level-0 slack 18, 17, 14 and 17. KS fails: it needs 68 coefficients of 64 | PROVED |
+| Reserve 1,152 with 3,072 pad words | Holds at all five, KS with 68 of 72. Main asks for a multiple of 256, so 1,280 is the least reserve that main can express and the model accepts at KS | PROVED, the multiple is READ |
+| Is the Rust's own guard enough (disclosed values + 16 ≤ pads)? | No. The room conditions imply it. KS with reserve 1,024 passes it and fails level-0 room | PROVED |
+| More queries at KS, placement and DEEP counts fixed | Room for 9 more at level 0, or 2 more at level 1, or 1 more at each | PROVED at the edges |
+| More DEEP points at KS level 1 | `3, 3, 3` fits with no slack | PROVED |
+| One more query at a Recovery key | Room is left, but the per-key positions numeral (100, 114, 159 or 29 per million) has to be restated | PROVED |
+| Query work 17 instead of 18 | The queries and DEEP counts stay at OrchardRecovery, SaplingRecovery and JS5. JS2 moves to 33 / 26 queries and `3,3,3` at level 1, with positions bound 113.6 per million. Every condition holds | schedule PROVED from `Spec.KeyPolicy.level`, rooms and bound COMPUTED |
+| Data grows or shrinks by one block | JS2 (`F = 266`) and KS (`F = 53`) change schedule at once. The schedule is constant for `F` in 268–304 (Orchard), 426–451 (Sapling), 535–605 (JS5) | EVAL |
+| Which nonzero coins does the coverage proof use? | 15 at 16 and 8 lanes: every fold challenge and weight scalar of both levels (8 and 6), and the scalar at the switch | that a passing pruned check makes them all nonzero is PROVED, that the proof uses each is by reading it |
+| Which does Rust main reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. Whether coverage fails when one of them is zero is not known | READ, COMPUTED |
+| Does hiding the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone` holds for all coins | PROVED, in the library |
+
+What binds: KS is the tight key everywhere. It leaves 2 blocks at level 1 (51 of 53) and 12
+coefficients at level 0 (68 of 80). The tightest Recovery key is SaplingRecovery, with 72 of 88 and
+50 of 80 (`KeyOpeningRoom.lean`).
+
+Not answered here: whether a variant that fails a condition leaks. That is the question of exact
+coverage. [`exact-coverage.md`](exact-coverage.md) measures it at the present geometry of JS2 and KS.
