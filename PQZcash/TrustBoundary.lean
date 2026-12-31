@@ -135,6 +135,7 @@ public import PQZcash.Hinoki.ZK.Check.RecoveryPlainRom
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
+public import PQZcash.Hinoki.ZK.Check.Release
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -352,6 +353,25 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_exhaustion_prob_le_of_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_rom_exhaustion_chk_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_pallas_rom_exhaustion_chk_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_exhaustion_chk_prob_le
+
+-- One publication against the reference game of a check (`Check/Release.lean`). The first two
+-- theorems of each profile hold for every `PublicCheck`. `*_release_exact_finite_security` is the
+-- exact check with the constants of the two release theorems above.
+-- `*_release_exact_coverage_finite_security` is CONDITIONAL on the open statement
+-- `ExactCoverageRare`. None of these establishes the agreement premise for the Rust binary.
+assert_axioms PQZcash.Hinoki.ZK.Release.mark_marginals
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_exact_checkFailsRare
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_exact_checkFailsRare
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2ProfileGame_pruned
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKeyProfileGame_pruned
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_rare_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_exact_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_exact_coverage_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_rare_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_coverage_finite_security
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 

@@ -145,6 +145,7 @@ public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchRom
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
+public import PQZcash.Hinoki.ZK.Check.Release
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
