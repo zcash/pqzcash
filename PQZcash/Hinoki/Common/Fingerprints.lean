@@ -24,7 +24,7 @@ def target (r : ℤ) (p : ℕ) : Prop :=
   r ≠ 0 ∧ |r| < 2 ^ 280 ∧ Fingerprint.Passes p ∧ (p : ℤ) ∣ r
 
 theorem target_count (r : ℤ) :
-    {p : Fin (2 ^ 64) | target r p.val}.ncard ≤ 105000 := by
+    {p : Fin (2 ^ 64) | target r p.val}.ncard ≤ Fingerprint.divisorBound := by
   classical
   let t := Finset.univ.filter fun p : Fin (2 ^ 64) => target r p.val
   have eq : {p : Fin (2 ^ 64) | target r p.val} = (t : Set (Fin (2 ^ 64))) := by

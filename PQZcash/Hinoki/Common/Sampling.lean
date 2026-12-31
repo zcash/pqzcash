@@ -19,6 +19,7 @@ namespace PQZcash.Hinoki.Common
 
 open PQZcash.Fields PQZcash.Oracle PQZcash.Oracle.MultiOracleComp
 open PQZcash.Hinoki.Composition PQZcash.Hinoki.Composition.BitzTie
+open Bitz.Fingerprint (divisorBound)
 open scoped ENNReal NNRat
 
 theorem retry_le (earlier : List ℕ) (hlen : earlier.length ≤ 2) :
@@ -54,10 +55,10 @@ theorem retry_cost (earlier : List ℕ) (hlen : earlier.length ≤ 2) :
 /-- The allowed set is fixed before sampling. Its size bounds the chance
 of every new sample irrespective of which candidates were taken earlier. -/
 theorem samples_le (accept : ℕ → Bool) (attempts : ℕ)
-    (few : {p : Fin (2 ^ 64) | accept p.val = true}.ncard ≤ 105000) :
+    (few : {p : Fin (2 ^ 64) | accept p.val = true}.ncard ≤ divisorBound) :
     ∀ count (found : List ℕ) (t : Transcript), t.Valid → count + found.length ≤ 3 →
     chance (primesTest accept attempts count found t) [] ≤
-      (50 * ((105000 : ℝ≥0∞) / (2 ^ 62 : ℕ))) ^ count
+      (50 * ((divisorBound : ℝ≥0∞) / (2 ^ 62 : ℕ))) ^ count
   | 0, _, _, _, _ => by rw [primesTest, chance_pure]; simp
   | count + 1, found, t, ht, len => by
     rw [pow_succ', mul_assoc]
@@ -76,10 +77,10 @@ theorem samples_le (accept : ℕ → Bool) (attempts : ℕ)
         simp
 
 theorem fingerprint_error :
-    (50 * ((105000 : ℝ≥0∞) / (2 ^ 62 : ℕ))) ^ 3 = bound fingerprintTerm.error := by
+    (50 * ((divisorBound : ℝ≥0∞) / (2 ^ 62 : ℕ))) ^ 3 = bound fingerprintTerm.error := by
   have e : fingerprintTerm.error =
-      (((50 : ℕ) : ℚ≥0) * (((105000 : ℕ) : ℚ≥0) / (2 ^ 62 : ℕ))) ^ 3 := by
-    norm_num [Term.error, fingerprintTerm, mul_pow, div_pow]
+      (((50 : ℕ) : ℚ≥0) * ((divisorBound : ℚ≥0) / (2 ^ 62 : ℕ))) ^ 3 := by
+    norm_num [Term.error, fingerprintTerm, mul_pow, div_pow, mul_div_assoc]
   rw [e, Limits.bound_pow, bound_mul, bound_natCast,
     bound_div_natCast _ (by norm_num : (2 ^ 62 : ℕ) ≠ 0)]
   norm_num

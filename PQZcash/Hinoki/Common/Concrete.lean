@@ -273,34 +273,59 @@ def PaymentSize.counts (size : PaymentSize) (s : Schedule) : Counts :=
   | .two => ⟨20503, 15, 5 * 2^129, 12, 17, ⟨16, 7⟩, some ⟨5249254, 4468175, true⟩, s.policy⟩
   | .five => ⟨47589, 17, 5 * 2^129, 12, 17, ⟨16, 8⟩, some ⟨7174777, 6287102, true⟩, s.policy⟩
 
-/-- BitZ sets the maximum rate for both payment sizes. Check the full
-query bound, including witness binding and all 36 pair events. -/
+/-- Logarithms of the total query limits in the concrete comparisons. -/
+def checkedQueryLogs : List ℕ := [0, 32, 48, 64, 80]
+
+/-- Each entry is checked against the full probability bound, including
+the quadratic digest term. The linear rule is only used at these entries. -/
+def checkRates (c : Counts) (s : Schedule) (bits : ℕ) : Bool :=
+  checkedQueryLogs.all fun k => budgetBits? c s (2^k) == some (bits - k)
+
+theorem checkBudget_of_rates {c : Counts} {s : Schedule} {k : ℕ}
+    (h : checkRates c s bits = true) (hk : k ∈ checkedQueryLogs) :
+    checkBudget c s (bits - k) (2^k) = true := by
+  have eq : budgetBits? c s (2^k) = some (bits - k) :=
+    eq_of_beq (List.all_eq_true.mp h k hk)
+  rw [checkBudget, eq, Option.any_some]
+  exact decide_eq_true (le_refl _)
+
+/-- Whole bits at one query, checked against the full budget below. -/
+def PaymentSize.rateBits : PaymentSize → ℕ
+  | .two => 123
+  | .five => 122
+
+/-- The binary circuit and ring switch set the largest rate for 2×2,
+and the BEEP opening does for 5×5. Check the resulting exponents after
+including witness binding and all 36 pair events. -/
 theorem payment_budget_checks (size : PaymentSize) :
     size.schedule?.any (fun s =>
       let c := size.counts s
+      let largest := match size with
+        | .two => ((sixthClasses c).map units).sum
+        | .five => s.openingUnits
       s.permitsRaise (match size with | .two => 0 | .five => 64) &&
-      decide (verifierUnits c s = bitzUnits c + 3 * units ⟨1, s.term .binding⟩) &&
-      ([1, 2^32, 2^48, 2^64, 2^80].map (budgetBits? c s) ==
-        [some 119, some 87, some 71, some 55, some 39]) &&
-      checkBudget c s 55 (2^64)) = true := by
+      decide (bitzUnits c < largest ∧
+        verifierUnits c s = largest + 3 * units ⟨1, s.term .binding⟩) &&
+      checkRates c s size.rateBits) = true := by
   cases size <;> decide +kernel
 
 /-- The S1 logical oracle bound for a valid key with a matching payment
 schedule and counts. The budget includes both prover and verifier calls. -/
-theorem payment_soundness_prob_le (size : PaymentSize) {params : Parameters}
+theorem payment_soundness_prob_le (size : PaymentSize) {params : Parameters} {k : ℕ}
+    (hk : k ∈ checkedQueryLogs)
     (P : StageParts key) (hp : parameters? key = some params)
     (hd : key.header.domain.length < 2 ^ 64)
     (hkey : key.soundnessConditions = true) (hrange : key.relation.inRange = true)
     (hs : size.schedule? = some params.schedule) (hc : P.counts = size.counts params.schedule)
-    (hq : (game key A).QueryBound q) (budget : (∑ i, q i) ≤ 2^64) :
+    (hq : (game key A).QueryBound q) (budget : (∑ i, q i) ≤ 2^k) :
     ((game key A).runRandom []).toOuterMeasure
       {y | y.1.accepted = true ∧ ¬ ∃ msg, Satisfies key y.1.statement msg} ≤
-      bound (1 / 2 ^ 55) := by
+      bound (1 / 2 ^ (size.rateBits - k)) := by
   have h := payment_budget_checks size
-  simp only [hs, Option.any_some, Bool.and_eq_true] at h
-  have check : checkBudget P.counts params.schedule 55 (2^64) = true := by
+  rw [hs, Option.any_some, Bool.and_eq_true] at h
+  have check : checkBudget P.counts params.schedule (size.rateBits - k) (2^k) = true := by
     rw [hc]
-    exact h.2
+    exact checkBudget_of_rates h.2 hk
   exact (soundness_prob_le P hp hd hkey hrange (checkBudget_iff.mp check).1 hq).trans
     (verifier_error_bound check budget)
 

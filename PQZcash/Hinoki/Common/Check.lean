@@ -1,5 +1,6 @@
 module
 
+public import PQZcash.Hinoki.Bitz.Fingerprint.Branches
 public import PQZcash.Hinoki.Common.Exceptional
 public import PQZcash.Hinoki.Soundness.Bound.Quotient
 public import PQZcash.Hinoki.Soundness.Composition.Verifier.Parts
@@ -58,9 +59,10 @@ def openingClasses (s : Schedule) : List Class :=
 def Schedule.workFits (s : Schedule) : Bool :=
   decide (∀ r ∈ rounds s.policy, s.work r ≤ 64)
 
-/-- Up to 105000 candidates per fingerprint, with the probability of
-retries accounted for by a factor of 50 per sample. -/
-def fingerprintTerm : Term := ⟨(50 * 105000) ^ 3, (2 ^ 62) ^ 3, 0⟩
+/-- Count all passing divisors, allowing a factor of 50 for retries on
+each of the three fingerprint samples. -/
+def fingerprintTerm : Term :=
+  ⟨(50 * Bitz.Fingerprint.divisorBound) ^ 3, (2 ^ 62) ^ 3, 0⟩
 
 /-- Only the first class of BitZ changes. The product tree is unchanged. -/
 def bitzClasses (c : Counts) : List Class := ⟨1, fingerprintTerm⟩ :: c.bitz.tail

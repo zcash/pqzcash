@@ -13,7 +13,8 @@ product by at most 2^26. The kernel checks both finite calculations.
 
 The sieve only needs to include each possible small prime. A partition by
 bits of the signature lets the kernel check a product bound for each group.
-Splitting stops as soon as even the whole group satisfies the bound.
+Splitting stops as soon as the whole group satisfies the requested bound.
+The divisor count also uses this partition with a separate size check.
 -/
 
 namespace PQZcash.Hinoki.Bitz.Fingerprint
@@ -91,11 +92,33 @@ theorem Passes.squareFreeBelow (h : Passes n) (hp : p.Prime) (lt : p < 8192) : �
 
 def enough (l : List ℕ) : Bool := decide (8192 ^ l.length ≤ 2 ^ 26 * l.prod)
 
-def checkGroups : ℕ → List ℕ → Bool
-  | 0, l => enough l
-  | i + 1, l => if enough l then true else
+/-- Split on bits of the signature until each list passes the check.
+Equal signatures always take the same branch. -/
+def checkPartition (test : List ℕ → Bool) : ℕ → List ℕ → Bool
+  | 0, l => test l
+  | i + 1, l => if test l then true else
       let f := fun p => (key p).testBit i
-      checkGroups i (l.filter f) && checkGroups i (l.filter fun p => !(f p))
+      checkPartition test i (l.filter f) && checkPartition test i (l.filter fun p => !(f p))
+
+theorem group_of_check {test : List ℕ → Bool} {i : ℕ} {l : List ℕ}
+    (ok : checkPartition test i l = true) (k : ℕ) :
+    ∃ g : List ℕ, test g = true ∧ g ⊆ l ∧ ∀ p ∈ l, key p = k → p ∈ g := by
+  induction i generalizing l with
+  | zero => exact ⟨l, ok, List.Subset.refl _, fun _ hp _ => hp⟩
+  | succ i ih =>
+    rw [checkPartition] at ok
+    split at ok
+    · exact ⟨l, by assumption, List.Subset.refl _, fun _ hp _ => hp⟩
+    obtain ⟨left, right⟩ := Bool.and_eq_true _ _ |>.mp ok
+    cases e : k.testBit i
+    · obtain ⟨g, yes, sub, all⟩ := ih right
+      exact ⟨g, yes, (fun _ h => (List.mem_filter.mp (sub h)).1), fun p hp eq =>
+        all p (List.mem_filter.mpr ⟨hp, by simp [eq, e]⟩) eq⟩
+    · obtain ⟨g, yes, sub, all⟩ := ih left
+      exact ⟨g, yes, (fun _ h => (List.mem_filter.mp (sub h)).1), fun p hp eq =>
+        all p (List.mem_filter.mpr ⟨hp, by simp [eq, e]⟩) eq⟩
+
+def checkGroups := checkPartition enough
 
 theorem groups_checked : checkGroups 16 smallFactors = true := by decide +kernel
 
@@ -138,18 +161,9 @@ theorem enough_subset {l : List ℕ} (le : ∀ p ∈ l, p ≤ 8192) (ok : enough
 theorem of_check {i : ℕ} {l : List ℕ} (le : ∀ p ∈ l, p ≤ 8192)
     (ok : checkGroups i l = true) (s : Finset ℕ) (sub : ∀ p ∈ s, p ∈ l)
     (k : ℕ) (same : ∀ p ∈ s, key p = k) : 8192 ^ s.card ≤ 2 ^ 26 * ∏ p ∈ s, p := by
-  induction i generalizing l with
-  | zero => exact enough_subset le ok s sub
-  | succ i ih =>
-    rw [checkGroups] at ok
-    split at ok
-    · exact enough_subset le (by assumption) s sub
-    obtain ⟨left, right⟩ := Bool.and_eq_true _ _ |>.mp ok
-    have limit : ∀ f : ℕ → Bool, ∀ p ∈ l.filter f, p ≤ 8192 := fun _ _ h =>
-      le _ (List.mem_filter.mp h).1
-    cases e : k.testBit i
-    · exact ih (limit _) right fun p h => List.mem_filter.mpr ⟨sub p h, by simp [same p h, e]⟩
-    · exact ih (limit _) left fun p h => List.mem_filter.mpr ⟨sub p h, by simp [same p h, e]⟩
+  obtain ⟨g, ok, subset, all⟩ := group_of_check ok k
+  exact enough_subset (fun p hp => le p (subset hp)) ok s fun p hp =>
+    all p (sub p hp) (same p hp)
 
 theorem small_product (s : Finset ℕ) (sub : ∀ p ∈ s, p ∈ smallFactors)
     (k : ℕ) (same : ∀ p ∈ s, signature p = k) :

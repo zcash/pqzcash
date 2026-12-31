@@ -192,7 +192,7 @@ point tests. In particular, the first row test limits the 5×5 opening bound.
 The S1 proof accounts for every modulus that passes the BitZ primality test, including
 possible composites. If the integer equation fails, each of the three moduli must divide
 the same nonzero difference of absolute value below $2^{280}$. That difference is fixed
-before sampling. `Bitz.Fingerprint.count` proves that at most 105,000 divisors of such a
+before sampling. `Bitz.Fingerprint.count` proves that at most 32,373 divisors of such a
 difference can pass the test in the interval $[2^{63},2^{64})$.
 
 For each base, all prime factors of a passing modulus agree on the step where Miller–Rabin
@@ -200,13 +200,23 @@ reaches 1 or −1. This groups the prime factors of the difference by their seve
 The kernel checks the contribution of factors below 8,192, including the exclusion of
 repeated small factors. A passing divisor uses at most six factors from a single group,
 counted with multiplicity. Within a group no two different divisors in the interval
-divide one another. The Lubell–Yamamoto–Meshalkin inequality bounds the number of such
-divisors by 375 times the integer base-two logarithm of the group's product.
+divide one another, so their sets of factor positions form an antichain.
+
+The integer base-two logarithms of the group products sum to less than 280. A group
+needs a logarithm of at least 63 to contribute a divisor. If every logarithm is below
+217, the Lubell–Yamamoto–Meshalkin inequality gives at most 90 divisors per unit of
+logarithm, hence fewer than 25,200 in all. Otherwise only one group can contribute.
+For that group, `Bitz.Fingerprint.count_branches` splits the count according to
+whether each possible small prime is used. Including a prime reduces the remaining
+product limit. All remaining factors are at least 8,192, so the limit bounds the
+number of factors in each set. Applying the antichain inequality separately in
+each branch gives the 32,373 upper bound. The proof makes no claim that this
+many passing divisors can occur.
 
 Every prime in the interval passes the test. The proved lower bound on their count
 gives a probability of at least $1/50$ of taking a fresh candidate even after excluding
 the two earlier moduli. `Common.samples_le` accounts for retries, giving a term of
-$(50 \cdot 105000 / 2^{62})^3$ for the three moduli together. This replaces the
+$(50 \cdot 32373 / 2^{62})^3$ for the three moduli together. This replaces the
 four-prime count that relies on `Bitz.BasesSuffice` in the Halo 2 proof. The general
 claim that the seven bases suffice remains unproved in this repository.
 
@@ -281,17 +291,38 @@ It rounds this sum up to a power of two. A zero numerator reports 256 bits by
 convention. `some 0` gives only the trivial bound of one. `none` means that the
 key checks failed or the sum exceeded one.
 
-For both 2×2 and 5×5 payments, BitZ sets the largest rate. The checker gives
-$2^{-119}$ at one query, $2^{-87}$ at $2^{32}$ queries, $2^{-55}$ at $2^{64}$
-queries and $2^{-39}$ at $2^{80}$ queries. These are upper bounds on the
-probability of accepting a false statement in the logical oracle model.
+Each entry $b$ bounds the probability of accepting a false statement by $2^{-b}$
+in the logical oracle model. $Q$ includes prover and verifier queries.
+The one-query column shows the rate for comparison. Each column includes the
+work checks, witness binding and digest events at that budget.
 
-`Common.payment_budget_checks` uses the counts from the payment keys at
-`a71b2fe4` (60,579 and 97,561 data words). The example schedules in the
-DEEP table above have the same padded dimensions. For a valid key matching
-the payment counts and schedule, `Common.payment_soundness_prob_le` proves
-the $2^{-55}$ bound given a total query limit of $2^{64}$. Matching the Rust
-payment keys to those counts is an external check.
+| Proof or bundle | $Q=1$ | $Q=2^{32}$ | $Q=2^{48}$ | $Q=2^{64}$ | $Q=2^{80}$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2×2 payment JoinSplit | 123 | 91 | 75 | 59 | 43 |
+| 5×5 payment JoinSplit | 122 | 90 | 74 | 58 | 42 |
+| KeySwitch authorization | 121 | 89 | 73 | 57 | 41 |
+| KeySwitch Ironwood validity (10×2) | 122 | 90 | 74 | 58 | 42 |
+| KeySwitch Orchard recovery | 122 | 90 | 74 | 58 | 42 |
+| KeySwitch with one Ironwood JoinSplit and zero or one Orchard proof | 120 | 88 | 72 | 56 | 40 |
+
+The binary circuit and ring switch together set the largest rate for the 2×2 payment.
+The BEEP opening sets it for the 5×5 payment and all three KeySwitch proofs.
+`Common.payment_budget_checks` and `Common.switch_budget_checks` use the pinned
+Rust keys at `a71b2fe4`. The payments have 60,579 and 97,561 data words, with the
+same padded dimensions as the example schedules in the DEEP table. The KeySwitch
+keys have 3,692, 115,377 and 125,201 data words in table order.
+`Common.payment_soundness_prob_le` and `Common.switch_soundness_prob_le` prove the
+individual bounds for valid keys with the indicated schedules and counts.
+Matching the Rust keys to those profiles is an external check.
+
+A KeySwitch bundle has one authorization, $v\ge 1$ Ironwood validity proofs and
+$o\ge 0$ Orchard recovery proofs. Given the individual bounds in a joint experiment,
+`Common.switch_bundle_prob_le` bounds the probability of accepting any false
+component by $2^{-(121-k)}+(v+o)2^{-(122-k)}$ for the listed limits $Q=2^k$.
+This union bound allows each proof the full query limit and requires no independence.
+`Common.switch_single_join_split_prob_le` gives the last row. Proving that the
+joint Rust experiment satisfies these premises and verifying the transaction checks
+linking the statements remain separate obligations.
 
 The Rust comparison also checks the exact exponent at $Q=2^{64}$ on each
 of the following exported example keys.

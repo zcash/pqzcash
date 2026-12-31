@@ -80,6 +80,7 @@ public import PQZcash.Hinoki.Encoding.Reads
 public import PQZcash.Hinoki.Encoding.RingSwitch
 public import PQZcash.Hinoki.Common.Key
 public import PQZcash.Hinoki.Common.Concrete
+public import PQZcash.Hinoki.Common.KeySwitch
 public import PQZcash.Hinoki.Common.Deep
 public import PQZcash.Hinoki.Common.OpeningFrame
 public import PQZcash.Hinoki.Common.HandoffOrder
@@ -790,6 +791,9 @@ assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.groups_checked
 assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.Passes.squareFreeBelow
 assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.small_product
 assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.Passes.card_le
+assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.count_branches
+assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.branches_checked
+assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.count_one_signature
 assert_axioms PQZcash.Hinoki.Bitz.Fingerprint.count
 
 -- The rounds that the exchange reads are what the layout of the masks counts, for every layout.
@@ -1073,8 +1077,13 @@ assert_axioms PQZcash.Hinoki.Common.verifierUnits_le
 assert_axioms PQZcash.Hinoki.Common.verifier_error_bound
 assert_axioms PQZcash.Hinoki.Common.extract_budget_prob_le
 assert_axioms PQZcash.Hinoki.Common.soundness_budget_prob_le
+assert_axioms PQZcash.Hinoki.Common.checkBudget_of_rates
 assert_axioms PQZcash.Hinoki.Common.payment_budget_checks
 assert_axioms PQZcash.Hinoki.Common.payment_soundness_prob_le
+assert_axioms PQZcash.Hinoki.Common.switch_budget_checks
+assert_axioms PQZcash.Hinoki.Common.switch_soundness_prob_le
+assert_axioms PQZcash.Hinoki.Common.switch_bundle_prob_le
+assert_axioms PQZcash.Hinoki.Common.switch_single_join_split_prob_le
 assert_axioms PQZcash.Hinoki.Common.product_gate_error_bound
 assert_axioms PQZcash.Hinoki.Common.binary_circuit_error_bound
 assert_axioms PQZcash.Hinoki.Common.indexed_lookup_error_bound
