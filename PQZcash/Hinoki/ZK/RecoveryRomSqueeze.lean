@@ -82,9 +82,50 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
     (Data p P.witnessWords))
   (Sat : Stmt → Wit → Prop) {h₁ h₂ : ℕ}
 
+variable [chk : PublicCheck S] in
+/-- `wideLayout` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of `Decoder.good`.
+`wideLayout` is the case `PublicCheck.pruned` (`wideLayoutChk_pruned`). -/
+noncomputable abbrev wideLayoutChk :=
+  romLayoutChk (Why := Why) E D (tableModel P Cm Src M₀) piv Sat
+
 /-- The layout in rounds of a table model whose challenge is a wide challenge of `k` blocks. -/
 noncomputable abbrev wideLayout :=
   romLayout (Why := Why) E D (tableModel P Cm Src M₀) piv Sat
+
+/-- At the pruned check, `wideLayoutChk` is `wideLayout`. -/
+theorem wideLayoutChk_pruned :
+    wideLayoutChk (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat =
+      wideLayout E Why D piv Src Cm M₀ Sat :=
+  rfl
+
+variable [chk : PublicCheck S] in
+/-- `recovery_wide_rounds_successOnly_hvzk_error_bound` for the check of a `PublicCheck`: the same
+statement with `Decoder.goodChk` in place of `Decoder.good`. This is the one proof of the hiding
+chain that uses what the check tests: the coverage that the hiding step needs comes from
+`Decoder.covers_of_goodChk`. `recovery_wide_rounds_successOnly_hvzk_error_bound` is the case
+`PublicCheck.pruned`. -/
+theorem recovery_wide_rounds_successOnly_hvzk_chk_error_bound
+    (TF : TableFacts P Cm Src M₀ (replay (Why := Why) P header) E.laws Sat)
+    (hall : ∀ x hd, ∃ f : Fin E.nh → Fin k → Block, header x (E.decH f) = hd) {x : Stmt}
+    {w : Wit} (hw : Sat x w) :
+    EventClose
+      ((((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).interleaved
+          ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (E.nh + E.np + G.groups)
+          (prodLaw (tapes E.laws (schedule p)).prover (uniform (S.PadIdx → F128)))).map
+        (Rounds.passed fun v => v.2.isSome))
+      ((wideLayoutChk E Why D piv Src Cm M₀ Sat).simLaw x) 0 := by
+  have hall' : ∀ x hd, ∃ hc ∈ E.laws.header.support, header x hc = hd := fun x hd => by
+    obtain ⟨f, hf⟩ := hall x hd
+    exact ⟨E.decH f, (PMF.mem_support_map_iff _ _ _).mpr ⟨f, mem_support_uniform f, rfl⟩, hf⟩
+  have h := staged_decoded_successOnly_hvzk_error_bound
+    ((simulated_of_stepFacts TF.stepFacts hall').withCoins _)
+    (layout_sound D E.frame piv (blindSq p P.witnessWords) _)
+    (layout_unit D E.frame piv (blindSq p P.witnessWords)
+      fun _ _ _ _ hr => query_blindSq_of_simReachable hr)
+    (layout_covers D E.frame piv (blindSq p P.witnessWords) fun x hd h pub oc hr _ _ hg =>
+      E.covers_of_goodChk hg)
+    (wideLayoutChk E Why D piv Src Cm M₀ Sat) hw
+  exact h.mono (by rw [tapeErr_zero, add_zero])
 
 /-- **Hiding given the public check, for the game in rounds with wide challenges.** Conditional on
 `TF : TableFacts` for the laws of the decoded challenges, and on `hall`: every header is the header
@@ -98,19 +139,9 @@ theorem recovery_wide_rounds_successOnly_hvzk_error_bound
           ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) (E.nh + E.np + G.groups)
           (prodLaw (tapes E.laws (schedule p)).prover (uniform (S.PadIdx → F128)))).map
         (Rounds.passed fun v => v.2.isSome))
-      ((wideLayout E Why D piv Src Cm M₀ Sat).simLaw x) 0 := by
-  have hall' : ∀ x hd, ∃ hc ∈ E.laws.header.support, header x hc = hd := fun x hd => by
-    obtain ⟨f, hf⟩ := hall x hd
-    exact ⟨E.decH f, (PMF.mem_support_map_iff _ _ _).mpr ⟨f, mem_support_uniform f, rfl⟩, hf⟩
-  have h := staged_decoded_successOnly_hvzk_error_bound
-    ((simulated_of_stepFacts TF.stepFacts hall').withCoins _)
-    (layout_sound D E.frame piv (blindSq p P.witnessWords) _)
-    (layout_unit D E.frame piv (blindSq p P.witnessWords)
-      fun _ _ _ _ hr => query_blindSq_of_simReachable hr)
-    (layout_covers D E.frame piv (blindSq p P.witnessWords) fun x hd h pub oc hr _ _ hg =>
-      Prune.coversSPruned D _ _ (E.goodSPruned_of_good hg))
-    (wideLayout E Why D piv Src Cm M₀ Sat) hw
-  exact h.mono (by rw [tapeErr_zero, add_zero])
+      ((wideLayout E Why D piv Src Cm M₀ Sat).simLaw x) 0 :=
+  recovery_wide_rounds_successOnly_hvzk_chk_error_bound (chk := PublicCheck.pruned S) E Why D piv
+    Src Cm M₀ Sat TF hall hw
 
 variable (Kc : ColumnCode F128 G Hd (Fin G.groups → Fin k → Block) (2 ^ h₁) (2 ^ h₂))
 
@@ -137,6 +168,43 @@ def wideOpened₁ (x : Stmt) (cs : List (Fin k → Block)) : Finset (Fin (2 ^ h�
 variable {Kc}
   (Rd : ColumnReader Kc E.frame fun pub => D.extend ((replay (Why := Why) P header).query pub))
 
+variable [chk : PublicCheck S] in
+/-- `wideLayout_open_rows` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `wideLayout_open_rows` is the case
+`PublicCheck.pruned`. -/
+theorem wideLayout_open_rows_chk (hpos : Kc.EarlyPos) (x : Stmt) (w : Wit)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (b₁ b₂ b₃ : List (Fin k → Block)) (hb₁ : b₁.length = E.nh + E.np + (G.lanes₀ + 1))
+    (hb₂ : b₂.length = 2)
+    (hz : (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω
+      (b₁ ++ b₂ ++ b₃)).isSome = true)
+    (j : Fin (2 ^ h₁ + 2 ^ h₂))
+    (hj : j ∈ wideOpened₁ E Kc x (b₁ ++ b₂) ∨
+      j ∈ lastOpenedOf Kc (firstLeaf h₁ h₂)
+        (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω (b₁ ++ b₂ ++ b₃))) :
+    columnOfView Rd (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω
+        (b₁ ++ b₂ ++ b₃)) j =
+      Fin.append (wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω)
+        (wideRows₂ E Why D Src Cm M₀ Kc x w ω b₁) j := by
+  have hmem : j ∈ openedOf Kc (firstLeaf h₁ h₂)
+      (decide (b₁.length = E.nh + E.np + (G.lanes₀ + 1)))
+      (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω (b₁ ++ (b₂ ++ b₃))) := by
+    rw [← List.append_assoc, hb₁, decide_eq_true rfl]
+    rcases hj with hj | hj
+    · exact placementS_opened₀_subset (C := Fin k → Block)
+        (Γ := game (tableModel P Cm Src M₀) (replay (Why := Why) P header) (schedule p))
+        (Pr := E.rounds (Why := Why) (tableModel P Cm Src M₀)) (D := D) (piv := piv)
+        (u := blindSq p P.witnessWords) (F := E.frame) (good := E.goodChk (Why := Why) D) Kc hpos
+        (firstLeaf h₁ h₂) true x w ω b₁ b₂ b₃
+        (by rw [List.length_append, hb₁, hb₂]; omega) hz hj
+    · exact lastOpenedOf_subset Kc _ _ hj
+  have h := placementS_rows (C := Fin k → Block)
+    (Γ := game (tableModel P Cm Src M₀) (replay (Why := Why) P header) (schedule p))
+    (Pr := E.rounds (Why := Why) (tableModel P Cm Src M₀)) (D := D) (piv := piv)
+    (u := blindSq p P.witnessWords) (F := E.frame) (good := E.goodChk (Why := Why) D) Kc
+    (groupFrame_inRounds E.pinDir E.pinMid E.rd) Rd (firstLeaf h₁ h₂) x w ω b₁ (b₂ ++ b₃) j hmem
+  rwa [← List.append_assoc] at h
+
 /-- **On a run that passes, the reader finds the committed columns at the positions of both
 openings**, for wide challenges. -/
 theorem wideLayout_open_rows (hpos : Kc.EarlyPos) (x : Stmt) (w : Wit)
@@ -152,25 +220,9 @@ theorem wideLayout_open_rows (hpos : Kc.EarlyPos) (x : Stmt) (w : Wit)
     columnOfView Rd (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).last ω
         (b₁ ++ b₂ ++ b₃)) j =
       Fin.append (wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω)
-        (wideRows₂ E Why D Src Cm M₀ Kc x w ω b₁) j := by
-  have hmem : j ∈ openedOf Kc (firstLeaf h₁ h₂)
-      (decide (b₁.length = E.nh + E.np + (G.lanes₀ + 1)))
-      (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).last ω (b₁ ++ (b₂ ++ b₃))) := by
-    rw [← List.append_assoc, hb₁, decide_eq_true rfl]
-    rcases hj with hj | hj
-    · exact placementS_opened₀_subset (C := Fin k → Block)
-        (Γ := game (tableModel P Cm Src M₀) (replay (Why := Why) P header) (schedule p))
-        (Pr := E.rounds (Why := Why) (tableModel P Cm Src M₀)) (D := D) (piv := piv)
-        (u := blindSq p P.witnessWords) (F := E.frame) (good := E.good (Why := Why) D) Kc hpos
-        (firstLeaf h₁ h₂) true x w ω b₁ b₂ b₃
-        (by rw [List.length_append, hb₁, hb₂]; omega) hz hj
-    · exact lastOpenedOf_subset Kc _ _ hj
-  have h := placementS_rows (C := Fin k → Block)
-    (Γ := game (tableModel P Cm Src M₀) (replay (Why := Why) P header) (schedule p))
-    (Pr := E.rounds (Why := Why) (tableModel P Cm Src M₀)) (D := D) (piv := piv)
-    (u := blindSq p P.witnessWords) (F := E.frame) (good := E.good (Why := Why) D) Kc
-    (groupFrame_inRounds E.pinDir E.pinMid E.rd) Rd (firstLeaf h₁ h₂) x w ω b₁ (b₂ ++ b₃) j hmem
-  rwa [← List.append_assoc] at h
+        (wideRows₂ E Why D Src Cm M₀ Kc x w ω b₁) j :=
+  wideLayout_open_rows_chk (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat Rd hpos x w ω b₁
+    b₂ b₃ hb₁ hb₂ hz j hj
 
 end Wide
 
@@ -278,6 +330,16 @@ theorem sqStageView_map_unflag (x : Stmt)
     (by rw [List.map_map]; rfl) (by rw [List.map_map]; rfl) hh (by rw [List.map_map]; rfl)
     rfl rfl
 
+variable [chk : PublicCheck S] in
+/-- `sqSimView₃` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of `Decoder.good`.
+`sqSimView₃` is the case `PublicCheck.pruned`. -/
+def sqSimViewChk₃ (d₂ d₃ : List Block → Bool) (x : Stmt) (ρ : SimRand S E) :
+    Option (Blake2sView₃ h₁ h₂) :=
+  ((simAttemptChk E Why D piv x ρ).map
+    (Rounds.splitView (fun _ => false) (ws₁ ++ ws₂ ++ ws₃))).map
+      (compressView d₂ d₃ ∘
+        stageView (sqStageView E Why D ser serO ws₁ ws₂ Rd x) ws₁.sum ws₂.sum)
+
 /-- The simulator of one attempt in the format with an early opening and one round for each
 squeeze, as a function of the statement and the randomness: `simAttempt`, the view of the
 groups that it keeps read as a view of the squeezes by `Rounds.splitView` with no flag, cut in
@@ -285,10 +347,26 @@ the three stages, read by `sqStageView` and cut by `compressView`. It does not r
 or the model. -/
 def sqSimView₃ (d₂ d₃ : List Block → Bool) (x : Stmt) (ρ : SimRand S E) :
     Option (Blake2sView₃ h₁ h₂) :=
-  ((simAttempt E Why D piv x ρ).map
-    (Rounds.splitView (fun _ => false) (ws₁ ++ ws₂ ++ ws₃))).map
-      (compressView d₂ d₃ ∘
-        stageView (sqStageView E Why D ser serO ws₁ ws₂ Rd x) ws₁.sum ws₂.sum)
+  sqSimViewChk₃ (chk := PublicCheck.pruned S) E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x ρ
+
+variable [chk : PublicCheck S] in
+omit [Fintype Fp] [Fintype Fq2] in
+/-- `sqSimView₃_eq` for the check of a `PublicCheck`: the same statement with `Decoder.goodChk` in
+place of `Decoder.good`. `sqSimView₃_eq` is the case `PublicCheck.pruned`. -/
+theorem sqSimView₃_eq_chk
+    (halt : List (RoundMsg (Fin G.pins → F128) (Chunk (sorts Fp Fq2)) F128 × (Fin k → Block)) →
+      Bool) (d₂ d₃ : List Block → Bool) (x : Stmt) (ρ : SimRand S E) :
+    sqSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x ρ =
+      ((simAttemptChk E Why D piv x ρ).map (Rounds.splitView halt (ws₁ ++ ws₂ ++ ws₃))).map
+        (compressView d₂ d₃ ∘
+          stageView (sqStageView E Why D ser serO ws₁ ws₂ Rd x) ws₁.sum ws₂.sum) := by
+  unfold sqSimViewChk₃
+  cases simAttemptChk E Why D piv x ρ with
+  | none => rfl
+  | some v =>
+    exact congrArg (fun y => some (compressView d₂ d₃ y))
+      (stageView_splitView_unflag _
+        (sqStageView_map_unflag E Why D ser serO ws₁ ws₂ Rd x) halt _ _ _ v)
 
 omit [Fintype Fp] [Fintype Fq2] in
 /-- The simulator gives the view that is read with the flags of any stop: the flags are not
@@ -299,14 +377,8 @@ theorem sqSimView₃_eq
     sqSimView₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x ρ =
       ((simAttempt E Why D piv x ρ).map (Rounds.splitView halt (ws₁ ++ ws₂ ++ ws₃))).map
         (compressView d₂ d₃ ∘
-          stageView (sqStageView E Why D ser serO ws₁ ws₂ Rd x) ws₁.sum ws₂.sum) := by
-  unfold sqSimView₃
-  cases simAttempt E Why D piv x ρ with
-  | none => rfl
-  | some v =>
-    exact congrArg (fun y => some (compressView d₂ d₃ y))
-      (stageView_splitView_unflag _
-        (sqStageView_map_unflag E Why D ser serO ws₁ ws₂ Rd x) halt _ _ _ v)
+          stageView (sqStageView E Why D ser serO ws₁ ws₂ Rd x) ws₁.sum ws₂.sum) :=
+  sqSimView₃_eq_chk (chk := PublicCheck.pruned S) E Why D piv ser serO ws₁ ws₂ ws₃ Rd halt d₂ d₃ x ρ
 
 variable (Kc)
 
@@ -332,15 +404,24 @@ noncomputable def sqProver₃ (x : Stmt) (w : Wit) :
     (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
     (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w) ws₂.sum ws₃.sum
 
+variable [chk : PublicCheck S] in
+/-- `sqRules₃` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of `Decoder.good`.
+`sqRules₃` is the case `PublicCheck.pruned`. -/
+noncomputable def sqRulesChk₃ (x : Stmt) (w : Wit) (d₂ d₃ : List Block → Bool) :
+    OpenRules (((ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) ×
+      (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) ×
+        (Fin ws₂.sum → Block) × (Fin ws₃.sum → Block)) Block :=
+  loopRules (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+      ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃))
+    ws₁.sum ws₂.sum ws₃.sum Rounds.flagStop d₂ d₃
+
 /-- The stop rules of `sqProver₃`: an attempt stops on a flagged message, and the chains of
 the second and third stage also stop when `d₂` and `d₃` hold of their blocks. -/
 noncomputable def sqRules₃ (x : Stmt) (w : Wit) (d₂ d₃ : List Block → Bool) :
     OpenRules (((ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) ×
       (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) ×
         (Fin ws₂.sum → Block) × (Fin ws₃.sum → Block)) Block :=
-  loopRules (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeeze
-      ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃))
-    ws₁.sum ws₂.sum ws₃.sum Rounds.flagStop d₂ d₃
+  sqRulesChk₃ (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃
 
 end Squeeze
 

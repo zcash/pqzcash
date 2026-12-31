@@ -728,14 +728,11 @@ local notation "𝒲" => stage₁ G K₀ K₁ (R.nh + (ℰ).np) ++ stage₂ G K�
 
 -- `Decoder.np` is a number of rounds that `whnf` would compute from the schedule each time it
 -- meets the widths `𝒲`; the proof never needs its value.
+variable [chk : PublicCheck S] in
 attribute [local irreducible] Decoder.np in
-/-- **The parts of the hashed prover of the decoder of the Rust do not read the shadow
-blocks.** The parts of `sqProver₃` and `fullProver₃` and the rules `sqRules₃`, for
-`rustDecoder`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃` and the stop rules `stop₂`,
-`stop₃`, agree in two states with the same tape `ω` of the model and pads: whatever the wide
-shadows `a`, `a'` and the shadow tapes `t₂`, `s₂`, `t₃`, `s₃` are. `hk`: no group squeezes
-more than `k` blocks. `hq`: an opening of level 1 has a position. -/
-theorem sq_loopParts_rust (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+/-- `sq_loopParts_rust` for the check of a `PublicCheck`: the same statement with `Decoder.goodChk`
+in place of `Decoder.good`. `sq_loopParts_rust` is the case `PublicCheck.pruned`. -/
+theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
       (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
     (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
@@ -745,23 +742,23 @@ theorem sq_loopParts_rust (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     LoopParts (optSer ser) (optSer serO)
       (sqOpened₁ ℰ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) x)
       (fun _ _ _ z => lastOpenedOf 𝒦 (firstLeaf h₁ h₂) z)
-      (((wideLayout (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
-        ((wideLayout (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲)
+      (((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
+        ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲)
       (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ 𝒦 x w ω.1)
       (sqRows₂ (P := P) ℰ Why D Src Cm M₀ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀)
         (stage₃ G K₀ K₁) x w)
       (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum (stage₃ G K₀ K₁).sum
       Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) := by
   -- The game of the squeezes, and what it reads of two lists of blocks.
-  let Gs := ((wideLayout (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
-    ((wideLayout (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲
+  let Gs := ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
+    ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲
   have hsh : (List.ofFn a).length = (List.ofFn a').length := by
     rw [List.length_ofFn, List.length_ofFn]
   have hmsg : ∀ L L' : List Block, L.length = L'.length →
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
         (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
       Gs.msg (ω, a) L = Gs.msg (ω, a') L' := fun L L' hL hrel =>
-    (sameReads_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hrel).squeezeL_msg_eq D piv Src Cm
+    (sameReads_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hrel).squeezeL_msg_eq_chk D piv Src Cm
       M₀ Sat 𝒲 hL x w ω
   have hflag : ∀ L L' : List Block, L.length = L'.length →
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
@@ -774,7 +771,7 @@ theorem sq_loopParts_rust (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
         (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
       lastOpenedOf 𝒦 (firstLeaf h₁ h₂) (Gs.last (ω, a) L) =
         lastOpenedOf 𝒦 (firstLeaf h₁ h₂) (Gs.last (ω, a') L') := fun L L' hrel =>
-    (sameRead_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hrel).lastOpened_eq D
+    (sameRead_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hrel).lastOpened_eq_chk D
       (tableModel P Cm Src M₀) piv Sat (firstLeaf h₁ h₂) x w ω
   -- The same blocks with the two wide shadows.
   have hA : ∀ bs : List Block, RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
@@ -874,13 +871,40 @@ theorem sq_loopParts_rust (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
         rw [show completeTape t₃ b₃ = b₃ ++ (List.ofFn t₃).drop b₃.length from rfl,
           show completeTape s₃ b₃ = b₃ ++ (List.ofFn s₃).drop b₃.length from rfl,
           ← List.append_assoc, ← List.append_assoc]
-        exact (lastOpenedOf_squeeze_eq_empty_of_flag D piv Src Cm M₀ Sat hq _ 𝒲 x w ω a _ _
-          hf).trans (lastOpenedOf_squeeze_eq_empty_of_flag D piv Src Cm M₀ Sat hq _ 𝒲 x w ω
+        exact (lastOpenedOf_squeeze_eq_empty_of_flag_chk D piv Src Cm M₀ Sat hq _ 𝒲 x w ω a _ _
+          hf).trans (lastOpenedOf_squeeze_eq_empty_of_flag_chk D piv Src Cm M₀ Sat hq _ 𝒲 x w ω
             a' _ _ hf').symm
       · -- The loop stopped: the completed blocks are not read.
         exact hlast _ _ (relFrom_run hk _ List.length_ofFn List.length_ofFn t₂ s₂
           (loopRules_reach₂ hr).1 (loopRules_reach₂ hr).2 fun E₀ s s' hs hs' =>
             relFrom_stage₃_run hk _ E₀ b₃ t₃ s₃ hs hs' hd)
+
+attribute [local irreducible] Decoder.np in
+/-- **The parts of the hashed prover of the decoder of the Rust do not read the shadow
+blocks.** The parts of `sqProver₃` and `fullProver₃` and the rules `sqRules₃`, for
+`rustDecoder`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃` and the stop rules `stop₂`,
+`stop₃`, agree in two states with the same tape `ω` of the model and pads: whatever the wide
+shadows `a`, `a'` and the shadow tapes `t₂`, `s₂`, `t₃`, `s₃` are. `hk`: no group squeezes
+more than `k` blocks. `hq`: an opening of level 1 has a position. -/
+theorem sq_loopParts_rust (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
+    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (a a' : Fin (𝒲).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (t₃ s₃ : Fin (stage₃ G K₀ K₁).sum → Block) :
+    LoopParts (optSer ser) (optSer serO)
+      (sqOpened₁ ℰ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) x)
+      (fun _ _ _ z => lastOpenedOf 𝒦 (firstLeaf h₁ h₂) z)
+      (((wideLayout (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
+        ((wideLayout (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲)
+      (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ 𝒦 x w ω.1)
+      (sqRows₂ (P := P) ℰ Why D Src Cm M₀ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀)
+        (stage₃ G K₀ K₁) x w)
+      (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum (stage₃ G K₀ K₁).sum
+      Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) :=
+  sq_loopParts_rust_chk (chk := PublicCheck.pruned S) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv ser
+    serO Src Cm M₀ Sat hq hk x w ω a a' t₂ s₂ t₃ s₃
 
 end SameRuns
 

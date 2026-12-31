@@ -168,13 +168,19 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (Src : Source p Fp Fq2 Stmt Hd (Fin G.pins → F128))
   (B : Base p P.witnessWords Fp Fq2 Stmt Wit Hd (Fin G.pins → F128))
 
+variable [chk : PublicCheck S] in
+/-- `romFailProb` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of `Decoder.good`.
+`romFailProb` is the case `PublicCheck.pruned`. -/
+noncomputable abbrev romFailProbChk (x : Stmt) : ℝ≥0∞ :=
+  doneFailProb (replay (Why := Why) P header) E.laws D E.frame piv
+    (uniform (Fin G.groups → C)) (E.goodChk (Why := Why) D) x
+
 /-- The probability that one simulated attempt of the Recovery proof in rounds keeps nothing:
 `doneFailProb` for the laws of the decoded challenges, uniform challenges as the coins of the
 opening, and the check `Decoder.good`. It has no witness and no prover model among its
 arguments. -/
 noncomputable abbrev romFailProb (x : Stmt) : ℝ≥0∞ :=
-  doneFailProb (replay (Why := Why) P header) E.laws D E.frame piv
-    (uniform (Fin G.groups → C)) (E.good (Why := Why) D) x
+  romFailProbChk (chk := PublicCheck.pruned S) E Why D piv x
 
 end Rounds
 

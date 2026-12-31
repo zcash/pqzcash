@@ -229,17 +229,20 @@ local notation "𝔖" => (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).
   ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃))
 
 set_option quotPrecheck false in
+/-- The game of the squeezes of `wideLayoutChk`, the check of a `PublicCheck`. -/
+local notation "𝔖ₖ" => (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+  ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃))
+
+set_option quotPrecheck false in
 /-- The reader of the view of the format from the rounds of the squeezes. -/
 local notation "𝔙" hK:max => blake2sStageView (h₁ := h₁) (h₂ := h₂) (optSer ser) (optSer serO)
   (sqOpened₁ E Kc ws₁ ws₂ x) (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
   (fun _ _ _ z => columnOfView (wideSlices E Why D hK) z)
 
-/-- **On a run of the game of the squeezes that passes, the columns read from the response are the
-committed columns.** This is the condition `hrow` of `blake2sRoundsProver₃_forget_view` for the
-game of the squeezes of `wideLayout`, with the columns `wideRows₁` and `sqRows₂`; it is the step of
-`fullProver₃_forget_close` that reads the opened columns (`wideLayout_open_rows`), stated by itself.
-Conditional on `hK`, `hpos`, `hsq`, `hq`, `hws₁` and `hws₂` of that theorem. -/
-theorem sqRows_of_good (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
+variable [chk : PublicCheck S] in
+/-- `sqRows_of_good` for the check of a `PublicCheck`: the same statement with `Decoder.goodChk` in
+place of `Decoder.good`. `sqRows_of_good` is the case `PublicCheck.pruned`. -/
+theorem sqRows_of_good_chk (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
     (hsq : SqueezePos E Kc ws₁ ws₂) (hq : 0 < G.queries₁)
     (hws₁ : ws₁.length = E.nh + E.np + (G.lanes₀ + 1)) (hws₂ : ws₂.length = 2)
     (ω : (ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) ×
@@ -247,15 +250,15 @@ theorem sqRows_of_good (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
     (hb₁ : b₁.length = ws₁.sum) (hb₂ : b₂.length = ws₂.sum)
     (hg : romGood₃ h₁ h₂ ((blake2sRoundsProver₃ (optSer ser) (optSer serO)
           (sqOpened₁ E Kc ws₁ ws₂ x) (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
-          Context.opening paths₁ paths₂ 𝔖
+          Context.opening paths₁ paths₂ 𝔖ₖ
           (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
           (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w)).view ω b₁ b₂ b₃) = true ∨
-      romGood₃ h₁ h₂ ((𝔙 hK) ((𝔖).rounds ω [] b₁) ((𝔖).rounds ω b₁ b₂) ((𝔖).rounds ω (b₁ ++ b₂) b₃)
-        ((𝔖).last ω (b₁ ++ b₂ ++ b₃))) = true)
+      romGood₃ h₁ h₂ ((𝔙 hK) ((𝔖ₖ).rounds ω [] b₁) ((𝔖ₖ).rounds ω b₁ b₂)
+        ((𝔖ₖ).rounds ω (b₁ ++ b₂) b₃) ((𝔖ₖ).last ω (b₁ ++ b₂ ++ b₃))) = true)
     (j : Fin (2 ^ h₁ + 2 ^ h₂))
-    (hj : j ∈ sqOpened₁ E Kc ws₁ ws₂ x ((𝔖).rounds ω [] b₁) ((𝔖).rounds ω b₁ b₂) ∨
-      j ∈ lastOpenedOf Kc (firstLeaf h₁ h₂) ((𝔖).last ω (b₁ ++ b₂ ++ b₃))) :
-    columnOfView (wideSlices E Why D hK) ((𝔖).last ω (b₁ ++ b₂ ++ b₃)) j =
+    (hj : j ∈ sqOpened₁ E Kc ws₁ ws₂ x ((𝔖ₖ).rounds ω [] b₁) ((𝔖ₖ).rounds ω b₁ b₂) ∨
+      j ∈ lastOpenedOf Kc (firstLeaf h₁ h₂) ((𝔖ₖ).last ω (b₁ ++ b₂ ++ b₃))) :
+    columnOfView (wideSlices E Why D hK) ((𝔖ₖ).last ω (b₁ ++ b₂ ++ b₃)) j =
       Fin.append (wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
         (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w ω b₁) j := by
   obtain ⟨ω, sh⟩ := ω
@@ -281,7 +284,7 @@ theorem sqRows_of_good (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
     rw [hc₂, Rounds.length_regroup ws₂ _ b₂ hb₂.symm hs₂, hws₂]
   -- The response is a view.
   have hz0 : (lastOpenedOf Kc (firstLeaf h₁ h₂)
-      (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).last ω
+      (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω
         (Rounds.regroup (ws₁ ++ ws₂ ++ ws₃) (List.ofFn sh) (b₁ ++ b₂ ++ b₃)))).Nonempty :=
     hg.elim (fun h => of_decide_eq_true h) fun h => of_decide_eq_true h
   have hz := (nonempty_lastOpenedOf_iff Kc hq _ _).mp hz0
@@ -289,16 +292,16 @@ theorem sqRows_of_good (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
   -- The positions of the two openings, at the wide challenges of the prover.
   have hj' : j ∈ wideOpened₁ E Kc x (c₁ ++ c₂) ∨
       j ∈ lastOpenedOf Kc (firstLeaf h₁ h₂)
-        (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).last ω (c₁ ++ c₂ ++ c₃)) := by
+        (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω (c₁ ++ c₂ ++ c₃)) := by
     rcases hj with hj | hj
     · left
       have hj1 : j ∈ wideOpened₁ E Kc x (Rounds.regroup (ws₁ ++ ws₂)
           (List.replicate (ws₁ ++ ws₂).length default)
-          (((((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeeze
-              ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)).rounds
+          (((((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+              ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)).rounds
                 (ω, sh) [] b₁ ++
-            (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeeze
-              ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)).rounds
+            (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+              ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)).rounds
                 (ω, sh) b₁ b₂).map Prod.snd)) := hj
       rw [List.map_append, Rounds.Prover.map_snd_rounds, Rounds.Prover.map_snd_rounds,
         hsq x _ ((List.ofFn sh).take ws₁.length ++
@@ -309,13 +312,40 @@ theorem sqRows_of_good (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
       exact hj1
     · right
       have hj2 : j ∈ lastOpenedOf Kc (firstLeaf h₁ h₂)
-          (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).last ω
+          (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).last ω
             (Rounds.regroup (ws₁ ++ ws₂ ++ ws₃) (List.ofFn sh) (b₁ ++ b₂ ++ b₃))) := hj
       rwa [h3] at hj2
-  have key := wideLayout_open_rows E Why D piv Src Cm M₀ Sat (wideSlices E Why D hK) hpos x w
+  have key := wideLayout_open_rows_chk E Why D piv Src Cm M₀ Sat (wideSlices E Why D hK) hpos x w
     ω c₁ c₂ c₃ hl₁ hl₂ hz j hj'
   rw [← h3, hc₁] at key
   exact key
+
+/-- **On a run of the game of the squeezes that passes, the columns read from the response are the
+committed columns.** This is the condition `hrow` of `blake2sRoundsProver₃_forget_view` for the
+game of the squeezes of `wideLayout`, with the columns `wideRows₁` and `sqRows₂`; it is the step of
+`fullProver₃_forget_close` that reads the opened columns (`wideLayout_open_rows`), stated by itself.
+Conditional on `hK`, `hpos`, `hsq`, `hq`, `hws₁` and `hws₂` of that theorem. -/
+theorem sqRows_of_good (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos)
+    (hsq : SqueezePos E Kc ws₁ ws₂) (hq : 0 < G.queries₁)
+    (hws₁ : ws₁.length = E.nh + E.np + (G.lanes₀ + 1)) (hws₂ : ws₂.length = 2)
+    (ω : (ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) ×
+      (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) (b₁ b₂ b₃ : List Block)
+    (hb₁ : b₁.length = ws₁.sum) (hb₂ : b₂.length = ws₂.sum)
+    (hg : romGood₃ h₁ h₂ ((blake2sRoundsProver₃ (optSer ser) (optSer serO)
+          (sqOpened₁ E Kc ws₁ ws₂ x) (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
+          Context.opening paths₁ paths₂ 𝔖
+          (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
+          (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w)).view ω b₁ b₂ b₃) = true ∨
+      romGood₃ h₁ h₂ ((𝔙 hK) ((𝔖).rounds ω [] b₁) ((𝔖).rounds ω b₁ b₂) ((𝔖).rounds ω (b₁ ++ b₂) b₃)
+        ((𝔖).last ω (b₁ ++ b₂ ++ b₃))) = true)
+    (j : Fin (2 ^ h₁ + 2 ^ h₂))
+    (hj : j ∈ sqOpened₁ E Kc ws₁ ws₂ x ((𝔖).rounds ω [] b₁) ((𝔖).rounds ω b₁ b₂) ∨
+      j ∈ lastOpenedOf Kc (firstLeaf h₁ h₂) ((𝔖).last ω (b₁ ++ b₂ ++ b₃))) :
+    columnOfView (wideSlices E Why D hK) ((𝔖).last ω (b₁ ++ b₂ ++ b₃)) j =
+      Fin.append (wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
+        (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w ω b₁) j :=
+  sqRows_of_good_chk (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO
+    ws₁ ws₂ ws₃ x w hK hpos hsq hq hws₁ hws₂ ω b₁ b₂ b₃ hb₁ hb₂ hg j hj
 
 /-- The challenges of the prover in rounds on the tapes `t` of the `coin` rounds: the wide
 challenges of the squeezes of the first coin tape and the two others completed by the shadow
@@ -327,6 +357,46 @@ def workChallenges (d₂ d₃ : List Block → Bool) (sh : Fin (ws₁ ++ ws₂ +
   Rounds.regroup (ws₁ ++ ws₂ ++ ws₃) (List.ofFn sh)
     (List.ofFn t.1 ++ List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂) ++
       List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃))
+
+variable [chk : PublicCheck S] in
+/-- `workProver₃_forget_rounds` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `workProver₃_forget_rounds` is the case
+`PublicCheck.pruned`. -/
+theorem workProver₃_forget_rounds_chk (R : Rules₃) (st₁ st₂ st₃ : List (WStep Block))
+    (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos) (hsq : SqueezePos E Kc ws₁ ws₂)
+    (hq : 0 < G.queries₁) (hws₁ : ws₁.length = E.nh + E.np + (G.lanes₀ + 1))
+    (hws₂ : ws₂.length = 2) (d₂ d₃ : List Block → Bool) {K₁ K₂ K₃ : ℕ}
+    (sp : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (sh : Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block) (s₂ : Fin ws₂.sum → Block)
+    (s₃ : Fin ws₃.sum → Block) (t : Tapes₃ Block ws₁.sum ws₂.sum ws₃.sum)
+    (u : Tapes₃ Block K₁ K₂ K₃) :
+    forgetView (workGood st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum K₁ K₂ K₃ (romGood₃ h₁ h₂))
+        (openViewOf (workProverChk₃ E Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO Kc ws₁ ws₂
+          ws₃ st₁ st₂ st₃ x w)
+          (weaveRules st₁ st₂ st₃ (sqRulesChk₃ E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃)
+            K₁ K₂ K₃) ((sp, sh), s₂, s₃) (mergeTapes₃ st₁ st₂ st₃ t u)) =
+      ((forgetView (romGood₃ h₁ h₂) ((𝔙 hK)
+          ((𝔖ₖ).rounds (sp, sh) [] (List.ofFn t.1))
+          ((𝔖ₖ).rounds (sp, sh) (List.ofFn t.1) (List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂)))
+          ((𝔖ₖ).rounds (sp, sh) (List.ofFn t.1 ++ List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂))
+            (List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃)))
+          ((𝔖ₖ).last (sp, sh) (List.ofFn t.1 ++ List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂) ++
+            List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃))))).map (compressView d₂ d₃)).bind
+        (weaveView st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum
+          (List.ofFn u.1, List.ofFn u.2.1, List.ofFn u.2.2)) :=
+  workLoopProver₃_forget_view R paths₁ paths₂ (optSer ser) (optSer serO)
+    (sqOpened₁ E Kc ws₁ ws₂ x) (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
+    (fun _ _ _ z => columnOfView (wideSlices E Why D hK) z) 𝔖ₖ
+    (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
+    (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w) ws₁.sum ws₂.sum ws₃.sum st₁ st₂ st₃
+    (romGood₃ h₁ h₂) Rounds.flagStop d₂ d₃ (fun _ _ _ _ => rfl)
+    (fun ω b₁ b₂ b₃ hg i hi => Rounds.Prover.squeeze_flagStop_eq_false _ _ (ws₁ ++ ws₂ ++ ws₃) ω
+      (b₁ ++ b₂ ++ b₃) (fun i hi => romLayout_halt_eq_false_chk E x w ω.1 _
+        ((nonempty_lastOpenedOf_iff Kc hq _ _).mp (of_decide_eq_true hg)) i hi) i hi)
+    (fun _ _ _ => rfl)
+    (fun ω b₁ b₂ b₃ hb₁ hb₂ _ hg j hj => sqRows_of_good_chk E Why D piv Src Cm M₀ Sat paths₁ paths₂
+      ser serO ws₁ ws₂ ws₃ x w hK hpos hsq hq hws₁ hws₂ ω b₁ b₂ b₃ hb₁ hb₂ hg j hj)
+    (sp, sh) s₂ s₃ t u
 
 /-- **The view of the hashed Recovery prover with searches, read from the rounds of its
 squeezes**, on every value of the randomness. It is `workLoopProver₃_forget_view` for the game
@@ -356,19 +426,45 @@ theorem workProver₃_forget_rounds (R : Rules₃) (st₁ st₂ st₃ : List (WS
             List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃))))).map (compressView d₂ d₃)).bind
         (weaveView st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum
           (List.ofFn u.1, List.ofFn u.2.1, List.ofFn u.2.2)) :=
-  workLoopProver₃_forget_view R paths₁ paths₂ (optSer ser) (optSer serO)
-    (sqOpened₁ E Kc ws₁ ws₂ x) (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
-    (fun _ _ _ z => columnOfView (wideSlices E Why D hK) z) 𝔖
-    (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
-    (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w) ws₁.sum ws₂.sum ws₃.sum st₁ st₂ st₃
-    (romGood₃ h₁ h₂) Rounds.flagStop d₂ d₃ (fun _ _ _ _ => rfl)
-    (fun ω b₁ b₂ b₃ hg i hi => Rounds.Prover.squeeze_flagStop_eq_false _ _ (ws₁ ++ ws₂ ++ ws₃) ω
-      (b₁ ++ b₂ ++ b₃) (fun i hi => romLayout_halt_eq_false E x w ω.1 _
-        ((nonempty_lastOpenedOf_iff Kc hq _ _).mp (of_decide_eq_true hg)) i hi) i hi)
-    (fun _ _ _ => rfl)
-    (fun ω b₁ b₂ b₃ hb₁ hb₂ _ hg j hj => sqRows_of_good E Why D piv Src Cm M₀ Sat paths₁ paths₂
-      ser serO ws₁ ws₂ ws₃ x w hK hpos hsq hq hws₁ hws₂ ω b₁ b₂ b₃ hb₁ hb₂ hg j hj)
-    (sp, sh) s₂ s₃ t u
+  workProver₃_forget_rounds_chk (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat paths₁
+    paths₂ ser serO ws₁ ws₂ ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u
+
+variable [chk : PublicCheck S] in
+/-- `workProver₃_forget_view` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `workProver₃_forget_view` is the case
+`PublicCheck.pruned`. -/
+theorem workProver₃_forget_view_chk (R : Rules₃) (st₁ st₂ st₃ : List (WStep Block))
+    (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos) (hsq : SqueezePos E Kc ws₁ ws₂)
+    (hq : 0 < G.queries₁) (hk : ∀ w ∈ ws₁ ++ ws₂ ++ ws₃, w ≤ k)
+    (hws₁ : ws₁.length = E.nh + E.np + (G.lanes₀ + 1)) (hws₂ : ws₂.length = 2)
+    (d₂ d₃ : List Block → Bool) {K₁ K₂ K₃ : ℕ}
+    (sp : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (sh : Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block) (s₂ : Fin ws₂.sum → Block)
+    (s₃ : Fin ws₃.sum → Block) (t : Tapes₃ Block ws₁.sum ws₂.sum ws₃.sum)
+    (u : Tapes₃ Block K₁ K₂ K₃) :
+    forgetView (workGood st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum K₁ K₂ K₃ (romGood₃ h₁ h₂))
+        (openViewOf (workProverChk₃ E Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO Kc ws₁ ws₂
+          ws₃ st₁ st₂ st₃ x w)
+          (weaveRules st₁ st₂ st₃ (sqRulesChk₃ E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃)
+            K₁ K₂ K₃) ((sp, sh), s₂, s₃) (mergeTapes₃ st₁ st₂ st₃ t u)) =
+      ((forgetView (romGood₃ h₁ h₂) (stageView (𝔙 hK) ws₁.sum ws₂.sum
+          (Rounds.splitView ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)
+            (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).view sp
+              (workChallenges ws₁ ws₂ ws₃ d₂ d₃ sh s₂ s₃ t))))).map
+          (compressView d₂ d₃)).bind
+        (weaveView st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum
+          (List.ofFn u.1, List.ofFn u.2.1, List.ofFn u.2.2)) := by
+  refine (workProver₃_forget_rounds_chk E Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
+    ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u).trans ?_
+  have hlen : (ws₁ ++ ws₂ ++ ws₃).sum = (List.ofFn t.1 ++
+      List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂) ++
+      List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃)).length := by
+    simp only [List.sum_append, List.length_append, List.length_ofFn]
+  rw [← stageView_view_append 𝔖ₖ (𝔙 hK) (sp, sh) (List.ofFn t.1)
+    (List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂)) (List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃)),
+    List.length_ofFn, List.length_ofFn,
+    Rounds.Prover.squeeze_view _ _ (ws₁ ++ ws₂ ++ ws₃) hk sp sh _ hlen]
+  rfl
 
 /-- **The view of the hashed Recovery prover with searches is read from its view in rounds**, on
 every value of the randomness. For the prover's tape and pads `sp`, the shadows `sh`, `s₂`,
@@ -398,18 +494,43 @@ theorem workProver₃_forget_view (R : Rules₃) (st₁ st₂ st₃ : List (WSte
               (workChallenges ws₁ ws₂ ws₃ d₂ d₃ sh s₂ s₃ t))))).map
           (compressView d₂ d₃)).bind
         (weaveView st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum
-          (List.ofFn u.1, List.ofFn u.2.1, List.ofFn u.2.2)) := by
-  refine (workProver₃_forget_rounds E Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
-    ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u).trans ?_
-  have hlen : (ws₁ ++ ws₂ ++ ws₃).sum = (List.ofFn t.1 ++
-      List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂) ++
-      List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃)).length := by
-    simp only [List.sum_append, List.length_append, List.length_ofFn]
-  rw [← stageView_view_append 𝔖 (𝔙 hK) (sp, sh) (List.ofFn t.1)
-    (List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂)) (List.ofFn (mixAt (cutLen d₃ t.2.2) t.2.2 s₃)),
-    List.length_ofFn, List.length_ofFn,
-    Rounds.Prover.squeeze_view _ _ (ws₁ ++ ws₂ ++ ws₃) hk sp sh _ hlen]
-  rfl
+          (List.ofFn u.1, List.ofFn u.2.1, List.ofFn u.2.2)) :=
+  workProver₃_forget_view_chk (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat paths₁ paths₂
+    ser serO ws₁ ws₂ ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hk hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u
+
+variable [chk : PublicCheck S] in
+/-- `workProver₃_opened₁` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `workProver₃_opened₁` is the case
+`PublicCheck.pruned`. -/
+theorem workProver₃_opened₁_chk (R : Rules₃) (st₁ st₂ st₃ : List (WStep Block))
+    (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos) (hsq : SqueezePos E Kc ws₁ ws₂)
+    (hq : 0 < G.queries₁) (hws₁ : ws₁.length = E.nh + E.np + (G.lanes₀ + 1))
+    (hws₂ : ws₂.length = 2) (d₂ d₃ : List Block → Bool) {K₁ K₂ K₃ : ℕ}
+    (sp : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (sh : Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block) (s₂ : Fin ws₂.sum → Block)
+    (s₃ : Fin ws₃.sum → Block) (t : Tapes₃ Block ws₁.sum ws₂.sum ws₃.sum)
+    (u : Tapes₃ Block K₁ K₂ K₃) (v : Blake2sView₃ h₁ h₂)
+    (hv : forgetView (workGood st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum K₁ K₂ K₃ (romGood₃ h₁ h₂))
+        (openViewOf (workProverChk₃ E Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO Kc ws₁ ws₂
+          ws₃ st₁ st₂ st₃ x w)
+          (weaveRules st₁ st₂ st₃ (sqRulesChk₃ E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃)
+            K₁ K₂ K₃) ((sp, sh), s₂, s₃) (mergeTapes₃ st₁ st₂ st₃ t u)) = some v) :
+    v.opened₁ = wideOpened₁ E Kc x (Rounds.regroup (ws₁ ++ ws₂)
+      (List.replicate (ws₁ ++ ws₂).length default)
+      (List.ofFn t.1 ++ List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂))) := by
+  rw [workProver₃_forget_rounds_chk E Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
+    ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u] at hv
+  obtain ⟨v₁, hv₁, hv⟩ := Option.bind_eq_some_iff.mp hv
+  obtain ⟨v₀, hv₀, rfl⟩ := Option.map_eq_some_iff.mp hv₁
+  unfold forgetView at hv₀
+  split_ifs at hv₀
+  obtain rfl := Option.some.inj hv₀
+  unfold weaveView at hv
+  split_ifs at hv
+  obtain rfl := Option.some.inj hv
+  change sqOpened₁ E Kc ws₁ ws₂ x _ _ = _
+  unfold sqOpened₁
+  rw [List.map_append, Rounds.Prover.map_snd_rounds, Rounds.Prover.map_snd_rounds]
 
 /-- **The positions of the first opening of a passing view of the hashed Recovery prover** are
 those of level 0 at the wide challenges of the first two stages: `sqOpened₁` of the rounds of
@@ -431,20 +552,9 @@ theorem workProver₃_opened₁ (R : Rules₃) (st₁ st₂ st₃ : List (WStep 
             K₁ K₂ K₃) ((sp, sh), s₂, s₃) (mergeTapes₃ st₁ st₂ st₃ t u)) = some v) :
     v.opened₁ = wideOpened₁ E Kc x (Rounds.regroup (ws₁ ++ ws₂)
       (List.replicate (ws₁ ++ ws₂).length default)
-      (List.ofFn t.1 ++ List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂))) := by
-  rw [workProver₃_forget_rounds E Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
-    ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u] at hv
-  obtain ⟨v₁, hv₁, hv⟩ := Option.bind_eq_some_iff.mp hv
-  obtain ⟨v₀, hv₀, rfl⟩ := Option.map_eq_some_iff.mp hv₁
-  unfold forgetView at hv₀
-  split_ifs at hv₀
-  obtain rfl := Option.some.inj hv₀
-  unfold weaveView at hv
-  split_ifs at hv
-  obtain rfl := Option.some.inj hv
-  change sqOpened₁ E Kc ws₁ ws₂ x _ _ = _
-  unfold sqOpened₁
-  rw [List.map_append, Rounds.Prover.map_snd_rounds, Rounds.Prover.map_snd_rounds]
+      (List.ofFn t.1 ++ List.ofFn (mixAt (cutLen d₂ t.2.1) t.2.1 s₂))) :=
+  workProver₃_opened₁_chk (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat paths₁ paths₂ ser
+    serO ws₁ ws₂ ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ d₂ d₃ sp sh s₂ s₃ t u v hv
 
 end Work
 

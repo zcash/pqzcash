@@ -265,8 +265,9 @@ theorem nv_workSimFailProb_add_le_one (x : F128) :
     (2 ^ 6) (2 ^ 6) s₁ s₂ s₃ _ ?_
     ((add_le_add le_rfl (RecoveryRomMini.miniWorkChains_overflow_le _ _ _)).trans
       half_add_six_le_one)
-  rw [nv_sqSimView₃_none_prob]
-  exact nv_romFailProb_add_le_one k basis dual rho x
+  have h := nv_romFailProb_add_le_one (Fp := Fp) (Fq2 := Fq2) (Why := Why) k basis dual rho x
+  rw [← nv_sqSimView₃_none_prob] at h
+  exact h
 
 /-- The probability that the hashed prover with searches of the miniature hands a proof to
 the observer within `c` attempts: the probability of `some true` in the real game
@@ -483,8 +484,9 @@ theorem pm_workSimFailProb_add_le_one (x : Unit) :
     (2 ^ 6) (2 ^ 6) s₁ s₂ s₃ _ ?_
     ((add_le_add le_rfl (RecoveryRomMini.miniWorkChains_overflow_le _ _ _)).trans
       half_add_six_le_one)
-  rw [pm_sqSimView₃_none_prob]
-  exact pm_romFailProb_add_le_one basis g dual rho x
+  have h := pm_romFailProb_add_le_one (Why := Why) basis g dual rho x
+  rw [← pm_sqSimView₃_none_prob] at h
+  exact h
 
 /-- The probability that the hashed prover with searches of the instance hands a proof to
 the observer within `c` attempts: the probability of `some true` in the real game

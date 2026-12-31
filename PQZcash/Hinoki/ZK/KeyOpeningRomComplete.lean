@@ -141,6 +141,22 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 
 local notation "ℰ" => rustDecoder (Fp := Fp) R fq2 Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ p
 
+variable [chk : PublicCheck S] in
+/-- `rustDecoder_stepStop_prob_le` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `rustDecoder_stepStop_prob_le` is the case
+`PublicCheck.pruned`. -/
+theorem rustDecoder_stepStop_chk_prob_le (piv : Fin G.pins → S.PadIdx) (q : ℕ) [NeZero q]
+    [CharP Fp q] (hK : Fintype.card Fp = q) (hlo : 2 ^ 128 ≤ q) (hhi : q ≤ 2 ^ 256)
+    (x : Stmt) :
+    stepStopProb (replay (Why := Why) P header) (ℰ).laws D (ℰ).frame piv
+        (uniform (Fin G.groups → Fin k → Block)) ((ℰ).goodChk (Why := Why) D) x ≤
+      stepStopBound p := by
+  refine (stepStopProb_le (Why := Why) P (ℰ).laws D (ℰ).frame piv _ _ x).trans ?_
+  rw [rustDecoder_f128Zero, rustDecoder_pallasZero]
+  unfold stepStopBound
+  gcongr
+  exact castLaw_zero_le_of_card q hK hlo hhi
+
 /-- **The step list of one attempt of the designed prover stops with probability at most
 `stepStopBound p`, for every profile.** For the decoder of the Rust and any geometry,
 placement, layout, pivots and header reading. It is a union bound over the sacrifices of the
@@ -151,12 +167,9 @@ theorem rustDecoder_stepStop_prob_le (piv : Fin G.pins → S.PadIdx) (q : ℕ) [
     (x : Stmt) :
     stepStopProb (replay (Why := Why) P header) (ℰ).laws D (ℰ).frame piv
         (uniform (Fin G.groups → Fin k → Block)) ((ℰ).good (Why := Why) D) x ≤
-      stepStopBound p := by
-  refine (stepStopProb_le (Why := Why) P (ℰ).laws D (ℰ).frame piv _ _ x).trans ?_
-  rw [rustDecoder_f128Zero, rustDecoder_pallasZero]
-  unfold stepStopBound
-  gcongr
-  exact castLaw_zero_le_of_card q hK hlo hhi
+      stepStopBound p :=
+  rustDecoder_stepStop_chk_prob_le (chk := PublicCheck.pruned S) R fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ D piv q
+    hK hlo hhi x
 
 /-- **One attempt of the designed prover fails with probability at most the sum of five
 terms, for every geometry, placement, layout and profile.** `romFailProb`, the probability
@@ -194,7 +207,7 @@ theorem key_attempt_fail_prob_le (cb : Fin S.cubeBlocks) (hcb : (S.blk (.inl cb)
       (pairCount G.pins : ℝ≥0∞) / 2 ^ 128 +
         (((G.pins * G.pins + 1 + G.pins * 2 ^ h₁ : ℕ) : ℝ≥0∞) / 2 ^ 128 +
           (ε + (h0ExtraCount G : ℝ≥0∞) / 2 ^ 128) + (δ₀ + δ₁)) + stepStopBound p := by
-  rw [romFailProb, doneFailProb_eq_split]
+  rw [romFailProb, romFailProbChk, doneFailProb_eq_split]
   exact add_le_add
     (add_le_add
       (cubePiv_pinFail_prob_le (Fp := Fp) (P := P) (Why := Why) R fq2 Novel.beta128 k h₁ h₂ K₀
@@ -262,6 +275,40 @@ local notation "𝔍₂" => searchBlocks (𝔏).st₂.steps
 set_option quotPrecheck false in
 local notation "𝔍₃" => searchBlocks (𝔏).st₃.steps
 
+variable [chk : PublicCheck S] in
+/-- `key_sim_attempt_fail_prob_le` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `key_sim_attempt_fail_prob_le` is the case
+`PublicCheck.pruned`. -/
+theorem key_sim_attempt_fail_chk_prob_le (x : Stmt) {a₁ a₂ a₃ nc : ℕ} {cbits : List ℕ}
+    (hO : OpenSized G K₀ K₁ k a₁ a₂ a₃)
+    (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits nc)
+    (hcbits : ∀ b ∈ cbits, b ≤ 9) (hbb : ∀ i, bb i ≤ 64) {pA : ℝ≥0∞}
+    (hA : romFailProbChk (P := P) ℰ Why D piv x ≤ pA) :
+    ((uniform _).map
+        (workSimViewChk₃ (P := P) ℰ Why D piv ser serO 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps
+          (𝔏).st₃.steps
+          (wideSlices (P := P) ℰ Why D
+            (rustCode_reads R₀.withPoints fq2 Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ p))
+          (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x)).toOuterMeasure {none} ≤
+      pA + ((cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
+        ((2 * G.lanes₀ + 2 * G.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ cap)⁻¹) := by
+  obtain ⟨s₁, s₂, s₃⟩ := key_stage_sums (Fp := Fp) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ (p := p) hO
+  obtain ⟨c₁, c₂, c₃⟩ :=
+    keyWorkChains_coinCount cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ frame hO hT.rounds
+  have hov := search_overflow_prob_le (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps cbits nc cap
+    ((List.range (2 * G.lanes₀ + 2 * G.lanes₁ + 4)).map bb) hcbits
+    (fun b hb => by
+      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hb
+      exact hbb i)
+    (keyWorkChains_sites cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ frame hO hT.searches)
+  rw [List.length_map, List.length_range] at hov
+  refine (recovery_work_sim_fail_chk_prob_le (P := P) ℰ Why D piv ser serO 𝔚₁ 𝔚₂ 𝔚₃
+    (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps _ (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x
+    (c₁.trans s₁.symm) (c₂.trans s₂.symm) (c₃.trans s₃.symm) le_rfl le_rfl le_rfl).trans
+    (add_le_add ?_ ((add_assoc _ _ _).symm.trans_le hov))
+  rw [sqSimView₃_none_prob_chk]
+  exact hA
+
 /-- **One attempt of the simulator with the searches of a key opening returns no view with
 probability at most `pA + cbits.length / 2 ^ 184 + (nb + nc) / 2 ^ cap`**, for a bound `pA` on
 the failure of an attempt without searches (`hA`), `nb = 2 lanes₀ + 2 lanes₁ + 4` searches of
@@ -287,23 +334,37 @@ theorem key_sim_attempt_fail_prob_le (x : Stmt) {a₁ a₂ a₃ nc : ℕ} {cbits
             (rustCode_reads R₀.withPoints fq2 Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ p))
           (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x)).toOuterMeasure {none} ≤
       pA + ((cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-        ((2 * G.lanes₀ + 2 * G.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ cap)⁻¹) := by
-  obtain ⟨s₁, s₂, s₃⟩ := key_stage_sums (Fp := Fp) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ (p := p) hO
-  obtain ⟨c₁, c₂, c₃⟩ :=
-    keyWorkChains_coinCount cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ frame hO hT.rounds
-  have hov := search_overflow_prob_le (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps cbits nc cap
-    ((List.range (2 * G.lanes₀ + 2 * G.lanes₁ + 4)).map bb) hcbits
-    (fun b hb => by
-      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hb
-      exact hbb i)
-    (keyWorkChains_sites cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ frame hO hT.searches)
-  rw [List.length_map, List.length_range] at hov
-  refine (recovery_work_sim_fail_prob_le (P := P) ℰ Why D piv ser serO 𝔚₁ 𝔚₂ 𝔚₃
-    (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps _ (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x
-    (c₁.trans s₁.symm) (c₂.trans s₂.symm) (c₃.trans s₃.symm) le_rfl le_rfl le_rfl).trans
-    (add_le_add ?_ ((add_assoc _ _ _).symm.trans_le hov))
-  rw [sqSimView₃_none_prob]
-  exact hA
+        ((2 * G.lanes₀ + 2 * G.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ cap)⁻¹) :=
+  key_sim_attempt_fail_chk_prob_le (chk := PublicCheck.pruned S) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D
+    piv ser serO T cap bb stmt head hdr hdrO₁ hdrO₂ frame x hO hT hcbits hbb hA
+
+variable [chk : PublicCheck S] in
+/-- `key_rom_exhaustion_prob_le` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `key_rom_exhaustion_prob_le` is the case
+`PublicCheck.pruned`. -/
+theorem key_rom_exhaustion_chk_prob_le
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux) {ε pfail : ℝ≥0∞}
+    (hzk : EventClose
+      (keyPlainRealGameChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap
+        bb stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome)
+      (keyPlainSimGameChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO T cap bb
+        stmt head hdr hdrO₁ hdrO₂ frame x c pre fun o _ => MultiOracleComp.pure o.isSome) ε)
+    (hsim : ((uniform _).map
+        (workSimViewChk₃ (P := P) ℰ Why D piv ser serO 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps
+          (𝔏).st₃.steps
+          (wideSlices (P := P) ℰ Why D
+            (rustCode_reads R₀.withPoints fq2 Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ p))
+          (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x)).toOuterMeasure {none} ≤ pfail) :
+    (keyPlainRealGameChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap bb
+        stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      pfail ^ c + ε :=
+  (hzk {some false}).1.trans (add_le_add ((fsPlainSimGame_exhaust_prob_le plainLeafBytes c _
+    pre).trans (pow_le_pow_left' hsim c)) le_rfl)
 
 /-- **Completeness of the retry policy at a key opening, from the two other statements.** If
 the real game `keyPlainRealGame` and the simulated game `keyPlainSimGame` are within `ε` for the
@@ -332,8 +393,9 @@ theorem key_rom_exhaustion_prob_le
         stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       pfail ^ c + ε :=
-  (hzk {some false}).1.trans (add_le_add ((fsPlainSimGame_exhaust_prob_le plainLeafBytes c _
-    pre).trans (pow_le_pow_left' hsim c)) le_rfl)
+  key_rom_exhaustion_chk_prob_le (chk := PublicCheck.pruned S) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D
+    piv paths₁ paths₂ ser serO Src T cap bb stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre hzk
+    hsim
 
 end Generic
 
@@ -512,6 +574,72 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (Src : Source p Fp Fq2 Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
     (Fin Geometry.joinSplit2.pins → F128))
 
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2_rom_exhaustion_prob_le_of` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `joinSplit2_rom_exhaustion_prob_le_of` is the case
+`PublicCheck.pruned`. -/
+theorem joinSplit2_rom_exhaustion_prob_le_of_chk
+    (hblocks : (dataWords p P.witnessWords + 127) / 128 = 242)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin Geometry.joinSplit2.pins → F128))
+      (Fin Geometry.joinSplit2.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header Geometry.joinSplit2.pins))
+      (rustDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 64 18 17 64 64
+        joinSplit2_queries₀_le joinSplit2_queries₁_le p).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 357) (hnc : nc ≤ 40) (hcbits : ∀ b ∈ cbits, b ≤ 9)
+    (hn : R₀.nh + nRounds (kind p) rustCnt (schedule p) ≤ 2 ^ 16)
+    (hsp : pallasStopCount p ≤ 2 ^ 16) (hsf : f128StopCount p ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Sat x w) {pS : ℝ≥0∞}
+    (hatt : romFailProbChk (P := P)
+        (rustDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 64 18 17 64 64
+        joinSplit2_queries₀_le joinSplit2_queries₁_le p)
+        Why (joinSplit2Layout p P.witnessWords hblocks) joinSplit2Piv x ≤
+      pS + joinSplit2AttemptRest p)
+    {c : ℕ} (hc : c ≤ 2 ^ 10) {q₁ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    (hpre : pre.QueryBound q₁) (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) :
+    (joinSplit2RealGameChk fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO Src
+        hblocks Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 149 := by
+  have hzk := joinSplit2_rom_numeric_successOnly_finite_security_of_le_chk fq2 Why T stmt head hdr
+      hdrO₁
+    hdrO₂
+    frame R₀ paths₁ paths₂ ser serO Src hblocks Cm M₀ Sat TF hall₀ hser hserO hT hcb hnc hn
+    hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc (q₃ := fun _ => 0) (pre := pre)
+    (post := fun o _ => MultiOracleComp.pure o.isSome) hpre (fun o _ => QueryBound.pure _ _)
+    hQ₁ (fun _ => Nat.zero_le _)
+  have hsim := key_sim_attempt_fail_chk_prob_le R₀ fq2 64 18 17 64 64 joinSplit2_queries₀_le
+    joinSplit2_queries₁_le Why (joinSplit2Layout p P.witnessWords hblocks) joinSplit2Piv ser serO
+    T 128 joinSplit2Bits stmt head hdr hdrO₁ hdrO₂ frame x joinSplit2_openSized hT hcbits
+    (fun i => (joinSplit2Bits_le i).trans (by norm_num)) hatt
+  refine (key_rom_exhaustion_chk_prob_le R₀ fq2 64 18 17 64 64 joinSplit2_queries₀_le
+    joinSplit2_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128 joinSplit2Bits stmt head hdr
+    hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre hzk hsim).trans
+    (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
+  rw [add_assoc]
+  refine add_le_add le_rfl ?_
+  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
+      ((2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
+        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
+    search_terms_le (hcb.trans (by norm_num))
+      (show 2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc ≤ 2 ^ 10 by
+        have h4 : Geometry.joinSplit2.lanes₀ = 4 := rfl
+        have h3 : Geometry.joinSplit2.lanes₁ = 3 := rfl
+        omega)
+  refine (add_le_add (joinSplit2AttemptRest_le hsp hsf) hsearch).trans_eq ?_
+  rw [← ENNReal.add_div]
+  norm_num
+
 /-- **Completeness of the retry policy of the hashed prover at IronwoodJoinSplit with two inputs,
 from a bound on one attempt.** If one attempt without searches fails with probability at most
 `pS + joinSplit2AttemptRest p` (`hatt`), then in the real game `joinSplit2RealGame` the hashed
@@ -556,34 +684,10 @@ theorem joinSplit2_rom_exhaustion_prob_le_of
     (joinSplit2RealGame fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO Src
         hblocks Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
-      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 149 := by
-  have hzk := joinSplit2_rom_numeric_successOnly_finite_security_of_le fq2 Why T stmt head hdr hdrO₁
-    hdrO₂
-    frame R₀ paths₁ paths₂ ser serO Src hblocks Cm M₀ Sat TF hall₀ hser hserO hT hcb hnc hn
-    hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc (q₃ := fun _ => 0) (pre := pre)
-    (post := fun o _ => MultiOracleComp.pure o.isSome) hpre (fun o _ => QueryBound.pure _ _)
-    hQ₁ (fun _ => Nat.zero_le _)
-  have hsim := key_sim_attempt_fail_prob_le R₀ fq2 64 18 17 64 64 joinSplit2_queries₀_le
-    joinSplit2_queries₁_le Why (joinSplit2Layout p P.witnessWords hblocks) joinSplit2Piv ser serO
-    T 128 joinSplit2Bits stmt head hdr hdrO₁ hdrO₂ frame x joinSplit2_openSized hT hcbits
-    (fun i => (joinSplit2Bits_le i).trans (by norm_num)) hatt
-  refine (key_rom_exhaustion_prob_le R₀ fq2 64 18 17 64 64 joinSplit2_queries₀_le
-    joinSplit2_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128 joinSplit2Bits stmt head hdr
-    hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre hzk hsim).trans
-    (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
-  rw [add_assoc]
-  refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.joinSplit2.lanes₀ = 4 := rfl
-        have h3 : Geometry.joinSplit2.lanes₁ = 3 := rfl
-        omega)
-  refine (add_le_add (joinSplit2AttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 149 :=
+  joinSplit2_rom_exhaustion_prob_le_of_chk (chk := PublicCheck.pruned joinSplit2S) fq2 Why T stmt
+    head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO Src hblocks Cm M₀ Sat TF hall₀ hser hserO
+    hT hcb hnc hcbits hn hsp hsf hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hatt hc hpre hQ₁
 
 /-- **Completeness of the retry policy of the hashed prover at IronwoodJoinSplit with two inputs,
 with no hypothesis on the positions.** In the real game `joinSplit2RealGame` the hashed prover with

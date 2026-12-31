@@ -562,13 +562,16 @@ variable {Why : Type} {P : Compiled p Fp Fq2 Stmt Hd (Fin G.pins → F128)}
     (Data p P.witnessWords))
   (piv : Fin G.pins → S.PadIdx) (Sat : Stmt → Wit → Prop)
 
-/-- **A message of the prover of the layout in rounds is read from the decoded coins.** -/
-theorem Decoder.SameRead.msg_eq {cs cs' : List C} (h : E.SameRead Kc cs cs') (x : Stmt)
+variable [chk : PublicCheck S] in
+/-- `Decoder.SameRead.msg_eq` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `Decoder.SameRead.msg_eq` is the case
+`PublicCheck.pruned`. -/
+theorem Decoder.SameRead.msg_eq_chk {cs cs' : List C} (h : E.SameRead Kc cs cs') (x : Stmt)
     (w : Wit) (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
-    ((romLayout (Why := Why) E D M piv Sat).prover x w).msg ω cs =
-      ((romLayout (Why := Why) E D M piv Sat).prover x w).msg ω cs' := by
+    ((romLayoutChk (Why := Why) E D M piv Sat).prover x w).msg ω cs =
+      ((romLayoutChk (Why := Why) E D M piv Sat).prover x w).msg ω cs' := by
   refine roundsProver_msg_congr (game M (replay (Why := Why) P header) (schedule p))
-    (E.rounds (Why := Why) M) D piv (blindSq p P.witnessWords) E.frame (E.good (Why := Why) D)
+    (E.rounds (Why := Why) M) D piv (blindSq p P.witnessWords) E.frame (E.goodChk (Why := Why) D)
     x w ω h.length h.header (fun hd hp s => ?_) h.tape h.frame
   have hlen : ((cs.drop E.nh).take E.np).length = ((cs'.drop E.nh).take E.np).length := by
     rw [List.length_take, List.length_take, List.length_drop, List.length_drop, h.length]
@@ -577,19 +580,28 @@ theorem Decoder.SameRead.msg_eq {cs cs' : List C} (h : E.SameRead Kc cs cs') (x 
   rw [hlen]
   exact chunk_congr_of_decCoin _ _ _ _ _ h.pre
 
-/-- **The public stop of the layout in rounds holds of the transcripts of two lists of
-challenges together, if the decoder reads all their first parts alike.** -/
-theorem Decoder.SameReads.halt_eq {cs cs' : List C} (h : E.SameReads Kc cs cs') (x : Stmt)
+/-- **A message of the prover of the layout in rounds is read from the decoded coins.** -/
+theorem Decoder.SameRead.msg_eq {cs cs' : List C} (h : E.SameRead Kc cs cs') (x : Stmt)
     (w : Wit) (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
-    (romLayout (Why := Why) E D M piv Sat).halt x
-        (((romLayout (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs) =
-      (romLayout (Why := Why) E D M piv Sat).halt x
-        (((romLayout (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs') := by
+    ((romLayout (Why := Why) E D M piv Sat).prover x w).msg ω cs =
+      ((romLayout (Why := Why) E D M piv Sat).prover x w).msg ω cs' :=
+  Decoder.SameRead.msg_eq_chk (chk := PublicCheck.pruned S) D M piv Sat h x w ω
+
+variable [chk : PublicCheck S] in
+/-- `Decoder.SameReads.halt_eq` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `Decoder.SameReads.halt_eq` is the case
+`PublicCheck.pruned`. -/
+theorem Decoder.SameReads.halt_eq_chk {cs cs' : List C} (h : E.SameReads Kc cs cs') (x : Stmt)
+    (w : Wit) (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
+    (romLayoutChk (Why := Why) E D M piv Sat).halt x
+        (((romLayoutChk (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs) =
+      (romLayoutChk (Why := Why) E D M piv Sat).halt x
+        (((romLayoutChk (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs') := by
   have hl := h.self.length
-  have hfst : (((romLayout (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs).map Prod.fst =
-      (((romLayout (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs').map Prod.fst := by
+  have hfst : (((romLayoutChk (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs).map Prod.fst =
+      (((romLayoutChk (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs').map Prod.fst := by
     rw [Rounds.Prover.map_fst_rounds, Rounds.Prover.map_fst_rounds, hl]
-    exact List.map_congr_left fun i _ => (h i).msg_eq D M piv Sat x w ω
+    exact List.map_congr_left fun i _ => (h i).msg_eq_chk D M piv Sat x w ω
   change (roundsHalt _ _ _ _ _ _ _ _ _ || flagHalt _ _) = (roundsHalt _ _ _ _ _ _ _ _ _ ||
     flagHalt _ _)
   rw [flagHalt_congr _ hfst]
@@ -601,16 +613,60 @@ theorem Decoder.SameReads.halt_eq {cs cs' : List C} (h : E.SameReads Kc cs cs') 
     rw [Rounds.Prover.map_snd_rounds, Rounds.Prover.map_snd_rounds]
     exact h.self.stop hd
 
+/-- **The public stop of the layout in rounds holds of the transcripts of two lists of
+challenges together, if the decoder reads all their first parts alike.** -/
+theorem Decoder.SameReads.halt_eq {cs cs' : List C} (h : E.SameReads Kc cs cs') (x : Stmt)
+    (w : Wit) (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
+    (romLayout (Why := Why) E D M piv Sat).halt x
+        (((romLayout (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs) =
+      (romLayout (Why := Why) E D M piv Sat).halt x
+        (((romLayout (Why := Why) E D M piv Sat).prover x w).rounds ω [] cs') :=
+  Decoder.SameReads.halt_eq_chk (chk := PublicCheck.pruned S) D M piv Sat h x w ω
+
+variable [chk : PublicCheck S] in
+omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
+/-- `Decoder.SameRead.good_eq` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `Decoder.SameRead.good_eq` is the case
+`PublicCheck.pruned`. -/
+theorem Decoder.SameRead.good_eq_chk {cs cs' : List C} (h : E.SameRead Kc cs cs') (hd : Hd)
+    (hp : Fin G.pins → F128) (pub : Pub (sorts Fp Fq2) (kind p) Stmt Hd (Fin G.pins → F128)) :
+    E.goodChk (Why := Why) D hd hp (hd, pub, groupsOf G (E.nh + E.np) cs) =
+      E.goodChk (Why := Why) D hd hp (hd, pub, groupsOf G (E.nh + E.np) cs') := by
+  unfold Decoder.goodChk goodWith
+  dsimp only
+  rw [h.frame, h.bad]
+
 omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
 /-- The check at the end of an attempt reads the challenges of the opening through the coins
 of the frame and the rejected challenges. -/
 theorem Decoder.SameRead.good_eq {cs cs' : List C} (h : E.SameRead Kc cs cs') (hd : Hd)
     (hp : Fin G.pins → F128) (pub : Pub (sorts Fp Fq2) (kind p) Stmt Hd (Fin G.pins → F128)) :
     E.good (Why := Why) D hd hp (hd, pub, groupsOf G (E.nh + E.np) cs) =
-      E.good (Why := Why) D hd hp (hd, pub, groupsOf G (E.nh + E.np) cs') := by
-  unfold Decoder.good goodWith checkOf
-  dsimp only
-  rw [h.frame, h.bad]
+      E.good (Why := Why) D hd hp (hd, pub, groupsOf G (E.nh + E.np) cs') :=
+  Decoder.SameRead.good_eq_chk (chk := PublicCheck.pruned S) D h hd hp pub
+
+variable [chk : PublicCheck S] in
+/-- `Decoder.SameRead.lastOpened_eq` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `Decoder.SameRead.lastOpened_eq` is the case
+`PublicCheck.pruned`. -/
+theorem Decoder.SameRead.lastOpened_eq_chk {cs cs' : List C} (h : E.SameRead Kc cs cs')
+    (j₀ : Fin (m₁ + m₂)) (x : Stmt) (w : Wit)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
+    lastOpenedOf Kc j₀ (((romLayoutChk (Why := Why) E D M piv Sat).prover x w).last ω cs) =
+      lastOpenedOf Kc j₀ (((romLayoutChk (Why := Why) E D M piv Sat).prover x w).last ω cs') := by
+  change lastOpenedOf Kc j₀ (if cs.length = E.nh + E.np + G.groups then
+      stagedAttempt (game M (replay (Why := Why) P header) (schedule p))
+        (E.rounds (Why := Why) M) D piv (blindSq p P.witnessWords) E.frame
+        (E.goodChk (Why := Why) D) x w ω cs else none) =
+    lastOpenedOf Kc j₀ (if cs'.length = E.nh + E.np + G.groups then
+      stagedAttempt (game M (replay (Why := Why) P header) (schedule p))
+        (E.rounds (Why := Why) M) D piv (blindSq p P.witnessWords) E.frame
+        (E.goodChk (Why := Why) D) x w ω cs' else none)
+  rw [h.length]
+  split_ifs
+  · exact lastOpenedOf_stagedAttempt_congr _ _ D piv _ _ _ Kc j₀ x w ω h.header h.tape
+      (fun hd hp pub => h.good_eq_chk D hd hp pub) h.pos₁
+  · rfl
 
 /-- **The positions of the last opening of a response of the prover of the layout in rounds
 are read from the decoded coins.** The response holds the challenges of the opening
@@ -620,20 +676,8 @@ theorem Decoder.SameRead.lastOpened_eq {cs cs' : List C} (h : E.SameRead Kc cs c
     (j₀ : Fin (m₁ + m₂)) (x : Stmt) (w : Wit)
     (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
     lastOpenedOf Kc j₀ (((romLayout (Why := Why) E D M piv Sat).prover x w).last ω cs) =
-      lastOpenedOf Kc j₀ (((romLayout (Why := Why) E D M piv Sat).prover x w).last ω cs') := by
-  change lastOpenedOf Kc j₀ (if cs.length = E.nh + E.np + G.groups then
-      stagedAttempt (game M (replay (Why := Why) P header) (schedule p))
-        (E.rounds (Why := Why) M) D piv (blindSq p P.witnessWords) E.frame
-        (E.good (Why := Why) D) x w ω cs else none) =
-    lastOpenedOf Kc j₀ (if cs'.length = E.nh + E.np + G.groups then
-      stagedAttempt (game M (replay (Why := Why) P header) (schedule p))
-        (E.rounds (Why := Why) M) D piv (blindSq p P.witnessWords) E.frame
-        (E.good (Why := Why) D) x w ω cs' else none)
-  rw [h.length]
-  split_ifs
-  · exact lastOpenedOf_stagedAttempt_congr _ _ D piv _ _ _ Kc j₀ x w ω h.header h.tape
-      (fun hd hp pub => h.good_eq D hd hp pub) h.pos₁
-  · rfl
+      lastOpenedOf Kc j₀ (((romLayout (Why := Why) E D M piv Sat).prover x w).last ω cs') :=
+  Decoder.SameRead.lastOpened_eq_chk (chk := PublicCheck.pruned S) D M piv Sat h j₀ x w ω
 
 end Read
 
@@ -669,6 +713,22 @@ theorem Decoder.SameRead.wideOpened₁_eq {cs cs' : List (Fin k → Block)}
   unfold wideOpened₁ ColumnCode.opened₀
   rw [h.header, h.pos₀]
 
+variable [chk : PublicCheck S] in
+/-- `Decoder.SameReads.squeezeL_msg_eq` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `Decoder.SameReads.squeezeL_msg_eq` is the case
+`PublicCheck.pruned`. -/
+theorem Decoder.SameReads.squeezeL_msg_eq_chk (ws : List ℕ) {sh sh' : List (Fin k → Block)}
+    {bs bs' : List Block} (hl : bs.length = bs'.length)
+    (h : E.SameReads Kc (Rounds.regroup ws sh bs) (Rounds.regroup ws sh' bs')) (x : Stmt)
+    (w : Wit) (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) :
+    (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeezeL
+        ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) ws sh).msg ω bs =
+      (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeezeL
+        ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) ws sh').msg ω bs' := by
+  change ((if Rounds.atStart ws bs.length then some _ else none, _) : Option _ × Bool) =
+    (if Rounds.atStart ws bs'.length then some _ else none, _)
+  rw [hl, h.self.msg_eq_chk D _ piv Sat x w ω, h.halt_eq_chk D _ piv Sat x w ω]
+
 /-- **A message of the game of the squeezes is read from the decoded coins of the completed
 rounds.** Two lists of squeezes of one length, each with its shadows, give the same message
 and the same flag if the decoder reads the first parts of their completed wide challenges
@@ -680,10 +740,30 @@ theorem Decoder.SameReads.squeezeL_msg_eq (ws : List ℕ) {sh sh' : List (Fin k 
     (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeezeL
         ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) ws sh).msg ω bs =
       (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeezeL
-        ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) ws sh').msg ω bs' := by
-  change ((if Rounds.atStart ws bs.length then some _ else none, _) : Option _ × Bool) =
-    (if Rounds.atStart ws bs'.length then some _ else none, _)
-  rw [hl, h.self.msg_eq D _ piv Sat x w ω, h.halt_eq D _ piv Sat x w ω]
+        ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) ws sh').msg ω bs' :=
+  Decoder.SameReads.squeezeL_msg_eq_chk (chk := PublicCheck.pruned S) D piv Src Cm M₀ Sat ws hl h x
+    w ω
+
+variable [chk : PublicCheck S] in
+/-- `lastOpenedOf_squeeze_eq_empty_of_flag` for the check of a `PublicCheck`: the same statement
+with `Decoder.goodChk` in place of `Decoder.good`. `lastOpenedOf_squeeze_eq_empty_of_flag` is the
+case `PublicCheck.pruned`. -/
+theorem lastOpenedOf_squeeze_eq_empty_of_flag_chk (hq : 0 < G.queries₁)
+    (j₀ : Fin (2 ^ h₁ + 2 ^ h₂)) (ws : List ℕ) (x : Stmt) (w : Wit)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (a : Fin ws.length → Fin k → Block) (bs ext : List Block)
+    (hflag : Rounds.flagStop ((((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+      ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) ws).rounds (ω, a) [] bs) = true) :
+    lastOpenedOf Kc j₀ ((((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+      ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) ws).last (ω, a) (bs ++ ext)) = ∅ := by
+  by_contra hne
+  have hsome := (nonempty_lastOpenedOf_iff Kc hq j₀ _).mp (Finset.nonempty_iff_ne_empty.mpr hne)
+  have hno := fun i hi => romLayout_halt_eq_false_chk (Satisfies := Sat) E x w ω
+    (Rounds.regroup ws (List.ofFn a) (bs ++ ext)) hsome i hi
+  have hf := Rounds.Prover.squeeze_flagStop_eq_false _ _ ws (ω, a) (bs ++ ext) hno bs.length
+    (by rw [List.length_append]; omega)
+  rw [List.take_left' rfl, hflag] at hf
+  cases hf
 
 /-- **A run of the squeezes that a flag stopped opens nothing at the end.** If a message of
 the run after the blocks `bs` is flagged, the response after any more blocks has no opened
@@ -696,15 +776,9 @@ theorem lastOpenedOf_squeeze_eq_empty_of_flag (hq : 0 < G.queries₁)
     (hflag : Rounds.flagStop ((((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeeze
       ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) ws).rounds (ω, a) [] bs) = true) :
     lastOpenedOf Kc j₀ ((((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeeze
-      ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) ws).last (ω, a) (bs ++ ext)) = ∅ := by
-  by_contra hne
-  have hsome := (nonempty_lastOpenedOf_iff Kc hq j₀ _).mp (Finset.nonempty_iff_ne_empty.mpr hne)
-  have hno := fun i hi => romLayout_halt_eq_false (Satisfies := Sat) E x w ω
-    (Rounds.regroup ws (List.ofFn a) (bs ++ ext)) hsome i hi
-  have hf := Rounds.Prover.squeeze_flagStop_eq_false _ _ ws (ω, a) (bs ++ ext) hno bs.length
-    (by rw [List.length_append]; omega)
-  rw [List.take_left' rfl, hflag] at hf
-  cases hf
+      ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) ws).last (ω, a) (bs ++ ext)) = ∅ :=
+  lastOpenedOf_squeeze_eq_empty_of_flag_chk (chk := PublicCheck.pruned S) D piv Src Cm M₀ Sat hq j₀
+    ws x w ω a bs ext hflag
 
 end Wide
 

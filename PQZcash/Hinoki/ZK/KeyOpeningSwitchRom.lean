@@ -174,6 +174,71 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (Src : Source p Fp Fq2 Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
     (Fin Geometry.keySwitch.pins → F128))
 
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitch_rom_exhaustion_prob_le_of` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `keySwitch_rom_exhaustion_prob_le_of` is the case
+`PublicCheck.pruned`. -/
+theorem keySwitch_rom_exhaustion_prob_le_of_chk
+    (hwords : dataWords p P.witnessWords ≤ 3712)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header Geometry.keySwitch.pins))
+      (rustDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 128 13 13 128 128
+        keySwitch_queries₀_le keySwitch_queries₁_le p).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34) (hcbits : ∀ b ∈ cbits, b ≤ 9)
+    (hn : R₀.nh + nRounds (kind p) rustCnt (schedule p) ≤ 2 ^ 16)
+    (hsp : pallasStopCount p ≤ 2 ^ 16) (hsf : f128StopCount p ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Sat x w) {pS : ℝ≥0∞}
+    (hatt : romFailProbChk (P := P)
+        (rustDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 128 13 13 128 128
+        keySwitch_queries₀_le keySwitch_queries₁_le p)
+        Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv x ≤
+      pS + keySwitchAttemptRest p)
+    {c : ℕ} (hc : c ≤ 2 ^ 10) {q₁ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    (hpre : pre.QueryBound q₁) (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) :
+    (keySwitchRealGameChk fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO Src
+        hwords Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152 := by
+  have hzk := keySwitch_rom_numeric_successOnly_chk_finite_security fq2 Why T stmt head hdr hdrO₁
+      hdrO₂
+    frame R₀ paths₁ paths₂ ser serO Src hwords Cm M₀ Sat TF hall₀ hser hserO hT hcb hnc hn
+    hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc (q₃ := fun _ => 0) (pre := pre)
+    (post := fun o _ => MultiOracleComp.pure o.isSome) hpre (fun o _ => QueryBound.pure _ _)
+    hQ₁ (fun _ => Nat.zero_le _)
+  have hsim := key_sim_attempt_fail_chk_prob_le R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le
+    keySwitch_queries₁_le Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv ser serO
+    T 128 keySwitchBits stmt head hdr hdrO₁ hdrO₂ frame x keySwitch_openSized hT hcbits
+    (fun i => (keySwitchBits_le i).trans (by norm_num)) hatt
+  refine (key_rom_exhaustion_chk_prob_le R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le
+    keySwitch_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128 keySwitchBits stmt head hdr
+    hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre hzk hsim).trans
+    (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
+  rw [add_assoc]
+  refine add_le_add le_rfl ?_
+  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
+      ((2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
+        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
+    search_terms_le (hcb.trans (by norm_num))
+      (show 2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 + nc ≤ 2 ^ 10 by
+        have h4 : Geometry.keySwitch.lanes₀ = 4 := rfl
+        have h3 : Geometry.keySwitch.lanes₁ = 3 := rfl
+        omega)
+  refine (add_le_add (keySwitchAttemptRest_le hsp hsf) hsearch).trans_eq ?_
+  rw [← ENNReal.add_div]
+  norm_num
+
 /-- **Completeness of the retry policy of the hashed prover at the key switch, from a bound on
 one attempt.** If one attempt without searches fails with probability at most
 `pS + keySwitchAttemptRest p` (`hatt`), then in the real game `keySwitchRealGame` the hashed
@@ -227,33 +292,10 @@ theorem keySwitch_rom_exhaustion_prob_le_of
     (keySwitchRealGame fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO Src
         hwords Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
-      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152 := by
-  have hzk := keySwitch_rom_numeric_successOnly_finite_security fq2 Why T stmt head hdr hdrO₁ hdrO₂
-    frame R₀ paths₁ paths₂ ser serO Src hwords Cm M₀ Sat TF hall₀ hser hserO hT hcb hnc hn
-    hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc (q₃ := fun _ => 0) (pre := pre)
-    (post := fun o _ => MultiOracleComp.pure o.isSome) hpre (fun o _ => QueryBound.pure _ _)
-    hQ₁ (fun _ => Nat.zero_le _)
-  have hsim := key_sim_attempt_fail_prob_le R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le
-    keySwitch_queries₁_le Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv ser serO
-    T 128 keySwitchBits stmt head hdr hdrO₁ hdrO₂ frame x keySwitch_openSized hT hcbits
-    (fun i => (keySwitchBits_le i).trans (by norm_num)) hatt
-  refine (key_rom_exhaustion_prob_le R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le
-    keySwitch_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128 keySwitchBits stmt head hdr
-    hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre hzk hsim).trans
-    (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
-  rw [add_assoc]
-  refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.keySwitch.lanes₀ = 4 := rfl
-        have h3 : Geometry.keySwitch.lanes₁ = 3 := rfl
-        omega)
-  refine (add_le_add (keySwitchAttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152 :=
+  keySwitch_rom_exhaustion_prob_le_of_chk (chk := PublicCheck.pruned keySwitchS) fq2 Why T stmt head
+    hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO Src hwords Cm M₀ Sat TF hall₀ hser hserO hT hcb
+    hnc hcbits hn hsp hsf hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hatt hc hpre hQ₁
 
 end KeySwitchExhaust
 

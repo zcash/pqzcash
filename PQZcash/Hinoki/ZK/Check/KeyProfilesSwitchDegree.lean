@@ -1,7 +1,7 @@
 module
 
 public import PQZcash.Hinoki.ZK.KeyProfilesSwitchDegree
-public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
+public import PQZcash.Hinoki.ZK.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchDegree
 
 @[expose] public section
@@ -10,7 +10,7 @@ public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchDegree
 # `KeyProfilesSwitchDegree.lean` for the check of a `PublicCheck`
 
 Declarations of `KeyProfilesSwitchDegree.lean` for the check of a `PublicCheck`
-(`Check/Basic.lean`): `Decoder.goodChk` is in place of `Decoder.good`. The statements of
+(`RecoveryRom.lean`): `Decoder.goodChk` is in place of `Decoder.good`. The statements of
 completeness take a bound `CheckFailsRare` on the test (`Check/GoodProbAssembled.lean`) where the
 originals use the bounds proved for the pruned check. Each docstring names its original. None of
 these is a hiding statement.

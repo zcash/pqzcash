@@ -1,7 +1,7 @@
 module
 
 public import PQZcash.Hinoki.ZK.GoodProbAssembled
-public import PQZcash.Hinoki.ZK.Check.Basic
+public import PQZcash.Hinoki.ZK.RecoveryRom
 
 @[expose] public section
 

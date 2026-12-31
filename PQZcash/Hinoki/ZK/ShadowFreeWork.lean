@@ -381,6 +381,36 @@ local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ h
 set_option quotPrecheck false in
 local notation "𝒲" => stage₁ G K₀ K₁ (R.nh + (ℰ).np) ++ stage₂ G K₀ ++ stage₃ G K₀ K₁
 
+variable [chk : PublicCheck S] in
+/-- `workProver₃_sameRuns_rust` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `workProver₃_sameRuns_rust` is the case
+`PublicCheck.pruned`. -/
+theorem workProver₃_sameRuns_rust_chk (Rl : Rules₃) (st₁ st₂ st₃ : List (WStep Block))
+    (J₁ J₂ J₃ : ℕ) (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
+    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
+    (good : Blake2sView₃ h₁ h₂ → Bool)
+    (hgood : ∀ v, good v = true → stageOk st₃ (stage₃ G K₀ K₁).sum J₃ v.coins₃ = true)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (a a' : Fin (𝒲).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (t₃ s₃ : Fin (stage₃ G K₀ K₁).sum → Block) :
+    SameRuns
+      (workProverChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat Rl paths₁ paths₂ ser serO 𝒦
+        (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) (stage₃ G K₀ K₁) st₁ st₂ st₃ x w)
+      (weaveRules st₁ st₂ st₃
+        (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (stage₁ G K₀ K₁ (R.nh + (ℰ).np))
+          (stage₂ G K₀) (stage₃ G K₀ K₁) x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃)
+      (workProverChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat Rl paths₁ paths₂ ser serO 𝒦
+        (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) (stage₃ G K₀ K₁) st₁ st₂ st₃ x w)
+      (weaveRules st₁ st₂ st₃
+        (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (stage₁ G K₀ K₁ (R.nh + (ℰ).np))
+          (stage₂ G K₀) (stage₃ G K₀ K₁) x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃)
+      good ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) :=
+  sameRuns_weaveProver₃ st₁ st₂ st₃ Rl paths₁ paths₂ J₁ J₂ J₃
+    (sq_loopParts_rust_chk R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv ser serO Src Cm M₀ Sat hq hk x w
+      ω a a' t₂ s₂ t₃ s₃) good hgood
+
 /-- **The hashed prover `workProver₃` of the decoder of the Rust, with searches, has the same
 runs whatever its shadow blocks are.** For `rustDecoder`, `rustCode`, the widths `stage₁`,
 `stage₂`, `stage₃`, the stop rules `stop₂`, `stop₃`, any rules `Rl` of a layout, any schedules
@@ -413,9 +443,9 @@ theorem workProver₃_sameRuns_rust (Rl : Rules₃) (st₁ st₂ st₃ : List (W
         (sqRules₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (stage₁ G K₀ K₁ (R.nh + (ℰ).np))
           (stage₂ G K₀) (stage₃ G K₀ K₁) x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃)
       good ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) :=
-  sameRuns_weaveProver₃ st₁ st₂ st₃ Rl paths₁ paths₂ J₁ J₂ J₃
-    (sq_loopParts_rust R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv ser serO Src Cm M₀ Sat hq hk x w
-      ω a a' t₂ s₂ t₃ s₃) good hgood
+  workProver₃_sameRuns_rust_chk (chk := PublicCheck.pruned S) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D
+    piv paths₁ paths₂ ser serO Src Rl st₁ st₂ st₃ J₁ J₂ J₃ Cm M₀ Sat hq hk x w good hgood ω a a' t₂
+    s₂ t₃ s₃
 
 end SameRuns
 

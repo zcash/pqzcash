@@ -397,7 +397,7 @@ theorem recovery_model_rom_shape_work_run_successOnly_finite_security (R : Rules
           d₃ K₁ K₂ K₃ x) pre post)
       (blake2sSaltSeedBound h₁ h₂ c q₁ q₃ +
         blake2sOpenWorkBound h₁ h₂ (ws₁.sum + K₁) (ws₂.sum + K₂) (ws₃.sum + K₃) c q₁ q₃ 0) := by
-  unfold workProver₃ workLoopProver₃ at hS ⊢
+  unfold workProver₃ workProverChk₃ workLoopProver₃ at hS ⊢
   exact blake2s_shape_weave_seeded_open_run_forget_error_bound st₁ st₂ st₃ R R paths₁ paths₂ _ _
     _ _ _ _ _ (sqRules₃ E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃) K₁ K₂ K₃ hS c _
     (sqSimView₃ E Why D piv ser serO ws₁ ws₂ ws₃ (wideSlices E Why D hK) d₂ d₃ x)

@@ -190,7 +190,7 @@ theorem recovery_model_rom_full_work_run_successOnly_finite_security (L : WorkCh
         (sqRules₃ E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃) K₁ K₂ K₃)
       L.rootOf blockSeed seedQuery SeedKVal (fun _ bs => L.seed₁ bs)
       (fun _ _ bs => L.seed₂ bs) (fun _ _ _ bs => L.seed₃ bs) := by
-    unfold workProver₃ workLoopProver₃
+    unfold workProver₃ workProverChk₃ workLoopProver₃
     exact WorkChainLayout.openShape_weave paths₁ paths₂ _ _ _ _ _ _ _ hL _ K₁ K₂ K₃ hN₁ hN₂
       hN₃ (fun _ _ => length_optSer_lt hser _) (fun _ _ _ => length_optSer_lt hser _)
       (fun _ _ _ _ => length_headMsg_lt _ _ _ (fun _ _ => length_optSer_lt hser _)

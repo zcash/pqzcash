@@ -195,8 +195,16 @@ theorem keyChallenges_grpAt (hA₁ : ws₁ = stage₁ G K₀ K₁ (R₀.withPoin
 local notation "𝔓" => workProver₃ (P := P) ℰ Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO 𝒦
   ws₁ ws₂ ws₃ st₁ st₂ st₃ x w
 
+/-- The prover with searches of the endpoints, for the check of a `PublicCheck`. -/
+local notation "𝔓ₖ" => workProverChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO 𝒦
+  ws₁ ws₂ ws₃ st₁ st₂ st₃ x w
+
 /-- The rules of an attempt of the endpoints. -/
 local notation "𝔖" => weaveRules st₁ st₂ st₃ (sqRules₃ (P := P) ℰ Why D piv Src Cm M₀ Sat ws₁
+  ws₂ ws₃ x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃
+
+/-- The rules of an attempt of the endpoints, for the check of a `PublicCheck`. -/
+local notation "𝔖ₖ" => weaveRules st₁ st₂ st₃ (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat ws₁
   ws₂ ws₃ x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃
 
 set_option quotPrecheck false in
@@ -209,36 +217,24 @@ set_option quotPrecheck false in
 local notation "𝔪" => (prodLaw (tapes (ℰ).laws (schedule p)).prover
   (uniform (S.PadIdx → F128))).map fun ω => ((ω, default), default, default)
 
-/-- **A closed plain column of the first tree is hard to guess from the view of the hashed prover
-at a key opening.** For the hashed prover with searches `workProver₃` at the arguments of the
-endpoints of `KeyOpeningRomPlain.lean` (any geometry, placement, data layout, pivots, rules `R` and
-step lists), seen through a prover `P'` of any format `F'` with its view and its columns of the
-first tree (`hview`, `hrows`), the rules, the public test and the law of the state of
-`keyPlainRealGame`: a cache drawn from a law that reads only the view, with at most `qK ℓ` leaf
-entries on the views that pass, holds the leaf input of a plain column that the view leaves closed
-with probability at most `qK ℓ · 2 ^ h₁ · 2 ^ (pins + deep₀ 0) · |F128| ^ -(2 ^ (lanes₀ - 1))`.
-
-It is `plainColumnGuess_of_view` with the factorization of `PlainColumnWork.lean`, the leaf bound
-`roundsProver_leaf_guess_prob_le` for each value of the prover's tape and the tapes of the
-oracle, and the average over the hit coins (`hitCoins_regroup_uniform`, `expect_coinHits_le`).
-Conditional on `hC` (a column that the format leaves closed is not opened by the view) and `hleaf`
-(the leaf input determines the column), which are facts of the format, on `L`, `hh₁`, `hkw` and
-`hq`, which hold at each key, and on `hA₁`, `hA₂`, `hA₃`: the widths are those of the
-endpoints. -/
-theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ Out : Type}
+variable [chk : PublicCheck S] in
+/-- `key_plainColumnGuess` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `key_plainColumnGuess` is the case
+`PublicCheck.pruned`. -/
+theorem key_plainColumnGuess_chk {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ Out : Type}
     {F' : FSFormat₃ blake2s .transcript ℓ Salt (List F128) (Blake2sView₃ h₁ h₂) Tr₁ Tr₂ R₁ R₂ Out
       (2 ^ h₁) (2 ^ h₂)}
     (P' : FSProver₃ F' (((ProverTape (sorts Fp Fq2) (kind p) (schedule p) ×
       (S.PadIdx → F128)) × (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) ×
         (Fin ws₂.sum → Block) × (Fin ws₃.sum → Block)))
-    (hview : P'.view = (𝔓).view) (hrows : P'.rows₁ = (𝔓).rows₁)
+    (hview : P'.view = (𝔓ₖ).view) (hrows : P'.rows₁ = (𝔓ₖ).rows₁)
     (hC : ∀ v j, j ∉ plainOpened F' v → Fin.castAdd (2 ^ h₂) j ∉ v.opened₁)
     (leaf₀ : List F128 → blake2s.domain ℓ) (hleaf : Function.Injective leaf₀)
     (L : LeafRoom G S) (hh₁ : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
     (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k) (hq : 0 < G.queries₁)
     (hA₁ : ws₁ = stage₁ G K₀ K₁ (R₀.withPoints.nh + (ℰ).np)) (hA₂ : ws₂ = stage₂ G K₀)
     (hA₃ : ws₃ = stage₃ G K₀ K₁) (qK : Blake2sOracle → ℕ) :
-    PlainColumnGuess leaf₀ P' 𝔖 𝔤 𝔪 qK (qK ℓ * ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
+    PlainColumnGuess leaf₀ P' 𝔖ₖ 𝔤 𝔪 qK (qK ℓ * ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
       ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) := by
   classical
   have hK₀ : K₀ ≤ k := by
@@ -262,7 +258,7 @@ theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ O
     rw [hA₂]
     rfl
   -- The view of `P'` is the view of the hashed prover.
-  have hopen : openViewOf P' 𝔖 = openViewOf 𝔓 𝔖 := by
+  have hopen : openViewOf P' 𝔖ₖ = openViewOf 𝔓ₖ 𝔖ₖ := by
     funext ω b
     unfold openViewOf
     rw [hview]
@@ -283,16 +279,16 @@ theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ O
     fun θ j => ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ (2 ^ (G.lanes₀ - 1) -
       coinHits (𝔯 θ.2.1) k₀
         (bitsPoint Novel.beta128 j))
-  have hmain := plainColumnGuess_of_view leaf₀ hleaf P' 𝔖 𝔤 𝔪 qK θlaw
+  have hmain := plainColumnGuess_of_view leaf₀ hleaf P' 𝔖ₖ 𝔤 𝔪 qK θlaw
     (uniform (S.PadIdx → F128))
     (fun θ pd => ((((θ.1, pd), default), default, default), mergeTapes₃ st₁ st₂ st₃ θ.2.1 θ.2.2))
-    (fun θ pd => ((wideLayout ℰ Why D piv Src Cm M₀ Sat).prover x w).view (θ.1, pd)
+    (fun θ pd => ((wideLayoutChk ℰ Why D piv Src Cm M₀ Sat).prover x w).view (θ.1, pd)
       (𝔨 θ.2.1))
     (fun θ r => ((forgetView (romGood₃ h₁ h₂) (stageView (blake2sStageView (h₁ := h₁) (h₂ := h₂)
         (optSer ser) (optSer serO) (sqOpened₁ ℰ 𝒦 ws₁ ws₂ x)
         (fun _ _ _ z => lastOpenedOf 𝒦 (firstLeaf h₁ h₂) z)
         (fun _ _ _ z => columnOfView (wideSlices ℰ Why D hK) z)) ws₁.sum ws₂.sum
-        (Rounds.splitView ((wideLayout ℰ Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)
+        (Rounds.splitView ((wideLayoutChk ℰ Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃)
           r))).map (compressView (stop₂ G h₁) (stop₃ G K₀ K₁ h₂))).bind
         (weaveView st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum
           (List.ofFn θ.2.2.1, List.ofFn θ.2.2.2.1, List.ofFn θ.2.2.2.2)))
@@ -314,14 +310,14 @@ theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ O
   case hfac =>
     intro θ pd
     rw [hopen]
-    exact workProver₃_forget_view ℰ Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
+    exact workProver₃_forget_view_chk ℰ Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
       ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hk hws₁ hws₂ (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)
       (θ.1, pd) default default default θ.2.1 θ.2.2
   case hcl =>
     intro θ pd j hg hj
     have hc := hC _ j hj
     rw [hopen] at hg hc
-    have hv := workProver₃_opened₁ ℰ Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
+    have hv := workProver₃_opened₁_chk ℰ Why D piv Src Cm M₀ Sat paths₁ paths₂ ser serO ws₁ ws₂
       ws₃ x w R st₁ st₂ st₃ hK hpos hsq hq hws₁ hws₂ (stop₂ G h₁)
       (stop₃ G K₀ K₁ h₂) (θ.1, pd) default default default θ.2.1 θ.2.2 _
       (by unfold forgetView; rw [ite_eq_left hg])
@@ -361,7 +357,7 @@ theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ O
       (Γ := game (tableModel P Cm Src M₀) (replay (Why := Why) P (withPointsHeader header G.pins))
         (schedule p))
       (Pr := (ℰ).rounds (Why := Why) (tableModel P Cm Src M₀)) (D := D) (F := (ℰ).frame) piv
-      (blindSq p P.witnessWords) ((ℰ).good (Why := Why) D) Novel.beta128
+      (blindSq p P.witnessWords) ((ℰ).goodChk (Why := Why) D) Novel.beta128
       linearIndependent_beta128 L.cube_first k₀ hk₀ (L.room k₀ hk₀) L.size
       (groupFrame_inRounds _ _ _) 𝒦 (fun j => bitsPoint Novel.beta128 j)
       (rustCode_ev₀ Novel.beta128 h₁ h₂ K₀ K₁ hq₀ hq₁) x w θ.1 f
@@ -398,6 +394,41 @@ theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ O
           expect_coinHits_le θlaw (fun θ => 𝔯 θ.2.1) k₀
             hunif _ _)
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+/-- **A closed plain column of the first tree is hard to guess from the view of the hashed prover
+at a key opening.** For the hashed prover with searches `workProver₃` at the arguments of the
+endpoints of `KeyOpeningRomPlain.lean` (any geometry, placement, data layout, pivots, rules `R` and
+step lists), seen through a prover `P'` of any format `F'` with its view and its columns of the
+first tree (`hview`, `hrows`), the rules, the public test and the law of the state of
+`keyPlainRealGame`: a cache drawn from a law that reads only the view, with at most `qK ℓ` leaf
+entries on the views that pass, holds the leaf input of a plain column that the view leaves closed
+with probability at most `qK ℓ · 2 ^ h₁ · 2 ^ (pins + deep₀ 0) · |F128| ^ -(2 ^ (lanes₀ - 1))`.
+
+It is `plainColumnGuess_of_view` with the factorization of `PlainColumnWork.lean`, the leaf bound
+`roundsProver_leaf_guess_prob_le` for each value of the prover's tape and the tapes of the
+oracle, and the average over the hit coins (`hitCoins_regroup_uniform`, `expect_coinHits_le`).
+Conditional on `hC` (a column that the format leaves closed is not opened by the view) and `hleaf`
+(the leaf input determines the column), which are facts of the format, on `L`, `hh₁`, `hkw` and
+`hq`, which hold at each key, and on `hA₁`, `hA₂`, `hA₃`: the widths are those of the
+endpoints. -/
+theorem key_plainColumnGuess {ℓ : Blake2sOracle} {Salt Tr₁ Tr₂ R₁ R₂ Out : Type}
+    {F' : FSFormat₃ blake2s .transcript ℓ Salt (List F128) (Blake2sView₃ h₁ h₂) Tr₁ Tr₂ R₁ R₂ Out
+      (2 ^ h₁) (2 ^ h₂)}
+    (P' : FSProver₃ F' (((ProverTape (sorts Fp Fq2) (kind p) (schedule p) ×
+      (S.PadIdx → F128)) × (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) ×
+        (Fin ws₂.sum → Block) × (Fin ws₃.sum → Block)))
+    (hview : P'.view = (𝔓).view) (hrows : P'.rows₁ = (𝔓).rows₁)
+    (hC : ∀ v j, j ∉ plainOpened F' v → Fin.castAdd (2 ^ h₂) j ∉ v.opened₁)
+    (leaf₀ : List F128 → blake2s.domain ℓ) (hleaf : Function.Injective leaf₀)
+    (L : LeafRoom G S) (hh₁ : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
+    (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k) (hq : 0 < G.queries₁)
+    (hA₁ : ws₁ = stage₁ G K₀ K₁ (R₀.withPoints.nh + (ℰ).np)) (hA₂ : ws₂ = stage₂ G K₀)
+    (hA₃ : ws₃ = stage₃ G K₀ K₁) (qK : Blake2sOracle → ℕ) :
+    PlainColumnGuess leaf₀ P' 𝔖 𝔤 𝔪 qK (qK ℓ * ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) :=
+  key_plainColumnGuess_chk (chk := PublicCheck.pruned S) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv
+    paths₁ paths₂ ser serO Src Cm M₀ Sat R st₁ st₂ st₃ J₁ J₂ J₃ x w ws₁ ws₂ ws₃ P' hview hrows hC
+    leaf₀ hleaf L hh₁ k₀ hk₀ hkw hq hA₁ hA₂ hA₃ qK
 
 end Key
 

@@ -12,7 +12,7 @@ public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
 `Release.lean` compares one publication to the simulator of the game that runs the pruned rank
 test, and charges every rejection of that test: `101 / 10 ^ 6` for JoinSplit2 and
 `2601 / 10 ^ 4` for the key switch authorization. This file does the same against the reference
-game of a `PublicCheck` (`Check/Basic.lean`). For `PublicCheck.exact` that game rejects only
+game of a `PublicCheck` (`RecoveryRom.lean`). For `PublicCheck.exact` that game rejects only
 when the pads fail to cover the data, when a coin of `H0` is zero, or when a step of the model
 prover stops.
 

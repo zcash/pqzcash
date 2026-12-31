@@ -129,7 +129,7 @@ theorem exists_pm_sqSimView₃_isSome (x : Unit) :
   obtain ⟨ρ, hρ⟩ := exists_simAttempt_isSome_of_lt_one (P := 𝒫) ℰ Why 𝒟 (nvPiv 45)
     ((ℋ).model 𝒫) PallasRunMini.Sat x (pm_romFailProb_lt_one basis g dual rho x)
   refine ⟨ρ, ?_⟩
-  unfold sqSimView₃
+  unfold sqSimView₃ sqSimViewChk₃
   rw [Option.isSome_map, Option.isSome_map]
   exact hρ
 

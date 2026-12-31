@@ -55,6 +55,25 @@ section Simulator
 
 variable {Kc}
 
+variable [chk : PublicCheck S] in
+/-- `recovery_work_sim_fail_prob_le` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `recovery_work_sim_fail_prob_le` is the case
+`PublicCheck.pruned`. -/
+theorem recovery_work_sim_fail_chk_prob_le
+    (Rd : ColumnReader Kc E.frame fun pub => D.extend ((replay (Why := Why) P header).query pub))
+    (d₂ d₃ : List Block → Bool) (K₁ K₂ K₃ : ℕ) (x : Stmt) (hn₁ : coinCount st₁ = ws₁.sum)
+    (hn₂ : coinCount st₂ = ws₂.sum) (hn₃ : coinCount st₃ = ws₃.sum)
+    (hK₁ : searchBlocks st₁ ≤ K₁) (hK₂ : searchBlocks st₂ ≤ K₂)
+    (hK₃ : searchBlocks st₃ ≤ K₃) :
+    ((uniform (SimRand S E × Tapes₃ Block K₁ K₂ K₃)).map
+        (workSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ st₁ st₂ st₃ Rd d₂ d₃ K₁ K₂ K₃
+          x)).toOuterMeasure {none} ≤
+      ((uniform (SimRand S E)).map
+        (sqSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x)).toOuterMeasure {none} +
+        (overflowBound st₁ + (overflowBound st₂ + overflowBound st₃)) :=
+  weaveSim_fail_prob_le st₁ st₂ st₃ hn₁ hn₂ hn₃ K₁ K₂ K₃ hK₁ hK₂ hK₃
+    (sqSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x)
+
 /-- **The simulator of Recovery with searches returns no view with the probability of the
 simulator without them, plus that of a search at its cap.** `weaveSim_fail_prob_le` for
 `workSimView₃` and `sqSimView₃`, for any column reader. Conditional on `hn₁`, `hn₂`, `hn₃`, the
@@ -72,8 +91,8 @@ theorem recovery_work_sim_fail_prob_le
       ((uniform (SimRand S E)).map
         (sqSimView₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x)).toOuterMeasure {none} +
         (overflowBound st₁ + (overflowBound st₂ + overflowBound st₃)) :=
-  weaveSim_fail_prob_le st₁ st₂ st₃ hn₁ hn₂ hn₃ K₁ K₂ K₃ hK₁ hK₂ hK₃
-    (sqSimView₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x)
+  recovery_work_sim_fail_chk_prob_le (chk := PublicCheck.pruned S) E Why D piv ser serO ws₁ ws₂ ws₃
+    st₁ st₂ st₃ Rd d₂ d₃ K₁ K₂ K₃ x hn₁ hn₂ hn₃ hK₁ hK₂ hK₃
 
 end Simulator
 

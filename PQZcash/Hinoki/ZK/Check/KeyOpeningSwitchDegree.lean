@@ -8,7 +8,7 @@ public import PQZcash.Hinoki.ZK.Check.KeyOpeningSwitchRom
 /-!
 # `KeyOpeningSwitchDegree.lean` for the check of a `PublicCheck`
 
-Declarations of `KeyOpeningSwitchDegree.lean` for the check of a `PublicCheck` (`Check/Basic.lean`):
+Declarations of `KeyOpeningSwitchDegree.lean` for the check of a `PublicCheck` (`RecoveryRom.lean`):
 `Decoder.goodChk` is in place of `Decoder.good`. The statements of completeness take a bound
 `CheckFailsRare` on the test (`Check/GoodProbAssembled.lean`) where the originals use the bounds
 proved for the pruned check. Each docstring names its original. None of these is a hiding statement.

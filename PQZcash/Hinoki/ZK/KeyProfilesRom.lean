@@ -556,6 +556,18 @@ variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (frame : List UInt8 → List (List UInt8))
 
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2ProfileRealGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `joinSplit2ProfileRealGame` is the case `PublicCheck.pruned`
+(`joinSplit2ProfileRealGameChk_pruned`). -/
+noncomputable def joinSplit2ProfileRealGameChk (Satisfies : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  joinSplit2PallasRealGameChk (Fp := PallasBaseField) (p := Profile.joinSplit2 slackBits) R₀ fq2
+    Why joinSplit2Addresses 30047 7 coord basis dual rho g 37 data pallasCanon 20 13 slots
+    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO joinSplit2Sites stmt head hdr
+    hdrO₁ hdrO₂ frame Satisfies (joinSplit2_dataBlocks slackBits) x w c pre post
+
 /-- **The real game of IronwoodJoinSplit with two inputs.** `joinSplit2PallasRealGame` at the
 profile `Profile.joinSplit2`, the pad addresses `joinSplit2Addresses`, `30047` witness words of `2 ^
 7` bits, 37 data columns, limbs of 13 digits of 20 bits, the Pallas base field and the step sites
@@ -568,14 +580,99 @@ noncomputable def joinSplit2ProfileRealGame (Satisfies : Stmt → Wit → Prop) 
     limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO joinSplit2Sites stmt head hdr
     hdrO₁ hdrO₂ frame Satisfies (joinSplit2_dataBlocks slackBits) x w c pre post
 
+/-- At the pruned check, `joinSplit2ProfileRealGameChk` is `joinSplit2ProfileRealGame`. -/
+theorem joinSplit2ProfileRealGameChk_pruned (Satisfies : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    joinSplit2ProfileRealGameChk (chk := PublicCheck.pruned joinSplit2S) slackBits R₀ fq2 Why coord
+        basis dual rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO
+        stmt head hdr hdrO₁ hdrO₂ frame Satisfies x w c pre post =
+      joinSplit2ProfileRealGame slackBits R₀ fq2 Why coord basis dual rho g data slots limbs gate
+        circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
+        Satisfies x w c pre post :=
+  rfl
+
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2ProfileSimGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `joinSplit2ProfileSimGame` is the case `PublicCheck.pruned`. -/
+noncomputable def joinSplit2ProfileSimGameChk (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  joinSplit2PallasSimGameChk (Fp := PallasBaseField) (p := Profile.joinSplit2 slackBits) R₀ fq2
+    Why joinSplit2Addresses 30047 7 coord basis dual rho g 37 data pallasCanon 20 13 slots
+    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO joinSplit2Sites stmt head hdr
+    hdrO₁ hdrO₂ frame (joinSplit2_dataBlocks slackBits) x c pre post
+
 /-- **The simulated game of IronwoodJoinSplit with two inputs.** `joinSplit2PallasSimGame` at the
 same choices. Neither a witness nor the relation `Satisfies` is an argument. -/
 noncomputable def joinSplit2ProfileSimGame (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
     (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
-  joinSplit2PallasSimGame (Fp := PallasBaseField) (p := Profile.joinSplit2 slackBits) R₀ fq2
-    Why joinSplit2Addresses 30047 7 coord basis dual rho g 37 data pallasCanon 20 13 slots
+  joinSplit2ProfileSimGameChk (chk := PublicCheck.pruned joinSplit2S) slackBits R₀ fq2 Why coord
+    basis dual rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt
+    head hdr hdrO₁ hdrO₂ frame x c pre post
+
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2_profile_rom_finite_security` for the check of a `PublicCheck`: the same statement
+with `Decoder.goodChk` in place of `Decoder.good`. `joinSplit2_profile_rom_finite_security` is the
+case `PublicCheck.pruned`. -/
+theorem joinSplit2_profile_rom_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (D : DualBasis 128 coord basis dual rho)
+    (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + 13 ≤ 25)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ 20)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ 20 - 1) ^ 2 < 2 ^ 58)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ 37 * 2 ^ 16)
+    (hshape : ∀ cx, (circuit cx).WellFormed 21)
+    (hread : ∀ cx, (circuit cx).Below 3792256)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
+        (Fin Geometry.joinSplit2.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ 22) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
+        (Fin Geometry.joinSplit2.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin 15 → PallasBaseField,
+        gateSum [2, 3, 4, 5, 3] 15
+            ((gate cx e).table slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    (hn : R₀.nh + 716 ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (joinSplit2ProfileRealGameChk slackBits R₀ fq2 Why coord basis dual rho g data slots limbs
+        gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
+        Satisfies x w c pre post)
+      (joinSplit2ProfileSimGameChk slackBits R₀ fq2 Why coord basis dual rho g data slots limbs
+        gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame x
+        c pre post)
+      (1 / 2 ^ 149) := by
+  have hread' : ∀ cx, (circuit cx).Below joinSplit2Addresses.firstBit := by
+    rw [joinSplit2Addresses_starts.1]
+    exact hread
+  have hn' : R₀.nh + nRounds (kind (Profile.joinSplit2 slackBits)) rustCnt
+      (schedule (Profile.joinSplit2 slackBits)) ≤ 2 ^ 16 := by
+    rw [joinSplit2_nRounds]
+    exact hn
+  exact joinSplit2_pallas_rom_numeric_successOnly_chk_finite_security
+    (Fp := PallasBaseField) (p := Profile.joinSplit2 slackBits) R₀ fq2 Why
+    joinSplit2Addresses 30047 7 coord basis dual rho g 37 data pallasCanon 20 13 slots
     limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO joinSplit2Sites stmt head hdr
-    hdrO₁ hdrO₂ frame (joinSplit2_dataBlocks slackBits) x c pre post
+    hdrO₁ hdrO₂ frame (joinSplit2_dataWords slackBits) (joinSplit2_keyNumbers slackBits) D
+    (show 2 ^ 7 ≤ 128 by norm_num) (show 7 ≤ 22 by norm_num) joinSplit2_end_le
+    (by decide +kernel) hslot hpos hwidth hlen hlimb hshape hread' hcirc hrel hall₀ hser hserO
+    (joinSplit2Sites_sized slackBits) joinSplit2CompactBits_length hn' hstmt hhead hhdr hhdrO₁
+    hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
 
 /-- **Zero knowledge of the designed prover at the profile of IronwoodJoinSplit with two inputs: the
 real and the simulated game are within `1 / 2 ^ 149`**, for at most `2 ^ 10` attempts and `2 ^ 64`
@@ -636,23 +733,11 @@ theorem joinSplit2_profile_rom_finite_security
       (joinSplit2ProfileSimGame slackBits R₀ fq2 Why coord basis dual rho g data slots limbs
         gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame x
         c pre post)
-      (1 / 2 ^ 149) := by
-  have hread' : ∀ cx, (circuit cx).Below joinSplit2Addresses.firstBit := by
-    rw [joinSplit2Addresses_starts.1]
-    exact hread
-  have hn' : R₀.nh + nRounds (kind (Profile.joinSplit2 slackBits)) rustCnt
-      (schedule (Profile.joinSplit2 slackBits)) ≤ 2 ^ 16 := by
-    rw [joinSplit2_nRounds]
-    exact hn
-  exact joinSplit2_pallas_rom_numeric_successOnly_finite_security
-    (Fp := PallasBaseField) (p := Profile.joinSplit2 slackBits) R₀ fq2 Why
-    joinSplit2Addresses 30047 7 coord basis dual rho g 37 data pallasCanon 20 13 slots
-    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO joinSplit2Sites stmt head hdr
-    hdrO₁ hdrO₂ frame (joinSplit2_dataWords slackBits) (joinSplit2_keyNumbers slackBits) D
-    (show 2 ^ 7 ≤ 128 by norm_num) (show 7 ≤ 22 by norm_num) joinSplit2_end_le
-    (by decide +kernel) hslot hpos hwidth hlen hlimb hshape hread' hcirc hrel hall₀ hser hserO
-    (joinSplit2Sites_sized slackBits) joinSplit2CompactBits_length hn' hstmt hhead hhdr hhdrO₁
-    hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
+      (1 / 2 ^ 149) :=
+  joinSplit2_profile_rom_chk_finite_security (chk := PublicCheck.pruned joinSplit2S) slackBits R₀
+    fq2 Why coord basis dual rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
+    ser serO stmt head hdr hdrO₁ hdrO₂ frame D hslot hpos hwidth hlen hlimb hshape hread hcirc hrel
+    hall₀ hser hserO hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
 
 /-- **Completeness of the retry policy at the profile of IronwoodJoinSplit with two inputs: the
 hashed prover with `c ≤ 2 ^ 10` attempts gives the observer no proof with probability at most `(101
@@ -1507,6 +1592,18 @@ variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (frame : List UInt8 → List (List UInt8))
 
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitchKeyProfileRealGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `keySwitchKeyProfileRealGame` is the case `PublicCheck.pruned`
+(`keySwitchKeyProfileRealGameChk_pruned`). -/
+noncomputable def keySwitchKeyProfileRealGameChk (Satisfies : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keySwitchPallasRealGameChk (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2
+    Why keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
+    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeySites stmt head hdr
+    hdrO₁ hdrO₂ frame Satisfies (keySwitchKey_words_le slackBits) x w c pre post
+
 /-- **The real game of the key switch authorization.** `keySwitchPallasRealGame` at the profile
 `Profile.keySwitchKey`, the pad addresses `keySwitchKeyAddresses`, `2941` witness words of `2 ^ 7`
 bits, 16 data columns, limbs of 13 digits of 20 bits, the Pallas base field and the step sites
@@ -1520,14 +1617,99 @@ noncomputable def keySwitchKeyProfileRealGame (Satisfies : Stmt → Wit → Prop
     limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeySites stmt head hdr
     hdrO₁ hdrO₂ frame Satisfies (keySwitchKey_words_le slackBits) x w c pre post
 
+/-- At the pruned check, `keySwitchKeyProfileRealGameChk` is `keySwitchKeyProfileRealGame`. -/
+theorem keySwitchKeyProfileRealGameChk_pruned (Satisfies : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    keySwitchKeyProfileRealGameChk (chk := PublicCheck.pruned keySwitchS) slackBits R₀ fq2 Why coord
+        basis dual rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO
+        stmt head hdr hdrO₁ hdrO₂ frame Satisfies x w c pre post =
+      keySwitchKeyProfileRealGame slackBits R₀ fq2 Why coord basis dual rho g data slots limbs gate
+        circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
+        Satisfies x w c pre post :=
+  rfl
+
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitchKeyProfileSimGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `keySwitchKeyProfileSimGame` is the case `PublicCheck.pruned`. -/
+noncomputable def keySwitchKeyProfileSimGameChk (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keySwitchPallasSimGameChk (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2
+    Why keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
+    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeySites stmt head hdr
+    hdrO₁ hdrO₂ frame (keySwitchKey_words_le slackBits) x c pre post
+
 /-- **The simulated game of the key switch authorization.** `keySwitchPallasSimGame` at the same
 choices. Neither a witness nor the relation `Satisfies` is an argument. -/
 noncomputable def keySwitchKeyProfileSimGame (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
     (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
-  keySwitchPallasSimGame (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2
-    Why keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
+  keySwitchKeyProfileSimGameChk (chk := PublicCheck.pruned keySwitchS) slackBits R₀ fq2 Why coord
+    basis dual rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt
+    head hdr hdrO₁ hdrO₂ frame x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitchKey_profile_rom_finite_security` for the check of a `PublicCheck`: the same statement
+with `Decoder.goodChk` in place of `Decoder.good`. `keySwitchKey_profile_rom_finite_security` is the
+case `PublicCheck.pruned`. -/
+theorem keySwitchKey_profile_rom_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (D : DualBasis 128 coord basis dual rho)
+    (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + 13 ≤ 25)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ 20)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ 20 - 1) ^ 2 < 2 ^ 55)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ 16 * 2 ^ 14)
+    (hshape : ∀ cx, (circuit cx).WellFormed 17)
+    (hread : ∀ cx, (circuit cx).Below 357248)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ 20) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin 11 → PallasBaseField,
+        gateSum [2] 11
+            ((gate cx e).table slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    (hn : R₀.nh + 614 ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchKeyProfileRealGameChk slackBits R₀ fq2 Why coord basis dual rho g data slots limbs
+        gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
+        Satisfies x w c pre post)
+      (keySwitchKeyProfileSimGameChk slackBits R₀ fq2 Why coord basis dual rho g data slots limbs
+        gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame x
+        c pre post)
+      (1 / 2 ^ 152) := by
+  have hread' : ∀ cx, (circuit cx).Below keySwitchKeyAddresses.firstBit := by
+    rw [keySwitchKeyAddresses_starts.1]
+    exact hread
+  have hn' : R₀.nh + nRounds (kind (Profile.keySwitchKey slackBits)) rustCnt
+      (schedule (Profile.keySwitchKey slackBits)) ≤ 2 ^ 16 := by
+    rw [keySwitchKey_nRounds]
+    exact hn
+  exact keySwitchKey_pallas_rom_numeric_successOnly_chk_finite_security
+    (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2 Why
+    keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
     limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeySites stmt head hdr
-    hdrO₁ hdrO₂ frame (keySwitchKey_words_le slackBits) x c pre post
+    hdrO₁ hdrO₂ frame (keySwitchKey_dataWords slackBits) (keySwitchKey_keyNumbers slackBits) D
+    (show 2 ^ 7 ≤ 128 by norm_num) (show 7 ≤ 20 by norm_num) keySwitchKey_end_le
+    (by decide +kernel) hslot hpos hwidth hlen hlimb hshape hread' hcirc hrel hall₀ hser hserO
+    (keySwitchKeySites_sized slackBits) keySwitchKeyCompactBits_length hn' hstmt hhead hhdr hhdrO₁
+    hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
 
 /-- **Zero knowledge of the designed prover at the profile of the key switch authorization: the real
 and the simulated game are within `1 / 2 ^ 152`**, for at most `2 ^ 10` attempts and `2 ^ 64`
@@ -1606,23 +1788,11 @@ theorem keySwitchKey_profile_rom_finite_security
       (keySwitchKeyProfileSimGame slackBits R₀ fq2 Why coord basis dual rho g data slots limbs
         gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame x
         c pre post)
-      (1 / 2 ^ 152) := by
-  have hread' : ∀ cx, (circuit cx).Below keySwitchKeyAddresses.firstBit := by
-    rw [keySwitchKeyAddresses_starts.1]
-    exact hread
-  have hn' : R₀.nh + nRounds (kind (Profile.keySwitchKey slackBits)) rustCnt
-      (schedule (Profile.keySwitchKey slackBits)) ≤ 2 ^ 16 := by
-    rw [keySwitchKey_nRounds]
-    exact hn
-  exact keySwitchKey_pallas_rom_numeric_successOnly_finite_security
-    (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2 Why
-    keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
-    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeySites stmt head hdr
-    hdrO₁ hdrO₂ frame (keySwitchKey_dataWords slackBits) (keySwitchKey_keyNumbers slackBits) D
-    (show 2 ^ 7 ≤ 128 by norm_num) (show 7 ≤ 20 by norm_num) keySwitchKey_end_le
-    (by decide +kernel) hslot hpos hwidth hlen hlimb hshape hread' hcirc hrel hall₀ hser hserO
-    (keySwitchKeySites_sized slackBits) keySwitchKeyCompactBits_length hn' hstmt hhead hhdr hhdrO₁
-    hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
+      (1 / 2 ^ 152) :=
+  keySwitchKey_profile_rom_chk_finite_security (chk := PublicCheck.pruned keySwitchS) slackBits R₀
+    fq2 Why coord basis dual rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
+    ser serO stmt head hdr hdrO₁ hdrO₂ frame D hslot hpos hwidth hlen hlimb hshape hread hcirc hrel
+    hall₀ hser hserO hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
 
 end KeySwitchKey
 

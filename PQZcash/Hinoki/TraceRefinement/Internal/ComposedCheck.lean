@@ -9,7 +9,7 @@ public import PQZcash.Hinoki.ZK.Check.ReleaseRustOrder
 
 `Composed.lean` composes `agrees_of_publications` with the release bounds of the reference game
 that runs the pruned check. This file does the same for the reference game of a `PublicCheck`
-(`Check/Basic.lean`), for JoinSplit2 at the Rust's Pallas pad order (`joinSplit2RustOrder`) and
+(`RecoveryRom.lean`), for JoinSplit2 at the Rust's Pallas pad order (`joinSplit2RustOrder`) and
 for the key switch authorization, whose Rust order is the order of the draws.
 
 ## Objects

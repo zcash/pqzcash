@@ -642,6 +642,19 @@ variable
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (frame : List UInt8 → List (List UInt8))
 
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2PallasRealGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `joinSplit2PallasRealGame` is the case `PublicCheck.pruned`
+(`joinSplit2PallasRealGameChk_pruned`). -/
+noncomputable def joinSplit2PallasRealGameChk (Satisfies : Stmt → Wit → Prop)
+    (hblocks : (dataWords p words + 127) / 128 = 242) (x : Stmt) (w : Wit) (c : ℕ)
+    (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    PMF (Option γ) :=
+  joinSplit2RealGameChk (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
+      𝒮
+    hblocks
+    (Bridge.rows 𝒫 𝔅).committed ((Bridge.rows 𝒫 𝔅).model 𝒫) Satisfies x w c pre post
+
 /-- **The real game at IronwoodJoinSplit with two inputs, for the prover built at pad addresses.**
 `joinSplit2RealGame` (`KeyOpeningRomPlain.lean`) for the compiled relation, the source of the
 tables, the committed rows and the prover model of the model of the Pallas side at the addresses
@@ -655,6 +668,30 @@ noncomputable def joinSplit2PallasRealGame (Satisfies : Stmt → Wit → Prop)
     hblocks
     (Bridge.rows 𝒫 𝔅).committed ((Bridge.rows 𝒫 𝔅).model 𝒫) Satisfies x w c pre post
 
+/-- At the pruned check, `joinSplit2PallasRealGameChk` is `joinSplit2PallasRealGame`. -/
+theorem joinSplit2PallasRealGameChk_pruned (Satisfies : Stmt → Wit → Prop)
+    (hblocks : (dataWords p words + 127) / 128 = 242) (x : Stmt) (w : Wit) (c : ℕ)
+    (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    joinSplit2PallasRealGameChk (chk := PublicCheck.pruned joinSplit2S) R₀ fq2 Why Ad words
+        packingLog coord basis dual rho g active data C limbBits digits slots limbs gate circuit
+        gateWeight bindWeight paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame Satisfies
+        hblocks x w c pre post =
+      joinSplit2PallasRealGame R₀ fq2 Why Ad words packingLog coord basis dual rho g active data C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame Satisfies hblocks x w c pre post :=
+  rfl
+
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2PallasSimGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `joinSplit2PallasSimGame` is the case `PublicCheck.pruned`. -/
+noncomputable def joinSplit2PallasSimGameChk (hblocks : (dataWords p words + 127) / 128 = 242) (x :
+    Stmt)
+    (c : ℕ) (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    PMF (Option γ) :=
+  joinSplit2SimGameChk (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
+    hblocks x
+    c pre post
+
 /-- **The simulated game at IronwoodJoinSplit with two inputs, for the prover built at pad
 addresses.** `joinSplit2SimGame` for the compiled relation `PadAddresses.pallasCompiled`. Neither a
 witness nor the relation `Satisfies` is an argument. -/
@@ -662,9 +699,9 @@ noncomputable def joinSplit2PallasSimGame (hblocks : (dataWords p words + 127) /
     Stmt)
     (c : ℕ) (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
     PMF (Option γ) :=
-  joinSplit2SimGame (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
-    hblocks x
-    c pre post
+  joinSplit2PallasSimGameChk (chk := PublicCheck.pruned joinSplit2S) R₀ fq2 Why Ad words packingLog
+    coord basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight
+    bindWeight paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame hblocks x c pre post
 
 /-- **Zero knowledge of the designed prover in the random-oracle model at IronwoodJoinSplit with two
 inputs, from facts on the compiled circuit.** `joinSplit2_rom_successOnly_finite_security` for the
@@ -742,6 +779,71 @@ theorem joinSplit2_pallas_rom_successOnly_finite_security
     hall₀ hser hserO hT hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hTt hsize hw c Q₁ Q₃ hpre hpost hQ₁
     hQ₃ hX
 
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le` for the check of a
+`PublicCheck`: the same statement with `Decoder.goodChk` in place of `Decoder.good`.
+`joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le` is the case
+`PublicCheck.pruned`. -/
+theorem joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le_chk
+    {Satisfies : Stmt → Wit → Prop} (hblocks : (dataWords p words + 127) / 128 = 242)
+    (N : KeyNumbers Ad p active limbBits digits)
+    (D : DualBasis 128 coord basis dual rho) (hpk : 2 ^ packingLog ≤ p.lanes)
+    (hpacking : packingLog ≤ p.logBits) (hend : Ad.endBit ≤ words * 2 ^ packingLog)
+    (hm : m ≤ 2 ^ 256) (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + digits ≤ p.columns)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ limbBits)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ limbBits - 1) ^ 2 < 2 ^ p.columnBits)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ active * 2 ^ p.rowsLog)
+    (hshape : ∀ cx, (circuit cx).WellFormed p.productLog)
+    (hread : ∀ cx, (circuit cx).Below Ad.firstBit)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
+        (Fin Geometry.joinSplit2.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ p.logBits) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
+        (Fin Geometry.joinSplit2.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin p.eqLog → Fp,
+        gateSum p.groups p.gateRounds
+            ((gate cx e).table slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 357) (hnc : nc ≤ 40)
+    (hn : R₀.nh + nRounds (kind p) rustCnt (schedule p) ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (joinSplit2PallasRealGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data
+          C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame Satisfies hblocks x w c pre post)
+      (joinSplit2PallasSimGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data
+          C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame hblocks x c pre post)
+      (1 / 2 ^ 149) :=
+  joinSplit2_rom_numeric_successOnly_finite_security_of_le_chk (P := 𝒫) fq2 Why T stmt head hdr
+      hdrO₁
+    hdrO₂ frame
+    R₀ paths₁ paths₂ ser serO 𝒮 hblocks _ _ Satisfies
+    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
+      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
+      hwidth hlen hlimb hshape hread hcirc hrel)
+    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
+
 /-- **The number at IronwoodJoinSplit with two inputs, from facts on the compiled circuit: the
 distance is at most `1 / 2 ^ 149`** for at most `2 ^ 10` attempts, `2 ^ 64` queries to each oracle
 before and after the proof, at most `357` searches of the compact proof and `40` of the circuit
@@ -805,13 +907,76 @@ theorem joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le
         limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
         head hdr hdrO₁ hdrO₂ frame hblocks x c pre post)
       (1 / 2 ^ 149) :=
-  joinSplit2_rom_numeric_successOnly_finite_security_of_le (P := 𝒫) fq2 Why T stmt head hdr hdrO₁
-    hdrO₂ frame
-    R₀ paths₁ paths₂ ser serO 𝒮 hblocks _ _ Satisfies
-    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
-      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
-      hwidth hlen hlimb hshape hread hcirc hrel)
-    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
+  joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le_chk
+    (chk := PublicCheck.pruned joinSplit2S) R₀ fq2 Why Ad words packingLog coord basis dual rho g
+    active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser
+    serO T stmt head hdr hdrO₁ hdrO₂ frame hblocks N D hpk hpacking hend hm hslot hpos hwidth hlen
+    hlimb hshape hread hcirc hrel hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂
+    hframe hw hc hpre hpost hQ₁ hQ₃
+
+variable [chk : PublicCheck joinSplit2S] in
+/-- `joinSplit2_pallas_rom_numeric_successOnly_finite_security` for the check of a `PublicCheck`:
+the same statement with `Decoder.goodChk` in place of `Decoder.good`.
+`joinSplit2_pallas_rom_numeric_successOnly_finite_security` is the case `PublicCheck.pruned`. -/
+theorem joinSplit2_pallas_rom_numeric_successOnly_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (hdata : dataWords p words = 30916)
+    (N : KeyNumbers Ad p active limbBits digits)
+    (D : DualBasis 128 coord basis dual rho) (hpk : 2 ^ packingLog ≤ p.lanes)
+    (hpacking : packingLog ≤ p.logBits) (hend : Ad.endBit ≤ words * 2 ^ packingLog)
+    (hm : m ≤ 2 ^ 256) (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + digits ≤ p.columns)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ limbBits)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ limbBits - 1) ^ 2 < 2 ^ p.columnBits)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ active * 2 ^ p.rowsLog)
+    (hshape : ∀ cx, (circuit cx).WellFormed p.productLog)
+    (hread : ∀ cx, (circuit cx).Below Ad.firstBit)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
+        (Fin Geometry.joinSplit2.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ p.logBits) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.joinSplit2.pins → F128))
+        (Fin Geometry.joinSplit2.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin p.eqLog → Fp,
+        gateSum p.groups p.gateRounds
+            ((gate cx e).table slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {cbits : List ℕ} (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits 40)
+    (hcb : cbits.length = 357)
+    (hn : R₀.nh + nRounds (kind p) rustCnt (schedule p) ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (joinSplit2PallasRealGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data
+          C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame Satisfies (congrArg (fun n => (n + 127) / 128) hdata) x w c pre
+          post)
+      (joinSplit2PallasSimGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data
+          C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame (congrArg (fun n => (n + 127) / 128) hdata) x c pre post)
+      (1 / 2 ^ 149) :=
+  joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le_chk R₀ fq2 Why Ad words packingLog
+    coord
+    basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight bindWeight
+    paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame (congrArg (fun n => (n + 127) / 128)
+      hdata) N D hpk
+    hpacking hend hm hslot hpos hwidth hlen hlimb hshape hread hcirc hrel hall₀ hser hserO hT
+    hcb.le le_rfl hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost
+    hQ₁ hQ₃
 
 /-- **IronwoodJoinSplit with two inputs, from facts on the compiled circuit: at most
 `1 / 2 ^ 149`.** `joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le` for `30916`
@@ -870,14 +1035,12 @@ theorem joinSplit2_pallas_rom_numeric_successOnly_finite_security
         limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
         head hdr hdrO₁ hdrO₂ frame (congrArg (fun n => (n + 127) / 128) hdata) x c pre post)
       (1 / 2 ^ 149) :=
-  joinSplit2_pallas_rom_numeric_successOnly_finite_security_of_le R₀ fq2 Why Ad words packingLog
-    coord
-    basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight bindWeight
-    paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame (congrArg (fun n => (n + 127) / 128)
-      hdata) N D hpk
-    hpacking hend hm hslot hpos hwidth hlen hlimb hshape hread hcirc hrel hall₀ hser hserO hT
-    hcb.le le_rfl hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost
-    hQ₁ hQ₃
+  joinSplit2_pallas_rom_numeric_successOnly_chk_finite_security
+    (chk := PublicCheck.pruned joinSplit2S) R₀ fq2 Why Ad words packingLog coord basis dual rho g
+    active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser
+    serO T stmt head hdr hdrO₁ hdrO₂ frame hdata N D hpk hpacking hend hm hslot hpos hwidth hlen
+    hlimb hshape hread hcirc hrel hall₀ hser hserO hT hcb hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe
+    hw hc hpre hpost hQ₁ hQ₃
 
 /-- **Completeness of the retry policy of the hashed prover at IronwoodJoinSplit with two inputs,
 from facts on the compiled circuit, with no hypothesis on the positions.**
@@ -2438,6 +2601,18 @@ variable
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (frame : List UInt8 → List (List UInt8))
 
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitchPallasRealGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `keySwitchPallasRealGame` is the case `PublicCheck.pruned`
+(`keySwitchPallasRealGameChk_pruned`). -/
+noncomputable def keySwitchPallasRealGameChk (Satisfies : Stmt → Wit → Prop)
+    (hwords : dataWords p words ≤ 3712) (x : Stmt) (w : Wit) (c : ℕ)
+    (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    PMF (Option γ) :=
+  keySwitchRealGameChk (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
+      𝒮
+    hwords (Bridge.rows 𝒫 𝔅).committed ((Bridge.rows 𝒫 𝔅).model 𝒫) Satisfies x w c pre post
+
 /-- **The real game at the key switch (`2 ^ 13` words), for the prover built at pad addresses.**
 `keySwitchRealGame` (`KeyOpeningRomPlain.lean`) for the compiled relation, the source of the tables,
 the committed rows and the prover model of the model of the Pallas side at the addresses `Ad`
@@ -2450,14 +2625,37 @@ noncomputable def keySwitchPallasRealGame (Satisfies : Stmt → Wit → Prop)
   keySwitchRealGame (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO 𝒮
     hwords (Bridge.rows 𝒫 𝔅).committed ((Bridge.rows 𝒫 𝔅).model 𝒫) Satisfies x w c pre post
 
+/-- At the pruned check, `keySwitchPallasRealGameChk` is `keySwitchPallasRealGame`. -/
+theorem keySwitchPallasRealGameChk_pruned (Satisfies : Stmt → Wit → Prop)
+    (hwords : dataWords p words ≤ 3712) (x : Stmt) (w : Wit) (c : ℕ)
+    (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    keySwitchPallasRealGameChk (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why Ad words packingLog
+        coord basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight
+        bindWeight paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame Satisfies hwords x w c
+        pre post =
+      keySwitchPallasRealGame R₀ fq2 Why Ad words packingLog coord basis dual rho g active data C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame Satisfies hwords x w c pre post :=
+  rfl
+
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitchPallasSimGame` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of
+`Decoder.good`. `keySwitchPallasSimGame` is the case `PublicCheck.pruned`. -/
+noncomputable def keySwitchPallasSimGameChk (hwords : dataWords p words ≤ 3712) (x : Stmt)
+    (c : ℕ) (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    PMF (Option γ) :=
+  keySwitchSimGameChk (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
+    hwords x c pre post
+
 /-- **The simulated game at the key switch (`2 ^ 13` words), for the prover built at pad
 addresses.** `keySwitchSimGame` for the compiled relation `PadAddresses.pallasCompiled`. Neither
 a witness nor the relation `Satisfies` is an argument. -/
 noncomputable def keySwitchPallasSimGame (hwords : dataWords p words ≤ 3712) (x : Stmt)
     (c : ℕ) (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
     PMF (Option γ) :=
-  keySwitchSimGame (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser serO
-    hwords x c pre post
+  keySwitchPallasSimGameChk (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why Ad words packingLog
+    coord basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight
+    bindWeight paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame hwords x c pre post
 
 /-- **Zero knowledge of the designed prover in the random-oracle model at the key switch (`2 ^
 13` words), from facts on the compiled circuit.** `keySwitch_rom_successOnly_finite_security`
@@ -2539,6 +2737,67 @@ theorem keySwitch_pallas_rom_successOnly_finite_security
     hall₀ hser hserO hT hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hTt hsize hw c Q₁ Q₃ hpre hpost hQ₁
     hQ₃ hX
 
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitch_pallas_rom_numeric_successOnly_finite_security` for the check of a `PublicCheck`: the
+same statement with `Decoder.goodChk` in place of `Decoder.good`.
+`keySwitch_pallas_rom_numeric_successOnly_finite_security` is the case `PublicCheck.pruned`. -/
+theorem keySwitch_pallas_rom_numeric_successOnly_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (hwords : dataWords p words ≤ 3712)
+    (N : KeyNumbers Ad p active limbBits digits)
+    (D : DualBasis 128 coord basis dual rho) (hpk : 2 ^ packingLog ≤ p.lanes)
+    (hpacking : packingLog ≤ p.logBits) (hend : Ad.endBit ≤ words * 2 ^ packingLog)
+    (hm : m ≤ 2 ^ 256) (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + digits ≤ p.columns)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ limbBits)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ limbBits - 1) ^ 2 < 2 ^ p.columnBits)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ active * 2 ^ p.rowsLog)
+    (hshape : ∀ cx, (circuit cx).WellFormed p.productLog)
+    (hread : ∀ cx, (circuit cx).Below Ad.firstBit)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ p.logBits) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin p.eqLog → Fp,
+        gateSum p.groups p.gateRounds
+            ((gate cx e).table slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34)
+    (hn : R₀.nh + nRounds (kind p) rustCnt (schedule p) ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchPallasRealGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data
+          C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame Satisfies hwords x w c pre post)
+      (keySwitchPallasSimGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame hwords x c pre post)
+      (1 / 2 ^ 152) :=
+  keySwitch_rom_numeric_successOnly_chk_finite_security (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂
+    frame R₀ paths₁ paths₂ ser serO 𝒮 hwords _ _ Satisfies
+    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
+      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
+      hwidth hlen hlimb hshape hread hcirc hrel)
+    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
+
 /-- **The number at the key switch (`2 ^ 13` words), from facts on the compiled circuit: the
 distance is at most `1 / 2 ^ 152`** for at most `2 ^ 10` attempts, `2 ^ 64` queries to each
 oracle before and after the proof, at most `300` searches of the compact proof and `34` of the
@@ -2606,12 +2865,72 @@ theorem keySwitch_pallas_rom_numeric_successOnly_finite_security
         limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
         head hdr hdrO₁ hdrO₂ frame hwords x c pre post)
       (1 / 2 ^ 152) :=
-  keySwitch_rom_numeric_successOnly_finite_security (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂
-    frame R₀ paths₁ paths₂ ser serO 𝒮 hwords _ _ Satisfies
-    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
-      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
-      hwidth hlen hlimb hshape hread hcirc hrel)
-    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
+  keySwitch_pallas_rom_numeric_successOnly_chk_finite_security
+    (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why Ad words packingLog coord basis dual rho g
+    active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser
+    serO T stmt head hdr hdrO₁ hdrO₂ frame hwords N D hpk hpacking hend hm hslot hpos hwidth hlen
+    hlimb hshape hread hcirc hrel hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂
+    hframe hw hc hpre hpost hQ₁ hQ₃
+
+variable [chk : PublicCheck keySwitchS] in
+/-- `keySwitchKey_pallas_rom_numeric_successOnly_finite_security` for the check of a `PublicCheck`:
+the same statement with `Decoder.goodChk` in place of `Decoder.good`.
+`keySwitchKey_pallas_rom_numeric_successOnly_finite_security` is the case `PublicCheck.pruned`. -/
+theorem keySwitchKey_pallas_rom_numeric_successOnly_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (hdata : dataWords p words = 3692)
+    (N : KeyNumbers Ad p active limbBits digits)
+    (D : DualBasis 128 coord basis dual rho) (hpk : 2 ^ packingLog ≤ p.lanes)
+    (hpacking : packingLog ≤ p.logBits) (hend : Ad.endBit ≤ words * 2 ^ packingLog)
+    (hm : m ≤ 2 ^ 256) (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + digits ≤ p.columns)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ limbBits)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ limbBits - 1) ^ 2 < 2 ^ p.columnBits)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ active * 2 ^ p.rowsLog)
+    (hshape : ∀ cx, (circuit cx).WellFormed p.productLog)
+    (hread : ∀ cx, (circuit cx).Below Ad.firstBit)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ p.logBits) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin p.eqLog → Fp,
+        gateSum p.groups p.gateRounds
+            ((gate cx e).table slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {cbits : List ℕ} (hT : T.Sized (nRounds (kind p) rustCnt (schedule p)) cbits 34)
+    (hcb : cbits.length = 300)
+    (hn : R₀.nh + nRounds (kind p) rustCnt (schedule p) ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    (hframe : ∀ a, a.length < 2 ^ 64 → ∀ b ∈ frame a, b.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchPallasRealGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data
+          C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame Satisfies (hdata.trans_le (by norm_num)) x w c pre post)
+      (keySwitchPallasSimGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g active data C
+        limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
+        head hdr hdrO₁ hdrO₂ frame (hdata.trans_le (by norm_num)) x c pre post)
+      (1 / 2 ^ 152) :=
+  keySwitch_pallas_rom_numeric_successOnly_chk_finite_security R₀ fq2 Why Ad words packingLog coord
+    basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight bindWeight
+    paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame (hdata.trans_le (by norm_num)) N D hpk
+    hpacking hend hm hslot hpos hwidth hlen hlimb hshape hread hcirc hrel hall₀ hser hserO hT
+    (hcb.trans_le (by norm_num)) (by norm_num) hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre
+    hpost hQ₁ hQ₃
 
 /-- **The number at the sizes of the key-switch key, from facts on the compiled circuit: at most `1
 / 2 ^ 152`.** `keySwitch_pallas_rom_numeric_successOnly_finite_security` for `3692` committed words,
@@ -2672,12 +2991,12 @@ theorem keySwitchKey_pallas_rom_numeric_successOnly_finite_security
         limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt
         head hdr hdrO₁ hdrO₂ frame (hdata.trans_le (by norm_num)) x c pre post)
       (1 / 2 ^ 152) :=
-  keySwitch_pallas_rom_numeric_successOnly_finite_security R₀ fq2 Why Ad words packingLog coord
-    basis dual rho g active data C limbBits digits slots limbs gate circuit gateWeight bindWeight
-    paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ frame (hdata.trans_le (by norm_num)) N D hpk
-    hpacking hend hm hslot hpos hwidth hlen hlimb hshape hread hcirc hrel hall₀ hser hserO hT
-    (hcb.trans_le (by norm_num)) (by norm_num) hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hw hc hpre
-    hpost hQ₁ hQ₃
+  keySwitchKey_pallas_rom_numeric_successOnly_chk_finite_security
+    (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why Ad words packingLog coord basis dual rho g
+    active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser
+    serO T stmt head hdr hdrO₁ hdrO₂ frame hdata N D hpk hpacking hend hm hslot hpos hwidth hlen
+    hlimb hshape hread hcirc hrel hall₀ hser hserO hT hcb hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe
+    hw hc hpre hpost hQ₁ hQ₃
 
 end KeySwitch
 

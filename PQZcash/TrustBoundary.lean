@@ -135,10 +135,6 @@ public import PQZcash.Hinoki.ZK.ReleaseInstances
 public import PQZcash.Hinoki.ZK.ReleaseRustBasis
 public import PQZcash.Hinoki.ZK.RustBasisSpec
 public import PQZcash.Hinoki.ZK.SharedOracle
-public import PQZcash.Hinoki.ZK.Check.PlainColumnKeys
-public import PQZcash.Hinoki.ZK.Check.RecoveryRomWorkComplete
-public import PQZcash.Hinoki.ZK.Check.RecoveryPlainRom
-public import PQZcash.Hinoki.ZK.Check.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesRomComplete
 public import PQZcash.Hinoki.ZK.Check.KeyProfilesSwitchDegree
 public import PQZcash.Hinoki.ZK.Check.Release
@@ -295,12 +291,13 @@ assert_axioms PQZcash.Hinoki.ZK.Release.simulation
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security
 
--- Reference games that run another public check (`PQZcash/Hinoki/ZK/Check/`). `PublicCheck` is
--- a test of the coins and the weights that implies exact coverage `Covers`. `PublicCheck.pruned`
--- is the pruned test and gives back the games of the model. `PublicCheck.exact` is `Covers`
--- itself, decided classically, so its games are laws and not programs. The `*_chk_*` endpoints
--- are the theorems of the model chain with `Decoder.goodChk` in place of `Decoder.good`, with the
--- same hiding bounds.
+-- Reference games that run another public check. `PublicCheck` (`RecoveryRom.lean`) is a test of
+-- the coins and the weights that implies exact coverage `Covers`. `PublicCheck.pruned` is the
+-- pruned test and gives back the games of the model. `PublicCheck.exact` is `Covers` itself,
+-- decided classically, so its games are laws and not programs. The `*_chk_*` endpoints are the
+-- theorems of the model chain with `Decoder.goodChk` in place of `Decoder.good`, with the same
+-- hiding bounds. Each is in the module of the theorem it generalizes, and that theorem is its
+-- case `PublicCheck.pruned`.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck
 assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.pruned
 assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.exact
@@ -309,6 +306,18 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.PublicCheck.chk_le_exact
 assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.covers_of_goodChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk_pruned
+-- Definitions of the model chain whose text is kept beside their `PublicCheck` form: at
+-- `PublicCheck.pruned` the two are equal.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.wideLayoutChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2RealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchPallasRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2ProfileRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyProfileRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasOrderRealGameChk_pruned
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2OrderRealGameChk_pruned
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_wide_rounds_successOnly_hvzk_chk_error_bound
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_work_sim_fail_chk_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainRealGameChk
@@ -316,8 +325,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSimGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plain_rom_close_of_columnGuess_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainLeafLaw_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuess_holds_chk
--- The keys: JoinSplit2 and the key switch (`Check/KeyOpeningRomPlain.lean`,
--- `Check/KeyOpeningRomPallas.lean`, `Check/KeyProfilesRom.lean`).
+-- The keys: JoinSplit2 and the key switch (`KeyOpeningRomPlain.lean`, `KeyOpeningRomPallas.lean`,
+-- `KeyProfilesRom.lean`).
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnly_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_rom_successOnly_chk_finite_security
 assert_axioms
@@ -337,7 +346,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_profile_rom_chk_finite_sec
 -- How often a public check rejects. The bounds take a hypothesis `CheckFailsRare` on the test
 -- under the model law of the coins. `CheckFailsRare.exact_of_pruned` gives it for the exact check
 -- from every bound proved for the pruned test. `ExactCoverageRare` is an OPEN statement on exact
--- coverage, proved for no geometry with a small bound; it is a hypothesis where it is used.
+-- coverage, proved for no geometry with a small bound; it is a hypothesis where it is used. The
+-- statements that take `CheckFailsRare` are under `PQZcash/Hinoki/ZK/Check/`.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodChk_iff
 assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare
 assert_axioms PQZcash.Hinoki.ZK.Recovery.CheckFailsRare.mono
@@ -380,7 +390,8 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_rare_chk_finite_sec
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_exact_coverage_finite_security
 -- The same at JoinSplit2 with the Pallas pad words at `joinSplit2RustOrder`
--- (`Check/KeyOpeningRomOrder.lean`, `Check/KeyProfilesOrder.lean`, `Check/ReleaseRustOrder.lean`).
+-- (`KeyOpeningRomOrder.lean`, `KeyProfilesOrder.lean` and their completeness statements under
+-- `Check/`, `Check/ReleaseRustOrder.lean`).
 -- `joinSplit2_rust_release_exact_coverage_finite_security` is CONDITIONAL on the open statement
 -- `ExactCoverageRare`.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2PallasOrderRealGameChk

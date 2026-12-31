@@ -116,19 +116,15 @@ set_option quotPrecheck false in
 /-- The blocks of the searches of the third stage. -/
 local notation "𝔍₃" => searchBlocks (𝔏).st₃.steps
 
-/-- **The leaf inputs of the plain columns are spread at a key opening.** Over the state of
-`keyPlainRealGame`, the leaf input `plainLeafBytes` of a column of the first tree is a given value
-with probability at most `|F128| ^ -16`, and those of two different columns are equal with
-probability at most `|F128| ^ -16`: `KeyPlainLeafLaw` with these numbers. A column is the encoding
-of the committed word at the point `bitsPoint β j` of its index (`rustCode_ev₀`), so these are
-`LeafRoom.leaf_value_prob_le` and `LeafRoom.leaf_pair_prob_le` for each prover's tape. Conditional
-on `L` (the room of the placement) and `hh₁` (the indices of the columns are distinct points). -/
-theorem key_plainLeafLaw (L : LeafRoom G S) (hh₁ : h₁ ≤ 128)
+variable [chk : PublicCheck S] in
+/-- `key_plainLeafLaw` for the check of a `PublicCheck`: the same statement with `Decoder.goodChk`
+in place of `Decoder.good`. `key_plainLeafLaw` is the case `PublicCheck.pruned`. -/
+theorem key_plainLeafLaw_chk (L : LeafRoom G S) (hh₁ : h₁ ≤ 128)
     (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
       (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (x : Stmt)
     (w : Wit) :
-    KeyPlainLeafLaw R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap bb
+    KeyPlainLeafLawChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap bb
       stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16)
       (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16) := by
   -- The word of a state, and a column as the map of `columnAt` over the lanes.
@@ -174,6 +170,52 @@ theorem key_plainLeafLaw (L : LeafRoom G S) (hh₁ : h₁ ≤ 128)
     rw [hrow, hrow] at hpd
     exact map_lanesC_injective G.lanes₀ (plainLeafBytes_injective hpd)
 
+/-- **The leaf inputs of the plain columns are spread at a key opening.** Over the state of
+`keyPlainRealGame`, the leaf input `plainLeafBytes` of a column of the first tree is a given value
+with probability at most `|F128| ^ -16`, and those of two different columns are equal with
+probability at most `|F128| ^ -16`: `KeyPlainLeafLaw` with these numbers. A column is the encoding
+of the committed word at the point `bitsPoint β j` of its index (`rustCode_ev₀`), so these are
+`LeafRoom.leaf_value_prob_le` and `LeafRoom.leaf_pair_prob_le` for each prover's tape. Conditional
+on `L` (the room of the placement) and `hh₁` (the indices of the columns are distinct points). -/
+theorem key_plainLeafLaw (L : LeafRoom G S) (hh₁ : h₁ ≤ 128)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) :
+    KeyPlainLeafLaw R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap bb
+      stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16)
+      (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16) :=
+  key_plainLeafLaw_chk (chk := PublicCheck.pruned S) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁
+    paths₂ ser serO Src T cap bb stmt head hdr hdrO₁ hdrO₂ frame L hh₁ Cm M₀ Sat x w
+
+variable [chk : PublicCheck S] in
+/-- `key_plainColumnGuess_holds` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `key_plainColumnGuess_holds` is the case
+`PublicCheck.pruned`. -/
+theorem key_plainColumnGuess_holds_chk (L : LeafRoom G S) (hh₁ : h₁ ≤ 128) (k₀ : Fin G.lanes₀)
+    (hk₀ : (k₀ : ℕ) = 0) (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k) (hq : 0 < G.queries₁)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) (q₁ q₃ : Blake2sOracle → ℕ) :
+    KeyPlainColumnGuessChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap
+        bb
+      stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w q₁ q₃
+      ((q₁ .merkleLeaf + (2 ^ h₁ + 2 * 2 ^ h₂) + q₃ .merkleLeaf : ℕ) *
+        ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
+          ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) := by
+  have h := key_plainColumnGuess_chk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+      Src
+    Cm M₀ Sat (𝔏).plainRules (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps 𝔍₁ 𝔍₂ 𝔍₃ x w 𝔚₁ 𝔚₂ 𝔚₃
+    (plainLayoutProver (workProverChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules paths₁
+      paths₂ ser serO (rustCode (Hd := Hd × (Fin G.pins → F128)) (G := G) Novel.beta128 k h₁ h₂
+        K₀ K₁ hq₀ hq₁) 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps x w))
+    rfl rfl (fun v j hj h => hj ((mem_plainOpened_iff _ _ _ v j).mpr (Or.inl h))) plainLeafBytes
+    plainLeafBytes_injective L hh₁ k₀ hk₀ hkw hq rfl rfl rfl
+    (fun j => q₁ j + blake2sPlainFoot h₁ h₂ ((𝔚₁).sum + 𝔍₁) ((𝔚₂).sum + 𝔍₂) ((𝔚₃).sum + 𝔍₃) j +
+      q₃ j)
+  rwa [blake2sPlainFoot_merkleLeaf] at h
+
 /-- **A closed plain column is hard to guess from the view at a key opening.** `KeyPlainColumnGuess`
 at every budget `q₁`, `q₃` of the observer, with
 `εg = qK · 2 ^ h₁ · 2 ^ (pins + deep₀ 0) · |F128| ^ -(2 ^ (lanes₀ - 1))` where
@@ -193,17 +235,10 @@ theorem key_plainColumnGuess_holds (L : LeafRoom G S) (hh₁ : h₁ ≤ 128) (k�
       stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w q₁ q₃
       ((q₁ .merkleLeaf + (2 ^ h₁ + 2 * 2 ^ h₂) + q₃ .merkleLeaf : ℕ) *
         ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
-          ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) := by
-  have h := key_plainColumnGuess R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
-    Cm M₀ Sat (𝔏).plainRules (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps 𝔍₁ 𝔍₂ 𝔍₃ x w 𝔚₁ 𝔚₂ 𝔚₃
-    (plainLayoutProver (workProver₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules paths₁
-      paths₂ ser serO (rustCode (Hd := Hd × (Fin G.pins → F128)) (G := G) Novel.beta128 k h₁ h₂
-        K₀ K₁ hq₀ hq₁) 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps x w))
-    rfl rfl (fun v j hj h => hj ((mem_plainOpened_iff _ _ _ v j).mpr (Or.inl h))) plainLeafBytes
-    plainLeafBytes_injective L hh₁ k₀ hk₀ hkw hq rfl rfl rfl
-    (fun j => q₁ j + blake2sPlainFoot h₁ h₂ ((𝔚₁).sum + 𝔍₁) ((𝔚₂).sum + 𝔍₂) ((𝔚₃).sum + 𝔍₃) j +
-      q₃ j)
-  rwa [blake2sPlainFoot_merkleLeaf] at h
+          ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) :=
+  key_plainColumnGuess_holds_chk (chk := PublicCheck.pruned S) R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D
+    piv paths₁ paths₂ ser serO Src T cap bb stmt head hdr hdrO₁ hdrO₂ frame L hh₁ k₀ hk₀ hkw hq Cm
+    M₀ Sat x w q₁ q₃
 
 end Generic
 

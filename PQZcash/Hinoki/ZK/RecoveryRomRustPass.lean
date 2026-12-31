@@ -250,19 +250,28 @@ theorem romFailProb_lt_one_of_ones (x : Stmt)
 variable (M : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
   (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
 
+variable [chk : PublicCheck S] in
+/-- `romLayout_simLaw_none` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `romLayout_simLaw_none` is the case
+`PublicCheck.pruned`. -/
+theorem romLayout_simLaw_none_chk (x : Stmt) :
+    ((romLayoutChk (Why := Why) E D M piv Sat).simLaw x).toOuterMeasure {none} =
+      romFailProbChk E Why D piv x := by
+  have h : (romLayoutChk (Why := Why) E D M piv Sat).simLaw x =
+      (((attemptSimulator (replay (Why := Why) P header) E.laws D E.frame piv
+          (uniform (Fin G.groups → C)) (E.goodChk (Why := Why) D)).law x).map doneView).bind
+        (Rounds.resample ((romLayoutChk (Why := Why) E D M piv Sat).dec x)
+          ((romLayoutChk (Why := Why) E D M piv Sat).coinsOf x)
+          ((romLayoutChk (Why := Why) E D M piv Sat).lift x)) := rfl
+  rw [h, Rounds.resample_none_prob, PMF.toOuterMeasure_map_apply]
+  rfl
+
 /-- The simulated law of the layout in rounds gives `none` with probability `romFailProb`, for every
 prover model and relation. -/
 theorem romLayout_simLaw_none (x : Stmt) :
     ((romLayout (Why := Why) E D M piv Sat).simLaw x).toOuterMeasure {none} =
-      romFailProb E Why D piv x := by
-  have h : (romLayout (Why := Why) E D M piv Sat).simLaw x =
-      (((attemptSimulator (replay (Why := Why) P header) E.laws D E.frame piv
-          (uniform (Fin G.groups → C)) (E.good (Why := Why) D)).law x).map doneView).bind
-        (Rounds.resample ((romLayout (Why := Why) E D M piv Sat).dec x)
-          ((romLayout (Why := Why) E D M piv Sat).coinsOf x)
-          ((romLayout (Why := Why) E D M piv Sat).lift x)) := rfl
-  rw [h, Rounds.resample_none_prob, PMF.toOuterMeasure_map_apply]
-  rfl
+      romFailProb E Why D piv x :=
+  romLayout_simLaw_none_chk (chk := PublicCheck.pruned S) E Why D piv M Sat x
 
 include M Sat in
 /-- **The simulator of one attempt returns a view on some randomness, when `romFailProb` is
@@ -550,7 +559,7 @@ theorem exists_nv_sqSimView₃_isSome (x : F128) :
   obtain ⟨ρ, hρ⟩ := exists_simAttempt_isSome_of_lt_one (P := 𝒫) ℰ Why 𝒟 (nvPiv 11) ℬ
     (TablesMini.Sat k dual) x (nv_romFailProb_lt_one k basis dual rho x)
   refine ⟨ρ, ?_⟩
-  unfold sqSimView₃
+  unfold sqSimView₃ sqSimViewChk₃
   rw [Option.isSome_map, Option.isSome_map]
   exact hρ
 

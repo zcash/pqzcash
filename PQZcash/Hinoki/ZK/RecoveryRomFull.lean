@@ -45,6 +45,21 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (Kc : ColumnCode F128 G Hd (Fin G.groups → Fin k → Block) (2 ^ h₁) (2 ^ h₂))
   (ws₁ ws₂ ws₃ : List ℕ)
 
+variable [chk : PublicCheck S] in
+/-- `fullProver₃` with `Decoder.goodChk`, the check of a `PublicCheck`, in place of `Decoder.good`.
+`fullProver₃` is the case `PublicCheck.pruned`. -/
+noncomputable def fullProverChk₃ (x : Stmt) (w : Wit) :
+    FSProver₃ (blake2sLayoutFormat₃ (R.layout h₁ h₂) paths₁ paths₂)
+      (((ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) ×
+        (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) ×
+          (Fin ws₂.sum → Block) × (Fin ws₃.sum → Block)) :=
+  rulesLoopProver₃ R paths₁ paths₂ (optSer ser) (optSer serO) (sqOpened₁ E Kc ws₁ ws₂ x)
+    (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
+    (((wideLayoutChk E Why D piv Src Cm M₀ Sat).prover x w).squeeze
+      ((wideLayoutChk E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃))
+    (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
+    (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w) ws₂.sum ws₃.sum
+
 /-- **The hashed prover of a table model with one hash call for each squeeze, in the format of
 a layout by rules.** `rulesLoopProver₃` for the game of the squeezes of `wideLayout`, with the
 widths `ws₁`, `ws₂`, `ws₃`. Its columns, messages, positions and view are those of
@@ -55,12 +70,8 @@ noncomputable def fullProver₃ (x : Stmt) (w : Wit) :
       (((ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128)) ×
         (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block)) ×
           (Fin ws₂.sum → Block) × (Fin ws₃.sum → Block)) :=
-  rulesLoopProver₃ R paths₁ paths₂ (optSer ser) (optSer serO) (sqOpened₁ E Kc ws₁ ws₂ x)
-    (fun _ _ _ z => lastOpenedOf Kc (firstLeaf h₁ h₂) z)
-    (((wideLayout E Why D piv Src Cm M₀ Sat).prover x w).squeeze
-      ((wideLayout E Why D piv Src Cm M₀ Sat).halt x) (ws₁ ++ ws₂ ++ ws₃))
-    (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
-    (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w) ws₂.sum ws₃.sum
+  fullProverChk₃ (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO Kc
+    ws₁ ws₂ ws₃ x w
 
 end Model
 

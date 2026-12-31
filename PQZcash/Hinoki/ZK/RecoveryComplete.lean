@@ -215,21 +215,31 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (Rd : ColumnReader Kc E.frame fun pub => D.extend ((replay (Why := Why) P header).query pub))
   (d₂ d₃ : List Block → Bool)
 
+variable [chk : PublicCheck S] in
+/-- `sqSimView₃_none_prob` for the check of a `PublicCheck`: the same statement with
+`Decoder.goodChk` in place of `Decoder.good`. `sqSimView₃_none_prob` is the case
+`PublicCheck.pruned`. -/
+theorem sqSimView₃_none_prob_chk (x : Stmt) :
+    ((uniform (SimRand S E)).map
+        (sqSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x)).toOuterMeasure {none} =
+      romFailProbChk E Why D piv x := by
+  let M : ProverModel (sorts Fp Fq2) (kind p) Stmt Unit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords) := ⟨fun _ _ _ => none, fun _ _ _ => 0⟩
+  rw [← romLayout_simLaw_none_chk E Why D piv M (fun _ _ => True) x,
+    romLayout_simLaw_eq_simAttempt_chk E D piv M (fun _ _ => True) x,
+    PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply]
+  congr 1
+  ext ρ
+  simp only [Set.mem_preimage, Set.mem_singleton_iff, sqSimViewChk₃, Option.map_eq_none_iff]
+
 /-- **The simulator `sqSimView₃` returns no view with probability `romFailProb`**, on uniform
 randomness: it is a function of `simAttempt` that keeps a view exactly when `simAttempt`
 does. -/
 theorem sqSimView₃_none_prob (x : Stmt) :
     ((uniform (SimRand S E)).map
         (sqSimView₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x)).toOuterMeasure {none} =
-      romFailProb E Why D piv x := by
-  let M : ProverModel (sorts Fp Fq2) (kind p) Stmt Unit Hd (Fin G.pins → F128)
-      (Data p P.witnessWords) := ⟨fun _ _ _ => none, fun _ _ _ => 0⟩
-  rw [← romLayout_simLaw_none E Why D piv M (fun _ _ => True) x,
-    romLayout_simLaw_eq_simAttempt E D piv M (fun _ _ => True) x,
-    PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply]
-  congr 1
-  ext ρ
-  simp only [Set.mem_preimage, Set.mem_singleton_iff, sqSimView₃, Option.map_eq_none_iff]
+      romFailProb E Why D piv x :=
+  sqSimView₃_none_prob_chk (chk := PublicCheck.pruned S) E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x
 
 end SimFail
 
@@ -308,7 +318,7 @@ theorem recovery_attempt_fail_struct_prob_le (x : Stmt) (hk : 64 ≤ k)
     romFailProb (P := P)
         (recoveryRustDecoder (Fp := Fp) R fq2 k (Profile.recovery [2, 3, 4, 5, 3] slackBits))
         Why D recoveryPiv x ≤ recoveryAttemptBoundOf pS := by
-  rw [romFailProb, doneFailProb_eq_split]
+  rw [romFailProb, romFailProbChk, doneFailProb_eq_split]
   unfold recoveryAttemptBoundOf
   exact add_le_add
     (add_le_add (recovery_cubePiv_pinFail_prob_le (P := P) (Why := Why) R fq2 k D x hz)
@@ -347,7 +357,7 @@ theorem recovery_attempt_fail_prob_le (x : Stmt) (hk : 64 ≤ k)
     romFailProb (P := P)
         (recoveryRustDecoder (Fp := Fp) R fq2 k (Profile.recovery [2, 3, 4, 5, 3] slackBits))
         Why D recoveryPiv x ≤ recoveryAttemptBound := by
-  rw [romFailProb, doneFailProb_eq_split]
+  rw [romFailProb, romFailProbChk, doneFailProb_eq_split]
   unfold recoveryAttemptBound
   exact add_le_add
     (add_le_add (recovery_cubePiv_pinFail_prob_le (P := P) (Why := Why) R fq2 k D x hz)

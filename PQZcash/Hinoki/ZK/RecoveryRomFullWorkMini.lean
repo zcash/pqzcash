@@ -238,7 +238,8 @@ theorem exists_nv_workSimView₃_isSome (x : F128) :
       c₁ c₂ c₃ (2 ^ 14) (2 ^ 6) (2 ^ 6) s₁ s₂ s₃ v).trans_lt
       (RecoveryRomMini.miniWorkChains_overflow_lt_one _ _ _))
   refine ⟨(ρ, u), ?_⟩
-  unfold workSimView₃ weaveSim
+  unfold workSimView₃ workSimViewChk₃ weaveSim
+  unfold sqSimView₃ at hv
   rw [hv, Option.bind_some]
   exact Option.isSome_iff_ne_none.mpr hu
 
