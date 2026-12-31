@@ -6,6 +6,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Packed
 public import PQZcash.Hinoki.TraceRefinement.Internal.Seeded
 public import PQZcash.Hinoki.TraceRefinement.Internal.Publication
 public import PQZcash.Hinoki.TraceRefinement.Internal.Composed
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -458,6 +459,35 @@ assert_axioms PQZcash.Hinoki.ZK.RustBasisSpec.traceBasis_eq
 assert_axioms PQZcash.Hinoki.ZK.RustBasisSpec.traceBasis_spec
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_finite_security_at_rustBasis
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security_at_rustBasis
+-- The same against the reference game of a `PublicCheck` (`Internal/ComposedCheck.lean`), for JS2
+-- at the Rust's Pallas pad order and for the key switch. At the exact check the reference game
+-- publishes on more runs, so `MatchesPublication` asks for agreement on more tables.
+-- `*_exact_coverage_finite_security_of_facts` is CONDITIONAL on the open statement
+-- `ExactCoverageRare`. `MatchesPublication` stays a premise.
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk_game
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk_agrees
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2RustAttemptChk_pruned
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyAttemptChk
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyAttemptChk_game
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyAttemptChk_agrees
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyAttemptChk_pruned
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_chk_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_rare_chk_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_exact_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_exact_coverage_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_chk_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_rare_chk_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_finite_security_of_facts
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_coverage_finite_security_of_facts
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
