@@ -147,6 +147,7 @@ public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
 public import PQZcash.Hinoki.ZK.FoldedCover
 public import PQZcash.Hinoki.ZK.Check.FoldedCover
+public import PQZcash.Hinoki.ZK.FoldedHiding
 public import PQZcash.Hinoki.ZK.StepListOpening
 public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
@@ -614,6 +615,43 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.foldedCoverageRare_lanePads
 assert_axioms PQZcash.Hinoki.ZK.whatIfPayment2_foldedCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_foldedCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumns_law_ne_prob_le
+-- Hiding with the folded message in the view (`FoldedHiding.lean`): the interactive game and the
+-- game of a step list for the layout `CompactS.foldedLayout`, whose later disclosures hold the
+-- whole message of level 1. When the check implies folded coverage, a passing attempt that shows
+-- the later rows and the folded message, or the later rows and the columns of an unsalted second
+-- tree at all positions (`CompactS.bareOut`), has the law of a simulator without witness. For a
+-- placement with no block-pad block the check is the test of level 0. Interactive model: drawn
+-- coins, no hash, the first tree not in the view. No random-oracle game is changed.
+assert_computable PQZcash.Hinoki.ZK.OpeningLayout.withRows
+assert_axioms PQZcash.Hinoki.ZK.OpeningLayout.Sound.withRows
+assert_computable PQZcash.Hinoki.ZK.Interactive.mapOut
+assert_axioms PQZcash.Hinoki.ZK.Interactive.mapOut_realRunChecked
+assert_axioms PQZcash.Hinoki.ZK.Interactive.mapOut_simRun
+assert_axioms PQZcash.Hinoki.ZK.Interactive.perfectHVZK_mapOut
+assert_axioms PQZcash.Hinoki.ZK.Interactive.staged_mapOut_successOnly_hvzk
+assert_computable PQZcash.Hinoki.ZK.CompactS.level₀CheckOf +choice
+assert_computable PQZcash.Hinoki.ZK.CompactS.foldedLayout +choice
+assert_axioms PQZcash.Hinoki.ZK.CompactS.foldedLayout_covers
+assert_computable PQZcash.Hinoki.ZK.CompactS.bareOut +choice
+assert_computable PQZcash.Hinoki.ZK.CompactS.bareCheck +choice
+assert_axioms PQZcash.Hinoki.ZK.CompactS.placementS_folded_late_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.CompactS.placementS_folded_staged_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.CompactS.placementS_bare_late_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.CompactS.placementS_bare_staged_successOnly_hvzk_capstone
+assert_computable PQZcash.Hinoki.ZK.StepList.FoldedRows +choice
+assert_computable PQZcash.Hinoki.ZK.StepList.BareRows +choice
+assert_axioms PQZcash.Hinoki.ZK.StepList.foldedAttemptLaw
+assert_axioms PQZcash.Hinoki.ZK.StepList.foldedAttemptSimulator
+assert_axioms PQZcash.Hinoki.ZK.StepList.foldedPublishedLaw
+assert_axioms PQZcash.Hinoki.ZK.StepList.barePublishedLaw
+assert_axioms PQZcash.Hinoki.ZK.StepList.foldedRetrySimulator
+assert_axioms PQZcash.Hinoki.ZK.StepList.folded_lateChecked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.folded_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.bare_lateChecked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.bare_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_folded_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_lateChecked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_successOnly_hvzk_capstone
 -- The openings with 16 lanes at level 1 (`LayoutSFamilyLanes.lean`, `KeyOpeningWide.lean`,
 -- `KeyOpeningWideRoom.lean`, `Check/LanePadsFamily.lean`, `TraceRefinement/Internal/ZKWide.lean`):
 -- the family of placements for any number of lanes at level 1 (equal to the family of

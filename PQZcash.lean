@@ -146,6 +146,7 @@ public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
 public import PQZcash.Hinoki.ZK.FoldedCover
 public import PQZcash.Hinoki.ZK.Check.FoldedCover
+public import PQZcash.Hinoki.ZK.FoldedHiding
 public import PQZcash.Hinoki.ZK.StepListOpening
 public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
