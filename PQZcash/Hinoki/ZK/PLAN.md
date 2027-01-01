@@ -321,10 +321,17 @@ exhaustion bounds in the table above are at these geometries.
   The model rejects every zero fold challenge and batching scalar and caps its searches.
 * **Concrete hashes.** The ROM theorems bound games with ideal oracles. A claim about
   concrete BLAKE2s or end-to-end Orchard privacy needs further results.
-* **An unsalted second tree.** Every theorem here hashes the second Merkle tree with salts. A
-  [study of removing them](notes/second-tree-salt.md), not machine-checked, argues on paper
-  that KS needs no salts there, and at JS2 and the other block-pad keys only measures enough
-  entropy in the closed leaves.
+* **An unsalted second tree.** Every random-oracle game here hashes the second Merkle tree with
+  salts. For a placement with no block-pad block (KS), the interactive model has the statement
+  without them: the view with the columns of the second tree at all positions in the clear has
+  the law of a simulator without witness (`Recovery.keySwitch_bare_successOnly_hvzk_capstone`,
+  `FoldedKeySwitch.lean`), from coverage with the whole folded message in the view
+  (`Release.keySwitch_foldedCoverageRare`: `57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128`, every pattern
+  of positions), and a closed column of the first tree keeps its guess bound given that view
+  (`FoldedLeaf.lean`). The coins there are drawn, not hashed: a game in the random-oracle model
+  without those salts is not defined, and its bound is not proved. At JS2 and the other
+  block-pad keys a [study](notes/second-tree-salt.md) only measures enough entropy in the
+  closed leaves.
 
 [Premise ledger](../TraceRefinement/STATUS.md) · [Prover handoff](PROVER-REFINEMENT.md)
 

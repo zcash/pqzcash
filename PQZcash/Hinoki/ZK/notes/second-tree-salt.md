@@ -1,9 +1,17 @@
 # Dropping the leaf salts of the second tree at `a71b2fe4`
 
-**Status (2027-01-01): a measurement and a paper analysis, not a Lean result. Nothing in this
-note is machine-checked: no Lean was written for it, and every theorem of this directory still
-hashes the second tree with salts. The harness is a local research branch on common `a71b2fe4`
-and is not published (§10); the full tables are kept with it. Not reviewed.**
+**Status (2027-01-01): a measurement and a paper analysis, with one part now in Lean. For a key
+with a pad for every cell of the folded message (KS), the linear algebra of §3.5 and its
+consequences in the interactive model are theorems of this directory (LIBRARY, §8.1): coverage
+and hiding with the whole folded message in the view, and so with every leaf input of an
+unsalted second tree. No random-oracle game without salts on the second tree exists: every game
+of this directory still hashes the second tree with salts, and so does the Rust at `a71b2fe4`.
+Nothing about the block-pad keys (JS2 and the others) is machine-checked. The harness is a local
+research branch on common `a71b2fe4` and is not published (§10); the full tables are kept with
+it. Not reviewed.**
+
+Sections 0 to 7, 9 and 10 are the study as it was written before the Lean work, and are
+unchanged. Where they mark §3.5 as PAPER, or say that no Lean was written, read them with §8.1.
 
 At `zakura-core/common` `a71b2fe4` (fixed pad placement) the first Merkle tree (16 lanes) has
 no leaf salts and the second (8 lanes) has 32-byte salts (`salted(level) = level > 0`,
@@ -13,7 +21,9 @@ tree, for the two profiles the harness can run: IronwoodJoinSplit 2×2 (**JS2**)
 authorization (**KS**).
 
 Status words: **MEASURED** (counts; commands in §10), **PAPER** (argument written here, not in
-Lean), **COMPUTED** (a finite computation that settles the statement), **CONJECTURE**.
+Lean), **COMPUTED** (a finite computation that settles the statement), **CONJECTURE**,
+**LIBRARY** (a theorem of this Lean development, pinned in `PQZcash/TrustBoundary.lean`; used in
+§8.1 only).
 
 `drop-salts.md`, cited below by section, is the earlier phase-1 study of dropping the salts of
 both trees on the old layout. It is a local note and is not tracked; its summary is
@@ -674,46 +684,133 @@ On (b): the rule is a public function of the two position sets.
 
 ## 8. What a Lean proof would need
 
-Two statements, for two kinds of key. Neither is written.
+Two statements, for two kinds of key. The first is in the library up to the random-oracle game
+(§8.1). The second is not written.
 
 ### 8.1 Keys with a pad for every cell (`laneEnd = finalWords`: KS, and any key under remedy (c))
 
-> **Lemma (folded coverage; PAPER here, not in Lean).** For a placement `S` with
-> `S.blockBlocks = 0`, coins `κ` with `∏ k, κ.x₀ k ≠ 0`, weights `ℓ′ = D.extend ℓ`, and the
-> level-0 condition
+Lean paths are relative to `PQZcash/Hinoki/ZK/`. Everything marked LIBRARY takes any placement
+`S` with `S.blockBlocks = 0` and any geometry, so it also holds for a member with 16 lanes at
+level 1 (`whatIfPayment2_foldedCoverageRare`). Except for the bound on the first tree, nothing
+here applies to a block-pad key.
+
+**The lemma (LIBRARY).** `LanePads.coversS_folded_of_forced` (`FoldedCover.lean`):
+
+> For a placement `S` with `S.blockBlocks = 0`, coins `κ` with `∏ k, κ.x₀ k ≠ 0`, weights
+> `ℓ′ = D.extend ℓ`, and the level-0 condition
 > `rowSpace κ ℓ′ ⊓ (cubeWords S ⊓ ker (fold₀ κ)).dualAnnihilator`
 > `≤ range (fold₀ κ).dualMap ⊔ span {ℓ′}`:
 > `Covers ℓ D.E (P S) (((J κ).prod (Lmap κ ℓ′)).prod (fold₀ κ))`.
 
-* **Carries over.** Coverage at KS is already a Lean theorem for the view alone:
-  `LanePads.coversS_lanePads_of_forced` (`LanePadsCover.lean`), by `Peel.covers_prod_of_peeling`
-  with two stages, the second with `Y = range P` and the functionals of the folded words
-  (`range (fold₀ κ).dualMap`), and `Release.keySwitch_exactCoverageRare`
-  (`Check/KeySwitchFree.lean`) for every pattern of positions, with
-  `η = 57 / 2^128 + 30 · 6784 / 2^128` for the field coins. `LeafRank.leaf_rank_novel_capstone`
-  is already stated for every `A` with `ker (view κ ℓ′) ⊓ ker (fold₀ κ) ≤ ker A`: the first
-  tree's closed columns keep rank `8 − hits` **given the view and the whole folded message**
-  (MEASURED in that form: §2.4), so `key_plainColumnGuess_holds` survives an observer who also
-  has the second tree in the clear. The fibre lemmas (`PadFibre.lean`) and the average over the
-  hit coins (`CoinHits.lean`) are unchanged.
-* **New.** (i) The lemma: `coversS_lanePads_of_forced` with `fold₀ κ` added to the view. Its
-  first stage then has to peel with `cubeWords S ⊓ ker (fold₀ κ)` in place of `cubeWords S` (the
-  functionals of the folded words vanish there, so the modular law reduces the step to the
-  disclosed functionals): "a disclosed functional that vanishes on the pads of the cube that keep
-  the folded words is a multiple of the extended weights plus a functional of the folded words".
-  That is the rank form of (G0); the Lean has the form with `cubeWords S` (`h₀`, from
-  `LayoutS.Level0Forced`), which is implied by it and not known to imply it
-  ([`exact-coverage.md`](exact-coverage.md) §6: "no equivalence with the rank form is proved").
-  (ii) Hiding for the extended view: `opening_successOnly_checked_hvzk_capstone` with the folded
-  message in the view, so that the simulator has it. (iii) A game (proposed name
-  `keyBareRealGame`; it does not exist): the second tree hashed without salts as the first is
-  (`LeavesPlain.lean`), its leaves ordinary leaf queries of the second stage, and a simulator
-  that computes them from the simulated folded message. The delayed leaves of the second tree
-  (`LeavesOpen.lean`), the salt seed (`plainSeedInput`, `plainSaltExpand`,
-  `blake2sPlainSeedBound`) and the `/ |Salt|` terms go away. No `PlainColumnGuess` for the second
-  tree, and no position rule.
-* **Open.** No independence statement on curves. Step (i) for every pattern with a bound on the
-  field coins is of the kind already done for `keySwitch_exactCoverageRare`.
+It is one proof with the earlier theorem. `LanePads.coversS_lanePads_of_forced_with`
+(`LanePadsCover.lean`) peels in two stages for the view with `X ∘ fold₀ κ` added, for any
+linear map `X` of the folded message; the first stage peels with `cubeWords S ⊓ ker (X ∘ fold₀ κ)`.
+`coversS_lanePads_of_forced` is the case `X = 0`, with its statement unchanged, and the lemma
+above is the case `X = id`. `LanePads.exists_pads_folded` is the Proposition of §3.5 word for
+word: for every data change with claim zero there is a pad change with the same pins, the same
+later disclosures and the same folded message.
+
+**The general-position condition (G0) (LIBRARY).** In rank form it is the level-0 condition
+above, `LayoutS.Level0ForcedRel`. It needs no new condition on the coins:
+`LayoutS.level0ForcedRel_of_h` proves it from the four public predicates `H0'`, `H1`, `H2`,
+`H3` that coverage without the folded message already used, because `Level0.forced`
+(`Level0.lean`) was stated from the start for the cube tables that fold to zero. So
+`LanePads.coversS_folded` has the hypothesis `LanePads.GoodS₀` and nothing else.
+`Level0ForcedRel` implies the older `Level0Forced` (`Level0ForcedRel.level0Forced`); the
+converse is still not proved and is not needed.
+
+*Its probability.* `Recovery.foldedCoverageRare_lanePads` (`Check/FoldedCover.lean`): for every
+weight functional, all binding points outside `HeaderBad`, and **every** pair of sets of opened
+positions, folded coverage fails with probability at most `level₀Bound G` over the uniform
+field coins. At KS, `Release.keySwitch_foldedCoverageRare`:
+`57 / 2^128 + 30 · 6784 / 2^128`, the numeral of `keySwitch_exactCoverageRare`. The folded
+message costs nothing. The tape of §4.5 that leaks 3 has two equal binding points, which is in
+`HeaderBad`, so the statement does not speak of it. That `level₀Check` fails on it follows from
+the theorem if the measurement is right; it was not run.
+
+**Hiding with the folded message in the view (LIBRARY, interactive model).**
+`FoldedHiding.lean` adds the folded message to the later disclosures of the opening layout
+(`CompactS.foldedLayout`). When the check implies folded coverage, the view of an attempt that
+shows the later rows and the folded message has the law of the simulator
+(`placementS_folded_late_checked_hvzk_capstone`, and for any step list
+`StepList.folded_successOnly_hvzk_capstone`). The simulator is the existing one: dummy data,
+pads corrected to the pins, and it opens the folded message of its dummy word. For
+`S.blockBlocks = 0` and the check `CompactS.level₀CheckOf`, the test of level 0, the coverage
+premise is a theorem.
+
+**The second tree in the clear (LIBRARY, interactive model).** `CompactS.bareOut K` maps the
+later rows and the folded message to the later rows and the column `K.column₁ mid j` at every
+position `j` of the second tree, opened or not: the whole input of leaf `j` when the tree is
+hashed without a salt. `StepList.lanePads_bare_lateChecked_hvzk_capstone` (the whole view of
+one attempt) and `StepList.lanePads_bare_successOnly_hvzk_capstone` (what the retrying prover
+publishes) say that this view has the law of a simulator without witness, which computes the
+columns from its simulated folded message. At KS, for the Recovery step list and
+`keySwitchLayout`: `Recovery.keySwitch_bare_successOnly_hvzk_capstone`
+(`FoldedKeySwitch.lean`), with the named assumptions of
+`keySwitch_successOnly_checked_hvzk_capstone` (`hwords`, `H`, `hall`). No salt of the second
+tree occurs in these statements. At fixed coins, `LanePads.bareColumns_law_eq` and
+`Release.keySwitch_bareColumns_law_ne_prob_le` say the same of the joint law of the pins, the
+later disclosures and all columns, with the numeral above.
+
+**The first tree given the folded message (LIBRARY).** `FoldedLeaf.lean`:
+`LeafRank.leaf_rank_novel_capstone` was already stated for every `A` with
+`ker (view κ ℓ′) ⊓ ker (fold₀ κ) ≤ ker A`, and the view with the folded message is such an `A`
+(`ker_inf_ker_le_ker_foldedView`). So a closed column of the first tree keeps rank
+`8 − hits` given the view and the whole folded message (`keySwitch_leaf_folded_rank_capstone`),
+and a guess of it from the pins, the later rows and every column of the second tree is right
+with probability at most `|F128| ^ -(8 − j)` (`LeafRoom.leaf_bare_guess_prob_le`,
+`keySwitch_leaf_bare_guess_prob_le`). This part needs `LeafRoom` only and holds with block
+pads too.
+
+**Entropy of one column, with nothing conditioned on (LIBRARY).** The pads reach every folded
+message (`LanePads.fold₀_comp_P_surjective`), so a column of the second tree is uniform:
+it has a fixed value, and two columns are equal, with probability at most
+`|B| ^ -(2 ^ lanes₁)` (`bareColumn_value_prob_le`, `bareColumn_pair_prob_le`; `|F128| ^ -8` at
+KS). This is the bound for an attempt of which nothing is shown. It is not `t₁` of §1, which is
+given the view.
+
+**What is not in Lean: the game (iii).** No game hashes the second tree without salts. The
+theorems above are about the interactive model, where the coins of the opening are drawn and
+not hashed from the transcript, and the view holds columns, not digests. The proposed game
+(`keyBareRealGame`; it does not exist) hashes the second tree as the first is hashed today
+(`LeavesPlain.lean`), with a simulator that hashes the columns of its simulated folded message.
+What it needs, by the files of the present proof for the first tree without salts (about
+13,900 lines in all, of which the parts named would change):
+
+1. *The attempt and the game.* `FiatShamirPlain.lean` (428 lines) runs the second and third
+   stages through the salted machinery of `LeavesOpen.lean` (1,589) and `FiatShamirOpen*.lean`
+   (2,397), which delay the salted leaves and program the transcript oracle. With no salted
+   column these stages need a plain counterpart: the leaf queries of the second tree become
+   ordinary queries, as those of the first tree are in `plainChoose₁`.
+2. *The second root cannot be guessed.* Programming the coins after the second commitment needs
+   that the observer has not queried the second root. Today the salts give it. Without salts it
+   is the entropy of the folded message given what was sent before the second commitment: the
+   pads reach all `2 ^ lanes₁ · F′` cells (`fold₀_comp_P_surjective`), and fewer values than that
+   are sent before. That count is not written; `FiatShamirPlainRoot.lean` (745) does the
+   analogue for the first root.
+3. *Leaf inputs that a query must not hit.* The generic bound takes, for the first tree, the
+   chance `δv` that a column has a fixed value and the chance `δp` that two columns are equal,
+   both with nothing conditioned on; `key_plainLeafLaw` (`PlainColumnKeys.lean`, 835) gets them
+   from `leaf_value_prob_le` and `leaf_pair_prob_le`, and `FiatShamirPlainForget.lean` (1,009)
+   uses them. For the second tree the two bounds are `bareColumn_value_prob_le` and
+   `bareColumn_pair_prob_le` (LIBRARY), with `hj`, `hjj` to be discharged for the code.
+4. *The published attempt.* No guess bound: the simulator's columns have the law of the
+   prover's, jointly with the view, by `lanePads_bare_lateChecked_hvzk_capstone`. The guess
+   bound of the first tree must be the one given the second tree, `leaf_bare_guess_prob_le`
+   (LIBRARY), in place of `key_plainColumnGuess_holds` (`PlainColumnKeys.lean`).
+5. *Instances and numerals.* `Blake2sPlainBound.lean` (262), `RecoveryPlainRom.lean` (314),
+   `KeyPlainRom.lean` (762) and the KS part of `KeyOpeningRomPlain.lean` (1,935), then the
+   release theorems of `Check/KeySwitchFree.lean`. In `keyPlainBound` the term
+   `blake2sPlainSeedBound h₂ c q₁ q₃` (the seed of the salts, `plainSeedInput`,
+   `plainSaltExpand`; `FiatShamirPlainSeed.lean`, 230) goes away, and the terms of the salted
+   leaves over `|Digest|` are replaced by terms of the two column bounds.
+
+No `PlainColumnGuess` for the second tree and no position rule is needed on this route. The
+route of the first tree, closed leaves replaced by random digests, is not available: it needs
+`t₁ ≥ 2` given the view on every closed leaf, which fails on the structural family (§0).
+
+**Open.** No independence statement on curves. The size of step (iii) is the cost; no
+mathematical obstacle was found, and none was ruled out beyond the steps listed.
 
 ### 8.2 Keys with block pads (`laneEnd < finalWords`: JS2 and the other three)
 
