@@ -5,12 +5,13 @@ change X" for the Hinoki/BEEP opening. It lists the parameters, what each one mo
 change, and the changes already studied. Lean paths are relative to `PQZcash/Hinoki/ZK/`.
 
 It speaks only for the six modeled openings: JS2, OrchardRecovery, SaplingRecovery, JS5, the
-Orchard key switch (KSO, the key `KeySwitchOrchardKey`) and key switch authorization (KS). "The four
-Recovery keys" below are the first four; KSO has the same member of the placement family and the
-same conditions, in its own directory `KeySwitchOrchard/`. For the two Bonsai payment keys and the key switch validity key, which
-have 16 lanes at level 1, the library has a placement, the room conditions, a rank bound on closed
-first-tree columns and a bound on the failure of the pruned check. It has no game, no bound in the
-random-oracle model and no profile for them ([`sixteen-lanes.md`](sixteen-lanes.md)). The two
+Orchard key switch (KSO, the key `KeySwitchOrchardKey`) and key switch authorization (KS). "The
+four Recovery keys" below are the first four; KSO has the same member of the placement family and
+the same conditions, in its own directory `KeySwitchOrchard/`. For the two Bonsai payment keys and
+the key switch validity key, which have 16 lanes at level 1, the library has a placement, the room
+conditions, a rank bound on closed first-tree columns and a bound on the failure of the pruned
+check. It has no game, no bound in the random-oracle model and no profile for them
+([`sixteen-lanes.md`](sixteen-lanes.md)). The two
 payments also run a layer of temporary products before the opening. The library has the step list
 with such layers and its join with the opening, under hypotheses that no model of the prover
 discharges ([`temporary-products.md`](temporary-products.md)).

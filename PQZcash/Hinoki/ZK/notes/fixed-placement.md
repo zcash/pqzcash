@@ -17,7 +17,7 @@ Marks:
 ## 1. The rule [read]
 
 The [fixed layout in common #1431](https://github.com/zakura-core/common/blob/a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6/crates/hinoki/src/pcs/beep/fixed_mask.rs)
-uses the key’s final fold to determine the block width. Each of the five Lean profiles here
+uses the key’s final fold to determine the block width. Each of the six Lean profiles here
 uses 128 words per block. The [measured KS instance](../../TraceRefinement/Internal/Measured.lean) uses this same rule.
 
 Constants: `PAD_WORDS = 3072`, `RESERVED = 1280`, groups of 16 words, `FIRST_BLOCK_PAD = 88`, block
@@ -72,10 +72,10 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
   section 3.0 [read: measured]. The final words and queries are the same as at `9193b6fe`; the
   DEEP counts and disclosures are not. The final words 266 and 566 are those of the key table of
   "How Hinoki Works" for the signed Recovery 2×2 and 5×5 keys [read].
-* All five profiles use the DKT26 schedules proved in `RecoveryPolicyBits.lean`
-  (`policyBits_*`) and `Spec/Keygen/BeepPolicy.lean` (`policy_js2`, `policy_orchard_recovery`,
-  `policy_sapling_recovery`, `policy_js5`, `policy_ks_auth`).
-* The row of the Orchard key switch was added later. A key probe of common `a71b2fe4` measured
+* All six profiles use the DKT26 schedule. For the first five rows it is proved in
+  `RecoveryPolicyBits.lean` (`policyBits_*`) and `Spec/Keygen/BeepPolicy.lean` (`policy_js2`,
+  `policy_orchard_recovery`, `policy_sapling_recovery`, `policy_js5`, `policy_ks_auth`).
+* The row of the Orchard key switch has its own files. A key probe of common `a71b2fe4` measured
   it, as section 3.0 describes for the three keys there [read: measured]; its schedule is
   `policy_key_switch_orchard` and `policyBits_keySwitchOrchard`, its opening
   `KeySwitchOrchard/Opening.lean`, and it serves the data lengths 125,185–125,312

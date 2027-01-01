@@ -74,10 +74,10 @@ level 1 is salted.
 
 Two side findings:
 
-* `KeySwitchOrchardKey` is a production key that was **outside the five profiles modeled when this
-  probe ran**. It has 8 lanes at level 1, 125,201 data words, 1,003 occupied blocks of 128, 37 / 28
-  queries, DEEP counts 3,3,3,3 / 3,3,3, 2,819 pads, 1,851 disclosed values, 915 block-pad blocks and
-  no temporary products [MEASURED]. It is now the sixth profile: `KeySwitchOrchard/` has its
+* `KeySwitchOrchardKey` is a production key with **8 lanes at level 1** that this probe also
+  measured. It has 125,201 data words, 1,003 occupied blocks of 128, 37 / 28 queries, DEEP counts
+  3,3,3,3 / 3,3,3, 2,819 pads, 1,851 disclosed values, 915 block-pad blocks and no temporary
+  products [MEASURED]. It is the sixth modeled profile: `KeySwitchOrchard/` has its
   opening, its profile and the chain of theorems of the Recovery keys, up to the bound in the
   random-oracle model and the comparison of one publication [LIBRARY]. A second probe measured the
   profile of its relation and the searches of one honest proof [MEASURED]. No condition fails at

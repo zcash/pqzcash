@@ -105,10 +105,11 @@ premise proved for no release. These are statements about the model, not about a
 of the Rust prover.
 
 JS2, JS5, OrchardRecovery, SaplingRecovery and the Orchard key switch have block-pad blocks
-from block 88 on, and the argument does not apply. *Measured*: on the real prover at common `a71b2fe4`, exact
-coverage was never observed to fail at JS2 or KS, and the known failing patterns of the
-conservative test are redundancies among sent values, not leaks. *Paper, not Lean*: at JS2
-coverage reduces to a conjecture on the first 88 final words. [Note](notes/exact-coverage.md)
+from block 88 on, and the argument does not apply. *Measured*: on the real prover at common
+`a71b2fe4`, exact coverage was never observed to fail at JS2 or KS, and the known failing
+patterns of the conservative test are redundancies among sent values, not leaks. *Paper, not
+Lean*: at JS2 coverage reduces to a conjecture on the first 88 final words.
+[Note](notes/exact-coverage.md)
 
 ### From the model proof to published bytes
 
@@ -144,7 +145,9 @@ trace-dual. `RustBasis.dualBasis` proves it for the bit basis and the dual words
 specification `Spec.RingSwitch.traceBasis` returns those words. That the specification is
 the Rust function is a reading. The two theorems `…_at_rustBasis` in
 [ReleaseRustBasis](ReleaseRustBasis.lean) are the bounds of `Release.lean` at this basis
-without that hypothesis. Their other hypotheses remain.
+without that hypothesis, and a third in
+[KeySwitchOrchard/ReleaseRustBasis](KeySwitchOrchard/ReleaseRustBasis.lean) is the bound of
+`KeySwitchOrchard/Release.lean` at it. Their other hypotheses remain.
 
 ## How the simulation works
 
@@ -171,7 +174,8 @@ without that hypothesis. Their other hypotheses remain.
    closed first-tree columns to prove the leaf hypotheses used by
    `joinSplit2_plain_rom_close` and its five siblings. The real game takes
    the witness and the simulator has no witness argument.
-   [Games](KeyPlainRom.lean) · [Per-key proofs](PlainColumnKeys.lean) · [ROM bound](KeyOpeningRomPlain.lean)
+   [Games](KeyPlainRom.lean) · [Per-key proofs](PlainColumnKeys.lean) ·
+   [Orchard key switch](KeySwitchOrchard/PlainRom.lean) · [ROM bound](KeyOpeningRomPlain.lean)
 
 ## Reading the numerical results
 
@@ -264,8 +268,9 @@ DEEP counts 3,3,3,3 / 3,3,3 and 1,064, 1,262 and 1,336 disclosed words. Their
 blocks. The Orchard key switch was measured the same way: 125,201 active words
 in 1,003 blocks, 37 / 28 queries, the same DEEP counts, 1,851 disclosed words
 and a cap of 114,427,094 blocks
-([policy](../TraceRefinement/Internal/ZKKeySwitchOrchard.lean)). The ε and exhaustion bounds in the table above are at these
-geometries. [Key probe](notes/fixed-placement.md) ·
+([policy](../TraceRefinement/Internal/ZKKeySwitchOrchard.lean)). The ε and
+exhaustion bounds in the table above are at these geometries.
+[Key probe](notes/fixed-placement.md) ·
 [Grouped proof](KeyOpeningSwitch.lean) · [Accepted policy](../TraceRefinement/Internal/ZK.lean)
 
 ## What is not proved
