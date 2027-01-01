@@ -1,19 +1,19 @@
 module
 
-public import PQZcash.Hinoki.ZK.KeyOpeningHiding
+public import PQZcash.Hinoki.ZK.PruneGood
+public import PQZcash.Hinoki.ZK.RecoveryCompact
 
 @[expose] public section
 
 /-!
 # Any step list with the compact opening of a placement S
 
-`RecoveryCompact.lean`, `PruneCompact.lean` and `KeyOpeningHiding.lean` join the Recovery step
-list to the compact opening of a placement S. Neither the opening layer (`CompactS`) nor the
-masking argument (`Schedule`) reads which steps the list has. This file states the join for any
-list of masked steps, any replay on it and any index type of the committed vector. A variant of
-the prover that sends more masked messages before the opening, and commits to more mask words, is
-then an instance: the hiding statement needs a new list, a new layout and the hypothesis `H` for
-the new list, and no new masking or coverage argument.
+Neither the opening layer (`CompactS`) nor the masking argument (`Schedule`) reads which steps a
+list has. This file states their join for any list of masked steps, any replay on it and any
+index type of the committed vector. A variant of the prover that sends more masked messages
+before the opening, and commits to more mask words, is then an instance. It needs a new list, a
+new layout, the hypothesis `H` for the new list and `hunit` for the new replay. It needs no new
+masking or coverage argument.
 
 ## Objects
 
@@ -28,9 +28,16 @@ index `u`:
   from `Schedule.publicGame`, so they take the replay and the list, and no witness, prover model
   or data.
 
-At the Recovery step list and the index `Recovery.blindSq` these are, by unfolding,
-`Recovery.attemptLaw`, `Recovery.publishedLaw`, `Recovery.attemptSimulator` and
-`Recovery.retrySimulator`.
+## A known duplication
+
+`StepList.FinalPub`, `AttemptView`, `AttemptCoins`, `opening`, `attemptLaw`, `publishedLaw`,
+`attemptSimulator` and `retrySimulator` repeat the definitions of the same names under
+`Recovery` (`RecoveryCompact.lean`), with the list, the kinds, the replay and the data index as
+arguments. At the Recovery step list and the index `Recovery.blindSq` they unfold to
+the Recovery ones, which is how `PruneCompact.lean` uses the theorems below. The two sets are
+not merged. The Recovery definitions are the objects of the games and of the endpoint statements
+of the later files, and making them abbreviations of these would change definitions that those
+statements are read against.
 
 ## Results
 
@@ -38,14 +45,11 @@ At the Recovery step list and the index `Recovery.blindSq` these are, by unfoldi
   check `good` implies coverage.
 * `StepList.lateChecked_pruned_hvzk_capstone`, `StepList.successOnly_pruned_hvzk_capstone`: the
   same when `good` implies `Prune.GoodSPruned`, by `Prune.coversSPruned`.
-* `StepList.successOnly_checked_hvzk_capstone`: the same for the computable check
-  `CompactS.checkOf`, the test `Prune.goodCheckPruned`.
-* `StepList.opening_successOnly_checked_hvzk_capstone`: the same on a `KeyOpening` whose words
-  hold the committed words after its region.
-* `Recovery.recovery_compact_successOnly_pruned_hvzk_capstone_of_stepList` and
-  `Recovery.opening_successOnly_checked_hvzk_capstone_of_stepList`: the statements of
-  `recovery_compact_successOnly_pruned_hvzk_capstone` and
-  `opening_successOnly_checked_hvzk_capstone`, each in one line from the theorems above.
+
+`Recovery.recovery_compact_lateChecked_pruned_hvzk_capstone` and
+`Recovery.recovery_compact_successOnly_pruned_hvzk_capstone` (`PruneCompact.lean`) are proved
+from the last two, at the Recovery step list. `StepListKeyOpening.lean` has the forms for the
+computable check and on a `KeyOpening`.
 
 ## Named assumptions
 
@@ -54,7 +58,8 @@ At the Recovery step list and the index `Recovery.blindSq` these are, by unfoldi
   end the committed data satisfy the final claim. For the Recovery list `StepFacts` gives it. It
   is proved here for no other list.
 * `hall`: every header is the header of possible header coins.
-* `hunit`: on every completed simulated prefix the query is `1` on the unit vector of `u`.
+* `hunit`: on every completed simulated prefix the query is `1` on the unit vector of `u`. For
+  the Recovery replay it is `Recovery.query_blindSq_of_simReachable`.
 * `hcov` or `hgood`: the check implies coverage, or `Prune.GoodSPruned`.
 
 ## What is not covered
@@ -258,131 +263,8 @@ theorem successOnly_pruned_hvzk_capstone {Part : FinalPub 𝔖 kind Stmt Hd G OC
   successOnly_hvzk_capstone D F piv u ν' good H hall hunit
     (fun x hd h pub oc hr hoc _ hg => coversSPruned D _ _ (hgood x hd h pub oc hr hoc hg)) part c
 
-/-- **Hiding given the computable check, for any step list.** `successOnly_pruned_hvzk_capstone`
-for the check `CompactS.checkOf D F R.query`: the test `Prune.goodCheckPruned` at the coins of
-the frame and the extended weights of the query. The hypothesis `hgood` is then a theorem
-(`Prune.goodSPruned_of_goodCheckPruned`). Named assumptions: `H`, `hall` and `hunit`. It has no
-room condition and does not say how often the check passes. -/
-theorem successOnly_checked_hvzk_capstone {Part : FinalPub 𝔖 kind Stmt Hd G OC → Type*}
-    (H : Honest M R ν Satisfies sch)
-    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
-    (hunit : ∀ x hd h pub, (publicGame R sch).SimReachable (tapes ν sch) x hd h pub →
-      R.query pub (Pi.single u 1) = 1)
-    (part : ∀ (_ : Hd) (_ : Fin G.pins → 𝔖.B) (pub : FinalPub 𝔖 kind Stmt Hd G OC),
-      (Fin G.laterCount → 𝔖.B) → Part pub) (c : ℕ) :
-    PerfectHVZK Satisfies
-      (publishedLaw sch M R (tapes ν sch) D F piv u ν' (checkOf D F R.query) part c)
-      (retrySimulator sch R ν D F piv u ν' (checkOf D F R.query) c) :=
-  successOnly_pruned_hvzk_capstone D F piv u ν' _ H hall hunit
-    (fun _ _ _ _ _ _ _ hg => goodSPruned_of_goodCheckPruned _ _ _ hg) part c
-
 end Hiding
 
-section KeyOpening
-
-variable {Φ Γ : Type} {𝔖 : Sorts Φ Γ} [𝔖.Finite] {L : Type} {kind : L → Kind Φ Γ}
-  {Stmt Wit HC Hd Why : Type} {OC : Type*} (O : KeyOpening) {ι : Type} [Fintype ι]
-  [DecidableEq ι] {sch : List L}
-  {M : ProverModel 𝔖 kind Stmt Wit Hd (Fin O.G.pins → 𝔖.B) (ι → 𝔖.B)}
-  {R : Replay 𝔖 kind Stmt HC Hd (Fin O.G.pins → 𝔖.B) Why (ι → 𝔖.B)} {ν : Laws 𝔖 HC}
-  {Satisfies : Stmt → Wit → Prop}
-
-/-- **Hiding given the check, for any step list on an opening.** Let the `n` committed words be
-numbered by `e`, and let them and the region of the opening `O` fit in its words (`hfit`). Then
-`successOnly_checked_hvzk_capstone` holds at the placement `O.S` and the layout `O.dataOf e hfit`,
-which puts the committed words on the last `n` words of the model. So an opening that has to
-hold more committed words needs `hfit` at the larger `n`, and nothing else. Named assumptions:
-`hfit`, `H`, `hall` and `hunit`. -/
-theorem opening_successOnly_checked_hvzk_capstone
-    {Part : FinalPub 𝔖 kind Stmt Hd O.G OC → Type*} {n : ℕ} (e : ι ≃ Fin n)
-    (hfit : n + O.region ≤ O.words) (F : Frame 𝔖.B O.G Hd OC) (piv : Fin O.G.pins → O.S.PadIdx)
-    (u : ι) (ν' : PMF OC) (H : Honest M R ν Satisfies sch)
-    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
-    (hunit : ∀ x hd h pub, (publicGame R sch).SimReachable (tapes ν sch) x hd h pub →
-      R.query pub (Pi.single u 1) = 1)
-    (part : ∀ (_ : Hd) (_ : Fin O.G.pins → 𝔖.B) (pub : FinalPub 𝔖 kind Stmt Hd O.G OC),
-      (Fin O.G.laterCount → 𝔖.B) → Part pub) (c : ℕ) :
-    PerfectHVZK Satisfies
-      (publishedLaw sch M R (tapes ν sch) (O.dataOf e hfit) F piv u ν'
-        (checkOf (O.dataOf e hfit) F R.query) part c)
-      (retrySimulator sch R ν (O.dataOf e hfit) F piv u ν'
-        (checkOf (O.dataOf e hfit) F R.query) c) :=
-  successOnly_checked_hvzk_capstone _ F piv u ν' H hall hunit part c
-
-end KeyOpening
-
 end StepList
-
-/-! ## The Recovery step list is an instance -/
-
-namespace Recovery
-
-open PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS Prune
-
-variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
-  [DecidableEq Fq2] {Stmt Wit HC Hd Why : Type} {OC : Type*} {p : Profile} {G : Geometry}
-  {S : Placement G} {P : Compiled p Fp Fq2 Stmt Hd (Fin G.pins → F128)}
-  {T : Tables p Fp Fq2 Stmt Hd (Fin G.pins → F128)}
-  {M : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
-    (Data p P.witnessWords)}
-  {C : Committed p P.witnessWords Fp Fq2 Stmt Wit} {ν : Laws (sorts Fp Fq2) HC}
-  {Satisfies : Stmt → Wit → Prop} {header : Stmt → HC → Hd}
-
-/-- **The success-only endpoint of the Recovery step list, as an instance.** The statement of
-`recovery_compact_successOnly_pruned_hvzk_capstone`, word for word, from
-`StepList.successOnly_pruned_hvzk_capstone` at the Recovery step list and the index `blindSq`.
-`StepFacts` gives `Schedule.Honest`, and `query_blindSq_of_simReachable` is the unit hypothesis.
-It adds nothing to that capstone: it shows that the Recovery endpoint is the case of one list. -/
-theorem recovery_compact_successOnly_pruned_hvzk_capstone_of_stepList
-    {Part : FinalPub p Fp Fq2 Stmt Hd G OC → Type*}
-    (D : LayoutS.DataLayout S (DataIdx p P.witnessWords)) (F : Frame F128 G Hd OC)
-    (piv : Fin G.pins → S.PadIdx) (ν' : PMF OC)
-    (good : Hd → (Fin G.pins → F128) → FinalPub p Fp Fq2 Stmt Hd G OC → Bool)
-    (H : StepFacts P T C M (replay (Why := Why) P header) ν Satisfies)
-    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, header x hc = hd)
-    (hgood : ∀ x hd h pub oc,
-      (publicGame (replay (Why := Why) P header) (schedule p)).SimReachable
-        (tapes ν (schedule p)) x hd h pub →
-      oc ∈ ν'.support → good hd h (hd, pub, oc) = true →
-        GoodSPruned S (F.coins hd oc) (D.extend ((replay (Why := Why) P header).query pub)))
-    (part : ∀ (_ : Hd) (_ : Fin G.pins → F128) (pub : FinalPub p Fp Fq2 Stmt Hd G OC),
-      (Fin G.laterCount → F128) → Part pub) (c : ℕ) :
-    PerfectHVZK Satisfies
-      (publishedLaw M (replay (Why := Why) P header) (tapes ν (schedule p)) D F piv ν' good
-        part c)
-      (retrySimulator (replay (Why := Why) P header) ν D F piv ν' good c) :=
-  StepList.successOnly_pruned_hvzk_capstone (𝔖 := sorts Fp Fq2) (kind := kind p) D F piv
-    (blindSq p P.witnessWords) ν' good H.localFacts.obligations.honest hall
-    (fun _ _ _ _ hr => query_blindSq_of_simReachable hr) hgood part c
-
-/-- **Hiding given the check at an opening, for the Recovery step list, as an instance.** The
-statement of `opening_successOnly_checked_hvzk_capstone`, word for word, from
-`StepList.opening_successOnly_checked_hvzk_capstone` at the Recovery step list, the numbering
-`flatIdx` of the committed words and the index `blindSq`. It adds nothing to that capstone. -/
-theorem opening_successOnly_checked_hvzk_capstone_of_stepList (O : KeyOpening)
-    {P : Compiled p Fp Fq2 Stmt Hd (Fin O.G.pins → F128)}
-    {T : Tables p Fp Fq2 Stmt Hd (Fin O.G.pins → F128)}
-    {M : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin O.G.pins → F128)
-      (Data p P.witnessWords)}
-    {C : Committed p P.witnessWords Fp Fq2 Stmt Wit}
-    {Part : FinalPub p Fp Fq2 Stmt Hd O.G OC → Type*}
-    (hfit : dataWords p P.witnessWords + O.region ≤ O.words) (F : Frame F128 O.G Hd OC)
-    (piv : Fin O.G.pins → O.S.PadIdx) (ν' : PMF OC)
-    (H : StepFacts P T C M (replay (Why := Why) P header) ν Satisfies)
-    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, header x hc = hd)
-    (part : ∀ (_ : Hd) (_ : Fin O.G.pins → F128) (pub : FinalPub p Fp Fq2 Stmt Hd O.G OC),
-      (Fin O.G.laterCount → F128) → Part pub) (c : ℕ) :
-    PerfectHVZK Satisfies
-      (publishedLaw M (replay (Why := Why) P header) (tapes ν (schedule p))
-        (O.layout p P.witnessWords hfit) F piv ν'
-        (checkOf (O.layout p P.witnessWords hfit) F (replay (Why := Why) P header).query) part c)
-      (retrySimulator (replay (Why := Why) P header) ν (O.layout p P.witnessWords hfit) F piv ν'
-        (checkOf (O.layout p P.witnessWords hfit) F (replay (Why := Why) P header).query) c) :=
-  StepList.opening_successOnly_checked_hvzk_capstone (𝔖 := sorts Fp Fq2) (kind := kind p) O
-    (flatIdx p P.witnessWords) hfit F piv (blindSq p P.witnessWords) ν'
-    H.localFacts.obligations.honest hall (fun _ _ _ _ hr => query_blindSq_of_simReachable hr)
-    part c
-
-end Recovery
 
 end PQZcash.Hinoki.ZK

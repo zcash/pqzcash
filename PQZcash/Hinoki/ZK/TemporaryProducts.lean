@@ -1,7 +1,7 @@
 module
 
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
-public import PQZcash.Hinoki.ZK.StepListOpening
+public import PQZcash.Hinoki.ZK.StepListKeyOpening
 
 @[expose] public section
 
@@ -37,12 +37,19 @@ coordinates with `k` layers.
 
 * `Label` is a step of `Recovery.Label` (`base`) or a step of a layer.
 * `kind p rounds` is the shape of each step. `rounds` lists the rounds of the layers in transcript
-  order, so its length is the number of layers.
+  order, so its length is the number of layers. Only the kind of `gateFinish` depends on it
+  (`kind_base`).
 * `schedule p rounds` is `Recovery.schedule p` with the steps of the layers between `gateEta` and
   `gateFinish`. `gateSteps` and `closingSteps` are the two parts of `Recovery.ringSwitchSteps`
   on either side of the layers.
 * `Obligations` and `Obligations.honest` are `Recovery.Obligations` and its theorem for this list.
 * `layerWords` and `extraWords` count the mask words that the Rust commits for the layers.
+
+**Three ways to number the layers.** Here a layer has its place `d` in the transcript, from
+zero, and the first layer sent is the deepest level. `rounds` is in the same order. The Rust
+numbers a level by its dependency depth, from 1 for the shallowest, so with `k` layers the layer
+at place `d` has depth `k - d`. `Checks.projectAll` (`TemporaryTable.lean`) takes the levels
+from the shallowest, the reverse of `rounds`.
 
 ## What is proved
 
@@ -50,29 +57,36 @@ coordinates with `k` layers.
   `schedule_nil`, `kind_base_nil`.
 * `simulated`: under `Obligations` the prefix with any number of layers is simulated from public
   data. Each step has its own draw, by construction of `Schedule`.
-* `opening_successOnly_checked_hvzk_capstone`: with the compact opening of a `KeyOpening` that
-  holds the committed words, what the retrying prover publishes has the law of a simulator that
-  takes no witness. It is `StepList.opening_successOnly_checked_hvzk_capstone` at this list.
+* `opening_successOnly_checked_hvzk_capstone`: under `Obligations`, `hunit` and `hall`, with the
+  compact opening of a `KeyOpening` that holds the committed words, what the retrying prover
+  publishes has the law of a simulator that takes no witness. It is
+  `StepList.opening_successOnly_checked_hvzk_capstone` (`StepListKeyOpening.lean`) at this list.
 * `payment2_opening_successOnly_checked_hvzk_capstone` and its sibling for the payment of 5
-  notes: the same at the measured openings of the two payments, with their measured committed
-  words and one layer of 22 rounds. The profile, the model and the replay stay parameters.
+  notes: the same, under the same three hypotheses, at the measured openings of the two
+  payments, with their measured committed words and one layer of 22 rounds. The profile, the
+  model and the replay stay parameters.
+* `Degenerate.obligations`, `Degenerate.query_unit`, `Degenerate.header_possible`: the three
+  hypotheses hold together for a model that sends zeros. So the theorems above are not empty.
+  The model is not a prover of anything.
 
 ## What is not proved
 
 * **No replay and no prover with layers.** `M` and `R` are parameters. `Obligations` and `hunit`
-  are hypotheses, and they are proved for no model here. For the Recovery list, `StepFacts`
-  gives the obligations and `query_blindSq_of_simReachable` gives `hunit`. Their counterparts
-  for a list with layers need a replay with layers and its claim chain. `TemporaryTable.lean`
-  has the identity of clear values that such a chain would use.
+  are hypotheses, and they are proved for no model of a prover here: `Degenerate` sends zeros.
+  For the Recovery list, `StepFacts` gives the obligations and `query_blindSq_of_simReachable`
+  gives `hunit`. Their counterparts for a list with layers need a replay with layers and its
+  claim chain. `TemporaryTable.lean` has the identity of clear values that such a chain would
+  use.
 * **The Recovery theorems are not instances of these by a map of labels.** `Recovery.Label` has
   no layer steps, so this file has its own labels. No theorem transports a model or a replay
-  along `base`. The Recovery endpoints are instances of the same `StepList` theorems
-  (`StepListOpening.lean`).
+  along `base`. The Recovery endpoints are proved from the same `StepList` theorems
+  (`PruneCompact.lean`, `KeyOpeningHiding.lean`).
 * **Fidelity.** That this list is the order of the Rust, and that each mask word of a layer is
   read by one message, are readings of the source. Nothing here is about a Rust run.
 * **A profile of a payment key.** The payments have 16 lanes at level 1 and no profile, game or
-  bound in the random-oracle model in this library. `rounds = [22]` is the measured layer of both
-  payments and is used in examples only.
+  bound in the random-oracle model in this library. `rounds = [22]` is a measured literal: the
+  layer of both payments. It is used in the example of the counts and in the two payment
+  theorems.
 * What `Prefix.lean` does not prove for the Recovery list is not proved for this list either:
   uniform pads, Fiat–Shamir, and the two aborts of a product.
 * The theorems with the opening are about the model. They say nothing about the hash layer, the
@@ -86,7 +100,8 @@ open PQZcash.Oracle PQZcash.Fields Schedule Recovery
 /-! ## Labels, kinds and the list -/
 
 /-- The steps of the prover with layers of temporary products. A layer is numbered by its place
-`d` in the transcript, from zero: the first layer sent is the deepest level. -/
+`d` in the transcript, from zero: the first layer sent is the deepest level. The module docstring
+maps this to the depth of the Rust. -/
 inductive Label where
   /-- A step of the list without layers. -/
   | base (l : Recovery.Label)
@@ -192,10 +207,6 @@ def layerWords (r : ℕ) : ℕ := 1 + 2 * r + 6
 /-- The mask words that the Rust commits for all layers. -/
 def extraWords (rounds : List ℕ) : ℕ := (rounds.map layerWords).sum
 
-/-- With no layer there is no further mask word. -/
-theorem extraWords_nil : extraWords [] = 0 :=
-  rfl
-
 /-- The layer of both payment keys has 22 rounds (measured, 3,477,824 and 3,809,600 temporary
 products), so it has 25 steps, commits 51 mask words, and the batch challenge has 8
 coordinates. -/
@@ -220,7 +231,8 @@ satisfying witness (`Schedule.Reach`).
 * `claim`: the committed data satisfy the final claim of the public replay. With layers this
   holds the correctness of the projection through each layer.
 
-It is a hypothesis. It is proved for no model in this library. -/
+It is a hypothesis. In this library only the model `Degenerate`, which sends zeros, satisfies
+it. -/
 structure Obligations {p : Profile} {rounds : List ℕ}
     (M : ProverModel (sorts Fp Fq2) (kind p rounds) Stmt Wit Hd Pins Data)
     (R : Replay (sorts Fp Fq2) (kind p rounds) Stmt HC Hd Pins Why Data)
@@ -322,7 +334,7 @@ the list, through `n` and through `Ob`, and the opening layer is not changed.
 
 Named assumptions: `Ob`, the obligations of the honest prover, which include the final claim;
 `hunit`, the query is `1` on the unit vector of the word `u`; `hall`; `hfit`. `Ob` and `hunit`
-are proved for no model with layers. The other limits are in the module docstring. -/
+are proved for no model of a prover with layers. The other limits are in the module docstring. -/
 theorem opening_successOnly_checked_hvzk_capstone
     {Part : StepList.FinalPub (sorts Fp Fq2) (kind p rounds) Stmt Hd O.G OC → Type*} {n : ℕ}
     (e : ι ≃ Fin n) (hfit : n + O.region ≤ O.words) (F : Frame F128 O.G Hd OC)
@@ -373,7 +385,8 @@ temporary products.** `opening_successOnly_checked_hvzk_capstone` at `KeyOpening
 with 60,579 committed words and one layer of 22 rounds. These numbers and the geometry are
 measured and copied. The profile `p`, the model `M` and the replay `R` are parameters.
 
-It is not a statement about a payment proof: `Ob` and `hunit` are proved for no model. It has
+It is not a statement about a payment proof: `Ob` and `hunit` are proved for no model of a
+prover. It has
 no room condition, the Rust does not run this check, and coverage without a check is open at
 this placement, which has block-pad blocks. -/
 theorem payment2_opening_successOnly_checked_hvzk_capstone
@@ -435,5 +448,123 @@ theorem payment5_opening_successOnly_checked_hvzk_capstone
     hall hunit part c
 
 end Payments
+
+/-! ## The hypotheses hold together
+
+The theorems above assume `Obligations`, `hunit` and `hall`. This section gives one model and
+one replay, for every profile and all layers, at which the three hold with a statement that
+every witness satisfies. It shows that the hypotheses do not contradict each other, and no more.
+The model is degenerate: the statement, the witness and the header are `Unit`, no rule stops,
+every clear value and the committed vector are zero, and the query reads one word against the
+target zero. It is not a model of Hinoki's prover and says nothing about one. -/
+
+namespace Degenerate
+
+variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq2]
+
+/-- A rule that never stops, for each kind: no challenge is refused, and a product is never
+stopped for a public reason other than a zero challenge. -/
+def rule {Q Why : Type} : (k : Kind FieldCode CoinCode) → k.Rule (sorts Fp Fq2) Q Why
+  | .coins _ => fun _ _ => none
+  | .free _ _ => ()
+  | .mask _ _ _ => fun _ _ _ => none
+  | .xor _ _ _ => fun _ _ _ => none
+  | .triple _ _ => fun _ x _ => x.1
+  | .trace _ _ _ => (fun _ z _ => .done z, fun _ _ _ b _ => .done b)
+
+/-- The zero coins of each code. -/
+def coin : (c : CoinCode) → (sorts Fp Fq2).Coin c
+  | .none => ()
+  | .pallas _ => fun _ => 0
+  | .fq2 _ => fun _ => 0
+  | .f128 _ => fun _ => 0
+  | .bytes _ => fun _ => 0
+  | .primes => fun _ => 0
+
+variable (p : Profile) (rounds : List ℕ) {ι : Type} (u : ι) {Pins : Type}
+
+/-- The degenerate replay on the list with layers: rules that never stop, the query that reads
+the committed word `u`, and the target zero. -/
+def replay : Replay (sorts Fp Fq2) (kind p rounds) Unit Unit Unit Pins Unit (ι → F128) where
+  header _ _ := ()
+  rule _ := rule _
+  query _ := LinearMap.proj u
+  target _ := 0
+
+/-- The degenerate prover model on the list with layers: every clear value is zero and the
+committed vector is zero. -/
+def model : ProverModel (sorts Fp Fq2) (kind p rounds) Unit Unit Unit Pins (ι → F128) where
+  clear _ _ _ := some (Kind.zero _ _)
+  data _ _ _ := 0
+
+/-- Laws of the public coins that put all mass on the zero coins. -/
+noncomputable def laws : Laws (sorts Fp Fq2) Unit where
+  header := PMF.pure ()
+  coin c := PMF.pure (coin c)
+
+/-- The degenerate replay and laws satisfy `hall`: the only header is possible. -/
+theorem header_possible (x : Unit) (hd : Unit) :
+    ∃ hc ∈ (laws (Fp := Fp) (Fq2 := Fq2)).header.support,
+      (replay (Fp := Fp) (Fq2 := Fq2) (ι := ι) (Pins := Pins) p rounds u).header x hc = hd :=
+  ⟨(), by simp [laws], rfl⟩
+
+variable [Fintype Fp] [Fintype Fq2]
+
+/-- **The obligations are satisfiable.** The degenerate model and replay satisfy `Obligations`
+on the list with any layers, for the statement that every witness satisfies. Zero integers fit
+every width, zero words have trace zero, and the claim is `0 = 0`. It says nothing about a
+prover that sends anything else. -/
+theorem obligations :
+    Obligations (model (Fp := Fp) (Fq2 := Fq2) (ι := ι) (Pins := Pins) p rounds)
+      (replay p rounds u) laws (fun _ _ => True) where
+  defined _ := rfl
+  columns_fit _ h i := by
+    cases h
+    simp [Kind.zero, kind, Recovery.kind]
+  folds_fit _ h i := by
+    cases h
+    simp [Kind.zero, kind, Recovery.kind]
+  pallas_quotient_fits _ h i := by
+    cases h
+    simp [Kind.zero, kind, Recovery.kind]
+  fingerprint_quotients_fit _ h i := by
+    cases h
+    simp [Kind.zero, kind, Recovery.kind]
+  coordinate_quotients_fit _ h i := by
+    cases h
+    simp [Kind.zero, kind, Recovery.kind]
+  trace_zero _ h i := by
+    cases h
+    simp [Kind.zero, kind, Recovery.kind]
+  claim _ := by simp [replay, model]
+
+/-- The degenerate replay satisfies `hunit` at the word `u`: its query reads that word. -/
+theorem query_unit [DecidableEq ι] (x : Unit) (hd : Unit) (h : Pins)
+    (pub : Pub (sorts Fp Fq2) (kind p rounds) Unit Unit Pins)
+    (_ : (publicGame (replay (Fp := Fp) (Fq2 := Fq2) (Pins := Pins) p rounds u)
+      (schedule p rounds)).SimReachable (tapes laws (schedule p rounds)) x hd h pub) :
+    (replay (Fp := Fp) (Fq2 := Fq2) (Pins := Pins) p rounds u).query pub (Pi.single u 1) = 1 := by
+  simp [replay]
+
+/-- The theorem at the opening of the payment of 2 notes applies to the degenerate model, with
+every hypothesis discharged. The conclusion is about a prover that sends zeros. -/
+example [Fintype ι] [DecidableEq ι] {OC : Type} (e : ι ≃ Fin 60579)
+    (F : CompactS.Frame F128 LayoutS.KeyOpening.payment2.G Unit OC)
+    (piv : Fin LayoutS.KeyOpening.payment2.G.pins → LayoutS.KeyOpening.payment2.S.PadIdx)
+    (ν' : PMF OC) (c : ℕ) :
+    PerfectHVZK (fun _ _ => True)
+      (StepList.publishedLaw (schedule p [22]) (model (Fp := Fp) (Fq2 := Fq2) p [22])
+        (replay (Fp := Fp) (Fq2 := Fq2) p [22] u) (tapes laws (schedule p [22]))
+        (LayoutS.KeyOpening.payment2.dataOf e payment2_fit) F piv u ν'
+        (CompactS.checkOf (LayoutS.KeyOpening.payment2.dataOf e payment2_fit) F
+          (replay (Fp := Fp) (Fq2 := Fq2) p [22] u).query) (fun _ _ _ _ => ()) c)
+      (StepList.retrySimulator (schedule p [22]) (replay (Fp := Fp) (Fq2 := Fq2) p [22] u) laws
+        (LayoutS.KeyOpening.payment2.dataOf e payment2_fit) F piv u ν'
+        (CompactS.checkOf (LayoutS.KeyOpening.payment2.dataOf e payment2_fit) F
+          (replay (Fp := Fp) (Fq2 := Fq2) p [22] u).query) c) :=
+  payment2_opening_successOnly_checked_hvzk_capstone e F piv u ν' (obligations p [22] u)
+    (header_possible p [22] u) (query_unit p [22] u) (fun _ _ _ _ => ()) c
+
+end Degenerate
 
 end PQZcash.Hinoki.ZK.Temporary

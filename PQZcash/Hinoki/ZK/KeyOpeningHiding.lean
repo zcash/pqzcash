@@ -3,6 +3,7 @@ module
 public import PQZcash.Hinoki.ZK.PruneCompact
 public import PQZcash.Hinoki.ZK.GoodCheckCompact
 public import PQZcash.Hinoki.ZK.KeyOpening
+public import PQZcash.Hinoki.ZK.StepListKeyOpening
 
 @[expose] public section
 
@@ -48,7 +49,8 @@ For every opening `O` and every number of committed words that fits
 (`hfit : dataWords p P.witnessWords + O.region ≤ O.words`):
 
 * `opening_successOnly_pruned_hvzk_capstone`, with the check a parameter.
-* `opening_successOnly_checked_hvzk_capstone`.
+* `opening_successOnly_checked_hvzk_capstone`. It is the theorem for any step list of
+  `StepListKeyOpening.lean`, at the Recovery list.
 
 At a key, with `hblocks` or `hwords` in place of `hfit`, three theorems each:
 `…_successOnly_pruned_hvzk_capstone` with the check a parameter,
@@ -301,7 +303,10 @@ theorem opening_successOnly_checked_hvzk_capstone
         (checkOf (O.layout p P.witnessWords hfit) F (replay (Why := Why) P header).query) part c)
       (retrySimulator (replay (Why := Why) P header) ν (O.layout p P.witnessWords hfit) F piv ν'
         (checkOf (O.layout p P.witnessWords hfit) F (replay (Why := Why) P header).query) c) :=
-  recovery_compact_successOnly_checked_hvzk_capstone _ F piv ν' H hall part c
+  StepList.opening_successOnly_checked_hvzk_capstone (𝔖 := sorts Fp Fq2) (kind := kind p) O
+    (flatIdx p P.witnessWords) hfit F piv (blindSq p P.witnessWords) ν'
+    H.localFacts.obligations.honest hall (fun _ _ _ _ hr => query_blindSq_of_simReachable hr)
+    part c
 
 end KeyOpening
 

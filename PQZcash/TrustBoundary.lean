@@ -146,6 +146,7 @@ public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
 public import PQZcash.Hinoki.ZK.StepListOpening
+public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
 public import PQZcash.Hinoki.ZK.TemporaryProducts
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKWide
@@ -727,17 +728,23 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment2_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment5_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_pad_count
 -- Any step list with the compact opening, and the step list with layers of temporary products
--- (`StepListOpening.lean`, `TemporaryTable.lean`, `TemporaryProducts.lean`). The `StepList`
--- theorems are the Recovery capstones with the list, the replay and the index of the committed
--- vector as parameters: `Schedule.Honest` for the list and the unit word of the query are
--- hypotheses, and the two `…_of_stepList` theorems recover the Recovery statements from them.
+-- (`StepListOpening.lean`, `StepListKeyOpening.lean`, `TemporaryTable.lean`,
+-- `TemporaryProducts.lean`). The `StepList` theorems are the Recovery capstones with the list,
+-- the replay and the index of the committed vector as parameters: `Schedule.Honest` for the list
+-- and the unit word of the query are hypotheses. Three Recovery capstones are proved from them:
+-- the two `recovery_compact_…_pruned_hvzk_capstone` of `PruneCompact.lean` and
+-- `opening_successOnly_checked_hvzk_capstone` of `KeyOpeningHiding.lean`. The definitions of the
+-- game in `StepList` repeat those of `Recovery` for a general list.
 -- `Temporary.schedule` adds the steps of the layers of temporary products that the two payment
 -- keys of common `a71b2fe4` use (one layer of 22 rounds each, measured). Its order and kinds are
 -- read from the Rust. `Temporary.Obligations` (with the final claim) and `hunit` are proved for
--- no model: there is no replay and no prover model with layers, and no game at a payment key.
+-- no model of a prover: there is no replay and no prover model with layers, and no game at a
+-- payment key.
 -- The two `payment…_capstone` theorems are the join at the measured openings and committed words
 -- of the payments, with the profile, the model and the replay as parameters. They are hiding
 -- given a check that the Rust does not run, and say nothing about how often it passes.
+-- `Temporary.Degenerate` is a model that sends zeros. It shows that the hypotheses of these
+-- theorems hold together, and it is not a model of a prover.
 -- `TemporaryTable.lean` is algebra of clear values and of the verifier's forms for one level
 -- (`TempLevel.layer`, `level_masked`) and for all levels (`projection_all`). It is composed along
 -- no run.
@@ -754,11 +761,9 @@ assert_axioms PQZcash.Hinoki.ZK.StepList.lateChecked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.successOnly_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lateChecked_pruned_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.successOnly_pruned_hvzk_capstone
+-- StepListKeyOpening.lean
 assert_axioms PQZcash.Hinoki.ZK.StepList.successOnly_checked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.opening_successOnly_checked_hvzk_capstone
-assert_axioms
-  PQZcash.Hinoki.ZK.Recovery.recovery_compact_successOnly_pruned_hvzk_capstone_of_stepList
-assert_axioms PQZcash.Hinoki.ZK.Recovery.opening_successOnly_checked_hvzk_capstone_of_stepList
 -- TemporaryTable.lean
 assert_computable PQZcash.Hinoki.ZK.Checks.honestRounds +choice
 assert_axioms PQZcash.Hinoki.ZK.Checks.cubeSum_zero
@@ -809,7 +814,6 @@ assert_axioms PQZcash.Hinoki.ZK.Temporary.layersSteps_length
 assert_axioms PQZcash.Hinoki.ZK.Temporary.schedule_length
 assert_computable PQZcash.Hinoki.ZK.Temporary.layerWords
 assert_computable PQZcash.Hinoki.ZK.Temporary.extraWords
-assert_axioms PQZcash.Hinoki.ZK.Temporary.extraWords_nil
 assert_axioms PQZcash.Hinoki.ZK.Temporary.Obligations.honest
 assert_axioms PQZcash.Hinoki.ZK.Temporary.simulated
 assert_axioms PQZcash.Hinoki.ZK.Temporary.opening_successOnly_checked_hvzk_capstone
@@ -817,6 +821,14 @@ assert_axioms PQZcash.Hinoki.ZK.Temporary.payment2_fit
 assert_axioms PQZcash.Hinoki.ZK.Temporary.payment5_fit
 assert_axioms PQZcash.Hinoki.ZK.Temporary.payment2_opening_successOnly_checked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.Temporary.payment5_opening_successOnly_checked_hvzk_capstone
+assert_computable PQZcash.Hinoki.ZK.Temporary.Degenerate.rule +choice
+assert_computable PQZcash.Hinoki.ZK.Temporary.Degenerate.coin +choice
+assert_computable PQZcash.Hinoki.ZK.Temporary.Degenerate.replay +choice
+assert_computable PQZcash.Hinoki.ZK.Temporary.Degenerate.model +choice
+assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.laws
+assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.header_possible
+assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.obligations
+assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.query_unit
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 

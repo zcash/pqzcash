@@ -145,6 +145,7 @@ public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
 public import PQZcash.Hinoki.ZK.StepListOpening
+public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
 public import PQZcash.Hinoki.ZK.TemporaryProducts
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKWide

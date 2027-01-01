@@ -58,10 +58,12 @@ extended table before the level, it has the clear value of the projected form af
 ## All levels
 
 `projectAll`, `extendAll` and `terminals` take the levels from the shallowest to the deepest, each
-with the point and the scalar of its sumcheck. `projection_all` is the identity of all levels,
-and `Circuit.projection_temporary` joins it to `Circuit.projection` of the ordinary gates. With
-no level these are the statements without temporary products (`projectAll_nil`, `extendAll_nil`,
-`terminals_nil`).
+with the point and the scalar of its sumcheck. The prover sends the deepest first, so this order
+is the reverse of the transcript, and of `rounds` in `TemporaryProducts.lean`. Entry `j` of the
+list, from zero, is the level of dependency depth `j + 1` in the Rust. `projection_all` is the
+identity of all levels, and `Circuit.projection_temporary` joins it to `Circuit.projection` of the
+ordinary gates. With no level these are the statements without temporary products
+(`projectAll_nil`, `extendAll_nil`, `terminals_nil`).
 
 ## What is not here
 

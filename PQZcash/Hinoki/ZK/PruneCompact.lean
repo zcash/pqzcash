@@ -2,6 +2,7 @@ module
 
 public import PQZcash.Hinoki.ZK.PruneGood
 public import PQZcash.Hinoki.ZK.RecoveryCompact
+public import PQZcash.Hinoki.ZK.StepListOpening
 
 @[expose] public section
 
@@ -27,6 +28,7 @@ The names carry `_pruned` for the predicate `GoodSPruned` in `hgood`.
 
 * `recovery_compact_lateChecked_pruned_hvzk_capstone`: one attempt, coins first.
 * `recovery_compact_successOnly_pruned_hvzk_capstone`: the retrying prover, success only.
+  Both are the theorems for any step list of `StepListOpening.lean`, at the Recovery list.
 * `recovery_placementS_successOnly_pruned_hvzk_capstone`: the same at the Recovery geometry.
 * `recovery_compact_sampled_successOnly_pruned_hvzk_error_bound`,
   `recovery_placementS_sampled_successOnly_pruned_hvzk_prob_le`: with the sampled Pallas pads.
@@ -80,10 +82,9 @@ theorem recovery_compact_lateChecked_pruned_hvzk_capstone
       (attemptLaw M (replay (Why := Why) P header) (tapes ν (schedule p)) D F piv ν'
         (lateCheck good))
       (attemptSimulator (replay (Why := Why) P header) ν D F piv ν' good) :=
-  placementS_late_checked_hvzk_capstone D F piv (blindSq p P.witnessWords)
-    (simulated_of_stepFacts H hall) ν' good
-    (fun _ _ _ _ hr => query_blindSq_of_simReachable hr)
-    fun x hd h pub oc hr hoc _ hg => coversSPruned D _ _ (hgood x hd h pub oc hr hoc hg)
+  StepList.lateChecked_pruned_hvzk_capstone (𝔖 := sorts Fp Fq2) (kind := kind p) D F piv
+    (blindSq p P.witnessWords) ν' good H.localFacts.obligations.honest hall
+    (fun _ _ _ _ hr => query_blindSq_of_simReachable hr) hgood
 
 /-- **Endpoint 2 with the pruned predicate, exact and conditional: the Recovery step list with the
 compact opening of a placement S, success only.** On completed simulated prefixes and possible
@@ -109,10 +110,9 @@ theorem recovery_compact_successOnly_pruned_hvzk_capstone
       (publishedLaw M (replay (Why := Why) P header) (tapes ν (schedule p)) D F piv ν' good
         part c)
       (retrySimulator (replay (Why := Why) P header) ν D F piv ν' good c) :=
-  placementS_staged_successOnly_hvzk_capstone D F piv (blindSq p P.witnessWords)
-    (simulated_of_stepFacts H hall) ν' good
-    (fun _ _ _ _ hr => query_blindSq_of_simReachable hr)
-    (fun x hd h pub oc hr hoc _ hg => coversSPruned D _ _ (hgood x hd h pub oc hr hoc hg)) part c
+  StepList.successOnly_pruned_hvzk_capstone (𝔖 := sorts Fp Fq2) (kind := kind p) D F piv
+    (blindSq p P.witnessWords) ν' good H.localFacts.obligations.honest hall
+    (fun _ _ _ _ hr => query_blindSq_of_simReachable hr) hgood part c
 
 /-- **Endpoint 2 at the Recovery geometry, with the pruned predicate.**
 `recovery_compact_successOnly_pruned_hvzk_capstone` for the placement `recoveryS` and the
