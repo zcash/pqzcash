@@ -980,6 +980,7 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchOrchard_release_finite_security
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_geometry
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_work_widths
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_fixedMask
 -- Spec/Keygen/BeepPolicy.lean
 assert_axioms PQZcash.Hinoki.Spec.policy_key_switch_orchard
 -- End of the Orchard key switch.
