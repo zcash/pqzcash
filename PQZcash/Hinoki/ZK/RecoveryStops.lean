@@ -266,6 +266,13 @@ theorem rule_stop_le (p : Profile) (l : Label) :
   | batchBeta => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | openingRound _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | trace => exact Kind.stop_le_zero ν _ fun _ _ => ⟨_, _, rfl, rfl⟩
+  | productPair _ _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | pallasPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | pallasEvals => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | gkrKids _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | gkrPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | gkrEvals => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | gkrFinishPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
 
 omit [Fintype Fp] [Fintype Fq2] in
 /-- The bound of a step is its numbers of sacrifices times the probabilities of a zero

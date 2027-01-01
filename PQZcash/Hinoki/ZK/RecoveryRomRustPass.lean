@@ -186,6 +186,27 @@ theorem exists_simCoin_of_ones (p : Profile) (l : Label) :
   | trace =>
     exact Kind.exists_trace ν _ _ _ _ _ _ (hs _).choose_spec (hs _).choose_spec fun _ _ =>
       ⟨_, rfl, fun _ => ⟨_, rfl⟩⟩
+  | productPair _ _ =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_mask ν _ _ _ _ s hs fun _ _ => rfl
+  | pallasPoint =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_coins ν _ _ s hs fun _ => rfl
+  | pallasEvals =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_mask ν _ _ _ _ s hs fun _ _ => rfl
+  | gkrKids _ =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_mask ν _ _ _ _ s hs fun _ _ => rfl
+  | gkrPoint =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_coins ν _ _ s hs fun _ => rfl
+  | gkrEvals =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_mask ν _ _ _ _ s hs fun _ _ => rfl
+  | gkrFinishPoint =>
+    obtain ⟨s, hs⟩ := hs _
+    exact Kind.exists_coins ν _ _ s hs fun _ => rfl
 
 end Rules
 

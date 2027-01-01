@@ -438,6 +438,13 @@ def rule (p : Profile) (Q : Type) : (l : Label) → (kind p l).Rule (sorts Fp Fq
   | .batchBeta => fun _ _ => none
   | .openingRound _ => fun _ _ _ => none
   | .trace => (fun _ _ δ => .done δ, fun _ _ _ _ η => .done (η 0))
+  | .productPair _ _ => fun _ _ _ => none
+  | .pallasPoint => fun _ _ => none
+  | .pallasEvals => fun _ _ _ => none
+  | .gkrKids _ => fun _ _ _ => none
+  | .gkrPoint => fun _ _ => none
+  | .gkrEvals => fun _ _ _ => none
+  | .gkrFinishPoint => fun _ _ => none
 
 /-- **The public replay of Hinoki's verifier.** The rules are `rule`. The final claim is the pair
 that `trace_packing::reduce` returns for the claim `incoming` of the log before trace packing and

@@ -454,6 +454,19 @@ def labelSites (p : Profile) : Label → List Site
   | .openingRound _ => scalar
   -- `pcs/ring_switch/trace_packing.rs:124` (`challenge(LANES)`), `:130` (`scalar`).
   | .trace => challenge p.lanes ++ scalar
+  -- The seven steps of the products checked at one point, read in `zakura-core/common` pull
+  -- request 1474 at `3d36b750e`. The masked operands and children have no challenge.
+  | .productPair _ _ => []
+  -- `proof/reductions/masked_pallas.rs:313-315`: the point, no search.
+  | .pallasPoint => pallas 1
+  | .pallasEvals => []
+  | .gkrKids _ => []
+  -- `pcs/gkr/transcript_masks.rs:357-409`: the point is a scalar with the work of
+  -- `2 * M` for the `M = rowsLog + 1` layers, a search and one sample.
+  | .gkrPoint => [.compact (challengeBits (2 * (p.rowsLog + 1))), .sample 16]
+  | .gkrEvals => []
+  -- `pcs/gkr/transcript_masks.rs:357-409`: `challenge(M + 3)`.
+  | .gkrFinishPoint => challenge (p.rowsLog + 1 + 3)
 
 /-- The sites of a list of steps. -/
 def chainSites (p : Profile) (ls : List Label) : List Site := ls.flatMap (labelSites p)

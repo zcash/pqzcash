@@ -53,7 +53,9 @@ draws themselves, which `ProverModel.data` can read.
 * `kind p` is the shape of each step, and `schedule p` the list in transcript order.
 * `Obligations` and `Obligations.honest` are `Recovery.Obligations` and its theorem for this
   list.
-* `treeWords` and `pallasProductWords` count the words that the Rust commits for the products.
+* `pointWords` counts the words that the Rust commits for the products of one reduction.
+* `toRecovery`, `kind_toRecovery`, `map_schedule`: the list is `Recovery.scheduleWith` of the
+  profile with the flag `pointwise`, in the seven steps that `Recovery.Label` has for it.
 
 ## What is proved
 
@@ -92,6 +94,12 @@ draws themselves, which `ProverModel.data` can read.
 * **The Recovery theorems are not instances of these by a map of labels**, and no theorem
   transports a model or a replay along `base`.
 * **Soundness** of the new check.
+* **The two payments.** Their binary reduction has a layer of temporary products, so it too is
+  checked at a point with the change (`M = 2`). This list has no such layer.
+* **The list does not fix the rule of a point or the clear values of the evaluations.** They
+  are fields of the replay and of the prover model, which are parameters here. `sent_point` and
+  `sent_evaluations` are about a step whose rule is `pointRule` and whose clear values are
+  `normal`. Only `InterpolatedAlone.lean` has a model with both.
 * What `Prefix.lean` does not prove for the Recovery list is not proved for this list either:
   uniform pads, Fiat–Shamir, and the two aborts of a product with a sacrifice.
 -/
@@ -241,6 +249,111 @@ theorem kind_base (p : Profile) {l : Recovery.Label} (h : l ≠ Recovery.Label.g
 theorem kind_gkrFinish_of_not (p : Profile) (h : p.treesAtPoint = false) :
     kind p (.base .gkrFinish) = Recovery.kind p .gkrFinish := by
   simp [kind, Recovery.kind, h]
+
+/-! ## The list in the labels of `Recovery.Label`
+
+`Recovery.Label` has the seven steps of the variant, and `Recovery.scheduleWith` is the list that
+reads the flag `Profile.pointwise`. The map `toRecovery` sends the list of this file to it, with
+the same kinds. -/
+
+/-- The step of `Recovery.Label` for a step of this file. The batch weights of the product trees
+are `gkrFinishPoint` when the layers are checked at one point. -/
+def toRecovery (p : Profile) : Label → Recovery.Label
+  | .base .gkrFinish => if p.treesAtPoint then .gkrFinishPoint else .gkrFinish
+  | .base l => l
+  | .productPair g j => .productPair g j
+  | .pallasPoint => .pallasPoint
+  | .pallasEvals => .pallasEvals
+  | .gkrKids e => .gkrKids e
+  | .gkrPoint => .gkrPoint
+  | .gkrEvals => .gkrEvals
+
+/-- A step has the kind of its step of `Recovery.Label`. -/
+theorem kind_toRecovery (p : Profile) (l : Label) :
+    Recovery.kind p (toRecovery p l) = kind p l := by
+  cases l with
+  | base l =>
+    cases l
+    case gkrFinish =>
+      unfold toRecovery kind
+      cases p.treesAtPoint <;> rfl
+    all_goals rfl
+  | _ => rfl
+
+/-- The steps of the gate groups, in the labels of `Recovery.Label`. -/
+theorem map_terminalSteps (p : Profile) (b : Bool) : ∀ (g : ℕ) (ds : List ℕ),
+    (terminalSteps b g ds).map (toRecovery p) =
+      if b then Recovery.terminalStepsPoint g ds else Recovery.terminalSteps g ds
+  | _, [] => by cases b <;> rfl
+  | g, d :: ds => by
+    have ih := map_terminalSteps p b (g + 1) ds
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte] at ih ⊢
+      rw [terminalSteps, List.map_append, ih, Recovery.terminalSteps]
+      congr 1
+      simp [groupSteps, Recovery.groupSteps, toRecovery, List.map_flatMap]
+    · simp only [↓reduceIte] at ih ⊢
+      rw [terminalSteps, List.map_append, ih, Recovery.terminalStepsPoint]
+      congr 1
+      simp [groupSteps, Recovery.groupStepsPoint, toRecovery, List.map_flatMap]
+
+/-- **The list of this file is the flagged list of `Recovery.Label`.** Under `toRecovery`, the
+schedule of the variant is `Recovery.scheduleWith` of the profile with the flag set. -/
+theorem map_schedule (p : Profile) :
+    (schedule p).map (toRecovery p) = Recovery.scheduleWith { p with pointwise := true } := by
+  have hP : ({ p with pointwise := true } : Profile).pointPallas = p.pallasAtPoint :=
+    Bool.true_and _
+  have hT : ({ p with pointwise := true } : Profile).pointTrees = p.treesAtPoint :=
+    Bool.true_and _
+  have hpal : (pallasSteps p).map (toRecovery p) =
+      if p.pallasAtPoint then Recovery.pallasStepsPoint p else Recovery.pallasSteps p := by
+    have ht := map_terminalSteps p p.pallasAtPoint 0 p.groups
+    unfold pallasSteps
+    cases hb : p.pallasAtPoint
+    · rw [hb] at ht
+      have hbat : p.batched = false := by
+        have h2 : ¬ 2 ≤ p.products := of_decide_eq_false hb
+        exact decide_eq_false fun h4 => h2 (by omega)
+      simp only [Bool.false_eq_true, ↓reduceIte] at ht ⊢
+      simp only [List.map_append, ht, Recovery.pallasSteps, hbat]
+      simp [toRecovery]
+    · rw [hb] at ht
+      simp only [↓reduceIte] at ht ⊢
+      simp only [List.map_append, ht, Recovery.pallasStepsPoint]
+      simp [toRecovery]
+  have hbase : ∀ l : Recovery.Label, l ≠ .gkrFinish → toRecovery p (.base l) = l := by
+    intro l hl
+    cases l <;> first | rfl | exact absurd rfl hl
+  have hmapbase : ∀ ls : List Recovery.Label, .gkrFinish ∉ ls →
+      (ls.map Label.base).map (toRecovery p) = ls := by
+    intro ls hls
+    rw [List.map_map]
+    conv_rhs => rw [← List.map_id ls]
+    exact List.map_congr_left fun l hl => hbase l fun h => hls (h ▸ hl)
+  have hlayer : ∀ e, (layerSteps p e).map (toRecovery p) =
+      if p.treesAtPoint then Recovery.layerStepsPoint p e else Recovery.layerSteps p e := by
+    intro e
+    unfold layerSteps
+    cases hb : p.treesAtPoint
+    · simp only [Bool.false_eq_true, ↓reduceIte, List.map_append, List.map_map,
+        Recovery.layerSteps]
+      rfl
+    · simp only [↓reduceIte, List.map_append, List.map_map, Recovery.layerStepsPoint]
+      rfl
+  have hred : (reductionSteps p).map (toRecovery p) =
+      if p.treesAtPoint then Recovery.reductionStepsPoint p else Recovery.reductionSteps p := by
+    unfold reductionSteps
+    rw [List.map_append, List.map_append, List.map_append, List.map_flatMap,
+      funext hlayer]
+    cases hb : p.treesAtPoint
+    · simp only [Bool.false_eq_true, ↓reduceIte, Recovery.reductionSteps]
+      simp [toRecovery, hb]
+    · simp only [↓reduceIte, Recovery.reductionStepsPoint]
+      simp [toRecovery, hb]
+  rw [schedule, Recovery.scheduleWith, hP, hT, List.map_cons, List.map_append, List.map_append,
+    List.map_append, hpal, hred, hmapbase _ (by simp [bridgeSteps]),
+    hmapbase _ (by simp [ringSwitchSteps])]
+  cases p.pallasAtPoint <;> cases p.treesAtPoint <;> rfl
 
 /-! ## Counts -/
 

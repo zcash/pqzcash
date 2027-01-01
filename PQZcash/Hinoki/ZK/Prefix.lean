@@ -179,6 +179,10 @@ structure Profile where
   lanes : ℕ
   /-- Committed random bits that no message reads: unused bits of pad slots and alignment gaps. -/
   slackBits : ℕ
+  /-- The products of a reduction are checked together at one point of an interpolation, when
+  the reduction has at least two (`zakura-core/common` pull request 1474, read at `3d36b750e`).
+  The default is the protocol with a sacrifice for each product, or a product sumcheck. -/
+  pointwise : Bool := false
 
 namespace Profile
 
@@ -188,6 +192,14 @@ def products (p : Profile) : ℕ := (p.groups.map (· - 1)).sum
 /-- The products are checked by one batched sumcheck when there are at least four. Otherwise each
 has its own sacrifice. This is the test of `masked_pallas.rs::Exchange::mul`. -/
 def batched (p : Profile) : Bool := decide (4 ≤ p.products)
+
+/-- The layers of the product trees are checked at one point: the profile asks for it and there
+are at least two layers (`batch_triples`, `pcs/gkr/transcript_masks.rs:106-108`). -/
+def pointTrees (p : Profile) : Bool := p.pointwise && decide (2 ≤ p.rowsLog + 1)
+
+/-- The products of terminal factors are checked at one point: the profile asks for it and
+there are at least two (`batch_products`, `proof/reductions/masked_pallas.rs:106-116`). -/
+def pointPallas (p : Profile) : Bool := p.pointwise && decide (2 ≤ p.products)
 
 /-- The counts of the pinned Recovery key, read off the honest fixture as `notes/schedule.md`
 describes. Three entries are not determined. The split of the 17 terminal factors into 5 groups
@@ -284,6 +296,21 @@ inductive Label where
   | openingRound (t : ℕ)
   /-- Trace packing. -/
   | trace
+  /-- The masked operands of a product of terminal factors that is checked at the point. -/
+  | productPair (g j : ℕ)
+  /-- The point at which the products of terminal factors are checked. -/
+  | pallasPoint
+  /-- The two evaluations of the factors of those products at the point. -/
+  | pallasEvals
+  /-- The masked children of layer `e`, when the layers are checked at the point. -/
+  | gkrKids (e : ℕ)
+  /-- The point at which the products of the layers are checked. -/
+  | gkrPoint
+  /-- The two evaluations of the factors of the layers at the point. -/
+  | gkrEvals
+  /-- The weights that batch the checks of the product trees, when the layers are checked at
+  the point: one for each layer and three for the forms at the point. -/
+  | gkrFinishPoint
 
 /-- The shape of each step. A sumcheck round sends its coefficients with additive pads. A
 bounded integer has an XOR pad. A challenge `τ` of a sacrifice is one field element. The round
@@ -323,6 +350,13 @@ def kind (p : Profile) : Label → Kind FieldCode CoinCode
   | .batchBeta => .coins (.f128 1)
   | .openingRound _ => .mask .f128 2 (.f128 1)
   | .trace => .trace p.lanes (.f128 p.lanes) (.f128 1)
+  | .productPair _ _ => .mask .pallas 2 .none
+  | .pallasPoint => .coins (.pallas 1)
+  | .pallasEvals => .mask .pallas 2 .none
+  | .gkrKids _ => .mask .f128 2 .none
+  | .gkrPoint => .coins (.f128 1)
+  | .gkrEvals => .mask .f128 2 .none
+  | .gkrFinishPoint => .coins (.f128 (p.rowsLog + 1 + 3))
 
 /-- The steps of one gate group with `d` factors: the first factor, and then each further factor
 with the operands of the product that joins it. -/
@@ -344,6 +378,25 @@ def pallasSteps (p : Profile) : List Label :=
       [.batchMix] ++ (List.range p.batchRounds).map .batchRound ++ [.batchTerminal]
     else []) ++ [.pallasFinal]
 
+/-- The steps of one gate group when the products are checked at the point: as `groupSteps`,
+with a masked pair for the operands of each product. -/
+def groupStepsPoint (g d : ℕ) : List Label :=
+  .terminalFactor g 0 ::
+    (List.range (d - 1)).flatMap fun j => [.terminalFactor g (j + 1), .productPair g (j + 1)]
+
+/-- The steps of the gate groups `ds`, numbered from `g`, when the products are checked at the
+point. -/
+def terminalStepsPoint : ℕ → List ℕ → List Label
+  | _, [] => []
+  | g, d :: ds => groupStepsPoint g d ++ terminalStepsPoint (g + 1) ds
+
+/-- The masked Pallas reduction when the products are checked at the point: after the scalar
+that projects the terminal claim come the point and the two evaluations, and there is no
+product sumcheck. -/
+def pallasStepsPoint (p : Profile) : List Label :=
+  [.headerWork, .pallasLinear] ++ (List.range p.gateRounds).map .pallasRound ++
+    terminalStepsPoint 0 p.groups ++ [.projection, .pallasPoint, .pallasEvals, .pallasFinal]
+
 /-- The bridge and the 64-bit sumcheck, to the end of the circuit transcript. -/
 def bridgeSteps (p : Profile) : List Label :=
   [.columns] ++ (List.range p.logBits).map .fp64Round ++ [.context]
@@ -357,6 +410,18 @@ def reductionSteps (p : Profile) : List Label :=
   [.folds, .pallasQuotient, .fingerprintQuotients, .coordinateQuotients] ++
     (List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++ [.gkrFinish]
 
+/-- Layer `e` of the product trees when the layers are checked at the point: its rounds, its
+masked children and the scalar that joins them. -/
+def layerStepsPoint (p : Profile) (e : ℕ) : List Label :=
+  (List.range (p.columnsLog + 2 + e)).map (.gkrRound e) ++ [.gkrKids e, .gkrJoin e]
+
+/-- The reduction transcript when the layers are checked at the point: after the last layer
+come the point, the two evaluations and the batch weights. -/
+def reductionStepsPoint (p : Profile) : List Label :=
+  [.folds, .pallasQuotient, .fingerprintQuotients, .coordinateQuotients] ++
+    (List.range (p.rowsLog + 1)).flatMap (layerStepsPoint p) ++
+    [.gkrPoint, .gkrEvals, .gkrFinishPoint]
+
 /-- The ring-switch transcript: the binary gates, the opening sumcheck and trace packing. -/
 def ringSwitchSteps (p : Profile) : List Label :=
   (if 0 < p.gateLog then [.gateBatch] else []) ++ [.gateClaim] ++
@@ -368,6 +433,19 @@ def ringSwitchSteps (p : Profile) : List Label :=
 The unused committed bits come first, since the prover draws them with the commitment. -/
 def schedule (p : Profile) : List Label :=
   .slack :: (pallasSteps p ++ bridgeSteps p ++ reductionSteps p ++ ringSwitchSteps p)
+
+/-- The schedule that reads the flag of the profile: the steps of `schedule p`, with the
+products of the Pallas gates and of the product trees checked at one point each when the
+profile asks for it and the reduction has at least two products. -/
+def scheduleWith (p : Profile) : List Label :=
+  .slack ::
+    ((if p.pointPallas then pallasStepsPoint p else pallasSteps p) ++ bridgeSteps p ++
+      (if p.pointTrees then reductionStepsPoint p else reductionSteps p) ++ ringSwitchSteps p)
+
+/-- Without the flag the flagged schedule is `schedule p`. -/
+theorem scheduleWith_of_not_pointwise {p : Profile} (h : p.pointwise = false) :
+    scheduleWith p = schedule p := by
+  simp [scheduleWith, schedule, Profile.pointPallas, Profile.pointTrees, h]
 
 /-! ## The obligations and the capstone -/
 

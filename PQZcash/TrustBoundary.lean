@@ -2454,8 +2454,9 @@ assert_computable PQZcash.Hinoki.ZK.Triple.simStage
 -- (`map_uniform_valueAt_pair`), their view is that of an ordinary masked message
 -- (`evaluations_hvzk_capstone`, `stage_hvzk`), and the honest committed values of the product
 -- pass the check at every point (`valueAt_products`). NOT SHOWN HERE: soundness of the check;
--- a kind of `Schedule.Kind` for this step, and with it any statement about a step list, a key
--- or a profile; that the nodes and the rejected points of the Rust are those of the hypotheses.
+-- any statement about a step list, which the blocks below on `InterpolatedSteps.lean` and
+-- `InterpolatedAlone.lean` have; any statement about a key or a profile; that the nodes and
+-- the rejected points of the Rust are those of the hypotheses.
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_eq_eval
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_eq_prod
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_ne_zero_iff
@@ -2471,6 +2472,7 @@ assert_axioms PQZcash.Hinoki.ZK.Interpolated.stage_hvzk
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.low_injective
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.products_low
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_products
+assert_computable PQZcash.Hinoki.ZK.Interpolated.lastEquiv +choice
 assert_computable PQZcash.Hinoki.ZK.Interpolated.scale
 assert_computable PQZcash.Hinoki.ZK.Interpolated.low
 
@@ -2518,6 +2520,33 @@ assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.obligations
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.query_unit
 assert_computable PQZcash.Hinoki.ZK.Interpolated.kind
 assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
+
+-- The steps of the variant in `Recovery.Label` (`Prefix.lean`), on the study branch of
+-- `zakura-core/common` pull request 1474. `Recovery.Profile` has the flag `pointwise`, false by
+-- default, and `Recovery.Label` has seven more steps: `productPair`, `pallasPoint`,
+-- `pallasEvals`, `gkrKids`, `gkrPoint`, `gkrEvals`, `gkrFinishPoint`. `Recovery.schedule` does
+-- NOT read the flag: no step list of a theorem of the library has one of the seven steps, and
+-- every theorem pinned before this block has its statement unchanged. `Recovery.scheduleWith`
+-- is the list that reads the flag, it is `Recovery.schedule` without it
+-- (`scheduleWith_of_not_pointwise`), and with it the list of `InterpolatedSteps.lean` under
+-- `Interpolated.toRecovery` (`Interpolated.map_schedule`, with the same kinds by
+-- `kind_toRecovery`).
+--
+-- PINNED DEFINITIONS WHOSE BODY GAINED THE SEVEN CASES: `Recovery.kind`, `Recovery.rule`
+-- (no rule of the seven stops: a stop at a node needs a value of the free type `Why`),
+-- `Recovery.clearOf` (zeros; not a model of the clear values), `Recovery.labelSites` (the
+-- searches and samples read in the pull request). NOT PINNED, ALSO CHANGED: the predicates
+-- `Early`, `Quiet`, `Abstract`, `Unmodelled` and `PallasMessage` count the new steps among
+-- those that their theorems leave alone, and `LayoutReplay.labelName` names them. PINNED
+-- THEOREMS WHOSE PROOF GAINED THE SEVEN CASES, STATEMENT UNCHANGED: `Recovery.rule_stop_le`,
+-- `Recovery.exists_simCoin_of_ones`, and the unpinned `rule_continues_prob_ge`.
+-- NOT SHOWN HERE: anything about a prover or a replay on `scheduleWith` with the flag set.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_schedule
+assert_computable PQZcash.Hinoki.ZK.Recovery.scheduleWith
+assert_computable PQZcash.Hinoki.ZK.Interpolated.toRecovery
 
 -- The new steps as a protocol by themselves (`InterpolatedAlone.lean`): `n` masked pairs of
 -- factors, the point, the two evaluations and the batch weights, over the binary field, with

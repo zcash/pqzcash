@@ -987,7 +987,9 @@ end Reachable
 Pallas reduction, rows 2 to 5, 8 and 9 of `notes/schedule.md`. -/
 def PallasMessage : Label → Prop
   | .pallasLinear | .pallasRound _ | .terminalFactor _ _ | .productOperands _ _ | .batchRound _
-  | .batchTerminal => True
+  | .batchTerminal
+  | .productPair _ _ | .pallasPoint | .pallasEvals
+  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
   | _ => False
 
 section Assumed

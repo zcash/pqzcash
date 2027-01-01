@@ -177,7 +177,8 @@ unused bits. -/
 def Early : Label → Prop
   | .slack | .headerWork | .pallasLinear | .pallasRound _ | .terminalFactor _ _
   | .productOperands _ _ | .projection | .batchMix | .batchRound _ | .batchTerminal | .pallasFinal
-  | .columns | .fp64Round _ | .context | .folds | .pallasQuotient | .fingerprintQuotients => True
+  | .columns | .fp64Round _ | .context | .folds | .pallasQuotient | .fingerprintQuotients
+  | .productPair _ _ | .pallasPoint | .pallasEvals => True
   | _ => False
 
 /-- Early steps are in order before the end of the product trees, and leave the count. -/
@@ -802,6 +803,7 @@ word: rows 1 to 16 of `notes/schedule.md`, the unused bits, the coordinates that
 gates, the seed of the cell bindings, and trace packing. -/
 def Quiet : Label → Prop
   | .gateBatch | .bindingSeed | .trace => True
+  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
   | l => Early l
 
 /-- **What the invariant asks of the record of a step.** For the children of a layer of the

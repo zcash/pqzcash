@@ -304,7 +304,8 @@ products of one reduction share one check [READ]:
 * After the last product the verifier's point `ρ` is sampled, and the proof stops if `ρ` is one
   of the nodes `0 … 2M`. The binary field has a test for it (`transcript_masks.rs:372-374`).
   On the Pallas side it is a side effect: the weights are not defined at a node
-  (`masked_pallas.rs:428-429`). Then the prover sends `u = A(ρ)` and `v = B(ρ)`. Nothing else is sent.
+  (`masked_pallas.rs:428-429`). Then the prover sends `u = A(ρ)` and `v = B(ρ)`. Nothing else
+  is sent.
 * The verifier records three forms that are linear in the committed words: `u` and `v` against
   the masks with the weights of the nodes at `ρ`, and `u v` against the `c_j` with the weights
   of the `2M + 1` nodes (`transcript_masks.rs:388-395`, `masked_pallas.rs:447-470`). They join
@@ -368,10 +369,14 @@ not retry.
   `Schedule.Kind` as the Rust sends it: `Kind.mask` fixes the identity where the new message
   has the weight, and `ProverModel.data` cannot read `ρ` to take the scaled pad as the
   committed word. `InterpolatedSteps.lean` has the list without a new kind: the point is a
-  `coins` step whose rule stops at a node, and the record of the two evaluations is the pair
-  divided by the weight, a public nonzero scalar past the point, so that it is an ordinary
-  `mask` step with the last pair of factors as its pad (`Interpolated.sent_evaluations`,
-  `announce_eq_smul_normal`). The theorem at this list is
+  `coins` step and the two evaluations are a `mask` step of two elements. The list fixes the
+  kinds only. The rule of the point and the clear values of the evaluations belong to the
+  replay and to the prover model, which are parameters of its theorems. The intended ones are
+  the rule `Interpolated.pointRule`, which stops at a node, and the clear values
+  `Interpolated.normal`: then the record is the pair divided by the weight, a public nonzero
+  scalar past the point, with the last pair of factors as its pad
+  (`Interpolated.sent_evaluations`, `announce_eq_smul_normal`). Only the model of
+  `InterpolatedAlone.lean` has this rule and these clear values. The theorem at this list is
   `Interpolated.opening_successOnly_checked_hvzk_capstone` [PROVED, in the library]. Its
   hypotheses are those of the list with temporary products: the obligations of an honest
   prover on the new list, which are proved for no model of a prover of that list, and the

@@ -517,6 +517,13 @@ def labelName : Label → String
   | .batchBeta => "batchBeta"
   | .openingRound t => "openingRound " ++ toString t
   | .trace => "trace"
+  | .productPair g j => "productPair " ++ toString g ++ " " ++ toString j
+  | .pallasPoint => "pallasPoint"
+  | .pallasEvals => "pallasEvals"
+  | .gkrKids e => "gkrKids " ++ toString e
+  | .gkrPoint => "gkrPoint"
+  | .gkrEvals => "gkrEvals"
+  | .gkrFinishPoint => "gkrFinishPoint"
 
 /-- The name of a coin code, with the number of blocks `cnt` that a decoder reads for it. -/
 def codeName (cnt : CoinCode → ℕ) (c : CoinCode) : String :=

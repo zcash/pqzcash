@@ -753,6 +753,7 @@ def tableModel (P : Compiled p Fp Fq2 Stmt Hd Pins)
 `notes/schedule.md`. -/
 def Abstract : Label → Prop
   | .coordinateQuotients => True
+  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
   | l => Early l
 
 omit [Fintype Fp] [Fintype Fq2] in

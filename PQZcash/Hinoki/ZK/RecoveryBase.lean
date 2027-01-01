@@ -128,7 +128,9 @@ structure Rows (p : Profile) (words : ℕ) (Fp Fq2 Stmt Wit Hd Pins : Type) [Fie
 def Unmodelled : Label → Prop
   | .slack | .headerWork | .pallasLinear | .pallasRound _ | .terminalFactor _ _
   | .productOperands _ _ | .projection | .batchMix | .batchRound _ | .batchTerminal | .pallasFinal
-  | .fp64Round _ | .context => True
+  | .fp64Round _ | .context
+  | .productPair _ _ | .pallasPoint | .pallasEvals
+  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
   | _ => False
 
 namespace Rows

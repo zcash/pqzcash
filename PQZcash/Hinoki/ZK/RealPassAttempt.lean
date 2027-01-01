@@ -254,6 +254,13 @@ theorem rule_continues_prob_ge (p : Profile) (l : Label) :
   | batchBeta => exact one_le_continues_prob ν _ fun _ _ => rfl
   | openingRound _ => exact one_le_continues_prob ν _ fun _ _ => rfl
   | trace => exact one_le_continues_prob ν _ fun _ _ => ⟨_, _, rfl, rfl⟩
+  | productPair _ _ => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | pallasPoint => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | pallasEvals => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | gkrKids _ => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | gkrPoint => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | gkrEvals => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | gkrFinishPoint => exact one_le_continues_prob ν _ fun _ _ => rfl
 
 /-- The product of `m` over the products with a sacrifice of a step list is a power of `m`. -/
 theorem prod_sacrifice (p : Profile) (m : ℝ≥0∞) : ∀ sch : List Label,
