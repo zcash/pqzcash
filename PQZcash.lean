@@ -166,6 +166,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
 public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom

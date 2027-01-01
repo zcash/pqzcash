@@ -11,6 +11,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
@@ -7797,6 +7798,16 @@ assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardUpperSites
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardUpperSites_sized
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_firstUpper_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2FirstUpper_layout
+-- Zero knowledge at key switch authorization in the order of the Rust, with the circuit side
+-- from the specification (`Internal/ComposedFirstUpper.lean`): `Spec.checkRelation`, `R.plain`
+-- and `Spec.Satisfies`, as in `keySwitchKey_publication_finite_security_of_satisfies`. The
+-- two games of the model are within `1 / 2 ^ 152` for at most `2 ^ 10` attempts.
+-- THIS IS THE ZERO-KNOWLEDGE TERM ALONE, NOT THE PUBLICATION STATEMENT. Of the three
+-- ingredients of the pinned one it lacks two: the bound on an attempt that publishes nothing
+-- (`2601 / 10 ^ 4`; the stage-end bounds are proved for the message at the `coin` step only),
+-- and a byte prover (`SeededAttempt`, `Matches`, the encoding of the proof). The observer is
+-- given the proof of the model, not bytes. `hR` is proved for the sections of no key.
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
