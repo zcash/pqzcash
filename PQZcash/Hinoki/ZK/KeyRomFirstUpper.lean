@@ -65,7 +65,8 @@ and an attempt reads fewer blocks; the number is rounded to the same power of tw
 * Zero knowledge only: nothing on completeness, and nothing on soundness, where the number of
   values of the short challenge enters (`upperLimbLaw_root_le`). The stage-end bounds of the
   retry policy are proved for the gates (`SearchTapeComplete.lean`), not for `firstAt`.
-* One key. The other profiles, the release and the composed statements are not stated here.
+* One key here. The other six measured profiles are in `KeyRomFirstUpperProfiles.lean`. The
+  release and the publication statements are not stated in this order.
 * The sites `keySwitchKeyUpperSites` are a table of the model. `LayoutReplay.lean` compares the
   layout built from them with captures of the Rust, by kinds and lengths.
 * Everything that `key_rom_successOnly_finite_security` lists as idealized.

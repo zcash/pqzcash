@@ -5,6 +5,7 @@ public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
 public import PQZcash.Hinoki.Spec.Prover.TranscriptReplay
 
 @[expose] public section
@@ -31,14 +32,15 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   (`stepSites_labelSites`), or `Recovery.labelSitesUpper`, the table with the round challenge
   of the Pallas gate read from 16 bytes (`RustDecoderUpper.lean`).
 * **Two instances are layouts of endpoints at a key.** `pinned` is the layout of the pinned
-  endpoints of the two keys. `first-upper` of the key switch is `Recovery.keyFirstChains` at
-  the sites `keySwitchKeyUpperSites` (`ksFirstUpper_layout`), the layout of
-  `keySwitchKey_firstUpper_profile_rom_chk_finite_security` (`KeyRomFirstUpper.lean`) at the
-  framers `oneString`, which are short (`oneString_short`). No endpoint at a profile is stated
-  at the other instances: `first` and `upper` of either key, and `first-upper` of
-  IronwoodJoinSplit with two inputs. The statements of `KeyOpeningRomPlain.lean` for any codes,
-  any valid layout and any due rounds cover their layouts, but no theorem fixes their sites and
-  sizes.
+  endpoints of the two keys. `first-upper` is `Recovery.keyFirstChains` at the sites
+  `keySwitchKeyUpperSites` (`ksFirstUpper_layout`) and `joinSplit2UpperSites`
+  (`js2FirstUpper_layout`): the layouts of
+  `keySwitchKey_firstUpper_profile_rom_chk_finite_security` (`KeyRomFirstUpper.lean`) and of
+  `joinSplit2_firstUpper_profile_rom_chk_finite_security` (`KeyRomFirstUpperProfiles.lean`)
+  at the framers `oneString`, which are short (`oneString_short`). No endpoint at a profile is
+  stated at the other instances, `first` and `upper` of either key. The statements of
+  `KeyOpeningRomPlain.lean` for any codes, any valid layout and any due rounds cover their
+  layouts, but no theorem fixes their sites and sizes.
 * The steps of a stage are the second component of `trace`, which is `crunH` (`trace_fst`): the
   fold of `cstepH`, with the number of the step of the schedule kept for each entry. So the
   entries of the first two stages are `WorkChainLayout.steps₁` and `steps₂`
@@ -645,6 +647,20 @@ theorem ksFirstUpper_layout :
         [[]] (fun _ _ _ => [[]]) (fun _ _ => [[]]) (fun _ _ => [[]]) oneString oneString
         oneString := by
   simp only [Instance.layout, Instance.base, Instance.stepSites, ks, keySwitchKeyUpperSites,
+    StepSites.ofProfileUpper, keyFirstChains, ↓reduceIte]
+
+/-- **The instance `first-upper` of IronwoodJoinSplit with two inputs is the layout of its
+endpoint in the order of the Rust**: `Recovery.keyFirstChains` at `Geometry.joinSplit2`, the
+caps `64`, the sites `joinSplit2UpperSites` and the bits `joinSplit2Bits`, at the parameters
+of the module docstring and the framers `oneString`. This is the layout of the games of
+`joinSplit2_firstUpper_profile_rom_chk_finite_security` at these headers and framers, with no
+header sample. It says nothing of a capture. -/
+theorem js2FirstUpper_layout :
+    (js2 true true).layout =
+      keyFirstChains Geometry.joinSplit2 64 64 joinSplit2UpperSites 128 joinSplit2Bits 0 [[]]
+        [[]] (fun _ _ _ => [[]]) (fun _ _ => [[]]) (fun _ _ => [[]]) oneString oneString
+        oneString := by
+  simp only [Instance.layout, Instance.base, Instance.stepSites, js2, joinSplit2UpperSites,
     StepSites.ofProfileUpper, keyFirstChains, ↓reduceIte]
 
 /-- **The shape file of a circuit at an instance of the model.** The circuit is `ks` or `js2`.

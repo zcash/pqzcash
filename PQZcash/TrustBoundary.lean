@@ -228,6 +228,7 @@ public import PQZcash.Hinoki.ZK.LayoutReplay
 public import PQZcash.Hinoki.TraceRefinement.Check.Layout
 public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -4897,9 +4898,9 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seed
 -- `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at the
 -- rounds `firstAt`, in any valid layout (the order of the Rust in a layout `L.atFirst f₁ f₂ f₃`),
 -- with the same bound and the same hypotheses; `…_atFirst_work_run_…` is the statement at that
--- layout. Above it, the key layer and the profile of the key switch are in this order (the
--- block "The key layer for any codes, layout and due rounds", below); the other profiles, the
--- release and the composed statements are not restated in it.
+-- layout. Above it, the key layer and the seven measured profiles are in this order (the
+-- block "The key layer for any codes, layout and due rounds", below), as success-only zero
+-- knowledge; completeness, the release and the publication statements are not restated in it.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
 assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
@@ -4909,12 +4910,13 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_suc
 -- The round challenge of the Pallas gate as the Rust reads it (`RustDecoderUpper.lean`,
 -- `RecoveryRomUpper.lean`): from a sample of 16 bytes, the low 126 bits times `2⁻¹²⁸`, for a
 -- round of degree at most `256` (`grind_upper_limb`, at `2b8f971e4`). `upperDecoder` is
--- `rustDecoder` except at the coin code `pallasGate`. Four statements at this decoder end at a
+-- `rustDecoder` except at the coin code `pallasGate`. Ten statements at this decoder end at a
 -- named model or profile: the table model in both orders of message and search, the Recovery
--- key with the Pallas side modelled, and the profile of the key switch authorization in the
--- order of the Rust, with the key layer it is built from (the block "The key layer for any
--- codes, layout and due rounds", below). The other six profiles, the layouts `rustWorkChains`
--- and `recoveryWorkChains`, the release and the composed statements are not restated.
+-- key with the Pallas side modelled, and the seven measured profiles in the order of the
+-- Rust, with the key layer they are built from (the block "The key layer for any codes,
+-- layout and due rounds", below). The seven are success-only zero knowledge in the `chk` form
+-- and nothing else: the layouts `rustWorkChains` and `recoveryWorkChains`, completeness, the
+-- release and the publication statements are not restated.
 -- Nothing is about soundness: `upperLimbLaw_root_le` counts the bad challenges of one fixed
 -- polynomial. The Rust cites ePrint 2026/762, Section 5, for the set of challenges.
 assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
@@ -7707,7 +7709,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_securi
 -- form, at the cap of `2 ^ 16` on a search of the compact proof.
 -- NOT SHOWN: that the prover of the Rust is this prover (the other listed differences of the
 -- transcript stay, the headers and framers are parameters, and that the absorbs of the Rust
--- are such a framer is not shown); `MatchesPublication`; soundness; the other six profiles.
+-- are such a framer is not shown); `MatchesPublication`; soundness. The other six profiles
+-- are in the next block.
 -- The pinned chain has, above its `chk` form, a pruned wrapper, an instance theorem that the
 -- hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
 -- composed statements. NONE OF THESE IS STATED IN THIS ORDER: only the `chk` form (the pruned
@@ -7735,6 +7738,65 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperProfileSimGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.oneString_short
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksFirstUpper_layout
+-- The other six measured profiles with the message before the search and the round challenge
+-- of the Pallas gate read from 16 bytes (`KeyRomFirstUpperProfiles.lean`). ONE STATEMENT,
+-- `key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`, generic in the geometry,
+-- the placement, the profile and the pad addresses: from `OpeningNumbers` with the number `d`
+-- (a proposition on natural numbers and the geometry; seven values, with the numerals of the
+-- proofs of the pinned endpoints), sites sized at `upperCnt`, and the facts on the compiled
+-- circuit, the two games are within `1 / 2 ^ d`. `StepSites.ofProfileUpper_sized` carries the
+-- pinned sizes of the sites to the table `labelSitesUpper` for every profile, so no site list
+-- is evaluated again. The six instances name their count of samples as a numeral:
+-- IronwoodJoinSplit with two inputs `701` (pinned `716`), OrchardRecovery `717` (`732`),
+-- SaplingRecovery `703` (`720`), IronwoodJoinSplit with five inputs `747` (`764`), the key
+-- switch validity `751` (`768`), the Orchard key switch `751` (`768`). EACH NUMBER IS THAT OF
+-- THE PINNED ENDPOINT OF ITS PROFILE, `1 / 2 ^ 149`: the bound on the blocks of an attempt is
+-- the pinned one, for at most `2 ^ 16` samples; the smaller count of blocks is not stated.
+-- The games `keyFirstUpperPallasRealGameChk`, `keyFirstUpperPallasSimGameChk` are TRUSTED
+-- DEFINITIONS; the six site lists are tables of the model, and only that of IronwoodJoinSplit
+-- with two inputs is compared with captures (`LayoutReplay.js2FirstUpper_layout`), by kinds
+-- and lengths.
+-- A READER MAY CONCLUDE, at each of the six profiles, only success-only zero knowledge of the
+-- designed prover, in the `chk` form, at the cap of `2 ^ 16` on a search of the compact proof.
+-- NOT SHOWN: what the block above lists, at every profile: that the prover of the Rust is
+-- this prover; `MatchesPublication`; a pruned wrapper (the pruned check is the instance
+-- `PublicCheck.pruned`, and five of the pinned endpoints are stated for it); an instance
+-- theorem that the hypotheses are jointly satisfiable; an uncapped form; completeness, the
+-- release and the publication statements in this order; soundness.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.labelSitesUpper_searches
+assert_axioms PQZcash.Hinoki.ZK.Recovery.labelSitesUpper_good
+assert_axioms PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper_all
+assert_axioms PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.OpeningNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.orchardRecovery_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit5_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_openingNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperPallasRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperPallasSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.joinSplit2UpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2UpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_firstUpper_profile_rom_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.orchardRecoveryUpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.orchardRecoveryUpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.orchardRecovery_firstUpper_profile_rom_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.saplingRecoveryUpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecoveryUpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_firstUpper_profile_rom_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.joinSplit5UpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit5UpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit5_firstUpper_profile_rom_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityUpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityUpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_firstUpper_profile_rom_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardUpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardUpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_firstUpper_profile_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2FirstUpper_layout
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
