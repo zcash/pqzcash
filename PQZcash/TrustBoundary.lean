@@ -218,6 +218,8 @@ public import PQZcash.Hinoki.ZK.Blake2sPlainOpen
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.RecoveryRomFirstWork
+public import PQZcash.Hinoki.ZK.RustDecoderUpper
+public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -4494,6 +4496,57 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_first_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security
+-- The round challenge of the Pallas gate as the Rust reads it (`RustDecoderUpper.lean`,
+-- `RecoveryRomUpper.lean`): from a sample of 16 bytes, the low 126 bits times `2⁻¹²⁸`, for a
+-- round of degree at most `256` (`grind_upper_limb`, at `2b8f971e4`). `upperDecoder` is
+-- `rustDecoder` except at the coin code `pallasGate`. The two endpoints are those of the table
+-- model at this decoder; the corollaries for the Pallas side, the profiles, the layouts built from
+-- the sites of the Rust and the composed statements are not restated. Nothing is about soundness:
+-- `upperLimbLaw_root_le` counts the bad challenges of one fixed polynomial.
+assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
+assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree_eq
+assert_computable PQZcash.Hinoki.ZK.BlockField.pallasUpperOfBlock +choice
+assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimbLaw
+assert_axioms PQZcash.Hinoki.ZK.BlockField.map_pallasUpperOfBlock
+assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimb_injective
+assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimbLaw_apply_le
+assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimbLaw_finset_le
+assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimbLaw_root_le
+assert_computable PQZcash.Hinoki.ZK.Recovery.CoinCode.isGate
+assert_computable PQZcash.Hinoki.ZK.Recovery.Label.isGateRound
+assert_axioms PQZcash.Hinoki.ZK.Recovery.countP_isGateRound_terminalSteps
+assert_axioms PQZcash.Hinoki.ZK.Recovery.countP_isGateRound_schedule
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.upperCnt
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.upperDec +choice
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rounds_upperCnt
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.nRounds_upperCnt_add
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.nRounds_upperCnt_schedule
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.upperDecoder +choice
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_frame
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_laws_header
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_laws_coin
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustDecoder_laws_pallasGate
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_laws_pallasGate_one
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_np_add
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperCode_reads
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperCode_squeezePos
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_pallasZero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_f128Zero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_stepStop_prob_le
+assert_computable PQZcash.Hinoki.ZK.Recovery.labelSitesUpper
+assert_axioms PQZcash.Hinoki.ZK.Recovery.labelSitesUpper_samples
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyProfiles_degree_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit5_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.orchardRecovery_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_upper_run_successOnly_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_upper_run_successOnly_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_key_pallas_rom_full_work_upper_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_rust_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_pallas_rom_full_work_run_successOnly_finite_security

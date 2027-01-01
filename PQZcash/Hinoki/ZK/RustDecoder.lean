@@ -63,6 +63,9 @@ challenge, and `slotF c n` is the field element `BlockField.f128OfBlock` of bloc
 * The loops of the positions have the caps `K₀` and `K₁`. The Rust has none.
 * A sample of the model is 32 bytes; `BlockField.lean` says what the bytes are that a coin of
   `F128` does not read, and how a Pallas coin of 64 bytes is read from two blocks.
+* The round challenge of the Pallas gate is read as every other Pallas coin, from 64 bytes. The
+  Rust at `2b8f971e4` reads it from 16 bytes for a round of degree at most `256`.
+  `RustDecoderUpper.lean` has the decoder with that reading, `upperDecoder`.
 -/
 
 namespace PQZcash.Hinoki.ZK

@@ -88,6 +88,10 @@ step list and of the 414 sites.
 * The message at a later block. A Pallas challenge is one sample of 64 bytes, as in the Rust:
   one digest, one root, two blocks, absorbed once. The round of its second block is a round
   of the model with a message of the prover, and that message is not hashed.
+* The round challenge of the Pallas gate. It is a sample of 64 bytes here, as at `aebabca8`.
+  At `2b8f971e4` the Rust reads it from one sample of 16 bytes for a round of degree at most
+  `256` (`proof/reductions/masked_pallas.rs:243-258`). `labelSitesUpper`
+  (`RustDecoderUpper.lean`) is the table with that sample; no layout is built from it.
 * The rejection loops. A challenge of the quadratic extension and each of the three primes is
   one sample here. The Rust samples until a candidate is accepted
   (`fp64_field.rs:124-131`, `pcs/bitz/prime_fingerprints.rs:14-30`) and absorbs each prime.
