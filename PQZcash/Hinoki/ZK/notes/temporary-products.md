@@ -5,12 +5,12 @@ products of affine forms and are never committed. After the sumcheck of the ordi
 the prover runs one more masked product sumcheck for each dependency level of them. The upstream
 pull requests that added the layer say that its zero knowledge is not established
 ([#988](https://github.com/zakura-core/common/pull/988),
-[#1361](https://github.com/zakura-core/common/pull/1361)), and the model's step list did not have
-it. This note asks whether everything before the BEEP opening stays simulable with the layer, and
-whether the layer and the opening together disclose anything new.
+[#1361](https://github.com/zakura-core/common/pull/1361)), and the Recovery step list of the
+model has no such steps. This note asks whether everything before the BEEP opening stays
+simulable with the layer, and whether the layer and the opening together disclose anything new.
 
-Lean paths are relative to `PQZcash/Hinoki/ZK/`. The Rust is `zakura-core/common` at `a71b2fe4`,
-crate `crates/hinoki/src`.
+Lean paths are relative to `PQZcash/Hinoki/ZK/`. The Rust is `zakura-core/common` at `a71b2fe4`.
+Source paths are relative to `crates/hinoki/src`, and the one `docs/` path to `crates/hinoki`.
 
 * **LIBRARY**: a declaration of this repository, pinned in `PQZcash/TrustBoundary.lean`.
 * **SCRATCH**: elaborated in a scratch file that is not in the repository. Nothing in this note.
@@ -25,7 +25,7 @@ crate `crates/hinoki/src`.
 | Is each message of a layer a function of earlier public values, or masked by a pad that no other message uses? | Yes. A layer sends a masked claim, masked round coefficients and one sacrificed product. Each has its own committed mask words. These are the message kinds of the ordinary gate sumcheck | READ |
 | Where are the pads of a layer? | Among the committed data words, after the witness words, with the other masks of the binary field. None is in the region of 3,072 pad words of the opening | READ |
 | What does a layer change in the BEEP opening? | The number of committed words, 51 more for a layer of 22 rounds, and the public weights of the final claim on them. The policy, and with it `view_count`, is a function of the number of committed words. The measured geometries of the two payments already include the layer | READ, MEASURED |
-| Is the joint statement "more steps before the opening and more data words"? | In the model, yes. Hiding given the check is a theorem for any step list, and the list with `k` layers is an instance. The opening layer is not changed | LIBRARY |
+| Is the joint statement "more steps before the opening and more data words"? | In the model, yes, under two hypotheses. Hiding given the check is a theorem for any step list under `Schedule.Honest` and the unit word of the query, and the list with `k` layers is an instance. For that list the two hypotheses are `Temporary.Obligations` and `hunit`, which no model of a prover discharges. The opening layer is not changed | LIBRARY |
 | Does the layer create a new kind of disclosure? | None was found. No word masks two messages, and the mask words reach the opening only as data words with public weights, as every mask word of the prefix does | READ, PAPER |
 | Is zero knowledge of a payment proof proved? | **No** | see below |
 
@@ -34,18 +34,22 @@ obligations of the honest prover on that list, which include the final claim, an
 is `1` on one unit word. For the Recovery list the second is a theorem about the replay, and the
 first follows from facts on single steps (`StepFacts`) that a table model of the prover satisfies
 under its own hypotheses (`TableFacts`). For the list with layers there is **no replay and no
-prover model**, so both are proved for nothing. That the list is the order of the Rust, and that
+prover model**, so both are proved for nothing but a degenerate model that sends zeros
+(`Temporary.Degenerate`), which shows only that the hypotheses do not contradict each other.
+That the list is the order of the Rust, and that
 each mask word of a layer is read by one message, are readings of the source, not theorems. The
 payment keys still have no game, no bound in the random-oracle model and no profile, and exact
 coverage is open at their placements ([`sixteen-lanes.md`](sixteen-lanes.md)). The theorem is
 hiding given a check that the Rust does not run.
 
-**The case of no layer.** The existing `Recovery.Label` was left as it is and has no steps of a
-layer, so the list with layers has its own labels. With no layer it is the Recovery list under
-the injection `base`, with the same kinds (`schedule_nil`, `kind_base_nil`) [LIBRARY]. No theorem
-transports a prover model or a replay along `base`. The Recovery capstones are recovered in
-another way: the join with the opening is now one theorem for every step list, and two Recovery
-capstones are restated word for word and proved from it in one line each (section 4).
+**The case of no layer.** `Recovery.Label` has no steps of a layer, so the list with layers has
+its own labels. With no layer it is the Recovery list under the injection `base`, with the same
+kinds (`schedule_nil`, `kind_base_nil`) [LIBRARY]. No theorem transports a prover model or a
+replay along `base`. The two lists are linked in another way: the join with the opening is one
+theorem for every step list, and the Recovery capstones
+`recovery_compact_successOnly_pruned_hvzk_capstone` (`PruneCompact.lean`) and
+`opening_successOnly_checked_hvzk_capstone` (`KeyOpeningHiding.lean`) are proved from it, as the
+theorem for the list with layers is (section 4).
 
 ## 2. The layer in the Rust [READ]
 
@@ -85,7 +89,10 @@ words for each layer's triples, the ordinary gates first (`product`, `:83-85`).
 
 `reduce_layer` (`proof/reductions/binary_sumcheck.rs:298-337`) with the mask state of
 `transcript_masks.rs:143-215`. `m` is a mask word. The layer is at depth `d ≥ 1`. The ordinary
-gates are depth 0.
+gates are depth 0. The Lean numbers a layer by its place in the transcript, from 0 for the layer
+sent first, which is the deepest: with `k` layers, place `j` is depth `k - j`. `rounds` is in
+transcript order, and `projectAll` of `TemporaryTable.lean` takes the levels in the reverse
+order, the shallowest first.
 
 | Step | What is sent | Pad | Rust |
 | --- | --- | --- | --- |
@@ -225,20 +232,23 @@ is an obligation of the honest prover, and for a list with layers it is a hypoth
 | File | Declarations | What they say |
 | --- | --- | --- |
 | [`StepListOpening.lean`](../StepListOpening.lean) | `StepList.attemptLaw`, `publishedLaw`, `attemptSimulator`, `retrySimulator` | The attempt, the retrying prover and their simulators for any list of masked steps, any replay and any index of the committed vector. At the Recovery list they unfold to the Recovery ones |
-| | `StepList.successOnly_hvzk_capstone`, `…_pruned_…`, `…_checked_…`, `StepList.opening_successOnly_checked_hvzk_capstone`, and the two `lateChecked` forms | Hiding given the check for any list, from `Schedule.Honest`, the unit word and that every header is possible. The last is on a `KeyOpening` that holds the committed words |
-| | `Recovery.recovery_compact_successOnly_pruned_hvzk_capstone_of_stepList`, `Recovery.opening_successOnly_checked_hvzk_capstone_of_stepList` | The statements of the two Recovery capstones of the same names, word for word, each in one line from the theorems above |
+| | `StepList.successOnly_hvzk_capstone`, `…_pruned_…`, and the two `lateChecked` forms | Hiding for any list when the check implies coverage, or `Prune.GoodSPruned`, from `Schedule.Honest`, the unit word and that every header is possible |
+| [`StepListKeyOpening.lean`](../StepListKeyOpening.lean) | `StepList.successOnly_checked_hvzk_capstone`, `StepList.opening_successOnly_checked_hvzk_capstone` | The same for the computable check, and on a `KeyOpening` that holds the committed words |
+| `PruneCompact.lean`, `KeyOpeningHiding.lean` | `Recovery.recovery_compact_lateChecked_pruned_hvzk_capstone`, `Recovery.recovery_compact_successOnly_pruned_hvzk_capstone`, `Recovery.opening_successOnly_checked_hvzk_capstone` | Three Recovery capstones, with their statements unchanged, are proved from the `StepList` theorems at the Recovery list |
 | [`TemporaryProducts.lean`](../TemporaryProducts.lean) | `Temporary.Label`, `kind`, `schedule p rounds` | The step list with a layer for each entry of `rounds`, between `gateEta` and `gateFinish`. The batch challenge has `4·(k + 1)` coordinates |
-| | `schedule_nil`, `kind_base_nil`, `schedule_length`, `extraWords` | With no layer the list and the kinds are the Recovery ones under `base`. Counts: `r + 3` steps and `1 + 2r + 6` mask words for a layer |
+| | `schedule_nil`, `kind_base_nil`, `kind_base`, `schedule_length`, `extraWords` | With no layer the list and the kinds are the Recovery ones under `base`. With layers only the kind of `gateFinish` differs. Counts: `r + 3` steps and `1 + 2r + 6` mask words for a layer |
 | | `Obligations`, `Obligations.honest`, `simulated` | Under the obligations the prefix with layers is simulated from public data |
-| | `opening_successOnly_checked_hvzk_capstone` | The join with the opening for the list with layers |
-| | `payment2_opening_successOnly_checked_hvzk_capstone`, `payment5_…` | The same at the measured openings of the two payments, with 60,579 and 97,561 committed words and `rounds = [22]`. The profile, the model and the replay are parameters |
+| | `opening_successOnly_checked_hvzk_capstone` | The join with the opening for the list with layers, under `Obligations`, `hunit` and `hall` |
+| | `payment2_opening_successOnly_checked_hvzk_capstone`, `payment5_…` | The same, under the same hypotheses, at the measured openings of the two payments, with 60,579 and 97,561 committed words and `rounds = [22]`. The profile, the model and the replay are parameters |
+| | `Degenerate.obligations`, `Degenerate.query_unit`, `Degenerate.header_possible` | The three hypotheses hold together for a model that sends zeros, with every witness satisfying the statement. The model is not a prover of anything |
 | [`TemporaryTable.lean`](../TemporaryTable.lean) | `TempLevel`, `TempLevel.layer` | One level on clear values: the value of a form on the bits with the temporary bits, plus the claim of the level, plus `ρ` and `ρ²` times its terminals, is the value of the projected form on the bits below. No hypothesis on the bits |
 | | `honestRounds`, `runOpening_honestRounds` | After the honest rounds the claim is the product of the two terminals |
 | | `level_masked`, `TempLevel.layer_masked` | The verifier's invariant through one level: for honest masked messages the four checks of the sacrifice vanish on the committed words, and the verifier's form keeps the clear value |
-| | `projectAll`, `projection_all`, `Circuit.projection_temporary` | All levels, the deepest first, joined to `Circuit.projection` of the ordinary gates. With no level it is that theorem |
+| | `projectAll`, `projection_all`, `Circuit.projection_temporary` | All levels, projected from the deepest, joined to `Circuit.projection` of the ordinary gates. With no level it is that theorem |
 
-All are for any number of layers and rounds. The build and the four repository checks pass with
-them.
+All are for any number of layers and rounds. The definitions of the game in `StepList` repeat
+those of `Recovery` (`RecoveryCompact.lean`) for a general list. The module docstring of
+`StepListOpening.lean` says why the two sets are kept.
 
 ## 5. What is not proved, and why it is not small
 

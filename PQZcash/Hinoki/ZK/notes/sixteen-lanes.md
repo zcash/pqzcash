@@ -116,7 +116,7 @@ record at four folds is a reading of `view_count` in `pcs/beep/mod.rs` [READ]. T
 | Not done, not needed here | `CheckRoomHalf` for 16 lanes; which singles `Prune.prune` drops (`beta128_mem_prune_iff`) | `RoomL` holds at the three keys [LIBRARY] |
 | **Open** | Exact coverage with block-pad blocks | as at JS2 |
 | **Not modeled** | The fold raise as a parameter | the raise leaves the queries unchanged and is bound in the transcript [READ] |
-| **A step list only** | The layer of temporary products of the payments | `Temporary.schedule` and its join with the opening, under hypotheses that no model discharges [LIBRARY]; [`temporary-products.md`](temporary-products.md) |
+| **A step list only** | The layer of temporary products of the payments | `Temporary.schedule` and its join with the opening, under hypotheses that no model of a prover discharges [LIBRARY]; [`temporary-products.md`](temporary-products.md) |
 
 ## 4. What the library now has
 
