@@ -92,9 +92,12 @@ record of [Relation.lean](../Spec/Keygen/Relation.lean) and tests its bounds and
 (`Spec.checkRelation`). It then lists the groups of rows of the gate of the model
 ([RelationGateRows](../Spec/Keygen/RelationGateRows.lean)) and rejects if their degrees,
 numbers of rows and rounds are not those of the record and of the profile, or if there are
-bit products and no first group of degree 2 (`bitRowsOk`). It also prints three tests of the
-slots of the optional section (`extraBits`, `subsetsOk`, `unitOk`) and does not reject on
-them; no theorem uses them yet. The script runs it on the key bundle of each circuit, in its pinned
+bit products and no first group of degree 2 (`bitRowsOk`). That rejection is a consistency
+check of the compiled code against proved statements: once `checkRelation` accepts at the
+JS2 or the KS profile it cannot fire (`gateShape_eq`, `bitRowsOk_of_groups`). It also prints
+three tests of the slots of the optional section (`extraBits`, `subsetsOk`, `unitOk`) and
+does not reject on them; no bound uses them. The script runs it on the key bundle of each
+circuit, in its pinned
 run and not again with `--fresh`, and fails if it rejects. It is a separate check by a trusted
 reader: `hinoki-check bundle` does not call it, so acceptance of a bundle by the checker does
 not depend on it, and no theorem ties its result to `Preprocesses` or to the key digest.
@@ -106,11 +109,23 @@ and the selection of JS2. For JS2 the equations are evaluated with those terms b
 `Relation.evalFieldExtra`, which is proved to decide `RelationModel.PallasHoldsExtra` and to
 accept what the field check of the specification accepts; the gate `gateExtra` of the model
 has the rows of those terms and its gate sum follows from `PallasHoldsExtra`
-([RelationGateExtra](../ZK/RelationGateExtra.lean)), but no bound is stated with that gate
-yet. The script calls the mode on the pinned run of each
-circuit, and not again with `--fresh`. The modes `relation` and `holds` first check that the
-bundle is the pinned key (`checkKey`), and `holds` that the run names its digest;
-`--unpinned` skips both, for runs on altered sections, and then the last line of the output
+([RelationGateExtra](../ZK/RelationGateExtra.lean)); the JS2 bounds of
+[ComposedSatisfiesJs2](Internal/ComposedSatisfiesJs2.lean) are stated with that gate.
+The script calls the mode on the pinned run of each
+circuit, and not again with `--fresh`.
+`.lake/build/bin/hinoki-check tables --key "$d/js2" --run "$d/js2"` compares, on the grid and
+the instance of a run, every entry of the tables of the field sumcheck that the prover of the
+specification builds (`PallasRun.readGates`, `PallasRun.readExtra`) with the factors of the
+rows of the gate of the model ([RelationGateEval](../Spec/Keygen/RelationGateEval.lean)),
+at two choices of weights that the checker fixes, and accepts when the field check of the
+specification accepts the run and nothing differs. The factors it computes are proved to be
+the entries of `Gate.table` of the gate
+([RelationGateTables](../ZK/RelationGateTables.lean)); the loop is not verified. It
+evaluates the conclusion of the open proposition `ExtraTablesFromSpec` on one run and is not
+a proof of it. The weights are not those of the transcript of the run. The script does not
+call this mode. The modes `relation`, `holds` and `tables` first check that the
+bundle is the pinned key (`checkKey`), and `holds` and `tables` that the run names its
+digest; `--unpinned` skips both, for runs on altered sections, and then the last line of the output
 says that the result is not about the pinned key. That a run accepted by the specification
 is accepted by the evaluator is proved ([RelationSatisfies](../ZK/RelationSatisfies.lean),
 [RelationSatisfiesExtra](../ZK/RelationSatisfiesExtra.lean)): for the equations of every

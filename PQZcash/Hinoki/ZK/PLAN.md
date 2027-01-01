@@ -192,8 +192,34 @@ hypotheses are now statements about named data of the key, not about parameters.
 dimension facts are proved the same way, `hcirc` follows from `BinaryHolds`
 (`joinSplit2_hcirc_of_binaryHolds`), and `hrel` follows from the equations with the bit
 products and the selection, for the gate `gateExtra` that has their rows
-(`joinSplit2RelationFacts_of_holdsExtra`). Neither is combined into a bound yet
-([the relation note](notes/relation-ast.md)).
+(`joinSplit2RelationFacts_of_holdsExtra`).
+
+**The JS2 bounds from the satisfaction predicate of the specification.**
+[ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean) states the JS2
+bound and its exact-check variant
+(`joinSplit2_rust_publication_finite_security_of_satisfies`,
+`joinSplit2_rust_publication_exact_finite_security_of_satisfies`) with
+`Spec.Satisfies .js2 s e` on the bytes of the pair, the bits of the packed grid for `data`,
+and the gate `gateExtra` at the public cells of the instance. Their hypotheses are
+`Spec.checkRelation .js2 s e = .ok R`, `Spec.Satisfies` for the pair, the query budgets and
+`Matches`. There is no hypothesis on the optional section. The first is proved for the
+sections of no key, and `Matches` for no prover.
+
+The gate is not a label in these statements: it is a free parameter of the `_of_relation`
+theorem, and the model prover computes its linear message, its round messages and its
+terminal factors from it (`Gate.linear`, `Gate.table`). With `gateExtra` the model prover is
+a prover whose tables for the bit products and the selection are linear forms in every entry
+of a side. The Rust prover builds those tables from fewer slots, and that they are the same
+tables is open (`ExtraTablesFromSpec`); it is part of `Matches`.
+
+Six things separate the two JS2 bounds from a statement about the pinned key and the Rust
+prover: the three of the KS bounds above (the sections are parameters; the maps to bytes are
+parameters; `Matches`), and three of JS2. The order of the rows of the gate is by reading.
+The agreement of the tables is open; `hinoki-check tables` finds no difference on the
+pinned run, which is an evaluation. And the counts and constants of the bound are those of
+the transcript of the model at the JS2 profile (716 samples in its step list, 15 rounds, groups
+`[2, 3, 4, 5, 3]`), not those of the transcript of the Rust prover
+([the relation note](notes/relation-ast.md), §6).
 
 [ReleaseInstances](ReleaseInstances.lean) discharges the hypotheses on the header and the
 encodings, by fixing an empty header and cutting every serialized string below 2⁶⁴ bytes. It
@@ -392,8 +418,9 @@ exhaustion bounds in the table above are at these geometries.
   the selection: the equations with those terms (`PallasHoldsExtra`) follow from
   `Spec.Satisfies` for every record (`pallasHoldsExtra_of_parse`), the gate sum `hrel`
   follows from them and the test of the record (`gateSum_gateExtra`), and
-  `joinSplit2RelationFacts_of_holdsExtra` gives the record. No JS2 bound is stated with this
-  gate yet, so in the JS2 bounds the record is still a hypothesis. The
+  `joinSplit2RelationFacts_of_holdsExtra` gives the record. The two JS2 `_of_satisfies`
+  bounds are stated with this gate and assume `Spec.checkRelation .js2 s e = .ok R` in
+  place of the record. The
   maps `inst`, `inputs`, `grid`, `values` from a statement and a witness to bytes are
   parameters: that the grid and the instance which the Rust prover builds satisfy
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
@@ -405,9 +432,11 @@ exhaustion bounds in the table above are at these geometries.
   and the region bounds; the word additions and the binary inputs. It also does not say that
   the slots of the optional section are 0 or 1, or that the entries of a selection row are
   the subset monomials of its index bits. The gate sum needs neither; the tables that the
-  Rust prover builds for those rows assume both, and that they are the tables of `gateExtra`
-  is an open proposition (`ExtraTablesFromSpec`), with three executable tests of the record
-  as its evidence on the pinned key ([the relation note](notes/relation-ast.md), §6).
+  Rust prover builds for those rows assume both, and that they are the tables of `gateExtra`,
+  with which the model prover of the JS2 bounds computes, is an open proposition
+  (`ExtraTablesFromSpec`). Its evidence on the pinned key is three executable tests of the
+  record and a comparison of the two sets of tables on one run, which finds no difference
+  (`hinoki-check tables`; [the relation note](notes/relation-ast.md), §6).
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

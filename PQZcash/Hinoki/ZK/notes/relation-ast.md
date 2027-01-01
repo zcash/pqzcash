@@ -21,7 +21,7 @@ that now names them, what is proved from it, and what is left.
 | `hslot hpos hwidth hlen hlimb` | LIBRARY from `Relation.WF` | same |
 | `hshape hread` | LIBRARY from `Relation.WF` | same |
 | `hcirc` | LIBRARY from `BinaryHolds` (`circuit_holds`) | LIBRARY from `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`) |
-| `hrel` | LIBRARY from `PallasHolds` (`gateSum_gateOf`) | LIBRARY from `PallasHoldsExtra` (`gateSum_gateExtra`, §6), for the gate `gateExtra`; no bound is stated with this gate yet |
+| `hrel` | LIBRARY from `PallasHolds` (`gateSum_gateOf`) | LIBRARY from `PallasHoldsExtra` (`gateSum_gateExtra`, §6), for the gate `gateExtra`, which the JS2 `_of_satisfies` bounds use (§6) |
 | `Relation.WF` for the key | MEASURED on one capture | MEASURED on one capture |
 | the equations for satisfying witnesses | `PallasHolds`, LIBRARY from `Spec.Satisfies` (`pallasHolds_of_satisfies`, §6) | `PallasHoldsExtra` (with the bit products and the selection), LIBRARY from `Spec.Satisfies` (`pallasHoldsExtra_of_parse`, §6) |
 | `BinaryHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`binaryHolds_of_satisfies`, §6) | same |
@@ -41,8 +41,11 @@ gate `gateExtra`, which has the rows of the bit products and of the selection
 (`gateSum_gateExtra`, §6). So the record `JoinSplit2RelationFacts`, whose fields are `hcirc`
 and `hrel`, holds for that gate when `HoldsExtra` holds on every satisfying witness
 (`joinSplit2RelationFacts_of_holdsExtra`), and `HoldsExtra` follows from `Spec.Satisfies`
-(`holdsExtra_of_satisfies`). No JS2 bound is stated from these yet: the `_of_relation`
-theorem takes the record and the gate as parameters, and no theorem instantiates it.
+(`holdsExtra_of_satisfies`). The two JS2 bounds of
+[ComposedSatisfiesJs2](../../TraceRefinement/Internal/ComposedSatisfiesJs2.lean) are stated
+from these (§6, "The JS2 bounds from `Spec.Satisfies`"): on the circuit side they assume
+only `Spec.checkRelation .js2 s e = .ok R` and `Spec.Satisfies`. Their model prover computes
+with the tables of `gateExtra`; that the Rust prover has the same tables is open.
 
 **The hypothesis every theorem here shares.** Each `_of_relation`, `_of_holds` and
 `_of_satisfies` theorem (§4, §5, §6) assumes `Spec.checkRelation c s e = .ok R`. Read it with
@@ -651,11 +654,13 @@ What is proved:
    when `(w[eq] + w[eq + 1]) * mix = w[eq + 1]`. That is the property `PairWeights`. It holds
    when `w` is the equality table of a point and `mix` is its first coordinate
    (`pairWeights_eqWeight`), and not for arbitrary weights: `gateSum_gateOf` for KS is stated
-   for every `w`, and the same form is FALSE here (the auditor's script finds the failure on
-   random weights). So the lemma carries the hypothesis, and the gate that the record
+   for every `w`, and the same form is FALSE here. Take `w[eq] = 1`, `w[eq + 1] = 0` and
+   `mix = 1`: the coefficient is then `y`, where the two equations need `x`. So the lemma
+   carries the hypothesis, and the gate that the record
    consumes is `gateExtra`, at the weights `eqWeight e` that the KS gate `RelationModel.gate`
    uses and at `mix = e 0`. In the Rust the weights are the equality table of the equation
-   batching point and `coordinate_mix` is its first coordinate (`proof/mod.rs:273`); the
+   batching point and `coordinate_mix` is its first coordinate (`Hinoki::batch`,
+   `crates/hinoki/src/proof/mod.rs:273` at `2b8f971e4`); the
    specification passes `point.getD 0 0` (`Spec/Prover/PallasSumcheck.lean`). `hrel`
    quantifies over every point `e`, and `eqWeight e` puts coordinate `k` on bit `k` of the
    index, as `PallasRun.equality` does.
@@ -671,14 +676,20 @@ What is proved:
    depend on it, and that the Rust uses this order is by reading.
 
 The gate sum does NOT need a Boolean slot, a subset monomial or a unit entry: it is an
-identity of algebra in all the entries. The auditor transcribed the selection part into
-Python and ran it on random field entries that are not Boolean: the terminal claims and the
-sum identity hold (the auditor's run, not repeated here).
+identity of algebra in all the entries, over any commutative ring
+(`gateSum_gateOfExtra` has no such hypothesis). It goes one way: no converse is stated, so
+nothing proves that the gate sum at every point gives the equations back.
 
 **Open: the tables of the prover.** That the tables which the prover builds are
 `Gate.table` of `gateOfExtra` is NOT PROVED. It is stated as the proposition
-`ExtraTablesFromSpec` ([RelationGateTables](../RelationGateTables.lean)), which nothing
-uses. The zero-knowledge bound of the model does not need it: the prover of the model
+`ExtraTablesFromSpec s e R` ([RelationGateTables](../RelationGateTables.lean)), which nothing
+uses. Its premises are inside it: `R` is the record of the sections (`Spec.parse s e = .ok
+R`) and the four tests `bitRowsOk`, `extraBits`, `subsetsOk` and `unitOk` return `true` on
+it; without them it is false for some records. Its conclusion is about every entry of every
+table of the batch that `PallasRun.readGates` and then `PallasRun.readExtra` return, so it
+covers the rows of the products, the rows of the optional section, and the order of the
+rows (the order matters for `Matches`, not for the gate sum). The zero-knowledge bound of
+the model does not need it: the prover of the model
 computes its round polynomials from `Gate.table`. A comparison of the model prover with the
 bytes of the Rust prover (`Matches`) does. On a witness, three conditions make the two
 descriptions agree, as read:
@@ -691,8 +702,8 @@ descriptions agree, as read:
 3. *Entry 0.* Entry 0 of each side is one.
 
 They are sufficient as read, and not all necessary: on the low and the middle side the
-prover puts the value of entry 0 into its table, and the auditor notes that entry 0 equal to
-one is strictly needed on the high side only. Each has an executable test of the record
+prover puts the value of entry 0 into its table, so entry 0 equal to one is strictly needed
+on the high side only. Each has an executable test of the record
 ([RelationGateRows](../../Spec/Keygen/RelationGateRows.lean)), run by `hinoki-check
 relation`:
 
@@ -716,15 +727,119 @@ four tests are `true` with nothing to test. On three altered copies of the JS2 k
 left operand of bit product 0 replaced by its right operand gives `subsetsOk = false`;
 entry 0 of the low side of selection row 0 replaced by entry 1 gives `unitOk = false`; the
 output of bit product 0 replaced by slot 0, of width 255, gives `extraBits = false` and
-`subsetsOk = false`. These runs are not a proof. The audit measured the same three
-conditions independently on the capture, with a script: all `487 * 19 = 9,253` entries at a
-mask with more than one bit are outputs of a bit product of the right two entries, each
-alone in its equation; entry 0 is always slot 60,940, which equation 9,179 fixes to one; and
-the ten index bits of a row are the bits of one slot of ten bits.
+`subsetsOk = false`. These runs are not a proof. An audit script that is not in the
+repository measured the three conditions on the capture another way (all
+`487 * 19 = 9,253` entries at a mask with more than one bit are outputs of a bit product of
+the right two entries, each alone in its equation; entry 0 is always slot 60,940, which
+equation 9,179 fixes to one); that was an informal check and is not part of the evidence.
+
+**The conclusion of the open proposition, evaluated on a run.**
+`Relation.rowValue` ([RelationGateEval](../../Spec/Keygen/RelationGateEval.lean)) computes a
+factor of a row of `gateGroups` on slot values, as an integer, with the linear forms.
+LIBRARY: its cast to a ring in which the modulus is zero is the factor `rowVal` of the model
+(`rowValue_cast`), and for a record with `WF` and `bitRowsOk` it is the entry of
+`Gate.table` of `gateOfExtra` on the slot integers of a grid
+(`table_gateOfExtra_rowValue`). `Relation.tableDiff` compares it, modulo the field, with
+every entry of the tables that `PallasRun.readGates` and `PallasRun.readExtra` build on the
+same grid: the number of groups, the degree and the number of rows of each group, and each
+factor. The loop of `tableDiff` has no theorem. `hinoki-check tables` runs it on a run of a
+capture at two choices of weights that the checker fixes: the equality weights of a fixed
+point with its first coordinate as the mix (the form of `gateExtra`), and weights and a mix
+of no such form. The weights are not those of the transcript of the run.
+
+MEASURED by `hinoki-check tables` (leap-built checker):
+
+| Key bundle | Field check of the specification | Tests of the record | Tables | Exit |
+| --- | --- | --- | --- | --- |
+| JS2, pinned | accepts | all four `true` | 199,123 factors agree, at both choices | 0 |
+| KS, pinned | accepts | all four `true` | 4,016 factors agree, at both choices | 0 |
+| JS2 altered (`--unpinned`): entry 3 of the low side of every selection row replaced by entry 1 | rejects (equation 18,450) | `subsetsOk = false` | differ at group 4, row 512, factor 0 | 1 |
+| JS2 altered: output of bit product 0 replaced by slot 0, of width 255 | rejects (equation 9,180) | `extraBits = false`, `subsetsOk = false` | none: `readExtra` rejects a slot above 1 | 1 |
+| JS2 altered: left operand of bit product 0 replaced by its right operand | accepts | `subsetsOk = false` | 199,123 factors agree | 0 |
+| JS2 altered: entry 0 of the low side of selection row 0 replaced by entry 1 | accepts | `unitOk = false` | 199,123 factors agree | 0 |
+
+`199,123 = 2 * 22,334 + 3 * 14,571 + 4 * 2,892 + 5 * 1,134 + 3 * 31,168`. What the rows say:
+
+* On the two pinned runs the tables of the prover of the specification are the tables of
+  the gate. This is the conclusion of `ExtraTablesFromSpec` on one grid per key and two
+  choices of weights. It is not a proof of it.
+* The first altered key is one where `subsetsOk` fails and the two sets of tables differ:
+  an entry at a mask of two bits is no longer the product of its bits, the linear forms read
+  it, and the prover's tables do not. The field check rejects that run, so it is not a
+  counterexample to the proposition without its premises; it shows that the comparison
+  sees a difference of this kind.
+* The last two altered keys fail a test of the record and the tables still agree on this
+  run: on this grid the replaced slot has the value of the one it replaces. The tests are
+  about every grid; the comparison is about one.
 
 `circuit_holds`, the binary side, needs no change: `hcirc` at JS2 follows from
 `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`), which follows from `Spec.Satisfies`
 (`binaryHolds_of_satisfies`).
+
+### The JS2 bounds from `Spec.Satisfies`
+
+[ComposedSatisfiesJs2](../../TraceRefinement/Internal/ComposedSatisfiesJs2.lean), LIBRARY:
+
+* `joinSplit2_rust_publication_finite_security_of_satisfies`: the bound
+  `101 / 10 ^ 6 + 1 / 2 ^ 149 + 1 / 2 ^ 149` of
+  `joinSplit2_rust_publication_finite_security_of_relation`;
+* `joinSplit2_rust_publication_exact_finite_security_of_satisfies`: the same bound against
+  the exact check (`joinSplit2_rust_publication_exact_finite_security_of_facts`).
+
+Both are stated with `Satisfies x w := Spec.Satisfies .js2 s e (inst x) (inputs w) (grid w)
+(values w)` (`js2Satisfies`), `data := gridBits (grid w)` (`gridData`), and the gate
+`fun cx e => gateExtra R (js2Public R inst cx.stmt) e`, where `js2Public` is the public
+cells of `inst x`. The record `JoinSplit2RelationFacts` is derived in
+`js2RelationFacts_of_checkRelation`. JS2 has no bound of the `exact_lanePads` kind that KS
+has; the variant conditional on `ExactCoverageRare` is not restated.
+
+**The full list of hypotheses** of each of the two:
+
+1. `hR : Spec.checkRelation .js2 s e = .ok R`;
+2. `hw : Spec.Satisfies .js2 s e (inst x) (inputs w) (grid w) (values w)`;
+3. the query budgets of the observer: `pre.QueryBound q₁`, `(post o aux).QueryBound q₃`,
+   `q₁ j ≤ 2 ^ 64`, `q₃ j ≤ 2 ^ 64`;
+4. `Matches` for the byte prover against the attempt (of the exact check in the second).
+
+There is no `hplain`, no hypothesis on the bit products and the selection, and no hypothesis
+about the equations, the gates or the bindings. The parameters that stay free are
+`gateWeight`, `bindWeight`, the paths, the serializers, the header functions, `slackBits`,
+`fq2`, `g`, and the maps `inst`, `inputs`, `grid`, `values`.
+
+**The gate is the gate the model prover computes with.** In the `_of_relation` and
+`_of_facts` theorems the gate is a free parameter with the hypothesis `hrel`. It is passed
+to the attempt, and the model reads it in three places
+([PallasBridge](../PallasBridge.lean), [PallasRows](../PallasRows.lean)): the clear messages
+of the model prover are `clearOf (gate cx)`, whose linear message is `Gate.linear`, whose
+round messages are the round polynomials of the tables `Gate.table` bound at the point so
+far, and whose terminal factors are the tables at the point; the public replay `gfold`
+takes `Gate.constant` for the first claim and the coefficients for the final weights
+`GState.words`; and the point `e` is the record of the header row of the log. So with
+`gateExtra` the model prover of the two bounds is a prover with the linear-form tables,
+which use every entry of a side of a selection row. The Rust prover builds these tables from
+fewer slots. That they are the same tables is the open proposition above; in the bounds it
+is part of `Matches`.
+
+**What separates the two bounds from a statement about the pinned key and the Rust
+prover.** The three items of the KS bounds:
+
+1. `hR` is about sections `s` and an expansion `e` that are parameters (§7, W10).
+2. The maps `inst`, `inputs`, `grid`, `values` are parameters.
+3. `Matches`, proved for no byte prover.
+
+And at JS2 also:
+
+4. *The order of the rows of the gate* (`Relation.gateGroups`: the products of the first
+   run, one row for each run of bit products, the other runs, then 64 rows for each
+   selection row) is by reading the specification and the Rust. The gate sum does not depend
+   on it; `Matches` does. `tableDiff` compares the tables in this order with those of the
+   prover of the specification, on a run.
+5. *The tables of the Rust prover* for the bit products and the selection:
+   `ExtraTablesFromSpec`, open; evaluated on one run per key.
+6. *The counts and the constants* are those of the transcript of the model at the JS2
+   profile: 716 samples in its step list, 15 rounds of the gate, the groups
+   `[2, 3, 4, 5, 3]`. They are not the counts of the transcript of the Rust prover at the
+   pinned key, which `hinoki-check layout` measures on a capture.
 
 **Trusted now, at KS:** `Spec.Satisfies` as the meaning of a satisfying witness. `parse` is
 trusted less than before, in one direction: every grid that the specification accepts
@@ -859,12 +974,20 @@ and `wf` would no longer be trusted: they would be derived objects.
   (`toy_holds` is about a hand-made relation and one choice of bits); the `_of_satisfies`
   bounds are the ones without it. At JS2, `hcirc` and `hrel` follow from `HoldsExtra` for the
   gate `gateExtra` (`joinSplit2RelationFacts_of_holdsExtra`), and `HoldsExtra` from
-  `Spec.Satisfies` (`holdsExtra_of_satisfies`), with `hR` and `WF` as the only hypotheses on
-  the record; but no JS2 bound is stated from them yet, so in the JS2 bounds the record
-  `JoinSplit2RelationFacts` is still a hypothesis.
-* At JS2, for a comparison with the bytes of the Rust prover only: that the tables of the
-  prover for the bit products and the selection are those of `gateExtra`
-  (`ExtraTablesFromSpec`, open, §6).
+  `Spec.Satisfies` (`holdsExtra_of_satisfies`), with `hR` as the only hypothesis on the
+  record. The two JS2 `_of_satisfies` bounds (§6) are stated from them; in the JS2
+  `_of_relation` and `_of_facts` bounds the record `JoinSplit2RelationFacts` is still a
+  hypothesis, for an abstract `Satisfies` and an abstract gate.
+* The hypotheses of the JS2 `_of_satisfies` bounds: `Spec.checkRelation .js2 s e = .ok R`,
+  `Spec.Satisfies` for the pair, the query budgets and `Matches` (§6 has the list and the six
+  things that separate them from a statement about the pinned key and the Rust prover).
+* At JS2, inside `Matches`: that the tables of the Rust prover for the bit products and the
+  selection are those of `gateExtra`, with which the model prover of the JS2 bounds
+  computes (`ExtraTablesFromSpec`, open, §6; `hinoki-check tables` finds no difference on
+  the pinned run). And that the Rust prover lists the rows in the order of
+  `Relation.gateGroups`, which is by reading.
+* At JS2: the counts of the bounds are those of the transcript of the model, not of the
+  transcript of the Rust prover at the pinned key.
 * That `data` is the grid of the prover and `pub` its public cells: in the `_of_satisfies`
   bounds they are the bits of `grid w` and the public cells of `inst x`, but `inst`, `inputs`,
   `grid` and `values` are parameters, and `Matches` is where a byte prover meets them.

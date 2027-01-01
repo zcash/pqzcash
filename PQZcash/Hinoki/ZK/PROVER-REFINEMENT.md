@@ -90,7 +90,7 @@ hypothesis of the release theorems.
 | Header reading and encoding lengths | Discharged, for an empty header and strings cut below 2⁶⁴ bytes | [ReleaseInstances](ReleaseInstances.lean) |
 | Trace-dual basis | Proved at the Rust's basis, `RustBasis.dualBasis`. The Lean specification of the Rust function returns it, `traceBasis_eq`. That the specification is the Rust is a reading | [RustBasis](RustBasis.lean), [RustBasisSpec](RustBasisSpec.lean) |
 | Limbs, gate and circuit | Bundled in `JoinSplit2CircuitFacts` and `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit | [ReleaseInstances](ReleaseInstances.lean) |
-| The same, from the relation as data | Reduced. For a record `R` with `Spec.checkRelation c s e = .ok R`, the dimension hypotheses are theorems; at KS the other two follow from `RelationModel.Holds`. `checkRelation … = .ok R` is evaluated by `hinoki-check relation` on a capture and proved for no key; `Holds` follows from `Spec.Satisfies` for a record with `Spec.parse s e = .ok R` and `R.plain`, which is KS on the capture (`holds_of_satisfies`: the equations by `pallasHolds_of_satisfies`, the gates and bindings by `binaryHolds_of_satisfies`, which needs no `R.plain` and so also holds at JS2). The sections are tied to the key digest by no theorem, and the maps from a statement and a witness to the bytes of `Spec.Satisfies` are parameters; `parse` is trusted for the sections of a key | [RelationFacts](RelationFacts.lean), [RelationSatisfies](RelationSatisfies.lean), [ComposedRelation](../TraceRefinement/Internal/ComposedRelation.lean), [ComposedSatisfies](../TraceRefinement/Internal/ComposedSatisfies.lean), [note](notes/relation-ast.md) |
+| The same, from the relation as data | Reduced. For a record `R` with `Spec.checkRelation c s e = .ok R`, the dimension hypotheses are theorems; at KS the other two follow from `RelationModel.Holds`, and at JS2 from `RelationModel.HoldsExtra` for the gate `gateExtra` (the two JS2 `_of_satisfies` bounds; their model prover computes with the tables of that gate, and that the Rust prover has the same tables is open). `checkRelation … = .ok R` is evaluated by `hinoki-check relation` on a capture and proved for no key; `Holds` follows from `Spec.Satisfies` for a record with `Spec.parse s e = .ok R` and `R.plain`, which is KS on the capture (`holds_of_satisfies`: the equations by `pallasHolds_of_satisfies`, the gates and bindings by `binaryHolds_of_satisfies`, which needs no `R.plain` and so also holds at JS2). The sections are tied to the key digest by no theorem, and the maps from a statement and a witness to the bytes of `Spec.Satisfies` are parameters; `parse` is trusted for the sections of a key | [RelationFacts](RelationFacts.lean), [RelationSatisfies](RelationSatisfies.lean), [ComposedRelation](../TraceRefinement/Internal/ComposedRelation.lean), [ComposedSatisfies](../TraceRefinement/Internal/ComposedSatisfies.lean), [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean), [note](notes/relation-ast.md) |
 | Agreement on checked successes | Reduced to `Matches`. Proved for no prover | [Composed](../TraceRefinement/Internal/Composed.lean) |
 | Satisfying witness and observer budgets | Kept: `Satisfies x w` and the query budgets of the two observer phases remain hypotheses | [Composed](../TraceRefinement/Internal/Composed.lean) |
 
@@ -124,9 +124,20 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   selection. It decides `PallasHoldsExtra`, which follows from `Spec.Satisfies`
   (`pallasHoldsExtra_of_parse`). The gate `gateExtra` of the model has the rows of those
   terms, and `hrel` at JS2 follows for it (`gateSum_gateExtra`,
-  `joinSplit2RelationFacts_of_holdsExtra`); no JS2 bound is stated with that gate yet
-  ([the relation note](notes/relation-ast.md), §6, "The optional section").
-* **The tables of the optional rows (JS2), open.** The prover of the model computes its
+  `joinSplit2RelationFacts_of_holdsExtra`). The two JS2 bounds
+  `joinSplit2_rust_publication_finite_security_of_satisfies` and
+  `joinSplit2_rust_publication_exact_finite_security_of_satisfies` are stated with that
+  gate. Their hypotheses are `Spec.checkRelation .js2 s e = .ok R`, `Spec.Satisfies` for the
+  pair, the query budgets and `Matches`. What separates them from a statement about the
+  pinned key and the Rust prover: the sections are parameters; the maps from a statement and
+  a witness to bytes are parameters; `Matches`; the order of the rows of the gate is by
+  reading; the tables of the Rust prover for the optional rows (next item); and the counts
+  of the bound are those of the transcript of the model at the JS2 profile (716 samples in
+  its step list, 15 rounds), not of the transcript of the Rust prover
+  ([the relation note](notes/relation-ast.md), §6, "The JS2 bounds from `Spec.Satisfies`").
+* **The tables of the optional rows (JS2), open.** The gate is a free parameter of the
+  `_of_relation` theorems, and the prover of the model computes with it; in the JS2
+  `_of_satisfies` bounds it is `gateExtra`. So the prover of the model computes its
   round polynomials from `Gate.table` of `gateExtra`, whose rows for the bit products and
   the selection are the linear forms of the terminal claim: every entry of a side of a
   selection row enters. The Rust prover builds its tables for these rows from fewer slots
@@ -135,12 +146,20 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   `subsetBits`). That the two tables are equal on an honest witness is not needed for the
   zero-knowledge bound of the model. It is part of byte equality with the Rust prover
   (`Matches`). It is stated as the proposition `RelationModel.ExtraTablesFromSpec`, not
-  proved and used by nothing. It needs `PallasHoldsExtra` and three conditions on the
-  record, each an executable test that `hinoki-check relation` evaluates to `true` on the
-  pinned JS2 key: `Relation.extraBits` (the slots are single bits), `Relation.subsetsOk`
-  (each multi-bit entry is defined by a bit product of two smaller entries) and
-  `Relation.unitOk` (entry 0 is fixed to one). Only the first has a theorem
-  (`extraBits_le_one`).
+  proved and used by nothing, for the record of the sections when four executable tests of
+  the record return `true`. It also covers the rows of the products and the order of the
+  rows. It should follow from `PallasHoldsExtra` and three conditions on the record
+  (sufficient as read, not all necessary), each an executable test that
+  `hinoki-check relation` evaluates to `true` on the pinned JS2 key: `Relation.extraBits`
+  (the slots are single bits), `Relation.subsetsOk` (each multi-bit entry is defined by a
+  bit product of two smaller entries) and `Relation.unitOk` (entry 0 is fixed to one). Only
+  the first has a theorem (`extraBits_le_one`). Its conclusion is evaluated on a run by
+  `hinoki-check tables`: `Relation.rowValue`, which is proved to be the entry of `Gate.table`
+  of the gate (`table_gateOfExtra_rowValue`), is compared with every entry of the tables
+  that the prover of the specification builds on the same grid, at two choices of weights
+  fixed by the checker. On the pinned JS2 run the 199,123 factors agree, and on the pinned KS
+  run the 4,016. On an altered JS2 key whose selection rows name a wrong entry they differ.
+  These are evaluations, not a proof.
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
   remain open. The pinned production recipes run a single attempt. They reject
