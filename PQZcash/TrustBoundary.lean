@@ -150,6 +150,15 @@ public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
 public import PQZcash.Hinoki.ZK.TemporaryProducts
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKWide
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Opening
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Complete
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.LeafRank
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Hiding
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Sites
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.PlainRom
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Rom
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.RomComplete
+public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchOrchard
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -829,6 +838,97 @@ assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.laws
 assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.header_possible
 assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.obligations
 assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.query_unit
+-- The Orchard key switch (`ZK/KeySwitchOrchard/`): the opening of the production key
+-- `KeySwitchOrchardKey`, the sixth key with 8 lanes at level 1, with the statements that
+-- `KeyOpening.lean` and the files after it make at IronwoodJoinSplit with five inputs. Each pin is
+-- at the tier of its twin there. The numbers of the opening are measured by a key probe of common
+-- `a71b2fe4` and copied, a modeling choice; no trace capture of this key exists. At the opening
+-- the profile of the relation is a parameter.
+-- KeySwitchOrchard/Opening.lean
+assert_computable PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchOrchard
+assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchOrchard_laterCount
+assert_computable PQZcash.Hinoki.ZK.LayoutS.Family.keySwitchOrchard
+assert_computable PQZcash.Hinoki.ZK.LayoutS.keySwitchOrchardS +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchOrchard +choice
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchOrchard_occupied
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchOrchard_card_padIdx
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.keySwitchOrchardS_blockBlocks
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_h2Count_zero
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_room_pins
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchardS_cube_first
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_lowFinal_of_low
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_roomL
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_scalarCount
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_goodCount
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_h0Count
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_h0ExtraCount
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_headerCount
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchOrchard_checkRoom
+-- KeySwitchOrchard/Complete.lean
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_goodCheckPruned_fail_pins_struct_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_coinFreeBadPruned_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_coinFreeBadPruned_tier2_split_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_coinFreeBadPruned_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_goodCheckPruned_fail_pins_free_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_goodCheckPruned_fail_pins_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_wideBoundReal_sum_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchOrchard_extraWide_prob_le
+-- KeySwitchOrchard/LeafRank.lean
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitchOrchard_leafRoom
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitchOrchard_leaf_rank_capstone
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitchOrchard_leaf_guess_prob_le
+-- KeySwitchOrchard/Hiding.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardLayout +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_successOnly_pruned_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_successOnly_checked_hvzk_capstone
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_sampled_successOnly_checked_hvzk_error_bound
+-- KeySwitchOrchard/Sites.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardBitsList
+assert_axioms PQZcash.Hinoki.ZK.Recovery.policyBits_keySwitchOrchard
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardBits
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardBits_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.keySwitchOrchard_squeezes
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.capBound_keySwitchOrchard₀
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.capBound_keySwitchOrchard₁
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_openSized
+assert_computable PQZcash.Hinoki.ZK.Recovery.KeySizes.keySwitchOrchard
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_beepBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_keyBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_queries₀_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_queries₁_le
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardPiv +choice
+-- KeySwitchOrchard/PlainRom.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_plain_rom_close_of_columnGuess
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_plainLeafLaw
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_plainColumnGuess
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_plain_rom_close
+-- KeySwitchOrchard/Rom.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardSimGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rom_successOnly_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rom_numeric_successOnly_finite_security_of_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rom_numeric_successOnly_finite_security
+-- KeySwitchOrchard/RomComplete.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_pairCount
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardAttemptRest
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardAttemptRest_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_attempt_fail_struct_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_attempt_fail_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_attempt_fail_indep_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_tier2_round_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_indep_round_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rom_exhaustion_prob_le_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rom_exhaustion_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rom_exhaustion_indep_prob_le
+-- TraceRefinement/Internal/ZKKeySwitchOrchard.lean
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_geometry
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_pad_count
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_work_widths
+-- Spec/Keygen/BeepPolicy.lean
+assert_axioms PQZcash.Hinoki.Spec.policy_key_switch_orchard
+-- End of the Orchard key switch.
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 

@@ -154,6 +154,14 @@ theorem policy_js5 :
       [69332, 131072, 128, 72448, 2382, 1336, 524288, 33, 14, 13, 2, 3, 3, 3, 3,
         262144, 26, 11, 9, 2, 3, 3, 3] := by decide +kernel
 
+/-- The Orchard key switch (`KeySwitchOrchardKey`) at 125201 data words, as a key probe of common
+`a71b2fe4` printed. The data words are measured; that the Rust computes this record is not a
+theorem, and there is no trace capture of this key. -/
+theorem policy_key_switch_orchard :
+    policy 125201 17 6 8 14 10 18 =
+      [125201, 131072, 128, 128384, 2819, 1851, 524288, 37, 14, 13, 2, 3, 3, 3, 3,
+        262144, 28, 12, 9, 2, 3, 3, 3] := by decide +kernel
+
 theorem policy_ks_auth :
     policy 3692 13 4 7 12 10 13 =
       [3692, 8192, 128, 6784, 1624, 1195, 8192, 54, 13, 10, 2, 3, 3, 3, 3,

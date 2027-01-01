@@ -149,6 +149,15 @@ public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
 public import PQZcash.Hinoki.ZK.TemporaryProducts
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKWide
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Opening
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Complete
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.LeafRank
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Hiding
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Sites
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.PlainRom
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Rom
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.RomComplete
+public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchOrchard
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
