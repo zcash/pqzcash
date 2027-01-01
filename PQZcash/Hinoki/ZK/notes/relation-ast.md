@@ -948,9 +948,9 @@ The first plan stated link 3 as `measure c s e = .ok d → ∃ R, parse s e = .o
 can fail and every conjunct of `Relation.wf` was compared with what `measure` and
 `Admissible` enforce. The comparison is by reading the definitions: it is not a theorem, and
 a row marked "implied" is a claim that a proof would have to make good. Three rows are not
-implied as first stated. The third column says, for those, what the Rust does
-(`crates/hinoki` at `2b8f971e4`, by reading; the Rust has no reader of a key from its
-sections, so no altered key can be given to it, and nothing was run).
+implied as first stated. For those the tables say what the Rust does, in the last cell of
+the row (`crates/hinoki` at `2b8f971e4`, by reading; the Rust has no reader of a key from
+its sections, so no altered key can be given to it, and nothing was run).
 
 `parse`, in the order of its steps:
 
@@ -979,7 +979,7 @@ sections, so no altered key can be given to it, and nothing was run).
 | P21. `n == address.size`, with `n` the first count | `Binary.metadata`: `n == grid.size` for the `n` of the binary section, and `e.counts == numbers [n, …]`; the grid is what `read` returned, one byte a wire | yes; needs the size of what `read` returns and `readLE` of `numbers` |
 | P22. `e.slots.size == 4 * ni` | `measure`: `ni * 4 == e.slots.size` | yes |
 | P23. alignment at KS: the binary section starts with the flat label | `metadata` at offset 0: `label "bitz-binary-circuit-v8"` | yes |
-| P24. alignment at JS2: the interleaved label, a count `n > 0`, `48 * n` bytes | `BlockExpansion.check`: the label, `readN 8`, `available (48 * nb)`. It does NOT test `nb > 0`: with no block it asks for empty `e.gates` and `e.derived`, and `measure` then returns `gateLog = 0` | at the expected dimensions yes (`gateLog = 21` forces a gate). NOT for arbitrary dimensions `d` |
+| P24. alignment at JS2: the interleaved label, a count `n > 0`, `48 * n` bytes | `BlockExpansion.check`: the label, `readN 8`, `available (48 * nb)`. It does NOT test `nb > 0`: with no block it asks for empty `e.gates` and `e.derived`, and `measure` then returns `gateLog = 0` | at the expected dimensions yes (`gateLog = 21` forces a gate). NOT for arbitrary dimensions `d`. The Rust never writes this label with a count of 0: `align` returns before a layout is set when no run of blocks formed, a run has at least 8 blocks, and the label and the count (the number of blocks) are written only when a layout is set (`circuit/binary_circuit/projection/aligned.rs:138`, `:144-146`, `:184`, `:197-199`). So here too the Rust and the key check do not differ on a key the Rust makes |
 | P25. derived wires: `available nd`, `nd` forms (`readForm`) | `Binary.derivations`, `Binary.form`: the same layout, and the wires bounded | yes |
 | P26. gates: `available (7 * ng)`; each gate an output, a varint, a form, a tag, and two forms after tag 1 | `Binary.gates`: the same | yes |
 | P27. alignment origins at KS (one identity block) | hold for the identity block | yes |
@@ -997,7 +997,7 @@ sections, so no altered key can be given to it, and nothing was run).
 | F2. `rows == 2 ^ p.rowLog` | NOT by `measure`, which reads `rows` and tests only `0 < rows` (`readGates`). `Admissible` has it | by `Preprocesses` yes, by `measure` alone NO (bundle `rows-plus-1` below) | The header number is the row count of the Halo 2 circuit (`relation.rows`, `circuit/relation/mod.rs:1315`, written at `proof/keygen.rs:482`); the opening row log is a separate parameter (`keygen.rs:46-49`, `122-125`). The Rust does not ask that they agree. Both pinned profiles have them equal, and `Admissible` and `fieldOk` ask for that alike, so nothing to report |
 | F3a. each slot: `width ≤ 255`, `bit + width ≤ bits` | `FieldRelation.readSlots` | yes | |
 | F3b. each slot of positive width: `bit + width ≤ columns * 2 ^ rowLog` | `Intervals.placement`: `cover 0 ranges` returns `live ≥ bit + width`, and `(live + rows - 1) / rows == p.columns` | yes; needs that `Array.qsort` returns a permutation of its input, for which core, Batteries and Mathlib have no lemma at this toolchain | |
-| F3c. REMOVED FROM `fieldOk`: the same for a slot of width zero, `bit ≤ columns * 2 ^ rowLog` | NOT enforced: `cover` skips empty ranges, and `readSlots` asks `bit ≤ bits` only | was NO (bundle `empty-slot-at-grid-end` below) | The Rust does not care where an empty slot is: `place_slots` leaves it where it was (`circuit/relation/separated_binary.rs:661-663`), and reading or writing it touches no bit (`Slot::words`, `circuit/relation/mod.rs:458-464`). So a key with such a slot would be accepted by the Rust and by the key check, and was rejected by `wf`: our reader was stricter than the system. See "The test of empty slots, weakened" below |
+| F3c. REMOVED FROM `fieldOk`: the same for a slot of width zero, `bit ≤ columns * 2 ^ rowLog` | NOT enforced: `cover` skips empty ranges, and `readSlots` asks `bit ≤ bits` only | was NO (bundle `empty-slot-at-grid-end` below) | The Rust does not care where an empty slot is: `place_slots` leaves it where it was (`circuit/relation/separated_binary.rs:661-663`), and reading or writing it touches no bit (`Slot::words`, `circuit/relation/mod.rs:458-464`). So sections with such a slot pass `Admissible` and `measure`, and were rejected by `wf`. No key with such a slot is known: by reading, none that the Rust compiles passes the key check. See "The test of empty slots, weakened" below |
 | F4. canonical coefficients | `field` (in `parse` itself) | yes | |
 | F5. equations: constant and term indices in range | `checked`, `linear` | yes | |
 | F6. products: `eq < nEq`, degree 2 to 5, indices in range | `readGates`, "unsupported product index or degree", `checked`, `linear` | yes | |
@@ -1054,10 +1054,14 @@ limbs of a slot (through `slot_bounds`), and a slot of width zero has no limb (`
 limb `k` exists when `20 * k < width`). Its value is zero wherever it starts. No evaluator
 and no gate reads the position of a slot apart from its bits.
 
-Why it is right for the system. The Rust does not constrain the position of such a slot, and
-the key check does not either (F3c above), so the old test rejected keys that both accept.
-Neither pinned key has a slot of width zero at all (MEASURED: 8,852 slots at KS and 82,191
-at JS2, none empty), so the two captures are accepted as before.
+Why it was changed. With the old clause, sections that pass `Admissible` and `measure` were
+rejected by `checkRelation`, so `RelationOfKey` needed a side condition on the sections;
+with the new clause it can be proved, if at all, without one. That is the reason. It is not
+that a key was rejected: no key with such a slot is known (next paragraph), and neither
+pinned key has a slot of width zero at all (MEASURED: 8,852 slots at KS and 82,191 at JS2,
+none empty), so the two captures are accepted as before. The clause enforced nothing that
+the system enforces: the Rust does not constrain the position of such a slot, and the key
+check does not either (F3c above).
 
 Can a key that the Rust compiles have an empty slot beyond the arithmetic columns? By
 reading, not one that passes the key check. The compiler makes an empty slot in two places.

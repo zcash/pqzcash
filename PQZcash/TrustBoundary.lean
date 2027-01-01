@@ -679,8 +679,11 @@ assert_computable PQZcash.Hinoki.ZK.RelationModel.circuit
 -- every slot `bit + width ≤ columns * 2 ^ rowLog`; it now asks that of slots of positive
 -- width only (`width == 0 || …`), and `slot_bounds` gives the bound under `0 < s.width`.
 -- Nothing else in `fieldOk` changed: every slot still has `width ≤ 255` and
--- `bit + width ≤ bits`. Why: the test was stricter than the system. The Rust does not
--- constrain the position of a slot of width zero (`place_slots` returns at once for it,
+-- `bit + width ≤ bits`. Why: with the old clause, sections that pass `Admissible` and
+-- `measure` were rejected by `checkRelation`, so the open proposition `Spec.RelationOfKey`
+-- needed a side condition; now it needs none. No key with such a slot is known. The clause
+-- enforced nothing that the system enforces: the Rust does not constrain the position of a
+-- slot of width zero (`place_slots` returns at once for it,
 -- `crates/hinoki/src/circuit/relation/separated_binary.rs:661-663` at `2b8f971e4`, and
 -- `Slot::words`, `circuit/relation/mod.rs:458-464`, yields no word for it; by reading), and
 -- the key check does not either (`Intervals.cover` skips empty ranges). Neither pinned key
@@ -688,9 +691,12 @@ assert_computable PQZcash.Hinoki.ZK.RelationModel.circuit
 -- `limbs_address`, for the limbs of a slot, and a slot of width zero has no limb
 -- (`mem_limbs`: `20 * k < s.width`). The statement of every declaration that was pushed
 -- with a pin is the same term as before; what changed is the meaning of `WF` and of
--- `checkRelation … = .ok R` in their hypotheses, which now hold of more records, so those
--- theorems say more. (`Spec.RelationOfKey` and `checkRelation_plain_of_key`, pinned below
--- and not pushed before this change, lost their side condition in the same commit.)
+-- `checkRelation … = .ok R`, which now hold of more records. A theorem with one of them as
+-- a hypothesis says more; `toy_wf`, where `WF` is the conclusion, says less; and both sides
+-- of `checkRelation_eq_ok` moved. `checkRelation` alone also accepts more sections that the
+-- key check rejects (a slot emptied and moved: `Hinoki/ZK/notes/relation-ast.md` §7).
+-- (`Spec.RelationOfKey` and `checkRelation_plain_of_key`, pinned below and not pushed before
+-- this change, lost their side condition in the same commit.)
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.slot_bounds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_slot
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_pos

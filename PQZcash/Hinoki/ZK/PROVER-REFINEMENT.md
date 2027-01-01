@@ -114,8 +114,10 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   not test the row count of the header (`Admissible` does). So `RelationOfKey` assumes
   `Preprocesses`. `measure` also accepts a slot of width zero beyond the arithmetic columns,
   which `Relation.wf` rejected and the Rust, by reading, ignores; `wf` was weakened to
-  accept it too. `hinoki-check tie` evaluates `RelationOfKey` on key bundles, pinned and
-  altered (§7 of the note); it is not proved.
+  accept it too. `hinoki-check tie` tests on key bundles, pinned and altered, the stronger
+  statement with `Admissible` and `measure` in place of `Preprocesses` (an altered bundle
+  does not have the pinned digest, so `RelationOfKey` itself says nothing of it; §7 of the
+  note); `RelationOfKey` is not proved.
   The second is proved for a record with `Spec.parse s e = .ok R` and `R.plain = true`,
   which is KS on the capture (`holds_of_satisfies`): what `Spec.checkField` accepts
   satisfies the equations that `parse` stores (`pallasHolds_of_satisfies`), and what

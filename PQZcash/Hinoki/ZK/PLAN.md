@@ -444,9 +444,15 @@ exhaustion bounds in the table above are at these geometries.
   and open (`Spec.RelationOfKey`: sections that pass the key check are read by
   `checkRelation` into a record); for it the test `fieldOk` was weakened, so that it no
   longer places a slot of width zero inside the arithmetic columns, which neither the key
-  check nor the Rust does. The tests of `parse` and `wf` were compared with the key check
-  one by one by reading, and `hinoki-check tie` evaluates the statement on key bundles
-  ([the relation note](notes/relation-ast.md), §7). It is related to `Satisfies` in one
+  check nor the Rust does. That changed the body of a definition and the statement of a
+  theorem after they were pushed (`Relation.fieldOk`, `slot_bounds`: an exception to the
+  rule, listed at the pin of `slot_bounds` in `TrustBoundary.lean` and in
+  [the relation note](notes/relation-ast.md), "The test of empty slots, weakened"), and
+  `checkRelation` alone now accepts more sections that the key check rejects (53 of the
+  altered bundles, 47 before: a slot emptied and moved). The tests of `parse` and `wf` were
+  compared with the key check one by one by reading, and `hinoki-check tie` tests on key
+  bundles, pinned and altered, the stronger statement with `Admissible` and `measure` in
+  place of `Preprocesses` (§7 of the note). It is related to `Satisfies` in one
   direction (what the specification accepts satisfies what `parse` stores of the equations,
   the bit products, the selections, the gates, the addresses and the bindings). That does not
   constrain: whether something was dropped or weakened; the `index` of each gate and the

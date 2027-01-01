@@ -127,11 +127,12 @@ call this mode.
 `.lake/build/bin/hinoki-check tie --key "$d/js2"` evaluates on one key bundle, separately,
 the digest part of the key check, the header test `Admissible`, `measure` against the
 expected dimensions and `checkRelation`. It returns 1 when the header test and the
-dimensions hold and `checkRelation` rejects. That would be a counterexample to the open
-proposition `Spec.RelationOfKey`
+dimensions hold and `checkRelation` rejects. That would be a counterexample to a statement
+stronger than the open proposition `Spec.RelationOfKey`
 ([RelationKey](../Spec/Keygen/RelationKey.lean)), which says that sections passing the key
-check are read into a record; the mode is a test of it on one bundle, pinned or altered,
-and proves nothing. The script does not call it.
+check are read into a record: the mode does not ask for the pinned digest, which an altered
+bundle does not have. It is a test of that stronger statement on one bundle, pinned or
+altered, and proves nothing. The script does not call it.
 The modes `relation`, `holds` and `tables` first check that the
 bundle is the pinned key (`checkKey`), and `holds` and `tables` that the run names its
 digest; `--unpinned` skips both, for runs on altered sections, and then the last line of the output
