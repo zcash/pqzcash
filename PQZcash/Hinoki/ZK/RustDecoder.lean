@@ -121,10 +121,12 @@ variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq
 /-- The number of samples of a coin of each code: two of 32 bytes for each Pallas element,
 which the Rust reduces from one sample of 64 bytes, one for each other field element, one for a
 string of bytes, three for the fingerprint primes. For the quadratic extension and the primes
-the Rust loops; this is the number of samples when no candidate is rejected. -/
+the Rust loops; this is the number of samples when no candidate is rejected. A round challenge
+of the Pallas gate (`pallasGate`) has the two samples of every other Pallas element here. -/
 def rustCnt : CoinCode → ℕ
   | .none => 0
   | .pallas n => 2 * n
+  | .pallasGate n => 2 * n
   | .fq2 n => n
   | .f128 n => n
   | .bytes _ => 1
@@ -139,14 +141,16 @@ def pallasHi {n : ℕ} (i : Fin n) : Fin (rustCnt (.pallas n)) :=
   ⟨2 * i + 1, by have := i.isLt; change _ < 2 * n; omega⟩
 
 /-- A coin of each code, from one block for each sample. Pallas coin `i` is the reduction of
-the 64 bytes of the blocks `2 * i` and `2 * i + 1`. A coin of `F128` is `f128OfBlock`. A string
-of `n` bytes is the first `n` bytes of one block, for `n ≤ 32`. A prime is the candidate of its
-block: the first 8 bytes with the top and the low bit set, not tested. A coin of the quadratic
-extension is `fq2` of its block. -/
+the 64 bytes of the blocks `2 * i` and `2 * i + 1`, and so is round challenge `i` of the Pallas
+gate (`pallasGate`). A coin of `F128` is `f128OfBlock`. A string of `n` bytes is the first `n`
+bytes of one block, for `n ≤ 32`. A prime is the candidate of its block: the first 8 bytes with
+the top and the low bit set, not tested. A coin of the quadratic extension is `fq2` of its
+block. -/
 def rustDec (fq2 : Block → Fq2) :
     (c : CoinCode) → (Fin (rustCnt c) → Block) → (sorts Fp Fq2).Coin c
   | .none, _ => ()
   | .pallas _, cs => fun i => pallasOfBlocks (cs (pallasLo i)) (cs (pallasHi i))
+  | .pallasGate _, cs => fun i => pallasOfBlocks (cs (pallasLo i)) (cs (pallasHi i))
   | .fq2 _, cs => fun i => fq2 (cs i)
   | .f128 _, cs => fun i => f128OfBlock (cs i)
   | .bytes _, cs => fun i => ((cs ⟨0, Nat.zero_lt_one⟩).toList.getD i 0).toBitVec
@@ -157,6 +161,7 @@ def rustDec (fq2 : Block → Fq2) :
 def zeroCoin : (c : CoinCode) → (sorts Fp Fq2).Coin c
   | .none => ()
   | .pallas _ => fun _ => 0
+  | .pallasGate _ => fun _ => 0
   | .fq2 _ => fun _ => 0
   | .f128 _ => fun _ => 0
   | .bytes _ => fun _ => 0

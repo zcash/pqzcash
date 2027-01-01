@@ -86,6 +86,10 @@ inductive CoinCode where
   | none
   /-- `n` challenges in the Pallas base field. -/
   | pallas (n : ℕ)
+  /-- `n` round challenges of the Pallas gate sumcheck, in the Pallas base field. The coins are
+  those of `pallas n`. The code is its own so that a decoder may read these challenges from a
+  number of samples that is not that of the other Pallas challenges. -/
+  | pallasGate (n : ℕ)
   /-- `n` challenges in the quadratic extension. -/
   | fq2 (n : ℕ)
   /-- `n` challenges in the binary field. -/
@@ -108,6 +112,7 @@ abbrev sorts (Fp Fq2 : Type) [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableE
   Coin
     | .none => Unit
     | .pallas n => Fin n → Fp
+    | .pallasGate n => Fin n → Fp
     | .fq2 n => Fin n → Fq2
     | .f128 n => Fin n → F128
     | .bytes n => Fin n → BitVec 8
@@ -281,12 +286,14 @@ inductive Label where
   | trace
 
 /-- The shape of each step. A sumcheck round sends its coefficients with additive pads. A
-bounded integer has an XOR pad. A challenge `τ` of a sacrifice is one field element. -/
+bounded integer has an XOR pad. A challenge `τ` of a sacrifice is one field element. The round
+challenge of the Pallas gate has the code `pallasGate`, and every other Pallas challenge the
+code `pallas`. -/
 def kind (p : Profile) : Label → Kind FieldCode CoinCode
   | .slack => .free 1 fun _ => p.slackBits
   | .headerWork => .coins (.pallas p.eqLog)
   | .pallasLinear => .mask .pallas 1 .none
-  | .pallasRound _ => .mask .pallas p.degree (.pallas 1)
+  | .pallasRound _ => .mask .pallas p.degree (.pallasGate 1)
   | .terminalFactor _ _ => .mask .pallas 1 .none
   | .productOperands _ _ =>
       if p.batched then .mask .pallas 2 .none else .triple .pallas (.pallas 1)

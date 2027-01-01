@@ -476,6 +476,7 @@ def rule {Q Why : Type} : (k : Kind FieldCode CoinCode) → k.Rule (sorts Fp Fq2
 def coin : (c : CoinCode) → (sorts Fp Fq2).Coin c
   | .none => ()
   | .pallas _ => fun _ => 0
+  | .pallasGate _ => fun _ => 0
   | .fq2 _ => fun _ => 0
   | .f128 _ => fun _ => 0
   | .bytes _ => fun _ => 0
