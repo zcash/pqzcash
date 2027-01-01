@@ -197,7 +197,7 @@ theorem typeVal_comp_extendFinal {m f : ℕ} (h : m ≤ f) (k : ℕ) (y : B) :
 
 end Novel
 
-/-! ## The production keys -/
+/-! ## The keys of `KeyOpening.lean` -/
 
 /-- **The occupied blocks of each key of `KeyOpening.lean` fit in its final domain**: 266, 294
 and 430 of `2 ^ 9` at the three keys of `2 ^ 16` words, 566 of `2 ^ 10` at IronwoodJoinSplit with

@@ -803,8 +803,9 @@ theorem keySwitchValidity_leaf_rank_capstone (raw : Raw F128 Geometry.keySwitchV
 /-- **At the payment of 2 notes, a guess of a closed column of level 0 from the view of the compact
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
-at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. It mentions no
-game: no game without salts on the first tree is stated at this opening. -/
+at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. The view
+here is the pins and the rows `LmapC`: no game without salts on the first tree is stated at this
+opening. -/
 theorem payment2_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.payment2 →ₗ[F128] (Fin Geometry.payment2.pins → F128))
     (raw : (Fin Geometry.payment2.pins → F128) → Raw F128 Geometry.payment2)
@@ -833,8 +834,9 @@ theorem payment2_leaf_guess_prob_le
 /-- **At the payment of 5 notes, a guess of a closed column of level 0 from the view of the compact
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
-at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. It mentions no
-game: no game without salts on the first tree is stated at this opening. -/
+at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. The view
+here is the pins and the rows `LmapC`: no game without salts on the first tree is stated at this
+opening. -/
 theorem payment5_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.payment5 →ₗ[F128] (Fin Geometry.payment5.pins → F128))
     (raw : (Fin Geometry.payment5.pins → F128) → Raw F128 Geometry.payment5)
@@ -863,8 +865,9 @@ theorem payment5_leaf_guess_prob_le
 /-- **At the key switch validity, a guess of a closed column of level 0 from the view of the compact
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
-at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. It mentions no
-game: no game without salts on the first tree is stated at this opening. -/
+at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. The view
+here is the pins and the rows `LmapC`: no game without salts on the first tree is stated at this
+opening. -/
 theorem keySwitchValidity_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.keySwitchValidity →ₗ[F128]
       (Fin Geometry.keySwitchValidity.pins → F128))

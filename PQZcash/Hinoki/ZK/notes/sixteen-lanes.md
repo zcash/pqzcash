@@ -110,7 +110,7 @@ record at four folds is a reading of `view_count` in `pcs/beep/mod.rs` [READ]. T
 | Already generic | The degree count, `coinFreeBadPruned_degree_prob_le` | at payment 2×2 [SCRATCH], weaker there than the two tiers |
 | Already generic | The bound in the random-oracle model, `opening_rom_successOnly_finite_security` | at payment 2×2 [SCRATCH], hypotheses in section 6 |
 | Already generic | `key_rom_exhaustion_prob_le`, `Release.simulation` | signatures only [READ] |
-| Mechanical, done | `Family` to `FamilyL`, `CheckRoom` to `CheckRoomL`, 28 to 120 pairs of positions in a block. Each proof is written once, without the number of lanes, and the statement for 8 lanes is its case | [LIBRARY] |
+| Mechanical, done | `Family` to `FamilyL`, `CheckRoom` to `CheckRoomL`, 28 to 120 pairs of positions in a block. Each proof of a bound is written once, without the number of lanes, and the statement for 8 lanes is its case. The exception is `Family`, which keeps its own proofs and is linked by `Family.toFamilyL_placement` | [LIBRARY] |
 | New fact, done | A value of level 0 equal to a column of level 1 on the reached vectors is equal to it everywhere. It rests on an inequality of `F128`, checked by the kernel at four twists | `coincide_ne_beta128_four` [LIBRARY] |
 | Not done, not needed here | `CheckRoomHalf` for 16 lanes; which singles `Prune.prune` drops (`beta128_mem_prune_iff`) | `RoomL` holds at the three keys [LIBRARY] |
 | **Open** | Exact coverage with block-pad blocks | as at JS2 |

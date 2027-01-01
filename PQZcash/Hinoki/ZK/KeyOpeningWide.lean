@@ -103,7 +103,8 @@ def payment2 : Geometry where
 words (the occupied blocks of 256 words), DEEP counts `3, 3, 3, 3` at both levels, 35 and 27
 queries. Measured by the key probe of common `a71b2fe4` at 97561 data words, with the fold raise
 of 64; a modeling choice here. The Lean policy with four folds at that number of data words,
-which has no raise, gives the same numbers (`TraceRefinement.Internal.payment5_geometry`). -/
+which has no argument for the explicit raise, gives the same numbers
+(`TraceRefinement.Internal.payment5_geometry`). -/
 def payment5 : Geometry where
   lanes₀ := 4
   lanes₁ := 4
