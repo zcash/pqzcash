@@ -33,7 +33,7 @@ The reductions explain how to check both kinds of equations with one opening.
 [commits to the masked message](../Spec/Prover/BeepCommitment.lean).
 Both pinned circuits use
 [fixed placement](../Spec/Keygen/FixedMask.lean) with an eight-lane second fold,
-as implemented in [Rust](https://github.com/zakura-core/common/blob/808eeca874878f5a15bbb1251e87ca630f46d8e0/crates/hinoki/src/pcs/beep/fixed_mask.rs).
+as implemented in [Rust](https://github.com/zakura-core/common/blob/2aba31a0152b9aeb9e721b1a022e8d96809de8d1/crates/hinoki/src/pcs/beep/fixed_mask.rs).
 
 **Steps 2–4** start with the [Pallas sumcheck](../Spec/Prover/PallasSumcheck.lean).
 Its output is linear in slots. The [limb bridge](../Spec/Prover/LimbBridge.lean)
@@ -70,9 +70,10 @@ checks the lists against their own chunk digests. Both checks run at keygen.
 
 ## Reproduce
 
-In a checkout of [the recorder](https://github.com/zakura-core/common/pull/1483) at `808eeca874878f5a15bbb1251e87ca630f46d8e0`,
-build the serial Orchard example with the command below. From the pqzcash root,
-set `COMMON` to that checkout and run the following.
+From the pqzcash root, set `COMMON` to a clean checkout of
+[Common](https://github.com/zakura-core/common) at the revision printed by
+`python3 scripts/check_hinoki_traces.py --print-revision`. Build the serial
+Orchard example and replay one JS2 proof.
 
 ```sh
 (cd "$COMMON" && cargo build --locked --release -p zakura-orchard \
@@ -174,11 +175,10 @@ import PQZcash.Hinoki.TraceRefinement.Release
 The [trace workflow](../../../.github/workflows/hinoki-traces.yml) tests the exact
 recorder pin on ready PRs touching the checker, weekly and on manual dispatch.
 The weekly and manual runs also compare `common/main` with that pin across
-Hinoki, Orchard, the recorder and workspace Cargo files. Before the recorder
-lands, the comparison uses its uninstrumented base and checks the PR head.
-
-Once the recorder lands, a change in those paths triggers a fresh bundle for
-each circuit from the observed main revision. The job flags the diff even if
-both samples pass. Review the changed paths and refresh the pin and provenance
-checks together. These samples cover two successful recipes. Changes outside
-the watched paths and behavior on other inputs still need separate review.
+Hinoki, Orchard (including the recorder) and the workspace Cargo files.
+A change in those paths triggers a fresh bundle for each circuit at the
+observed main revision. The job flags the diff even if both samples pass.
+After reviewing the changes, update `COMMON_REV` in the
+[replay driver](../../../scripts/check_hinoki_traces.py) and the
+[coverage notes](STATUS.md). Changes outside the watched paths and behavior
+on other inputs still need separate review.

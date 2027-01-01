@@ -18,10 +18,6 @@ on:
 permissions:
   contents: read
 
-env:
-  ADAPTER_REV: 808eeca874878f5a15bbb1251e87ca630f46d8e0
-  UPSTREAM_REV: 2b8f971e48f7c82174385730eaa97d90dfd28b1a
-
 jobs:
   pinned:
     runs-on: ubuntu-latest
@@ -45,20 +41,23 @@ jobs:
       - name: Explain deferred recorder checks
         if: env.RUN_RECORDER != 'true'
         run: echo "Draft PR. The pinned Rust recorder and trace checks run on ready_for_review." >> "$GITHUB_STEP_SUMMARY"
+      - name: Read the Common pin from the replay driver
+        if: env.RUN_RECORDER == 'true'
+        run: |
+          rev=$(python3 scripts/check_hinoki_traces.py --print-revision)
+          echo "COMMON_REV=$rev" >> "$GITHUB_ENV"
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         if: env.RUN_RECORDER == 'true'
         with:
           repository: zakura-core/common
-          ref: ${{ env.ADAPTER_REV }}
+          ref: ${{ env.COMMON_REV }}
           path: common
-          fetch-depth: 8
           persist-credentials: false
-      - name: Verify upstream ancestry and build the recorder
+      - name: Verify the Common revision and build the recorder
         if: env.RUN_RECORDER == 'true'
         working-directory: common
         run: |
-          test "$(git rev-parse HEAD)" = "$ADAPTER_REV"
-          test "$(git rev-parse HEAD~7)" = "$UPSTREAM_REV"
+          test "$(git rev-parse HEAD)" = "$COMMON_REV"
           cargo build --locked --release -p zakura-orchard --example hinoki-trace --no-default-features --features hinoki-trace
       - name: Check both pinned recipes and mutations
         if: env.RUN_RECORDER == 'true'
@@ -74,21 +73,11 @@ jobs:
           git fetch --no-tags --depth=1 origin refs/heads/main
           main=$(git rev-parse FETCH_HEAD)
           echo "Comparing common/main at $main"
-          base=$ADAPTER_REV
-          if ! git cat-file -e "$main:crates/orchard/examples/hinoki-trace/main.rs" 2>/dev/null; then
-            # Before the recorder lands, compare the two uninstrumented trees.
-            base=$UPSTREAM_REV
-            head=$(git ls-remote --exit-code origin refs/pull/1483/head | cut -f1)
-            test "$head" = "$ADAPTER_REV"
-          fi
           paths=(crates/hinoki crates/orchard Cargo.toml Cargo.lock)
-          git diff --name-only "$base" "$main" -- "${paths[@]}" > "$RUNNER_TEMP/changes"
+          git diff --name-only "$COMMON_REV" "$main" -- "${paths[@]}" > "$RUNNER_TEMP/changes"
           if test -s "$RUNNER_TEMP/changes"; then
             cat "$RUNNER_TEMP/changes"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            if test "$base" = "$ADAPTER_REV"; then
-              echo "revision=$main" >> "$GITHUB_OUTPUT"
-            fi
+            echo "revision=$main" >> "$GITHUB_OUTPUT"
           fi
       - name: Replay both circuits on changed common/main
         if: steps.drift.outputs.revision != ''
@@ -106,7 +95,7 @@ jobs:
             .lake/build/bin/hinoki-check bundle --key "$d/$circuit" --run "$d/$circuit"
           done
       - name: Require review of upstream differences even when the samples pass
-        if: steps.drift.outputs.changed == 'true'
+        if: steps.drift.outputs.revision != ''
         run: |
           echo "::error::Review the common/main changes against the Lean spec and update the recorder pin."
           exit 1

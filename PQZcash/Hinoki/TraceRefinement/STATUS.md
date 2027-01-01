@@ -7,7 +7,9 @@ own provenance and synthetic inputs.
 
 ## Identities and geometry
 
-The recorder builds on common `2b8f971e48f7c82174385730eaa97d90dfd28b1a`, which includes #1431.
+The recorder is pinned to [Common `2aba31a01`](https://github.com/zakura-core/common/commit/2aba31a0152b9aeb9e721b1a022e8d96809de8d1).
+Across both keys and six synthetic proofs, all 302 payload files matched the
+original signed adapter from [Common #1483](https://github.com/zakura-core/common/pull/1483) byte for byte.
 The signed adapter ends at `808eeca874878f5a15bbb1251e87ca630f46d8e0`.
 The key probes behind the five ZK profiles without a capture ran at `a71b2fe4` (#1431)
 and were not repeated at this pin.
