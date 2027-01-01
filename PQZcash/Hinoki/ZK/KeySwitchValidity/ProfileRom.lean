@@ -315,8 +315,8 @@ theorem keySwitchValidity_profile_rom_finite_security
     hhdrO₂ hframe hw hc hpre hpost hQ₁ hQ₃
 
 /-- **Completeness of the retry policy at the profile of the key switch validity: the
-hashed prover with `c ≤ 2 ^ 10` attempts gives the observer no proof with probability at most `(44 /
-10 ^ 6) ^ c + 1 / 2 ^ 149`**, with no hypothesis on the positions.
+hashed prover with `c ≤ 2 ^ 10` attempts gives the observer no proof with probability at most
+`(183 / 10 ^ 6) ^ c + 1 / 2 ^ 149`**, with no hypothesis on the positions.
 
 Statement 2 of three, for the designed prover with the caps of the model, the pruned check and the
 reject of a zero coin; it is not hiding. It is

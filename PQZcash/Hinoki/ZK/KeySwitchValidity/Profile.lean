@@ -136,7 +136,7 @@ theorem keySwitchValidityAddresses_starts :
 
 /-! ## The regions of the pads fit the tables -/
 
-/-- **The pad addresses of the key switch validity fit its profile with 138 data
+/-- **The pad addresses of the key switch validity fit its profile with 126 data
 columns.** The data columns end at bit `126 * 2 ^ 16 = 8257536`, before the first pad at
 `14567680`, and the pads end at bit `14647296`, inside the `2 ^ 24` bits of the table. -/
 theorem keySwitchValidity_fits (slackBits : ℕ) :

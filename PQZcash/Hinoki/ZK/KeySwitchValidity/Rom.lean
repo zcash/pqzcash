@@ -269,7 +269,7 @@ theorem keySwitchValidity_rom_numeric_successOnly_finite_security_of_le
 /-- **The key switch validity: the real game and the simulated game of the designed prover are
 within `1 / 2 ^ 149`**, for at most `2 ^ 10` attempts and `2 ^ 64` queries to each oracle before and
 after the proof. `keySwitchValidity_rom_numeric_successOnly_finite_security_of_le` at the sizes of
-this key: `115377` data words (`hdata`), which fill the `451` blocks of the opening, and `457`
+this key: `115377` data words (`hdata`), which fill the `451` blocks of the opening, and `459`
 searches, `395` of the compact proof (`hcb`), 20 of the opening and `44` of the circuit transcript
 (`hT`).
 

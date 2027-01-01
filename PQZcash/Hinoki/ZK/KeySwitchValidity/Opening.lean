@@ -46,8 +46,9 @@ pruned check.
 | `2 ^ 19`, `2 ^ 17` | 30 | 57 | 503998 | 83, 74 | 51 of 80 | 73 of 88 |
 
 The tree of level 1 has `2 ^ 17` columns, half of the `2 ^ 18` of the Orchard key switch at the
-same `2 ^ 17` packed words, because a column of level 1 has 16 words here. That is why the bound
-on the positions is `182 / 10 ^ 6` here and `43 / 10 ^ 6` there.
+same `2 ^ 17` packed words, because a column of level 1 has 16 words here. That accounts for most
+of the difference between the bounds on the positions, `182 / 10 ^ 6` here and `43 / 10 ^ 6`
+there.
 
 ## Where the numbers come from
 

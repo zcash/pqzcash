@@ -16,12 +16,12 @@ Recovery keys have there. No proof of a general theorem is repeated.
 
 This is statement 1 of three that are kept apart: hiding given the check. It is exact and has no
 probability. It says nothing about how often an attempt fails
-(`KeySwitchValidity/Complete.lean`) and nothing about the hash layer.
+(`KeyOpeningWideRoom.lean`, `KeySwitchValidity/RomComplete.lean`) and nothing about the hash layer.
 
 ## What stays a hypothesis
 
 `hblocks`: the committed words fill `451` blocks of 256 words, which with the 12 blocks of the
-region are the 1003 occupied blocks. `H`, the facts on single steps of the clear prover
+region are the 463 occupied blocks. `H`, the facts on single steps of the clear prover
 (`StepFacts`), proved for no Hinoki circuit. `hall`, every header is possible. The statements are
 about the prefix model of `KeyOpening.lean`, and the geometry is a literal copied from a key
 probe.
