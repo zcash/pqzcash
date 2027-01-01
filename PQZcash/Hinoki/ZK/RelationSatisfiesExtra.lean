@@ -26,8 +26,9 @@ it for every record: `pallasHoldsExtra_of_parse`.
 
 ## What is not here
 
-Nothing here reaches the circuit record of join-split: no gate is defined for the optional
-section, so `hrel` does not follow. No converse is proved. No bound uses `PallasHoldsExtra`.
+Nothing here reaches the circuit record of join-split; `RelationGateExtra.lean` has the gate
+of the optional section, and `RelationFactsExtra.lean` the two facts of the record. No
+converse is proved. No bound uses `PallasHoldsExtra`.
 Nothing here says that an operand of a bit product or an entry of a selection row is 0 or 1,
 or that the entries of a side are the subset monomials of its index bits.
 -/
@@ -165,8 +166,9 @@ selection rows, has value zero in the Pallas base field on the public cells of `
 integers of the slots of the grid. This holds for every record, with or without an optional
 section; it uses only the field check of `Spec.Satisfies`.
 
-NOT claimed: anything about the gates of the proof system. `gateOf` has no gate for the bit
-products and the selections, so this does not give `hrel` of the join-split circuit record.
+NOT claimed: anything about the gates of the proof system. `hrel` of the join-split circuit
+record follows from this statement only with `gateSum_gateOfExtra` (`RelationGateExtra.lean`),
+which has two more hypotheses on the record.
 Also not claimed: that an operand of a bit product or an entry of a selection row is 0 or 1,
 or that the entries of a side of a selection row are the subset monomials of its index bits.
 The statement is the equations only. -/

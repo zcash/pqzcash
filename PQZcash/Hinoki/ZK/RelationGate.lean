@@ -44,7 +44,8 @@ specification (`Spec.Satisfies`) is not proved here; `PallasHolds` is the hypoth
 `pallasHolds_of_satisfies` in `RelationSatisfies.lean`, for the record that `Spec.parse`
 returns when it has no bit product and no selection. The gate of a
 relation with bit products or selections (the JS2 key) is not defined here: for such a record
-`gateOf` leaves them out, and `gateSum_gateOf` does not apply. That `gateOf` is the batch that
+`gateOf` leaves them out, and `gateSum_gateOf` does not apply. It is `gateOfExtra` in
+`RelationGateExtra.lean`, with its gate sum. That `gateOf` is the batch that
 the Rust prover forms is by reading `PallasRun.readGates`, not by a theorem.
 -/
 

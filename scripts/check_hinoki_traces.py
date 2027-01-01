@@ -100,9 +100,10 @@ def check(root, checker, fresh, jobs):
         # circuits, `Relation.evalField` for a record without bit products and selections,
         # which is KS, and `Relation.evalFieldExtra` for JS2. So `RelationModel.Holds` is
         # evaluated at KS only; the JS2 equations are evaluated by an evaluator that decides
-        # `RelationModel.PallasHoldsExtra`, which no bound uses (the gate of the model has no
-        # row for a bit product or a selection). The mode first checks that the bundle is the
-        # pinned key and that the run names its digest. Skipped with `--fresh`.
+        # `RelationModel.PallasHoldsExtra`, which no bound uses (`hrel` of the JS2 record
+        # follows from it for the gate `RelationModel.gateExtra`, but no bound is stated
+        # with that gate yet). The mode first checks that the bundle is the pinned key and
+        # that the run names its digest. Skipped with `--fresh`.
         if fresh == 2:
             subprocess.run([checker, "holds", "--key", key, "--run", root / f"{c}-a"], check=True)
 

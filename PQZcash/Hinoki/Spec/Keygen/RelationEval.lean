@@ -128,11 +128,14 @@ def evalField (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
 
 What the entries of a side are is not fixed by the reader: it takes any slots. In the relation
 that the Rust compiles, entry `m` of a side is the subset monomial of its index bits, the
-product of the bits in the mask `m`, and entry 0 is one. When the entries have these values
-and the bits are 0 or 1, inclusion and exclusion gives the indicator of each exact assignment
-of the bits, and the row adds the two coordinates of the table entry that the ten bits
-select. Nothing in this file says that the entries have these values; that is a property of
-the compiled relation, which constrains them by other equations of the record.
+product of the bits in the mask `m`, and entry 0 is the constant one, or an enable flag on the
+low side of a tagged lookup, which then multiplies every entry of that side. When entry 0 is
+one, the entries are these products and the bits are 0 or 1, inclusion and exclusion gives
+the indicator of each exact assignment of the bits, and the row adds the two coordinates of
+the table entry that the ten bits select. Nothing in this file says that the entries have
+these values; that is a property of the compiled relation, which constrains them by other
+equations of the record. `Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk`
+(`RelationGateRows.lean`) are executable tests of the record for it.
 
 The definitions below follow the two readers term by term, on slot values reduced modulo the
 field (as `FieldRelation.readSlots` returns them). -/

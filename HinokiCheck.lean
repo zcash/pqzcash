@@ -1,6 +1,7 @@
 import PQZcash.Hinoki.TraceRefinement.Release
 import PQZcash.Hinoki.Spec.Keygen.RelationEval
 import PQZcash.Hinoki.TraceRefinement.Check.Layout
+import PQZcash.Hinoki.Spec.Keygen.RelationGateRows
 
 /-! # Checking a capture from disk
 
@@ -78,7 +79,11 @@ private def pinnedKey (t : KeyTrace) (pinned : Bool) : IO Bool := do
     return true
 
 /-- Reads the relation of a key as data and tests its bounds and dimensions, after checking
-that the bundle is the pinned key (`pinnedKey`). -/
+that the bundle is the pinned key (`pinnedKey`). It then lists the groups of rows of the gate
+of the model (`Relation.gateShape`) and rejects if they are not the counts of the record and
+the dimensions of the profile, or if the test `Relation.bitRowsOk` fails. It prints the tests
+`Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk` and does not reject on
+them: no theorem uses them yet. -/
 private def relation (dir : System.FilePath) (pinned : Bool) : IO UInt32 := do
   let t ← loadKey dir
   unless ← pinnedKey t pinned do return 1
@@ -94,6 +99,29 @@ private def relation (dir : System.FilePath) (pinned : Bool) : IO UInt32 := do
     IO.println s!"  {r.address.size} wires, {r.derived.size} derived, {r.gates.size} gates, \
       {r.productCount} gate products, {r.bindings.size} bindings, {r.additions.size} additions"
     IO.println s!"  {repr r.dimensions}"
+    -- The rows of the field sumcheck as the gate of the model lists them, against the counts
+    -- of the record and the dimensions of the profile.
+    let shape := r.gateShape
+    let rounds := shape.foldl (fun m g => max m (ceilLg g.2)) 0
+    let degree := (shape.map (·.1)).foldl max 0
+    let d := expectedDimensions t.circuit
+    let bitRows := r.bitRuns.length
+    let selRows := (r.selections.toList.map fun s => 64 * s.rows.size).sum
+    let rowsOk := shape == r.groupRows && shape.map (·.1) == d.groups && rounds == d.rounds &&
+      degree == d.degree && (shape.map (·.2)).sum == r.products.size + bitRows + selRows
+    IO.println s!"  gate groups (degree, rows): {shape}; rounds {rounds}, degree {degree}; \
+      equal to the counts of the record and the dimensions of the profile: {rowsOk}"
+    IO.println s!"  {r.products.size} rows of products, {bitRows} rows of bit products \
+      (runs of one right operand), {selRows} rows of selections; bit products have a first \
+      group of degree 2 (bitRowsOk): {r.bitRowsOk}"
+    IO.println s!"  every slot of the optional section has width 1 (extraBits): {r.extraBits}"
+    IO.println s!"  every entry of a selection side at a mask of several bits is defined by a \
+      bit product of two entries of smaller masks (subsetsOk): {r.subsetsOk}"
+    IO.println s!"  entry 0 of every selection side is fixed to one by an equation (unitOk): \
+      {r.unitOk}"
+    unless rowsOk && r.bitRowsOk do
+      IO.eprintln s!"rejected {repr t.circuit}: the rows of the gate differ from the record"
+      return 1
     IO.println "The record is read by trusted code. Agreement with preprocessing is not proved."
     return 0
 
@@ -103,7 +131,7 @@ satisfaction check of the specification on the same run. It accepts when the spe
 accepts the run, the gates and the bindings of the record hold, and its equations hold. For a
 record with bit products or selections (join-split) the equations are evaluated with those
 terms, by `evalFieldExtra`, which decides `RelationModel.PallasHoldsExtra` and accepts what
-the field check of the specification accepts; no gate of the model has those terms.
+the field check of the specification accepts.
 Before that it checks that the bundle is the pinned key (`pinnedKey`) and that the run names
 the digest of that key; with `pinned = false` it checks neither. -/
 private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 := do
@@ -159,9 +187,11 @@ private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 
           (RelationModel.binaryHolds_of_satisfies). The equations were evaluated with the \
           bit products and the selections (Relation.evalFieldExtra), which is proved to \
           decide RelationModel.PallasHoldsExtra and to accept what the specification's field \
-          check accepts (RelationModel.pallasHoldsExtra_of_parse). RelationModel.Holds and \
-          the gate of the model leave those terms out, so this is not the circuit fact \
-          hrel. This run is one evaluation, and it is not a proof about the key."
+          check accepts (RelationModel.pallasHoldsExtra_of_parse). RelationModel.Holds \
+          leaves those terms out; RelationModel.HoldsExtra has them, and with the tests of \
+          the relation mode it gives the circuit fact hrel for the gate \
+          RelationModel.gateExtra. No bound is stated with that gate yet. This run is one \
+          evaluation, and it is not a proof about the key."
       return 0
     if binary && field then
       IO.eprintln s!"rejected {repr t.circuit}: the specification rejects a run on which the \

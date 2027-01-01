@@ -221,8 +221,10 @@ structure JoinSplit2RelationFacts {Stmt Wit Hd : Type} (Satisfies : Stmt → Wit
 /-- **The fact `hcirc` of the JS2 record from the gates and bindings.** For a relation that
 passes the test at the JS2 profile, if every gate and binding holds on the bits of every
 satisfying witness (`BinaryHolds`), the field `hcirc` of `JoinSplit2RelationFacts` holds
-(`circuit_holds`). The field `hrel` is not treated: the gate of a relation with bit products
-and selections is not defined. `BinaryHolds` is proved for no relation of a key. -/
+(`circuit_holds`). The field `hrel` is not treated here: the gate of a relation with bit
+products and selections is `gateExtra` of `RelationGateExtra.lean`, and both fields are in
+`joinSplit2RelationFacts_of_holdsExtra` (`RelationFactsExtra.lean`). `BinaryHolds` is proved
+for no relation of a key. -/
 theorem joinSplit2_hcirc_of_binaryHolds {Stmt Wit : Type} {Satisfies : Stmt → Wit → Prop}
     {data : Stmt → Wit → ℕ → Bool} {R : Relation}
     (hwf : R.WF (Spec.profile .js2) (Spec.expectedDimensions .js2))

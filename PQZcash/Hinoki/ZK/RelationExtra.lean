@@ -28,10 +28,11 @@ join-split relation has bit products and one point selection, and `Relation.eval
 `Relation.evalFieldExtra`. `RelationExtraEval.lean` proves that the evaluator decides
 `PallasHoldsExtra`, and `RelationSatisfiesExtra.lean` that `PallasHoldsExtra` holds on every
 witness that `Spec.Satisfies` accepts, for the record of the sections. `PallasHoldsExtra` is
-STATEMENT-LEVEL for those theorems and for nothing else.
+STATEMENT-LEVEL for those theorems and for `gateSum_gateOfExtra`.
 
-No gate is defined for the optional section: `gateOf` leaves it out, so `hrel` of the
-join-split circuit record does not follow from `PallasHoldsExtra` by anything here.
+The gate for the optional section is not in this file: `gateOf` leaves it out.
+`RelationGateExtra.lean` defines `gateOfExtra` and derives its gate sum, `hrel` of the
+join-split circuit record, from `PallasHoldsExtra`.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel

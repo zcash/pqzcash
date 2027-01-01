@@ -108,14 +108,6 @@ theorem indicators_eq_foldl (bits : ℕ) (side : Array ℕ) :
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', range_size, h,
     List.forIn_pure_yield_eq_foldl, pure_bind, bind_pure, Id.run_pure]
 
-/-- A step of a pass keeps the size. -/
-theorem size_indPass (b : ℕ) (row : Array ℕ) (mask : ℕ) :
-    (indPass b row mask).size = row.size := by
-  unfold indPass
-  split
-  · rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-  · rfl
-
 /-- The condition of a step: the mask does not have bit `b`. -/
 theorem and_two_pow_beq (k b : ℕ) : (k &&& 2 ^ b == 0) = !k.testBit b := by
   rw [Nat.and_two_pow]

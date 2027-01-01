@@ -12,6 +12,8 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
+public import PQZcash.Hinoki.ZK.RelationGateTables
+public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -755,9 +757,8 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- are the old ones (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`), so no
 -- statement about key switch changes. `PallasHoldsExtra` (with `equationValExtra`,
 -- `extraVal`, `selVal`, `indicator`, `indStep`, `sideVal`) is STATEMENT-LEVEL for
--- `pallasHoldsExtra_of_parse` and for nothing else: no bound mentions it, and NO GATE IS
--- DEFINED for the optional section, so `hrel` of the join-split circuit record does not
--- follow from it. It is the equations only: it does not say that an operand of a bit product
+-- `pallasHoldsExtra_of_parse` and for the gate sum of the block after this one: no bound
+-- mentions it. It is the equations only: it does not say that an operand of a bit product
 -- or an entry of a selection row is 0 or 1, or that the entries of a side are the subset
 -- monomials of its index bits. `hinoki-check holds` also runs the evaluator next to the
 -- specification on a join-split capture and on four altered inputs. `extraFailure` is the
@@ -792,7 +793,6 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.cast_add_sub
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.getD_of_size_le
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_range_eq
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.indicators_eq_foldl
-assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_indPass
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.and_two_pow_beq
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pass_getD_of
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pass_getD
@@ -834,6 +834,108 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.slotWords_eq_map
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalFieldExtra_of_checkField
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.fieldExtraFromSpec_of_parse
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
+-- The gate of a record with an optional section (`Spec/Keygen/RelationGateRows.lean`,
+-- `ZK/RelationGateExtra.lean`, `ZK/RelationGateTables.lean`, `ZK/RelationFactsExtra.lean`).
+-- `Relation.gateGroups` lists the rows of the field sumcheck of a record as data: the
+-- products, one row for each run of bit products with one right operand (in the first
+-- group), and 64 rows for each row of a selection, in a group of degree 3. `gateShape_eq`
+-- proves that their degrees and numbers are `Relation.groupRows`, which `Relation.wf`
+-- compares with the dimensions. `RelationModel.gateOfExtra` gives each factor of each row as
+-- a linear form in the slots, as the terminal claim of the Rust and of the specification
+-- does (`Job::Bits`, `project`; `projectExtra`, `projectSide`), by reading.
+-- `gateSum_gateOfExtra` proves the gate sum of this gate, that is `hrel`, from
+-- `PallasHoldsExtra` and `Relation.WF`, with two more hypotheses: the test
+-- `Relation.bitRowsOk` (a first run of products of degree 2 when there are bit products;
+-- `bitRowsOk_of_groups` proves it from `WF` when the groups of the dimensions start with 2,
+-- as at JS2), and `PairWeights w mix`, a property of the weights without which the
+-- statement is false.
+-- `pairWeights_eqWeight` proves it for the equality weights of an equation point with the
+-- first coordinate as the mix, which is what `gateExtra` and the Rust use. No Boolean slot
+-- and no subset monomial is assumed. STATEMENT-LEVEL: `gateOfExtra` / `gateExtra` (with
+-- `rowCoef`, `sideCoef`, `mixed`, `gateRow`, `Relation.gateGroups`, `Relation.bitRuns`,
+-- `Relation.GateRow`), `PairWeights`, `Relation.bitRowsOk`, and `HoldsExtra`.
+-- `joinSplit2RelationFacts_of_holdsExtra` gives the two facts of the join-split record for
+-- `gateExtra` from `HoldsExtra`, which `holdsExtra_of_satisfies` derives from
+-- `Spec.Satisfies` for the record of the sections. NO BOUND is stated with this gate: no
+-- composed theorem is instantiated with it yet. `WF` is evaluated by `hinoki-check
+-- relation` on a key capture and proved for the sections of no key.
+-- NOT PROVED, AND OPEN: that the tables the prover builds (`PallasRun.readExtra`) are
+-- `Gate.table` of `gateOfExtra`. `ExtraTablesFromSpec` states it as a proposition; nothing
+-- uses it. The tests `Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk` are
+-- three conditions for it, evaluated by the checker; of them only `extraBits` has a theorem
+-- (`extraBits_le_one`: the slots it names are 0 or 1 on every grid). The zero-knowledge
+-- bound of the model does not need this agreement; a comparison with the bytes of the Rust
+-- prover does.
+assert_computable PQZcash.Hinoki.Spec.Relation.bitRuns
+assert_computable PQZcash.Hinoki.Spec.Relation.gateGroups
+assert_computable PQZcash.Hinoki.Spec.Relation.gateShape
+assert_computable PQZcash.Hinoki.Spec.Relation.bitRowsOk
+assert_computable PQZcash.Hinoki.Spec.Relation.slotWidth
+assert_computable PQZcash.Hinoki.Spec.Relation.extraBits
+assert_computable PQZcash.Hinoki.Spec.Relation.equationLoad
+assert_computable PQZcash.Hinoki.Spec.Relation.coeffMod
+assert_computable PQZcash.Hinoki.Spec.Relation.fixedOne
+assert_computable PQZcash.Hinoki.Spec.Relation.productOf
+assert_computable PQZcash.Hinoki.Spec.Relation.sideProducts
+assert_computable PQZcash.Hinoki.Spec.Relation.subsetsOk
+assert_computable PQZcash.Hinoki.Spec.Relation.unitOk
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.splitBy_map
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_range_mul_list_sum
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_map_sub
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_map_flatMap_range
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.length_flatMap_range
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideCoef
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.mixed
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowCoef
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowVal
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowTotal
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateRow
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateOfExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.PairWeights
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.pairWeights_eqWeight
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.SideOk
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.ExtraFacts
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.mem_of_getD_eq_some
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraFacts
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.indicator_succ
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.indicator_linear
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideVal_eq_sum
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_indicator_sideCoef
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.RowOk
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_rowCoef
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.prod_rowVal
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_select
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.bitRuns_flatten
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.mem_bitRuns
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.runDegree
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.selectionGroups
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateGroups_nil
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateGroups_cons
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateShape_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateGroups_ok
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.bitRowsOk_of_groups
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateRow_eq_some
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.table_gateOfExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_gateGroups
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.linear_gateOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_equationVal
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_extraVal
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.linear_gateOfExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateSum_gateOfExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateSum_gateExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateGroups_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateRow_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateOfExtra_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.slot_le_one
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraBits_width
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraBits_le_one
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.ExtraTablesFromSpec
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.HoldsExtra
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_iff_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_of_satisfies
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2RelationFacts_of_holdsExtra
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
