@@ -1,4 +1,5 @@
 import PQZcash.Hinoki.TraceRefinement.Release
+import PQZcash.Hinoki.Spec.Keygen.Relation
 
 /-! # Checking a capture from disk
 
@@ -36,12 +37,31 @@ private def loadRun (dir : System.FilePath) : IO Run := do
     ← read "values", ← read "advice",
     ← read "wire", ← read "result", ← read "status"⟩
 
-/-- Dispatches key and bundle checks and reports the first rejection. -/
+/-- Reads the relation of a key as data and tests its bounds and dimensions. -/
+private def relation (dir : System.FilePath) : IO UInt32 := do
+  let t ← loadKey dir
+  match checkRelation t.circuit t.sections t.expansion with
+  | .error msg =>
+    IO.eprintln s!"rejected {repr t.circuit}: {msg}"
+    return 1
+  | .ok r =>
+    IO.println s!"accepted relation {repr t.circuit}: {r.slots.size} slots, {r.limbCount} limbs"
+    IO.println s!"  {r.equations.size} equations, {r.products.size} products, \
+      {r.publics.size} public cells, {r.bitProducts.size} bit products, \
+      {r.selections.size} selections, optional section empty: {r.plain}"
+    IO.println s!"  {r.address.size} wires, {r.derived.size} derived, {r.gates.size} gates, \
+      {r.productCount} gate products, {r.bindings.size} bindings, {r.additions.size} additions"
+    IO.println s!"  {repr r.dimensions}"
+    IO.println "The record is read by trusted code. Agreement with preprocessing is not proved."
+    return 0
+
+/-- Dispatches key, bundle and relation checks and reports the first rejection. -/
 def main (args : List String) : IO UInt32 := do
+  if let ["relation","--key",k] := args then return ← relation k
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)
-    | _ => throw (IO.userError "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR")
+    | _ => throw (IO.userError "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR | relation --key DIR")
   let t ← loadKey key
   let result ← match run with
     | some path => do pure (checkCapture t (← loadRun path))
