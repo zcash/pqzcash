@@ -221,28 +221,29 @@ section Point
 
 variable {K : Type} [Field K] [DecidableEq K] {Why : Type}
 
-/-- The rule of the point: stop with the reason `why` when the point `ρ` is one of the nodes
-`y`. The Rust tests this for the binary field (`transcript_masks.rs:372-374` at `3d36b750e`);
-on the Pallas side the weights are not defined at a node and the proof stops for that reason
+/-- The rule of the point: stop when the point `ρ` is one of the nodes `y`. The stop has no
+reason, so the rule is a rule of a `coins` step for every type of reasons. The Rust tests this
+for the binary field (`transcript_masks.rs:372-374` at `3d36b750e`); on the Pallas side the
+weights are not defined at a node and the proof stops for that reason
 (`masked_pallas.rs:428-429`). -/
-def pointRule {m : ℕ} (why : Why) (y : Fin m → K) (ρ : K) : Option Why :=
-  if ∃ j, ρ = y j then some why else none
+def pointRule {m : ℕ} (y : Fin m → K) (ρ : K) : Option (Option Why) :=
+  if ∃ j, ρ = y j then some none else none
 
 omit [Field K] in
 /-- The point passes exactly when it is no node. -/
-theorem pointRule_eq_none_iff {m : ℕ} (why : Why) (y : Fin m → K) (ρ : K) :
-    pointRule why y ρ = none ↔ ∀ j, ρ ≠ y j := by
+theorem pointRule_eq_none_iff {m : ℕ} (y : Fin m → K) (ρ : K) :
+    pointRule (Why := Why) y ρ = none ↔ ∀ j, ρ ≠ y j := by
   unfold pointRule
   split_ifs with h
   · exact ⟨fun h' => h'.elim, fun h' => absurd h (not_exists.mpr h')⟩
   · exact ⟨fun _ => not_exists.mp h, fun _ => rfl⟩
 
 /-- **Past the point the weight of the last node of the factors is not zero.** -/
-theorem weight_last_ne_zero_of_pointRule {n : ℕ} (why : Why) {y : Fin (2 * n + 1) → K}
-    (hy : Function.Injective y) {ρ : K} (h : pointRule why y ρ = none) :
+theorem weight_last_ne_zero_of_pointRule {n : ℕ} {y : Fin (2 * n + 1) → K}
+    (hy : Function.Injective y) {ρ : K} (h : pointRule (Why := Why) y ρ = none) :
     weight (low y) ρ (Fin.last n) ≠ 0 :=
   weight_last_ne_zero (low_injective hy) fun j =>
-    (pointRule_eq_none_iff why y ρ).mp h (j.castSucc.castLE (by omega))
+    (pointRule_eq_none_iff (Why := Why) y ρ).mp h (j.castSucc.castLE (by omega))
 
 end Point
 

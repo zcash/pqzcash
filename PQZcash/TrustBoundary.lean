@@ -2479,7 +2479,12 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.low
 -- The verifier's forms of the variant and the prover's side of them
 -- (`InterpolatedChecks.lean`): the check of one product with its words at any indices, the
 -- three forms after the point, the rule that stops at a node, and the clear value `normal`
--- whose masked message times the weight is the evaluation. The forms vanish on the words of
+-- whose masked message times the weight is the evaluation. The rule stops without a reason.
+-- For that, TWO PINNED DEFINITIONS OF `Schedule.lean` CHANGED in the case of `coins`:
+-- `Schedule.Kind.Rule` returns an optional reason (`Option (Option Why)`) and
+-- `Schedule.Kind.Stopped` holds one. `none` still means that the step continues, so every
+-- rule written `fun _ _ => none` is unchanged, and no other definition, statement or proof of
+-- the library was edited for it. A product already stopped without a reason. The forms vanish on the words of
 -- an honest prover (`eval_productCheck`, `eval_evalChecks`), so batching them keeps the claim
 -- (`eval_finishAffine_evalChecks`). NOT SHOWN HERE: a replay that records these forms, a
 -- prover model whose committed words are the factors and the product values, soundness.

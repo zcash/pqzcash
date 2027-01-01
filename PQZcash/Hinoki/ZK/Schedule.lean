@@ -245,9 +245,10 @@ abbrev Record : Kind Φ Γ → Type
 
 /-- What is public about a step that the verifier stopped: the messages sent so far, the reason,
 and the verifier's raw coins of the step. A product stops only on a zero challenge, after the
-operands. Trace packing shows both coins, also when it stopped before the second was used. -/
+operands. Trace packing shows both coins, also when it stopped before the second was used. A
+step of coins may stop without a reason, as a product does: its reason is optional. -/
 abbrev Stopped (Why : Type) : Kind Φ Γ → Type
-  | coins c => Why × 𝔖.Coin c
+  | coins c => Option Why × 𝔖.Coin c
   | free _ _ => Empty
   | mask φ n c => (Fin n → 𝔖.El φ) × Why × 𝔖.Coin c
   | xor _ w c => Xor.Words w × Why × 𝔖.Coin c
@@ -265,11 +266,13 @@ abbrev SimCoin : Kind Φ Γ → Type
   | trace n c₁ c₂ => ((Fin n → 𝔖.B) × 𝔖.B) × (𝔖.Coin c₁ × 𝔖.Coin c₂)
 
 /-- The verifier's rule of a step, a function of the public state `Q`, the messages and the
-verifier's coins. For `coins`, `mask` and `xor` it returns a reason to abort or `none`. For a
+verifier's coins. For `coins`, `mask` and `xor` it returns a reason to abort or `none`. For
+`coins` the reason is optional: `some none` stops on a public test of the coins alone, with
+nothing to say, and a rule that stops this way needs no value of `Why`. For a
 product it returns the challenge, and the step aborts when the challenge is zero. For trace packing
 it has one function for the batch weights and one for the scalar. -/
 abbrev Rule (Q Why : Type) : Kind Φ Γ → Type
-  | coins c => Q → 𝔖.Coin c → Option Why
+  | coins c => Q → 𝔖.Coin c → Option (Option Why)
   | free _ _ => Unit
   | mask φ n c => Q → (Fin n → 𝔖.El φ) → 𝔖.Coin c → Option Why
   | xor _ w c => Q → Xor.Words w → 𝔖.Coin c → Option Why

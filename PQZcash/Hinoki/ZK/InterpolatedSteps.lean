@@ -36,7 +36,10 @@ it had `4 * M`, for `M = rowsLog + 1` layers.
 
 ## The two evaluations as a `mask` step
 
-No kind of `Schedule.Kind` sends a pad times a scalar of the log, and none is added. The record
+The point is a step of coins whose rule may stop without a reason (`Interpolated.pointRule`):
+the rule of a `coins` step returns an optional reason for this, as the stop of a product on a
+zero challenge has none. No kind of `Schedule.Kind` sends a pad times a scalar of the log, and
+none is added. The record
 of `gkrEvals` and of `pallasEvals` is the pair of evaluations divided by the weight of the last
 node at the point: the clear values are `Interpolated.normal`, and the pad is the last pair of
 factors under the identity, as `Kind.mask` has it. Past the point step the weight is a nonzero
@@ -131,15 +134,15 @@ variable {Φ Γ : Type} {𝔖 : Sorts Φ Γ} {Q Why : Type}
 /-- **Past the point step the point is no node.** If the rule of a `coins` step is
 `pointRule` for the nodes `nodes q` and the point `read coin`, a completed step recorded coins
 whose point is none of the nodes. -/
-theorem sent_point {φ : Φ} {c : Γ} {m : ℕ} (why : Why) (nodes : Q → Fin m → 𝔖.El φ)
+theorem sent_point {φ : Φ} {c : Γ} {m : ℕ} (nodes : Q → Fin m → 𝔖.El φ)
     (read : 𝔖.Coin c → 𝔖.El φ) {q : Q} {v : (Kind.coins c : Kind Φ Γ).Clear 𝔖}
     {cn : (Kind.coins c : Kind Φ Γ).Pad 𝔖 × (Kind.coins c : Kind Φ Γ).VCoin 𝔖}
     {e : (Kind.coins c : Kind Φ Γ).Record 𝔖}
     (h : (Kind.coins c : Kind Φ Γ).Sent (Why := Why)
-      (fun q coin => pointRule why (nodes q) (read coin)) q v cn e) :
+      (fun q coin => pointRule (nodes q) (read coin)) q v cn e) :
     ∀ j, read e ≠ nodes q j := by
   obtain ⟨hnone, rfl⟩ := h
-  exact (pointRule_eq_none_iff why (nodes q) (read cn.2)).mp hnone
+  exact (pointRule_eq_none_iff (Why := Why) (nodes q) (read cn.2)).mp hnone
 
 /-- **The record of the evaluations step, times the weight, is the pair of evaluations.** Let
 the clear values of a `mask` step of two elements be `normal` of the factors `a` and `b` of the

@@ -256,7 +256,7 @@ noncomputable def replay (header : (ℕ → F128) → HC → Hd) (y : Fin (2 * n
   header := header
   rule
     | .kids _ => fun _ _ _ => none
-    | .point => fun _ c => pointRule () y (c 0)
+    | .point => fun _ c => pointRule y (c 0)
     | .evals => fun _ _ _ => none
     | .finish => fun _ _ => none
   query q := linear (total y q)
@@ -362,7 +362,7 @@ theorem claim_of_lists {y : Fin (2 * n + 1) → F128} (hy : Function.Injective y
     {q : Pub (sorts Fp Fq2) (kind n) (ℕ → F128) Hd Pins}
     {pads : List (PadEv (sorts Fp Fq2) (kind n))} {w : ℕ → F128 × F128}
     (u : ℕ → Fin 2 → F128) (c₁ : Fin 1 → F128) (d : Fin 2 → F128) (e₃ : Fin (n + 3) → F128)
-    (hsat : Satisfies n q.reg.stmt w) (hρ : pointRule () y (c₁ 0) = none)
+    (hsat : Satisfies n q.reg.stmt w) (hρ : pointRule (Why := Unit) y (c₁ 0) = none)
     (hq : q.events = (List.range n).map (fun i =>
         (⟨.kids i, (![(w i).1, (w i).2] + u i, ())⟩ : Ev (sorts Fp Fq2) (kind n))) ++
       [⟨.point, c₁⟩,
@@ -372,7 +372,7 @@ theorem claim_of_lists {y : Fin (2 * n + 1) → F128} (hy : Function.Injective y
         (⟨.kids i, u i⟩ : PadEv (sorts Fp Fq2) (kind n))) ++
       [⟨.point, ()⟩, ⟨.evals, d⟩, ⟨.finish, ()⟩]) :
     linear (total y q) (words y pads) = -(total y q).announced := by
-  have hw := weight_last_ne_zero_of_pointRule () hy hρ
+  have hw := weight_last_ne_zero_of_pointRule hy hρ
   have hkid : ∀ i, i < n → kid q.events i = ((w i).1 + u i 0, (w i).2 + u i 1) := by
     intro i hi
     rw [kid, hq, List.filterMap_append, filterMap_map_some kidOf _
@@ -467,7 +467,7 @@ theorem honest (header : (ℕ → F128) → HC → Hd) {y : Fin (2 * n + 1) → 
       reach_prev (pre := (List.range n).map Label.kids) (l := .point)
         (r := [.evals, .finish]) rfl h₂
     obtain ⟨u, hK, hP⟩ := reach_kids header y (List.range n) List.nodup_range rfl h₁
-    have hρ : pointRule () y (c₁.2 0) = none := hs₁.1
+    have hρ : pointRule (Why := Unit) y (c₁.2 0) = none := hs₁.1
     obtain rfl : e₁ = c₁.2 := hs₁.2
     obtain rfl : e₂ = _ := sent_mask hs₂
     have hpt : point (q₁.push [⟨.point, c₁.2⟩]).events = c₁.2 0 := by
