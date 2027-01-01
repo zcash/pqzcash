@@ -156,9 +156,11 @@ end Cast
 /-! ## The open proposition -/
 
 /-- **The tables of the prover of the specification are the tables of the gate, as a
-proposition. OPEN: not proved, and used by nothing.** Let `R` be the record of the sections
-(`Spec.parse s e = .ok R`), and let the four tests `Relation.bitRowsOk`, `Relation.extraBits`,
-`Relation.subsetsOk` and `Relation.unitOk` return `true` on it. Then for every instance, grid
+proposition. OPEN: not proved, and used by nothing.** Let `R` be the record that
+`Spec.checkRelation` returns for the sections at circuit `c`, so `R` is read by `Spec.parse`
+and passes the test `Relation.WF` at the profile and the expected dimensions of `c`, and let
+the four tests `Relation.bitRowsOk`, `Relation.extraBits`, `Relation.subsetsOk` and
+`Relation.unitOk` return `true` on it. Then for every instance, grid
 and recorded slot values that the field check accepts, all weights `ws` and every `mix`: if
 `PallasRun.readGates` and then `PallasRun.readExtra` return a batch on the sections, then
 entry `j` of row `i` of group `g` of the batch is, in the Pallas base field, factor `j` of
@@ -174,15 +176,27 @@ What it covers:
   not for the gate sum.
 
 Without the premises it is false for some `s` and `R`. The public cells do not enter the
-tables, so they are left arbitrary.
+tables, so they are left arbitrary. The premise is `checkRelation`, not `parse` alone: the
+theorem `table_gateOfExtra_rowValue`, which makes the right-hand side of the test the table
+of the gate, needs `WF`, the checker runs the test only after `checkRelation` has accepted,
+and in a record that fails `WF` an index out of range makes the right-hand side read
+defaults.
+
+It is a statement about the readers of the specification (`PallasRun`), not about the Rust
+prover: that the Rust prover builds the tables that `readGates` and `readExtra` build is by
+reading the Rust and is stated by no proposition.
 
 `hinoki-check tables` evaluates the conclusion on a run of a capture, with
 `Relation.tableDiff`, whose right-hand side is this table by `table_gateOfExtra_rowValue`:
 on the run of the pinned join-split key and on the run of the pinned key switch key, at two
-choices of the weights, it finds no difference. That is not a proof. -/
-def ExtraTablesFromSpec (s : Spec.Sections) (e : Spec.Expansion) (R : Relation) : Prop :=
-  Spec.parse s e = .ok R → R.bitRowsOk = true → R.extraBits = true → R.subsetsOk = true →
-    R.unitOk = true →
+choices of the weights, it finds no difference. That is not a proof. The test compares how
+the rows are built from the slots: an altered entry of the selection table makes the field
+check reject while the tables still agree, since both sides read the table from the same
+bytes. -/
+def ExtraTablesFromSpec (c : Spec.Circuit) (s : Spec.Sections) (e : Spec.Expansion)
+    (R : Relation) : Prop :=
+  Spec.checkRelation c s e = .ok R → R.bitRowsOk = true → R.extraBits = true →
+    R.subsetsOk = true → R.unitOk = true →
   ∀ (shape x grid values : ByteArray) (ws : Array ℕ) (mix : ℕ) (bat bat' : Spec.PallasRun.Batch)
     (pub : ℕ → PallasBaseField),
     Spec.checkField s.fields s.optional shape x grid values = .ok () →

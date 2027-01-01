@@ -130,8 +130,12 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   gate. Their hypotheses are `Spec.checkRelation .js2 s e = .ok R`, `Spec.Satisfies` for the
   pair, the query budgets and `Matches`. What separates them from a statement about the
   pinned key and the Rust prover: the sections are parameters; the maps from a statement and
-  a witness to bytes are parameters; `Matches`; the order of the rows of the gate is by
-  reading; the tables of the Rust prover for the optional rows (next item); and the counts
+  a witness to bytes are parameters; `Matches`, which is false for a byte prover that
+  follows the Rust as the transcript of the model stands ("Model connection" below); the
+  record is related to the specification one way only, so what `parse` dropped or weakened
+  is not caught, and the `index` of each gate and the `slot` of each product are by reading;
+  the order of the rows of the gate is by reading; the tables for the optional rows (next
+  item); and the counts
   of the bound are those of the transcript of the model at the JS2 profile (716 samples in
   its step list, 15 rounds), not of the transcript of the Rust prover
   ([the relation note](notes/relation-ast.md), §6, "The JS2 bounds from `Spec.Satisfies`").
@@ -145,10 +149,13 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   `lookup_selection.rs`), and so does the specification (`PallasRun.readExtra`,
   `subsetBits`). That the two tables are equal on an honest witness is not needed for the
   zero-knowledge bound of the model. It is part of byte equality with the Rust prover
-  (`Matches`). It is stated as the proposition `RelationModel.ExtraTablesFromSpec`, not
-  proved and used by nothing, for the record of the sections when four executable tests of
-  the record return `true`. It also covers the rows of the products and the order of the
-  rows. It should follow from `PallasHoldsExtra` and three conditions on the record
+  (`Matches`), in two steps. That the tables of the prover of the specification are those
+  of `gateExtra` is stated as the proposition `RelationModel.ExtraTablesFromSpec`, not
+  proved and used by nothing, for the record that `Spec.checkRelation` returns for the
+  sections when four executable tests of the record return `true`. That the Rust prover
+  builds the tables of the specification is by reading, and no proposition states it.
+  `ExtraTablesFromSpec` also covers the rows of the products and the order of the rows. It
+  should follow from `PallasHoldsExtra` and three conditions on the record
   (sufficient as read, not all necessary), each an executable test that
   `hinoki-check relation` evaluates to `true` on the pinned JS2 key: `Relation.extraBits`
   (the slots are single bits), `Relation.subsetsOk` (each multi-bit entry is defined by a
@@ -159,7 +166,9 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   that the prover of the specification builds on the same grid, at two choices of weights
   fixed by the checker. On the pinned JS2 run the 199,123 factors agree, and on the pinned KS
   run the 4,016. On an altered JS2 key whose selection rows name a wrong entry they differ.
-  These are evaluations, not a proof.
+  These are evaluations, not a proof. The tables of the Rust prover are not an input of the
+  comparison, and both sides read the selection table from the same bytes, so it tests how
+  the rows are built, not the contents of the table.
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
   remain open. The pinned production recipes run a single attempt. They reject

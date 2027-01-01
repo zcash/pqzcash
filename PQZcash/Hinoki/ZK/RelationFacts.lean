@@ -85,9 +85,10 @@ its `index`, which is how `circuit` numbers the gates. No theorem uses this defi
 bounds keep the gate weights as a parameter. -/
 def gateWeight (point : List F128) (g : ℕ) : F128 := Checks.eqAt point g
 
-/-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8` (`SeparatedBindings.bitAt`). No
-bound uses this definition yet: the bounds keep `data` as a parameter. The evaluator theorems
-of `RelationEval.lean` are stated on it. -/
+/-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8` (`SeparatedBindings.bitAt`). It is
+the `data` of the `_of_satisfies` bounds at KS and JS2 (`gridData` of
+`TraceRefinement/Internal/ComposedSatisfies.lean`); the other bounds keep `data` as a
+parameter. The evaluator theorems of `RelationEval.lean` are stated on it. -/
 def gridBits (grid : ByteArray) (a : ℕ) : Bool := Spec.SeparatedBindings.bitAt grid a == 1
 
 /-! ## `Holds` for the hand-made relation -/

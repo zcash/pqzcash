@@ -758,12 +758,13 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- are the old ones (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`), so no
 -- statement about key switch changes. `PallasHoldsExtra` (with `equationValExtra`,
 -- `extraVal`, `selVal`, `indicator`, `indStep`, `sideVal`) is STATEMENT-LEVEL for
--- `pallasHoldsExtra_of_parse` and for the gate sum of the block after this one: no bound
--- mentions it. It is the equations only: it does not say that an operand of a bit product
--- or an entry of a selection row is 0 or 1, or that the entries of a side are the subset
--- monomials of its index bits. `hinoki-check holds` also runs the evaluator next to the
--- specification on a join-split capture and on four altered inputs. `extraFailure` is the
--- diagnostic of those runs; no theorem is about it.
+-- `pallasHoldsExtra_of_parse` and for the gate sum of the block after this one. No bound
+-- names it in its statement; the proofs of the two JS2 `_of_satisfies` bounds use it
+-- (`js2RelationFacts_of_checkRelation`). It is the equations only: it does not say that an
+-- operand of a bit product or an entry of a selection row is 0 or 1, or that the entries of
+-- a side are the subset monomials of its index bits. `hinoki-check holds` also runs the
+-- evaluator next to the specification on a join-split capture and on four altered inputs.
+-- `extraFailure` is the diagnostic of those runs; no theorem is about it.
 assert_computable PQZcash.Hinoki.Spec.Relation.sideNat
 assert_computable PQZcash.Hinoki.Spec.Relation.selectionSum
 assert_computable PQZcash.Hinoki.Spec.Relation.addRow
@@ -862,22 +863,28 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
 -- two join-split `_of_satisfies` bounds further down; their model prover computes with its
 -- tables. `WF` is evaluated by `hinoki-check relation` on a key capture and proved for the
 -- sections of no key. The results go one way: no converse of the gate sum is stated.
--- NOT PROVED, AND OPEN: that the tables the prover builds (`PallasRun.readGates`,
--- `PallasRun.readExtra`) are `Gate.table` of `gateOfExtra`. `ExtraTablesFromSpec` states it
--- as a proposition, for the record of the sections when the four tests
--- `Relation.bitRowsOk`, `Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk`
--- return `true`; nothing uses it. It covers the rows of the products, the rows of the
--- optional section and the order of the rows. Of the tests only `extraBits` has a theorem
--- (`extraBits_le_one`: the slots it names are 0 or 1 on every grid). The zero-knowledge
--- bound of the model does not need this agreement; a comparison with the bytes of the Rust
--- prover (`Matches`) does.
+-- NOT PROVED, AND OPEN: that the tables the prover of the specification builds
+-- (`PallasRun.readGates`, `PallasRun.readExtra`) are `Gate.table` of `gateOfExtra`.
+-- `ExtraTablesFromSpec` states it as a proposition, for the record that
+-- `Spec.checkRelation` returns for the sections (so one that passes `WF`) when the four
+-- tests `Relation.bitRowsOk`, `Relation.extraBits`, `Relation.subsetsOk` and
+-- `Relation.unitOk` return `true`; nothing uses it. It covers the rows of the products, the
+-- rows of the optional section and the order of the rows. It is about the readers of the
+-- specification, not about the Rust prover: that the Rust prover builds the tables of the
+-- specification is by reading and is stated by no proposition. Of the tests only
+-- `extraBits` has a theorem (`extraBits_le_one`: the slots it names are 0 or 1 on every
+-- grid). The zero-knowledge bound of the model does not need this agreement; a comparison
+-- with the bytes of the Rust prover (`Matches`) needs it and the reading.
 -- EVALUATED, NOT PROVED: `Relation.rowValue` computes a factor of a row as an integer, and
 -- `rowValue_cast` and `table_gateOfExtra_rowValue` prove that it is the entry of
 -- `Gate.table` of `gateOfExtra`. `Relation.tableDiff` compares it with the tables of the
 -- prover of the specification, and `hinoki-check tables` runs that on a capture at two
 -- choices of weights fixed by the checker: no difference on the pinned join-split run
 -- (199,123 factors) and on the pinned key switch run (4,016). `tableDiff` is the loop of
--- the checker; no theorem is about it.
+-- the checker; no theorem is about it. The test does not look at the tables of the Rust
+-- prover, and it tests how the rows are built from the slots, not the contents of the
+-- selection table: with an altered table entry the field check rejects and the tables
+-- still agree, since both sides read the table from the same bytes.
 assert_computable PQZcash.Hinoki.Spec.Relation.bitRuns
 assert_computable PQZcash.Hinoki.Spec.Relation.gateGroups
 assert_computable PQZcash.Hinoki.Spec.Relation.gateShape
@@ -981,11 +988,15 @@ assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2RelationFacts_of_holdsExtra
 -- `Spec.Satisfies` on the bytes of the pair (`ksSatisfies`), the bits of the packed grid
 -- (`gridData`) and the public cells of the instance (`ksPublic`). Their hypotheses are `hR`,
 -- `hplain`, `Spec.Satisfies`, the budgets and `Matches`. `hR` is proved for the sections of
--- no key and `Matches` for no byte prover. What separates them from a statement about the
--- pinned key: `hR` is about sections that are parameters (`Spec.checkRelation` is not tied to
--- `Spec.Preprocesses` or to the key digest); the maps from a statement and a witness to bytes
--- (`inst`, `inputs`, `grid`, `values`) are parameters that nothing ties to the Rust; and
--- `Matches`.
+-- no key and `Matches` for no byte prover. `Matches` is not merely unproved: as the
+-- transcript of the model stands it is FALSE for a byte prover that follows the Rust (by
+-- reading both sources, not a theorem; the differences are listed in
+-- `Hinoki/ZK/notes/message-before-search.md` and `Hinoki/ZK/notes/layout-replay.md`), so
+-- the transcript of the model has to change before it can be proved. What separates them
+-- from a statement about the pinned key: `hR` is about sections that are parameters
+-- (`Spec.checkRelation` is not tied to `Spec.Preprocesses` or to the key digest); the maps
+-- from a statement and a witness to bytes (`inst`, `inputs`, `grid`, `values`) are
+-- parameters that nothing ties to the Rust; and `Matches`.
 -- STATEMENT-LEVEL DEFINITIONS of the `_of_satisfies` bounds, which a reader must inspect
 -- because the two headline statements are written in them: `ksSatisfies` (with
 -- `Spec.Satisfies`), `gridData` (with `RelationModel.gridBits`) and `ksPublic` (with
@@ -1078,19 +1089,28 @@ assert_axioms
 -- (`js2RelationFacts_of_checkRelation`): `hcirc` from the binary check and `hrel` from the
 -- field check of the specification. Their hypotheses are `hR`, `Spec.Satisfies`, the budgets
 -- and `Matches`; there is no `hplain` and no hypothesis on the optional section. `hR` is
--- proved for the sections of no key and `Matches` for no byte prover.
+-- proved for the sections of no key and `Matches` for no byte prover; as at key switch,
+-- `Matches` is FALSE for a byte prover that follows the Rust as the transcript of the model
+-- stands (by reading; block of the key switch bounds above).
 -- THE GATE: it is a free parameter of the `_of_relation` and `_of_facts` theorems, and the
 -- model prover computes with it (`clearOf`: its linear message is `Gate.linear`, its round
 -- messages and terminal factors come from `Gate.table`; the replay takes `Gate.constant` and
 -- the coefficients). With `gateExtra` the model prover is the prover with the linear-form
--- tables, which use every entry of a side of a selection row. That the Rust prover, which
--- builds these tables from fewer slots, has the same tables is NOT PROVED
--- (`ExtraTablesFromSpec`, block above); it is part of `Matches`.
+-- tables, which use every entry of a side of a selection row. The prover of the
+-- specification builds these tables from fewer slots. That it has the same tables is NOT
+-- PROVED (`ExtraTablesFromSpec`, block above, a proposition about the readers of the
+-- specification), and that the Rust prover builds the tables of the specification is by
+-- reading. Both are part of `Matches`.
 -- What separates them from a statement about the pinned key and the Rust prover: the three
 -- items of the key switch bounds (`hR` is about sections that are parameters; `inst`,
 -- `inputs`, `grid`, `values` are parameters; `Matches`), and at join-split also: the order
--- of the rows of the gate is by reading; the agreement of the tables is open; the counts and
--- the constants are those of the transcript of the model at the JS2 profile (716 samples
+-- of the rows of the gate is by reading; the agreement of the tables of the specification's
+-- prover with those of the gate is open, and that of the Rust prover's tables with the
+-- specification's is by reading; `parse` is related to the specification one way only, so
+-- a bit product, a selection row, a gate or a binding that it dropped or weakened is not
+-- caught, and the `index` of each gate and the `slot` of each product, by which the circuit
+-- of the headline is numbered, are by reading (block of the key switch bounds); the counts
+-- and the constants are those of the transcript of the model at the JS2 profile (716 samples
 -- in its step list, 15 rounds, groups `[2, 3, 4, 5, 3]`), not those of the transcript of
 -- the Rust prover.
 -- STATEMENT-LEVEL DEFINITIONS of the two headline statements: `js2Satisfies` (with

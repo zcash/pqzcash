@@ -27,7 +27,9 @@ check of the specification, the binary half from its binary check
 `hR : Spec.checkRelation .ks s e = .ok R` (proved for the sections of no key; the checker
 evaluates it on a capture outside the kernel), `hplain` (an evaluation on the same record),
 `Spec.Satisfies` for the pair, the observer's query budgets, and `Matches` (proved for no
-byte prover). These are statements about the model; they say nothing about the Rust prover.
+byte prover, and false for one that follows the Rust as the transcript of the model stands;
+see the list below). These are statements about the model; they say nothing about the Rust
+prover.
 
 ## What separates this from a statement about the pinned key
 
@@ -37,9 +39,16 @@ byte prover). These are statements about the model; they say nothing about the R
 * `inst`, `inputs`, `grid` and `values` are parameters. Nothing here relates the statement
   type `Stmt` and the witness type `Wit` to the bytes the Rust prover is given, or the packed
   grid to the one the Rust prover builds.
-* `Matches`: that the byte prover is the modelled attempt. It is proved for no byte prover.
+* `Matches`: that the byte prover is the modelled attempt. It is proved for no byte prover,
+  and it is not merely unproved: as the transcript of the model stands it is false for a
+  byte prover that follows the Rust (by reading both sources, not a theorem; the
+  differences are listed in `ZK/notes/message-before-search.md` and
+  `ZK/notes/layout-replay.md`). The transcript of the model has to change before it can be
+  proved.
 
-No statement is given for join-split: `Holds` leaves out its bit products and selections.
+The bounds for join-split are in `ComposedSatisfiesJs2.lean`. They are stated with the gate
+`RelationModel.gateExtra`, which has the rows of the bit products and of the selection that
+`Holds` leaves out.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal.Fixed
@@ -86,10 +95,11 @@ The hypotheses are: `hR`, that `Spec.checkRelation` returned `R` for the section
 that `R` has no bit product and no selection; `hw`, that the pair satisfies the
 specification; the observer's query budgets; and `Matches`.
 
-`hR` is proved for the sections of no key, and `Matches` for no byte prover. The sections are
-parameters: nothing says they are those of the pinned key. The first term `2601 / 10 ^ 4` of
-the bound makes it weak. This is a statement about the model; it says nothing about the Rust
-prover. -/
+`hR` is proved for the sections of no key, and `Matches` for no byte prover; for a byte
+prover that follows the Rust, `Matches` is false as the transcript of the model stands (by
+reading, module text). The sections are parameters: nothing says they are those of the
+pinned key. The first term `2601 / 10 ^ 4` of the bound makes it weak. This is a statement
+about the model; it says nothing about the Rust prover. -/
 theorem keySwitchKey_publication_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -154,8 +164,10 @@ instances as `keySwitchKey_publication_finite_security_of_satisfies`, and the sa
 `hR`, `hplain`, `hw`, the observer's query budgets and `Matches` for the attempt of the exact
 check.
 
-`hR` is proved for the sections of no key, and `Matches` for no byte prover. The exact check
-is a classical decision, so the simulator is a law, not a program. This is a statement about
+`hR` is proved for the sections of no key, and `Matches` for no byte prover; for a byte
+prover that follows the Rust, `Matches` is false as the transcript of the model stands (by
+reading, module text). The exact check is a classical decision, so the simulator is a law,
+not a program. This is a statement about
 the model; it says nothing about the Rust prover. -/
 theorem keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)

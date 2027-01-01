@@ -53,19 +53,28 @@ argument, and everything the model computes on the Pallas side is computed from 
 
 So instantiating the gate with `gateExtra` makes the model prover of these theorems a prover
 whose tables are the linear forms of `gateExtra`: for a side of a selection row, inclusion
-and exclusion on every entry of the side. The Rust prover builds the tables of these rows
-from fewer slots (entry 0 and the single-bit entries of a side; the left operands of a run
-of bit products only as zero or not). That its tables are those of `gateExtra` is NOT
-PROVED: it is the proposition `RelationModel.ExtraTablesFromSpec`, and it is part of what
-`Matches` asks of a byte prover. `hinoki-check tables` compares the two sets of tables on a
-capture (`RelationGateTables.lean`); that is an evaluation on one run, not a proof.
+and exclusion on every entry of the side. The prover of the specification
+(`PallasRun.readGates`, `PallasRun.readExtra`) builds the tables of these rows from fewer
+slots (entry 0 and the single-bit entries of a side; the left operands of a run of bit
+products only as zero or not), and so, by reading, does the Rust prover. Two things are
+therefore not proved, and both are part of what `Matches` asks of a byte prover:
+
+* that the tables of the prover of the specification are those of `gateExtra`. This is the
+  open proposition `RelationModel.ExtraTablesFromSpec`. `hinoki-check tables` compares these
+  two sets of tables on a capture (`RelationGateTables.lean`); that is an evaluation on one
+  run, not a proof. It tests how the rows are built from the slots, not the contents of the
+  selection table, which both sides read from the same bytes;
+* that the Rust prover builds the tables of the prover of the specification. This is by
+  reading the Rust; no proposition states it and the table test does not look at the
+  tables of the Rust prover.
 
 ## Hypotheses that remain
 
 `hR : Spec.checkRelation .js2 s e = .ok R` (proved for the sections of no key; the checker
 evaluates it on a capture outside the kernel), `Spec.Satisfies` for the pair, the observer's
-query budgets, and `Matches` (proved for no byte prover). These are statements about the
-model; they say nothing about the Rust prover.
+query budgets, and `Matches` (proved for no byte prover, and false for one that follows the
+Rust as the transcript of the model stands; see the list below). These are statements about
+the model; they say nothing about the Rust prover.
 
 ## What separates this from a statement about the pinned key and the Rust prover
 
@@ -75,12 +84,24 @@ model; they say nothing about the Rust prover.
 * `inst`, `inputs`, `grid` and `values` are parameters. Nothing here relates the statement
   type `Stmt` and the witness type `Wit` to the bytes the Rust prover is given, or the packed
   grid to the one the Rust prover builds.
-* `Matches`: that the byte prover is the modelled attempt. It is proved for no byte prover.
+* `Matches`: that the byte prover is the modelled attempt. It is proved for no byte prover,
+  and it is not merely unproved: as the transcript of the model stands it is false for a
+  byte prover that follows the Rust (by reading both sources, not a theorem; the
+  differences are listed in `ZK/notes/message-before-search.md` and
+  `ZK/notes/layout-replay.md`). The transcript of the model has to change before it can be
+  proved.
+* `Spec.parse` is related to `Spec.Satisfies` in one direction only: what the specification
+  accepts satisfies what the record stores. A bit product, a selection row, a gate or a
+  binding that `parse` dropped or weakened is not caught. The `index` of each gate and the
+  `slot` of each product, by which the circuit `circuit F128 R` of the statement is
+  numbered, are by reading (`ZK/notes/relation-ast.md` §6, "Trusted now, at KS and JS2").
 * The order of the rows of the gate (`Relation.gateGroups`: the products of the first run,
   then one row for each run of bit products, then the other runs, then 64 rows for each
   selection row) is by reading the specification and the Rust, not by a theorem. The gate
   sum does not depend on the order; `Matches` does.
-* The tables of the Rust prover for the bit products and the selection: open, as above.
+* The tables for the bit products and the selection: that the prover of the specification
+  has the tables of `gateExtra` is open, and that the Rust prover builds the tables of the
+  specification is by reading, as above.
 * The counts and the constants of the bound are those of the transcript of the model at the
   JS2 profile (716 samples in its step list, 15 rounds of the gate, the groups
   `[2, 3, 4, 5, 3]`). They are not the counts of the transcript of the Rust prover at the
@@ -146,11 +167,15 @@ The gate is a free parameter of `joinSplit2_rust_publication_finite_security_of_
 and the model prover computes with it: its linear message, its round messages and its
 terminal factors are `Gate.linear` and the tables `Gate.table` of the gate. So here the
 model prover is the prover with the tables of `gateExtra`, linear forms in every entry of a
-side of a selection row. That the Rust prover, which builds these tables from fewer slots,
-has the same tables is not proved (`RelationModel.ExtraTablesFromSpec`); it is part of
-`Matches`.
+side of a selection row. The prover of the specification builds these tables from fewer
+slots. That it has the same tables is not proved (`RelationModel.ExtraTablesFromSpec`, an
+open proposition about the readers of the specification), and that the Rust prover builds
+the tables of the specification is by reading; both are part of `Matches`.
 
-`hR` is proved for the sections of no key, and `Matches` for no byte prover. The sections are
+`hR` is proved for the sections of no key, and `Matches` for no byte prover; for a byte
+prover that follows the Rust, `Matches` is false as the transcript of the model stands (by
+reading, module text). The record is related to the specification in one direction only,
+and the numbering of its gates and products is by reading (module text). The sections are
 parameters: nothing says they are those of the pinned key. The counts are those of the
 transcript of the model, not of the Rust prover. This is a statement about the model; it
 says nothing about the Rust prover. -/
@@ -222,11 +247,14 @@ check.
 The reference game publishes on every run on which the game of the pruned test publishes and
 possibly on more, so `Matches` asks for byte agreement on more oracle tables. The exact check
 is a classical decision, so the simulator is a law, not a program. The model prover computes
-with the tables of `gateExtra`, and that the Rust prover has these tables is not proved, as
-in `joinSplit2_rust_publication_finite_security_of_satisfies`.
+with the tables of `gateExtra`; that the prover of the specification has these tables is
+not proved, and that the Rust prover builds the tables of the specification is by reading,
+as in `joinSplit2_rust_publication_finite_security_of_satisfies`.
 
-`hR` is proved for the sections of no key, and `Matches` for no byte prover. This is a
-statement about the model; it says nothing about the Rust prover. -/
+`hR` is proved for the sections of no key, and `Matches` for no byte prover; for a byte
+prover that follows the Rust, `Matches` is false as the transcript of the model stands (by
+reading, module text). This is a statement about the model; it says nothing about the Rust
+prover. -/
 theorem joinSplit2_rust_publication_exact_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.joinSplit2.pins → F128))

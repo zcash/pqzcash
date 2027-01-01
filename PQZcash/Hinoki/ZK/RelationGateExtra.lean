@@ -87,12 +87,14 @@ bits, or that entry 0 is one. The identity is algebra in the entries.
 
 ## What is not claimed
 
-That the tables the prover builds are `Gate.table` of this gate. They are built from fewer
-slots and agree with the linear forms only on some witnesses; the three tests
-`Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk` are meant for that, and the
-statement is the open proposition `ExtraTablesFromSpec` (`RelationGateTables.lean`), which
-`hinoki-check tables` evaluates on a capture. It is not needed for `hrel`; it is part of any
-comparison of the model prover with the bytes of the Rust prover.
+That the tables the prover of the specification builds (`PallasRun.readGates`,
+`PallasRun.readExtra`) are `Gate.table` of this gate. They are built from fewer slots and
+agree with the linear forms only on some witnesses; the three tests `Relation.extraBits`,
+`Relation.subsetsOk` and `Relation.unitOk` are meant for that, and the statement is the open
+proposition `ExtraTablesFromSpec` (`RelationGateTables.lean`), which `hinoki-check tables`
+evaluates on a capture. It is not needed for `hrel`. A comparison of the model prover with
+the bytes of the Rust prover needs it, and also that the Rust prover builds the tables of
+the specification, which is by reading.
 
 No converse: nothing here says that the gate sum at every point gives `PallasHoldsExtra`
 back.

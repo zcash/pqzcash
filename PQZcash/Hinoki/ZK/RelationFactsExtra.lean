@@ -37,8 +37,9 @@ No bound is stated here; the bounds with this gate are in
 `TraceRefinement/Internal/ComposedSatisfiesJs2.lean`. `hR` and `WF` are hypotheses;
 `hinoki-check relation` evaluates them on a key capture, and they are proved for the
 sections of no key. `HoldsExtra` says nothing of the word additions and the binary inputs,
-as `Holds`. That the tables of the Rust prover are those of `gateExtra` is not proved
-(`ExtraTablesFromSpec`, `RelationGateTables.lean`).
+as `Holds`. That the tables of the prover of the specification are those of `gateExtra` is
+not proved (`ExtraTablesFromSpec`, `RelationGateTables.lean`), and that the Rust prover
+builds the tables of the specification is by reading.
 
 The results go one way. `holdsExtra_of_satisfies` and
 `joinSplit2RelationFacts_of_holdsExtra` are implications, as is the gate sum
