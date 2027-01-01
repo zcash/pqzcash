@@ -44,7 +44,13 @@ tests no batching scalar and no coin of level 1. The designed prover rejects eve
 ## What is proved
 
 * `level0Forced_of_h`: H0 to H3 imply `Level0Forced`, for all weights that vanish on the cube.
-* `level0Forced_extend`: so they imply it for the extended weights of every query.
+* `Level0ForcedRel`, `level0ForcedRel_of_h`: H0 to H3 imply the same conclusion for every
+  disclosed functional that vanishes on the cube words **that fold to zero**, a weaker premise.
+  It is the condition of coverage with the whole message of level 1 in the view
+  (`FoldedCover.lean`). `Level0ForcedRel.level0Forced`: it implies `Level0Forced`, and
+  `level0Forced_of_h` is proved that way: one proof for the two.
+* `level0Forced_extend`, `level0ForcedRel_extend`: so they imply them for the extended weights
+  of every query.
 
 These are exact algebraic statements. They do not say how often the predicates hold for
 honest coins, and they are not zero-knowledge statements.
@@ -233,27 +239,48 @@ theorem rowSpace_le (κ : Coins B G) (ℓ' : Dual B (Words B G)) :
       obtain ⟨lam, -, rfl⟩ := List.mem_map.mp ha
       exact mem_sup_right (mem_map_of_mem (openColumn_mem_Gen _ _ _ _ a lam))
 
-/-- **Level 0 is forced onto the claim (the note's Lemma L with its peeling).** Under the
-public predicates `H0'`, `H1`, `H2` and `H3`, a disclosed functional that vanishes on the cube
-is a multiple of the weights `ℓ'` plus a generator of level 1 on the folded words. The only
-hypothesis on `ℓ'` is that it vanishes on the cube. -/
-theorem level0Forced_of_h [CharP B 2] (S : Placement G) (κ : Coins B G)
+/-- **The general-position condition on level 0 for folded coverage** ((G0) of
+`notes/second-tree-salt.md`, in rank form): a disclosed functional that vanishes on the cube
+words **that the folds of level 0 send to zero** is a multiple of the extended weights `ℓ'`
+plus a generator of level 1 on the folded words. It is `Level0Forced` with a weaker premise on
+the functional, so it is the stronger statement (`Level0ForcedRel.level0Forced`). The four
+public predicates of this file imply it (`level0ForcedRel_of_h`). -/
+def Level0ForcedRel (S : Placement G) (κ : Coins B G) (ℓ' : Dual B (Words B G)) : Prop :=
+  rowSpace κ ℓ' ⊓ (cubeWords S ⊓ ker (fold₀ κ)).dualAnnihilator ≤
+    (Gen κ.column₁ κ.level₁ (weight₁ κ ℓ') (singles₁ κ)).map (fold₀ κ).dualMap ⊔ span B {ℓ'}
+
+/-- The relative condition implies `Level0Forced`: a functional that vanishes on the cube
+vanishes on the cube words that fold to zero. -/
+theorem Level0ForcedRel.level0Forced {S : Placement G} {κ : Coins B G}
+    {ℓ' : Dual B (Words B G)} (h : Level0ForcedRel S κ ℓ') : Level0Forced S κ ℓ' :=
+  (inf_le_inf_left _ (dualAnnihilator_anti inf_le_left)).trans h
+
+/-- **Level 0 is forced onto the claim, relative to the cube words that fold to zero.** Under
+the public predicates `H0'`, `H1`, `H2` and `H3`, a disclosed functional that vanishes on the
+cube words that fold to zero is a multiple of the weights `ℓ'` plus a generator of level 1 on
+the folded words. The only hypothesis on `ℓ'` is that it vanishes on the cube.
+
+`Level0.forced` is stated for the cube tables that fold to zero, and the part of the functional
+that comes from level 1 vanishes on every word that folds to zero. `level0Forced_of_h` is the
+consequence for the functionals that vanish on the whole cube. The predicates are those of
+coverage without the folded message; nothing is added. -/
+theorem level0ForcedRel_of_h [CharP B 2] (S : Placement G) (κ : Coins B G)
     (ℓ' : Dual B (Words B G)) (hℓ : ℓ' ∈ (cubeWords S).dualAnnihilator) (h0 : H0' κ)
-    (h1 : H1 κ) (h2 : H2 S κ) (h3 : H3 κ) : Level0Forced S κ ℓ' := by
+    (h1 : H1 κ) (h2 : H2 S κ) (h3 : H3 κ) : Level0ForcedRel S κ ℓ' := by
   rintro φ ⟨hφ, hann⟩
   obtain ⟨u, hu, τ, hτ, rfl⟩ := mem_sup.mp (rowSpace_le κ ℓ' hφ)
   obtain ⟨ψ, hψ, rfl⟩ := hτ
-  -- The part from level 0 vanishes on the cube tables that the level folds to zero.
   have hlam : κ.pinScale • ℓ' ∈ (cube (cubeMid S) G.lanes₀).dualAnnihilator := by
     rw [← cubeWords_eq]
     exact smul_mem _ _ hℓ
+  -- The part from level 0 vanishes on the cube tables that the level folds to zero.
   have hu' : u ∈ (cube (cubeMid S) G.lanes₀ ⊓ ker (foldN (level₀ κ).x)).dualAnnihilator := by
     refine (mem_dualAnnihilator _).mpr fun y hy => ?_
     have hy1 : y ∈ cubeWords S := by
       rw [cubeWords_eq]
       exact hy.1
-    have h := (mem_dualAnnihilator _).mp hann y hy1
     have hy2 : fold₀ κ y = 0 := LinearMap.mem_ker.mp hy.2
+    have h := (mem_dualAnnihilator _).mp hann y ⟨hy1, LinearMap.mem_ker.mpr hy2⟩
     rwa [LinearMap.add_apply, LinearMap.dualMap_apply, hy2, map_zero, add_zero] at h
   have hforced := Level0.forced (cubeMid S) (rho₀ κ) (level₀ κ) (pinBatch κ) (κ.pinScale • ℓ')
     hlam h0.1 h1 h2 h3.2 (fun _ => trivial) ⟨hu, hu'⟩
@@ -267,12 +294,30 @@ theorem level0Forced_of_h [CharP B 2] (S : Placement G) (κ : Coins B G)
   rw [smul_smul]
   exact smul_mem _ _ (mem_span_singleton_self ℓ')
 
+/-- **Level 0 is forced onto the claim (the note's Lemma L with its peeling).** Under the
+public predicates `H0'`, `H1`, `H2` and `H3`, a disclosed functional that vanishes on the cube
+is a multiple of the weights `ℓ'` plus a generator of level 1 on the folded words. The only
+hypothesis on `ℓ'` is that it vanishes on the cube. It is `level0ForcedRel_of_h` for the
+functionals that vanish on the whole cube. -/
+theorem level0Forced_of_h [CharP B 2] (S : Placement G) (κ : Coins B G)
+    (ℓ' : Dual B (Words B G)) (hℓ : ℓ' ∈ (cubeWords S).dualAnnihilator) (h0 : H0' κ)
+    (h1 : H1 κ) (h2 : H2 S κ) (h3 : H3 κ) : Level0Forced S κ ℓ' :=
+  (level0ForcedRel_of_h S κ ℓ' hℓ h0 h1 h2 h3).level0Forced
+
 /-- `level0Forced_of_h` for the extended weights of a data layout, which vanish on the cube. So
 the step at level 0 does not depend on the query weights `ℓ`. -/
 theorem level0Forced_extend [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
     (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B)) (h0 : H0' κ) (h1 : H1 κ)
     (h2 : H2 S κ) (h3 : H3 κ) : Level0Forced S κ (D.extend ℓ) :=
   level0Forced_of_h S κ _
+    ((mem_dualAnnihilator _).mpr fun _ hv => D.extend_apply_of_mem_cubeWords ℓ hv) h0 h1 h2 h3
+
+/-- `level0ForcedRel_of_h` for the extended weights of a data layout, which vanish on the cube.
+So the condition does not depend on the query weights `ℓ`. -/
+theorem level0ForcedRel_extend [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
+    (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B)) (h0 : H0' κ) (h1 : H1 κ)
+    (h2 : H2 S κ) (h3 : H3 κ) : Level0ForcedRel S κ (D.extend ℓ) :=
+  level0ForcedRel_of_h S κ _
     ((mem_dualAnnihilator _).mpr fun _ hv => D.extend_apply_of_mem_cubeWords ℓ hv) h0 h1 h2 h3
 
 end PQZcash.Hinoki.ZK.LayoutS

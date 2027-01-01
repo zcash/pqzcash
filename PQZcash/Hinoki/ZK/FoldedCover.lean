@@ -25,16 +25,17 @@ authorization is such a key (`Release.keySwitchS_blockBlocks`).
 
 ## The condition on level 0
 
-`LayoutS.Level0ForcedRel` is the condition: a disclosed functional that vanishes on the cube
-words **that fold to zero** is a multiple of the extended weights plus a functional of the
-folded words. The note calls it (G0) in rank form. It implies `LayoutS.Level0Forced`, which asks
-the same of the functionals that vanish on the whole cube (`Level0ForcedRel.level0Forced`).
+`LayoutS.Level0ForcedRel` (`GoodS.lean`) is the condition: a disclosed functional that vanishes
+on the cube words **that fold to zero** is a multiple of the extended weights plus a functional
+of the folded words. The note calls it (G0) in rank form. It implies `LayoutS.Level0Forced`,
+which asks the same of the functionals that vanish on the whole cube
+(`Level0ForcedRel.level0Forced`).
 
 It holds under the same four public predicates `H0'`, `H1`, `H2`, `H3` of `GoodS.lean`
-(`level0ForcedRel_of_h`). `Level0.forced` is already stated for the cube tables that fold to
-zero, so the proof is that of `LayoutS.level0Forced_of_h` with the weaker premise carried
-through. No new condition on the coins is needed, and the bound on the failure of the test of
-level 0 (`Check/LanePads.lean`) is the bound for folded coverage (`Check/FoldedCover.lean`).
+(`LayoutS.level0ForcedRel_of_h`): `Level0.forced` is stated for the cube tables that fold to
+zero, and `LayoutS.level0Forced_of_h` is now its consequence. No new condition on the coins is
+needed, and the bound on the failure of the test of level 0 (`Check/LanePads.lean`) is the
+bound for folded coverage (`Check/FoldedCover.lean`).
 
 ## Results
 
@@ -53,10 +54,13 @@ For `S.blockBlocks = 0`:
   `bareColumns_law_eq` (from `GoodS₀`; `bareColumns_law_eq_of_covers` from coverage) for the
   view with every column of the second tree, as the column code
   `CompactS.ColumnCode.column₁` computes them from the folded message.
-
 * `fold₀_comp_P_surjective`, `bareColumn_value_prob_le`, `bareColumn_pair_prob_le`: with
   nothing conditioned on, a column of the second tree is uniform: it has a fixed value, and
   two columns are equal, with probability at most `|B| ^ -(2 ^ lanes₁)`.
+
+`exists_pads_folded`, `coversS_lanePads_with`, `foldedView_law_eq` and `bareColumns_law_eq` are
+named results: no proof of the library uses them. They state, at fixed coins, what the games of
+`FoldedHiding.lean` use through `coversS_folded`.
 
 ## What is not claimed
 
@@ -101,79 +105,6 @@ theorem Covers.map_uniform_eq [Fintype Pads] (h : Covers ℓ E P A) {D D' : Data
         rw [← PMF.map_comp, map_uniform_add_right]
 
 end Law
-
-namespace LayoutS
-
-open Submodule Fold Peel Level Disclosures
-
-variable {B : Type*} [Field B] {G : Geometry} {ι : Type*}
-
-/-! ## The condition on level 0, relative to the cube words that fold to zero -/
-
-/-- **The general-position condition on level 0 for folded coverage** ((G0) of
-`notes/second-tree-salt.md`, in rank form): a disclosed functional that vanishes on the cube
-words **that the folds of level 0 send to zero** is a multiple of the extended weights `ℓ'`
-plus a generator of level 1 on the folded words. It is `Level0Forced` with a weaker premise on
-the functional, so it is the stronger statement (`Level0ForcedRel.level0Forced`). The four
-public predicates of `GoodS.lean` imply it (`level0ForcedRel_of_h`). -/
-def Level0ForcedRel (S : Placement G) (κ : Coins B G) (ℓ' : Dual B (Words B G)) : Prop :=
-  rowSpace κ ℓ' ⊓ (cubeWords S ⊓ ker (fold₀ κ)).dualAnnihilator ≤
-    (Gen κ.column₁ κ.level₁ (weight₁ κ ℓ') (singles₁ κ)).map (fold₀ κ).dualMap ⊔ span B {ℓ'}
-
-/-- The relative condition implies `Level0Forced`: a functional that vanishes on the cube
-vanishes on the cube words that fold to zero. -/
-theorem Level0ForcedRel.level0Forced {S : Placement G} {κ : Coins B G}
-    {ℓ' : Dual B (Words B G)} (h : Level0ForcedRel S κ ℓ') : Level0Forced S κ ℓ' :=
-  (inf_le_inf_left _ (dualAnnihilator_anti inf_le_left)).trans h
-
-/-- **Level 0 is forced onto the claim, relative to the cube words that fold to zero.** Under
-the public predicates `H0'`, `H1`, `H2` and `H3`, a disclosed functional that vanishes on the
-cube words that fold to zero is a multiple of the weights `ℓ'` plus a generator of level 1 on
-the folded words. The only hypothesis on `ℓ'` is that it vanishes on the cube.
-
-This is `level0Forced_of_h` with the weaker premise on the functional. The proof is the same:
-`Level0.forced` is stated for the cube tables that fold to zero, and the part of the functional
-that comes from level 1 vanishes on every word that folds to zero. The predicates are those of
-coverage without the folded message; nothing is added. -/
-theorem level0ForcedRel_of_h [CharP B 2] (S : Placement G) (κ : Coins B G)
-    (ℓ' : Dual B (Words B G)) (hℓ : ℓ' ∈ (cubeWords S).dualAnnihilator) (h0 : H0' κ)
-    (h1 : H1 κ) (h2 : H2 S κ) (h3 : H3 κ) : Level0ForcedRel S κ ℓ' := by
-  rintro φ ⟨hφ, hann⟩
-  obtain ⟨u, hu, τ, hτ, rfl⟩ := mem_sup.mp (rowSpace_le κ ℓ' hφ)
-  obtain ⟨ψ, hψ, rfl⟩ := hτ
-  have hlam : κ.pinScale • ℓ' ∈ (cube (cubeMid S) G.lanes₀).dualAnnihilator := by
-    rw [← cubeWords_eq]
-    exact smul_mem _ _ hℓ
-  -- The part from level 0 vanishes on the cube tables that the level folds to zero.
-  have hu' : u ∈ (cube (cubeMid S) G.lanes₀ ⊓ ker (foldN (level₀ κ).x)).dualAnnihilator := by
-    refine (mem_dualAnnihilator _).mpr fun y hy => ?_
-    have hy1 : y ∈ cubeWords S := by
-      rw [cubeWords_eq]
-      exact hy.1
-    have hy2 : fold₀ κ y = 0 := LinearMap.mem_ker.mp hy.2
-    have h := (mem_dualAnnihilator _).mp hann y ⟨hy1, LinearMap.mem_ker.mpr hy2⟩
-    rwa [LinearMap.add_apply, LinearMap.dualMap_apply, hy2, map_zero, add_zero] at h
-  have hforced := Level0.forced (cubeMid S) (rho₀ κ) (level₀ κ) (pinBatch κ) (κ.pinScale • ℓ')
-    hlam h0.1 h1 h2 h3.2 (fun _ => trivial) ⟨hu, hu'⟩
-  obtain ⟨v, hv, w, hw, rfl⟩ := mem_sup.mp hforced
-  obtain ⟨χ, hχ, rfl⟩ := hv
-  obtain ⟨a, rfl⟩ := mem_span_singleton.mp hw
-  have hχ' := out_le_Gen κ ℓ' h3.1 h0.2 hχ
-  rw [add_right_comm]
-  refine add_mem (mem_sup_left (add_mem (mem_map_of_mem hχ') (mem_map_of_mem hψ)))
-    (mem_sup_right ?_)
-  rw [smul_smul]
-  exact smul_mem _ _ (mem_span_singleton_self ℓ')
-
-/-- `level0ForcedRel_of_h` for the extended weights of a data layout, which vanish on the cube.
-So the condition does not depend on the query weights `ℓ`. -/
-theorem level0ForcedRel_extend [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
-    (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B)) (h0 : H0' κ) (h1 : H1 κ)
-    (h2 : H2 S κ) (h3 : H3 κ) : Level0ForcedRel S κ (D.extend ℓ) :=
-  level0ForcedRel_of_h S κ _
-    ((mem_dualAnnihilator _).mpr fun _ hv => D.extend_apply_of_mem_cubeWords ℓ hv) h0 h1 h2 h3
-
-end LayoutS
 
 namespace LanePads
 
