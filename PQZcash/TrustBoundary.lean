@@ -145,6 +145,9 @@ public import PQZcash.Hinoki.ZK.Check.LanePads
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
+public import PQZcash.Hinoki.ZK.StepListOpening
+public import PQZcash.Hinoki.ZK.TemporaryTable
+public import PQZcash.Hinoki.ZK.TemporaryProducts
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKWide
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
@@ -723,6 +726,90 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_geometry
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment2_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment5_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_pad_count
+-- Any step list with the compact opening, and the step list with layers of temporary products
+-- (`StepListOpening.lean`, `TemporaryTable.lean`, `TemporaryProducts.lean`). The `StepList`
+-- theorems are the Recovery capstones with the list, the replay and the index of the committed
+-- vector as parameters: `Schedule.Honest` for the list and the unit word of the query are
+-- hypotheses, and the two `…_of_stepList` theorems recover the Recovery statements from them.
+-- `Temporary.schedule` adds the steps of the layers of temporary products that the two payment
+-- keys of common `a71b2fe4` use (one layer of 22 rounds each, measured). Its order and kinds are
+-- read from the Rust. `Temporary.Obligations` (with the final claim) and `hunit` are proved for
+-- no model: there is no replay and no prover model with layers, and no game at a payment key.
+-- `TemporaryTable.lean` is algebra of clear values and of the verifier's forms for one level
+-- (`TempLevel.layer`, `level_masked`) and for all levels (`projection_all`). It is composed along
+-- no run.
+-- StepListOpening.lean
+assert_computable PQZcash.Hinoki.ZK.StepList.FinalPub
+assert_computable PQZcash.Hinoki.ZK.StepList.AttemptView
+assert_computable PQZcash.Hinoki.ZK.StepList.AttemptCoins
+assert_computable PQZcash.Hinoki.ZK.StepList.opening +choice
+assert_axioms PQZcash.Hinoki.ZK.StepList.attemptLaw
+assert_axioms PQZcash.Hinoki.ZK.StepList.publishedLaw
+assert_axioms PQZcash.Hinoki.ZK.StepList.attemptSimulator
+assert_axioms PQZcash.Hinoki.ZK.StepList.retrySimulator
+assert_axioms PQZcash.Hinoki.ZK.StepList.lateChecked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lateChecked_pruned_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.successOnly_pruned_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.opening_successOnly_checked_hvzk_capstone
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.recovery_compact_successOnly_pruned_hvzk_capstone_of_stepList
+assert_axioms PQZcash.Hinoki.ZK.Recovery.opening_successOnly_checked_hvzk_capstone_of_stepList
+-- TemporaryTable.lean
+assert_computable PQZcash.Hinoki.ZK.Checks.honestRounds +choice
+assert_axioms PQZcash.Hinoki.ZK.Checks.cubeSum_zero
+assert_axioms PQZcash.Hinoki.ZK.Checks.runOpening_honestRounds
+assert_computable PQZcash.Hinoki.ZK.Checks.TempLevel.value +choice
+assert_computable PQZcash.Hinoki.ZK.Checks.TempLevel.extend +choice
+assert_computable PQZcash.Hinoki.ZK.Checks.TempLevel.weights
+assert_computable PQZcash.Hinoki.ZK.Checks.TempLevel.leftTable +choice
+assert_computable PQZcash.Hinoki.ZK.Checks.TempLevel.rightTable +choice
+assert_computable PQZcash.Hinoki.ZK.Checks.TempLevel.project +choice
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.extend_of_lt
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.extend_add
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.eval_extend
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.sum_count
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.cubeSum_tables
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.layer
+assert_computable PQZcash.Hinoki.ZK.Checks.layerChild
+assert_computable PQZcash.Hinoki.ZK.Checks.layerJoin
+assert_computable PQZcash.Hinoki.ZK.Checks.readRounds
+assert_axioms PQZcash.Hinoki.ZK.Checks.eval_layerChild
+assert_axioms PQZcash.Hinoki.ZK.Checks.eval_layerJoin
+assert_axioms PQZcash.Hinoki.ZK.Checks.eval_readRounds
+assert_axioms PQZcash.Hinoki.ZK.Checks.level_masked
+assert_axioms PQZcash.Hinoki.ZK.Checks.TempLevel.layer_masked
+assert_computable PQZcash.Hinoki.ZK.Checks.LevelRun
+assert_computable PQZcash.Hinoki.ZK.Checks.extendAll +choice
+assert_computable PQZcash.Hinoki.ZK.Checks.projectAll +choice
+assert_computable PQZcash.Hinoki.ZK.Checks.terminals +choice
+assert_axioms PQZcash.Hinoki.ZK.Checks.extendAll_nil
+assert_axioms PQZcash.Hinoki.ZK.Checks.projectAll_nil
+assert_axioms PQZcash.Hinoki.ZK.Checks.terminals_nil
+assert_axioms PQZcash.Hinoki.ZK.Checks.projection_all
+assert_axioms PQZcash.Hinoki.ZK.Checks.Circuit.projection_temporary
+-- TemporaryProducts.lean
+assert_computable PQZcash.Hinoki.ZK.Temporary.kind
+assert_computable PQZcash.Hinoki.ZK.Temporary.layerSteps
+assert_computable PQZcash.Hinoki.ZK.Temporary.layersSteps
+assert_computable PQZcash.Hinoki.ZK.Temporary.gateSteps
+assert_computable PQZcash.Hinoki.ZK.Temporary.closingSteps
+assert_axioms PQZcash.Hinoki.ZK.Temporary.ringSwitchSteps_eq
+assert_computable PQZcash.Hinoki.ZK.Temporary.ringSwitchSteps
+assert_computable PQZcash.Hinoki.ZK.Temporary.schedule
+assert_axioms PQZcash.Hinoki.ZK.Temporary.kind_base_nil
+assert_axioms PQZcash.Hinoki.ZK.Temporary.kind_base
+assert_axioms PQZcash.Hinoki.ZK.Temporary.schedule_nil
+assert_axioms PQZcash.Hinoki.ZK.Temporary.layerSteps_length
+assert_axioms PQZcash.Hinoki.ZK.Temporary.layersSteps_length
+assert_axioms PQZcash.Hinoki.ZK.Temporary.schedule_length
+assert_computable PQZcash.Hinoki.ZK.Temporary.layerWords
+assert_computable PQZcash.Hinoki.ZK.Temporary.extraWords
+assert_axioms PQZcash.Hinoki.ZK.Temporary.extraWords_nil
+assert_axioms PQZcash.Hinoki.ZK.Temporary.Obligations.honest
+assert_axioms PQZcash.Hinoki.ZK.Temporary.simulated
+assert_axioms PQZcash.Hinoki.ZK.Temporary.opening_successOnly_checked_hvzk_capstone
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
