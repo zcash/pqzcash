@@ -58,6 +58,7 @@ public import PQZcash.Hinoki.ZK.GoodProbDecoder
 public import PQZcash.Hinoki.ZK.GoodProbLevelRecovery
 public import PQZcash.Hinoki.ZK.JointView
 public import PQZcash.Hinoki.ZK.Mask
+public import PQZcash.Hinoki.ZK.InterpolatedProducts
 public import PQZcash.Hinoki.ZK.Novel
 public import PQZcash.Hinoki.ZK.NovelRows
 public import PQZcash.Hinoki.ZK.Prefix
@@ -2442,6 +2443,31 @@ assert_computable PQZcash.Hinoki.ZK.Triple.recover
 assert_computable PQZcash.Hinoki.ZK.Triple.simulate
 assert_computable PQZcash.Hinoki.ZK.Triple.advance
 assert_computable PQZcash.Hinoki.ZK.Triple.simStage
+
+-- Masked products checked together at one point of an interpolation
+-- (`InterpolatedProducts.lean`): groundwork for the variant of `zakura-core/common` pull
+-- request 1474, which no step list of the library has. The two evaluations at a point outside
+-- the nodes of the products are uniform whatever the factors of the products are
+-- (`map_uniform_valueAt_pair`), their view is that of an ordinary masked message
+-- (`evaluations_hvzk_capstone`, `stage_hvzk`), and the honest committed values of the product
+-- pass the check at every point (`valueAt_products`). NOT SHOWN HERE: soundness of the check;
+-- a kind of `Schedule.Kind` for this step, and with it any statement about a step list, a key
+-- or a profile; that the nodes and the rejected points of the Rust are those of the hypotheses.
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_eq_eval
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_eq_prod
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_ne_zero_iff
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_node
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_snoc
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_last_ne_zero
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_uniform_valueAt_snoc
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_uniform_valueAt_pair
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.scale_surjective
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.announce_eq
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.evaluations_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.stage_hvzk
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.low_injective
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.products_low
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_products
 
 -- Bounded integers masked by XOR (`Xor.lean`).
 assert_axioms PQZcash.Hinoki.ZK.Xor.stage_hvzk
