@@ -8,13 +8,11 @@ public import PQZcash.Hinoki.Common.Decode.Select
 /-!
 # Work of a first-level decode in a weighted arithmetic model
 
-The model charges for packed list decoding, basis conversion, row
-checks, joining and deduplication. It charges for dense interpolation by
-the actual matrix dimensions. A polynomial price covers the remaining
-backend work, including root finding and removing duplicate roots. The
-input to that polynomial includes both matrix dimensions. CompPoly proves
-functional correctness. Bounding the runtime of the backend for a
-particular implementation is a separate obligation.
+The model charges for dense interpolation by the actual matrix
+dimensions, for basis conversion and row checks, and for joining and
+deduplication. The remaining work of the packed decoder is parameterized
+by a polynomial here. `Decode.Backend` supplies a concrete meter for the
+root searches and proves the bound for that meter.
 
 The number of calls depends on the data. The instrumented program below
 uses the lengths of the decoded lists and the actual products at joins.
@@ -29,11 +27,13 @@ section Prices
 
 variable {R : Type} [CommSemiring R]
 
-/-- Matrix construction, dense elimination and the polynomial root stage.
+/-- Construction of the interpolation monomials, constraints and matrix.
 The multiplicity and degree are those of the executable selector. -/
+def matrixPrice (n m d r c : R) : R :=
+  (d + 1)^2 + n * (m + 1)^2 + r * c * (d + m + 1)^2
+
 def gsPrice (n m d r c extra : R) : R :=
-  (d + 1)^2 + n * (m + 1)^2 + r * c * (d + m + 1)^2 +
-    (r + c + 1)^3 + extra
+  matrixPrice n m d r c + (r + c + 1)^3 + extra
 
 /-- Testing a batch of messages with at most w lanes each. Include
 the coefficient dot products at every position and pairwise comparisons
@@ -64,16 +64,17 @@ end Prices
 def backendSize (s : Setting) : ℕ :=
   128 + s.code.positions + 2 ^ s.rank + m s + degree s + rows s + cols s
 
-/-- Work of the packed decoder on the actual received lane, through
-deduplication of the raw output. -/
-abbrev BackendWork := (s : Setting) → (Fin s.code.positions → F128) → ℕ
+/-- A packed decoder with a work counter. Keeping the results together
+lets the meter consume the actual candidates from the timed run. -/
+structure BackendWork where
+  run : (s : Setting) → (Fin s.code.positions → F128) → List Poly × ℕ
+  correct : ∀ s u, (run s u).1 = decode s u
 
-/-- The runtime hypothesis on the implementation of `decode`. It must
-hold uniformly over all received words, including words with no nearby
-message. CompPoly's correctness theorems alone do not establish it. -/
+/-- The cost bound must hold uniformly over every received lane, including
+lanes with no nearby polynomial. -/
 def BackendBound (work : BackendWork) (price : Polynomial ℕ) : Prop :=
   ∀ (s : Setting), s.Valid → 1 < 2 ^ s.rank → ∀ u,
-    work s u ≤ gsPrice s.code.positions (m s) (degree s) (rows s) (cols s)
+    (work.run s u).2 ≤ gsPrice s.code.positions (m s) (degree s) (rows s) (cols s)
       (price.eval (backendSize s))
 
 variable (work : BackendWork) (s : Setting) (u : s.Word)
@@ -83,19 +84,19 @@ def meter : ℕ → List Message × ℕ
   | 0 => ([[]], 0)
   | l + 1 =>
     let (left, cost) := meter l
-    let ps := decode s (fun i => u i l)
+    let (ps, laneCost) := work.run s (fun i => u i l)
     let bs := basis s
     let right := keep s 1 (fun i _ => u i l)
       (ps.map (coefficients bs (2 ^ s.rank)))
     let pairs := left.flatMap fun w => right.map (join s l w)
     (keep s (l+1) u pairs, cost + stepPrice s.code.positions (2 ^ s.rank)
-      (l+1) ps.length pairs.length (work s (fun i => u i l)))
+      (l+1) ps.length pairs.length laneCost)
 
 theorem meter_eq (K : ℕ) : (meter work s u K).1 = prefixes s u K := by
   induction K with
   | zero => rfl
   | succ l ih =>
-    simp only [meter, prefixes, column, ih]
+    simp only [meter, prefixes, column, ih, work.correct]
 
 theorem length_column (h : s.Valid) (l : ℕ) :
     (column s u l).length ≤ s.bound := length_keep s h _ _ _
@@ -137,14 +138,14 @@ theorem meter_bound (hb : BackendBound work price) (h : s.Valid) (hk : 1 < 2 ^ s
     have jc : ((prefixes s u l).flatMap fun w => (column s u l).map (join s l w)).length ≤
         (x^2 + 65536 + 1) * (x^2 + 65536) := (join_count s u h l).trans (by gcongr)
     rw [Nat.succ_mul]
-    simp only [meter, meter_eq]
+    simp only [meter, meter_eq, work.correct]
     refine Nat.add_le_add (ih (by omega)) ?_
     unfold column at jc
-    have backend : work s (fun i => u i l) ≤
+    have backend : (work.run s (fun i => u i l)).2 ≤
         gsPrice x (x^2 + 2) ((x^2 + 2) * x) (x * (x^2 + 3)^2)
           (((x^2 + 2) * x + 1)^2) (price.eval (backendLimit x)) := by
       apply (hb s h hk _).trans
-      unfold gsPrice
+      unfold gsPrice matrixPrice
       gcongr
     unfold perLane stepPrice batchPrice
     dsimp only

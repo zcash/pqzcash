@@ -1,6 +1,7 @@
 module
 
 public import PQZcash.Hinoki.Common.Concrete
+public import PQZcash.Hinoki.Common.Decode.Backend
 public import PQZcash.Hinoki.Common.Decode.Extraction
 
 @[expose] public section
@@ -8,9 +9,10 @@ public import PQZcash.Hinoki.Common.Decode.Extraction
 /-!
 # The metered extractor on the original S1 game
 
-Given the backend work hypothesis, the work bound holds on every outcome.
-Including an overrun of the model budget in the failure event therefore
-leaves the probability bound intact.
+The generic theorem takes a bound for the chosen backend. The final
+theorem discharges that premise for the metered packed decoder. Including
+an overrun of the arithmetic budget in the failure event leaves the
+probability bound intact.
 -/
 
 namespace PQZcash.Hinoki.Common.Decode
@@ -104,5 +106,35 @@ theorem measured_extract_prob_le {backend : BackendWork} {price : Polynomial ℕ
   · have le := measured_bound_of_budget hb hp hq budget run y.1.proof
     exact (not_lt_of_ge le over).elim
   · exact ⟨yes, by rwa [measured_eq backend y.2 y.1.proof hp] at no⟩
+
+/-- The fully instantiated extractor consumes the log produced by one
+run of the game and the proof bytes, given the prepared parameters. -/
+def straightLine := measured packedBackend
+
+theorem straightLine_eq {key : Key} {params : Parameters} (hp : parameters? key = some params)
+    (log : blake3.Log) (bytes : List UInt8) :
+    (straightLine params log bytes).1 = extract key log bytes :=
+  measured_eq packedBackend log bytes hp
+
+/-- Uniform arithmetic work bound on all inputs, including malformed proofs. -/
+theorem straightLine_bound {key : Key} {params : Parameters} (hp : parameters? key = some params)
+    (log : blake3.Log) (bytes : List UInt8) :
+    (straightLine params log bytes).2 ≤
+      (workPolynomial backendPrice).eval (inputSize params log bytes) :=
+  measured_bound backendPrice packedBackend log bytes packedBackend_bound hp
+
+/-- Same knowledge error and query budget as the S1 extraction theorem.
+All costs are those of the weighted arithmetic model with a prepared key. -/
+theorem straightLine_extract_prob_le {key : Key} {params : Parameters}
+    {A : Adversary} {bits queries : ℕ} {q : Blake3Oracle → ℕ}
+    (hp : parameters? key = some params)
+    (hc : checkKey key bits queries = true)
+    (hq : (game key A).QueryBound q) (budget : (∑ i, q i) ≤ queries) :
+    ((game key A).runRandom []).toOuterMeasure {y |
+      let out := straightLine params y.2 y.1.proof
+      (budgetPolynomial backendPrice).eval (budgetSize params queries y.2 y.1.proof) < out.2 ∨
+        (y.1.accepted = true ∧ ¬ ∃ msg, out.1 = some msg ∧ Satisfies key y.1.statement msg)} ≤
+      bound (1 / 2 ^ bits) :=
+  measured_extract_prob_le packedBackend_bound hp hc hq budget
 
 end PQZcash.Hinoki.Common.Decode

@@ -1,7 +1,7 @@
 module
 
-public import PQZcash.Hinoki.Common.Decode.Select
-meta import PQZcash.Hinoki.Common.Decode.Select
+public import PQZcash.Hinoki.Common.Decode.Backend
+meta import PQZcash.Hinoki.Common.Decode.Backend
 
 @[expose] public section
 
@@ -11,7 +11,8 @@ meta import PQZcash.Hinoki.Common.Decode.Select
 Run with `lake env lean --run PQZcash/Hinoki/Fixtures/Decoder.lean`.
 The word is at the exact threshold after replacing three of eight rows.
 This exercises the field-root backend and coefficient conversion on a
-small code, independently of proof generation.
+small code, independently of proof generation. Compare the metered
+decoder to the unmetered choice and check the arithmetic cost bound.
 -/
 
 open PQZcash.Fields PQZcash.Hinoki PQZcash.Hinoki.Beep PQZcash.Hinoki.Beep.Analysis
@@ -27,7 +28,7 @@ def received (i : Fin (Johnson.firstCode policy).positions) : List F128 :=
 
 end DecoderCheck
 
-open DecoderCheck
+open DecoderCheck Common.Decode
 
 def main : IO Unit := do
   let t := (setting policy .first).agreement
@@ -36,6 +37,16 @@ def main : IO Unit := do
   let values := evaluationsAt policy points input
   unless Common.Decode.select policy received points values == some input do
     throw (IO.userError "failed to recover the message")
-  unless Common.Decode.select policy received points (values.map (· + 1)) == none do
+  let s := setting policy .first
+  let (msgs, work) := meter packedBackend s (Setting.lanesOf received) s.code.lanes
+  let n := s.code.positions
+  let limit := s.code.lanes * perLane n (RR.rootLimit (backendLimit n))
+  unless 0 < work && work ≤ limit do
+    throw (IO.userError "decoded work outside the model bound")
+  let choose := fun vs => (msgs.filter (isCandidate policy received points vs)).argmax priority
+  unless choose values == some input do
+    throw (IO.userError "metered decoder disagrees")
+  unless choose (values.map (· + 1)) == none do
     throw (IO.userError "accepted inconsistent binding values")
+  IO.println s!"Charged {work} arithmetic work units."
   IO.println "Recovered both lanes with three row errors and rejected changed binding values."

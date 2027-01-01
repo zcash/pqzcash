@@ -73,7 +73,7 @@ noncomputable def workPolynomial : Polynomial ℕ :=
 theorem workPolynomial_eval (x : ℕ) :
     (workPolynomial price).eval x = envelope x (price.eval (backendLimit x)) := by
   simp [workPolynomial, envelope, readPrice, finishPrice, perLane, backendLimit,
-    stepPrice, batchPrice, gsPrice, eval_comp]
+    stepPrice, batchPrice, gsPrice, matrixPrice, eval_comp]
 
 variable (backend : BackendWork)
 

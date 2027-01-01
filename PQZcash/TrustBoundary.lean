@@ -999,6 +999,30 @@ assert_axioms PQZcash.Hinoki.Common.relation_of_run
 assert_axioms PQZcash.Hinoki.Common.relation_of_verify
 assert_computable PQZcash.Hinoki.Common.Decode.select +choice
 assert_computable PQZcash.Hinoki.Common.Decode.measured +choice
+assert_computable PQZcash.Hinoki.Common.Decode.straightLine +choice
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.substitute
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.weight_child
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.sum_mass
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.Fits.child_le
+assert_axioms PQZcash.Hinoki.Common.Decode.Split.refineOne_le
+assert_axioms PQZcash.Hinoki.Common.Decode.Split.stages_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.Split.candidates_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.Split.field_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.Split.field_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.level_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.walk_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.leaves_le
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.work_le
+assert_axioms PQZcash.Hinoki.Common.Decode.RR.search_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.Dense.witness_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.Dense.solve_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.Dense.solve_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.visits_le
+assert_axioms PQZcash.Hinoki.Common.Decode.timedLane_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.packedBackend_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.straightLine_eq
+assert_axioms PQZcash.Hinoki.Common.Decode.straightLine_bound
+assert_axioms PQZcash.Hinoki.Common.Decode.straightLine_extract_prob_le
 assert_axioms PQZcash.Hinoki.Common.Decode.trace_bit
 assert_axioms PQZcash.Hinoki.Common.Decode.recover
 assert_axioms PQZcash.Hinoki.Common.Decode.cert

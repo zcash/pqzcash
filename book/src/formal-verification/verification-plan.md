@@ -238,40 +238,60 @@ survives and that the decoder makes exactly the same choice as the exhaustive
 specification, even if the two evaluations admit several messages
 (`Common.Decode.select_eq`).
 
-`Common.Decode.measured_eq` proves that adding the work counter preserves the
-output on every proof and log for a prepared key. The model charges for parsing,
-reading the log, decoding, basis conversion, joining and checking candidates,
-binding evaluations and unmasking. It counts the actual list lengths at each
-join. `Common.Decode.measured_bound` gives a polynomial in the expanded code
-and layout sizes, proof length and log volume, including query input bytes.
+`Common.Decode.straightLine` returns the recovered message and the work charged
+to one run of the extractor. For a prepared verification key, `straightLine_eq`
+proves that the answer agrees with `Common.extract` on every proof and log,
+including malformed proofs. `straightLine_bound` proves a polynomial bound in
+the expanded code and layout sizes, proof length and log volume. The model
+charges for parsing, reading the log, decoding, basis conversion, joining and
+checking candidates, both binding evaluations and unmasking.
 
-`Common.Decode.measured_bound_of_budget` uses the same global query budget
-as the soundness theorem. With at most $Q$ oracle queries and maximum entry
-size $B$, the log volume is at most $QB$. Repeated queries reuse the same
-entry. The bound counts payload bytes and the bit length of block counters,
-so a long input costs more than a short one. `Common.Decode.measured_extract_prob_le`
-includes exceeding the resulting polynomial in the failure event and preserves
-the checked soundness bound.
+**Decoder costs.** `Common.Decode.packedBackend_bound` discharges the generic
+`BackendBound` hypothesis in this weighted arithmetic model. The proof accounts
+for work done before the decoder filters the candidates.
 
-The work theorem assumes `Common.Decode.BackendBound` for every received lane.
-The price includes dense interpolation and a polynomial allowance for the
-remaining backend work, including root finding and deduplication. CompPoly
-proves functional correctness. A runtime proof for that backend, key preparation
-and a translation from these arithmetic charges to machine steps remain open.
+- Dense interpolation uses the actual matrix dimensions, pivot count and free
+  column count. `Dense.solve_bound` bounds the elimination charge for $r$ rows
+  and $c$ columns by $(r+c+1)^3$.
+- In the Roth–Ruckenstein search, the decoder branches once per distinct field
+  root. The next equation's degree is at most the multiplicity of that root.
+  Counting a constant equation as one visit, the sum of child weights is at
+  most the parent weight (`RR.sum_mass`). For interpolation degree bound $D$
+  and message dimension $k>1$, `visits_le` bounds all visits, including failed
+  branches, by $(k+1)\max(1,\lfloor D/(k-1)\rfloor)$. The $X$ degree grows by
+  at most the $Y$ degree per step.
+- Shoup's field-root routine partitions factors by 128 binary trace coordinates.
+  At each split the two gcds are coprime and their product divides the parent.
+  For a nonconstant equation of degree $d$, the splitter performs at most
+  $128d$ factor refinements (`Split.field_bound`).
+
+`Common.Decode.straightLine_extract_prob_le` uses the soundness theorem's
+global query budget. With at most $Q$ queries and maximum log entry size $B$,
+the log volume is at most $QB$. Repeated queries reuse the same entry. The
+model counts payload bytes and the bit length of block counters. The checked
+probability bound covers either exceeding the polynomial work budget or
+accepting without extracting a satisfying message.
+
+The theorem covers online extraction with the expanded verification parameters
+available. It assigns arithmetic costs to primitive operations such as matrix
+entry construction and polynomial gcds. Key preparation and the cost of
+implementing those operations in machine instructions lie outside the model.
 
 The dense decoder is impractical at production sizes. `Fixtures/DecoderSizes.lean`
-checks the dimensions per lane without allocating the matrices.
+checks the dimensions and visit limits per lane without allocating the matrices.
 
-| S1 schedule | Multiplicity | Rows | Columns |
-|---|---:|---:|---:|
-| 2×2 JoinSplit | 820 | 88,240,291,840 | 88,253,885,850 |
-| 5×5 JoinSplit | 911 | 217,797,623,808 | 217,827,776,166 |
-| KeySwitch authorization | 257 | 271,589,376 | 271,859,244 |
-| KeySwitch validity or Orchard recovery | 911 | 217,797,623,808 | 217,827,776,166 |
+| S1 schedule | Multiplicity | Rows | Columns | Maximum search visits |
+|---|---:|---:|---:|---:|
+| 2×2 JoinSplit | 820 | 88,240,291,840 | 88,253,885,850 | 26,892,708 |
+| 5×5 JoinSplit | 911 | 217,797,623,808 | 217,827,776,166 | 59,743,356 |
+| KeySwitch authorization | 257 | 271,589,376 | 271,859,244 | 528,903 |
+| KeySwitch validity or Orchard recovery | 911 | 217,797,623,808 | 217,827,776,166 | 59,743,356 |
 
-Run `lake env lean --run PQZcash/Hinoki/Fixtures/Decoder.lean` to check a
-small two-lane code. It recovers the message with five of eight rows correct
-and rejects altered binding values.
+Run `lake env lean --run PQZcash/Hinoki/Fixtures/Decoder.lean` to compare
+metered and unmetered decoding with five of eight rows correct and check
+rejection of altered binding values. Run
+`lake env lean --run PQZcash/Hinoki/Fixtures/DecoderBranches.lean` to check
+the visit counts for a repeated root and a dead branch.
 
 **Transcript bytes.** `Common.Wire.input_inj` recovers the domain, complete
 entries and pending sample length from an S1 hash input with valid lengths.

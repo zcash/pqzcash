@@ -67,10 +67,18 @@ def traceContext : SmallPrimeTraceContext F128 where
     have h : i < (dualBasis (· * ·)).size := by rw [Dual.isDual_dualBasis.size]; exact hi
     simp [Array.getD, h]
 
-def roots : FieldRootContext F128 :=
+def shoupRoots : FieldRootContext F128 :=
   finiteFieldRootContext F128 traceContext.toFiniteFieldContext
     (shoupLinearFactorProductSplitter traceContext)
     (fun hp => finiteFieldRootProduct_shoupSplitterInput traceContext hp)
+
+/-- Branch only once per field root. The field-root interface guarantees
+membership but allows duplicates. Repeating a residual subtree for each
+occurrence would invalidate the multiplicity accounting. -/
+def roots : FieldRootContext F128 where
+  rootsInField p := (shoupRoots.rootsInField p).toList.dedup.toArray
+  sound p a h := shoupRoots.sound p a (by simpa using h)
+  complete p a hp he := by simpa using shoupRoots.complete p a hp he
 
 def context : GSFilteredCoreContext F128 :=
   filteredCoreContextOfInterpRootContexts (denseInterpContext F128)
