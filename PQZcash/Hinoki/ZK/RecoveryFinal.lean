@@ -444,7 +444,7 @@ the Rust for the items on the schedule and on the transcript.
   policy. The formulas are a transcription.
 * The binding points are two header samples of the first chain of the model, after the
   `R₀.nh` samples of the header reading. In the Rust they are the only samples of a separate
-  transcript with the domain `"Halo2 BEEP witness binding v1"`, which absorbs the root, the
+  transcript with the domain `"Halo2 BEEP witness binding v2"`, which absorbs the root, the
   frame, the number of words and a seed (`pcs/beep/mod.rs:243-254`; in the precomputed order,
   proposed on a local branch of the Rust, the items that the key fixes come before the root),
   and which the Rust runs a second time inside the opening. The points are uniform in both; the

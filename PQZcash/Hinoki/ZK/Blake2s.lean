@@ -250,13 +250,18 @@ inductive Blake2sCall
   deriving DecidableEq
 
 /-- The label that Hinoki gives `suite::domain` for a context, and none for the two calls of a
-stream. -/
+stream. The labels of the five chains are those of the Rust at common `2b8f971e4`
+(`transcript/mod.rs:39`, `pcs/mod.rs:35-36`, `pcs/beep/mod.rs:43-44`), and those of the two
+searches are `SUMCHECK_WORK_DOMAIN` and `WORK_DOMAIN` (`transcript/mod.rs:22`, `:26`). The
+theorems read a label through `label_injective` and `length_label_lt` alone. The earlier
+BLAKE3 model (`Hinoki/Blake3.lean`) keeps a table of its own and is not compared with the
+Rust. -/
 def Context.label : Context → Option String
   | circuitProof => some "Halo2 BitZ circuit proof v1"
-  | fp64Reduction => some "Halo2 BitZ Akita reduction v1"
-  | ringSwitch => some "Halo2 BitZ ring switch v1"
-  | opening => some "Halo2 BEEP opening v1"
-  | witnessBinding => some "Halo2 BEEP witness binding v1"
+  | fp64Reduction => some "Halo2 BitZ reduction v2"
+  | ringSwitch => some "Halo2 BitZ ring switch v2"
+  | opening => some "Halo2 BEEP opening v2"
+  | witnessBinding => some "Halo2 BEEP witness binding v2"
   | circuitWork => some "zcash/halo2-blake2s-bitz/work/v1"
   | openingWork => some "Halo2 BitZ opening proof of work v1"
   | streamRoot => none

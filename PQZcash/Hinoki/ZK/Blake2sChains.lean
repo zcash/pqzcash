@@ -16,8 +16,10 @@ rule. `WorkChains.lean` builds a layout with several chains from them.
 ## The five chains of the Rust, in the order of the prover
 
 The first tree is committed before any chain exists (`proof/prover.rs:59`, `pcs/mod.rs:267`).
+The labels are those of common `2b8f971e4` (`pcs/mod.rs:35-36`, `pcs/beep/mod.rs:43-44`). The
+line numbers of this list are those of the earlier revision at which it was read.
 
-1. witness binding, "Halo2 BEEP witness binding v1" (`pcs/beep/mod.rs:251`, run at
+1. witness binding, "Halo2 BEEP witness binding v2" (`pcs/beep/mod.rs:251`, run at
    `proof/prover.rs:62` through `pcs/mod.rs:285`, `pcs/beep/mod.rs:267-268`): absorbs the first
    root (`:244`), the policy frame (`:245`), the number of data words (`:246`) and the masking
    seed (`:247`), then samples the binding points (`:253`). This is the order of upstream
@@ -33,14 +35,14 @@ The first tree is committed before any chain exists (`proof/prover.rs:59`, `pcs/
    absorbs its occupied words, as 8 bytes, right after the frame, here and in the exchange of
    chains 3 and 4; a seeded key absorbs the frame alone. It ends by sampling a context of 32
    bytes (`proof/prover.rs:99-100`).
-3. reduction, "Halo2 BitZ Akita reduction v1" (`pcs/mod.rs:33`, `:360`), through `exchange`
+3. reduction, "Halo2 BitZ reduction v2" (`pcs/mod.rs:33`, `:360`), through `exchange`
    (`pcs/mod.rs:333-345`): absorbs that context (`:335`), the first root (`:336`), the binding
    (`:337`), frames and tags (`:338-344`).
-4. ring switch, "Halo2 BitZ ring switch v1" (`pcs/mod.rs:373`), through the same `exchange`:
+4. ring switch, "Halo2 BitZ ring switch v2" (`pcs/mod.rs:373`), through the same `exchange`:
    the same context, the first root, the binding, frames and tags, then the bytes of the
    reduction proof (`:374`). It ends by sampling a second context of 32 bytes (`:393`,
    `:589-593`).
-5. opening, "Halo2 BEEP opening v1" (`pcs/beep/mod.rs:574`): absorbs the first root, the frame,
+5. opening, "Halo2 BEEP opening v2" (`pcs/beep/mod.rs:574`): absorbs the first root, the frame,
    the number of data words and the masking seed (`:764`, `:244-247`), the binding evaluations
    (`:765`), the second context (`:766`), the weights (`:767`) and the target (`:768`). The second
    root (`:885`), the first opening (`:918-926`) and all later rounds are in this chain.
