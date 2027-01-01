@@ -79,6 +79,19 @@ and an attempt reads fewer blocks; the number is rounded to the same power of tw
 * The sites `keySwitchKeyUpperSites` are a table of the model. `LayoutReplay.lean` compares the
   layout built from them with captures of the Rust, by kinds and lengths.
 * Everything that `key_rom_successOnly_finite_security` lists as idealized.
+
+## For any entries of the first opening
+
+A declaration of this file with `Enc` in its name is the declaration of the name without it for any
+entries `enc` that the first opening adds to the transcript, a function of the opening without its
+salts (`WorkChainLayout.plainRulesEnc`). The declaration without `Enc` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; a theorem without `Enc`
+is proved from the general one, and its statement is as it was. The Rust absorbs the opened rows as
+one string and the siblings as one, which is `rustOpeningEntries`. The general forms claim what the
+others claim and no more: nothing says which entries the prover of the Rust absorbs, no lemma
+relates two choices of entries, and at `rustOpeningEntries` the other listed differences from the
+transcript of the Rust stay. Only the statements of the key switch authorization in the order of the
+Rust, and the generic statements under them, have this form.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -127,6 +140,9 @@ theorem keyFirstChains_valid {G : Geometry} {K₀ K₁ k a₁ a₂ a₃ : ℕ} {
 
 section Generic
 
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
+
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
   {header : Stmt → HC → Hd} (R₀ : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2)
@@ -148,6 +164,29 @@ local notation "𝔏" => keyFirstChains G K₀ K₁ T cap bb R₀.nh stmt head h
 
 variable [chk : PublicCheck S] in
 /-- **The real game at a key opening, with the message before the search and the round
+challenge of the Pallas gate read from 16 bytes.** `keyPlainEncRealGameAtChk` at the codes
+`upperCnt`, `upperDec` of `upperDecoder`, the layout `keyFirstChains` and the rounds `firstAt`
+of its schedules: the prover sends the message before a block of the game at the round after
+the block before, and the transcript absorbs there what the framers give of it. The first tree
+has no salts, as in `keyPlainRealGame`. The check is that of a `PublicCheck`; the pruned check
+is the instance `PublicCheck.pruned`. The definition claims nothing: that this is the game of
+the Rust is not shown (module docstring).
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keyFirstUpperRealGameChk` is the case `plainOpeningEntries`: the two unfold to
+the same term. The definition claims nothing. -/
+noncomputable def keyFirstUpperEncRealGameChk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keyPlainEncRealGameAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+      upperCnt
+    (upperDec fq2) 𝔏 (firstAt (𝔏).st₁.steps) (firstAt (𝔏).st₂.steps) (firstAt (𝔏).st₃.steps) Cm
+    M₀ Sat x w c pre post
+
+variable [chk : PublicCheck S] in
+/-- **The real game at a key opening, with the message before the search and the round
 challenge of the Pallas gate read from 16 bytes.** `keyPlainRealGameAtChk` at the codes
 `upperCnt`, `upperDec` of `upperDecoder`, the layout `keyFirstChains` and the rounds `firstAt`
 of its schedules: the prover sends the message before a block of the game at the round after
@@ -166,6 +205,20 @@ noncomputable def keyFirstUpperRealGameChk (Cm : Committed p P.witnessWords Fp F
 
 variable [chk : PublicCheck S] in
 /-- **The simulated game at a key opening, with the message before the search and the short
+round challenge.** `keyPlainEncSimGameAtChk` at the parameters of `keyFirstUpperEncRealGameChk`.
+Neither a witness, nor a relation, nor the source of the tables is an argument.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keyFirstUpperSimGameChk` is the case `plainOpeningEntries`: the two unfold to
+the same term. The definition claims nothing. -/
+noncomputable def keyFirstUpperEncSimGameChk (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keyPlainEncSimGameAtChk enc (P := P) R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+    upperCnt (upperDec fq2) 𝔏 (firstAt (𝔏).st₁.steps) (firstAt (𝔏).st₂.steps)
+    (firstAt (𝔏).st₃.steps) x c pre post
+
+variable [chk : PublicCheck S] in
+/-- **The simulated game at a key opening, with the message before the search and the short
 round challenge.** `keyPlainSimGameAtChk` at the parameters of `keyFirstUpperRealGameChk`.
 Neither a witness, nor a relation, nor the source of the tables is an argument. -/
 noncomputable def keyFirstUpperSimGameChk (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
@@ -173,6 +226,77 @@ noncomputable def keyFirstUpperSimGameChk (x : Stmt) (c : ℕ) (pre : Blake2sCom
   keyPlainSimGameAtChk (P := P) R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
     upperCnt (upperDec fq2) 𝔏 (firstAt (𝔏).st₁.steps) (firstAt (𝔏).st₂.steps)
     (firstAt (𝔏).st₃.steps) x c pre post
+
+variable [chk : PublicCheck S] in
+include henc in
+/-- **Zero knowledge of the designed prover in the random-oracle model at a key opening, with
+the message before the search and the round challenge of the Pallas gate read from 16 bytes,
+for every geometry.** `keyFirstUpperEncRealGameChk` and `keyFirstUpperEncSimGameChk` give every
+event probabilities that differ by at most `c * X * (A + 8 * Tt) / 2 ^ 256`, with
+`X = Q₁ + Q₃ + c * (Tt + M)`: the statement and the closed form of
+`key_rom_successOnly_chk_finite_security`. `Tt` bounds the blocks of an attempt through
+`keyBlocks` at the samples of the step list for `upperCnt` (`hTt`), which are fewer than for
+`rustCnt` by the rounds of the gate.
+
+It is `key_enc_rom_successOnlyAt_chk_finite_security` at `upperCnt`, `upperDec`, `keyFirstChains`
+and `firstAt`. Conditional on `hf₁`, `hf₂`, `hf₃`, the framers are short; on `TF`, at the laws
+of `upperDecoder`; on `hT`, the sizes of the sites at `upperCnt`; and on the other hypotheses
+of `key_rom_successOnly_finite_security`, without `hframe`. Not claimed: see the module
+docstring.
+
+This is the statement of `key_firstUpper_rom_successOnly_chk_finite_security` for any entries `enc`
+that the first opening adds to the transcript: a function of the opening without its salts whose
+strings are short (`henc`). `key_firstUpper_rom_successOnly_chk_finite_security` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem key_firstUpperEnc_rom_successOnly_chk_finite_security
+    (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (L : LeafRoom G S) (h128 : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
+    (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k)
+    (hg : ((2 ^ h₁ : ℕ) : ℝ≥0∞) * (2 ^ (G.pins + G.deep₀ k₀) *
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)) ≤ ((2 : ℝ≥0∞) ^ 256)⁻¹)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header G.pins))
+      (upperDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ p).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hq : 0 < G.queries₁) (hser : ∀ msg, (ser msg).length < 2 ^ 64)
+    (hserO : ∀ msg, (serO msg).length < 2 ^ 64) {a₁ a₂ a₃ nc : ℕ} {cbits : List ℕ}
+    (hO : OpenSized G K₀ K₁ k a₁ a₂ a₃)
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hbb : ∀ i, bb i < 2 ^ 32) (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64)
+    (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64) {Tt : ℕ}
+    (hTt : keyBlocks cbits.length nc (2 * G.lanes₀ + 2 * G.lanes₁ + 4) cap bb
+      (R₀.nh + G.pins + nRounds (kind p) upperCnt (schedule p) + a₁ + a₂ + a₃) ≤ Tt)
+    (hsize : Tt ≤ 2 ^ 64) {H M A : ℕ} (hh₁ : h₁ ≤ H) (hh₂ : h₂ ≤ H)
+    (hM : 2 * (2 ^ h₁ + 2 ^ h₂) ≤ M) (hA : 9 * (2 ^ h₁ + 2 ^ h₂) + 21 ≤ A)
+    {x : Stmt} {w : Wit} (hw : Sat x w) (c Q₁ Q₃ : ℕ) {q₁ q₃ : Blake2sOracle → ℕ}
+    {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ Q₁) (hQ₃ : ∀ j, q₃ j ≤ Q₃)
+    (hX : 2 ^ H * (2 * (Q₁ + Q₃ + c * (Tt + M))) ≤ 2 ^ 256) :
+    EventClose
+      (keyFirstUpperEncRealGameChk enc R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+          Src
+        T cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Cm M₀ Sat x w c pre post)
+      (keyFirstUpperEncSimGameChk enc R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+          T
+        cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x c pre post)
+      (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
+  have hN := (key_blocks_le_of_sized R₀ k K₀ K₁ T cap bb stmt head hdr hdrO₁ hdrO₂
+    (fun a => [a]) hO hT).trans hTt
+  exact key_enc_rom_successOnlyAt_chk_finite_security enc henc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv
+      paths₁
+    paths₂ ser serO Src upperCnt (upperDec fq2) 𝔏 _ _ _
+    (keyFirstChains_valid cap R₀.nh hf₁ hf₂ hf₃ hT.good hO hbb hstmt hhead hhdr hhdrO₁ hhdrO₂)
+    (firstAt_laws _) (firstAt_laws _) (firstAt_laws _) L h128 k₀ hk₀ hkw hg Cm M₀ Sat TF hall₀
+    hq hser hserO hN hsize hh₁ hh₂ hM hA hw c Q₁ Q₃ hpre hpost hQ₁ hQ₃ hX
 
 variable [chk : PublicCheck S] in
 /-- **Zero knowledge of the designed prover in the random-oracle model at a key opening, with
@@ -226,19 +350,18 @@ theorem key_firstUpper_rom_successOnly_chk_finite_security
       (keyFirstUpperSimGameChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO T
         cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
-  have hN := (key_blocks_le_of_sized R₀ k K₀ K₁ T cap bb stmt head hdr hdrO₁ hdrO₂
-    (fun a => [a]) hO hT).trans hTt
-  exact key_rom_successOnlyAt_chk_finite_security R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁
-    paths₂ ser serO Src upperCnt (upperDec fq2) 𝔏 _ _ _
-    (keyFirstChains_valid cap R₀.nh hf₁ hf₂ hf₃ hT.good hO hbb hstmt hhead hhdr hhdrO₁ hhdrO₂)
-    (firstAt_laws _) (firstAt_laws _) (firstAt_laws _) L h128 k₀ hk₀ hkw hg Cm M₀ Sat TF hall₀
-    hq hser hserO hN hsize hh₁ hh₂ hM hA hw c Q₁ Q₃ hpre hpost hQ₁ hQ₃ hX
+  apply key_firstUpperEnc_rom_successOnly_chk_finite_security
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end Generic
 
 /-! ## The key switch -/
 
 section KeySwitch
+
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
 
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {header : Stmt → HC → Hd}
@@ -258,6 +381,27 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The real game at the key switch, with the message before the search and the short round
+challenge.** `keyFirstUpperEncRealGameChk` at the parameters of `keySwitchRealGameChk`:
+`Geometry.keySwitch`, the placement `keySwitchS`, the layout `keySwitchLayout`, the pivots
+`keySwitchPiv`, trees of `2 ^ 13` columns, the caps `128` and the bits `keySwitchBits`. The
+sites `T` of the step list are a parameter.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keySwitchFirstUpperRealGameChk` is the case `plainOpeningEntries`: the two
+unfold to the same term. The definition claims nothing. -/
+noncomputable def keySwitchFirstUpperEncRealGameChk (hwords : dataWords p P.witnessWords ≤ 3712)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keyFirstUpperEncRealGameChk enc R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le
+      keySwitch_queries₁_le
+    Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv paths₁ paths₂ ser serO Src T 128
+    keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Cm M₀ Sat x w c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- **The real game at the key switch, with the message before the search and the short round
 challenge.** `keyFirstUpperRealGameChk` at the parameters of `keySwitchRealGameChk`:
 `Geometry.keySwitch`, the placement `keySwitchS`, the layout `keySwitchLayout`, the pivots
 `keySwitchPiv`, trees of `2 ^ 13` columns, the caps `128` and the bits `keySwitchBits`. The
@@ -274,6 +418,22 @@ noncomputable def keySwitchFirstUpperRealGameChk (hwords : dataWords p P.witness
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The simulated game at the key switch, with the message before the search and the short
+round challenge.** `keyFirstUpperEncSimGameChk` at the parameters of
+`keySwitchFirstUpperEncRealGameChk`. Neither a witness nor a relation is an argument.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keySwitchFirstUpperSimGameChk` is the case `plainOpeningEntries`: the two unfold
+to the same term. The definition claims nothing. -/
+noncomputable def keySwitchFirstUpperEncSimGameChk (hwords : dataWords p P.witnessWords ≤ 3712)
+    (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keyFirstUpperEncSimGameChk enc R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le
+      keySwitch_queries₁_le
+    Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv paths₁ paths₂ ser serO T 128
+    keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- **The simulated game at the key switch, with the message before the search and the short
 round challenge.** `keyFirstUpperSimGameChk` at the parameters of
 `keySwitchFirstUpperRealGameChk`. Neither a witness nor a relation is an argument. -/
 noncomputable def keySwitchFirstUpperSimGameChk (hwords : dataWords p P.witnessWords ≤ 3712)
@@ -282,6 +442,84 @@ noncomputable def keySwitchFirstUpperSimGameChk (hwords : dataWords p P.witnessW
   keyFirstUpperSimGameChk R₀ fq2 128 13 13 128 128 keySwitch_queries₀_le keySwitch_queries₁_le
     Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv paths₁ paths₂ ser serO T 128
     keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+include henc in
+/-- **The real game and the simulated game of the designed prover at the key switch, with the
+message before the search and the short round challenge, are within `1 / 2 ^ 152`**, for at
+most `2 ^ 10` attempts and an observer that asks each oracle at most `2 ^ 64` times before the
+proof and `2 ^ 64` times after it. The statement and the number of
+`keySwitch_rom_numeric_successOnly_chk_finite_security`, for a step list with at most `300`
+searches of the compact proof and `34` of the circuit transcript (`hcb`, `hnc`) and at most
+`2 ^ 16` samples of the header reading and the step list at `upperCnt` together (`hn`). An
+attempt then reads at most `33097210` blocks.
+
+The profile is a parameter; `TF`, at the laws of `upperDecoder`, and `hT`, at `upperCnt`, are
+hypotheses, and so is that the framers are short. The number is a bound that is proved, not
+the distance of the two games. Nothing on completeness. Not claimed: see the module
+docstring.
+
+This is the statement of `keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security` for any
+entries `enc` that the first opening adds to the transcript: a function of the opening without its
+salts whose strings are short (`henc`).
+`keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security
+    (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (hwords : dataWords p P.witnessWords ≤ 3712)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header Geometry.keySwitch.pins))
+      (upperDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 128 13 13 128 128
+        keySwitch_queries₀_le keySwitch_queries₁_le p).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34)
+    (hn : R₀.nh + nRounds (kind p) upperCnt (schedule p) ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Sat x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchFirstUpperEncRealGameChk enc R₀ fq2 Why paths₁ paths₂ ser serO Src T stmt head hdr
+          hdrO₁
+        hdrO₂ f₁ f₂ f₃ hwords Cm M₀ Sat x w c pre post)
+      (keySwitchFirstUpperEncSimGameChk enc R₀ fq2 Why paths₁ paths₂ ser serO T stmt head hdr hdrO₁
+        hdrO₂ f₁ f₂ f₃ hwords x c pre post)
+      (1 / 2 ^ 152) := by
+  have h16 : (2 : ℕ) ^ 16 = 65536 := by norm_num
+  have hTt : keyBlocks cbits.length nc 18 128 keySwitchBits
+      (R₀.nh + nRounds (kind p) upperCnt (schedule p) + 370) ≤ 33097210 := by
+    refine ((keyBlocks_mono 18 128 keySwitchBits hcb hnc le_rfl).trans_eq
+      (keySwitch_keyBlocks _)).trans ?_
+    omega
+  have e : R₀.nh + Geometry.keySwitch.pins + nRounds (kind p) upperCnt (schedule p) + 35 + 130 +
+      203 = R₀.nh + nRounds (kind p) upperCnt (schedule p) + 370 := by
+    have h2 : Geometry.keySwitch.pins = 2 := rfl
+    omega
+  have hX : 2 ^ 64 + 2 ^ 64 + c * (33097210 + 2 ^ 15) ≤ 2 ^ 242 :=
+    (Nat.add_le_add_left (Nat.mul_le_mul_right _ hc) _).trans (by norm_num)
+  exact (key_firstUpperEnc_rom_successOnly_chk_finite_security enc henc R₀ fq2 128 13 13 128 128
+    keySwitch_queries₀_le keySwitch_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128
+    keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ keySwitch_leafRoom (by norm_num)
+    ⟨0, by decide⟩ rfl (keySwitch_squeezes 0).2.2.2 (columnGuess_small (by decide)) Cm M₀ Sat TF
+    hall₀ (by decide) hser hserO keySwitch_openSized hT
+    (fun i => (keySwitchBits_le i).trans_lt (by norm_num)) hstmt hhead hhdr hhdrO₁ hhdrO₂
+    (by rw [e]; exact hTt) (by norm_num) (H := 13) (M := 2 ^ 15) (A := 2 ^ 18) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) hw c (2 ^ 64) (2 ^ 64) hpre hpost hQ₁ hQ₃
+    ((Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2 hX)).trans (by norm_num))).mono
+    (key_numeric_error_bound_le hc (e := 104) (by norm_num) (by norm_num))
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The real game and the simulated game of the designed prover at the key switch, with the
@@ -328,34 +566,18 @@ theorem keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security
       (keySwitchFirstUpperSimGameChk R₀ fq2 Why paths₁ paths₂ ser serO T stmt head hdr hdrO₁
         hdrO₂ f₁ f₂ f₃ hwords x c pre post)
       (1 / 2 ^ 152) := by
-  have h16 : (2 : ℕ) ^ 16 = 65536 := by norm_num
-  have hTt : keyBlocks cbits.length nc 18 128 keySwitchBits
-      (R₀.nh + nRounds (kind p) upperCnt (schedule p) + 370) ≤ 33097210 := by
-    refine ((keyBlocks_mono 18 128 keySwitchBits hcb hnc le_rfl).trans_eq
-      (keySwitch_keyBlocks _)).trans ?_
-    omega
-  have e : R₀.nh + Geometry.keySwitch.pins + nRounds (kind p) upperCnt (schedule p) + 35 + 130 +
-      203 = R₀.nh + nRounds (kind p) upperCnt (schedule p) + 370 := by
-    have h2 : Geometry.keySwitch.pins = 2 := rfl
-    omega
-  have hX : 2 ^ 64 + 2 ^ 64 + c * (33097210 + 2 ^ 15) ≤ 2 ^ 242 :=
-    (Nat.add_le_add_left (Nat.mul_le_mul_right _ hc) _).trans (by norm_num)
-  exact (key_firstUpper_rom_successOnly_chk_finite_security R₀ fq2 128 13 13 128 128
-    keySwitch_queries₀_le keySwitch_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128
-    keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ keySwitch_leafRoom (by norm_num)
-    ⟨0, by decide⟩ rfl (keySwitch_squeezes 0).2.2.2 (columnGuess_small (by decide)) Cm M₀ Sat TF
-    hall₀ (by decide) hser hserO keySwitch_openSized hT
-    (fun i => (keySwitchBits_le i).trans_lt (by norm_num)) hstmt hhead hhdr hhdrO₁ hhdrO₂
-    (by rw [e]; exact hTt) (by norm_num) (H := 13) (M := 2 ^ 15) (A := 2 ^ 18) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) hw c (2 ^ 64) (2 ^ 64) hpre hpost hQ₁ hQ₃
-    ((Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2 hX)).trans (by norm_num))).mono
-    (key_numeric_error_bound_le hc (e := 104) (by norm_num) (by norm_num))
+  apply keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end KeySwitch
 
 /-! ## The key switch, for the prover built at pad addresses -/
 
 section KeySwitchPallas
+
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
 
 variable {Fp : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] {Stmt Wit HC Hd : Type}
   {p : Profile} {m : ℕ} {header : Stmt → HC → Hd}
@@ -418,6 +640,24 @@ variable
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The real game at the key switch for the prover built at pad addresses, with the message
+before the search and the short round challenge.** `keySwitchFirstUpperEncRealGameChk` for the
+compiled relation, the source of the tables, the committed rows and the prover model of the
+model of the Pallas side at the addresses `Ad`, as `keySwitchPallasRealGameChk` is
+`keySwitchRealGameChk` for them.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keySwitchFirstUpperPallasRealGameChk` is the case `plainOpeningEntries`: the two
+unfold to the same term. The definition claims nothing. -/
+noncomputable def keySwitchFirstUpperEncPallasRealGameChk (Satisfies : Stmt → Wit → Prop)
+    (hwords : dataWords p words ≤ 3712) (x : Stmt) (w : Wit) (c : ℕ)
+    (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    PMF (Option γ) :=
+  keySwitchFirstUpperEncRealGameChk enc (P := 𝒫) R₀ fq2 Why paths₁ paths₂ ser serO 𝒮 T stmt head hdr
+    hdrO₁ hdrO₂ f₁ f₂ f₃ hwords (Bridge.rows 𝒫 𝔅).committed ((Bridge.rows 𝒫 𝔅).model 𝒫)
+    Satisfies x w c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- **The real game at the key switch for the prover built at pad addresses, with the message
 before the search and the short round challenge.** `keySwitchFirstUpperRealGameChk` for the
 compiled relation, the source of the tables, the committed rows and the prover model of the
 model of the Pallas side at the addresses `Ad`, as `keySwitchPallasRealGameChk` is
@@ -432,6 +672,21 @@ noncomputable def keySwitchFirstUpperPallasRealGameChk (Satisfies : Stmt → Wit
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The simulated game at the key switch for the prover built at pad addresses, with the
+message before the search and the short round challenge.** `keySwitchFirstUpperEncSimGameChk` for
+the compiled relation `PadAddresses.pallasCompiled`. Neither a witness nor the relation
+`Satisfies` is an argument.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keySwitchFirstUpperPallasSimGameChk` is the case `plainOpeningEntries`: the two
+unfold to the same term. The definition claims nothing. -/
+noncomputable def keySwitchFirstUpperEncPallasSimGameChk (hwords : dataWords p words ≤ 3712)
+    (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keySwitchFirstUpperEncSimGameChk enc (P := 𝒫) R₀ fq2 Why paths₁ paths₂ ser serO T stmt head hdr
+    hdrO₁ hdrO₂ f₁ f₂ f₃ hwords x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- **The simulated game at the key switch for the prover built at pad addresses, with the
 message before the search and the short round challenge.** `keySwitchFirstUpperSimGameChk` for
 the compiled relation `PadAddresses.pallasCompiled`. Neither a witness nor the relation
 `Satisfies` is an argument. -/
@@ -440,6 +695,83 @@ noncomputable def keySwitchFirstUpperPallasSimGameChk (hwords : dataWords p word
     (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
   keySwitchFirstUpperSimGameChk (P := 𝒫) R₀ fq2 Why paths₁ paths₂ ser serO T stmt head hdr
     hdrO₁ hdrO₂ f₁ f₂ f₃ hwords x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+include henc in
+/-- **The number at the key switch from facts on the compiled circuit, with the message before
+the search and the short round challenge: at most `1 / 2 ^ 152`.**
+`keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security` for the prover built at pad
+addresses, with its hypothesis `TF` proved (`pallas_tableFacts_of_data`, which holds at the
+laws of every decoder). The hypotheses on the key and on the circuit are those of
+`keySwitch_pallas_rom_numeric_successOnly_chk_finite_security`; the facts `hshape`, `hread`,
+`hcirc`, `hrel` on the compiled circuit are proved for no circuit of Hinoki. The profile is a
+parameter, `hT` is at `upperCnt`, and the framers are short. Nothing on completeness.
+
+This is the statement of `keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`
+for any entries `enc` that the first opening adds to the transcript: a function of the opening
+without its salts whose strings are short (`henc`).
+`keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitch_firstUpperEnc_pallas_rom_numeric_successOnly_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (hwords : dataWords p words ≤ 3712)
+    (N : KeyNumbers Ad p active limbBits digits)
+    (D : DualBasis 128 coord basis dual rho) (hpk : 2 ^ packingLog ≤ p.lanes)
+    (hpacking : packingLog ≤ p.logBits) (hend : Ad.endBit ≤ words * 2 ^ packingLog)
+    (hm : m ≤ 2 ^ 256) (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + digits ≤ p.columns)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ limbBits)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ limbBits - 1) ^ 2 < 2 ^ p.columnBits)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ active * 2 ^ p.rowsLog)
+    (hshape : ∀ cx, (circuit cx).WellFormed p.productLog)
+    (hread : ∀ cx, (circuit cx).Below Ad.firstBit)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ p.logBits) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin p.eqLog → Fp,
+        gateSum p.groups p.gateRounds
+            ((gate cx e).table slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34)
+    (hn : R₀.nh + nRounds (kind p) upperCnt (schedule p) ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchFirstUpperEncPallasRealGameChk enc R₀ fq2 Why Ad words packingLog coord basis dual
+          rho g
+        active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
+        ser serO T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Satisfies hwords x w c pre post)
+      (keySwitchFirstUpperEncPallasSimGameChk enc R₀ fq2 Why Ad words packingLog coord basis dual
+          rho g
+        active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
+        ser serO T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hwords x c pre post)
+      (1 / 2 ^ 152) :=
+  keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security enc henc (P := 𝒫) R₀ fq2 Why
+      paths₁
+    paths₂ ser serO 𝒮 T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords _ _ Satisfies
+    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
+      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
+      hwidth hlen hlimb hshape hread hcirc hrel)
+    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hw hc hpre hpost hQ₁ hQ₃
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The number at the key switch from facts on the compiled circuit, with the message before
@@ -498,13 +830,10 @@ theorem keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security
       (keySwitchFirstUpperPallasSimGameChk R₀ fq2 Why Ad words packingLog coord basis dual rho g
         active data C limbBits digits slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
         ser serO T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hwords x c pre post)
-      (1 / 2 ^ 152) :=
-  keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security (P := 𝒫) R₀ fq2 Why paths₁
-    paths₂ ser serO 𝒮 T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords _ _ Satisfies
-    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
-      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
-      hwidth hlen hlimb hshape hread hcirc hrel)
-    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hw hc hpre hpost hQ₁ hQ₃
+      (1 / 2 ^ 152) := by
+  apply keySwitch_firstUpperEnc_pallas_rom_numeric_successOnly_chk_finite_security
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end KeySwitchPallas
 
@@ -534,6 +863,9 @@ theorem keySwitchKeyUpperSites_sized (slackBits : ℕ) :
 
 section KeySwitchKey
 
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
+
 variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
   (R₀ : HeaderReading Stmt HC Hd header Geometry.keySwitch) (fq2 : Block → Fp64.Fq2) (Why : Type)
   (coord : F128 → Fin 128 → F128) (basis dual : Fin 128 → F128) (rho : F128) (g : F128ˣ)
@@ -561,6 +893,27 @@ variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The real game at the profile of the key switch authorization, with the message before
+the search and the short round challenge.** `keySwitchFirstUpperEncPallasRealGameChk` at the
+parameters of `keySwitchKeyProfileRealGameChk` (the profile `Profile.keySwitchKey`, the pad
+addresses `keySwitchKeyAddresses`, `2941` witness words of `2 ^ 7` bits), with the sites
+`keySwitchKeyUpperSites` in place of `keySwitchKeySites`. Its layout is `keyFirstChains` at
+`Geometry.keySwitch`, the caps `128`, these sites and the bits `keySwitchBits`; the limbs, the
+gate, the circuit, the bits of the witness, the headers and the framers stay parameters.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keySwitchKeyFirstUpperProfileRealGameChk` is the case `plainOpeningEntries`: the
+two unfold to the same term. The definition claims nothing. -/
+noncomputable def keySwitchKeyFirstUpperEncProfileRealGameChk (Satisfies : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  keySwitchFirstUpperEncPallasRealGameChk enc (Fp := PallasBaseField)
+    (p := Profile.keySwitchKey slackBits) R₀ fq2 Why keySwitchKeyAddresses 2941 7 coord basis dual
+    rho g 16 data pallasCanon 20 13 slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
+    ser serO keySwitchKeyUpperSites stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Satisfies
+    (keySwitchKey_words_le slackBits) x w c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- **The real game at the profile of the key switch authorization, with the message before
 the search and the short round challenge.** `keySwitchFirstUpperPallasRealGameChk` at the
 parameters of `keySwitchKeyProfileRealGameChk` (the profile `Profile.keySwitchKey`, the pad
 addresses `keySwitchKeyAddresses`, `2941` witness words of `2 ^ 7` bits), with the sites
@@ -578,6 +931,24 @@ noncomputable def keySwitchKeyFirstUpperProfileRealGameChk (Satisfies : Stmt →
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **The simulated game at the profile of the key switch authorization, with the message
+before the search and the short round challenge.** `keySwitchFirstUpperEncPallasSimGameChk` at
+the parameters of `keySwitchKeyFirstUpperEncProfileRealGameChk`. Neither a witness nor the
+relation is an argument.
+
+Here the first opening adds the entries `enc` of the opening without its salts to the transcript,
+whatever `enc` is; `keySwitchKeyFirstUpperProfileSimGameChk` is the case `plainOpeningEntries`: the
+two unfold to the same term. The definition claims nothing. -/
+noncomputable def keySwitchKeyFirstUpperEncProfileSimGameChk (x : Stmt) (c : ℕ)
+    (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    PMF (Option γ) :=
+  keySwitchFirstUpperEncPallasSimGameChk enc (Fp := PallasBaseField)
+    (p := Profile.keySwitchKey slackBits) R₀ fq2 Why keySwitchKeyAddresses 2941 7 coord basis dual
+    rho g 16 data pallasCanon 20 13 slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
+    ser serO keySwitchKeyUpperSites stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃
+    (keySwitchKey_words_le slackBits) x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+/-- **The simulated game at the profile of the key switch authorization, with the message
 before the search and the short round challenge.** `keySwitchFirstUpperPallasSimGameChk` at
 the parameters of `keySwitchKeyFirstUpperProfileRealGameChk`. Neither a witness nor the
 relation is an argument. -/
@@ -589,6 +960,112 @@ noncomputable def keySwitchKeyFirstUpperProfileSimGameChk (x : Stmt) (c : ℕ)
     rho g 16 data pallasCanon 20 13 slots limbs gate circuit gateWeight bindWeight paths₁ paths₂
     ser serO keySwitchKeyUpperSites stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃
     (keySwitchKey_words_le slackBits) x c pre post
+
+variable [chk : PublicCheck keySwitchS] in
+include henc in
+/-- **Zero knowledge of the designed prover at the profile of the key switch authorization,
+with the message absorbed before the search and the round challenge of the Pallas gate read
+from 16 bytes: the real and the simulated game are within `1 / 2 ^ 152`**, for at most
+`2 ^ 10` attempts and `2 ^ 64` queries to each oracle before and after the proof. The games
+are `keySwitchKeyFirstUpperEncProfileRealGameChk` and `keySwitchKeyFirstUpperEncProfileSimGameChk`,
+whose first tree has no salts.
+
+It is the statement of `keySwitchKey_profile_rom_chk_finite_security` with the decoder
+`upperDecoder` for `rustDecoder`, the layout `keyFirstChains` for `keyWorkChains`, the sites
+`keySwitchKeyUpperSites` for `keySwitchKeySites` and the rounds `firstAt` for the gates. The
+number is the same. The step list has `603` samples where that statement has `614`, so `hn`
+asks `R₀.nh + 603 ≤ 2 ^ 16`, and `hframe` is replaced by `hf₁`, `hf₂`, `hf₃`: the framers are
+short. The check is that of a `PublicCheck`; the pruned check is the instance
+`PublicCheck.pruned keySwitchS`.
+
+The facts on the compiled circuit are assumed and proved for no circuit of Hinoki: `hshape`,
+`hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
+hypotheses are those of `keySwitchKey_profile_rom_chk_finite_security`.
+
+A reader may conclude only success-only zero knowledge of the designed prover, in this form
+with the check of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact proof,
+which is of the model alone at this key, as in `keySwitchKey_profile_rom_finite_security`.
+
+Not claimed. That the prover of the Rust is this prover: the other listed differences of the
+transcript stay (the digest handed to the ring switch, the context sample, prime sampling, Fp64
+sampling, the framing of the first opening unless `enc` is `rustOpeningEntries`, the absorbs that
+are not messages, the caps of the searches), and the framers and the headers are parameters (module
+docstring). No pruned wrapper, no instance theorem that the hypotheses are jointly satisfiable, and
+no uncapped form are stated. Nothing on completeness in this statement: the retry policy of these
+games is bounded by `keySwitchKey_firstUpperEnc_profile_exhaustion_prob_le`
+(`KeyRomFirstUpperComplete.lean`) for the pruned check, and from a bound on the test of any
+`PublicCheck` in `Check/KeyRomFirstUpperComplete.lean`. The release and the publication statements
+built on this one are in `ReleaseFirstUpper.lean` and
+`TraceRefinement/Internal/ComposedFirstUpper.lean`. Nothing on soundness.
+
+This is the statement of `keySwitchKey_firstUpper_profile_rom_chk_finite_security` for any entries
+`enc` that the first opening adds to the transcript: a function of the opening without its salts
+whose strings are short (`henc`). `keySwitchKey_firstUpper_profile_rom_chk_finite_security` is the
+case `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries`
+is the framing of the Rust, the opened rows as one string and then the siblings as one. The
+statement says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (D : DualBasis 128 coord basis dual rho)
+    (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + 13 ≤ 25)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ 20)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ 20 - 1) ^ 2 < 2 ^ 55)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ 16 * 2 ^ 14)
+    (hshape : ∀ cx, (circuit cx).WellFormed 17)
+    (hread : ∀ cx, (circuit cx).Below 357248)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ 20) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin 11 → PallasBaseField,
+        gateSum [2] 11
+            ((gate cx e).table slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    (hn : R₀.nh + 603 ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w) {c : ℕ} (hc : c ≤ 2 ^ 10)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchKeyFirstUpperEncProfileRealGameChk enc slackBits R₀ fq2 Why coord basis dual rho g
+          data
+        slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁
+        hdrO₂ f₁ f₂ f₃ Satisfies x w c pre post)
+      (keySwitchKeyFirstUpperEncProfileSimGameChk enc slackBits R₀ fq2 Why coord basis dual rho g
+          data
+        slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁
+        hdrO₂ f₁ f₂ f₃ x c pre post)
+      (1 / 2 ^ 152) := by
+  have hread' : ∀ cx, (circuit cx).Below keySwitchKeyAddresses.firstBit := by
+    rw [keySwitchKeyAddresses_starts.1]
+    exact hread
+  have hn' : R₀.nh + nRounds (kind (Profile.keySwitchKey slackBits)) upperCnt
+      (schedule (Profile.keySwitchKey slackBits)) ≤ 2 ^ 16 := by
+    rw [keySwitchKey_upper_nRounds]
+    exact hn
+  exact keySwitch_firstUpperEnc_pallas_rom_numeric_successOnly_chk_finite_security enc henc
+    (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2 Why
+    keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
+    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeyUpperSites stmt
+    head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ (keySwitchKey_words_le slackBits)
+    (keySwitchKey_keyNumbers slackBits) D (show 2 ^ 7 ≤ 128 by norm_num)
+    (show 7 ≤ 20 by norm_num) keySwitchKey_end_le (by decide +kernel) hslot hpos hwidth hlen
+    hlimb hshape hread' hcirc hrel hall₀ hser hserO (keySwitchKeyUpperSites_sized slackBits)
+    (le_of_eq keySwitchKeyCompactBits_length) (le_refl 34) hn' hstmt hhead hhdr hhdrO₁ hhdrO₂ hw
+    hc hpre hpost hQ₁ hQ₃
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **Zero knowledge of the designed prover at the profile of the key switch authorization,
@@ -668,23 +1145,9 @@ theorem keySwitchKey_firstUpper_profile_rom_chk_finite_security
         slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁
         hdrO₂ f₁ f₂ f₃ x c pre post)
       (1 / 2 ^ 152) := by
-  have hread' : ∀ cx, (circuit cx).Below keySwitchKeyAddresses.firstBit := by
-    rw [keySwitchKeyAddresses_starts.1]
-    exact hread
-  have hn' : R₀.nh + nRounds (kind (Profile.keySwitchKey slackBits)) upperCnt
-      (schedule (Profile.keySwitchKey slackBits)) ≤ 2 ^ 16 := by
-    rw [keySwitchKey_upper_nRounds]
-    exact hn
-  exact keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security
-    (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2 Why
-    keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
-    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeyUpperSites stmt
-    head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ (keySwitchKey_words_le slackBits)
-    (keySwitchKey_keyNumbers slackBits) D (show 2 ^ 7 ≤ 128 by norm_num)
-    (show 7 ≤ 20 by norm_num) keySwitchKey_end_le (by decide +kernel) hslot hpos hwidth hlen
-    hlimb hshape hread' hcirc hrel hall₀ hser hserO (keySwitchKeyUpperSites_sized slackBits)
-    (le_of_eq keySwitchKeyCompactBits_length) (le_refl 34) hn' hstmt hhead hhdr hhdrO₁ hhdrO₂ hw
-    hc hpre hpost hQ₁ hQ₃
+  apply keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end KeySwitchKey
 

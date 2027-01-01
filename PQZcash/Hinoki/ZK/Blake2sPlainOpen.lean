@@ -60,9 +60,11 @@ structure PlainOpening where
 def Merkle.Opening.toPlain (o : Merkle.Opening) : PlainOpening :=
   ⟨o.rows.map fun r => ⟨r.position, r.row⟩, o.siblings⟩
 
-/-- The steps that an opening without salts adds to the transcript, in the order of the Rust:
-every field element of every opened column as one message of 16 bytes, then every sibling digest
-as one message. `openingEntries` without the salts. -/
+/-- The steps that an opening without salts adds to the transcript: every field element of
+every opened column as one message of 16 bytes, then every sibling digest as one message.
+`openingEntries` without the salts. The order of the bytes is that of the Rust; the cuts into
+messages are not: the Rust absorbs the rows as one string and the siblings as one
+(`rustOpeningEntries`). -/
 def plainOpeningEntries (o : PlainOpening) : List Transcript.Entry :=
   (o.rows.flatMap fun r => r.row.map fun f => .absorbed (ByteCodec.encodeList [f])) ++
     o.siblings.map fun d => .absorbed d.toList
@@ -82,6 +84,30 @@ theorem plainOpeningEntries_valid (o : PlainOpening) :
     norm_num
   · obtain ⟨d, -, rfl⟩ := List.mem_map.mp he
     simp [Transcript.Entry.payload]
+
+/-- **The steps that an opening without salts adds to the transcript, in the framing of the
+Rust**: the field elements of all the opened columns as one string, 16 bytes each, and then the
+sibling digests as one string (`pcs/beep/mod.rs:1001` and `:1607` at `2b8f971e4`: one
+`absorb_slice` of the flattened rows, one of the flattened siblings). The bytes are those of
+`plainOpeningEntries` in its order, by the same `ByteCodec.encodeList [f]` and `d.toList`; only
+the cuts into strings differ. Each string is cut at `2 ^ 64 - 1` bytes: the transcript writes
+the length of a string in 8 bytes, and an opening of that size does not occur. The definition
+claims nothing: no theorem says that the prover of the Rust absorbs these strings, and no
+lemma relates the two lists of entries. -/
+def rustOpeningEntries (o : PlainOpening) : List Transcript.Entry :=
+  [.absorbed ((o.rows.flatMap fun r => r.row.flatMap fun f => ByteCodec.encodeList [f]).take
+      (2 ^ 64 - 1)),
+    .absorbed ((o.siblings.flatMap fun d => d.toList).take (2 ^ 64 - 1))]
+
+/-- Each of the two strings of `rustOpeningEntries` is shorter than `2 ^ 64` bytes, by the
+cut. -/
+theorem rustOpeningEntries_valid (o : PlainOpening) :
+    ∀ e ∈ rustOpeningEntries o, e.payload.length < 2 ^ 64 := by
+  intro e he
+  simp only [rustOpeningEntries, List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl <;>
+    · simp only [Transcript.Entry.payload, List.length_take]
+      omega
 
 /-- The steps of an opening without salts are those of the opening with salts without the
 last steps, the salts. -/

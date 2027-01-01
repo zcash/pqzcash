@@ -134,6 +134,19 @@ and differ only in the numerals of each key.
   of the message, read on the model's words extended by zeros, are the model's, and
   `ZeroSuffixHiding.lean` proves hiding of one attempt on the message; that the Rust's prover
   commits to that extension is a reading. Common `a71b2fe4` implements fixed placement.
+
+## For any entries of the first opening
+
+A declaration of this file with `Enc` or `_enc_` in its name is the declaration of the name without
+it for any entries `enc` that the first opening adds to the transcript, a function of the opening
+without its salts (`WorkChainLayout.plainRulesEnc`). The declaration without it is the case
+`plainOpeningEntries`, one string for each field element and each sibling; a theorem without it is
+proved from the general one, and its statement is as it was. The Rust absorbs the opened rows as one
+string and the siblings as one, which is `rustOpeningEntries`. The general forms claim what the
+others claim and no more: nothing says which entries the prover of the Rust absorbs, no lemma
+relates two choices of entries, and at `rustOpeningEntries` the other listed differences from the
+transcript of the Rust stay. Only the statements of the key switch authorization in the order of the
+Rust, and the generic statements under them, have this form.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -236,6 +249,9 @@ theorem plain_key_error_bound_le {h₁ h₂ e l N₁ N₂ N₃ Tt H M A : ℕ} (
 
 section GenericAt
 
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
+
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
   {header : Stmt → HC → Hd} (R₀ : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2)
@@ -279,6 +295,78 @@ local notation "𝔍₂" => searchBlocks (𝔏).st₂.steps
 set_option quotPrecheck false in
 /-- The blocks of the searches of the third stage. -/
 local notation "𝔍₃" => searchBlocks (𝔏).st₃.steps
+
+variable [chk : PublicCheck S] in
+include henc in
+/-- **Zero knowledge of the designed prover in the random-oracle model at a key opening, in
+closed form, for any codes of the decoder, any valid layout and any due rounds.** The games
+`keyPlainEncRealGameAtChk` and `keyPlainEncSimGameAtChk` give every event probabilities that differ
+by at most `c * X * (A + 8 * Tt) / 2 ^ 256`, with `X = Q₁ + Q₃ + c * (Tt + M)`: the statement
+and the bound of `key_rom_successOnly_chk_finite_security`, with `Tt` any bound on the blocks
+of the three stages of the layout (`hN`).
+
+It is `key_plainEnc_rom_close_of_columnGuessAt_chk` with its two inputs proved
+(`key_plainEncLeafLawAt_chk`, `key_plainEncColumnGuessAt_holds_chk`) and the distance in closed form
+(`plain_key_error_bound_le`). Neither the two inputs nor the closed form depend on the codes,
+the layout or the rounds at which the prover sends; these enter the bound through `Tt` only.
+
+Conditional on `hL`, the layout is valid; on `hD₁`, `hD₂`, `hD₃`, the laws of the due rounds;
+on `TF : TableFacts` at the laws of `codedDecoder cnt dec`; and on the other hypotheses of
+`key_rom_successOnly_finite_security`, with `hN` in place of the sizes of a site table. Not
+claimed: that the prover of the Rust is this prover at any codes, layout and rounds;
+completeness; soundness.
+
+This is the statement of `key_rom_successOnlyAt_chk_finite_security` for any entries `enc` that the
+first opening adds to the transcript: a function of the opening without its salts whose strings are
+short (`henc`). `key_rom_successOnlyAt_chk_finite_security` is the case `plainOpeningEntries`, one
+string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust, the
+opened rows as one string and then the siblings as one. The statement says nothing of which entries
+the prover of the Rust absorbs. -/
+theorem key_enc_rom_successOnlyAt_chk_finite_security (hL : L.Valid)
+    (hD₁ : DueLaws L.st₁.steps due₁) (hD₂ : DueLaws L.st₂.steps due₂)
+    (hD₃ : DueLaws L.st₃.steps due₃)
+    (Lr : LeafRoom G S) (h128 : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
+    (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k)
+    (hg : ((2 ^ h₁ : ℕ) : ℝ≥0∞) * (2 ^ (G.pins + G.deep₀ k₀) *
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)) ≤ ((2 : ℝ≥0∞) ^ 256)⁻¹)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header G.pins)) (ℰ).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hq : 0 < G.queries₁) (hser : ∀ msg, (ser msg).length < 2 ^ 64)
+    (hserO : ∀ msg, (serO msg).length < 2 ^ 64) {Tt : ℕ}
+    (hN : (𝔚₁).sum + 𝔍₁ + ((𝔚₂).sum + 𝔍₂) + ((𝔚₃).sum + 𝔍₃) ≤ Tt)
+    (hsize : Tt ≤ 2 ^ 64) {H M A : ℕ} (hh₁ : h₁ ≤ H) (hh₂ : h₂ ≤ H)
+    (hM : 2 * (2 ^ h₁ + 2 ^ h₂) ≤ M) (hA : 9 * (2 ^ h₁ + 2 ^ h₂) + 21 ≤ A)
+    {x : Stmt} {w : Wit} (hw : Sat x w) (c Q₁ Q₃ : ℕ) {q₁ q₃ : Blake2sOracle → ℕ}
+    {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ Q₁) (hQ₃ : ∀ j, q₃ j ≤ Q₃)
+    (hX : 2 ^ H * (2 * (Q₁ + Q₃ + c * (Tt + M))) ≤ 2 ^ 256) :
+    EventClose
+      (keyPlainEncRealGameAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+          cnt dec
+        L due₁ due₂ due₃ Cm M₀ Sat x w c pre post)
+      (keyPlainEncSimGameAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO cnt dec
+          L
+        due₁ due₂ due₃ x c pre post)
+      (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
+  have key := key_plainEnc_rom_close_of_columnGuessAt_chk enc henc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D
+      piv paths₁
+    paths₂ ser serO Src cnt dec L due₁ due₂ due₃ hL hD₁ hD₂ hD₃ Cm M₀ Sat TF hall₀ hq hser hserO
+    hkw (by omega) (by omega) (by omega) hw c
+    (key_plainEncLeafLawAt_chk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+        Src cnt dec L
+      due₁ due₂ due₃ Lr h128 Cm M₀ Sat x w)
+    (key_plainEncColumnGuessAt_holds_chk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂
+        ser serO
+      Src cnt dec L due₁ due₂ due₃ hD₁ hD₂ hD₃ Lr h128 k₀ hk₀ hkw hq Cm M₀ Sat x w q₁ q₃) hpre
+    hpost
+  refine key.mono ?_
+  unfold keyPlainBoundAt
+  exact plain_key_error_bound_le h128 hg hN hh₁ hh₂ hM hA c Q₁ Q₃ q₁ q₃ hQ₁ hQ₃ hX
 
 variable [chk : PublicCheck S] in
 /-- **Zero knowledge of the designed prover in the random-oracle model at a key opening, in
@@ -327,17 +415,9 @@ theorem key_rom_successOnlyAt_chk_finite_security (hL : L.Valid)
       (keyPlainSimGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO cnt dec L
         due₁ due₂ due₃ x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
-  have key := key_plain_rom_close_of_columnGuessAt_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁
-    paths₂ ser serO Src cnt dec L due₁ due₂ due₃ hL hD₁ hD₂ hD₃ Cm M₀ Sat TF hall₀ hq hser hserO
-    hkw (by omega) (by omega) (by omega) hw c
-    (key_plainLeafLawAt_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec L
-      due₁ due₂ due₃ Lr h128 Cm M₀ Sat x w)
-    (key_plainColumnGuessAt_holds_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
-      Src cnt dec L due₁ due₂ due₃ hD₁ hD₂ hD₃ Lr h128 k₀ hk₀ hkw hq Cm M₀ Sat x w q₁ q₃) hpre
-    hpost
-  refine key.mono ?_
-  unfold keyPlainBoundAt
-  exact plain_key_error_bound_le h128 hg hN hh₁ hh₂ hM hA c Q₁ Q₃ q₁ q₃ hQ₁ hQ₃ hX
+  apply key_enc_rom_successOnlyAt_chk_finite_security
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end GenericAt
 

@@ -194,8 +194,17 @@ differences are removed:
 * **Fp64 sampling.** The Rust samples an Fp64 element by rejection, and the model decodes one
   sample. Not measured: no capture has a rejection, and none is expected to.
 * **Framing of the first opening.** The Rust absorbs the opened rows of the first opening as
-  one string and the siblings as another, and the model absorbs one string per element.
-  Measured on two captures.
+  one string and the siblings as another, and the model of the statements above absorbs one
+  string per element (`plainOpeningEntries`). Measured on two captures. At the key switch
+  authorization in the order of the Rust this difference is a parameter now: the games, the
+  zero-knowledge statement, the bound on the retry policy, the release and the publication
+  statements are stated for any entries `enc` of the first opening with short strings (the
+  names with `Enc`), with the same bounds, and the statements above are the case
+  `plainOpeningEntries`. `rustOpeningEntries` is the framing of the Rust, read from
+  `pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`; no theorem says that the prover
+  of the Rust absorbs it. At `rustOpeningEntries` the two strings of the run are matched by
+  the instance `rust` of the layout measurement, as strings of a multiple of 16 and of 32
+  bytes. At the other profiles, and for IronwoodJoinSplit, no statement has this form.
 * **Absorbs that are not messages of the prover.** The Rust absorbs labels, headers and
   values that the verifier computes in the middle of a chain. A framer can express them, and
   none is written. Not measured as a difference: the strings fall in places that the model

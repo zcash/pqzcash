@@ -8099,6 +8099,81 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUp
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_finite_security_of_satisfies
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_satisfies
 
+/-! ## The statements of the key switch authorization in the order of the Rust, for any entries
+of the first opening (`Hinoki/ZK/WorkChainsPlain.lean` up to
+`Hinoki/TraceRefinement/Internal/ComposedFirstUpper.lean`) -/
+
+-- The Rust absorbs the rows of the first opening as one string and the siblings as one
+-- (`pcs/beep/mod.rs:1001`, `:1607` at `2b8f971e4`); `plainOpeningEntries`, the entries of
+-- every statement above, has one string for each field element and each sibling. The
+-- statements below are those of the key switch authorization in the order of the Rust, and the
+-- generic statements under them, FOR ANY ENTRIES `enc` OF THE FIRST OPENING WITH SHORT STRINGS
+-- (`WorkChainLayout.plainRulesEnc`): the games, the zero-knowledge statement, the bound on the
+-- retries, the release and the publication statements. Each statement above with the name
+-- without `Enc` is the case `plainOpeningEntries` and is now proved from the general one; its
+-- statement did not change. `rustOpeningEntries` is the framing of the Rust, with
+-- `short_rustOpeningEntries` for the hypothesis.
+-- WHAT THESE DO NOT SAY: that the prover of the Rust absorbs `rustOpeningEntries`, or any
+-- entries; no lemma relates `rustOpeningEntries` to `plainOpeningEntries`. The other
+-- differences from the Rust remain (prime sampling, the context sample, the digest handed to
+-- the ring switch, Fp64 sampling, the strings that are no message), so `Matches` at
+-- `rustOpeningEntries` is still false for a byte prover that follows the Rust. Only the key
+-- switch authorization is stated for any entries.
+assert_computable PQZcash.Hinoki.ZK.rustOpeningEntries +choice
+assert_axioms PQZcash.Hinoki.ZK.rustOpeningEntries_valid
+assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.plainRulesEnc
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.plainRulesEnc_plainOpeningEntries
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.short_rustOpeningEntries
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plainEnc
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plainEnc_weaveAt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_coded_plainEnc_rom_close_of_columnGuessAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainEncLeafLawAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainEncColumnGuessAt_holds_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainEncRealGameAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainEncSimGameAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyPlainEncLeafLawAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyPlainEncColumnGuessAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainEnc_rom_close_of_columnGuessAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_enc_rom_successOnlyAt_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperEncRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperEncSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpperEnc_rom_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperEncRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperEncSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperEncPallasRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperEncPallasSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_pallas_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperEncProfileRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperEncProfileSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_enc_rom_exhaustionAt_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpperEnc_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_rom_exhaustion_prob_le_of_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_pallas_rom_exhaustion_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperEnc_profile_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperEnc_pallas_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperEnc_profile_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperEnc_release_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperEnc_release_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperEnc_release_rare_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperEnc_release_exact_lanePads_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperEnc_release_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperEncAttemptSpec
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperEncAttempt
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperEncAttempt_game
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperEncAttempt_agrees
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_finite_security
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_finite_security_of_relation
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_relation
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
+
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
 

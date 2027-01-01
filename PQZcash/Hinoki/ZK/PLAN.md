@@ -542,6 +542,21 @@ exhaustion bounds in the table above are at these geometries.
   switch, Fp64 sampling, the absorbs that are not messages. At the other six profiles the
   completeness bounds, the release and the publication endpoints are not restated in that order,
   so this difference too still separates them from the Rust.
+  **The framing of the first opening is a parameter at that key.** The games of the key switch
+  authorization in the order of the Rust, the zero-knowledge statement, the bound on the retry
+  policy, the release and the publication statements are also stated for any entries `enc` that
+  the first opening adds to the transcript, with short strings
+  (`WorkChainLayout.plainRulesEnc`; the names have `Enc`, up to
+  `Fixed.keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies` and the form at
+  the exact check), with the same constants; the statements above are the case
+  `plainOpeningEntries` and are proved from them. `rustOpeningEntries`
+  ([Blake2sPlainOpen](Blake2sPlainOpen.lean)) is the framing of the Rust, the opened rows as
+  one string and the siblings as one. At it five differences remain (prime sampling, the
+  context sample, the digest handed to the ring switch, Fp64 sampling, the absorbs that are not
+  messages), so `Matches` stays false there for a byte prover that follows the Rust. Nothing
+  says that the prover of the Rust absorbs `rustOpeningEntries`; the layout measurement at the
+  instance `rust` matches its two strings by kind and by a multiple of the length of an element
+  on four captures ([note](notes/layout-replay.md)).
   **Open: IronwoodJoinSplit with two inputs in that order.** Its pinned publication statements
   with the circuit side from the specification (`Fixed.joinSplit2_rust_publication_…`,
   [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean)) are at the

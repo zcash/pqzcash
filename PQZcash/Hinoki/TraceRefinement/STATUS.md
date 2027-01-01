@@ -161,6 +161,13 @@ the framing of the first opening, the digest handed to the ring switch, Fp64
 sampling and the absorbs that are not messages differ. The framers and the
 headers of the model are parameters of these statements, and none that gives
 the strings of the Rust is written. The caps of the searches are the model's.
+The same file states both bounds for any entries that the first opening adds
+to the transcript (the names with `Enc`); the statements above are the case of
+one string for each element. With the entries `rustOpeningEntries`, the rows as
+one string and the siblings as one, the framing of the first opening is not a
+difference and the other five are, so `Matches` is still false there for a
+prover that follows the Rust transcript. Nothing says that the Rust prover
+absorbs those entries.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

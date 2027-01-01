@@ -77,6 +77,19 @@ search and the challenge of 16 bytes are removed, and the others stay (the diges
 ring switch, the context sample, prime sampling, Fp64 sampling, the framing of the first
 opening, the absorbs that are not messages, the caps of the searches;
 `notes/message-before-search.md`). `MatchesPublication` is not proved.
+
+## For any entries of the first opening
+
+A declaration of this file with `Enc` or `_enc_` in its name is the declaration of the name without
+it for any entries `enc` that the first opening adds to the transcript, a function of the opening
+without its salts (`WorkChainLayout.plainRulesEnc`). The declaration without it is the case
+`plainOpeningEntries`, one string for each field element and each sibling; a theorem without it is
+proved from the general one, and its statement is as it was. The Rust absorbs the opened rows as one
+string and the siblings as one, which is `rustOpeningEntries`. The general forms claim what the
+others claim and no more: nothing says which entries the prover of the Rust absorbs, no lemma
+relates two choices of entries, and at `rustOpeningEntries` the other listed differences from the
+transcript of the Rust stay. Only the statements of the key switch authorization in the order of the
+Rust, and the generic statements under them, have this form.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -222,6 +235,9 @@ end WorkAt
 
 section GenericAt
 
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
+
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
   {header : Stmt → HC → Hd} (R₀ : HeaderReading Stmt HC Hd header G)
@@ -293,6 +309,48 @@ theorem key_simAt_attempt_fail_chk_prob_le (x : Stmt)
 variable [chk : PublicCheck S] in
 /-- **Completeness of the retry policy at a key opening, from the two other statements, for
 any codes of the decoder, any layout and any due rounds.** `key_rom_exhaustion_chk_prob_le`
+for the games `keyPlainEncRealGameAtChk` and `keyPlainEncSimGameAtChk`: if they are within `ε` for
+the observer that reports whether it got a proof (`hzk`), and one attempt of the simulator
+returns no view with probability at most `pfail` (`hsim`), then the real game publishes
+nothing with probability at most `pfail ^ c + ε`. The term `ε` is the distance of the
+zero-knowledge statement and is not shown to be needed.
+
+This is the statement of `key_rom_exhaustionAt_chk_prob_le` for any entries `enc` that the first
+opening adds to the transcript: a function of the opening without its salts.
+`key_rom_exhaustionAt_chk_prob_le` is the case `plainOpeningEntries`, one string for each field
+element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one
+string and then the siblings as one. The statement says nothing of which entries the prover of the
+Rust absorbs. -/
+theorem key_enc_rom_exhaustionAt_chk_prob_le
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux) {ε pfail : ℝ≥0∞}
+    (hzk : EventClose
+      (keyPlainEncRealGameAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+          cnt
+        dec L due₁ due₂ due₃ Cm M₀ Sat x w c pre fun o _ => MultiOracleComp.pure o.isSome)
+      (keyPlainEncSimGameAtChk enc (P := P) R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser
+          serO
+        cnt dec L due₁ due₂ due₃ x c pre fun o _ => MultiOracleComp.pure o.isSome) ε)
+    (hsim : ((uniform _).map
+        (workSimViewChkAt₃ (P := P) ℰ Why D piv ser serO 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps
+          (𝔏).st₃.steps
+          (wideSlices (P := P) ℰ Why D
+            (codedCode_reads R₀.withPoints Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p))
+          due₁ due₂ due₃ (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x)).toOuterMeasure {none} ≤
+      pfail) :
+    (keyPlainEncRealGameAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt
+        dec
+        L due₁ due₂ due₃ Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      pfail ^ c + ε :=
+  (hzk {some false}).1.trans (add_le_add ((fsPlainSimGame_exhaust_prob_le plainLeafBytes c _
+    pre).trans (pow_le_pow_left' hsim c)) le_rfl)
+
+variable [chk : PublicCheck S] in
+/-- **Completeness of the retry policy at a key opening, from the two other statements, for
+any codes of the decoder, any layout and any due rounds.** `key_rom_exhaustion_chk_prob_le`
 for the games `keyPlainRealGameAtChk` and `keyPlainSimGameAtChk`: if they are within `ε` for
 the observer that reports whether it got a proof (`hzk`), and one attempt of the simulator
 returns no view with probability at most `pfail` (`hsim`), then the real game publishes
@@ -318,15 +376,17 @@ theorem key_rom_exhaustionAt_chk_prob_le
     (keyPlainRealGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec
         L due₁ due₂ due₃ Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
-      pfail ^ c + ε :=
-  (hzk {some false}).1.trans (add_le_add ((fsPlainSimGame_exhaust_prob_le plainLeafBytes c _
-    pre).trans (pow_le_pow_left' hsim c)) le_rfl)
+      pfail ^ c + ε := by
+  apply key_enc_rom_exhaustionAt_chk_prob_le plainOpeningEntries <;> assumption
 
 end GenericAt
 
 /-! ## A key opening in the order of the Rust, for every geometry -/
 
 section Generic
+
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
 
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
@@ -346,6 +406,80 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 
 /-- The layout of the chains. -/
 local notation "𝔏" => keyFirstChains G K₀ K₁ T cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃
+
+variable [chk : PublicCheck S] in
+/-- **Completeness of the retry policy at a key opening in the order of the Rust, from the
+zero-knowledge statement and a bound on one attempt without searches, for every geometry.**
+If `keyFirstUpperEncRealGameChk` and `keyFirstUpperEncSimGameChk` are within `ε` for the observer
+that reports whether it got a proof (`hzk`), and one attempt without searches fails at
+`upperDecoder` with probability at most `pA` (`hA`), then the real game publishes nothing with
+probability at most `(pA + cbits.length / 2 ^ 184 + (nb + nc) / 2 ^ cap) ^ c + ε`, with
+`nb = 2 lanes₀ + 2 lanes₁ + 4` searches of the opening and `nc` of the circuit transcript.
+
+It is `key_sim_attempt_fail_chk_prob_le` and `key_rom_exhaustion_chk_prob_le` for the layout
+`keyFirstChains`, the codes of `upperDecoder` and the rounds `firstAt`, and **the terms of the
+searches are those of the statement at the gates**: the layout has the schedules of
+`keyWorkChains`, and the bound on a search at its cap does not read the rounds at which the
+prover sends. The rounds `firstAt` end a stage in order by `firstAt_laws` and `firstAt_ends`.
+
+Conditions: `hO`, `hT`, the sizes of the opening and of the sites of the step list at
+`upperCnt`; `hcbits`, a search of the compact proof has at most 9 bits, which holds for the
+measured production keys and is not a rule of the Rust (`KeyOpeningRomComplete.lean`); `hbb`,
+a search of the opening has at most 64 bits. This is completeness of the retry policy of the
+designed prover with the caps of the model, not hiding.
+
+This is the statement of `key_firstUpper_rom_exhaustion_chk_prob_le` for any entries `enc` that the
+first opening adds to the transcript: a function of the opening without its salts.
+`key_firstUpper_rom_exhaustion_chk_prob_le` is the case `plainOpeningEntries`, one string for each
+field element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as
+one string and then the siblings as one. The statement says nothing of which entries the prover of
+the Rust absorbs. -/
+theorem key_firstUpperEnc_rom_exhaustion_chk_prob_le
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux) {a₁ a₂ a₃ nc : ℕ} {cbits : List ℕ}
+    (hO : OpenSized G K₀ K₁ k a₁ a₂ a₃)
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hcbits : ∀ b ∈ cbits, b ≤ 9) (hbb : ∀ i, bb i ≤ 64) {ε pA : ℝ≥0∞}
+    (hzk : EventClose
+      (keyFirstUpperEncRealGameChk enc R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+          Src
+        T cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome)
+      (keyFirstUpperEncSimGameChk enc R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+          T
+        cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x c pre
+        fun o _ => MultiOracleComp.pure o.isSome) ε)
+    (hA : romFailProbChk (P := P)
+        (upperDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ p) Why D
+        piv x ≤ pA) :
+    (keyFirstUpperEncRealGameChk enc R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+        Src T
+        cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (pA + ((cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
+        ((2 * G.lanes₀ + 2 * G.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ cap)⁻¹)) ^ c +
+        ε := by
+  have s₁ : (stage₁ G K₀ K₁ (R₀.nh + G.pins + nRounds (kind p) upperCnt (schedule p))).sum =
+      R₀.nh + G.pins + nRounds (kind p) upperCnt (schedule p) + a₁ := hO.sum₁ _
+  obtain ⟨c₁, c₂, c₃⟩ :=
+    keyWorkChains_coinCount cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ (fun a => [a]) hO hT.rounds
+  have hov := search_overflow_prob_le (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps cbits nc cap
+    ((List.range (2 * G.lanes₀ + 2 * G.lanes₁ + 4)).map bb) hcbits
+    (fun b hb => by
+      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hb
+      exact hbb i)
+    (keyWorkChains_sites cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ (fun a => [a]) hO hT.searches)
+  rw [List.length_map, List.length_range] at hov
+  have hsim := key_simAt_attempt_fail_chk_prob_le (P := P) R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv
+    ser serO upperCnt (upperDec fq2) 𝔏 (firstAt (𝔏).st₁.steps) (firstAt (𝔏).st₂.steps)
+    (firstAt (𝔏).st₃.steps) x (firstAt_laws _) (firstAt_laws _) (firstAt_laws _)
+    (firstAt_ends _) (firstAt_ends _) (firstAt_ends _) (c₁.trans s₁.symm)
+    (c₂.trans hO.sum₂.symm) (c₃.trans hO.sum₃.symm) hA hov
+  exact key_enc_rom_exhaustionAt_chk_prob_le enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂
+      ser
+    serO Src upperCnt (upperDec fq2) 𝔏 _ _ _ Cm M₀ Sat x w c pre hzk hsim
 
 variable [chk : PublicCheck S] in
 /-- **Completeness of the retry policy at a key opening in the order of the Rust, from the
@@ -391,24 +525,7 @@ theorem key_firstUpper_rom_exhaustion_chk_prob_le
       (pA + ((cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
         ((2 * G.lanes₀ + 2 * G.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ cap)⁻¹)) ^ c +
         ε := by
-  have s₁ : (stage₁ G K₀ K₁ (R₀.nh + G.pins + nRounds (kind p) upperCnt (schedule p))).sum =
-      R₀.nh + G.pins + nRounds (kind p) upperCnt (schedule p) + a₁ := hO.sum₁ _
-  obtain ⟨c₁, c₂, c₃⟩ :=
-    keyWorkChains_coinCount cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ (fun a => [a]) hO hT.rounds
-  have hov := search_overflow_prob_le (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps cbits nc cap
-    ((List.range (2 * G.lanes₀ + 2 * G.lanes₁ + 4)).map bb) hcbits
-    (fun b hb => by
-      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hb
-      exact hbb i)
-    (keyWorkChains_sites cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ (fun a => [a]) hO hT.searches)
-  rw [List.length_map, List.length_range] at hov
-  have hsim := key_simAt_attempt_fail_chk_prob_le (P := P) R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv
-    ser serO upperCnt (upperDec fq2) 𝔏 (firstAt (𝔏).st₁.steps) (firstAt (𝔏).st₂.steps)
-    (firstAt (𝔏).st₃.steps) x (firstAt_laws _) (firstAt_laws _) (firstAt_laws _)
-    (firstAt_ends _) (firstAt_ends _) (firstAt_ends _) (c₁.trans s₁.symm)
-    (c₂.trans hO.sum₂.symm) (c₃.trans hO.sum₃.symm) hA hov
-  exact key_rom_exhaustionAt_chk_prob_le R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser
-    serO Src upperCnt (upperDec fq2) 𝔏 _ _ _ Cm M₀ Sat x w c pre hzk hsim
+  apply key_firstUpperEnc_rom_exhaustion_chk_prob_le plainOpeningEntries <;> assumption
 
 end Generic
 
@@ -482,6 +599,9 @@ end KeySwitchAttempt
 
 section KeySwitch
 
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
+
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {header : Stmt → HC → Hd}
   (R₀ : HeaderReading Stmt HC Hd header Geometry.keySwitch) (fq2 : Block → Fq2) (Why : Type)
@@ -497,6 +617,86 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (f₁ f₂ f₃ : Framer)
+
+variable [chk : PublicCheck keySwitchS] in
+include henc in
+/-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
+the Rust, from a bound on one attempt, for the check of a `PublicCheck`.** If one attempt
+without searches fails at `upperDecoder` with probability at most
+`pS + keySwitchAttemptRest p` (`hatt`), then in the real game
+`keySwitchFirstUpperEncRealGameChk` the hashed prover with `c ≤ 2 ^ 10` attempts gives the
+observer no proof with probability at most `(pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152`. The
+observer makes at most `2 ^ 64` queries to each oracle before the proof and none after it.
+It is `keySwitch_rom_exhaustion_prob_le_of_chk` with the message absorbed before the search
+and the round challenge of the Pallas gate read from 16 bytes, and the same bound.
+`1 / 2 ^ 152` is the distance of
+`keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security` and is not shown to be
+needed.
+
+**CONDITIONAL on `hatt`**, which `keySwitch_upper_attempt_fail_struct_prob_le` gives for the
+pruned check. The other hypotheses are those of the zero-knowledge statement, and: `hcbits`, a
+search of the compact proof has at most 9 bits, which is measured and is not a rule of the
+Rust; `hsp`, `hsf`, at most `2 ^ 16` sacrifices of each kind. The profile is a parameter;
+`TF`, at the laws of `upperDecoder`, and `hT`, at `upperCnt`, are hypotheses, and the framers
+are short. This is statement 2 of three, with the caps of the model; it is not hiding.
+
+This is the statement of `keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk` for any entries `enc`
+that the first opening adds to the transcript: a function of the opening without its salts whose
+strings are short (`henc`). `keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitch_firstUpperEnc_rom_exhaustion_prob_le_of_chk
+    (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (hwords : dataWords p P.witnessWords ≤ 3712)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header Geometry.keySwitch.pins))
+      (upperDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 128 13 13 128 128
+        keySwitch_queries₀_le keySwitch_queries₁_le p).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34) (hcbits : ∀ b ∈ cbits, b ≤ 9)
+    (hn : R₀.nh + nRounds (kind p) upperCnt (schedule p) ≤ 2 ^ 16)
+    (hsp : pallasStopCount p ≤ 2 ^ 16) (hsf : f128StopCount p ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Sat x w) {pS : ℝ≥0∞}
+    (hatt : romFailProbChk (P := P)
+        (upperDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 128 13 13 128 128
+          keySwitch_queries₀_le keySwitch_queries₁_le p)
+        Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv x ≤
+      pS + keySwitchAttemptRest p)
+    {c : ℕ} (hc : c ≤ 2 ^ 10) {q₁ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    (hpre : pre.QueryBound q₁) (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) :
+    (keySwitchFirstUpperEncRealGameChk enc R₀ fq2 Why paths₁ paths₂ ser serO Src T stmt head hdr
+        hdrO₁
+        hdrO₂ f₁ f₂ f₃ hwords Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152 := by
+  have hzk := keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security enc henc R₀ fq2
+      Why paths₁
+    paths₂ ser serO Src T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords Cm M₀ Sat TF
+    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hw hc (q₃ := fun _ => 0)
+    (pre := pre) (post := fun o _ => MultiOracleComp.pure o.isSome) hpre
+    (fun o _ => QueryBound.pure _ _) hQ₁ (fun _ => Nat.zero_le _)
+  refine (key_firstUpperEnc_rom_exhaustion_chk_prob_le enc R₀ fq2 128 13 13 128 128
+    keySwitch_queries₀_le keySwitch_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128
+    keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Cm M₀ Sat x w c pre keySwitch_openSized hT
+    hcbits (fun i => (keySwitchBits_le i).trans (by norm_num)) hzk hatt).trans
+    (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
+  rw [add_assoc]
+  refine add_le_add le_rfl ?_
+  exact attempt_tail_le (keySwitchAttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
+    have h4 : Geometry.keySwitch.lanes₀ = 4 := rfl
+    have h3 : Geometry.keySwitch.lanes₁ = 3 := rfl
+    omega)
 
 variable [chk : PublicCheck keySwitchS] in
 /-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
@@ -551,22 +751,74 @@ theorem keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk
         hdrO₂ f₁ f₂ f₃ hwords Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152 := by
-  have hzk := keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security R₀ fq2 Why paths₁
-    paths₂ ser serO Src T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords Cm M₀ Sat TF
-    hall₀ hser hserO hT hcb hnc hn hstmt hhead hhdr hhdrO₁ hhdrO₂ hw hc (q₃ := fun _ => 0)
-    (pre := pre) (post := fun o _ => MultiOracleComp.pure o.isSome) hpre
-    (fun o _ => QueryBound.pure _ _) hQ₁ (fun _ => Nat.zero_le _)
-  refine (key_firstUpper_rom_exhaustion_chk_prob_le R₀ fq2 128 13 13 128 128
-    keySwitch_queries₀_le keySwitch_queries₁_le Why _ _ paths₁ paths₂ ser serO Src T 128
-    keySwitchBits stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Cm M₀ Sat x w c pre keySwitch_openSized hT
-    hcbits (fun i => (keySwitchBits_le i).trans (by norm_num)) hzk hatt).trans
-    (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
-  rw [add_assoc]
-  refine add_le_add le_rfl ?_
-  exact attempt_tail_le (keySwitchAttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
-    have h4 : Geometry.keySwitch.lanes₀ = 4 := rfl
-    have h3 : Geometry.keySwitch.lanes₁ = 3 := rfl
-    omega)
+  apply keySwitch_firstUpperEnc_rom_exhaustion_prob_le_of_chk
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
+
+include henc in
+/-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
+the Rust, with no hypothesis on the positions.** In the real game
+`keySwitchFirstUpperEncRealGameChk` with the pruned check, the hashed prover with `c ≤ 2 ^ 10`
+attempts gives the observer no proof with probability at most
+`(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`, for an observer with at most `2 ^ 64` queries to each
+oracle before the proof and none after it. It is `keySwitch_rom_exhaustion_degree_prob_le`
+with the message absorbed before the search and the round challenge of the Pallas gate read
+from 16 bytes, **and the same constant**: `13 / 50` for the positions
+(`keySwitch_upper_attempt_fail_degree_prob_le`) and less than `10 ^ -29` for everything else.
+The check of an attempt is the pruned check and the reject of a zero coin.
+
+**No hypothesis on the positions, and a weak constant**, as there: a proved upper bound that
+uses of the basis only its linear independence, not the rate of the check.
+
+It holds for a step list with at most `300` searches of the compact proof, each of at most 9
+bits, and at most `34` of the circuit transcript; the 9 bits are measured and are not a rule
+of the Rust. **The profile is a parameter**: `TF`, `hT`, `hsp`, `hsf` are hypotheses, and the
+framers are short. The base field has `q` elements, `2 ^ 128 ≤ q ≤ 2 ^ 256`. This is statement
+2 of three, completeness of the retry policy of the designed prover with the caps of the
+model. It is not hiding, and not a statement about the Rust.
+
+This is the statement of `keySwitch_firstUpper_rom_exhaustion_degree_prob_le` for any entries `enc`
+that the first opening adds to the transcript: a function of the opening without its salts whose
+strings are short (`henc`). `keySwitch_firstUpper_rom_exhaustion_degree_prob_le` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le
+    (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (hwords : dataWords p P.witnessWords ≤ 3712)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header Geometry.keySwitch.pins))
+      (upperDecoder (Fp := Fp) R₀.withPoints fq2 Novel.beta128 128 13 13 128 128
+        keySwitch_queries₀_le keySwitch_queries₁_le p).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34) (hcbits : ∀ b ∈ cbits, b ≤ 9)
+    (hn : R₀.nh + nRounds (kind p) upperCnt (schedule p) ≤ 2 ^ 16)
+    (hsp : pallasStopCount p ≤ 2 ^ 16) (hsf : f128StopCount p ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Sat x w) (q : ℕ) [NeZero q] [CharP Fp q]
+    (hK : Fintype.card Fp = q) (hlo : 2 ^ 128 ≤ q) (hhi : q ≤ 2 ^ 256)
+    {c : ℕ} (hc : c ≤ 2 ^ 10) {q₁ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    (hpre : pre.QueryBound q₁) (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) :
+    (keySwitchFirstUpperEncRealGameChk enc (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why paths₁
+        paths₂ ser serO Src T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hwords Cm M₀ Sat x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 :=
+  (keySwitch_firstUpperEnc_rom_exhaustion_prob_le_of_chk enc henc (chk := PublicCheck.pruned
+      keySwitchS) R₀
+    fq2 Why paths₁ paths₂ ser serO Src T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords
+    Cm M₀ Sat TF hall₀ hser hserO hT hcb hnc hcbits hn hsp hsf hstmt hhead hhdr hhdrO₁ hhdrO₂ hw
+    (keySwitch_upper_attempt_fail_degree_prob_le R₀.withPoints fq2 Why _ x (withPoints_hz R₀ x)
+      q hK hlo hhi) hc hpre hQ₁).trans
+    (add_le_add (pow_le_pow_left' keySwitch_degree_round_le c) le_rfl)
 
 /-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
 the Rust, with no hypothesis on the positions.** In the real game
@@ -616,19 +868,19 @@ theorem keySwitch_firstUpper_rom_exhaustion_degree_prob_le
     (keySwitchFirstUpperRealGameChk (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why paths₁
         paths₂ ser serO Src T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hwords Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
-      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 :=
-  (keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk (chk := PublicCheck.pruned keySwitchS) R₀
-    fq2 Why paths₁ paths₂ ser serO Src T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords
-    Cm M₀ Sat TF hall₀ hser hserO hT hcb hnc hcbits hn hsp hsf hstmt hhead hhdr hhdrO₁ hhdrO₂ hw
-    (keySwitch_upper_attempt_fail_degree_prob_le R₀.withPoints fq2 Why _ x (withPoints_hz R₀ x)
-      q hK hlo hhi) hc hpre hQ₁).trans
-    (add_le_add (pow_le_pow_left' keySwitch_degree_round_le c) le_rfl)
+      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
+  apply keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end KeySwitch
 
 /-! ## The prover built at pad addresses -/
 
 section KeySwitchPallas
+
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
 
 variable {Fp : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] {Stmt Wit HC Hd : Type}
   {p : Profile} {m : ℕ} {header : Stmt → HC → Hd}
@@ -675,6 +927,88 @@ variable
   (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (f₁ f₂ f₃ : Framer)
+
+include henc in
+/-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
+the Rust, from facts on the compiled circuit, with no hypothesis on the positions.**
+`keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le` for the prover built at pad addresses,
+with its hypothesis `TF` proved (`pallas_tableFacts_of_data`, which holds at the laws of every
+decoder): in the real game `keySwitchFirstUpperEncPallasRealGameChk` with the pruned check the
+hashed prover with `c ≤ 2 ^ 10` attempts gives the observer no proof with probability at most
+`(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`. It is `keySwitch_pallas_rom_exhaustion_degree_prob_le`
+with the message absorbed before the search and the short round challenge, and the same
+constant.
+
+**No hypothesis on the positions, and a weak constant.** This is statement 2 of three,
+completeness of the retry policy of the designed prover with the caps of the model, for the
+pruned check and the reject of a zero coin. It is not hiding. The facts on the compiled
+circuit `hshape`, `hread`, `hcirc`, `hrel` are proved for no circuit of Hinoki. **The profile
+`p` is a parameter.** `hT`, at `upperCnt`, `hsp`, `hsf`, `hcbits` and the base field are
+hypotheses, and the framers are short.
+
+This is the statement of `keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le` for any entries
+`enc` that the first opening adds to the transcript: a function of the opening without its salts
+whose strings are short (`henc`). `keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le` is the
+case `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries`
+is the framing of the Rust, the opened rows as one string and then the siblings as one. The
+statement says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitch_firstUpperEnc_pallas_rom_exhaustion_degree_prob_le
+    {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (hwords : dataWords p words ≤ 3712)
+    (N : KeyNumbers Ad p active limbBits digits)
+    (D : DualBasis 128 coord basis dual rho) (hpk : 2 ^ packingLog ≤ p.lanes)
+    (hpacking : packingLog ≤ p.logBits) (hend : Ad.endBit ≤ words * 2 ^ packingLog)
+    (hm : m ≤ 2 ^ 256) (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + digits ≤ p.columns)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ limbBits)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ limbBits - 1) ^ 2 < 2 ^ p.columnBits)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ active * 2 ^ p.rowsLog)
+    (hshape : ∀ cx, (circuit cx).WellFormed p.productLog)
+    (hread : ∀ cx, (circuit cx).Below Ad.firstBit)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ p.logBits) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin p.eqLog → Fp,
+        gateSum p.groups p.gateRounds
+            ((gate cx e).table slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal limbBits (data cx.stmt w) (limbs cx) s : Fp))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    {nc : ℕ} {cbits : List ℕ}
+    (hT : T.Sized (nRounds (kind p) upperCnt (schedule p)) cbits nc)
+    (hcb : cbits.length ≤ 300) (hnc : nc ≤ 34) (hcbits : ∀ b ∈ cbits, b ≤ 9)
+    (hn : R₀.nh + nRounds (kind p) upperCnt (schedule p) ≤ 2 ^ 16)
+    (hsp : pallasStopCount p ≤ 2 ^ 16) (hsf : f128StopCount p ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w)
+    (q : ℕ) [NeZero q] [CharP Fp q] (hK : Fintype.card Fp = q) (hlo : 2 ^ 128 ≤ q)
+    (hhi : q ≤ 2 ^ 256)
+    {c : ℕ} (hc : c ≤ 2 ^ 10) {q₁ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    (hpre : pre.QueryBound q₁) (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) :
+    (keySwitchFirstUpperEncPallasRealGameChk enc (chk := PublicCheck.pruned keySwitchS) R₀ fq2 Why
+        Ad
+        words packingLog coord basis dual rho g active data C limbBits digits slots limbs gate
+        circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃
+        Satisfies hwords x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 :=
+  keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le enc henc (P := 𝒫) R₀ fq2 Why paths₁ paths₂
+      ser serO
+    𝒮 T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords _ _ Satisfies
+    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
+      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
+      hwidth hlen hlimb hshape hread hcirc hrel)
+    hall₀ hser hserO hT hcb hnc hcbits hn hsp hsf hstmt hhead hhdr hhdrO₁ hhdrO₂ hw q hK hlo hhi
+    hc hpre hQ₁
 
 /-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
 the Rust, from facts on the compiled circuit, with no hypothesis on the positions.**
@@ -739,20 +1073,19 @@ theorem keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le
         circuit gateWeight bindWeight paths₁ paths₂ ser serO T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃
         Satisfies hwords x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
-      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 :=
-  keySwitch_firstUpper_rom_exhaustion_degree_prob_le (P := 𝒫) R₀ fq2 Why paths₁ paths₂ ser serO
-    𝒮 T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ hwords _ _ Satisfies
-    (pallas_tableFacts_of_data Ad words packingLog coord basis dual rho g active data C limbBits
-      digits slots limbs gate circuit gateWeight bindWeight Why N D hpk hpacking hend hm hslot hpos
-      hwidth hlen hlimb hshape hread hcirc hrel)
-    hall₀ hser hserO hT hcb hnc hcbits hn hsp hsf hstmt hhead hhdr hhdrO₁ hhdrO₂ hw q hK hlo hhi
-    hc hpre hQ₁
+      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
+  apply keySwitch_firstUpperEnc_pallas_rom_exhaustion_degree_prob_le
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end KeySwitchPallas
 
 /-! ## At the profile of the key switch authorization -/
 
 section KeySwitchKey
+
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
 
 variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
   (R₀ : HeaderReading Stmt HC Hd header Geometry.keySwitch) (fq2 : Block → Fp64.Fq2) (Why : Type)
@@ -778,6 +1111,120 @@ variable {Stmt Wit HC Hd : Type} {header : Stmt → HC → Hd} (slackBits : ℕ)
   (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
   (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
   (f₁ f₂ f₃ : Framer)
+
+include henc in
+/-- **Completeness of the retry policy at the profile of the key switch authorization, with
+the message absorbed before the search and the round challenge of the Pallas gate read from 16
+bytes: the hashed prover with `c ≤ 2 ^ 10` attempts gives the observer no proof with
+probability at most `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`**, with no hypothesis on the
+positions. The game is `keySwitchKeyFirstUpperEncProfileRealGameChk` with the pruned check.
+
+It is the statement of `keySwitchKey_profile_exhaustion_prob_le` with the decoder
+`upperDecoder` for `rustDecoder`, the layout `keyFirstChains` for `keyWorkChains`, the sites
+`keySwitchKeyUpperSites` for `keySwitchKeySites` and the rounds `firstAt` for the gates.
+**The constant is the same**, term by term: `13 / 50` for the opened positions, less than
+`10 ^ -29` for the pin solve, the headers, the caps of the two loops of the positions, the
+stops of the step list and the searches at their caps, and `1 / 2 ^ 152` for the distance of
+`keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security`, on which the
+zero-knowledge statement of the profile is built. None of these terms reads the
+order of message and search or the number of bytes of a round challenge of the gate (module
+docstring). The step list has `603` samples where that statement has `614`, so `hn` asks
+`R₀.nh + 603 ≤ 2 ^ 16`, and `hframe` is replaced by `hf₁`, `hf₂`, `hf₃`: the framers are
+short.
+
+Statement 2 of three, for the designed prover with the caps of the model, the pruned check and
+the reject of a zero coin; it is not hiding. **The facts on the compiled circuit are assumed
+and proved for no circuit of Hinoki**: `hshape`, `hread`, `hcirc`, `hrel` and the limbs
+`hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`.
+
+**No hypothesis on the positions, and a weak constant.** `13 / 50` is a proved upper bound on
+the opened positions (`Prune.keySwitch_coinFreeBadPruned_degree_prob_le`), a degree count that
+uses of the basis only its linear independence. It is not the rate of the check; the rate
+measured at the full-message geometry, about `1.9 / 10 ^ 6`, is in no theorem. **The cap of
+`2 ^ 16` on a search of the compact proof is of the model alone at this key**; the bound
+counts the cap as a failed attempt and is for the modelled prover.
+
+A reader may conclude: the designed prover of the games of
+`keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security`, with the pruned check, publishes no
+proof in `c` attempts with at most this probability, under the assumed circuit facts. Nothing else.
+Not claimed: that the prover of the Rust is this prover. Of the listed differences from the
+transcript of the Rust, the order of message and search and the challenge of 16 bytes are removed,
+and the others stay: the digest handed to the ring switch, the context sample, prime sampling, Fp64
+sampling, the framing of the first opening unless `enc` is `rustOpeningEntries`, the absorbs that
+are not messages, the caps of the searches; and the framers and the headers are parameters. The Rust
+has no rank check and runs one attempt. No sharp conditional form and no instance theorem that the
+hypotheses are jointly satisfiable are stated in this order.
+
+This is the statement of `keySwitchKey_firstUpper_profile_exhaustion_prob_le` for any entries `enc`
+that the first opening adds to the transcript: a function of the opening without its salts whose
+strings are short (`henc`). `keySwitchKey_firstUpper_profile_exhaustion_prob_le` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem keySwitchKey_firstUpperEnc_profile_exhaustion_prob_le
+    {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (D : DualBasis 128 coord basis dual rho)
+    (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + 13 ≤ 25)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ 20)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ 20 - 1) ^ 2 < 2 ^ 55)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ 16 * 2 ^ 14)
+    (hshape : ∀ cx, (circuit cx).WellFormed 17)
+    (hread : ∀ cx, (circuit cx).Below 357248)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ 20) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin 11 → PallasBaseField,
+        gateSum [2] 11
+            ((gate cx e).table slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    (hn : R₀.nh + 603 ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w)
+    {c : ℕ} (hc : c ≤ 2 ^ 10) {q₁ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    (hpre : pre.QueryBound q₁) (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) :
+    (keySwitchKeyFirstUpperEncProfileRealGameChk enc (chk := PublicCheck.pruned keySwitchS)
+        slackBits
+        R₀ fq2 Why coord basis dual rho g data slots limbs gate circuit gateWeight bindWeight
+        paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Satisfies x w c pre
+        fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
+      (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
+  have hread' : ∀ cx, (circuit cx).Below keySwitchKeyAddresses.firstBit := by
+    rw [keySwitchKeyAddresses_starts.1]
+    exact hread
+  have hn' : R₀.nh + nRounds (kind (Profile.keySwitchKey slackBits)) upperCnt
+      (schedule (Profile.keySwitchKey slackBits)) ≤ 2 ^ 16 := by
+    rw [keySwitchKey_upper_nRounds]
+    exact hn
+  have hsp : pallasStopCount (Profile.keySwitchKey slackBits) ≤ 2 ^ 16 := by
+    rw [(keySwitchKey_stopCounts slackBits).1]
+    norm_num
+  have hsf : f128StopCount (Profile.keySwitchKey slackBits) ≤ 2 ^ 16 := by
+    rw [(keySwitchKey_stopCounts slackBits).2]
+    norm_num
+  have : NeZero PALLAS_BASE_CARD := ⟨by decide⟩
+  exact keySwitch_firstUpperEnc_pallas_rom_exhaustion_degree_prob_le enc henc
+    (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2 Why
+    keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
+    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeyUpperSites stmt
+    head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ (keySwitchKey_words_le slackBits)
+    (keySwitchKey_keyNumbers slackBits) D (show 2 ^ 7 ≤ 128 by norm_num)
+    (show 7 ≤ 20 by norm_num) keySwitchKey_end_le (by decide +kernel) hslot hpos hwidth hlen
+    hlimb hshape hread' hcirc hrel hall₀ hser hserO (keySwitchKeyUpperSites_sized slackBits)
+    (le_of_eq keySwitchKeyCompactBits_length) le_rfl keySwitchKeyCompactBits_le hn' hsp hsf
+    hstmt hhead hhdr hhdrO₁ hhdrO₂ hw PALLAS_BASE_CARD (ZMod.card _) (by decide +kernel)
+    (by decide +kernel) hc hpre hQ₁
 
 /-- **Completeness of the retry policy at the profile of the key switch authorization, with
 the message absorbed before the search and the round challenge of the Pallas gate read from 16
@@ -858,31 +1305,9 @@ theorem keySwitchKey_firstUpper_profile_exhaustion_prob_le
         paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Satisfies x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
-  have hread' : ∀ cx, (circuit cx).Below keySwitchKeyAddresses.firstBit := by
-    rw [keySwitchKeyAddresses_starts.1]
-    exact hread
-  have hn' : R₀.nh + nRounds (kind (Profile.keySwitchKey slackBits)) upperCnt
-      (schedule (Profile.keySwitchKey slackBits)) ≤ 2 ^ 16 := by
-    rw [keySwitchKey_upper_nRounds]
-    exact hn
-  have hsp : pallasStopCount (Profile.keySwitchKey slackBits) ≤ 2 ^ 16 := by
-    rw [(keySwitchKey_stopCounts slackBits).1]
-    norm_num
-  have hsf : f128StopCount (Profile.keySwitchKey slackBits) ≤ 2 ^ 16 := by
-    rw [(keySwitchKey_stopCounts slackBits).2]
-    norm_num
-  have : NeZero PALLAS_BASE_CARD := ⟨by decide⟩
-  exact keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le
-    (Fp := PallasBaseField) (p := Profile.keySwitchKey slackBits) R₀ fq2 Why
-    keySwitchKeyAddresses 2941 7 coord basis dual rho g 16 data pallasCanon 20 13 slots
-    limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO keySwitchKeyUpperSites stmt
-    head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hf₁ hf₂ hf₃ (keySwitchKey_words_le slackBits)
-    (keySwitchKey_keyNumbers slackBits) D (show 2 ^ 7 ≤ 128 by norm_num)
-    (show 7 ≤ 20 by norm_num) keySwitchKey_end_le (by decide +kernel) hslot hpos hwidth hlen
-    hlimb hshape hread' hcirc hrel hall₀ hser hserO (keySwitchKeyUpperSites_sized slackBits)
-    (le_of_eq keySwitchKeyCompactBits_length) le_rfl keySwitchKeyCompactBits_le hn' hsp hsf
-    hstmt hhead hhdr hhdrO₁ hhdrO₂ hw PALLAS_BASE_CARD (ZMod.card _) (by decide +kernel)
-    (by decide +kernel) hc hpre hQ₁
+  apply keySwitchKey_firstUpperEnc_profile_exhaustion_prob_le
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
+    assumption
 
 end KeySwitchKey
 

@@ -38,6 +38,19 @@ hard to guess from the view). This file proves both, for every geometry and plac
 The closed-column reserve of the Rust (`closed_row_reserve`, `view_count + 16 ≤ PAD_WORDS`,
 `pcs/beep/mod.rs:162-164` at `18b3a519`) is in no statement: the argument for a closed plain column
 rests on `LeafRoom` of the placement and on the counts of the disclosed values.
+
+## For any entries of the first opening
+
+A declaration of this file with `Enc` in its name is the declaration of the name without it for any
+entries `enc` that the first opening adds to the transcript, a function of the opening without its
+salts (`WorkChainLayout.plainRulesEnc`). The declaration without `Enc` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; a theorem without `Enc`
+is proved from the general one, and its statement is as it was. The Rust absorbs the opened rows as
+one string and the siblings as one, which is `rustOpeningEntries`. The general forms claim what the
+others claim and no more: nothing says which entries the prover of the Rust absorbs, no lemma
+relates two choices of entries, and at `rustOpeningEntries` the other listed differences from the
+transcript of the Rust stay. Only the statements of the key switch authorization in the order of the
+Rust, and the generic statements under them, have this form.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -75,6 +88,9 @@ open scoped ENNReal
 attribute [local instance] zmodModule128
 
 section GenericAt
+
+variable (enc : PlainOpening → List Transcript.Entry)
+  (henc : ∀ o, Short (enc o))
 
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
@@ -121,17 +137,24 @@ local notation "𝔍₃" => searchBlocks (𝔏).st₃.steps
 
 variable [chk : PublicCheck S] in
 /-- **The leaf inputs of the plain columns are spread at a key opening, for any codes of the
-decoder, any layout and any due rounds.** `KeyPlainLeafLawAtChk` with
+decoder, any layout and any due rounds.** `KeyPlainEncLeafLawAtChk` with
 `δv = δp = |F128| ^ -16`: the statement of `key_plainLeafLaw_chk` over the state of
-`keyPlainRealGameAtChk`. The columns of the first tree are the encoding of the committed word,
+`keyPlainEncRealGameAtChk`. The columns of the first tree are the encoding of the committed word,
 which depends neither on the codes of the decoder, nor on the layout, nor on the rounds at
-which the prover sends. Conditional on `Lr` (the room of the placement) and `hh₁`. -/
-theorem key_plainLeafLawAt_chk (Lr : LeafRoom G S) (hh₁ : h₁ ≤ 128)
+which the prover sends. Conditional on `Lr` (the room of the placement) and `hh₁`.
+
+This is the statement of `key_plainLeafLawAt_chk` for any entries `enc` that the first opening adds
+to the transcript: a function of the opening without its salts. `key_plainLeafLawAt_chk` is the case
+`plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
+the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
+says nothing of which entries the prover of the Rust absorbs. -/
+theorem key_plainEncLeafLawAt_chk (Lr : LeafRoom G S) (hh₁ : h₁ ≤ 128)
     (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
       (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (x : Stmt)
     (w : Wit) :
-    KeyPlainLeafLawAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec L
+    KeyPlainEncLeafLawAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt
+        dec L
       due₁ due₂ due₃ Cm M₀ Sat x w (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16)
       (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16) := by
   -- The word of a state, and a column as the map of `columnAt` over the lanes.
@@ -178,6 +201,70 @@ theorem key_plainLeafLawAt_chk (Lr : LeafRoom G S) (hh₁ : h₁ ≤ 128)
     exact map_lanesC_injective G.lanes₀ (plainLeafBytes_injective hpd)
 
 variable [chk : PublicCheck S] in
+/-- **The leaf inputs of the plain columns are spread at a key opening, for any codes of the
+decoder, any layout and any due rounds.** `KeyPlainLeafLawAtChk` with
+`δv = δp = |F128| ^ -16`: the statement of `key_plainLeafLaw_chk` over the state of
+`keyPlainRealGameAtChk`. The columns of the first tree are the encoding of the committed word,
+which depends neither on the codes of the decoder, nor on the layout, nor on the rounds at
+which the prover sends. Conditional on `Lr` (the room of the placement) and `hh₁`. -/
+theorem key_plainLeafLawAt_chk (Lr : LeafRoom G S) (hh₁ : h₁ ≤ 128)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) :
+    KeyPlainLeafLawAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec L
+      due₁ due₂ due₃ Cm M₀ Sat x w (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16)
+      (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16) := by
+  apply key_plainEncLeafLawAt_chk
+    plainOpeningEntries <;>
+    assumption
+
+variable [chk : PublicCheck S] in
+/-- **A closed plain column is hard to guess from the view at a key opening, for any codes of
+the decoder, any layout and any due rounds.** `KeyPlainEncColumnGuessAtChk` at every budget `q₁`,
+`q₃` of the observer, with the `εg` of `key_plainColumnGuess_holds_chk`:
+`qK · 2 ^ h₁ · 2 ^ (pins + deep₀ 0) · |F128| ^ -(2 ^ (lanes₀ - 1))` where
+`qK = q₁ ℓ + (2 ^ h₁ + 2 · 2 ^ h₂) + q₃ ℓ` at the leaf oracle `ℓ`. The number does not depend
+on the codes, the layout or the rounds. It is `key_plainColumnGuessAt_chk` at the prover
+`plainLayoutProver` of `workProverChkAt₃` in the rules `plainRulesEnc enc` of `L`. Conditional on
+the
+laws `hD₁`, `hD₂`, `hD₃` of the due rounds, and on `Lr`, `hh₁`, `hkw` and `hq` as there.
+
+This is the statement of `key_plainColumnGuessAt_holds_chk` for any entries `enc` that the first
+opening adds to the transcript: a function of the opening without its salts.
+`key_plainColumnGuessAt_holds_chk` is the case `plainOpeningEntries`, one string for each field
+element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one
+string and then the siblings as one. The statement says nothing of which entries the prover of the
+Rust absorbs. -/
+theorem key_plainEncColumnGuessAt_holds_chk (hD₁ : DueLaws L.st₁.steps due₁)
+    (hD₂ : DueLaws L.st₂.steps due₂) (hD₃ : DueLaws L.st₃.steps due₃) (Lr : LeafRoom G S)
+    (hh₁ : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
+    (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k) (hq : 0 < G.queries₁)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (x : Stmt)
+    (w : Wit) (q₁ q₃ : Blake2sOracle → ℕ) :
+    KeyPlainEncColumnGuessAtChk enc R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+        cnt dec
+      L due₁ due₂ due₃ Cm M₀ Sat x w q₁ q₃
+      ((q₁ .merkleLeaf + (2 ^ h₁ + 2 * 2 ^ h₂) + q₃ .merkleLeaf : ℕ) *
+        ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
+          ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) := by
+  have h := key_plainColumnGuessAt_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+    Src Cm M₀ Sat ((𝔏).plainRulesEnc enc) (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps 𝔍₁ 𝔍₂ 𝔍₃ x w 𝔚₁
+        𝔚₂ 𝔚₃
+    cnt dec due₁ due₂ due₃ hD₁ hD₂ hD₃
+    (plainLayoutProver (workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat ((𝔏).plainRulesEnc enc)
+        paths₁
+      paths₂ ser serO (rustCode (Hd := Hd × (Fin G.pins → F128)) (G := G) Novel.beta128 k h₁ h₂
+        K₀ K₁ hq₀ hq₁) 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x w))
+    rfl rfl (fun v j hj h => hj ((mem_plainOpened_iff _ _ _ v j).mpr (Or.inl h))) plainLeafBytes
+    plainLeafBytes_injective Lr hh₁ k₀ hk₀ hkw hq rfl rfl rfl
+    (fun j => q₁ j + blake2sPlainFoot h₁ h₂ ((𝔚₁).sum + 𝔍₁) ((𝔚₂).sum + 𝔍₂) ((𝔚₃).sum + 𝔍₃) j +
+      q₃ j)
+  rwa [blake2sPlainFoot_merkleLeaf] at h
+
+variable [chk : PublicCheck S] in
 /-- **A closed plain column is hard to guess from the view at a key opening, for any codes of
 the decoder, any layout and any due rounds.** `KeyPlainColumnGuessAtChk` at every budget `q₁`,
 `q₃` of the observer, with the `εg` of `key_plainColumnGuess_holds_chk`:
@@ -199,17 +286,9 @@ theorem key_plainColumnGuessAt_holds_chk (hD₁ : DueLaws L.st₁.steps due₁)
       ((q₁ .merkleLeaf + (2 ^ h₁ + 2 * 2 ^ h₂) + q₃ .merkleLeaf : ℕ) *
         ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
           ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) := by
-  have h := key_plainColumnGuessAt_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
-    Src Cm M₀ Sat (𝔏).plainRules (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps 𝔍₁ 𝔍₂ 𝔍₃ x w 𝔚₁ 𝔚₂ 𝔚₃
-    cnt dec due₁ due₂ due₃ hD₁ hD₂ hD₃
-    (plainLayoutProver (workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules paths₁
-      paths₂ ser serO (rustCode (Hd := Hd × (Fin G.pins → F128)) (G := G) Novel.beta128 k h₁ h₂
-        K₀ K₁ hq₀ hq₁) 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x w))
-    rfl rfl (fun v j hj h => hj ((mem_plainOpened_iff _ _ _ v j).mpr (Or.inl h))) plainLeafBytes
-    plainLeafBytes_injective Lr hh₁ k₀ hk₀ hkw hq rfl rfl rfl
-    (fun j => q₁ j + blake2sPlainFoot h₁ h₂ ((𝔚₁).sum + 𝔍₁) ((𝔚₂).sum + 𝔍₂) ((𝔚₃).sum + 𝔍₃) j +
-      q₃ j)
-  rwa [blake2sPlainFoot_merkleLeaf] at h
+  apply key_plainEncColumnGuessAt_holds_chk
+    plainOpeningEntries <;>
+    assumption
 
 end GenericAt
 
