@@ -443,25 +443,10 @@ theorem joinSplit2_extraWide_prob_le :
     (patternLaw (G := Geometry.joinSplit2) (2 ^ 18) (2 ^ 17) (by decide)
         (by decide)).toOuterMeasure (extraWide Geometry.joinSplit2 (2 ^ 18) (2 ^ 17) 5) ≤
       72 / 10 ^ 12 := by
-  refine (extraWide_prob_le Geometry.joinSplit2 (2 ^ 18) (2 ^ 17) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.joinSplit2.queries₀ : ℝ≥0∞) / ((2 ^ 18 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (32 / 2 ^ 18) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.joinSplit2]
-  have e₁ : ((Geometry.joinSplit2.queries₁ : ℝ≥0∞) / ((2 ^ 17 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (25 / 2 ^ 17) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.joinSplit2]
-  have e₂ : ((72 / 10 ^ 12 : ℝ≥0∞)) = ENNReal.ofReal (72 / 10 ^ 12) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 32 / 2 ^ 18)
-    (by positivity : (0 : ℝ) ≤ 25 / 2 ^ 17)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal joinSplit2_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.joinSplit2 (2 ^ 18) (2 ^ 17)
+    (by decide) (by decide) 5 (p₀ := 32 / 2 ^ 18) (p₁ := 25 / 2 ^ 17) (a := 72) (b := 10 ^ 12)
+    (by norm_num [Geometry.joinSplit2]) (by norm_num [Geometry.joinSplit2])
+    (by exact_mod_cast joinSplit2_wideBoundReal_sum_le)
 
 end JoinSplit2
 
@@ -601,25 +586,10 @@ theorem orchardRecovery_extraWide_prob_le :
     (patternLaw (G := Geometry.orchardRecovery) (2 ^ 18) (2 ^ 17) (by decide)
         (by decide)).toOuterMeasure (extraWide Geometry.orchardRecovery (2 ^ 18) (2 ^ 17) 5) ≤
       80 / 10 ^ 12 := by
-  refine (extraWide_prob_le Geometry.orchardRecovery (2 ^ 18) (2 ^ 17) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.orchardRecovery.queries₀ : ℝ≥0∞) / ((2 ^ 18 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (33 / 2 ^ 18) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.orchardRecovery]
-  have e₁ : ((Geometry.orchardRecovery.queries₁ : ℝ≥0∞) / ((2 ^ 17 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (26 / 2 ^ 17) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.orchardRecovery]
-  have e₂ : ((80 / 10 ^ 12 : ℝ≥0∞)) = ENNReal.ofReal (80 / 10 ^ 12) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 33 / 2 ^ 18)
-    (by positivity : (0 : ℝ) ≤ 26 / 2 ^ 17)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal orchardRecovery_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.orchardRecovery (2 ^ 18) (2 ^ 17)
+    (by decide) (by decide) 5 (p₀ := 33 / 2 ^ 18) (p₁ := 26 / 2 ^ 17) (a := 80) (b := 10 ^ 12)
+    (by norm_num [Geometry.orchardRecovery]) (by norm_num [Geometry.orchardRecovery])
+    (by exact_mod_cast orchardRecovery_wideBoundReal_sum_le)
 
 end OrchardRecovery
 
@@ -761,25 +731,10 @@ theorem saplingRecovery_extraWide_prob_le :
     (patternLaw (G := Geometry.saplingRecovery) (2 ^ 18) (2 ^ 17) (by decide)
         (by decide)).toOuterMeasure (extraWide Geometry.saplingRecovery (2 ^ 18) (2 ^ 17) 5) ≤
       101 / 10 ^ 12 := by
-  refine (extraWide_prob_le Geometry.saplingRecovery (2 ^ 18) (2 ^ 17) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.saplingRecovery.queries₀ : ℝ≥0∞) / ((2 ^ 18 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (36 / 2 ^ 18) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.saplingRecovery]
-  have e₁ : ((Geometry.saplingRecovery.queries₁ : ℝ≥0∞) / ((2 ^ 17 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (28 / 2 ^ 17) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.saplingRecovery]
-  have e₂ : ((101 / 10 ^ 12 : ℝ≥0∞)) = ENNReal.ofReal (101 / 10 ^ 12) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 36 / 2 ^ 18)
-    (by positivity : (0 : ℝ) ≤ 28 / 2 ^ 17)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal saplingRecovery_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.saplingRecovery (2 ^ 18) (2 ^ 17)
+    (by decide) (by decide) 5 (p₀ := 36 / 2 ^ 18) (p₁ := 28 / 2 ^ 17) (a := 101) (b := 10 ^ 12)
+    (by norm_num [Geometry.saplingRecovery]) (by norm_num [Geometry.saplingRecovery])
+    (by exact_mod_cast saplingRecovery_wideBoundReal_sum_le)
 
 end SaplingRecovery
 
@@ -919,25 +874,10 @@ theorem joinSplit5_extraWide_prob_le :
     (patternLaw (G := Geometry.joinSplit5) (2 ^ 19) (2 ^ 18) (by decide)
         (by decide)).toOuterMeasure (extraWide Geometry.joinSplit5 (2 ^ 19) (2 ^ 18) 5) ≤
       10 / 10 ^ 12 := by
-  refine (extraWide_prob_le Geometry.joinSplit5 (2 ^ 19) (2 ^ 18) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.joinSplit5.queries₀ : ℝ≥0∞) / ((2 ^ 19 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (33 / 2 ^ 19) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.joinSplit5]
-  have e₁ : ((Geometry.joinSplit5.queries₁ : ℝ≥0∞) / ((2 ^ 18 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (26 / 2 ^ 18) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.joinSplit5]
-  have e₂ : ((10 / 10 ^ 12 : ℝ≥0∞)) = ENNReal.ofReal (10 / 10 ^ 12) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 33 / 2 ^ 19)
-    (by positivity : (0 : ℝ) ≤ 26 / 2 ^ 18)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal joinSplit5_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.joinSplit5 (2 ^ 19) (2 ^ 18)
+    (by decide) (by decide) 5 (p₀ := 33 / 2 ^ 19) (p₁ := 26 / 2 ^ 18) (a := 10) (b := 10 ^ 12)
+    (by norm_num [Geometry.joinSplit5]) (by norm_num [Geometry.joinSplit5])
+    (by exact_mod_cast joinSplit5_wideBoundReal_sum_le)
 
 end JoinSplit5
 

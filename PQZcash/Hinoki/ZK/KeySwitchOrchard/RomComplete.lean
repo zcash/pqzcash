@@ -64,23 +64,13 @@ noncomputable def keySwitchOrchardAttemptRest (p : Profile) : ℝ≥0∞ :=
     ((57 / 2 ^ 128 + (30 * 128384 / 2 ^ 128 + 417416 / 2 ^ 128)) + 69 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
-set_option exponentiation.threshold 512 in
 /-- **These terms are at most `1 / 10 ^ 30`**, for a step list with at most `2 ^ 16` sacrifices
 of each kind. Their value is below `2 ^ -104`. -/
 theorem keySwitchOrchardAttemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
     (hsf : f128StopCount p ≤ 2 ^ 16) : keySwitchOrchardAttemptRest p ≤ 1 / 10 ^ 30 := by
-  have hs : stepStopBound p ≤
-      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
-    unfold stepStopBound
-    rw [mul_add]
-    gcongr <;> exact_mod_cast ‹_›
-  refine (add_le_add_right hs _).trans ?_
-  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  unfold keySwitchOrchardAttemptRest
+  exact_mod_cast attemptRest_le hsp hsf (h := 5 + 2 ^ 20) (a := 30 * 128384) (b := 417416)
+    (z := 69) (e₀ := 280) (e₁ := 380) (by norm_num) (by norm_num) (by norm_num)
 
 section KeySwitchOrchardAttempt
 
@@ -174,23 +164,13 @@ theorem keySwitchOrchard_attempt_fail_indep_prob_le (x : Stmt)
 
 end KeySwitchOrchardAttempt
 
-set_option exponentiation.threshold 512 in
 /-- `43 / 10 ^ 6 + 2 / 10 ^ 30 ≤ 44 / 10 ^ 6`. -/
 theorem keySwitchOrchard_tier2_round_le : (43 / 10 ^ 6 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 44 / 10 ^ 6 := by
-  have hc : (44 / 10 ^ 6 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 43) (b := 44) (k := 6) (by norm_num) (by norm_num)
 
-set_option exponentiation.threshold 512 in
 /-- `13 / 10 ^ 12 + 2 / 10 ^ 30 ≤ 14 / 10 ^ 12`. -/
 theorem keySwitchOrchard_indep_round_le : (13 / 10 ^ 12 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 14 / 10 ^ 12 := by
-  have hc : (14 / 10 ^ 12 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 13) (b := 14) (k := 12) (by norm_num) (by norm_num)
 
 section KeySwitchOrchardExhaust
 

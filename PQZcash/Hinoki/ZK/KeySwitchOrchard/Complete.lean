@@ -187,25 +187,10 @@ theorem keySwitchOrchard_extraWide_prob_le :
     (patternLaw (G := Geometry.keySwitchOrchard) (2 ^ 19) (2 ^ 18) (by decide)
         (by decide)).toOuterMeasure (extraWide Geometry.keySwitchOrchard (2 ^ 19) (2 ^ 18) 5) ≤
       13 / 10 ^ 12 := by
-  refine (extraWide_prob_le Geometry.keySwitchOrchard (2 ^ 19) (2 ^ 18) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.keySwitchOrchard.queries₀ : ℝ≥0∞) / ((2 ^ 19 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (37 / 2 ^ 19) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.keySwitchOrchard]
-  have e₁ : ((Geometry.keySwitchOrchard.queries₁ : ℝ≥0∞) / ((2 ^ 18 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (28 / 2 ^ 18) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.keySwitchOrchard]
-  have e₂ : ((13 / 10 ^ 12 : ℝ≥0∞)) = ENNReal.ofReal (13 / 10 ^ 12) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 37 / 2 ^ 19)
-    (by positivity : (0 : ℝ) ≤ 28 / 2 ^ 18)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal keySwitchOrchard_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.keySwitchOrchard (2 ^ 19) (2 ^ 18)
+    (by decide) (by decide) 5 (p₀ := 37 / 2 ^ 19) (p₁ := 28 / 2 ^ 18) (a := 13) (b := 10 ^ 12)
+    (by norm_num [Geometry.keySwitchOrchard]) (by norm_num [Geometry.keySwitchOrchard])
+    (by exact_mod_cast keySwitchOrchard_wideBoundReal_sum_le)
 
 end KeySwitchOrchard
 

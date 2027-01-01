@@ -351,8 +351,7 @@ theorem wideTerm_ofReal (n m a b : ℕ) {p₀ p₁ : ℝ} (hp₀ : 0 ≤ p₀) (
     ENNReal.ofReal_pow hp₁, ENNReal.ofReal_pow hp₀]
 
 /-- `wideBoundReal` is nonnegative for nonnegative probabilities, so its sum over blocks can
-be moved inside `ENNReal.ofReal`, as the Recovery sums here and in `KeyOpeningRomComplete` and
-`KeyOpeningSwitchDegree` do. -/
+be moved inside `ENNReal.ofReal`, as `extraWide_prob_le_of_real` does. -/
 theorem wideBoundReal_nonneg (L : ℕ) {p₀ p₁ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ : 0 ≤ p₁) (k : ℕ) :
     0 ≤ wideBoundReal L p₀ p₁ k := by
   unfold wideBoundReal
@@ -369,6 +368,37 @@ theorem wideBound_ofReal (L : ℕ) {p₀ p₁ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁
     ENNReal.ofReal_add (by positivity) (by positivity), wideTerm_ofReal _ _ _ _ hp₀ hp₁,
     wideTerm_ofReal _ _ _ _ hp₀ hp₁, wideTerm_ofReal _ _ _ _ hp₀ hp₁]
 
+/-- **The patterns `extraWide` have probability at most `a / b`, when the real sum of
+`wideBoundReal` over the blocks `1, …, nb` is at most `a / b`.** The two probabilities `p₀` and
+`p₁` are the real quotients `queries / positions` of the two levels. It is `extraWide_prob_le`
+with the sum moved from `ℝ≥0∞` to `ℝ`, where `norm_num` evaluates it: the per-key bounds
+(`recovery_extraWide_prob_le` here, and those of `KeyOpeningComplete`, `KeyOpeningSwitchDegree`
+and `KeySwitchOrchard/Complete`) are this theorem at their numbers. It says nothing about which
+patterns are in `extraWide`. -/
+theorem extraWide_prob_le_of_real (G : Geometry) (P₀ P₁ : ℕ) (h₀ : G.queries₀ ≤ P₀)
+    (h₁ : G.queries₁ ≤ P₁) (nb : ℕ) {p₀ p₁ : ℝ} {a b : ℕ} (e₀ : (G.queries₀ : ℝ) / P₀ = p₀)
+    (e₁ : (G.queries₁ : ℝ) / P₁ = p₁)
+    (hsum : ∑ k ∈ Finset.range nb, wideBoundReal G.lanes₁ p₀ p₁ (k + 1) ≤ (a : ℝ) / b) :
+    (patternLaw P₀ P₁ h₀ h₁).toOuterMeasure (extraWide G P₀ P₁ nb) ≤ (a : ℝ≥0∞) / b := by
+  have hp₀ : 0 ≤ p₀ := e₀ ▸ by positivity
+  have hp₁ : 0 ≤ p₁ := e₁ ▸ by positivity
+  have cast : ∀ q P : ℕ, q ≤ P → (q : ℝ≥0∞) / P = ENNReal.ofReal ((q : ℝ) / P) := by
+    intro q P h
+    rcases Nat.eq_zero_or_pos P with rfl | hP
+    · obtain rfl : q = 0 := Nat.le_zero.mp h
+      simp
+    · rw [ENNReal.ofReal_div_of_pos (by exact_mod_cast hP), ENNReal.ofReal_natCast,
+        ENNReal.ofReal_natCast]
+  refine (extraWide_prob_le G P₀ P₁ h₀ h₁ nb).trans ?_
+  rw [cast _ _ h₀, cast _ _ h₁, e₀, e₁]
+  simp only [wideBound_ofReal _ hp₀ hp₁]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ => wideBoundReal_nonneg _ hp₀ hp₁ _]
+  refine (ENNReal.ofReal_le_ofReal hsum).trans ?_
+  rcases Nat.eq_zero_or_pos b with rfl | hb
+  · simp
+  · rw [ENNReal.ofReal_div_of_pos (by exact_mod_cast hb), ENNReal.ofReal_natCast,
+      ENNReal.ofReal_natCast]
+
 /-- The sum of `wideBoundReal` over the blocks `1, …, 5` at the Recovery numbers. The block
 `1` gives `(28 / 2 ^ 16) ^ 2 * (16 * (37 / 2 ^ 17))`, about `8.2446 / 10 ^ 10`, and the rest
 is below `10 ^ (-15)`. -/
@@ -384,25 +414,10 @@ positions. -/
 theorem recovery_extraWide_prob_le :
     (patternLaw (2 ^ 17) (2 ^ 16) (by decide) (by decide)).toOuterMeasure
         (extraWide Geometry.recovery (2 ^ 17) (2 ^ 16) 5) ≤ 825 / 10 ^ 12 := by
-  refine (extraWide_prob_le Geometry.recovery (2 ^ 17) (2 ^ 16) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.recovery.queries₀ : ℝ≥0∞) / ((2 ^ 17 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (37 / 2 ^ 17) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.recovery]
-  have e₁ : ((Geometry.recovery.queries₁ : ℝ≥0∞) / ((2 ^ 16 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (28 / 2 ^ 16) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.recovery]
-  have e₂ : (825 / 10 ^ 12 : ℝ≥0∞) = ENNReal.ofReal (825 / 10 ^ 12) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 37 / 2 ^ 17)
-    (by positivity : (0 : ℝ) ≤ 28 / 2 ^ 16)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal recovery_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.recovery (2 ^ 17) (2 ^ 16)
+    (by decide) (by decide) 5 (p₀ := 37 / 2 ^ 17) (p₁ := 28 / 2 ^ 16) (a := 825) (b := 10 ^ 12)
+    (by norm_num [Geometry.recovery]) (by norm_num [Geometry.recovery])
+    (by exact_mod_cast recovery_wideBoundReal_sum_le)
 
 end Recovery
 

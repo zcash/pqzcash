@@ -3133,6 +3133,7 @@ assert_axioms PQZcash.Hinoki.ZK.GoodProb.wideBoundReal
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.wideTerm_ofReal
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.wideBoundReal_nonneg
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.wideBound_ofReal
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.extraWide_prob_le_of_real
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.recovery_wideBoundReal_sum_le
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.recovery_extraWide_prob_le
 assert_computable PQZcash.Hinoki.ZK.GoodProb.HeaderBad +choice
@@ -5144,6 +5145,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.attempt_terms_comm
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_sim_attempt_fail_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_exhaustion_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.search_terms_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.div_ten_pow_round_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.attemptRest_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_pairCount
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2AttemptRest
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2AttemptRest_le

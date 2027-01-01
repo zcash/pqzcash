@@ -399,9 +399,8 @@ theorem key_rom_exhaustion_prob_le
 
 end Generic
 
-/-! ## Two numbers -/
+/-! ## Numbers -/
 
-set_option exponentiation.threshold 512 in
 /-- The searches at their caps add at most `1 / 10 ^ 30`: at most `2 ^ 10` searches of the
 compact proof at `2 ^ -184` each and at most `2 ^ 10` others at `2 ^ -128` each. -/
 theorem search_terms_le {a b : ℕ} (ha : a ≤ 2 ^ 10) (hb : b ≤ 2 ^ 10) :
@@ -416,6 +415,58 @@ theorem search_terms_le {a b : ℕ} (ha : a ≤ 2 ^ 10) (hb : b ≤ 2 ^ 10) :
   simp only [one_div, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_pow,
     ENNReal.toReal_ofNat]
   norm_num
+
+/-- **Rounding up.** `a / 10 ^ k + 2 / 10 ^ 30 ≤ b / 10 ^ k` for naturals `a < b` and `k ≤ 29`:
+`2 / 10 ^ 30` is at most one unit `1 / 10 ^ k`. The lemmas `…_tier2_round_le` and
+`…_indep_round_le` of the keys are this one at their numbers. -/
+theorem div_ten_pow_round_le {a b k : ℕ} (hab : a < b) (hk : k ≤ 29) :
+    (a : ℝ≥0∞) / 10 ^ k + 2 / 10 ^ 30 ≤ (b : ℝ≥0∞) / 10 ^ k := by
+  have h2 : (2 : ℝ≥0∞) / 10 ^ 30 ≤ 1 / 10 ^ k := by
+    refine ENNReal.div_le_of_le_mul ?_
+    rw [one_div, mul_comm, ← div_eq_mul_inv,
+      ENNReal.le_div_iff_mul_le (Or.inl (by positivity)) (Or.inl (by finiteness))]
+    have h : 2 * 10 ^ k ≤ 10 ^ 30 :=
+      calc 2 * 10 ^ k ≤ 10 * 10 ^ 29 :=
+            Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_right (by norm_num) hk)
+        _ = 10 ^ 30 := by norm_num
+    exact_mod_cast h
+  refine (add_le_add_right h2 _).trans ?_
+  rw [ENNReal.div_add_div_same]
+  gcongr
+  exact_mod_cast hab
+
+set_option exponentiation.threshold 512 in
+/-- **The terms of the failure of one attempt that do not depend on the positions are at most
+`1 / 10 ^ 30`**, for a step list with at most `2 ^ 16` sacrifices of each kind. The expression is
+the common shape of the definitions `…AttemptRest` of the keys, with their numbers as
+parameters: `h` for the headers with binding points, `a` and `b` for the field coins of the pruned
+check, `z` for the zero-coin rule, and the exponents `e₀`, `e₁` of the two loop caps. It asks
+`h + a + b + z ≤ 2 ^ 24` and `128 ≤ e₀, e₁`; the value is then below `2 ^ -103`. The theorems
+`…AttemptRest_le` of the keys are this one at their numbers. -/
+theorem attemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
+    (hsf : f128StopCount p ≤ 2 ^ 16) {h a b z e₀ e₁ : ℕ} (hn : h + a + b + z ≤ 2 ^ 24)
+    (he₀ : 128 ≤ e₀) (he₁ : 128 ≤ e₁) :
+    1 / 2 ^ 128 + ((h : ℝ≥0∞) / 2 ^ 128 +
+      ((57 / 2 ^ 128 + ((a : ℝ≥0∞) / 2 ^ 128 + (b : ℝ≥0∞) / 2 ^ 128)) + (z : ℝ≥0∞) / 2 ^ 128) +
+        (((2 : ℝ≥0∞) ^ e₀)⁻¹ + ((2 : ℝ≥0∞) ^ e₁)⁻¹)) + stepStopBound p ≤ 1 / 10 ^ 30 := by
+  have hs : stepStopBound p ≤
+      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
+    unfold stepStopBound
+    rw [mul_add]
+    gcongr <;> exact_mod_cast ‹_›
+  refine (add_le_add_right hs _).trans ?_
+  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
+  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
+  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
+  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
+    ENNReal.toReal_pow, ENNReal.toReal_ofNat, ENNReal.toReal_natCast]
+  have hn' : (h : ℝ) + a + b + z ≤ 2 ^ 24 := by exact_mod_cast hn
+  have i₀ : ((2 : ℝ) ^ e₀)⁻¹ ≤ (2 ^ 128)⁻¹ :=
+    inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) he₀)
+  have i₁ : ((2 : ℝ) ^ e₁)⁻¹ ≤ (2 ^ 128)⁻¹ :=
+    inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) he₁)
+  norm_num at i₀ i₁ ⊢
+  linarith
 
 /-! ## IronwoodJoinSplit with two inputs -/
 
@@ -438,18 +489,9 @@ set_option exponentiation.threshold 512 in
 of each kind. Their value is below `2 ^ -104`. -/
 theorem joinSplit2AttemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
     (hsf : f128StopCount p ≤ 2 ^ 16) : joinSplit2AttemptRest p ≤ 1 / 10 ^ 30 := by
-  have hs : stepStopBound p ≤
-      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
-    unfold stepStopBound
-    rw [mul_add]
-    gcongr <;> exact_mod_cast ‹_›
-  refine (add_le_add_right hs _).trans ?_
-  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  unfold joinSplit2AttemptRest
+  exact_mod_cast attemptRest_le hsp hsf (h := 5 + 2 ^ 19) (a := 30 * 34048) (b := 98040)
+    (z := 62) (e₀ := 280) (e₁ := 380) (by norm_num) (by norm_num) (by norm_num)
 
 section JoinSplit2Attempt
 
@@ -539,23 +581,13 @@ theorem joinSplit2_attempt_fail_indep_prob_le (x : Stmt)
 
 end JoinSplit2Attempt
 
-set_option exponentiation.threshold 512 in
 /-- `100 / 10 ^ 6 + 2 / 10 ^ 30 ≤ 101 / 10 ^ 6`. -/
 theorem joinSplit2_tier2_round_le : (100 / 10 ^ 6 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 101 / 10 ^ 6 := by
-  have hc : (101 / 10 ^ 6 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 100) (b := 101) (k := 6) (by norm_num) (by norm_num)
 
-set_option exponentiation.threshold 512 in
 /-- `72 / 10 ^ 12 + 2 / 10 ^ 30 ≤ 73 / 10 ^ 12`. -/
 theorem joinSplit2_indep_round_le : (72 / 10 ^ 12 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 73 / 10 ^ 12 := by
-  have hc : (73 / 10 ^ 12 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 72) (b := 73) (k := 12) (by norm_num) (by norm_num)
 
 section JoinSplit2Exhaust
 
@@ -806,23 +838,13 @@ noncomputable def orchardRecoveryAttemptRest (p : Profile) : ℝ≥0∞ :=
     ((57 / 2 ^ 128 + (30 * 37632 / 2 ^ 128 + 122460 / 2 ^ 128)) + 65 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
-set_option exponentiation.threshold 512 in
 /-- **These terms are at most `1 / 10 ^ 30`**, for a step list with at most `2 ^ 16` sacrifices
 of each kind. Their value is below `2 ^ -104`. -/
 theorem orchardRecoveryAttemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
     (hsf : f128StopCount p ≤ 2 ^ 16) : orchardRecoveryAttemptRest p ≤ 1 / 10 ^ 30 := by
-  have hs : stepStopBound p ≤
-      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
-    unfold stepStopBound
-    rw [mul_add]
-    gcongr <;> exact_mod_cast ‹_›
-  refine (add_le_add_right hs _).trans ?_
-  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  unfold orchardRecoveryAttemptRest
+  exact_mod_cast attemptRest_le hsp hsf (h := 5 + 2 ^ 19) (a := 30 * 37632) (b := 122460)
+    (z := 65) (e₀ := 280) (e₁ := 380) (by norm_num) (by norm_num) (by norm_num)
 
 section OrchardRecoveryAttempt
 
@@ -913,23 +935,13 @@ theorem orchardRecovery_attempt_fail_indep_prob_le (x : Stmt)
 
 end OrchardRecoveryAttempt
 
-set_option exponentiation.threshold 512 in
 /-- `114 / 10 ^ 6 + 2 / 10 ^ 30 ≤ 115 / 10 ^ 6`. -/
 theorem orchardRecovery_tier2_round_le : (114 / 10 ^ 6 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 115 / 10 ^ 6 := by
-  have hc : (115 / 10 ^ 6 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 114) (b := 115) (k := 6) (by norm_num) (by norm_num)
 
-set_option exponentiation.threshold 512 in
 /-- `80 / 10 ^ 12 + 2 / 10 ^ 30 ≤ 81 / 10 ^ 12`. -/
 theorem orchardRecovery_indep_round_le : (80 / 10 ^ 12 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 81 / 10 ^ 12 := by
-  have hc : (81 / 10 ^ 12 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 80) (b := 81) (k := 12) (by norm_num) (by norm_num)
 
 section OrchardRecoveryExhaust
 
@@ -1148,23 +1160,13 @@ noncomputable def saplingRecoveryAttemptRest (p : Profile) : ℝ≥0∞ :=
     ((57 / 2 ^ 128 + (30 * 55040 / 2 ^ 128 + 179045 / 2 ^ 128)) + 68 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
-set_option exponentiation.threshold 512 in
 /-- **These terms are at most `1 / 10 ^ 30`**, for a step list with at most `2 ^ 16` sacrifices
 of each kind. Their value is below `2 ^ -104`. -/
 theorem saplingRecoveryAttemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
     (hsf : f128StopCount p ≤ 2 ^ 16) : saplingRecoveryAttemptRest p ≤ 1 / 10 ^ 30 := by
-  have hs : stepStopBound p ≤
-      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
-    unfold stepStopBound
-    rw [mul_add]
-    gcongr <;> exact_mod_cast ‹_›
-  refine (add_le_add_right hs _).trans ?_
-  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  unfold saplingRecoveryAttemptRest
+  exact_mod_cast attemptRest_le hsp hsf (h := 5 + 2 ^ 19) (a := 30 * 55040) (b := 179045)
+    (z := 68) (e₀ := 280) (e₁ := 380) (by norm_num) (by norm_num) (by norm_num)
 
 section SaplingRecoveryAttempt
 
@@ -1255,23 +1257,13 @@ theorem saplingRecovery_attempt_fail_indep_prob_le (x : Stmt)
 
 end SaplingRecoveryAttempt
 
-set_option exponentiation.threshold 512 in
 /-- `159 / 10 ^ 6 + 2 / 10 ^ 30 ≤ 160 / 10 ^ 6`. -/
 theorem saplingRecovery_tier2_round_le : (159 / 10 ^ 6 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 160 / 10 ^ 6 := by
-  have hc : (160 / 10 ^ 6 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 159) (b := 160) (k := 6) (by norm_num) (by norm_num)
 
-set_option exponentiation.threshold 512 in
 /-- `101 / 10 ^ 12 + 2 / 10 ^ 30 ≤ 102 / 10 ^ 12`. -/
 theorem saplingRecovery_indep_round_le : (101 / 10 ^ 12 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 102 / 10 ^ 12 := by
-  have hc : (102 / 10 ^ 12 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 101) (b := 102) (k := 12) (by norm_num) (by norm_num)
 
 section SaplingRecoveryExhaust
 
@@ -1490,23 +1482,13 @@ noncomputable def joinSplit5AttemptRest (p : Profile) : ℝ≥0∞ :=
     ((57 / 2 ^ 128 + (30 * 72448 / 2 ^ 128 + 235612 / 2 ^ 128)) + 65 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 280)⁻¹ + ((2 : ℝ≥0∞) ^ 380)⁻¹)) + stepStopBound p
 
-set_option exponentiation.threshold 512 in
 /-- **These terms are at most `1 / 10 ^ 30`**, for a step list with at most `2 ^ 16` sacrifices
 of each kind. Their value is below `2 ^ -104`. -/
 theorem joinSplit5AttemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
     (hsf : f128StopCount p ≤ 2 ^ 16) : joinSplit5AttemptRest p ≤ 1 / 10 ^ 30 := by
-  have hs : stepStopBound p ≤
-      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
-    unfold stepStopBound
-    rw [mul_add]
-    gcongr <;> exact_mod_cast ‹_›
-  refine (add_le_add_right hs _).trans ?_
-  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  unfold joinSplit5AttemptRest
+  exact_mod_cast attemptRest_le hsp hsf (h := 5 + 2 ^ 20) (a := 30 * 72448) (b := 235612)
+    (z := 65) (e₀ := 280) (e₁ := 380) (by norm_num) (by norm_num) (by norm_num)
 
 section JoinSplit5Attempt
 
@@ -1596,23 +1578,13 @@ theorem joinSplit5_attempt_fail_indep_prob_le (x : Stmt)
 
 end JoinSplit5Attempt
 
-set_option exponentiation.threshold 512 in
 /-- `29 / 10 ^ 6 + 2 / 10 ^ 30 ≤ 30 / 10 ^ 6`. -/
 theorem joinSplit5_tier2_round_le : (29 / 10 ^ 6 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 30 / 10 ^ 6 := by
-  have hc : (30 / 10 ^ 6 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 29) (b := 30) (k := 6) (by norm_num) (by norm_num)
 
-set_option exponentiation.threshold 512 in
 /-- `10 / 10 ^ 12 + 2 / 10 ^ 30 ≤ 11 / 10 ^ 12`. -/
 theorem joinSplit5_indep_round_le : (10 / 10 ^ 12 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 11 / 10 ^ 12 := by
-  have hc : (11 / 10 ^ 12 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 10) (b := 11) (k := 12) (by norm_num) (by norm_num)
 
 section JoinSplit5Exhaust
 

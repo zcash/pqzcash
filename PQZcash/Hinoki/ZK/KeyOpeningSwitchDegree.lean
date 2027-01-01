@@ -129,25 +129,10 @@ number that `CoinFreeIndepPruned` would give; that hypothesis is not proved at t
 theorem keySwitch_extraWide_prob_le :
     (patternLaw (2 ^ 13) (2 ^ 13) (by decide) (by decide)).toOuterMeasure
         (extraWide Geometry.keySwitch (2 ^ 13) (2 ^ 13) 5) ≤ 50 / 10 ^ 6 := by
-  refine (extraWide_prob_le Geometry.keySwitch (2 ^ 13) (2 ^ 13) (by decide) (by decide)
-    5).trans ?_
-  have e₀ : ((Geometry.keySwitch.queries₀ : ℝ≥0∞) / ((2 ^ 13 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (54 / 2 ^ 13) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.keySwitch]
-  have e₁ : ((Geometry.keySwitch.queries₁ : ℝ≥0∞) / ((2 ^ 13 : ℕ) : ℝ≥0∞)) =
-      ENNReal.ofReal (32 / 2 ^ 13) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num [Geometry.keySwitch]
-  have e₂ : ((50 / 10 ^ 6 : ℝ≥0∞)) = ENNReal.ofReal (50 / 10 ^ 6) := by
-    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num)]
-    norm_num
-  rw [e₀, e₁, e₂]
-  simp only [wideBound_ofReal _ (by positivity : (0 : ℝ) ≤ 54 / 2 ^ 13)
-    (by positivity : (0 : ℝ) ≤ 32 / 2 ^ 13)]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    wideBoundReal_nonneg _ (by positivity) (by positivity) _]
-  exact ENNReal.ofReal_le_ofReal keySwitch_wideBoundReal_sum_le
+  exact_mod_cast extraWide_prob_le_of_real Geometry.keySwitch (2 ^ 13) (2 ^ 13)
+    (by decide) (by decide) 5 (p₀ := 54 / 2 ^ 13) (p₁ := 32 / 2 ^ 13) (a := 50) (b := 10 ^ 6)
+    (by norm_num [Geometry.keySwitch]) (by norm_num [Geometry.keySwitch])
+    (by exact_mod_cast keySwitch_wideBoundReal_sum_le)
 
 end Prune
 
@@ -183,11 +168,7 @@ theorem keySwitch_degree_cap_le :
 
 /-- `50 / 10 ^ 6 + 2 / 10 ^ 30 ≤ 51 / 10 ^ 6`. -/
 theorem keySwitch_indep_round_le : (50 / 10 ^ 6 : ℝ≥0∞) + 2 / 10 ^ 30 ≤ 51 / 10 ^ 6 := by
-  have hc : (51 / 10 ^ 6 : ℝ≥0∞) ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [ENNReal.toReal_div, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  exact_mod_cast div_ten_pow_round_le (a := 50) (b := 51) (k := 6) (by norm_num) (by norm_num)
 
 section KeySwitchAttempt
 

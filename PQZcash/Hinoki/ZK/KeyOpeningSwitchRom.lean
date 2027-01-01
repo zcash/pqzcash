@@ -88,23 +88,13 @@ noncomputable def keySwitchAttemptRest (p : Profile) : ℝ≥0∞ :=
     ((57 / 2 ^ 128 + (30 * 6784 / 2 ^ 128 + 17957 / 2 ^ 128)) + 83 / 2 ^ 128) +
       (((2 : ℝ≥0∞) ^ 430)⁻¹ + ((2 : ℝ≥0∞) ^ 725)⁻¹)) + stepStopBound p
 
-set_option exponentiation.threshold 1024 in
 /-- **These terms are at most `1 / 10 ^ 30`**, for a step list with at most `2 ^ 16` sacrifices
 of each kind. Their value is below `2 ^ -108`. -/
 theorem keySwitchAttemptRest_le {p : Profile} (hsp : pallasStopCount p ≤ 2 ^ 16)
     (hsf : f128StopCount p ≤ 2 ^ 16) : keySwitchAttemptRest p ≤ 1 / 10 ^ 30 := by
-  have hs : stepStopBound p ≤
-      2 ^ 16 * (1 / 2 ^ 128) + 2 ^ 16 * (1 / 2 ^ 258) + 2 ^ 16 * (1 / 2 ^ 128) := by
-    unfold stepStopBound
-    rw [mul_add]
-    gcongr <;> exact_mod_cast ‹_›
-  refine (add_le_add_right hs _).trans ?_
-  have hc : (1 : ℝ≥0∞) / 10 ^ 30 ≠ ⊤ := by finiteness
-  refine (ENNReal.toReal_le_toReal (by finiteness) hc).mp ?_
-  repeat rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
-  simp only [one_div, ENNReal.toReal_div, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-  norm_num
+  unfold keySwitchAttemptRest
+  exact_mod_cast attemptRest_le hsp hsf (h := 5 + 2 ^ 14) (a := 30 * 6784) (b := 17957)
+    (z := 83) (e₀ := 430) (e₁ := 725) (by norm_num) (by norm_num) (by norm_num)
 
 section KeySwitchAttempt
 
