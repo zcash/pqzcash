@@ -41,8 +41,13 @@ product and no selection:
 sections of the pinned keys are megabytes of bytes that no theorem evaluates, and the checker
 evaluates `checkRelation` on a capture outside the kernel. Nothing here relates `R` to
 `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`, so nothing here says that `R` is the
-relation whose key digest is pinned. The two remaining facts, and `Holds`, are proved for no
-relation, and `Matches` for no byte prover. These are statements about the model.
+relation whose key digest is pinned. The two remaining facts, and `Holds`, are proved for the
+relation of no key, and `Matches` for no byte prover. These are statements about the model.
+
+Every proof in this file uses only the second half of `hR`, the test `R.WF`. The reader
+`parse` is in the statements to name where `R` comes from. A wrong `parse` therefore cannot
+make one of these theorems false; it can only make false the reading that `R` is the relation
+of the key.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal.Fixed
@@ -259,13 +264,14 @@ theorem joinSplit2_rust_publication_finite_security_of_relation
 /-- **One key switch authorization publication by a byte prover, for a relation that holds on
 the witness.** It is `keySwitchKey_publication_finite_security_of_relation` with the gate
 `RelationModel.gate` of the relation and the two facts proved from `RelationModel.Holds`
-(`keySwitchKeyRelationFacts_of_holds`). No hypothesis of the circuit record is left as such.
+(`keySwitchKeyRelationFacts_of_holds`). The circuit record is reduced to three hypotheses
+about the compiled relation, `hR`, `hplain` and `hholds`; none of them is proved for a key.
 The hypotheses are: `hR`, that `Spec.checkRelation` returned `R` for the sections; `hplain`,
 that `R` has no bit product and no selection; `hholds`, that the equations, gates and bindings
 of `R` hold on the bits `data x w` of every satisfying pair, with the public cells `pub x`;
 `Satisfies x w`; the observer's query budgets; and `Matches`.
 
-`hR` is proved for the sections of no key, `hholds` for no relation and no `Satisfies`, and
+`hR` is proved for the sections of no key, `hholds` for the relation of no key, and
 `Matches` for no byte prover. The first term `2601 / 10 ^ 4` of the bound makes it weak. This
 is a statement about the model; it says nothing about the Rust prover. -/
 theorem keySwitchKey_publication_finite_security_of_holds
@@ -333,7 +339,7 @@ hypotheses are `hR`, `hplain`, `hholds`, `Satisfies x w`, the observer's query b
 `Matches` for the attempt of the exact check, as in
 `keySwitchKey_publication_finite_security_of_holds`.
 
-`hR` is proved for the sections of no key, `hholds` for no relation and no `Satisfies`, and
+`hR` is proved for the sections of no key, `hholds` for the relation of no key, and
 `Matches` for no byte prover. The exact check is a classical decision, so the simulator is a
 law, not a program. This is a statement about the model; it says nothing about the Rust
 prover. -/

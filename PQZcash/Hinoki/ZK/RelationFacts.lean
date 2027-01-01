@@ -28,17 +28,22 @@ profile of the key, and for the basis of the Rust (`RustBasis.dualBasis`).
 * `keySwitchKeyRelationFacts_of_holds`: for a relation with no bit product and no selection,
   the two facts from `Holds` on the bits of every satisfying witness, for the gate
   `RelationModel.gate` (`gateSum_gateOf`, `circuit_holds`).
-* `RelationModel.gateWeight`, `RelationModel.gridBits`: the gate weights and the bits of a
-  packed grid, the other parameters of the profile bounds that this development fixes.
+* `joinSplit2_hcirc_of_binaryHolds`: the fact `hcirc` of the JS2 record from `BinaryHolds` on
+  the bits of every satisfying witness.
+* `toy_holds`: `Holds` for the hand-made relation `Relation.toy` on bits that are not all zero,
+  so `Holds` is satisfiable for a record that passes `WF` (at the toy profile).
+* `RelationModel.gateWeight`, `RelationModel.gridBits`: the gate weights at a gate point and the
+  bits of a packed grid. No theorem uses them yet: the bounds keep `gateWeight` and `data` as
+  parameters. They are written down for the step that fixes those two.
 
 ## What is not shown
 
-`Holds` is proved for no relation and no witness, so the full records are still proved for no
-circuit of Hinoki. For the JS2 key, whose relation has bit products and selections, the gate
-stays a parameter with the hypothesis `hrel`. The test is a hypothesis on a record `R`; that `R`
-is the relation of a key is not part of these statements. The weights of the cell bindings
-(`bindWeight`) stay a parameter: the Rust expands them from a seed of the transcript, and the
-model takes them as a function of the log.
+`Holds` is proved for the relation of no key and for no witness of the specification, so the
+full records are still proved for no circuit of Hinoki. For the JS2 key, whose relation has bit
+products and selections, the gate stays a parameter with the hypothesis `hrel`. The test is a
+hypothesis on a record `R`; that `R` is the relation of a key is not part of these statements.
+The weights of the cell bindings (`bindWeight`) stay a parameter: the Rust expands them from a
+seed of the transcript, and the model takes them as a function of the log.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel
@@ -48,8 +53,14 @@ open PQZcash.Hinoki.Spec (Relation)
 
 /-- The relation holds on the Boolean bits `b` with the public cells `pub`: every Pallas
 equation has value zero on the integers that the model reads for the slots (`slotVal` of the
-limbs of `R`), and every gate and binding holds. The bit products and the selections of the
-optional section and the word additions are not part of it. -/
+limbs of `R`), and every gate and binding holds.
+
+What it does not constrain. The bit products and the selections of the optional section and the
+word additions are not part of it. Nor are the binary input wires `R.inputs`, which the
+specification compares with the supplied inputs, and the checks of the instance shape and of
+the recorded slot values. The header and the region bounds of `R`, and `stop`, `index` and
+`slot` of the gates, do not enter either: only `Relation.wf` tests them, and only `circuit`
+reads `index` and `slot`. -/
 def Holds (R : Relation) (pub : ℕ → PallasBaseField) (b : ℕ → Bool) : Prop :=
   PallasHolds R pub (fun s => (slotVal 20 b (limbs R) s : PallasBaseField)) ∧ BinaryHolds R b
 
@@ -65,11 +76,55 @@ theorem holds_iff (R : Relation) (pub : ℕ → PallasBaseField) (b : ℕ → Bo
 
 /-- The weight of gate `g` at the gate point: the equality weight of the index `g`, first
 coordinate on the lowest bit (`BinarySumcheck.equality`). The index of a gate of a relation is
-its `index`, which is how `circuit` numbers the gates. -/
+its `index`, which is how `circuit` numbers the gates. No theorem uses this definition yet: the
+bounds keep the gate weights as a parameter. -/
 def gateWeight (point : List F128) (g : ℕ) : F128 := Checks.eqAt point g
 
-/-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8` (`SeparatedBindings.bitAt`). -/
+/-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8` (`SeparatedBindings.bitAt`). No
+theorem uses this definition yet: the bounds keep `data` as a parameter. -/
 def gridBits (grid : ByteArray) (a : ℕ) : Bool := Spec.SeparatedBindings.bitAt grid a == 1
+
+/-! ## `Holds` for the hand-made relation -/
+
+/-- Bits for `Relation.toy`: the three slots have the value one (bits 0, 8 and 16), and the
+three wires are set (bits 32, 33 and 34). -/
+def toyBits (a : ℕ) : Bool := a == 0 || a == 8 || a == 16 || a == 32 || a == 33 || a == 34
+
+/-- The coefficient `modulus - 1` of the specification is minus one in the Pallas base field. -/
+theorem modulus_pred_cast :
+    ((Spec.FieldRelation.modulus - 1 : ℕ) : PallasBaseField) = -1 := by
+  have h0 : ((PALLAS_BASE_CARD : ℕ) : PallasBaseField) = 0 := ZMod.natCast_self _
+  have h : Spec.FieldRelation.modulus - 1 + 1 = PALLAS_BASE_CARD := by
+    norm_num [Spec.FieldRelation.modulus, PALLAS_BASE_CARD]
+  have hc := congrArg (Nat.cast : ℕ → PallasBaseField) h
+  rw [Nat.cast_add, h0, Nat.cast_one] at hc
+  exact eq_neg_of_add_eq_zero_left hc
+
+/-- Each slot of `Relation.toy` has the value one on `toyBits`. -/
+theorem toy_bitsVal (a : ℕ) (ha : a = 0 ∨ a = 8 ∨ a = 16) : bitsVal toyBits a 8 = 1 := by
+  rcases ha with rfl | rfl | rfl <;>
+    simp [bitsVal, limbTerms, termSum, toyBits, List.range_succ]
+
+/-- **`Holds` is satisfiable for a record that passes the test.** The hand-made relation
+`Relation.toy` holds on `toyBits`, with no public cell: `x * y - z = 0` at `x = y = z = 1`, the
+gate `w₂ = (w₀ + w₁) + w₀ * w₁` at `w₀ = w₁ = w₂ = 1`, and `w₀` bound to bit 0 of `x`. With
+`toy_wf` this shows that `WF` and `Holds` are jointly satisfiable at the toy profile. It says
+nothing about the relation of a key. -/
+theorem toy_holds : Holds Relation.toy (fun _ => 0) toyBits := by
+  rw [holds_iff]
+  refine ⟨fun i hi => ?_, fun g hg => ?_, fun B hB => ?_⟩
+  · have hi0 : i = 0 := by simpa [Relation.toy] using hi
+    subst hi0
+    simp [equationVal, termsVal, productVal, coeff, Relation.toy, toy_bitsVal, modulus_pred_cast]
+  · simp only [Relation.toy, List.mem_singleton] at hg
+    subst hg
+    simp [GateHolds, formVal, derivedVals, wireVal, factorsVal, addr, Relation.toy, toyBits]
+  · simp only [Relation.toy, List.mem_singleton] at hB
+    subst hB
+    intro j hj
+    have hj0 : j = 0 := by simpa using hj
+    subst hj0
+    simp [addr, Relation.toy, toyBits]
 
 end PQZcash.Hinoki.ZK.RelationModel
 
@@ -131,7 +186,7 @@ theorem keySwitchKeyCircuitFacts_of_relation {Stmt Wit Hd : Type}
 no bit product and no selection and pass the test at the key switch profile. If the equations,
 the gates and the bindings of `R` hold on the bits of every satisfying witness, with the public
 cells `pub` of its statement, then the two facts hold for the gate `RelationModel.gate` at
-those public cells. The hypothesis is proved for no relation. -/
+those public cells. The hypothesis is proved for the relation of no key. -/
 theorem keySwitchKeyRelationFacts_of_holds {Stmt Wit Hd : Type}
     {Satisfies : Stmt → Wit → Prop} {data : Stmt → Wit → ℕ → Bool} {R : Relation}
     (pub : Stmt → ℕ → PallasBaseField) (hplain : R.plain = true)
@@ -161,6 +216,18 @@ structure JoinSplit2RelationFacts {Stmt Wit Hd : Type} (Satisfies : Stmt → Wit
         -(gate cx e).constant -
           (gate cx e).linear R.slots.size fun s =>
             (slotVal 20 (data cx.stmt w) (limbs R) s : PallasBaseField)
+
+/-- **The fact `hcirc` of the JS2 record from the gates and bindings.** For a relation that
+passes the test at the JS2 profile, if every gate and binding holds on the bits of every
+satisfying witness (`BinaryHolds`), the field `hcirc` of `JoinSplit2RelationFacts` holds
+(`circuit_holds`). The field `hrel` is not treated: the gate of a relation with bit products
+and selections is not defined. `BinaryHolds` is proved for no relation of a key. -/
+theorem joinSplit2_hcirc_of_binaryHolds {Stmt Wit : Type} {Satisfies : Stmt → Wit → Prop}
+    {data : Stmt → Wit → ℕ → Bool} {R : Relation}
+    (hwf : R.WF (Spec.profile .js2) (Spec.expectedDimensions .js2))
+    (h : ∀ x w, Satisfies x w → BinaryHolds R (data x w)) :
+    ∀ x w, Satisfies x w → (circuit F128 R).Holds (2 ^ 22) (bitsOf (data x w)) :=
+  fun x w hw => circuit_holds hwf (show 3792238 < 2 ^ 22 by norm_num) (h x w hw)
 
 /-- **The JS2 record from a relation record.** As `keySwitchKeyCircuitFacts_of_relation`, at
 the JS2 profile. -/

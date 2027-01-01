@@ -609,14 +609,23 @@ assert_axioms
 -- `Relation.wf` is an executable test of its bounds and dimensions. Both are TRUSTED EXECUTABLE
 -- SPECIFICATION, read by the checker (`hinoki-check relation`): no theorem relates `parse` to
 -- `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`. `checkRelation_eq_ok` only unfolds
--- the check. `toy_wf` evaluates the test on a hand-made relation, by `decide +kernel`.
--- The `RelationModel` entries are proof-side: they define the limbs, the binary circuit and the
--- batched Pallas gate of a record, and prove the seven dimension hypotheses of the circuit
--- records from the test. `gateSum_gateOf` and `circuit_holds` prove `hrel` and `hcirc` from
--- `PallasHolds` and `BinaryHolds`, statements about the record on given bits;
--- `keySwitchKeyRelationFacts_of_holds` combines them for a record with no optional section.
--- `RelationModel.Holds` is PROVED FOR NO RELATION AND NO WITNESS: nothing derives it from
--- `Spec.Satisfies`. `…CircuitFacts_of_relation` fill the records at the basis of the Rust.
+-- the check. `toy_wf` unfolds the test on a hand-made relation by `simp`, at a toy profile;
+-- no record passes `WF` at the profile of a key in the library.
+-- STATEMENT-LEVEL DEFINITIONS, which a reader must inspect because the headline statements
+-- are written in them: `RelationModel.limbs`, `circuit`, `gate` / `gateOf` (with `eqWeight`),
+-- `equationVal` / `PallasHolds`, `GateHolds` / `BindingHolds` / `BinaryHolds`, and `Holds`. If
+-- one of the first four is not what the Rust computes, the bound is about another model and
+-- `Matches` is what fails; if `Holds` is too strong, the `_of_holds` theorems say nothing.
+-- They were read against `PallasRelation`, `PallasTables`, `BinaryRelation` and
+-- `BinaryBindings`; no theorem compares them. The other `RelationModel` entries are
+-- proof-side: the seven dimension hypotheses of the circuit records from the test,
+-- `gateSum_gateOf` and `circuit_holds` (`hrel` and `hcirc` from `PallasHolds` and
+-- `BinaryHolds`), `keySwitchKeyRelationFacts_of_holds` for a record with no optional section,
+-- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` and `gridBits` are used by no theorem.
+-- `RelationModel.Holds` is PROVED FOR THE RELATION OF NO KEY AND FOR NO WITNESS OF THE
+-- SPECIFICATION: nothing derives it from `Spec.Satisfies`. `toy_holds` proves it for the
+-- hand-made relation on bits that are not all zero, so it is satisfiable together with `WF`
+-- at the toy profile. `…CircuitFacts_of_relation` fill the records at the basis of the Rust.
 -- EVERY `_of_relation` AND `_of_holds` THEOREM BELOW HAS THE HYPOTHESIS
 -- `Spec.checkRelation c s e = .ok R`. That hypothesis is
 -- (a) an executable check by the trusted reader, run compiled on one key bundle per circuit
@@ -624,6 +633,10 @@ assert_axioms
 --     job runs); a run is an evaluation, and the equation is proved in the kernel for no key;
 -- (b) tied by no theorem to `Spec.Preprocesses` or to the key digest: nothing shows that the
 --     record is the relation of the pinned key (`notes/relation-ast.md`, section 7).
+-- Every such proof uses only the `WF` half of the hypothesis. `parse` is in the statements to
+-- name where `R` comes from: a wrong `parse` cannot make a theorem false, only the reading
+-- that `R` is the relation of the key. Likewise a wrong `wf`, `dimensions`, `runs` or `plain`
+-- would break these proofs or the claim that a capture passes, not the theorems.
 assert_computable PQZcash.Hinoki.Spec.parse
 assert_computable PQZcash.Hinoki.Spec.Relation.runs
 assert_computable PQZcash.Hinoki.Spec.Relation.dimensions
@@ -655,12 +668,14 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.BinaryHolds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_holds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.Holds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.toy_holds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateWeight
 assert_computable PQZcash.Hinoki.ZK.RelationModel.gridBits
 assert_axioms PQZcash.Hinoki.ZK.Release.KeySwitchKeyRelationFacts
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKeyCircuitFacts_of_relation
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKeyRelationFacts_of_holds
 assert_axioms PQZcash.Hinoki.ZK.Release.JoinSplit2RelationFacts
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_hcirc_of_binaryHolds
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2CircuitFacts_of_relation
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_relation

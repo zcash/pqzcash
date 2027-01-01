@@ -31,7 +31,9 @@ test `wf` was run, compiled, on the key captures of the two pinned circuits; a r
 evaluation, not a theorem.
 
 `Relation.toy` is a hand-made relation with one product and one gate, and `toy_wf` shows that
-`WF` holds for it at a small profile. It is a consistency check of the definition of `WF`.
+`WF` holds for it at a small profile, by unfolding the test with `simp`. It is a consistency
+check of the definition of `WF`. It holds at the toy profile only: no record in the library
+passes `WF` at the profile of a key.
 -/
 
 namespace PQZcash.Hinoki.Spec
@@ -742,7 +744,9 @@ def toy : Relation where
 
 /-- `WF` holds for the hand-made relation, at the small profile: the test is satisfiable. This
 says nothing about the relation of a key. -/
-theorem toy_wf : toy.WF toyProfile toyDimensions := by decide +kernel
+theorem toy_wf : toy.WF toyProfile toyDimensions := by
+  simp +decide [WF, wf, fieldOk, binaryOk, termsOk, formOk, distinctBelow, dimensions, groupRows,
+    runs, productCount, limbCount, ceilLg, toy, toyProfile, toyDimensions]
 
 end Relation
 
