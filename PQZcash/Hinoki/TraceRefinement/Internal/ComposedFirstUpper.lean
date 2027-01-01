@@ -35,10 +35,10 @@ before the search and the round challenge of the Pallas gate read from 16 bytes.
    attempt). Stated here, in the order of the Rust, for up to `2 ^ 10` attempts.
 2. **The bound on an attempt that publishes nothing**
    (`keySwitchKey_profile_exhaustion_prob_le` at one attempt, the term `2601 / 10 ^ 4` and one
-   of the two terms `1 / 2 ^ 152`). Not stated here. It rests on the stage-end bounds of the
-   retry policy, which are proved for a prover that sends its message at the `coin` step
-   (`SearchTapeComplete.lean`), not for the rounds `firstAt`. So nothing here bounds how often
-   the prover of these games publishes no proof.
+   of the two terms `1 / 2 ^ 152`). Not stated here. It is stated for a prover that sends its
+   message at the `coin` step. The stage-end bounds under it hold for the rounds `firstAt` too
+   (`SearchTapeComplete.lean`), but the bounds above a stage are not restated at those rounds.
+   So nothing here bounds how often the prover of these games publishes no proof.
 3. **A byte prover that agrees with the model attempt** (`SeededAttempt`, `Matches`,
    `SeededAttempt.agrees`, and the encoding `encodedPost` of the proof under a grouping). Not
    stated here. The real game below is the game of the model, and its observer is given the

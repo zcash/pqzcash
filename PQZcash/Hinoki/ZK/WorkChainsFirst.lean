@@ -62,8 +62,9 @@ Not proved here:
   `rustWorkChains`, `weaveProver₃`, `weaveRules` and `workGood`: the order with the message at
   the `coin` step. Restating them at this instance changes their statements. Only the endpoint
   of the table model is stated in this order, as a new theorem (`RecoveryRomFirstWork.lean`).
-* The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) are
-  proved for the gates only.
+* The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) hold
+  for any due rounds with `DueLaws` and `DueEnds`, so for this order. The completeness bounds
+  above a stage are stated for the gates only.
 * The prover without searches has one message for each block of the game, so a search after
   the last block of the game of a stage has no message in either order.
 -/

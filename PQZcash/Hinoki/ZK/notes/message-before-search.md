@@ -98,21 +98,22 @@ endpoint uses it.
 
 ## What does not hold there
 
-* Apart from the zero-knowledge statements of the seven profiles, every endpoint above the
-  key layer is stated at the gates only: the pruned wrappers, the instance theorems, the
-  uncapped forms, the completeness bounds, the release theorems and the composed theorems.
-  The completeness bounds rest on the stage-end bounds of the retry policy, which are proved
-  for a message sent at the `coin` step (`SearchTapeComplete.lean`). At key switch
+* Apart from the zero-knowledge statements of the seven profiles, every endpoint above the key
+  layer is stated at the gates only: the pruned wrappers, the instance theorems, the uncapped
+  forms, the completeness bounds, the release theorems and the composed theorems. The stage-end
+  bounds of the retry policy under the completeness bounds hold in the order of the Rust
+  (`SearchTapeComplete.lean`); the bounds above a stage are not restated. At key switch
   authorization the zero-knowledge term alone is stated with the circuit side from the
-  specification
-  ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)): it lacks the
-  bound on an attempt that publishes nothing and a byte prover, so it is not the publication
-  statement. The salted
-  games of `KeyOpeningRom.lean` and the endpoints of the Recovery key of `2 ^ 15` words are at
-  the gates too.
-* Completeness. The bounds on the probability that a stage with searches ends in order
-  ([SearchTapeComplete](../SearchTapeComplete.lean)) are proved at the gates only. The
-  theorems in the order of the Rust are success-only. One lemma shows that the public test of
+  specification ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)):
+  it lacks the bound on an attempt that publishes nothing and a byte prover, so it is not the
+  publication statement. The salted games of `KeyOpeningRom.lean` and the endpoints of the
+  Recovery key of `2 ^ 15` words are at the gates too.
+* Completeness above a stage. The bounds on the probability that a stage with searches ends
+  in order ([SearchTapeComplete](../SearchTapeComplete.lean)) hold for any due rounds that
+  obey `DueLaws` and two more laws (`DueEnds`: a due round is the first round of a step, and a
+  `coin` step is left there), with the bound of the gates; the gates and `firstAt` obey them.
+  The bounds on an attempt of a key that publishes nothing are stated at the gates only, and
+  the theorems in the order of the Rust are success-only. One lemma shows that the public test of
   a stage is not empty in this order: `stageOkAt_firstAt_search_coin` exhibits a stage of one
   search and one sample that sends before the search and ends in order. It is one run of one
   stage, not a bound.

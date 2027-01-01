@@ -26,10 +26,16 @@ file has two more.
   game sees the message before the next block, so a framer can split the message over these
   steps; the view holds the message once for each of them.
 
+* `DueEnds`, `gateAt_ends`, `firstAt_ends`: two more laws, which the gates and the rounds
+  `firstAt` have. A due round is the first round of a step, and a `coin` step is left there.
+  With them a stage ends in order unless a search is at its cap, and the bound on that is the
+  one at the gates (`stageOkAt_weaveAt_of_alive`, `weaveAt_dead_prob_le`,
+  `SearchTapeComplete.lean`).
+
 ## What is not covered
 
-The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) are proved
-for the gates only. The example above is one run, not a bound.
+`DueEnds` is not proved for `stepAt`. The bounds above a stage (an attempt of a key that
+publishes nothing, the release and the composed statements) are stated for the gates only.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -217,10 +223,24 @@ theorem any_isCoin_step {s : WState B} (hc : coinDue s = false)
         simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte]
         split_ifs <;> simp [WStep.isCoin, h']
 
-/-- While a message is pending in the order `firstAt`, a `coin` step is left: the step of the
-block of the game that the message was sent for. -/
-theorem any_isCoin_of_pendOf_firstAt (steps : List (WStep B)) : ∀ bs : List B,
-    pendOf (firstAt steps) steps bs = true → (wrun steps bs).todo.any WStep.isCoin = true := by
+/-- **Due rounds at which a stage can end in order.** Two laws beside `DueLaws`: a due round is
+the first round of a step, so no step is open there, and a `coin` step is left at a due round,
+so the message sent there is for a block of the game that the schedule still reads. The public
+test `stageOkAt` asks that no step is open and that no message is pending; without the first law
+a stage can end at a due round inside a step, and without the second a message sent after the
+last `coin` step stays pending to the end of the schedule. Both are needed for the statement
+that a stage ends in order unless a search is at its cap (`stageOkAt_weaveAt_of_alive`,
+`SearchTapeComplete.lean`); `DueLaws` alone does not give it. -/
+structure DueEnds (steps : List (WStep B)) (due : List B → Bool) : Prop where
+  first : ∀ bs, due bs = true → (wrun steps bs).search = none
+  coin_left : ∀ bs, due bs = true → (wrun steps bs).todo.any WStep.isCoin = true
+
+/-- While a message is pending, a `coin` step is left, if one is left at every due round: the
+step of the block of the game that the message was sent for. -/
+theorem any_isCoin_of_pendOf {steps : List (WStep B)} {due : List B → Bool}
+    (hdue : ∀ bs, due bs = true → (wrun steps bs).todo.any WStep.isCoin = true) :
+    ∀ bs : List B, pendOf due steps bs = true →
+      (wrun steps bs).todo.any WStep.isCoin = true := by
   intro bs
   induction bs using List.reverseRecOn with
   | nil =>
@@ -237,8 +257,48 @@ theorem any_isCoin_of_pendOf_firstAt (steps : List (WStep B)) : ∀ bs : List B,
       refine any_isCoin_step hc ?_ b
       rcases h with h | h
       · exact ih h
-      · simp only [firstAt, Bool.and_eq_true] at h
-        exact h.2
+      · exact hdue bs h
+
+/-- With a `coin` step left at every due round, no message is pending once the schedule is
+complete. -/
+theorem pendOf_of_todo_isEmpty {steps : List (WStep B)} {due : List B → Bool}
+    (hdue : ∀ bs, due bs = true → (wrun steps bs).todo.any WStep.isCoin = true) {bs : List B}
+    (h : (wrun steps bs).todo.isEmpty = true) : pendOf due steps bs = false := by
+  by_contra hp
+  rw [Bool.not_eq_false] at hp
+  have hany := any_isCoin_of_pendOf hdue bs hp
+  rw [List.isEmpty_iff.mp h] at hany
+  simp at hany
+
+/-- At the gate of a `coin` step a `coin` step is left: that step. -/
+theorem any_isCoin_of_gateDue {s : WState B} (h : gateDue s = true) :
+    s.todo.any WStep.isCoin = true := by
+  rcases s with ⟨todo, search, dead, len⟩
+  rcases todo with _ | ⟨st, rest⟩
+  · simp [gateDue] at h
+  · rcases st with lead | ⟨lead, ok, cap⟩
+    · simp [WStep.isCoin]
+    · simp [gateDue] at h
+
+/-- The gates of the `coin` steps are rounds at which a stage can end in order. -/
+theorem gateAt_ends (steps : List (WStep B)) : DueEnds steps (gateAt steps) where
+  first _ h := search_of_gateDue h
+  coin_left _ h := any_isCoin_of_gateDue h
+
+/-- While a message is pending in the order `firstAt`, a `coin` step is left: the step of the
+block of the game that the message was sent for. -/
+theorem any_isCoin_of_pendOf_firstAt (steps : List (WStep B)) : ∀ bs : List B,
+    pendOf (firstAt steps) steps bs = true → (wrun steps bs).todo.any WStep.isCoin = true :=
+  any_isCoin_of_pendOf fun bs h => by
+    simp only [firstAt, Bool.and_eq_true] at h
+    exact h.2
+
+/-- The rounds after the blocks of the game are rounds at which a stage can end in order. -/
+theorem firstAt_ends (steps : List (WStep B)) : DueEnds steps (firstAt steps) where
+  first _ h := search_of_firstAt h
+  coin_left _ h := by
+    simp only [firstAt, Bool.and_eq_true] at h
+    exact h.2
 
 /-- **In the order `firstAt` no message is pending where the public test looks.** At a due
 round the last block was a block of the game, or no block was read. After the last step of the
@@ -285,7 +345,8 @@ message before the search. On the seed `y`, an answer `a` that the search accept
 `K` of other blocks.
 
 This is one run of one stage. It does not bound the probability that a stage ends in order;
-that bound is proved for the gates only (`SearchTapeComplete.lean`). -/
+that bound is `weaveAt_dead_prob_le` with `stageOkAt_weaveAt_of_alive`
+(`SearchTapeComplete.lean`). -/
 theorem stageOkAt_firstAt_search_coin {ok : B → Bool} (y : B) {a : B} (ha : ok a = true) (x : B)
     (K : ℕ) :
     firstAt [.work 0 ok 1, .coin 0] ([] : List B) = true ∧

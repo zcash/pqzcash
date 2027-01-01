@@ -4621,6 +4621,32 @@ assert_axioms PQZcash.Hinoki.ZK.bind_none_prob_le
 assert_axioms PQZcash.Hinoki.ZK.weaveView_ne_none_of_alive
 assert_axioms PQZcash.Hinoki.ZK.weaveView_none_prob_le
 assert_axioms PQZcash.Hinoki.ZK.weaveSim_fail_prob_le
+-- A stage ends in order for any due rounds (`SearchTapeComplete.lean`, `SearchTapeDue.lean`).
+-- `DueEnds` is two laws beside `DueLaws`: a due round is the first round of a step, and a
+-- `coin` step is left at a due round. The gates and the rounds `firstAt` have them
+-- (`gateAt_ends`, `firstAt_ends`). With both sets of laws a stage with a block for every lead
+-- block, seed and answer of its searches passes `stageOkAt` unless a search is at its cap
+-- (`stageOkAt_weaveAt_of_alive`), and it ends at a cap with probability at most
+-- `overflowBound` of its schedule, the bound at the gates, whatever the rounds
+-- (`weaveAt_dead_prob_le`, from `DueLaws` alone). `weaveSimAt_fail_prob_le` is the statement for
+-- the simulator of one attempt. The seven statements named without `At` above (`weaveFrom_end`
+-- to `weaveSim_fail_prob_le`) are now the instances at the gates, with their statements
+-- unchanged. NOT SHOWN HERE: any bound above a stage in the order of the Rust; the
+-- completeness bounds of the keys and profiles, the release and the composed statements are
+-- stated for the gates.
+assert_axioms PQZcash.Hinoki.ZK.DueEnds
+assert_axioms PQZcash.Hinoki.ZK.any_isCoin_of_pendOf
+assert_axioms PQZcash.Hinoki.ZK.pendOf_of_todo_isEmpty
+assert_axioms PQZcash.Hinoki.ZK.any_isCoin_of_gateDue
+assert_axioms PQZcash.Hinoki.ZK.gateAt_ends
+assert_axioms PQZcash.Hinoki.ZK.firstAt_ends
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_end
+assert_axioms PQZcash.Hinoki.ZK.stageOkAt_weaveAt_of_alive
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_dead_prob_le
+assert_axioms PQZcash.Hinoki.ZK.weaveAt_dead_prob_le
+assert_axioms PQZcash.Hinoki.ZK.weaveViewAt_ne_none_of_alive
+assert_axioms PQZcash.Hinoki.ZK.weaveViewAt_none_prob_le
+assert_axioms PQZcash.Hinoki.ZK.weaveSimAt_fail_prob_le
 assert_computable PQZcash.Hinoki.ZK.searchBlocks
 assert_computable PQZcash.Hinoki.ZK.coinCount
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_work_sim_fail_prob_le
@@ -4803,8 +4829,10 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
 -- on the interactive statement of the prover without searches, and the two
 -- `blake2s_atFirst_*_error_bound` statements are these at a layout `L.atFirst f₁ f₂ f₃`, where
 -- the transcript absorbs a message at the round at which it is sent. They are statements about the
--- model: that the Rust's prover is this prover is not proved, and the probability that a stage
--- ends in order is bounded for the gates only.
+-- model: that the Rust's prover is this prover is not proved. The probability that a stage
+-- ends in order is bounded for any due rounds with `DueLaws` and `DueEnds` (the block "A stage
+-- ends in order for any due rounds", below); the completeness bounds above a stage are stated
+-- for the gates only.
 assert_computable PQZcash.Hinoki.ZK.pendOf
 assert_axioms PQZcash.Hinoki.ZK.DueLaws
 assert_axioms PQZcash.Hinoki.ZK.pendOf_nil
@@ -7716,7 +7744,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_securi
 -- hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
 -- composed statements. NONE OF THESE IS STATED IN THIS ORDER: only the `chk` form (the pruned
 -- check is its instance `PublicCheck.pruned`), no instance theorem, no uncapped form, no
--- completeness (the stage-end bounds are for the gates), no release, no composed statement.
+-- completeness (the bounds on an attempt that publishes nothing are for the gates), no
+-- release, no composed statement.
 -- The facts on the compiled circuit are hypotheses, as in the pinned statement.
 assert_computable PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper
 assert_axioms PQZcash.Hinoki.ZK.Recovery.flatMap_labelSitesUpper_samples
@@ -7807,7 +7836,7 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2FirstUpper_layout
 -- two games of the model are within `1 / 2 ^ 152` for at most `2 ^ 10` attempts.
 -- THIS IS THE ZERO-KNOWLEDGE TERM ALONE, NOT THE PUBLICATION STATEMENT. Of the three
 -- ingredients of the pinned one it lacks two: the bound on an attempt that publishes nothing
--- (`2601 / 10 ^ 4`; the stage-end bounds are proved for the message at the `coin` step only),
+-- (`2601 / 10 ^ 4`; stated for the message at the `coin` step only, above the stage-end bounds),
 -- and a byte prover (`SeededAttempt`, `Matches`, the encoding of the proof). The observer is
 -- given the proof of the model, not bytes. `hR` is proved for the sections of no key.
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies

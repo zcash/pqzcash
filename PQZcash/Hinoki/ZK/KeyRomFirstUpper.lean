@@ -64,7 +64,8 @@ and an attempt reads fewer blocks; the number is rounded to the same power of tw
   at most `256` (`keyProfiles_degree_le` checks the profiles of the keys).
 * Zero knowledge only: nothing on completeness, and nothing on soundness, where the number of
   values of the short challenge enters (`upperLimbLaw_root_le`). The stage-end bounds of the
-  retry policy are proved for the gates (`SearchTapeComplete.lean`), not for `firstAt`.
+  retry policy hold for `firstAt` (`SearchTapeComplete.lean`); the bounds above a stage are
+  stated for the gates only.
 * One key here. The other six measured profiles are in `KeyRomFirstUpperProfiles.lean`. The
   release and the publication statements are not stated in this order.
 * The sites `keySwitchKeyUpperSites` are a table of the model. `LayoutReplay.lean` compares the
