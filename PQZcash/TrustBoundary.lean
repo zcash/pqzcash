@@ -12,6 +12,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperScript
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
@@ -24,6 +25,7 @@ public import PQZcash.Hinoki.ZK.PallasSpecWeights
 public import PQZcash.Hinoki.ZK.RelationMessagesPlain
 public import PQZcash.Hinoki.ZK.TranscriptScript
 public import PQZcash.Hinoki.ZK.TranscriptScriptChain
+public import PQZcash.Hinoki.ZK.TranscriptScriptSegment
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
@@ -1363,6 +1365,71 @@ assert_axioms PQZcash.Hinoki.ZK.le_length_of_wrun_take
 assert_axioms PQZcash.Hinoki.ZK.wrun_coin_blocks
 assert_axioms PQZcash.Hinoki.ZK.wrun_work_blocks_from
 assert_axioms PQZcash.Hinoki.ZK.wrun_work_blocks
+-- THE CIRCUIT CHAIN OF AN ATTEMPT AT KEY SWITCH AUTHORIZATION, AS THE RUN OF A SCRIPT
+-- (`ZK/TranscriptScriptSegment.lean`, `Internal/ComposedFirstUpperScript.lean`). The
+-- hypotheses of the cases of (G) above are derived here from a run of the model, for one
+-- chain of one stage. `WorkChainLayout.answered_q₁`: if each block of the first stage of a
+-- valid layout is the answer of the table to the query `q₁` at the messages of a prover so
+-- far, the blocks are `Answered` in every chain, with the context, gate and header of that
+-- chain. `wrun_reach`, `crunH_snd_of_gate_false`: a run that is not dead and got past a step
+-- was at its start, and a chain has no steps before its gate opens. `Recovery.Seg` is a
+-- list of sites of the three covered kinds, `Recovery.segScript` its script, and
+-- `Recovery.Seg.run` the composition of the cases along it by `Script.runAt_bind`.
+-- `coins_of_stage_end`, `wrun_past_of_coins`: a stage that the stop rule `stopWithAt` let
+-- run and that ended in order read all its coins, so it is past every step before a `coin`
+-- step. `keySwitchKeyFirstUpperEncAttempt_first` reads the first stage of the model attempt
+-- of the games in the order of the Rust off its definition (its query, the messages of its
+-- view, its budget, its stop rule and its success test).
+-- `keySwitchKeyFirstUpperEncAttempt_circuit_script`: ON EVERY TABLE ON WHICH THE ATTEMPT
+-- RUNS ITS THREE STAGES (`Fixed.Steps`), for every first part of the sites of the circuit
+-- chain that is a segment, the script of the part, run on that table from the transcript of
+-- the circuit chain with its header, does not fail and its transcript has the steps that
+-- the blocks of the first stage give the chain over the part. All 119 sites of the circuit
+-- chain at key switch authorization are a segment (`keySwitchKeyUpperSites_circuit_seg`);
+-- the first 53 are the Pallas stage (`keySwitchPallasSites`). The test of a search is
+-- `circuitWorkOk` and its cap the cap `2 ^ 10 * 128` of the model.
+-- NOT CLAIMED: the script absorbs what the framer of the layout gives at each round, at
+-- the messages of the model prover, from the header the layout gives the chain; that these
+-- are the strings of the Rust is not stated, and no byte prover is defined. The model
+-- samples a challenge of the bit sumcheck over the extension of Fp64 as 16 bytes, where
+-- the Rust has a rejection loop: for the last 66 sites the statement is about the model
+-- only. Nothing for a table on which the attempt does not run its three stages, for the
+-- other chains (which have searches of the format of `grind` and longer samples), or for
+-- the second and third stage. The layout is assumed valid. `Matches` stays a hypothesis.
+assert_axioms PQZcash.Hinoki.ZK.WState.step_todo_cases
+assert_axioms PQZcash.Hinoki.ZK.foldl_step_todo_length_le
+assert_axioms PQZcash.Hinoki.ZK.wrun_todo_length_le_take
+assert_axioms PQZcash.Hinoki.ZK.suffix_eq_of_length
+assert_axioms PQZcash.Hinoki.ZK.wrun_reach
+assert_axioms PQZcash.Hinoki.ZK.crunH_snd_of_gate_false
+assert_axioms PQZcash.Hinoki.ZK.wrun_coin_two_blocks
+assert_axioms PQZcash.Hinoki.ZK.length_le_of_running
+assert_axioms PQZcash.Hinoki.ZK.coins_of_stage_end
+assert_axioms PQZcash.Hinoki.ZK.coinCount_le_of_suffix
+assert_axioms PQZcash.Hinoki.ZK.wrun_past_of_coins
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryR_congr
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.answered_q₁
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Seg
+assert_computable PQZcash.Hinoki.ZK.Recovery.segOk
+assert_computable PQZcash.Hinoki.ZK.Recovery.segScript
+assert_axioms PQZcash.Hinoki.ZK.Recovery.SiteLens
+assert_axioms PQZcash.Hinoki.ZK.Recovery.siteLens_lenAt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.seg_of_segOk_aux
+assert_axioms PQZcash.Hinoki.ZK.Recovery.seg_of_segOk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.absorbed_state
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Seg.run
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.segment_run
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.Chain.round
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.Chain.ended
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keyFirstChains_segment_run
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyUpperSites_circuit_seg
+assert_computable PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchPallasSites
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyUpperSites_pallas_seg
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyUpperSites_circuit_split
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyUpperSites_reduction_sample
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.codedDecoder_stage₁_sum
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperEncAttempt_first
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperEncAttempt_circuit_script
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,

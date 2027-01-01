@@ -155,6 +155,7 @@ public import PQZcash.Hinoki.ZK.PallasSpecWeights
 public import PQZcash.Hinoki.ZK.RelationMessagesPlain
 public import PQZcash.Hinoki.ZK.TranscriptScript
 public import PQZcash.Hinoki.ZK.TranscriptScriptChain
+public import PQZcash.Hinoki.ZK.TranscriptScriptSegment
 public import PQZcash.Hinoki.ZK.RelationKey
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.SharedOracle
@@ -178,6 +179,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperScript
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
 public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
