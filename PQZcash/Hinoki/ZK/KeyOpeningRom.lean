@@ -182,6 +182,26 @@ theorem key_blocks_le {a₁ a₂ a₃ nc : ℕ} {cbits : List ℕ}
   unfold keyBlocks
   omega
 
+omit [NeZero k] in
+/-- **The blocks of an attempt at a key opening are at most `keyBlocks`, for a step list of any
+number `r` of samples**: `key_blocks_le` with the number of samples of the step list as a
+parameter, for sites `T` with `r` blocks of streams. `key_blocks_le` is the case
+`r = nRounds (kind p) rustCnt (schedule p)`; at the numbers of samples `upperCnt` the sum is
+that of the stages of a key opening at `upperDecoder`. Every layout with the steps of
+`keyWorkChains` has these numbers of blocks, whatever its framers. -/
+theorem key_blocks_le_of_sized {r a₁ a₂ a₃ nc : ℕ} {cbits : List ℕ}
+    (hO : OpenSized G K₀ K₁ k a₁ a₂ a₃) (hT : T.Sized r cbits nc) :
+    (stage₁ G K₀ K₁ (R₀.nh + G.pins + r)).sum + 𝔍₁ + ((𝔚₂).sum + 𝔍₂) + ((𝔚₃).sum + 𝔍₃) ≤
+      keyBlocks cbits.length nc (2 * G.lanes₀ + 2 * G.lanes₁ + 4) cap bb
+        (R₀.nh + G.pins + r + a₁ + a₂ + a₃) := by
+  have s₁ : (stage₁ G K₀ K₁ (R₀.nh + G.pins + r)).sum = R₀.nh + G.pins + r + a₁ := hO.sum₁ _
+  have s₂ : (𝔚₂).sum = a₂ := hO.sum₂
+  have s₃ : (𝔚₃).sum = a₃ := hO.sum₃
+  have hsb := keyWorkChains_searchBlocks_le cap bb R₀.nh stmt head hdr hdrO₁ hdrO₂ frame hO hT
+  rw [s₁, s₂, s₃]
+  unfold keyBlocks
+  omega
+
 end Generic
 
 /-! ## The number -/

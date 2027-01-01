@@ -65,7 +65,8 @@ what they pin stay as they are.
   polynomial that does not depend on the challenge.
 * That `pallasUpperOfBlock` is `Fp::from_upper_limbs` on the sampled bytes is by reading
   `pasta_curves` (`fields/fp.rs`, `Self([0, 0, lo, hi & ((1 << 62) - 1)])`), not a theorem.
-* `labelSitesUpper` is the table only. No layout of chains is built from it here.
+* `labelSitesUpper` and `StepSites.ofProfileUpper` are the table and the sites of a profile by
+  it. No layout of chains is built from them here.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -403,6 +404,13 @@ theorem upperDecoder_laws_pallasGate_one :
     ← PMF.map_comp, ← PMF.map_comp, map_uniform_fin_one, map_uniform_blk,
     map_pallasUpperOfBlock]
 
+/-- **`upperDecoder` is `codedDecoder` at `upperCnt` and `upperDec`**, by definition. A
+statement proved for `codedDecoder` at any codes is therefore a statement about
+`upperDecoder`. -/
+theorem upperDecoder_eq_coded :
+    𝒰 = codedDecoder R β k h₁ h₂ K₀ K₁ hq₀ hq₁ upperCnt (upperDec fq2) p :=
+  rfl
+
 /-- The step list has one sample fewer for each round of the gate than with `rustDecoder`. -/
 theorem upperDecoder_np_add : (𝒰).np + p.gateRounds = (ℰ).np :=
   nRounds_upperCnt_schedule p
@@ -520,6 +528,34 @@ theorem labelSitesUpper_samples (p : Profile) (l : Label) :
   · cases l with
     | pallasRound t => rfl
     | _ => cases hl
+
+/-- The sites of the step list of a profile by the table `labelSitesUpper`:
+`StepSites.ofProfile` with the round challenge of the Pallas gate read from 16 bytes. -/
+def StepSites.ofProfileUpper (p : Profile) : StepSites where
+  circuit := (pallasSteps p ++ bridgeSteps p).flatMap (labelSitesUpper p)
+  reduction := (reductionSteps p).flatMap (labelSitesUpper p)
+  ringSwitch := (ringSwitchSteps p).flatMap (labelSitesUpper p)
+
+/-- The sites of a list of steps by the table `labelSitesUpper` have as many samples as the
+steps have rounds, for the numbers of samples `upperCnt`. -/
+theorem flatMap_labelSitesUpper_samples (p : Profile) (ls : List Label) :
+    (ls.flatMap (labelSitesUpper p)).countP Site.isSample = nRounds (kind p) upperCnt ls := by
+  induction ls with
+  | nil => rfl
+  | cons l r ih =>
+    rw [List.flatMap_cons, List.countP_append, labelSitesUpper_samples, ih, nRounds, nRounds,
+      List.map_cons, List.sum_cons]
+
+/-- **The sites `StepSites.ofProfileUpper` of a profile have as many blocks of streams as the
+step list has rounds**, for the numbers of samples `upperCnt` of `upperDecoder`. -/
+theorem StepSites.ofProfileUpper_samples (p : Profile) :
+    (StepSites.ofProfileUpper p).all.countP Site.isSample =
+      nRounds (kind p) upperCnt (schedule p) := by
+  have e : (StepSites.ofProfileUpper p).all = (schedule p).flatMap (labelSitesUpper p) := by
+    simp only [StepSites.all, StepSites.ofProfileUpper, schedule, List.flatMap_cons,
+      List.flatMap_append]
+    rfl
+  rw [e, flatMap_labelSitesUpper_samples]
 
 end Recovery
 

@@ -71,6 +71,9 @@ For every geometry `G`, placement `S` and data layout `D`:
 * `key_rom_successOnly_finite_security`: the games `keyPlainRealGame` and `keyPlainSimGame` are
   within `c * X * (A + 8 * Tt) / 2 ^ 256`, for `c` attempts, budgets `Q₁`, `Q₃` and at most `Tt`
   blocks in an attempt.
+* `key_rom_successOnlyAt_chk_finite_security`: the same statement and bound for the games
+  `keyPlainRealGameAtChk` and `keyPlainSimGameAtChk`, which take the codes of the decoder, a
+  valid layout and the rounds at which the prover sends as parameters.
 * `opening_rom_successOnly_finite_security`: the same for a `KeyOpening` and its layout.
 
 At each Recovery key: `…RealGame` and `…SimGame`, the two games at the opening of the key, for
@@ -230,6 +233,113 @@ theorem plain_key_error_bound_le {h₁ h₂ e l N₁ N₂ N₃ Tt H M A : ℕ} (
         (((2 ^ h₁ : ℕ) : ℝ≥0∞) * (2 ^ e * ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ l)) ≤
         ((Q₁ + Q₃ + c * (N₁ + N₂ + N₃ + M) : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 256)⁻¹ := by
         gcongr
+
+section GenericAt
+
+variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
+  [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
+  {header : Stmt → HC → Hd} (R₀ : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2)
+  (k : ℕ) [NeZero k] (h₁ h₂ K₀ K₁ : ℕ) (hq₀ : G.queries₀ ≤ 2 ^ h₁)
+  (hq₁ : G.queries₁ ≤ 2 ^ h₂) (Why : Type)
+  {P : Compiled p Fp Fq2 Stmt (Hd × (Fin G.pins → F128)) (Fin G.pins → F128)}
+  (D : LayoutS.DataLayout S (DataIdx p P.witnessWords)) (piv : Fin G.pins → S.PadIdx)
+  (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ h₁ + 2 ^ h₂)) → List Digest)
+  (ser serO : RoundMsg (Fin G.pins → F128) (Chunk (sorts Fp Fq2)) F128 → List UInt8)
+  {Aux γ : Type}
+  (Src : Source p Fp Fq2 Stmt (Hd × (Fin G.pins → F128)) (Fin G.pins → F128))
+  (cnt : CoinCode → ℕ)
+  (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c)
+  (L : WorkChainLayout) (due₁ due₂ due₃ : List Block → Bool)
+
+/-- The decoder, for any codes. -/
+local notation "ℰ" =>
+  codedDecoder (Fp := Fp) R₀.withPoints Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p
+
+/-- The layout of the chains. -/
+local notation "𝔏" => L
+
+set_option quotPrecheck false in
+/-- The widths of the squeezes of the first stage. -/
+local notation "𝔚₁" => stage₁ G K₀ K₁ (R₀.withPoints.nh + (ℰ).np)
+
+/-- The widths of the squeezes of the second stage. -/
+local notation "𝔚₂" => stage₂ G K₀
+
+/-- The widths of the squeezes of the third stage. -/
+local notation "𝔚₃" => stage₃ G K₀ K₁
+
+set_option quotPrecheck false in
+/-- The blocks of the searches of the first stage. -/
+local notation "𝔍₁" => searchBlocks (𝔏).st₁.steps
+
+set_option quotPrecheck false in
+/-- The blocks of the searches of the second stage. -/
+local notation "𝔍₂" => searchBlocks (𝔏).st₂.steps
+
+set_option quotPrecheck false in
+/-- The blocks of the searches of the third stage. -/
+local notation "𝔍₃" => searchBlocks (𝔏).st₃.steps
+
+variable [chk : PublicCheck S] in
+/-- **Zero knowledge of the designed prover in the random-oracle model at a key opening, in
+closed form, for any codes of the decoder, any valid layout and any due rounds.** The games
+`keyPlainRealGameAtChk` and `keyPlainSimGameAtChk` give every event probabilities that differ
+by at most `c * X * (A + 8 * Tt) / 2 ^ 256`, with `X = Q₁ + Q₃ + c * (Tt + M)`: the statement
+and the bound of `key_rom_successOnly_chk_finite_security`, with `Tt` any bound on the blocks
+of the three stages of the layout (`hN`).
+
+It is `key_plain_rom_close_of_columnGuessAt_chk` with its two inputs proved
+(`key_plainLeafLawAt_chk`, `key_plainColumnGuessAt_holds_chk`) and the distance in closed form
+(`plain_key_error_bound_le`). Neither the two inputs nor the closed form depend on the codes,
+the layout or the rounds at which the prover sends; these enter the bound through `Tt` only.
+
+Conditional on `hL`, the layout is valid; on `hD₁`, `hD₂`, `hD₃`, the laws of the due rounds;
+on `TF : TableFacts` at the laws of `codedDecoder cnt dec`; and on the other hypotheses of
+`key_rom_successOnly_finite_security`, with `hN` in place of the sizes of a site table. Not
+claimed: that the prover of the Rust is this prover at any codes, layout and rounds;
+completeness; soundness. -/
+theorem key_rom_successOnlyAt_chk_finite_security (hL : L.Valid)
+    (hD₁ : DueLaws L.st₁.steps due₁) (hD₂ : DueLaws L.st₂.steps due₂)
+    (hD₃ : DueLaws L.st₃.steps due₃)
+    (Lr : LeafRoom G S) (h128 : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
+    (hkw : ∀ g, groupWidth G K₀ K₁ g ≤ k)
+    (hg : ((2 ^ h₁ : ℕ) : ℝ≥0∞) * (2 ^ (G.pins + G.deep₀ k₀) *
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)) ≤ ((2 : ℝ≥0∞) ^ 256)⁻¹)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header G.pins)) (ℰ).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hq : 0 < G.queries₁) (hser : ∀ msg, (ser msg).length < 2 ^ 64)
+    (hserO : ∀ msg, (serO msg).length < 2 ^ 64) {Tt : ℕ}
+    (hN : (𝔚₁).sum + 𝔍₁ + ((𝔚₂).sum + 𝔍₂) + ((𝔚₃).sum + 𝔍₃) ≤ Tt)
+    (hsize : Tt ≤ 2 ^ 64) {H M A : ℕ} (hh₁ : h₁ ≤ H) (hh₂ : h₂ ≤ H)
+    (hM : 2 * (2 ^ h₁ + 2 ^ h₂) ≤ M) (hA : 9 * (2 ^ h₁ + 2 ^ h₂) + 21 ≤ A)
+    {x : Stmt} {w : Wit} (hw : Sat x w) (c Q₁ Q₃ : ℕ) {q₁ q₃ : Blake2sOracle → ℕ}
+    {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ Q₁) (hQ₃ : ∀ j, q₃ j ≤ Q₃)
+    (hX : 2 ^ H * (2 * (Q₁ + Q₃ + c * (Tt + M))) ≤ 2 ^ 256) :
+    EventClose
+      (keyPlainRealGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec
+        L due₁ due₂ due₃ Cm M₀ Sat x w c pre post)
+      (keyPlainSimGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO cnt dec L
+        due₁ due₂ due₃ x c pre post)
+      (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
+  have key := key_plain_rom_close_of_columnGuessAt_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁
+    paths₂ ser serO Src cnt dec L due₁ due₂ due₃ hL hD₁ hD₂ hD₃ Cm M₀ Sat TF hall₀ hq hser hserO
+    hkw (by omega) (by omega) (by omega) hw c
+    (key_plainLeafLawAt_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec L
+      due₁ due₂ due₃ Lr h128 Cm M₀ Sat x w)
+    (key_plainColumnGuessAt_holds_chk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+      Src cnt dec L due₁ due₂ due₃ hD₁ hD₂ hD₃ Lr h128 k₀ hk₀ hkw hq Cm M₀ Sat x w q₁ q₃) hpre
+    hpost
+  refine key.mono ?_
+  unfold keyPlainBoundAt
+  exact plain_key_error_bound_le h128 hg hN hh₁ hh₂ hM hA c Q₁ Q₃ q₁ q₃ hQ₁ hQ₃ hX
+
+end GenericAt
 
 section Generic
 
