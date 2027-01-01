@@ -347,7 +347,7 @@ the same answer by key binding. None of this is proved.
 - **The two checks on receipt.** § 4.20.2 and § 4.20.3 of the specification might not accept the
   same notes. Validity is taken by § 4.20.2 here.
 - **SaplingRecovery's key binding** for wallets whose keys were derived in neither of the
-  statement's two ways, and its small-order points.
+  statement's two ways.
 - **The independence of the oracles**, where two of them are one function with different first
   bytes or personalizations.
 - **The exceptional cases** of Sinsemilla's incomplete additions, for notes that the Orchard

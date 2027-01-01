@@ -146,24 +146,24 @@ A scheme at this floor differs from its 147-bit form in four ways:
   where the catalog's weight <!--fig:challenge_weight-->20<!--/fig-->
   gives <!--fig:challenge_space-->$2^{138}$<!--/fig-->. That raises the bound that the accumulation
   matrix is certified at by <!--fig:level3_challenge_bound_bits-->0.76<!--/fig--> bits.<!--/guard-->
-- The <!--guard:level3_transcript_hash_requirement:b515b0-->hash is BLAKE2b-384, for the transcript
+- The <!--guard:level3_transcript_hash_requirement:25dd50-->hash is BLAKE2b-384, for the transcript
   and for the hashes that this study chooses in an application. The security proofs for Fiat–Shamir
   over a chained or sponge hash lose a term of about $T^2/2^c$ for work $T$ and a state of $c$ bits,
   and a collision search of work $T$ on a digest of $n$ bits succeeds with about $T^2/2^n$. This
   floor allows work $T$ a success probability of $T/2^{170}$, so a proof at this floor needs a state
-  and a digest of <!--fig:level3_state_bits_needed-->340<!--/fig--> bits. BLAKE3's chaining value is
-  256 bits, which gives a proof only up to <!--fig:level3_blake3_provable_work-->$2^{86}$<!--/fig-->
-  work. BLAKE2b's chaining value is <!--fig:blake2b_state_bits-->512<!--/fig--> bits, and its digest
-  is taken at 384.<!--/guard--> In Kishu a BLAKE2b compression
-  costs <!--fig:blake2b_over_blake3_kishu-->3.4<!--/fig--> times a BLAKE3 one, and
-  absorbs <!--fig:blake2b_block_bytes-->128<!--/fig--> bytes where BLAKE3's absorbs 64. The
-  transcript is hashed by BLAKE2b as specified: the [chain of keyed
+  and a digest of <!--fig:level3_state_bits_needed-->340<!--/fig--> bits. BLAKE2s's chaining value
+  is 256 bits, which gives a proof only up
+  to <!--fig:level3_blake2s_provable_work-->$2^{86}$<!--/fig--> work. BLAKE2b's chaining value
+  is <!--fig:blake2b_state_bits-->512<!--/fig--> bits, and its digest is taken at 384.<!--/guard-->
+  In Kishu a BLAKE2b compression costs <!--fig:blake2b_over_blake3_kishu-->3.4<!--/fig--> times a
+  BLAKE3 one, and absorbs <!--fig:blake2b_block_bytes-->128<!--/fig--> bytes where BLAKE3's
+  absorbs 64. The transcript is hashed by BLAKE2b as specified: the [chain of keyed
   calls](pareto-template.html#hashes-in-circuits) is BLAKE3's arrangement alone.
 
 In an application, the hashes that this study chooses are this floor's hash: everything in Zoodles,
 its trees in a migration among them, and the hash that stands in for Tachyon's Poseidon. A digest is
 then 48 bytes. The rehashed commitment trees of the existing pools are an exception. Their hash is
-BLAKE3 at every floor, since a longer digest would protect nothing that their leaves can use, as
+BLAKE2s at every floor, since a longer digest would protect nothing that their leaves can use, as
 [their page](commitment-tree-hash.md) explains. The hashes that a statement inherits are unchanged:
 ZIP 2005's key hash, Ironwood's BLAKE2b calls and Sinsemilla, a hardware wallet's statement, and a
 signature scheme's own hash.
@@ -172,8 +172,8 @@ The frontier page's [choice of hashes](pareto-template.html#hashes-in-circuits) 
 readings of this floor, for comparison with that one. With the box "SHA3-384 as 192-bit hash"
 ticked, the hash is SHA3-384. Its capacity is 768 bits, and in Kishu its permutation
 costs <!--fig:keccak_over_blake3_kishu-->12<!--/fig--> times a BLAKE3 compression. Under
-"conventional hashes only (BLAKE3)" the hash is BLAKE3 at this floor too: the lattice parameters are
-this floor's, and the hashing has a proof only up to the work above.
+"conventional hashes only (BLAKE2s)" the hash is BLAKE2s at this floor too: the lattice parameters
+are this floor's, and the hashing has a proof only up to the work above.
 
 Nothing at this floor is measured. <!--guard:level3_sources:6c7bf5-->Its configurations are obtained
 as follows, in three kinds: planned or certified by Akita's own tools at this floor, derived from
@@ -248,10 +248,10 @@ prover, measured in the quadratic extension, is taken at twice that rate, for th
 against three.
 
 The other two hashes at this floor compare with BLAKE2b-384 as
-follows. <!--guard:level3_sha3_384_kishu_dearer:a8fb17-->With BLAKE3, Kishu's merge with zero
-knowledge is <!--fig:level3_blake3_kishu_merge_digits_m-->1.7<!--/fig--> million digits, its
-shortest step <!--fig:level3_blake3_kishu_shortest_step-->$1.125 \times 2^{21}$<!--/fig--> digits,
-and the merge's commitments <!--fig:level3_blake3_kishu_prover_pct-->39<!--/fig-->% cheaper. With
+follows. <!--guard:level3_sha3_384_kishu_dearer:7e8974-->With BLAKE2s, Kishu's merge with zero
+knowledge is <!--fig:level3_blake2s_kishu_merge_digits_m-->2.3<!--/fig--> million digits, its
+shortest step <!--fig:level3_blake2s_kishu_shortest_step-->$1.5 \times 2^{21}$<!--/fig--> digits,
+and the merge's commitments <!--fig:level3_blake2s_kishu_prover_pct-->15<!--/fig-->% cheaper. With
 SHA3-384 the merge is <!--fig:level3_sha3_384_kishu_merge_digits_m-->7.6<!--/fig--> million digits,
 the shortest
 step <!--fig:level3_sha3_384_kishu_shortest_step-->$1.25 \times 2^{23}$<!--/fig--> digits, and the

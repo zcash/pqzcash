@@ -62,7 +62,10 @@ however it is instantiated. Under BLAKE3 the instantiation is BLAKE3's keyed mod
 as the key: the key takes the place of the chaining value, so the message is $\rho$ and the epoch
 alone. Under a 384-bit hash the key is in the message,
 $\mathsf{nk} \,\|\, \rho \,\|\, \mathsf{epoch}$, since BLAKE2b's keyed mode would spend a whole
-block on the key. The epoch's width is that of Tachyon's index, which uses 20 bits of it.
+block on the key. Under BLAKE2s the key is in the message too, $\mathsf{nk} \,\|\, \rho$, which is
+one block, and the epoch is in the personalization with the domain separator. BLAKE2s's keyed mode
+would also spend a block on the key. The epoch's width is that of Tachyon's index, which uses
+20 bits of it.
 
 ## Domain separation
 

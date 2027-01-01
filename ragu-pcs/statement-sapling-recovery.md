@@ -26,8 +26,8 @@ key and the first 52 bytes of its ciphertext:
 
 $$
 \begin{array}{l}
-\mathsf{MerkleLeafHash^{Sapling}}(\mathsf{pos}, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}) = \\
-\qquad \mathsf{MerkleRehash^{Sapling}}(\textsf{LEAF\_TAG}, \mathsf{pos},\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C})
+\MerkleLeafHash{Sapling}(\pos, \mathsf{cm}, \mathsf{ephemeralKey}, \mathsf{C}) = \\
+\qquad \MerkleRehash{Sapling}(\textsf{LEAF\_TAG}, \pos,\; \mathsf{cm} \;||\; \mathsf{ephemeralKey} \;||\; \mathsf{C})
 \end{array}
 $$
 
@@ -81,13 +81,13 @@ input can be a note at an external address or at an internal one, which ZIP 32 d
 wallet's internal transfers, such as change. The statement does not have any outputs. The value that
 it takes out of the pool is public. Where that value goes into the Ironwood pool, an
 IronwoodJoinSplit in the same transaction [makes the notes that receive
-it](interim-shielded.md#recovering-into-the-ironwood-pool). $\mathsf{MerkleRehashNode^{Sapling}}$ is
-the type of the rehashed tree's hashes and $\mathsf{MerkleRehashDepth^{Sapling}}$ its depth. The
-commitment tree's page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that
-tree. An entry of a path is the empty byte sequence $[\,]$ where the node on the path has no
-sibling. $\mathsf{MerkleRehashLast^{Sapling}}$ is the position of that tree's last leaf, which is a
-constant, since the tree does not take any more notes. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is
-the ChaCha20 block of key $\mathsf{K}$, an all-zero nonce, and counter $c$. Let the Jubjub cofactor
+it](interim-shielded.md#recovering-into-the-ironwood-pool). $\MerkleRehashNode{Sapling}$ is the type
+of the rehashed tree's hashes and $\MerkleRehashDepth{Sapling}$ its depth. The commitment tree's
+page [defines a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a
+path is the empty byte sequence $\emptyseq$ where the node on the path has no sibling.
+$\MerkleRehashLast{Sapling}$ is the position of that tree's last leaf, which is a constant, since
+the tree does not take any more notes. $\mathsf{ChaCha20Block}_{\mathsf{K}}(c)$ is the ChaCha20
+block of key $\mathsf{K}$, an all-zero nonce, and counter $c$. Let the Jubjub cofactor
 $h_{\mathbb{J}}$ be as defined in § 5.4.9.3 ‘Jubjub’. $\mathsf{saplingPreQuantumSpendLimit}$ is a
 value that consensus sets, as [The pre-quantum spend limit](#the-pre-quantum-spend-limit) describes.
 
@@ -95,7 +95,7 @@ A valid instance of a SaplingRecovery statement assures that given a primary inp
 
 $$
 \begin{array}{rl}
-  ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sapling}}, \\
+  ( \mathsf{rt^{rehashed}} \!\!\!\!&{\small ⦂}\; \MerkleRehashNode{Sapling}, \\
     \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
     \mathsf{v}^{\textit{SaplingPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{saplingPreQuantumSpendLimit} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{63}-1 \}, \\
@@ -113,8 +113,8 @@ $$
     \mathsf{ovk_{par}}, \mathsf{dk_{par}}, \mathsf{c_{par}} \!\!\!\!&{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}, \\
     \mathsf{index} \!\!\!\!&{\small ⦂}\; \{ 2^{31}\,..\,2^{32}-1 \}, \\
     \mathsf{ask} \!\!\!\!&{\small ⦂}\; \mathbb{F}^{\ast}_{r_{\mathbb{J}}}, \\
-    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sapling}}^{[\mathsf{MerkleRehashDepth^{Sapling}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\mathsf{MerkleRehashLast^{Sapling}} \}^{[2]}, \\
+    \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\MerkleRehashNode{Sapling}^{[\MerkleRehashDepth{Sapling}]}\big)^{[2]}, \\
+    \pos_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\MerkleRehashLast{Sapling} \}^{[2]}, \\
     \mathsf{pre\_nk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
     \mathsf{epk}_{0..1} \!\!\!\!&{\small ⦂}\; \mathbb{J}^{[2]}, \\
     \mathsf{C}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[52]}\big)^{[2]}, \\
@@ -169,10 +169,10 @@ $$
 \wedge\; \text{let } \mathsf{rcm}_i = \mathsf{Derive\_rcm^{Sapling}_{rseed_\mathit{i}}}(\mathsf{leadByte}_i) \\
 \wedge\; \mathsf{rcm}_i < r_{\mathbb{J}} \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Sapling}_{rcm_\mathit{i}}}\big(\mathsf{repr}_{\mathbb{J}}(\mathsf{g_d}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{pk_d}_i), \mathsf{v}^{\mathsf{old}}_i\big) \\
-\wedge\; \text{let } \mathsf{leaf}_i = \mathsf{MerkleLeafHash^{Sapling}}\big(\mathsf{pos}_i, \mathsf{Extract}_{\mathbb{J}^{(r)}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
-\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sapling}} \\
+\wedge\; \text{let } \mathsf{leaf}_i = \MerkleLeafHash{Sapling}\big(\pos_i, \mathsf{Extract}_{\mathbb{J}^{(r)}}(\mathsf{cm}^{\mathsf{old}}_i), \mathsf{repr}_{\mathbb{J}}(\mathsf{epk}_i), \mathsf{C}_i\big) \\
+\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \pos_i) \textsf{ is a valid Merkle path of depth } \MerkleRehashDepth{Sapling} \\
 \qquad\qquad \textsf{from } \mathsf{leaf}_i \textsf{ to } \mathsf{rt^{rehashed}} \,\big) \\
-\wedge\; \text{let } \text{ρ}{\star}_i = \mathsf{repr}_{\mathbb{J}}\big(\mathsf{MixingPedersenHash}(\mathsf{cm}^{\mathsf{old}}_i, \mathsf{pos}_i)\big) \\
+\wedge\; \text{let } \text{ρ}{\star}_i = \mathsf{repr}_{\mathbb{J}}\big(\mathsf{MixingPedersenHash}(\mathsf{cm}^{\mathsf{old}}_i, \pos_i)\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \begin{cases}
   \mathsf{PRF^{nfSapling}_{nk{\star}_\mathit{i}}}(\text{ρ}{\star}_i), &\text{if } \mathsf{v}^{\mathsf{old}}_i \neq 0 \\
   \mathsf{PRF^{nfSaplingDummy}_{nk{\star}_\mathit{i}}}(\text{ρ}{\star}_i), &\text{otherwise}
@@ -285,11 +285,11 @@ does not read a ciphertext.
 
 The first diagram is of one input. It starts from $\mathsf{ak}$, which the second diagram derives.
 The $\mathsf{Sapling}$ superscripts on $\mathsf{Derive\_rcm^{Sapling}}$ and
-$\mathsf{MerkleLeafHash^{Sapling}}$ are omitted. $\mathsf{Derive\_rcm^{Sapling}}$ takes the note's
-lead byte and its $\mathsf{rseed}$, which are drawn as one value. Where the lead byte is
-$\mathtt{0x01}$, the plaintext's $\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence).
-The diagram is of an input of value other than zero. An input of value zero has
-$\mathsf{PRF^{nfSaplingDummy}}$ in place of $\mathsf{PRF^{nfSapling}}$, and its path is not checked.
+$\MerkleLeafHash{Sapling}$ are omitted. $\mathsf{Derive\_rcm^{Sapling}}$ takes the note's lead byte
+and its $\mathsf{rseed}$, which are drawn as one value. Where the lead byte is $\mathtt{0x01}$, the
+plaintext's $\mathsf{rseed}$ holds $\mathsf{rcm}$ itself (as a byte sequence). The diagram is of an
+input of value other than zero. An input of value zero has $\mathsf{PRF^{nfSaplingDummy}}$ in place
+of $\mathsf{PRF^{nfSapling}}$, and its path is not checked.
 
 ```mermaid
 graph BT
@@ -490,6 +490,12 @@ graph BT
   non-canonical encoding of $\mathsf{pk_d}$ in the plaintext of an outgoing ciphertext, which a
   decryption has to reject. That case does not arise here. The statement does not read an outgoing
   ciphertext, and it computes $\mathsf{pk_d}$ from $\mathsf{ivk}_i$ and $\mathsf{g_d}_i$.
+- **Small-order points.** The Spend statement checks that $\mathsf{g_d}$ and $\mathsf{ak}$ are not
+  of small order. Here $\mathsf{ak}$ is not, since $\mathsf{ask}$ is not zero, and $\mathsf{g_d}$ is
+  not, since $\mathsf{DiversifyHash^{Sapling}}$ gives a point of the subgroup of prime order other
+  than the identity. $\mathsf{epk}$ is not either, by a consensus rule: § 4.5 of the specification
+  requires that an Output description's $\mathsf{cv}$ and $\mathsf{epk}$ are not of small order, and
+  the ephemeral key in a leaf is an Output description's.
 - **Decryption.** The shared secret, the key derivation, and one ChaCha20 block give the 52 bytes
   that encode the note, as under [The mechanism](#the-mechanism).
 - **The diversified base.** $\mathsf{g_d}$ is computed from the plaintext's diversifier. If it were
@@ -507,9 +513,9 @@ graph BT
   before the pool was closed to note creation cannot be recovered as well. [A note spent in both
   eras](recovery-security.md#a-note-spent-in-both-eras) has the argument. It takes the note's
   position in the Sapling tree, which the rehashed tree keeps.
-- **The position.** An input's position is at most $\mathsf{MerkleRehashLast^{Sapling}}$. A valid
-  path already gives that, so the bound only adds something for an input of value zero. The argument
-  does not need it.
+- **The position.** An input's position is at most $\MerkleRehashLast{Sapling}$. A valid path
+  already gives that, so the bound only adds something for an input of value zero. The argument does
+  not need it.
 - **An input of value zero** does not need a path, as in the Spend statement, so that a statement
   does not show how many notes it spends. A leaf then does not pin it. Its $\mathsf{nk}$, its
   commitment's opening, and its position are the spender's to choose, and for lead byte
@@ -594,20 +600,20 @@ The model counts the circuit from its operations, as it counts the
 [IronwoodJoinSplit](statement-ironwood-joinsplit.md#what-the-model-charges). The table below is in
 the same digits: Kishu's as its one proof has it, with multiplications
 by <!--fig:ijs_kishu_route-->fingerprint<!--/fig-->. It is the same at every [security
-floor](security-floors.md), since the [rehashed trees' hash](commitment-tree-hash.md) is BLAKE3 at
+floor](security-floors.md), since the [rehashed trees' hash](commitment-tree-hash.md) is BLAKE2s at
 each.
 
 | Part | Operations | Digits |
 |---|---|---|
 | The keys, once | <!--fig:sapling_recovery_ops_keys-->three BLAKE2b compressions (two for $I$, and one for $\mathsf{ask}$); one reduction of a hash output; one fixed-base multiplication on Jubjub ($[\mathsf{ask}]\, \mathcal{G}$); one field element's bits (the encoding of $\mathsf{ak}$)<!--/fig--> | <!--fig:sapling_recovery_keys_digits-->142,023<!--/fig--> |
-| An input, but for its path (each of two) | <!--fig:sapling_recovery_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); three BLAKE2s compressions ($\mathsf{CRH^{ivk}}$, $\mathsf{DiversifyHash}$'s, and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; nine single doublings on Jubjub; 25 other multiplications over Jubjub's base field; eight field elements' bits (seven points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_recovery_input_digits-->843,021<!--/fig--> |
-| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_recovery_path_digits-->158,993<!--/fig--> |
+| An input, but for its path (each of two) | <!--fig:sapling_recovery_ops_input-->two BLAKE2b compressions ($\mathsf{KDF^{Sapling}}$, and $\mathsf{rcm}$'s); three BLAKE2s compressions ($\mathsf{CRH^{ivk}}$, $\mathsf{DiversifyHash}$'s, and the nullifier's); one ChaCha20 block; one reduction of a hash output; one fixed-base multiplication on Jubjub ($\mathsf{NoteCommit}$'s randomness); two variable-base multiplications on Jubjub ($[\mathsf{ivk}]\, \mathsf{epk}$ and $[\mathsf{ivk}]\, \mathsf{g_d}$); 194 Pedersen chunks ($\mathsf{NoteCommit}$'s); 17 single additions on Jubjub; nine single doublings on Jubjub; 25 other multiplications over Jubjub's base field; eight field elements' bits (seven points' encodings or decodings, and the commitment's coordinate); one hash of the leaf<!--/fig--> | <!--fig:sapling_recovery_input_digits-->852,653<!--/fig--> |
+| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from the leaf's hash | <!--fig:sapling_recovery_path_digits-->225,521<!--/fig--> |
 | Balance | a range check of each of the three values | <!--fig:sapling_recovery_balance_digits-->66<!--/fig--> |
 | The spend limit | a range check of the limit; a comparison of the value that leaves the pool with it; one field element's bits (the witnessed $\mathsf{ask}$) | <!--fig:sapling_recovery_limit_digits-->129<!--/fig--> |
-| **Total** | | <!--fig:sapling_recovery_total_digits-->2,146,245<!--/fig--> |
+| **Total** | | <!--fig:sapling_recovery_total_digits-->2,298,565<!--/fig--> |
 
 In digits <!--guard:sapling_recovery_smaller:24761e-->the circuit is smaller than the
-IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_recovery_over_ijs_pct-->95<!--/fig-->% of its
+IronwoodJoinSplit<!--/guard-->, at <!--fig:sapling_recovery_over_ijs_pct-->90<!--/fig-->% of its
 digits.
 
 An input has <!--fig:sapling_recovery_input_mults-->7,502<!--/fig--> multiplications over Jubjub's
@@ -631,8 +637,8 @@ The counts are first ones, and several rest on choices that are not final:
   is <!--fig:sapling_recovery_blake2s_digits-->16,096<!--/fig-->: a quarter-round is BLAKE2's G
   function without its two additions of message words. No circuit for it has been written.
 - **The leaf's hash** is charged as a message of the tree's hash: the commitment, the ephemeral key,
-  and 52 bytes. That is <!--fig:ciphertext_leaf_blake3_calls-->two<!--/fig--> compressions of
-  BLAKE3.
+  and 52 bytes. That is <!--fig:ciphertext_leaf_calls-->two<!--/fig--> compressions of
+  BLAKE2s.
 - **The path** is charged as the model's tree for a pool that takes no more notes.
 - **Not counted**: the key derivation's addition modulo $r_{\mathbb{J}}$; the selection between the
   two key derivations; the selection by the spend limit's comparison of whether $\mathsf{ask}$ has
@@ -657,15 +663,11 @@ The counts are first ones, and several rest on choices that are not final:
   argument for the binding of note commitments, with decryption under a fresh key in the place of
   its hash, and the ChaCha permutation modelled directly, since an adversary knows and can influence
   the key. Before any argument, more attempts to break the mechanism.
-- **Small-order points.** The Spend statement checks that $\mathsf{g_d}$ and $\mathsf{ak}$ are not
-  of small order. Here $\mathsf{ak}$ is not, since $\mathsf{ask}$ is not zero, and $\mathsf{g_d}$ is
-  not, since $\mathsf{DiversifyHash^{Sapling}}$ gives a point of the subgroup of prime order other
-  than the identity. What this statement needs of $\mathsf{epk}$ is not worked out.
-- **Should the lead byte be constrained to be consistent with $\mathsf{pos}$?** That is possible
-  because we know which positions are before and after Canopy activation. (In the "grace period", as
-  extended by wallet implementations at the time, both lead bytes can be allowed.) This constraint
-  does not appear to be necessary to the security argument, but it may act as defence-in-depth
-  against unmodelled attacks for notes created after Canopy.
+- **Should the lead byte be constrained to be consistent with $\pos$?** That is possible because we
+  know which positions are before and after Canopy activation. (In the "grace period", as extended
+  by wallet implementations at the time, both lead bytes can be allowed.) This constraint does not
+  appear to be necessary to the security argument, but it may act as defence-in-depth against
+  unmodelled attacks for notes created after Canopy.
 
 ## References
 

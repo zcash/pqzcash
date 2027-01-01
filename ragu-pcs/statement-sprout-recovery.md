@@ -22,9 +22,9 @@ tree is static, and no JoinSplit proof is accepted any longer. It is [rehashed
 once](commitment-tree-hash.md). A leaf of the rehashed tree holds a 32-byte note commitment alone,
 since the statement reads nothing of a Sprout note's ciphertext. The commitment tree's page [defines
 a valid Merkle path](commitment-tree-hash.md#merkle-paths) in that tree. An entry of a path is the
-empty byte sequence $[\,]$ where the node on the path has no sibling.
-$\mathsf{MerkleRehashLast^{Sprout}}$ is the position of that tree's last leaf, which is a constant,
-since the tree does not take any more notes.
+empty byte sequence $\emptyseq$ where the node on the path has no sibling.
+$\MerkleRehashLast{Sprout}$ is the position of that tree's last leaf, which is a constant, since the
+tree does not take any more notes.
 
 ## The statement
 
@@ -37,7 +37,7 @@ A valid instance of a SproutRecovery statement assures that given a primary inpu
 
 $$
 \begin{array}{rl}
-  ( \mathsf{rt^{Sprout}} \!\!\!\!&{\small ⦂}\; \mathsf{MerkleRehashNode^{Sprout}}, \\
+  ( \mathsf{rt^{Sprout}} \!\!\!\!&{\small ⦂}\; \MerkleRehashNode{Sprout}, \\
     \mathsf{nf}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[32]}\big)^{[2]}, \\
     \mathsf{v}^{\textit{SproutPoolBalance}} \!\!\!\!&{\small ⦂}\; \{ -2^{63}\,..\,2^{63}-1 \}, \\
     \mathsf{SigHash} \!\!\!\!&{\small ⦂}\; \mathsf{MessageHash} )
@@ -48,8 +48,8 @@ the prover knows an auxiliary input:
 
 $$
 \begin{array}{rl}
-  ( \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathsf{MerkleRehashNode^{Sprout}}^{[\mathsf{MerkleRehashDepth^{Sprout}}]}\big)^{[2]}, \\
-    \mathsf{pos}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\mathsf{MerkleRehashLast^{Sprout}} \}^{[2]}, \\
+  ( \mathsf{path}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\MerkleRehashNode{Sprout}^{[\MerkleRehashDepth{Sprout}]}\big)^{[2]}, \\
+    \pos_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,\MerkleRehashLast{Sprout} \}^{[2]}, \\
     \mathsf{a_{sk}}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{a_{sk}}}]}\big)^{[2]}, \\
     \mathsf{v}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \{ 0\,..\,2^{\ell_{\mathsf{value}}}-1 \}^{[2]}, \\
     \text{ρ}^{\mathsf{old}}_{0..1} \!\!\!\!&{\small ⦂}\; \big(\mathbb{B}^{[\ell_{\mathsf{PRFSprout}}]}\big)^{[2]}, \\
@@ -65,7 +65,7 @@ $$
 \begin{array}{l}
 \{\;\,   \text{let } \mathsf{a_{pk}}^{\mathsf{old}}_i = \mathsf{PRF^{addr}_{a_{sk}{}^{old}_\mathit{i}}}(0) \\
 \wedge\; \text{let } \mathsf{cm}^{\mathsf{old}}_i = \mathsf{NoteCommit^{Sprout}_{rcm^{old}_\mathit{i}}}(\mathsf{a_{pk}}^{\mathsf{old}}_i, \mathsf{v}^{\mathsf{old}}_i, \text{ρ}^{\mathsf{old}}_i) \\
-\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \mathsf{pos}_i) \textsf{ is a valid Merkle path of depth } \mathsf{MerkleRehashDepth^{Sprout}} \\
+\wedge\; \big(\, \mathsf{v}^{\mathsf{old}}_i = 0 \;\vee\; (\mathsf{path}_i, \pos_i) \textsf{ is a valid Merkle path of depth } \MerkleRehashDepth{Sprout} \\
 \qquad\qquad \textsf{from } \mathsf{cm}^{\mathsf{old}}_i \textsf{ to } \mathsf{rt^{Sprout}} \,\big) \\
 \wedge\; \mathsf{nf}^{\mathsf{old}}_i = \mathsf{PRF^{nfSprout}_{a_{sk}{}^{old}_\mathit{i}}}(\text{ρ}^{\mathsf{old}}_i)
 \;\}
@@ -175,8 +175,8 @@ specification has them:
   well.
 - **Merkle path validity** is kept, in the rehashed tree, with the JoinSplit's two conditions on a
   dummy note written as one: a note of value zero needs no path. An input's position is at most
-  $\mathsf{MerkleRehashLast^{Sprout}}$. A valid path already gives that, so the bound only adds
-  something for an input of value zero. The argument does not need it.
+  $\MerkleRehashLast{Sprout}$. A valid path already gives that, so the bound only adds something for
+  an input of value zero. The argument does not need it.
 - **Non-malleability** is not kept. The JoinSplit binds a proof to its transaction by
   $\mathsf{h}_i = \mathsf{PRF^{pk}_{a_{sk}}}(i, \mathsf{h_{Sig}})$. Here the proof is a signature
   of knowledge on $\mathsf{SigHash}$, as in the IronwoodJoinSplit.
@@ -199,18 +199,18 @@ The model counts the circuit from its operations, as it counts the
 [IronwoodJoinSplit](statement-ironwood-joinsplit.md#what-the-model-charges). The table below is in
 the same digits: Kishu's as its one proof has it, with multiplications
 by <!--fig:ijs_kishu_route-->fingerprint<!--/fig-->. It is the same at every [security
-floor](security-floors.md), since the [rehashed trees' hash](commitment-tree-hash.md) is BLAKE3 at
+floor](security-floors.md), since the [rehashed trees' hash](commitment-tree-hash.md) is BLAKE2s at
 each.
 
 | Part | Operations | Digits |
 |---|---|---|
 | An input, but for its path (each of two) | <!--fig:sprout_recovery_ops_input-->four SHA-256 compressions ($\mathsf{PRF^{addr}}$, $\mathsf{PRF^{nfSprout}}$, and two for $\mathsf{NoteCommit^{Sprout}}$)<!--/fig--> | <!--fig:sprout_recovery_input_digits-->60,640<!--/fig--> |
-| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from a leaf that is not hashed | <!--fig:sprout_recovery_path_digits-->158,993<!--/fig--> |
+| An input's path (each of two) | <!--fig:sprout_recovery_tree_height-->27<!--/fig--> levels of a tree that takes no more notes, from a leaf that is not hashed | <!--fig:sprout_recovery_path_digits-->225,521<!--/fig--> |
 | Balance | a range check of each of the three values | <!--fig:sprout_recovery_balance_digits-->66<!--/fig--> |
 | Dummy inputs | <!--fig:sprout_recovery_check_mults-->2<!--/fig--> field multiplications, one for each input's path | <!--fig:sprout_recovery_checks_digits-->170<!--/fig--> |
-| **Total** | | <!--fig:sprout_recovery_total_digits-->439,502<!--/fig--> |
+| **Total** | | <!--fig:sprout_recovery_total_digits-->572,558<!--/fig--> |
 
-That is <!--fig:sprout_recovery_over_ijs_pct-->20<!--/fig-->% of the IronwoodJoinSplit's digits.
+That is <!--fig:sprout_recovery_over_ijs_pct-->22<!--/fig-->% of the IronwoodJoinSplit's digits.
 
 Two of these charges are not final:
 

@@ -149,7 +149,7 @@ class HashPolicy(enum.Enum):
     BLAKE3 = "blake3"
     BLAKE2S = "blake2s"
     POSEIDON = "poseidon"
-    LEVEL3_BLAKE3 = "level3_blake3"
+    LEVEL3_BLAKE2S = "level3_blake2s"
     LEVEL3_BLAKE2B = "level3_blake2b"
     LEVEL3_SHA3_384 = "level3_sha3_384"
     ANY = "any"
@@ -235,10 +235,13 @@ DEFAULT_FLOOR = 147
 # Nothing at the level is measured. The openings are planned by Akita's planner
 # (AKITA_170_PLANNED); the rest of a configuration is derived from its 147-bit configuration.
 LEVEL3_FLOOR = 170
-LEVEL3_BLAKE3 = HashPolicy.LEVEL3_BLAKE3  # the level with BLAKE3 throughout
+# The level with BLAKE2s for the transcript and for the application, which is the frontier
+# page's alternative to a hash that matches the level. The trees are BLAKE2b-384 all the same.
+# For a family other than Kishu its BLAKE2s is Sapling's count in a prime field (BLAKE2S_GATES).
+LEVEL3_BLAKE2S = HashPolicy.LEVEL3_BLAKE2S
 LEVEL3_BLAKE2B = HashPolicy.LEVEL3_BLAKE2B  # the level with BLAKE2b-384 as its hash
 LEVEL3_SHA3_384 = HashPolicy.LEVEL3_SHA3_384  # the level with SHA3-384 as its hash
-LEVEL3_POLICIES = (LEVEL3_BLAKE3, LEVEL3_BLAKE2B, LEVEL3_SHA3_384)
+LEVEL3_POLICIES = (LEVEL3_BLAKE2S, LEVEL3_BLAKE2B, LEVEL3_SHA3_384)
 # The level's policies whose hash matches the level: a digest of 384 bits, and a state of at
 # least twice the level's bits.
 LEVEL3_MATCHING = (LEVEL3_BLAKE2B, LEVEL3_SHA3_384)
@@ -247,7 +250,7 @@ LEVEL3_MATCHING = (LEVEL3_BLAKE2B, LEVEL3_SHA3_384)
 TRANSCRIPT_HASH = {
     HashPolicy.BLAKE3: TranscriptHash.BLAKE3,
     HashPolicy.BLAKE2S: TranscriptHash.BLAKE2S,
-    LEVEL3_BLAKE3: TranscriptHash.BLAKE3,
+    LEVEL3_BLAKE2S: TranscriptHash.BLAKE2S,
     LEVEL3_BLAKE2B: TranscriptHash.BLAKE2B_384,
     LEVEL3_SHA3_384: TranscriptHash.SHA3_384,
 }
@@ -1004,10 +1007,11 @@ def conventional_policy(policy):
     return policy if policy in (HashPolicy.BLAKE3, HashPolicy.BLAKE2S) else BASELINE_POLICY
 
 
-# A hash-based variant, and an Akita variant whose merge is a prime-field circuit, is not made
-# under BLAKE2s: a prime field's count of a BLAKE2s compression and its native cost are not in
-# the model. Kishu, which counts a hash in digits, is.
-PRIME_FIELD_HASH_POLICIES = tuple(hp for hp in HASH_POLICIES if hp != HashPolicy.BLAKE2S)
+# The policies that the text's figures of the prime-field families are under. A hash-based
+# variant, and an Akita variant whose merge is a prime-field circuit, also has configurations
+# under BLAKE2s. Its compression there is Sapling's count in a circuit (BLAKE2S_GATES) and is
+# estimated from BLAKE3's natively (BLAKE2S_NATIVE), so the text quotes none of them. Kishu counts a hash in digits, and its BLAKE2s is counted.
+QUOTED_HASH_POLICIES = tuple(hp for hp in HASH_POLICIES if hp != HashPolicy.BLAKE2S)
 
 
 BLAKE3_GATES = 14900
@@ -1087,7 +1091,7 @@ HASH_LABEL = {
     HashPolicy.BLAKE3: ", BLAKE3",
     HashPolicy.BLAKE2S: ", BLAKE2s",
     HashPolicy.POSEIDON: ", Poseidon",
-    LEVEL3_BLAKE3: ", BLAKE3",
+    LEVEL3_BLAKE2S: ", BLAKE2s",
     LEVEL3_BLAKE2B: ", BLAKE2b-384",
     LEVEL3_SHA3_384: ", SHA3-384",
 }
@@ -1231,7 +1235,7 @@ LEVEL3_RING_SWITCH_LOSS = {k: 2 * d - 1 for k, d in LEVEL3_INNER_RING_DIMENSION.
 # at every work up to the level's when c is twice the level. BLAKE3's chaining value is 256
 # bits and SHA3-384's capacity 768. A Merkle tree's binding at the level needs the same of a
 # digest: a collision search of work T succeeds with about T^2/2^n for n bits of output.
-BLAKE3_STATE_BITS = 256
+BLAKE2S_STATE_BITS = 256
 SHA3_384_CAPACITY_BITS = 768
 IMAGE_BYTES = 128
 
@@ -1280,6 +1284,7 @@ def conventional_hash_gates(bytes_, hp):
     c = 256 the lost term is above that beyond 2^91 work."""
     return {
         TranscriptHash.BLAKE3: lambda: transcript_compressions(bytes_) * BLAKE3_GATES,
+        TranscriptHash.BLAKE2S: lambda: blake2s_compressions(bytes_) * BLAKE2S_GATES,
         TranscriptHash.BLAKE2B_384: lambda: (
             (blake2b_compressions(bytes_) - 1) * BLAKE2B_GATES + BLAKE2B_384_GATES
         ),
@@ -2995,6 +3000,87 @@ BLAKE2S_ROUNDS = 10
 BLAKE2S_BITS = blake2or3_bits(BLAKE2S_ROUNDS, 32, 33, 34, BLAKE2_CHAIN_WORDS)
 BLAKE2S_ANDS = BLAKE2S_ROUNDS * 8 * BLAKE2OR3_G_ADDITIONS * 31
 BLAKE2S_PIOP = blake2or3_piop(BLAKE2S_ROUNDS, 32, "blake2")
+# A BLAKE2s compression in a prime field's R1CS is the Sapling circuit's count: 21,006
+# constraints, which are 262 for each of its 80 G functions and the rest for its output. That
+# count is of a field of 255 bits and of a message's first block, where the chaining words are
+# constants. It is taken here for every prime field and for a block at any position, which is
+# an approximation (the user, 2026-12-31).
+BLAKE2S_GATES = 21_006
+# Natively a BLAKE2s compression is not measured. It is ESTIMATED from BLAKE3's by the ratio of
+# their rounds, ten to seven (the user, 2026-12-31: "For now just estimate that as 10/7 times
+# BLAKE3"). The two have the same G function, and a block and a state of the same sizes.
+BLAKE3_ROUNDS = 7
+BLAKE3_NATIVE = 200  # word multiplications per compression natively, about 70 ns at 3e9
+BLAKE2S_NATIVE = BLAKE3_NATIVE * BLAKE2S_ROUNDS / BLAKE3_ROUNDS
+# A BLAKE2s compression's share of a Flock witness, as BLAKE3_ANDS_PADDED is BLAKE3's. Flock has
+# no BLAKE2s circuit, so the block is ESTIMATED from the layout of its BLAKE3 one: the carries,
+# two of a G function's words committed, and the inputs and outputs. With BLAKE2s's ten rounds
+# that is about 21,400 bits, which is over 2^14, so the block is 2^15 (the user, 2026-12-31).
+# It may be conservative: a circuit that is written for BLAKE2s might commit fewer bits.
+FLOCK_BLAKE3_BITS = 15409  # the bits of Flock's BLAKE3 block that are used
+BLAKE2S_FLOCK_BITS = (
+    BLAKE2S_ANDS
+    + 2 * 32 * 8 * BLAKE2S_ROUNDS
+    + (FLOCK_BLAKE3_BITS - BLAKE3_ANDS - 2 * 32 * 8 * BLAKE3_ROUNDS)
+)
+BLAKE2S_ANDS_PADDED = 2**15
+assert BLAKE3_ANDS_PADDED < BLAKE2S_FLOCK_BITS <= BLAKE2S_ANDS_PADDED
+# The Boolean families' own hash: the binary-field family's, BitZ's, and Flock-Akita's. Their
+# implementations hash with BLAKE3, and their measurements are of it. A configuration of theirs
+# under BLAKE2s is ESTIMATED from the one under BLAKE3: its AND gates are counted, its block
+# in a Flock witness is the estimate above, and its native cost is 10/7 of BLAKE3's. The hash
+# in force while such a configuration is priced is BOOLEAN_POLICY, which boolean_hash() sets.
+BOOLEAN_HASHES = {
+    HashPolicy.BLAKE3: {
+        "ands": BLAKE3_ANDS,
+        "block": BLAKE3_ANDS_PADDED,
+        "native": BLAKE3_NATIVE,
+        "label": "",
+    },
+    HashPolicy.BLAKE2S: {
+        "ands": BLAKE2S_ANDS,
+        "block": BLAKE2S_ANDS_PADDED,
+        "native": BLAKE2S_NATIVE,
+        "label": ", BLAKE2s (estimated from BLAKE3)",
+    },
+}
+# BLAKE3 is last, so that a name that a generation loop leaves behind has the value that it had
+# when the loop ran for BLAKE3 alone.
+BOOLEAN_POLICIES = (HashPolicy.BLAKE2S, HashPolicy.BLAKE3)
+BOOLEAN_POLICY = HashPolicy.BLAKE3
+
+
+@contextlib.contextmanager
+def boolean_hash(policy):
+    """Price the Boolean families' own hashing under the policy within the block."""
+    global BOOLEAN_POLICY
+    before, BOOLEAN_POLICY = BOOLEAN_POLICY, policy
+    try:
+        yield
+    finally:
+        BOOLEAN_POLICY = before
+
+
+def boolean_ands():
+    """The AND gates of a compression of the Boolean families' hash in force."""
+    return BOOLEAN_HASHES[BOOLEAN_POLICY]["ands"]
+
+
+def boolean_block():
+    """That compression's share of a Flock witness."""
+    return BOOLEAN_HASHES[BOOLEAN_POLICY]["block"]
+
+
+def boolean_native():
+    """Its word multiplications natively."""
+    return BOOLEAN_HASHES[BOOLEAN_POLICY]["native"]
+
+
+def boolean_label():
+    """What a configuration's label says of the hash in force, where it is not BLAKE3."""
+    return BOOLEAN_HASHES[BOOLEAN_POLICY]["label"]
+
+
 # A ChaCha20 block (RFC 8439), counted as BLAKE2s's compression is, since a quarter-round is
 # BLAKE2's G function without its two additions of message words: four additions of two words,
 # four XORs in two chains of two, and rotations, which are wiring. It has 20 rounds of four
@@ -3122,7 +3208,7 @@ HASH_UNITS = {
         HashUnit.BITS: BLAKE2B_384_BITS_KISHU,
     },
     ApplicationHash.BLAKE2S: {
-        HashUnit.GATES: BLAKE2S_BITS,
+        HashUnit.GATES: BLAKE2S_GATES,
         HashUnit.BOOLEAN: BLAKE2S_ANDS,
         HashUnit.BITS: BLAKE2S_BITS,
     },
@@ -3446,7 +3532,7 @@ STUDY_HASH = {
     HashPolicy.BLAKE3: ApplicationHash.BLAKE3,
     HashPolicy.BLAKE2S: ApplicationHash.BLAKE2S,
     HashPolicy.POSEIDON: ApplicationHash.BLAKE3,
-    LEVEL3_BLAKE3: ApplicationHash.BLAKE3,
+    LEVEL3_BLAKE2S: ApplicationHash.BLAKE2S,
     LEVEL3_BLAKE2B: ApplicationHash.BLAKE2B_384,
     LEVEL3_SHA3_384: ApplicationHash.KECCAK,
 }
@@ -3469,8 +3555,10 @@ SHA3_SEPARATOR_BYTES = 4
 # exponential quantum attacks (Grover, Brassard–Høyer–Tapp, and the like), are outside the
 # threat model for Faerie gold attacks. An epoch nullifier is a function of rho and the epoch, of
 # EPOCH_BYTES, keyed by the nullifier key. Under BLAKE3 that is its keyed mode, where the key
-# is the chaining value and the message is rho and the epoch. Under a 384-bit hash the key is
-# in the message before them: BLAKE2b's keyed mode would spend a block on the key. A note's
+# is the chaining value and the message is rho and the epoch. Under BLAKE2s the message is the
+# key and rho, which is one block, and the epoch is in the personalization (the user,
+# 2026-12-31). Under a 384-bit hash the key is in the message before rho and the epoch. The
+# keyed mode of BLAKE2s or of BLAKE2b would spend a block on the key. A note's
 # commitment is its payment key, a digest, its value, rho, and the randomness: 104 bytes and
 # two compressions of BLAKE3, and 120 bytes and one of BLAKE2b.
 MESSAGES = {
@@ -3490,6 +3578,10 @@ MESSAGES = {
     "ciphertext_rho_leaf": (0, 3, 52, 0),
 }
 
+# What BLAKE2s absorbs where that differs: an epoch nullifier's message is the nullifier key
+# and rho, and the epoch is not in it.
+BLAKE2S_MESSAGES = {"nullifier": (0, 2, 0, 0)}
+
 # Zoodles's own messages: all but the rehashed trees' leaves with a ciphertext, which the
 # recovery statements hash.
 ZOODLES_MESSAGES = tuple(
@@ -3502,7 +3594,10 @@ def digest_bytes(hp):
 
 
 def message_bytes(name, hp):
-    digests, keys, other, more = MESSAGES[name]
+    fields = MESSAGES[name]
+    if STUDY_HASH[hp] == ApplicationHash.BLAKE2S:
+        fields = BLAKE2S_MESSAGES.get(name, fields)
+    digests, keys, other, more = fields
     wide = hp in LEVEL3_MATCHING
     separator = SHA3_SEPARATOR_BYTES if STUDY_HASH[hp] == ApplicationHash.KECCAK else 0
     return separator + digests * digest_bytes(hp) + keys * KEY_BYTES + other + (more if wide else 0)
@@ -3543,6 +3638,8 @@ def study_piop(hp, *names, times=1):
 
 
 assert [study_calls(HashPolicy.BLAKE3, name) for name in ZOODLES_MESSAGES] == [1, 1, 1, 1, 2]
+assert [study_calls(HashPolicy.BLAKE2S, name) for name in ZOODLES_MESSAGES] == [1, 1, 1, 1, 2]
+assert message_bytes("nullifier", HashPolicy.BLAKE2S) == BLAKE2S_BLOCK
 assert study_calls(HashPolicy.BLAKE3, "ciphertext_leaf") == 2
 assert study_calls(LEVEL3_BLAKE2B, "ciphertext_leaf") == 1
 assert study_calls(HashPolicy.BLAKE3, "ciphertext_rho_leaf") == 3
@@ -5443,13 +5540,14 @@ def zoodles_opening_cost(field, hp):
         bytes_ = claim_bytes(CLAIM_VARIANT[field], hp)
         return hash_app_cost(field, STUDY_HASH[hp], 1) * bytes_ / HASH_BLOCK[STUDY_HASH[hp]] + fold
     if field == Arithmetization.BITZ:
-        return transcript_compressions(BITZ_CLAIM_BYTES, False) * BLAKE3_ANDS + fold
+        return transcript_compressions(BITZ_CLAIM_BYTES, False) * boolean_ands() + fold
     if field in KISHU_ARITHS:
         bytes_ = CLAIM_BYTES[LatticeVariant.KISHU]
         return absorb_digits(bytes_, hp) + fold
     if field == Arithmetization.BOOLEAN:
         return (
-            transcript_compressions(CLAIM_BYTES[LatticeVariant.FP128], False) * BLAKE3_ANDS + fold
+            transcript_compressions(CLAIM_BYTES[LatticeVariant.FP128], False) * boolean_ands()
+            + fold
         )
     if hp == HashPolicy.POSEIDON:
         return RECOVERY_PATH_POSEIDON[field] / 33 + fold
@@ -5471,6 +5569,29 @@ def zoodles_join_piop(roots, openings, hp):
     )
 
 
+def quantum_key_hash(hp):
+    """The hash of qk = H^qk(qsk), which Zoodles' authorization by preimage computes. It is
+    BLAKE3 by definition, as ZIP 2005 has it, so a policy with BLAKE2s as its conventional hash
+    does not change it (the user, 2026-12-31). Under a hash that matches the 170-bit floor it is
+    priced as the study's own hashes are."""
+    hash_ = STUDY_HASH[hp]
+    return ApplicationHash.BLAKE3 if hash_ == ApplicationHash.BLAKE2S else hash_
+
+
+def quantum_key_calls(hp):
+    return hash_calls(quantum_key_hash(hp), message_bytes("quantum_key", hp))
+
+
+def quantum_key_cost(field, hp):
+    """That hash in the unit of `field`'s arithmetization."""
+    return messages_cost(field, quantum_key_hash(hp), quantum_key_calls(hp), 1)
+
+
+def quantum_key_piop(hp):
+    """The same in Kishu's PIOP."""
+    return messages_piop(quantum_key_hash(hp), quantum_key_calls(hp), 1)
+
+
 def zoodles_node_cost(field, hp, node, auth):
     """One Zoodles node in the unit of `field`'s arithmetization: its BLAKE3 compressions, its
     roots and openings, its bits, and the authorization in its own node: the preimage's one
@@ -5481,8 +5602,7 @@ def zoodles_node_cost(field, hp, node, auth):
     verifier = 0
     if auth == "preimage" and node == "SpendAuth":
         # qk = H^qk(qsk); the spend opens its payment key to (nk, qk)
-        calls += study_calls(hp, "quantum_key")
-        messages += 1
+        verifier = quantum_key_cost(field, hp)
     if auth in SIGNATURE_AUTHS:
         if node == "SpendAuth":
             verifier = signature_cost(field, auth)
@@ -5504,8 +5624,7 @@ def zoodles_node_piop(node, auth, hp=HashPolicy.BLAKE3):
     messages = len(ZOODLES_NODE_MESSAGES[node])
     parts = []
     if auth == "preimage" and node == "SpendAuth":
-        calls += study_calls(hp, "quantum_key")
-        messages += 1
+        parts.append((1, quantum_key_piop(hp)))
     if auth in SIGNATURE_AUTHS:
         if node == "SpendAuth":
             parts.append((1, signature_piop(auth)))
@@ -5533,7 +5652,7 @@ def zoodles_merkle_cost(field, hp, auth):
     )
     # The authorization, once for each spending key.
     sighash = 0
-    authorization = study_cost(field, hp, "quantum_key") if auth == "preimage" else 0
+    authorization = quantum_key_cost(field, hp) if auth == "preimage" else 0
     if auth in SIGNATURE_AUTHS:
         authorization = signature_cost(field, auth)
         sighash = messages_cost(field, STUDY_HASH[hp], zoodles_sighash_calls(hp, True), 1)
@@ -5551,20 +5670,18 @@ def zoodles_merkle_cost(field, hp, auth):
 
 
 def zoodles_merkle_piop(auth, hp=HashPolicy.BLAKE3):
-    calls = (
-        ZOODLES_INPUTS * study_calls(hp, "note", "nullifier", "payment_key")
-        + ZOODLES_SIGNING_KEYS * (auth == "preimage") * study_calls(hp, "quantum_key")
-        + (ZOODLES_OUTPUTS + 1) * study_calls(hp, "note")
-    )
-    messages = (
-        ZOODLES_INPUTS * 3 + ZOODLES_SIGNING_KEYS * (auth == "preimage") + ZOODLES_OUTPUTS + 1
-    )
+    calls = ZOODLES_INPUTS * study_calls(hp, "note", "nullifier", "payment_key") + (
+        ZOODLES_OUTPUTS + 1
+    ) * study_calls(hp, "note")
+    messages = ZOODLES_INPUTS * 3 + ZOODLES_OUTPUTS + 1
     parts = [
         (ZOODLES_INPUTS, path_piop(hp)),
         (1, messages_piop(STUDY_HASH[hp], calls, messages)),
         (ZOODLES_INPUTS + ZOODLES_OUTPUTS + 3, range_check_piop(ZOODLES_AMOUNT_BITS)),
         (ZOODLES_INPUTS + ZOODLES_OUTPUTS, range_check_piop(ZOODLES_SUM_BITS)),
     ]
+    if auth == "preimage":
+        parts.append((ZOODLES_SIGNING_KEYS, quantum_key_piop(hp)))
     if auth in SIGNATURE_AUTHS:
         parts.append((ZOODLES_SIGNING_KEYS, signature_piop(auth)))
         sighash = zoodles_sighash_calls(hp, True)
@@ -6427,12 +6544,12 @@ def application_policy(hashes, policy):
     """The hash policy that an application's own hashing is counted under for a configuration: the
     page's policy for a configuration that has no hashing of its own; at the 170-bit floor, the
     configuration's own policy where its hash matches the floor, so that the study's hashes in
-    the application are that hash too, and BLAKE3's count under the BLAKE3 policy."""
+    the application are that hash too, and BLAKE2s's count under the level's BLAKE2s policy."""
     if hashes == HashPolicy.ANY:
         return policy
     if hashes in LEVEL3_MATCHING:
         return hashes
-    return HashPolicy.BLAKE3 if hashes in LEVEL3_POLICIES else hashes
+    return HashPolicy.BLAKE2S if hashes in LEVEL3_POLICIES else hashes
 
 
 def floor_policies(floor):
@@ -6475,7 +6592,7 @@ for variant, hp in itertools.product(
         LatticeVariant.PASTA_SIS,
         LatticeVariant.PASTA,
     ),
-    (*PRIME_FIELD_HASH_POLICIES, *LEVEL3_POLICIES),
+    (*HASH_POLICIES, *LEVEL3_POLICIES),
 ):
     K = STAGES + 1
     for floor in FLOORS:
@@ -6793,6 +6910,15 @@ def hv(variant, hp):
         # leaf's bytes are in 128-byte blocks. A tree's binding at that floor needs the wider
         # digest whatever the transcript's hash.
         return dict(v, gates=BLAKE2B_384_GATES, leaf_perms=v["leaf_bytes"] / BLAKE2B_BLOCK)
+    if hp == HashPolicy.BLAKE2S:
+        # BLAKE2s trees: a compression a node, as with BLAKE3, at Sapling's count in a circuit
+        # and the estimated cost natively.
+        return dict(
+            v,
+            gates=BLAKE2S_GATES,
+            native=BLAKE2S_NATIVE,
+            leaf_perms=v["leaf_bytes"] / BLAKE2S_BLOCK,
+        )
     return dict(
         v, gates=BLAKE3_GATES, native=BLAKE3_NATIVE, leaf_perms=v["leaf_bytes"] / BLAKE3_BLOCK
     )
@@ -6836,7 +6962,6 @@ ARC_ATOMS = 40  # the accumulators' roots and claims, absorbed per merge
 # circuit: for the Poseidon variants 2^16 permutations are under a percent of the merge's
 # prover and 2^20 about five percent; for the BLAKE3 families 2^20 compressions are about half
 # a merge's prover, so 16 bits is the setting at which the prover does not appreciably pay.
-BLAKE3_NATIVE = 200  # word multiplications per compression natively, about 70 ns at 3e9
 
 
 def arc_openings(rate, floor=DEFAULT_FLOOR, grind=GRIND_DEFAULT):
@@ -6966,7 +7091,7 @@ def whir_extra_trees(variant, rate, log_elems, grind=GRIND_DEFAULT, hp=HashPolic
     )
 
 
-for variant, hp in itertools.product(HASH_VARIANTS, PRIME_FIELD_HASH_POLICIES):
+for variant, hp in itertools.product(HASH_VARIANTS, HASH_POLICIES):
     for grind in GRINDS:
         for floor in variant_floors(variant):
             for zk in (False, True):
@@ -7189,7 +7314,7 @@ def zook_masks(rounds, terminal, floor, chal, pack):
         hashes += paths + tzk
         ops += (
             masks * positions * height / 2 * limbs(chal)
-            + positions * masks * elem / 64 * BLAKE3_NATIVE
+            + positions * masks * elem / 64 * boolean_native()
         )
     return bytes_, hashes, ops
 
@@ -7204,7 +7329,9 @@ def f2_ops(bits, rate_bits, chal, pack, rounds, twiddle):
     first_bytes = bits * 2**rate_bits / 8
     n = first_bytes * 8 / pack
     ntt = n * (math.log2(n) - NTT_STAGES_SAVED) / 2 * twiddle
-    tree = (first_bytes / 64 + first_bytes / (F2_FIRST_BYTES << rounds[0]["ell"])) * BLAKE3_NATIVE
+    tree = (
+        first_bytes / 64 + first_bytes / (F2_FIRST_BYTES << rounds[0]["ell"])
+    ) * boolean_native()
     packed = bits / pack
     switch = 2 * bits * limbs(chal) * XOR_WEIGHT + 4 * packed * CLMULS[chal] * CLMUL_WORD_MULTS
     fold = 3 * packed * CLMULS[chal] * CLMUL_WORD_MULTS
@@ -7216,7 +7343,7 @@ def f2_ops(bits, rate_bits, chal, pack, rounds, twiddle):
         else:
             fold += (
                 units * CLMULS[chal] * CLMUL_WORD_MULTS
-                + (units * elem_bytes(chal) / 64 + units / 2 ** r["ell"]) * BLAKE3_NATIVE
+                + (units * elem_bytes(chal) / 64 + units / 2 ** r["ell"]) * boolean_native()
             )
     return dict(ntt=ntt, tree=tree, switch=switch, fold=fold)
 
@@ -7241,13 +7368,16 @@ def f2_piop(bits, chal):
 
 
 @functools.lru_cache(maxsize=None)
-def frib_at(w, rate_bits, floor, grind, chal, trees, zk):
+def frib_at(w, rate_bits, floor, grind, chal, trees, zk, policy):
     """The optimizer's proof of 2^w witness bits in the design with the checking field
     `chal`, opening `trees` oracles in its first round, with the full mask if `zk`, with the
     largest list that its agreement check admits: compressed bytes, queries, the list's log,
     authentication hashes, opened bytes, the verifier's field multiplications (the ring
     switching, the folds per query, the sum-checks, the mask's combination), and the prover's
-    counts over the folding rounds (the mask's commitment is charged in `f2_prover`)."""
+    counts over the folding rounds (the mask's commitment is charged in `f2_prover`). The
+    prover's counts are of the Boolean families' hash in force, so `policy`, which has to be
+    that hash's, is in the key of the cache."""
+    assert policy == BOOLEAN_POLICY
     pack, twiddle = F2_DESIGNS[chal]["pack"], F2_DESIGNS[chal]["twiddle"]
     # The list is the optimizer's own: the largest that the agreement bound admits, with the
     # codeword's length counted in field elements, as the original now does.
@@ -7294,8 +7424,8 @@ def frib_proof(bits, rate, floor, grind, chal, trees, zk=False):
     w = math.log2(bits)
     w0 = math.floor(w)
     f = w - w0
-    a = frib_at(w0, rate_bits, floor, grind, chal, trees, zk)
-    b = frib_at(w0 + 1, rate_bits, floor, grind, chal, trees, zk) if f else a
+    a = frib_at(w0, rate_bits, floor, grind, chal, trees, zk, BOOLEAN_POLICY)
+    b = frib_at(w0 + 1, rate_bits, floor, grind, chal, trees, zk, BOOLEAN_POLICY) if f else a
     lin = lambda k: a[k] + (b[k] - a[k]) * f
     return dict(
         bytes=lin("bytes"),
@@ -7336,7 +7466,7 @@ def f2_prover(bits, rate, floor, grind, chal, recursive, zk=None):
         )
     if zk == "zook":
         pcs += F2_SCALE[0] * p["zook"][2]
-    return f2_piop(bits, chal) + pcs + grind_prover(BLAKE3_NATIVE, grind)
+    return f2_piop(bits, chal) + pcs + grind_prover(boolean_native(), grind)
 
 
 def f2_verify(p, grind, chal, zk=None):
@@ -7349,7 +7479,7 @@ def f2_verify(p, grind, chal, zk=None):
         + p["opened"] / 64
         + (2 if grind else 0)
         + (p["zook"][1] if zk == "zook" else 0)
-    ) * BLAKE3_NATIVE + p["field_mults"] * CLMULS[chal] * CLMUL_WORD_MULTS
+    ) * boolean_native() + p["field_mults"] * CLMULS[chal] * CLMUL_WORD_MULTS
 
 
 # A hash-based family's merge also verifies its two inputs' PIOPs. Ragu's PIOP is evaluation
@@ -7368,7 +7498,7 @@ BITZ_FIELD_BITS = 128
 
 def f2_piop_verifier_mults(log_bits):
     """Field multiplications of one input's Flock PIOP verifier at a witness of 2^log_bits."""
-    matrix_rounds = math.log2(BLAKE3_ANDS_PADDED)
+    matrix_rounds = math.log2(boolean_block())
     return PIOP_ROUND_MULTS * (2 * log_bits + 3 * matrix_rounds)
 
 
@@ -7381,10 +7511,12 @@ def bitz_piop_verifier_mults(log_bits):
 KECCAK_FLOCK_BLOCK = 2**16  # Flock's block for one Keccak permutation (K_LOG in its keccak.rs)
 
 
-def f2_merge(rate, floor, grind=GRIND_DEFAULT, chal=128, block=BLAKE3_ANDS_PADDED):
+def f2_merge(rate, floor, grind=GRIND_DEFAULT, chal=128, block=None):
     """(hashes, AND gates) of a merge: two inputs, ARC's openings, paths through the tree of
     the 𝔽₂^128-packed witness divided by the rate, at its fixed point, plus the grinding
-    check per input and the inputs' PIOP verifiers in the checking field `chal`."""
+    check per input and the inputs' PIOP verifiers in the checking field `chal`. A hash's
+    block is that of the Boolean families' hash in force, unless one is given."""
+    block = block or boolean_block()
     inv = int(rate.split("/")[1])
     t = arc_openings(rate, floor, grind)
     hashes = 2 * t * 30
@@ -7402,60 +7534,68 @@ def f2_merge(rate, floor, grind=GRIND_DEFAULT, chal=128, block=BLAKE3_ANDS_PADDE
     return round(hashes), round(hashes * block + verifier)
 
 
-for grind in GRINDS:
-    for floor in LOWER_FLOORS:
-        for rate in RATES:
-            for chal, design in F2_DESIGNS.items():
-                if floor not in design.get("floors", LOWER_FLOORS):
-                    continue
-                hashes, ands = f2_merge(rate, floor, grind, chal)
-                for zk in ZK_LABEL:
-                    p = frib_proof(ands, rate, floor, grind, chal, ARC_DECIDER_TREES, zk == "mask")
-                    points.append(
-                        dict(
-                            family=Family.FLOCK_ARC,
-                            profile="beep" if design.get("beep") else None,
-                            pq=True,
-                            step_rank=None,
-                            E=None,
-                            binders=None,
-                            floor=floor,
-                            grind=grind,
-                            groups=2,
-                            packing=None,
-                            circuits=None,
-                            change="design",
-                            zk=zk is not None,
-                            zkv=zk,
-                            rate=rate,
-                            field=chal,
-                            # The masks sit in the decider's proof and verification; the mask's prover work
-                            # is paid once per transaction, at the handoff to the public aggregator, in the fold.
-                            bytes=round(f2_bytes(p, zk) + 2 * 32 + 10 * 16 + 4),
-                            memory=round(
-                                ands * int(rate.split("/")[1]) * 5 / 32
-                            ),  # the packed codeword and its tree of 256-byte leaves
-                            prover=round(f2_prover(ands, rate, floor, grind, chal, False, None)),
-                            # The family has no step rank: its step is a Boolean circuit of BOOL_STEP_BITS AND gates
-                            # at the merge's per-bit cost, which is its capacity for the transaction measure.
-                            step_prover=round(
-                                BOOL_STEP_BITS
-                                * f2_prover(ands, rate, floor, grind, chal, False, None)
-                                / ands
-                            ),
-                            fold=round(
-                                f2_prover(ands, rate, floor, grind, chal, False, zk)
-                                - f2_prover(ands, rate, floor, grind, chal, False, None)
-                            ),
-                            accumulation=ARC_ATOMS,
-                            gates=ands,
-                            verify=round(f2_verify(p, grind, chal, zk)),
-                            folded=2,
-                            label=f"rate {rate}, {design['label']}, list 2^{p['lb']}, {p['queries']} queries, {arc_openings(rate, floor, grind)} openings/input, {hashes:,} BLAKE3, {ands / 1e6:.1f}M AND gates"
-                            + ZK_LABEL[zk]
-                            + floor_label(floor),
-                        )
-                    )
+for hp in BOOLEAN_POLICIES:
+    with boolean_hash(hp):
+        for grind in GRINDS:
+            for floor in LOWER_FLOORS:
+                for rate in RATES:
+                    for chal, design in F2_DESIGNS.items():
+                        if floor not in design.get("floors", LOWER_FLOORS):
+                            continue
+                        hashes, ands = f2_merge(rate, floor, grind, chal)
+                        for zk in ZK_LABEL:
+                            p = frib_proof(
+                                ands, rate, floor, grind, chal, ARC_DECIDER_TREES, zk == "mask"
+                            )
+                            points.append(
+                                dict(
+                                    family=Family.FLOCK_ARC,
+                                    hashes=hp,
+                                    profile="beep" if design.get("beep") else None,
+                                    pq=True,
+                                    step_rank=None,
+                                    E=None,
+                                    binders=None,
+                                    floor=floor,
+                                    grind=grind,
+                                    groups=2,
+                                    packing=None,
+                                    circuits=None,
+                                    change="design",
+                                    zk=zk is not None,
+                                    zkv=zk,
+                                    rate=rate,
+                                    field=chal,
+                                    # The masks sit in the decider's proof and verification; the mask's prover work
+                                    # is paid once per transaction, at the handoff to the public aggregator, in the fold.
+                                    bytes=round(f2_bytes(p, zk) + 2 * 32 + 10 * 16 + 4),
+                                    memory=round(
+                                        ands * int(rate.split("/")[1]) * 5 / 32
+                                    ),  # the packed codeword and its tree of 256-byte leaves
+                                    prover=round(
+                                        f2_prover(ands, rate, floor, grind, chal, False, None)
+                                    ),
+                                    # The family has no step rank: its step is a Boolean circuit of BOOL_STEP_BITS AND gates
+                                    # at the merge's per-bit cost, which is its capacity for the transaction measure.
+                                    step_prover=round(
+                                        BOOL_STEP_BITS
+                                        * f2_prover(ands, rate, floor, grind, chal, False, None)
+                                        / ands
+                                    ),
+                                    fold=round(
+                                        f2_prover(ands, rate, floor, grind, chal, False, zk)
+                                        - f2_prover(ands, rate, floor, grind, chal, False, None)
+                                    ),
+                                    accumulation=ARC_ATOMS,
+                                    gates=ands,
+                                    verify=round(f2_verify(p, grind, chal, zk)),
+                                    folded=2,
+                                    label=f"rate {rate}, {design['label']}, list 2^{p['lb']}, {p['queries']} queries, {arc_openings(rate, floor, grind)} openings/input, {hashes:,} BLAKE3, {ands / 1e6:.1f}M AND gates"
+                                    + ZK_LABEL[zk]
+                                    + boolean_label()
+                                    + floor_label(floor),
+                                )
+                            )
 
 # ---- Native recursion in place of ARC (Quang Dao, 2026-10-15) ---------------------------
 # Each hash-based scheme is also priced with full recursive verification, beside its ARC
@@ -7509,7 +7649,7 @@ def rec_per_coefficient(variant, rate, log_len, hp=HashPolicy.BLAKE3):
     return (fft + tree) * 4 / 3
 
 
-for variant, hp in itertools.product(HASH_VARIANTS, PRIME_FIELD_HASH_POLICIES):
+for variant, hp in itertools.product(HASH_VARIANTS, HASH_POLICIES):
     for grind in GRINDS:
         for floor in variant_floors(variant):
             for zk in (False, True):
@@ -7600,7 +7740,7 @@ def f2_rec_merge(rate, floor, grind, chal, zk=None):
             2 if grind else 0
         )
         new = (
-            hashes * BLAKE3_ANDS_PADDED
+            hashes * boolean_block()
             + 2 * (p["field_mults"] + f2_piop_verifier_mults(math.log2(bits))) * CLMUL_ANDS[chal]
         )
         if abs(new - bits) < 1:
@@ -7609,56 +7749,62 @@ def f2_rec_merge(rate, floor, grind, chal, zk=None):
     return round(hashes), round(bits)
 
 
-for grind in GRINDS:
-    for floor in LOWER_FLOORS:
-        for rate in RATES:
-            for chal, design in F2_DESIGNS.items():
-                if floor not in design.get("floors", LOWER_FLOORS):
-                    continue
-                for zk in ZK_LABEL:
-                    # Under recursion only the user's last proof is masked (see the WHIR recursion
-                    # configurations): the configurations equal the plain configurations but for the
-                    # fold.
-                    hashes, bits = f2_rec_merge(rate, floor, grind, chal, None)
-                    p = frib_proof(bits, rate, floor, grind, chal, 1, False)
-                    points.append(
-                        dict(
-                            family=Family.FLOCK_REC,
-                            profile="beep" if design.get("beep") else None,
-                            pq=True,
-                            step_rank=None,
-                            E=None,
-                            binders=None,
-                            floor=floor,
-                            grind=grind,
-                            groups=2,
-                            packing=None,
-                            circuits=None,
-                            change="design",
-                            zk=zk is not None,
-                            zkv=zk,
-                            rate=rate,
-                            field=chal,
-                            bytes=round(f2_bytes(p, None) + 2 * 32 + 4),
-                            prover=round(f2_prover(bits, rate, floor, grind, chal, True, None)),
-                            step_prover=round(
-                                BOOL_STEP_BITS
-                                * f2_prover(bits, rate, floor, grind, chal, True, None)
-                                / bits
-                            ),
-                            fold=round(
-                                f2_prover(bits, rate, floor, grind, chal, True, zk)
-                                - f2_prover(bits, rate, floor, grind, chal, True, None)
-                            ),
-                            accumulation=ARC_ATOMS,
-                            gates=bits,
-                            verify=round(f2_verify(p, grind, chal, None)),
-                            folded=2,
-                            label=f"rate {rate}, {design['label']}, list 2^{p['lb']}, {p['queries']} queries, {hashes:,} hashes/merge, {bits / 1e6:.0f}M witness bits"
-                            + ZK_LABEL[zk]
-                            + floor_label(floor),
-                        )
-                    )
+for hp in BOOLEAN_POLICIES:
+    with boolean_hash(hp):
+        for grind in GRINDS:
+            for floor in LOWER_FLOORS:
+                for rate in RATES:
+                    for chal, design in F2_DESIGNS.items():
+                        if floor not in design.get("floors", LOWER_FLOORS):
+                            continue
+                        for zk in ZK_LABEL:
+                            # Under recursion only the user's last proof is masked (see the WHIR recursion
+                            # configurations): the configurations equal the plain configurations but for the
+                            # fold.
+                            hashes, bits = f2_rec_merge(rate, floor, grind, chal, None)
+                            p = frib_proof(bits, rate, floor, grind, chal, 1, False)
+                            points.append(
+                                dict(
+                                    family=Family.FLOCK_REC,
+                                    hashes=hp,
+                                    profile="beep" if design.get("beep") else None,
+                                    pq=True,
+                                    step_rank=None,
+                                    E=None,
+                                    binders=None,
+                                    floor=floor,
+                                    grind=grind,
+                                    groups=2,
+                                    packing=None,
+                                    circuits=None,
+                                    change="design",
+                                    zk=zk is not None,
+                                    zkv=zk,
+                                    rate=rate,
+                                    field=chal,
+                                    bytes=round(f2_bytes(p, None) + 2 * 32 + 4),
+                                    prover=round(
+                                        f2_prover(bits, rate, floor, grind, chal, True, None)
+                                    ),
+                                    step_prover=round(
+                                        BOOL_STEP_BITS
+                                        * f2_prover(bits, rate, floor, grind, chal, True, None)
+                                        / bits
+                                    ),
+                                    fold=round(
+                                        f2_prover(bits, rate, floor, grind, chal, True, zk)
+                                        - f2_prover(bits, rate, floor, grind, chal, True, None)
+                                    ),
+                                    accumulation=ARC_ATOMS,
+                                    gates=bits,
+                                    verify=round(f2_verify(p, grind, chal, None)),
+                                    folded=2,
+                                    label=f"rate {rate}, {design['label']}, list 2^{p['lb']}, {p['queries']} queries, {hashes:,} hashes/merge, {bits / 1e6:.0f}M witness bits"
+                                    + ZK_LABEL[zk]
+                                    + boolean_label()
+                                    + floor_label(floor),
+                                )
+                            )
 
 # A step of the 𝔽₂ family proved alone, with no merge: a full proof of the step's AND gates, the
 # commitment and its opening with Flock's PIOP, as a recursive step's prover is; its masks under
@@ -7666,11 +7812,14 @@ for grind in GRINDS:
 for p in points:
     if p["family"] in (Family.FLOCK_ARC, Family.FLOCK_REC):
         alone = (BOOL_STEP_BITS, p["rate"], p["floor"], p["grind"], p["field"])
-        p["nopcd_step"] = round(f2_prover(*alone, True, None))
-        p["nopcd_fold"] = round(f2_prover(*alone, True, p["zkv"]) - f2_prover(*alone, True, None))
-        p["nopcd_bytes"] = round(
-            f2_bytes(frib_proof(*alone, 1, p["zkv"] == "mask"), p["zkv"]) + 2 * 32 + 4
-        )
+        with boolean_hash(p["hashes"]):
+            p["nopcd_step"] = round(f2_prover(*alone, True, None))
+            p["nopcd_fold"] = round(
+                f2_prover(*alone, True, p["zkv"]) - f2_prover(*alone, True, None)
+            )
+            p["nopcd_bytes"] = round(
+                f2_bytes(frib_proof(*alone, 1, p["zkv"] == "mask"), p["zkv"]) + 2 * 32 + 4
+            )
 
 # BitZ (ePrint 2026/2141): a hash-based PCS over any finitely generated ring through binary
 # fields. The witness is bit-decomposed and committed packed over 𝔽₂^128 with Flock's
@@ -9034,7 +9183,6 @@ BITZ_MEASURED = {
     },
 }
 BITZ_MEASURED_FLOOR = 128
-HASH_BITS = BLAKE3_ANDS_PADDED  # a hash in the merge's Boolean witness
 # Queries a level by its rate exponent, from the profiles' resolved configurations at 128
 # bits. Under unique decoding a query is worth under one bit. Under the Johnson bound it is
 # worth half of log2(1/rate) bits, and each level also grinds 16 bits on its queries.
@@ -9125,6 +9273,17 @@ def bitz_mask_elements(log_bits):
     return ZOOK_MASK_COEFFS * (BITZ_ZK_SUMCHECKS * n + n * (n + 1) / 2)
 
 
+def bitz_native_extra(bits, inv, verifier_hashes):
+    """(prover's, verifier's) word multiplications that BitZ's own hashing adds under another
+    hash than BLAKE3. Its measured times are with BLAKE3, and do not have the hashing apart.
+    So under BLAKE2s each compression is charged the difference of the two native costs, which
+    is an ESTIMATE, until BitZ is measured with BLAKE2s. The prover's compressions are those
+    of the commitment's tree: the codeword of `bits` bits over the rate, in leaves of 256
+    bytes, four compressions a leaf and one for its node. The verifier's are its paths'."""
+    extra = boolean_native() - BLAKE3_NATIVE
+    return bits * inv * 5 / 2048 * extra, verifier_hashes * extra
+
+
 def bitz_alone(rate, step_rank, floor, zk, profile):
     """A step proved alone, with no merge in its witness: the measurement at the step's own
     bits, whose prover's time includes the opening; a stand-alone proof, with no decider's
@@ -9138,7 +9297,11 @@ def bitz_alone(rate, step_rank, floor, zk, profile):
     commit_ms, prove_ms, _, verify_ms, nonlig, lig = alone
     scale = floor / BITZ_MEASURED_FLOOR
     deep_bytes, deep_ms = bitz_beep_overhead(step_rank, r) if profile == "beep" else (0, 0)
+    extra_prover, extra_verify = bitz_native_extra(
+        2**step_rank, int(rate.split("/")[1]), sum(bitz_level_hashes(profile, step_rank, r, floor))
+    )
     prover = (commit_ms + prove_ms + deep_ms) * (1 + BITZ_PIOP["prover"]) * WORD_MULTS_PER_MS
+    prover += extra_prover
     zk_bytes_ = (
         bitz_queries(profile, step_rank, r, floor) * BITZ_ZK_ELEM
         + 3 * (BITZ_ZK_SUMCHECKS + 1) * BITZ_ZK_ELEM
@@ -9151,9 +9314,12 @@ def bitz_alone(rate, step_rank, floor, zk, profile):
         nopcd_bytes=round(
             nonlig + lig * scale + deep_bytes + BITZ_PIOP["bytes"] + zk_bytes_ + 32 + 4
         ),
-        nopcd_verify=round((verify_ms * scale + BITZ_PIOP["verify_ms"]) * WORD_MULTS_PER_MS),
+        nopcd_verify=round(
+            (verify_ms * scale + BITZ_PIOP["verify_ms"]) * WORD_MULTS_PER_MS + extra_verify
+        ),
         nopcd_label=f"step rank {step_rank}, rate {rate}, {BITZ_PROFILE_LABEL[profile]}, one proof of 2^{step_rank} bits"
         + (", ZK, derived" if zk else "")
+        + boolean_label()
         + floor_label(floor),
     )
 
@@ -9177,7 +9343,7 @@ def bitz_point(mode, rate, step_rank, floor, grind=None, zk=False, profile="udr"
             depth = math.log2(bits / 128 * inv) + 1
             hashes = 2 * arc_openings(rate, floor, grind or 0) * depth + (2 if grind else 0)
         verifier = 2 * bitz_piop_verifier_mults(math.log2(bits)) * BITZ_FIELD_BITS
-        new = app_bits + hashes * HASH_BITS + verifier
+        new = app_bits + hashes * boolean_block() + verifier
         if abs(new - bits) < 1:
             break
         bits = new
@@ -9195,6 +9361,7 @@ def bitz_point(mode, rate, step_rank, floor, grind=None, zk=False, profile="udr"
             nopcd_only=True,
             frontier=False,  # it is in no frontier of the model's own
             family=Family.BITZ_REC,
+            hashes=BOOLEAN_POLICY,
             profile=profile,
             pq=True,
             step_rank=step_rank,
@@ -9228,7 +9395,10 @@ def bitz_point(mode, rate, step_rank, floor, grind=None, zk=False, profile="udr"
     extra = (ARC_DECIDER_TREES - 1) * level_hashes[0] / sum(level_hashes) if mode == "arc" else 0
     proof = nonlig + (lig * scale + deep_bytes) * (1 + extra) + BITZ_PIOP["bytes"]
     verify_ms = verify_ms * scale * (1 + extra)
-    prover = prover_ms * WORD_MULTS_PER_MS + grind_prover(BLAKE3_NATIVE, grind or 0)
+    extra_prover, extra_verify = bitz_native_extra(bits, inv, sum(level_hashes))
+    prover = (
+        prover_ms * WORD_MULTS_PER_MS + extra_prover + grind_prover(boolean_native(), grind or 0)
+    )
     # The zero-knowledge configurations: the random rows' symbols and the masks' values in the
     # decider's proof under ARC; the masks' share of the witness in the fold, once per transaction.
     zk_bytes_ = (
@@ -9243,6 +9413,7 @@ def bitz_point(mode, rate, step_rank, floor, grind=None, zk=False, profile="udr"
     return dict(
         **nopcd,
         family=Family.BITZ_REC if mode == "rec" else Family.BITZ_ARC,
+        hashes=BOOLEAN_POLICY,
         profile=profile,
         pq=True,
         step_rank=step_rank,
@@ -9262,29 +9433,32 @@ def bitz_point(mode, rate, step_rank, floor, grind=None, zk=False, profile="udr"
         if mode == "arc"
         else round(proof + zk_bytes_ + 2 * 32 + 4),
         prover=round(prover),
-        step_prover=round(app_bits * prover_ms * WORD_MULTS_PER_MS / bits),
+        step_prover=round(app_bits * (prover_ms * WORD_MULTS_PER_MS + extra_prover) / bits),
         fold=fold,
         accumulation=ARC_ATOMS,
-        gates=round(hashes * HASH_BITS + verifier),
-        verify=round((verify_ms + BITZ_PIOP["verify_ms"]) * WORD_MULTS_PER_MS),
+        gates=round(hashes * boolean_block() + verifier),
+        verify=round((verify_ms + BITZ_PIOP["verify_ms"]) * WORD_MULTS_PER_MS + extra_verify),
         folded=2,
         label=f"step rank {step_rank}, rate {rate}, {BITZ_PROFILE_LABEL[profile]}, {round(hashes):,} hashes/merge, 2^{log_bits:.1f} bits"
         + (", ZK, derived" if zk else "")
+        + boolean_label()
         + floor_label(floor),
     )
 
 
-for mode in ("arc", "rec"):
-    for grind in GRINDS if mode == "arc" else (None,):
-        shapes = [("udr", floor, rate) for floor in LOWER_FLOORS for rate in ("1/2", "1/8")] + [
-            ("beep", BITZ_MEASURED_FLOOR, rate) for rate in RATES
-        ]
-        for profile, floor, rate in shapes:
-            for zk in (False, True):
-                for step_rank in BITZ_STEP_RANKS:
-                    point = bitz_point(mode, rate, step_rank, floor, grind, zk, profile)
-                    if point is not None:
-                        points.append(point)
+for hp in BOOLEAN_POLICIES:
+    with boolean_hash(hp):
+        for mode in ("arc", "rec"):
+            for grind in GRINDS if mode == "arc" else (None,):
+                shapes = [
+                    ("udr", floor, rate) for floor in LOWER_FLOORS for rate in ("1/2", "1/8")
+                ] + [("beep", BITZ_MEASURED_FLOOR, rate) for rate in RATES]
+                for profile, floor, rate in shapes:
+                    for zk in (False, True):
+                        for step_rank in BITZ_STEP_RANKS:
+                            point = bitz_point(mode, rate, step_rank, floor, grind, zk, profile)
+                            if point is not None:
+                                points.append(point)
 
 # Kishu, a bit-decomposed witness over Akita (an internal research draft of 2026-09-23 on
 # Booleanity checking via structured modular projections, provisional): the application's
@@ -9843,7 +10017,7 @@ def flock_akita_merge_parts(K, circuits, field):
         hashing=transcript_compressions(
             akita_absorbed_bytes(LatticeVariant.FP128, K, circuits, False)
         )
-        * BLAKE3_ANDS_PADDED,
+        * boolean_block(),
         fold=2 * K * FOLD_GATES_PER_IMAGE * (MASK_CHALLENGE_L1 + 2),
         sumcheck=SUMCHECK_ATOMS * (mult_ands(field) + reduce_ands(field)),
         claims=CLAIM_GATES * circuits,
@@ -9875,71 +10049,76 @@ def binary_open_bytes(log_bits, K):
     )
 
 
-K = STAGES + 1
-flock_akita_ands = flock_akita_merge_ands(K, 1, BINARY_MEASURED["field"])
-flock_akita_log = math.log2(flock_akita_ands)
-flock_akita_accumulator = accumulator_coefficients(LatticeVariant.FLOCK_AKITA, flock_akita_log, 1)
-flock_akita_per_bit = (
-    BINARY_MEASURED["commit_ms"]
-    * BINARY_THREADS
-    * WORD_MULTS_PER_MS
-    / 2 ** BINARY_MEASURED["log_bits"]
-)
-flock_akita_prover = flock_akita_ands * flock_akita_per_bit + f2_piop(flock_akita_ands, 128)
-flock_akita_accumulation = flock_akita_prover + accumulation_sumchecks(
-    LatticeVariant.FP128,
-    flock_akita_accumulator,
-    digits=1,
-    word_mults=CLMULS[128] * CLMUL_WORD_MULTS,
-)
-points.append(
-    dict(
-        family=Family.FLOCK_AKITA_Q128,
-        pq=True,
-        step_rank=None,
-        E=None,
-        binders=None,
-        floor=128,
-        hashes=HashPolicy.ANY,
-        groups=K,
-        packing=None,
-        circuits=None,
-        change="design",
-        zk=False,
-        bytes=round(
-            binary_open_bytes(flock_akita_log, K)
-            + K * 128
-            + 2 * K * 32
-            + 4
-            + CLAIM_BYTES[LatticeVariant.FP128]
-        ),
-        memory=round(flock_akita_accumulator / 8),  # the accumulator's bits, packed
-        peak_memory=round(
-            peak_fuse_bytes(
-                flock_akita_accumulator / 8,
-                flock_akita_accumulator,
-                CLAIM_BYTES[LatticeVariant.FP128],
-                False,
-                0,
-            )
-        ),
-        prover=round(flock_akita_prover),
-        accumulation_prover=round(flock_akita_accumulation),
-        step_prover=round(BOOL_STEP_BITS * flock_akita_prover / flock_akita_ands),
-        fold=0,
-        accumulation=akita_atoms(LatticeVariant.FP128, K, 1, False),
-        gates=round(flock_akita_ands),
-        verify=round(
-            (
-                BINARY_MEASURED["verify_ms"]
-                - BINARY_VERIFY_SLOPE * (BINARY_MEASURED["log_bits"] - flock_akita_log)
-            )
+for hp in BOOLEAN_POLICIES:
+    with boolean_hash(hp):
+        K = STAGES + 1
+        flock_akita_ands = flock_akita_merge_ands(K, 1, BINARY_MEASURED["field"])
+        flock_akita_log = math.log2(flock_akita_ands)
+        flock_akita_accumulator = accumulator_coefficients(
+            LatticeVariant.FLOCK_AKITA, flock_akita_log, 1
+        )
+        flock_akita_per_bit = (
+            BINARY_MEASURED["commit_ms"]
+            * BINARY_THREADS
             * WORD_MULTS_PER_MS
-        ),
-        folded=K,
-        label=f"P128 root, 2^{flock_akita_log:.1f} committed bits, {flock_akita_ands / 1e6:.1f}M AND gates, {K} groups, experimental",
-    )
-)
+            / 2 ** BINARY_MEASURED["log_bits"]
+        )
+        flock_akita_prover = flock_akita_ands * flock_akita_per_bit + f2_piop(flock_akita_ands, 128)
+        flock_akita_accumulation = flock_akita_prover + accumulation_sumchecks(
+            LatticeVariant.FP128,
+            flock_akita_accumulator,
+            digits=1,
+            word_mults=CLMULS[128] * CLMUL_WORD_MULTS,
+        )
+        points.append(
+            dict(
+                family=Family.FLOCK_AKITA_Q128,
+                pq=True,
+                step_rank=None,
+                E=None,
+                binders=None,
+                floor=128,
+                hashes=hp,
+                groups=K,
+                packing=None,
+                circuits=None,
+                change="design",
+                zk=False,
+                bytes=round(
+                    binary_open_bytes(flock_akita_log, K)
+                    + K * 128
+                    + 2 * K * 32
+                    + 4
+                    + CLAIM_BYTES[LatticeVariant.FP128]
+                ),
+                memory=round(flock_akita_accumulator / 8),  # the accumulator's bits, packed
+                peak_memory=round(
+                    peak_fuse_bytes(
+                        flock_akita_accumulator / 8,
+                        flock_akita_accumulator,
+                        CLAIM_BYTES[LatticeVariant.FP128],
+                        False,
+                        0,
+                    )
+                ),
+                prover=round(flock_akita_prover),
+                accumulation_prover=round(flock_akita_accumulation),
+                step_prover=round(BOOL_STEP_BITS * flock_akita_prover / flock_akita_ands),
+                fold=0,
+                accumulation=akita_atoms(LatticeVariant.FP128, K, 1, False),
+                gates=round(flock_akita_ands),
+                verify=round(
+                    (
+                        BINARY_MEASURED["verify_ms"]
+                        - BINARY_VERIFY_SLOPE * (BINARY_MEASURED["log_bits"] - flock_akita_log)
+                    )
+                    * WORD_MULTS_PER_MS
+                ),
+                folded=K,
+                label=f"P128 root, 2^{flock_akita_log:.1f} committed bits, {flock_akita_ands / 1e6:.1f}M AND gates, {K} groups, experimental"
+                + boolean_label(),
+            )
+        )
 FIELD[Family.FLOCK_AKITA_Q128] = Arithmetization.BOOLEAN
 
 
@@ -10679,6 +10858,9 @@ def shown(family, policy=HashPolicy.BLAKE3, zk=False, floor=DEFAULT_FLOOR, nopcd
     allowed = (HashPolicy.ANY, conventional_policy(policy), *LEVEL3_POLICIES) + (
         (HashPolicy.POSEIDON,) if policy == HashPolicy.POSEIDON else ()
     )
+    # A view that pins the hash to one of the conventional hashes has that hash's configurations.
+    if where.get("hashes") in (HashPolicy.BLAKE3, HashPolicy.BLAKE2S):
+        allowed += (where["hashes"],)
     return [
         p
         for p in points
@@ -10744,16 +10926,16 @@ def step_rank_text(p):
     return step_label(round(2 ** p["step_rank"])) if p["family"] in KISHU else p["step_rank"]
 
 
-def kishu_best(app, **kw):
+def kishu_best(app, policy=HashPolicy.BLAKE3, **kw):
     """Kishu's least-transaction configuration under the page's default, which excludes arithmetic
     hashes: the BLAKE3 variant's. The text quotes these, so that a reader with the page at its
     defaults finds them."""
     configurations = {k: v for k, v in kw.items() if k != "count"}
     return min(
         (
-            best_for(f, app, HashPolicy.BLAKE3, **kw)
+            best_for(f, app, policy, **kw)
             for f in KISHU_DEFAULT
-            if shown(f, HashPolicy.BLAKE3, **configurations)
+            if shown(f, policy, **configurations)
         ),
         key=lambda pw: pw[1],
     )
@@ -13085,25 +13267,25 @@ def define_figures():
     # The IronwoodJoinSplit: its best configuration, and the best that proves it in one step
     # with no proof-carrying data, which pays no merge and makes the opening proof itself.
     js = "ironwood_joinsplit"
-    js_p, js_w = kishu_best(js, zk=True)
+    js_p, js_w = kishu_best(js, HashPolicy.BLAKE2S, zk=True)
     fig("ijs_kishu_pcd_route", kishu_route(js_p["arith"]).value)
     fig("tx_ironwood_joinsplit_kishu_zk_s", secs(js_w))
     fig("tx_ironwood_joinsplit_kishu_zk_rank", tex_step(step_rank_text(js_p)))
-    fig("tx_ironwood_joinsplit_kishu_zk_steps", tx_steps(js_p, js, HashPolicy.BLAKE3))
+    fig("tx_ironwood_joinsplit_kishu_zk_steps", tx_steps(js_p, js, HashPolicy.BLAKE2S))
     fig("tx_ironwood_joinsplit_kishu_zk_kb", kb(js_p["bytes"]))
     one_p = min(
         (
             p
-            for p in shown(Family.KISHU_FP64_CONVENTIONAL, HashPolicy.BLAKE3, zk=True)
-            if p["step_prover"] is not None and tx_steps(p, js, HashPolicy.BLAKE3, 1, True) == 1
+            for p in shown(Family.KISHU_FP64_CONVENTIONAL, HashPolicy.BLAKE2S, zk=True)
+            if p["step_prover"] is not None and tx_steps(p, js, HashPolicy.BLAKE2S, 1, True) == 1
         ),
-        key=lambda p: tx_work(p, js, HashPolicy.BLAKE3, 1, True),
+        key=lambda p: tx_work(p, js, HashPolicy.BLAKE2S, 1, True),
     )
-    one_w = tx_work(one_p, js, HashPolicy.BLAKE3, 1, True)
+    one_w = tx_work(one_p, js, HashPolicy.BLAKE2S, 1, True)
     # The page counts the circuit's digits as its one proof has them.
     js_route = kishu_route(one_p["arith"])
     fig("ijs_kishu_route", js_route.value)
-    fig("app_ironwood_joinsplit_kishu", millions(APP[js][one_p["arith"]][HashPolicy.BLAKE3], 3))
+    fig("app_ironwood_joinsplit_kishu", millions(APP[js][one_p["arith"]][HashPolicy.BLAKE2S], 3))
     fig("ironwood_output_digits", fmt(round(ironwood_output_part(js_route)[0])))
     fig("tx_ironwood_joinsplit_one_step_s", secs(one_w))
     fig("tx_ironwood_joinsplit_one_step_rank", tex_step(step_rank_text(one_p)))
@@ -13111,26 +13293,26 @@ def define_figures():
     fig("tx_ironwood_joinsplit_one_step_less_pct", sig(100 * (1 - one_w / js_w), 2))
     fig(
         "tx_ironwood_joinsplit_one_step_opening_s",
-        secs(tx_parts(one_p, js, HashPolicy.BLAKE3, 1, True)["opening"]),
+        secs(tx_parts(one_p, js, HashPolicy.BLAKE2S, 1, True)["opening"]),
     )
     # The same at the 170-bit floor with BLAKE2b-384, in one step.
     level3 = dict(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE2B)
     one170_p = min(
         (
             p
-            for p in shown(Family.KISHU_FP64_CONVENTIONAL, HashPolicy.BLAKE3, zk=True, **level3)
-            if p["step_prover"] is not None and tx_steps(p, js, HashPolicy.BLAKE3, 1, True) == 1
+            for p in shown(Family.KISHU_FP64_CONVENTIONAL, HashPolicy.BLAKE2S, zk=True, **level3)
+            if p["step_prover"] is not None and tx_steps(p, js, HashPolicy.BLAKE2S, 1, True) == 1
         ),
-        key=lambda p: tx_work(p, js, HashPolicy.BLAKE3, 1, True),
+        key=lambda p: tx_work(p, js, HashPolicy.BLAKE2S, 1, True),
     )
-    one170_w = tx_work(one170_p, js, HashPolicy.BLAKE3, 1, True)
+    one170_w = tx_work(one170_p, js, HashPolicy.BLAKE2S, 1, True)
     fig("tx_ironwood_joinsplit_level3_one_step_s", secs(one170_w))
     fig("tx_ironwood_joinsplit_level3_one_step_rank", tex_step(step_rank_text(one170_p)))
     fig("tx_ironwood_joinsplit_level3_one_step_kb", kb(one170_p["bytes"]))
     fig("tx_ironwood_joinsplit_level3_one_step_x", sig(one170_w / one_w))
     fig(
         "tx_ironwood_joinsplit_level3_one_step_opening_s",
-        secs(tx_parts(one170_p, js, HashPolicy.BLAKE3, 1, True)["opening"]),
+        secs(tx_parts(one170_p, js, HashPolicy.BLAKE2S, 1, True)["opening"]),
     )
     # Where split accumulation is used (the Proof Systems page): the bandwidth above which
     # handing a masked accumulator to a helper that takes no time would beat opening it oneself,
@@ -13197,13 +13379,13 @@ def define_figures():
         p = min(
             (
                 p
-                for p in shown(Family.KISHU_FP64_CONVENTIONAL, HashPolicy.BLAKE3, zk=True, **level)
+                for p in shown(Family.KISHU_FP64_CONVENTIONAL, HashPolicy.BLAKE2S, zk=True, **level)
                 if p["step_prover"] is not None
-                and tx_steps(p, app, HashPolicy.BLAKE3, 1, True) == 1
+                and tx_steps(p, app, HashPolicy.BLAKE2S, 1, True) == 1
             ),
-            key=lambda p: tx_work(p, app, HashPolicy.BLAKE3, 1, True),
+            key=lambda p: tx_work(p, app, HashPolicy.BLAKE2S, 1, True),
         )
-        return p, tx_work(p, app, HashPolicy.BLAKE3, 1, True)
+        return p, tx_work(p, app, HashPolicy.BLAKE2S, 1, True)
 
     # A Bonsai verifier alone, as specified and in its variants, in one step at each floor.
     bonsai_w = {}
@@ -13213,7 +13395,7 @@ def define_figures():
             fig(f"tx_{app}_{tag}one_step_s", secs(bonsai_w[app, tag]))
             fig(f"tx_{app}_{tag}one_step_rank", tex_step(step_rank_text(b_p)))
             fig(f"tx_{app}_{tag}one_step_kb", kb(b_p["bytes"]))
-        fig(f"app_{app}_kishu", millions(APP[app][KISHU_ARITHS[0]][HashPolicy.BLAKE3], 3))
+        fig(f"app_{app}_kishu", millions(APP[app][KISHU_ARITHS[0]][HashPolicy.BLAKE2S], 3))
     # The IronwoodJoinSplit's variants likewise, each with its digits as that proof has them.
     for app in IJS_VARIANTS:
         for tag, level in (("level3_", level3), ("", {})):
@@ -13221,11 +13403,11 @@ def define_figures():
             fig(f"tx_{app}_{tag}one_step_s", secs(v_w))
             fig(f"tx_{app}_{tag}one_step_rank", tex_step(step_rank_text(v_p)))
             fig(f"tx_{app}_{tag}one_step_kb", kb(v_p["bytes"]))
-        fig(f"app_{app}_kishu", millions(APP[app][v_p["arith"]][HashPolicy.BLAKE3], 3))
+        fig(f"app_{app}_kishu", millions(APP[app][v_p["arith"]][HashPolicy.BLAKE2S], 3))
     # What Bonsai Lite auth adds to the IronwoodJoinSplit, by the route of its one proof.
     auth_added = {
-        notes: ijs_variant_cost(one_p["arith"], HashPolicy.BLAKE3, notes, True)
-        - ijs_variant_cost(one_p["arith"], HashPolicy.BLAKE3, notes, False)
+        notes: ijs_variant_cost(one_p["arith"], HashPolicy.BLAKE2S, notes, True)
+        - ijs_variant_cost(one_p["arith"], HashPolicy.BLAKE2S, notes, False)
         for notes in (IRONWOOD_JOINSPLIT_INPUTS, *IJS_VARIANT_NOTES)
     }
     fig("ijs_auth_added_kishu", millions(auth_added[IRONWOOD_JOINSPLIT_INPUTS], 3))
@@ -13243,11 +13425,11 @@ def define_figures():
     fig("ijs_auth_shared_compressions", NUMBER_WORDS[shared_ops[Op.BLAKE2B]])
     fig(
         "ijs_auth_shared_kishu",
-        fmt(round(ops_units(shared_ops, one_p["arith"], HashPolicy.BLAKE3))),
+        fmt(round(ops_units(shared_ops, one_p["arith"], HashPolicy.BLAKE2S))),
     )
     fig(
         "ijs_auth_shared_ands",
-        fmt(round(ops_units(shared_ops, Arithmetization.BOOLEAN, HashPolicy.BLAKE3))),
+        fmt(round(ops_units(shared_ops, Arithmetization.BOOLEAN, HashPolicy.BLAKE2S))),
     )
     fig("ijs_auth_selection_kishu_digits", ijs_auth_selection_units(one_p["arith"]))
     fig("ijs_auth_selection_kishu_terms", fmt(ijs_auth_selection_terms()))
@@ -13284,10 +13466,10 @@ def define_figures():
             if not alone:
                 o_p, o_w = best_for(family, app, zk=True)
             others[name][app] = (o_p, o_w, alone)
-            units = APP[app][o_p["arith"]][HashPolicy.BLAKE3]
+            units = APP[app][o_p["arith"]][HashPolicy.BLAKE2S]
             fig(f"app_{app}_{name}", millions(units, 3))
             fig(f"tx_{app}_{name}_zk_s", secs(o_w))
-            fig(f"tx_{app}_{name}_zk_steps", tx_steps(o_p, app, HashPolicy.BLAKE3, 1, alone))
+            fig(f"tx_{app}_{name}_zk_steps", tx_steps(o_p, app, HashPolicy.BLAKE2S, 1, alone))
             fig(f"tx_{app}_{name}_zk_kb", kb(o_p["nopcd_bytes"] if alone else o_p["bytes"]))
     fig("tx_recovery_flock_zk_s", secs(best_for(Family.FLOCK_ARC, "recovery", zk=True)[1]))
     bitz_js, flock_js = others["bitz"][js], others["flock"][js]
@@ -14404,16 +14586,16 @@ def define_figures():
         others["bitz"]["bonsai"][2]
         and not others["flock"]["bonsai"][2]
         and not any(
-            tx_steps(q, "bonsai", HashPolicy.BLAKE3) == 1
+            tx_steps(q, "bonsai", HashPolicy.BLAKE2S) == 1
             for q in shown(Family.FLOCK_ARC, zk=True)
             if q["step_prover"] is not None
         )
         and others["bitz"]["bonsai"][1] < min(bonsai_w["bonsai", ""], others["flock"]["bonsai"][1]),
     )
     for app in BONSAI_VARIANTS:
-        b_p, b_w = kishu_best(app, zk=True)
+        b_p, b_w = kishu_best(app, HashPolicy.BLAKE2S, zk=True)
         fig(f"tx_{app}_kishu_zk_s", secs(b_w))
-        fig(f"tx_{app}_kishu_zk_steps", tx_steps(b_p, app, HashPolicy.BLAKE3))
+        fig(f"tx_{app}_kishu_zk_steps", tx_steps(b_p, app, HashPolicy.BLAKE2S))
         fig(f"tx_{app}_kishu_zk_kb", kb(b_p["bytes"]))
     # The variants against the preferred candidate.
     for tag in ("level3_", ""):
@@ -14450,7 +14632,7 @@ def define_figures():
         )
         and all(others["bitz"][v][2] for v in ("bonsai", "bonsai_blake3"))
         and all(
-            not others["bitz"][v][2] and tx_steps(others["bitz"][v][0], v, HashPolicy.BLAKE3) == 2
+            not others["bitz"][v][2] and tx_steps(others["bitz"][v][0], v, HashPolicy.BLAKE2S) == 2
             for v in ("bonsai_sha2", "bonsai_blake2b")
         ),
     )
@@ -14467,7 +14649,7 @@ def define_figures():
     js_outputs = IRONWOOD_JOINSPLIT_OUTPUTS * ironwood_output_part(js_route)[0]
     fig(
         "ironwood_joinsplit_outputs_pct",
-        round(100 * js_outputs / APP[js][one_p["arith"]][HashPolicy.BLAKE3]),
+        round(100 * js_outputs / APP[js][one_p["arith"]][HashPolicy.BLAKE2S]),
     )
     fig(
         "app_ironwood_joinsplit_level3_kishu",
@@ -14476,13 +14658,13 @@ def define_figures():
     guard(
         "ironwood_joinsplit_outputs_small",
         "in Kishu the IronwoodJoinSplit's two outputs are under a third of its digits",
-        js_outputs < APP[js][one_p["arith"]][HashPolicy.BLAKE3] / 3,
+        js_outputs < APP[js][one_p["arith"]][HashPolicy.BLAKE2S] / 3,
     )
     guard(
         "ironwood_joinsplit_one_step",
         "at the 147-bit floor, with proof-carrying data Kishu's best configuration for the IronwoodJoinSplit takes two steps, by the limb route, and one proof with no proof-carrying data, which is by the fingerprint route and makes the opening proof too, takes less time than those steps, by between a fifth and a quarter",
         0.75 * js_w < one_w < 0.8 * js_w
-        and tx_steps(js_p, js, HashPolicy.BLAKE3) == 2
+        and tx_steps(js_p, js, HashPolicy.BLAKE2S) == 2
         and kishu_route(js_p["arith"]) == KishuMulRoute.LIMBS
         and js_route == KishuMulRoute.FINGERPRINT,
     )
@@ -14493,10 +14675,10 @@ def define_figures():
         fig(f"ijs_ops_{name}", ops_text(IRONWOOD_JOINSPLIT_PARTS[name][1], notes))
     js_part = lambda name, hp: ironwood_joinsplit_part(name, js_a, hp)
     js_fixed, js_keys, js_balance, js_checks = (
-        js_part(name, HashPolicy.BLAKE3) for name in ("second_ivk", "keys", "balance", "checks")
+        js_part(name, HashPolicy.BLAKE2S) for name in ("second_ivk", "keys", "balance", "checks")
     )
     js_rest = set()
-    for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
+    for tag, hp in (("", HashPolicy.BLAKE2S), ("level3_", LEVEL3_BLAKE2B)):
         js_path = js_part("input_path", hp)
         js_input = js_part("input", hp) + js_path
         # The circuit is the sum of its parts, each as many times as it has it.
@@ -14543,9 +14725,9 @@ def define_figures():
         sig(
             100
             * IRONWOOD_JOINSPLIT_INPUTS
-            * ironwood_joinsplit_path(js_a, HashPolicy.BLAKE3)
+            * ironwood_joinsplit_path(js_a, HashPolicy.BLAKE2S)
             / (IRONWOOD_JOINSPLIT_TREE_HEIGHT + 1)
-            / APP[js][js_a][HashPolicy.BLAKE3],
+            / APP[js][js_a][HashPolicy.BLAKE2S],
             2,
         ),
     )
@@ -14555,12 +14737,12 @@ def define_figures():
         fig(f"sprout_recovery_ops_{name}", ops_text(SPROUT_RECOVERY_PARTS[name][1], notes))
     sprout_part = lambda name, hp: sprout_recovery_part(name, js_a, hp)
     sprout_recovery_fixed = {
-        name: sprout_part(name, HashPolicy.BLAKE3) for name in ("input", "balance", "checks")
+        name: sprout_part(name, HashPolicy.BLAKE2S) for name in ("input", "balance", "checks")
     }
     for name, digits in sprout_recovery_fixed.items():
         assert digits == sprout_part(name, LEVEL3_BLAKE2B)  # only a path differs between the floors
         fig(f"sprout_recovery_{name}_digits", fmt(round(digits)))
-    for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
+    for tag, hp in (("", HashPolicy.BLAKE2S), ("level3_", LEVEL3_BLAKE2B)):
         sprout_recovery_total = sprout_recovery_cost(js_a, hp)
         assert (
             abs(
@@ -14585,10 +14767,10 @@ def define_figures():
         fig(f"sapling_recovery_ops_{name}", ops_text(SAPLING_RECOVERY_PARTS[name][1], notes))
     sapling_part = lambda name, hp: sapling_recovery_part(name, js_a, hp)
     for name in ("keys", "balance", "limit"):
-        digits = sapling_part(name, HashPolicy.BLAKE3)
+        digits = sapling_part(name, HashPolicy.BLAKE2S)
         assert digits == sapling_part(name, LEVEL3_BLAKE2B)  # no hash of the tree's in them
         fig(f"sapling_recovery_{name}_digits", fmt(round(digits)))
-    for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
+    for tag, hp in (("", HashPolicy.BLAKE2S), ("level3_", LEVEL3_BLAKE2B)):
         sapling_recovery_total = sapling_recovery_cost(js_a, hp)
         assert (
             abs(
@@ -14634,10 +14816,10 @@ def define_figures():
         fig(f"orchard_recovery_ops_{name}", ops_text(ORCHARD_RECOVERY_PARTS[name][1], notes))
     orchard_part = lambda name, hp: orchard_recovery_part(name, js_a, hp)
     for name in ("keys", "second_ivk", "balance", "checks"):
-        digits = orchard_part(name, HashPolicy.BLAKE3)
+        digits = orchard_part(name, HashPolicy.BLAKE2S)
         assert digits == orchard_part(name, LEVEL3_BLAKE2B)  # no hash of the tree's in them
         fig(f"orchard_recovery_{name}_digits", fmt(round(digits)))
-    for tag, hp in (("", HashPolicy.BLAKE3), ("level3_", LEVEL3_BLAKE2B)):
+    for tag, hp in (("", HashPolicy.BLAKE2S), ("level3_", LEVEL3_BLAKE2B)):
         orchard_total = orchard_recovery_cost(js_a, hp)
         assert (
             abs(
@@ -14656,19 +14838,19 @@ def define_figures():
     fig("orchard_recovery_check_mults", ORCHARD_RECOVERY_PARTS["checks"][1][Op.FIELD_MULT])
     fig("diversify_hash_map_mults", DIVERSIFY_HASH_MAP_MULTS)
     fig(
-        "ciphertext_leaf_blake3_calls",
-        NUMBER_WORDS[study_calls(HashPolicy.BLAKE3, "ciphertext_leaf")],
+        "ciphertext_leaf_calls",
+        NUMBER_WORDS[study_calls(HashPolicy.BLAKE2S, "ciphertext_leaf")],
     )
     fig(
-        "ciphertext_rho_leaf_blake3_calls",
-        NUMBER_WORDS[study_calls(HashPolicy.BLAKE3, "ciphertext_rho_leaf")],
+        "ciphertext_rho_leaf_calls",
+        NUMBER_WORDS[study_calls(HashPolicy.BLAKE2S, "ciphertext_rho_leaf")],
     )
     fig("sapling_recovery_chacha20_digits", fmt(CHACHA20_BITS))
     fig("sapling_recovery_blake2s_digits", fmt(BLAKE2S_BITS))
     guard(
         "sapling_recovery_smaller",
         "in Kishu's digits the SaplingRecovery circuit is smaller than the IronwoodJoinSplit",
-        sapling_recovery_cost(js_a, HashPolicy.BLAKE3) < APP[js][js_a][HashPolicy.BLAKE3],
+        sapling_recovery_cost(js_a, HashPolicy.BLAKE2S) < APP[js][js_a][HashPolicy.BLAKE2S],
     )
     guard(
         "sapling_input_variable_base_most",
@@ -14696,7 +14878,7 @@ def define_figures():
         )
     best_route = kishu_route(q["arith"]) if "arith" in q else KishuMulRoute.FINGERPRINT
     key_digits, key_piop = recovery_key_part(best_route)
-    whole = recovery_cost(KISHU_ARITH[best_route], HashPolicy.BLAKE3)
+    whole = recovery_cost(KISHU_ARITH[best_route], HashPolicy.BLAKE2S)
     key_doodads = doodads(key_digits, key_piop, True)
     whole_doodads = doodads(whole, recovery_piop(best_route), True)
     fig("recovery_key_digits", millions(key_digits, 3))
@@ -15270,7 +15452,7 @@ def define_figures():
     a16 = {
         (v, hp): pick(AKITA_FAMILY[v], step_rank=16, hashes=hp)
         for v in VARIANTS
-        for hp in PRIME_FIELD_HASH_POLICIES
+        for hp in QUOTED_HASH_POLICIES
     }
     Kg = STAGES + 1
     absorbed = [
@@ -15421,7 +15603,7 @@ def define_figures():
     settings = {
         "147": dict(floor=DEFAULT_FLOOR, hashes=HashPolicy.BLAKE3),
         "level3_blake2b": dict(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE2B),
-        "level3_blake3": dict(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE3),
+        "level3_blake2s": dict(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE2S),
         "level3_sha3_384": dict(floor=LEVEL3_FLOOR, hashes=LEVEL3_SHA3_384),
     }
     signature_apps = {"leansphincs": "zoodles_leansphincs_blake3", "slhdsa": "zoodles_slhdsa192s"}
@@ -15449,7 +15631,7 @@ def define_figures():
         all(tx_table[("slhdsa", s_)] > tx_table[("leansphincs", s_)] for s_ in settings)
         and all(
             tx_table[(g, "147")]
-            < tx_table[(g, "level3_blake3")]
+            < tx_table[(g, "level3_blake2s")]
             < tx_table[(g, "level3_blake2b")]
             < tx_table[(g, "level3_sha3_384")]
             for g in signature_apps
@@ -15609,11 +15791,11 @@ def define_figures():
         == {LatticeVariant.FP128: 32, LatticeVariant.FP64: 24, LatticeVariant.KISHU: 24},
     )
     fig("level3_state_bits_needed", 2 * LEVEL3_FLOOR)
-    fig("level3_blake3_provable_work", tex_pow2(BLAKE3_STATE_BITS - LEVEL3_FLOOR))
+    fig("level3_blake2s_provable_work", tex_pow2(BLAKE2S_STATE_BITS - LEVEL3_FLOOR))
     guard(
         "level3_transcript_hash_requirement",
-        "a hash is provable at the 170-bit floor with a state and a digest of twice that floor's bits, which BLAKE2b's chaining value, SHA3-384's capacity, and a digest of 384 bits exceed, and BLAKE3's chaining value does not",
-        BLAKE3_STATE_BITS
+        "a hash is provable at the 170-bit floor with a state and a digest of twice that floor's bits, which BLAKE2b's chaining value, SHA3-384's capacity, and a digest of 384 bits exceed, and BLAKE2s's chaining value does not",
+        BLAKE2S_STATE_BITS
         < 2 * LEVEL3_FLOOR
         <= min(BLAKE2B_STATE_BITS, SHA3_384_CAPACITY_BITS, 8 * SHA3_384_DIGEST),
     )
@@ -15703,27 +15885,27 @@ def define_figures():
 
     k147 = kishu_shortest(hashes=HashPolicy.BLAKE3)
     k170 = kishu_shortest(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE2B)
-    k170_blake3 = kishu_shortest(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE3)
+    k170_blake2s = kishu_shortest(floor=LEVEL3_FLOOR, hashes=LEVEL3_BLAKE2S)
     k170_sha3_384 = kishu_shortest(floor=LEVEL3_FLOOR, hashes=LEVEL3_SHA3_384)
     for name, configuration in (
         ("kishu", k147),
         ("level3_kishu", k170),
-        ("level3_blake3_kishu", k170_blake3),
+        ("level3_blake2s_kishu", k170_blake2s),
         ("level3_sha3_384_kishu", k170_sha3_384),
     ):
         fig(f"{name}_shortest_step", tex_step(step_rank_text(configuration)))
         fig(f"{name}_merge_digits_m", sig(configuration["gates"] / 1e6, 2))
     fig("level3_kishu_prover_x", sig(k170["prover"] / k147["prover"]))
     fig(
-        "level3_blake3_kishu_prover_pct",
-        round(100 * (1 - k170_blake3["prover"] / k170["prover"])),
+        "level3_blake2s_kishu_prover_pct",
+        round(100 * (1 - k170_blake2s["prover"] / k170["prover"])),
     )
     fig("level3_kishu_bytes_pct", round(100 * (k170["bytes"] / k147["bytes"] - 1)))
     fig("level3_sha3_384_kishu_prover_x", sig(k170_sha3_384["prover"] / k170["prover"]))
     guard(
         "level3_sha3_384_kishu_dearer",
-        "at the 170-bit floor Kishu's merge, its commitments, and its shortest step are less with BLAKE3 than with BLAKE2b-384, and greater with SHA3-384",
-        all(k170_blake3[k] < k170[k] < k170_sha3_384[k] for k in ("gates", "prover", "step_rank")),
+        "at the 170-bit floor Kishu's merge, its commitments, and its shortest step are less with BLAKE2s than with BLAKE2b-384, and greater with SHA3-384",
+        all(k170_blake2s[k] < k170[k] < k170_sha3_384[k] for k in ("gates", "prover", "step_rank")),
     )
     guard(
         "level3_lattice_configurations_dearer",
@@ -15846,7 +16028,7 @@ def define_figures():
     w13 = {
         (f, hp): pick(f, rate="1/8", step_rank=13, hashes=hp)
         for f in WHIR_TYPES
-        for hp in PRIME_FIELD_HASH_POLICIES
+        for hp in QUOTED_HASH_POLICIES
     }
     whir8 = w13[(Family.WHIR_PASTA_ARC, HashPolicy.POSEIDON)]
     arc_pos = [
@@ -15965,7 +16147,7 @@ def define_figures():
         <= fri_rec8["prover"] / w13[(Family.PLONKY3_GOLD_ARC, HashPolicy.POSEIDON)]["prover"]
         <= 2.4,
     )
-    for hp in PRIME_FIELD_HASH_POLICIES:
+    for hp in QUOTED_HASH_POLICIES:
         fig(f"whir13_{hp.value}_gates", mil(w13[(Family.WHIR_PASTA_ARC, hp)]["gates"]))
         fig(f"whir13_{hp.value}_circuits", fmt(w13[(Family.WHIR_PASTA_ARC, hp)]["circuits"]))
     g_ratio = sorted(
@@ -16244,6 +16426,11 @@ def define_figures():
     fig("flock_block_log", f"$2^{{{round(math.log2(BLAKE3_ANDS_PADDED))}}}$")
     fig("flock_block_bits", fmt(BLAKE3_ANDS_PADDED))
     fig("blake3_ands", fmt(BLAKE3_ANDS))
+    # The estimates of a BLAKE2s compression for the families other than Kishu.
+    fig("blake2s_gates", fmt(BLAKE2S_GATES))
+    fig("blake2s_native", fmt(round(BLAKE2S_NATIVE)))
+    fig("blake2s_ands", fmt(BLAKE2S_ANDS))
+    fig("blake2s_flock_bits", fmt(int(round(BLAKE2S_FLOCK_BITS, -2))))
     fig("flock_blake3_per_second", fmt(BLAKE3_PER_SECOND))
     fig("flock_witness_pct", sig(100 * FLOCK_PIOP_SHARE[0], 2))
     fig("flock_check_pct", sig(100 * FLOCK_PIOP_SHARE[1], 2))
@@ -16661,9 +16848,9 @@ def define_figures():
     )
     guard(
         "blake3_native_configurations_unchanged",
-        "the 𝔽₂ family, BitZ and the Flock-Akita family are the same configurations under either hash policy",
+        "the 𝔽₂ family, BitZ and the Flock-Akita family have configurations under the conventional hashes alone, so the arithmetic-hash option adds none of theirs",
         all(
-            p["hashes"] == HashPolicy.ANY
+            p["hashes"] in BOOLEAN_POLICIES
             for p in points
             if p["family"]
             in (
@@ -16696,7 +16883,7 @@ def define_figures():
         all(
             abs(z["verify"] / a["verify"] - 1) < 0.1
             for v in VARIANTS
-            for hp in PRIME_FIELD_HASH_POLICIES
+            for hp in QUOTED_HASH_POLICIES
             for a in shown(AKITA_FAMILY[v], HashPolicy.POSEIDON, hashes=hp)
             for z in shown(AKITA_FAMILY[v], HashPolicy.POSEIDON, zk=True, hashes=hp)
             if z["step_rank"] == a["step_rank"]
@@ -16740,7 +16927,7 @@ def define_figures():
         the Akita variants under both policies, Kishu under the arithmetic-hash option."""
         configurations = []
         for v in DIGITS:
-            for hp in PRIME_FIELD_HASH_POLICIES:
+            for hp in QUOTED_HASH_POLICIES:
                 for zk in (False, True):
                     for p in shown(AKITA_FAMILY[v], hp, zk=zk, floor=floor, hashes=hp):
                         n = accumulator_coefficients(v, p["step_rank"], p["circuits"]) * DIGITS[v]

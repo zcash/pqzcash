@@ -301,7 +301,8 @@ code { font-family: var(--mono); font-size: 0.92em; }
     <div class="group"><a href="#changes" class="eyebrow">Allowed changes</a>
       <div id="hashesgroup">
       <label><input type="radio" name="hashes" value="matching" checked id="hashesmatching"> conventional hashes matching the selected floor only</label>
-      <label><input type="radio" name="hashes" value="blake3" id="hashesblake3"> conventional hashes only (BLAKE3)</label>
+      <label><input type="radio" name="hashes" value="blake2s" id="hashesblake2s"> conventional hashes only (BLAKE2s)</label>
+      <label><input type="radio" name="hashes" value="blake3" id="hashesblake3"> BLAKE3 in place of BLAKE2s, for comparison</label>
       <label><input type="radio" name="hashes" value="poseidon" id="hashesposeidon"> arithmetic hashes allowed (Poseidon 1.1)</label>
       </div>
       <hr class="sep">
@@ -351,7 +352,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   merge gates; the atoms that the merge circuit absorbs; the decider's verification work; the prover
   work for a whole transaction; the accumulator's memory; or the peak memory of a fuse. The
   hash-based families' rate and grinding, the security floor, zero knowledge, and the hashes allowed in
-  circuits (conventional ones that match the floor, BLAKE3 at every floor, or Poseidon 1.1 too)
+  circuits (conventional ones that match the floor, BLAKE2s at every floor, BLAKE3 for comparison, or Poseidon 1.1 too)
   are selectable. The WHIR-type and Plonky3
   families start unticked in the families list, since Akita beats them on every measure and their
   many configurations crowd the picture. Tanuki starts unticked as well, since its figures are
@@ -1469,11 +1470,12 @@ code { font-family: var(--mono); font-size: 0.92em; }
     variant, since ARC's openings and the Merkle trees do not depend on the low-degree test. Its
     decider proof is FRI's, 1.95 times WHIR's at matched field, rate and security, the ratio the
     WHIR paper measures. The ratio comes from the query counts, $\lambda \log d$ for FRI against
-    $\lambda \log \log d$ for WHIR. It is priced with the page's selected hash, BLAKE3 or Poseidon
+    $\lambda \log \log d$ for WHIR. It is priced with the page's selected hash, BLAKE2s or Poseidon
     1.1, rather than its default Poseidon2, and at 128 proven bits rather than the roughly 100
     conjectured bits its deployments target.</li>
     <li><strong>Hashes in circuits:</strong> conventional ones that match the selected floor, the
-    default; conventional only (BLAKE3); or arithmetic allowed (Poseidon 1.1). The
+    default; conventional only (BLAKE2s); BLAKE3 in place of BLAKE2s, for comparison; or arithmetic
+    allowed (Poseidon 1.1). The
     <a href="#hashes-in-circuits">Hashes section</a> below says what each changes.</li>
   </ul>
   <p>The marker shape says what a configuration needs beyond its family. A circle needs parameter
@@ -1828,14 +1830,30 @@ code { font-family: var(--mono); font-size: 0.92em; }
   hash-based soundness page, has the measurements and where the prover is least.</p>
   <h3 id="hashes-in-circuits">Hashes in circuits</h3>
   <p>At the 128‑ and 147‑bit floors every hash that a merge circuit computes is one of two. The default is a conventional hash,
-  BLAKE3, at 14,900 gates per 64-byte compression in a lookup-free R1CS over Pasta or a 64‑bit field and
-  about 200 word multiplications natively. The option allows an arithmetic hash, Poseidon 1.1 over
+  BLAKE2s. The option allows an arithmetic hash, Poseidon 1.1 over
   the circuit's own field: 288 gates per Pasta permutation absorbing four elements, about 480 for
   the width-12 Goldilocks one, and 35,000 or 7,200 word multiplications natively.</p>
+  <p>Only Kishu's count of a BLAKE2s compression is its own. For every other family a
+  configuration with BLAKE2s is estimated from the one with BLAKE3, which is the hash that those
+  families' implementations use and that their measurements are of. BLAKE2s has BLAKE3's round
+  function, in ten rounds where BLAKE3 has seven. In a lookup-free R1CS over Pasta or a 64‑bit field a compression is taken at the Sapling
+  circuit's count, <!--fig:blake2s_gates-->21,006<!--/fig--> constraints, where BLAKE3's is 14,900. That count is of
+  a field of 255 bits and of a message's first block. Natively a compression is taken at 10/7 of
+  BLAKE3's 200 word multiplications, about <!--fig:blake2s_native-->286<!--/fig-->. In a Boolean circuit its AND gates are counted:
+  <!--fig:blake2s_ands-->14,880<!--/fig-->, where BLAKE3's are <!--fig:blake3_ands-->10,416<!--/fig-->.
+  Its block in a Flock-style witness is taken as $2^{15}$ bits, which is twice BLAKE3's and may
+  be conservative: Flock has no BLAKE2s circuit, and by the layout of its BLAKE3 one a BLAKE2s
+  compression would use about <!--fig:blake2s_flock_bits-->21,400<!--/fig--> bits. BitZ's measured
+  times are with BLAKE3. So each compression of its commitment's tree, and of its verifier's
+  paths, is charged the difference of the two native costs. BitZ has not been measured with
+  BLAKE2s.</p>
+  <p>BLAKE3 is kept as a comparison. The option "BLAKE3 in place of BLAKE2s, for comparison" shows
+  the configurations with BLAKE3 at the 128‑ and 147‑bit floors. The figures that this page's
+  text quotes are still of those configurations, except where a sentence names BLAKE2s.</p>
   <p>The default also asks that the conventional hash match the security floor. At those two floors
-  BLAKE3 does. At <span class="noteref" data-note="security-floors" data-section="#the-170-bit-floor">the 170‑bit floor</span> the hash is BLAKE2b-384, or SHA3-384
+  BLAKE2s does. At <span class="noteref" data-note="security-floors" data-section="#the-170-bit-floor">the 170‑bit floor</span> the hash is BLAKE2b-384, or SHA3-384
   where its box is ticked, for the merge's transcript and for the hashes that this study chooses in
-  an application. The option "conventional hashes only (BLAKE3)" keeps BLAKE3 at every floor. The
+  an application. The option "conventional hashes only (BLAKE2s)" keeps BLAKE2s at every floor. The
   170‑bit floor has no configuration under an arithmetic hash, whose instances are at 128 bits.</p>
   <p>Arithmetic hashes deserve consideration on the merits: for large fields and the widths in
   question, none of the attacks on Poseidon 1.1 has come near an academic break, and Tachyon uses
@@ -1843,7 +1861,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   decisive, though some of a proof system's hashes are ones that long-term storage does not depend
   on. If requiring conventional hashes causes only a small regression that does not affect
   deployability, they are the choice; the option shows what the arithmetic hash buys.</p>
-  <p>With the option the configurations priced with Poseidon join the BLAKE3 ones rather than replace them. So
+  <p>With the option the configurations priced with Poseidon join the BLAKE2s ones rather than replace them. So
   a configuration that is better on some measure with the conventional hash stays on the plot, and
   each frontier takes the better of the two. <!--guard:pedersen_only_under_poseidon:12ffce-->Ragu's
   checked-in circuits use Poseidon 1.1, so the Pedersen-IPA configurations exist only under the
@@ -1900,7 +1918,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   verification falls <!--fig:whir13_blake3_verify_cut_min-->17<!--/fig-->
   to <!--fig:whir13_blake3_verify_cut_max-->83<!--/fig--> times, to a few milliseconds; the proofs
   grow by a sixth with the larger batched witness, and the best grinding moves to 24 bits.<!--/guard--></p>
-  <p><!--guard:blake3_native_configurations_unchanged,f2_prover_more_than_gold_blake3:8f538d-->The
+  <p><!--guard:blake3_native_configurations_unchanged,f2_prover_more_than_gold_blake3:9effca-->The
   $\mathbb{F}_2$ family, BitZ and the Flock-Akita family hash with BLAKE3 already and do not
   change, so under the default their comparison with Akita is like for like. At rate 1/8 the
   $\mathbb{F}_2$ family's ARC configuration proves a merge in <!--fig:f2_1_8_prover-->1.0e9<!--/fig--> word
@@ -2209,13 +2227,13 @@ code { font-family: var(--mono); font-size: 0.92em; }
   of the masking fold, at the mask's width in planes: the opening sends a short vector computed
   from what it opens, so it must open something that does not depend on the witness.
   <!--guard:opening_most_of_ironwood_joinsplit:9694bd-->For the IronwoodJoinSplit in one Kishu step with zero knowledge the opening
-  is <!--fig:tx_ironwood_joinsplit_one_step_opening_s-->0.234<!--/fig-->&nbsp;s of <!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig-->&nbsp;s at the 147‑bit floor,
+  is <!--fig:tx_ironwood_joinsplit_one_step_opening_s-->0.240<!--/fig-->&nbsp;s of <!--fig:tx_ironwood_joinsplit_one_step_s-->0.336<!--/fig-->&nbsp;s at the 147‑bit floor,
   and <!--fig:tx_ironwood_joinsplit_level3_one_step_opening_s-->0.263<!--/fig-->&nbsp;s of <!--fig:tx_ironwood_joinsplit_level3_one_step_s-->0.384<!--/fig-->&nbsp;s at the 170‑bit floor: more than
   half.<!--/guard--></p>
   <p>The model does not extrapolate. <!--guard:opening_measured_for_kishu:3eca8b-->Every Kishu
   configuration's opening is between measured shapes. A masked accumulator of Akita's own fields
   has a coordinate for each digit of each coefficient, 22 or 43 times the accumulator's length, and
-  <!--fig:opening_unpriced_zk-->28<!--/fig--> of those families' <!--fig:opening_akita_zk-->52<!--/fig--> zero-knowledge configurations are past
+  <!--fig:opening_unpriced_zk-->39<!--/fig--> of those families' <!--fig:opening_akita_zk-->63<!--/fig--> zero-knowledge configurations are past
   the longest measured polynomial, as are <!--fig:opening_unpriced_plain-->3<!--/fig--> of their longest without zero
   knowledge.<!--/guard--> Such a configuration has no transaction prover, and is not plotted under that measure.
   Akita over Pasta has no modulus profile in Akita and cannot be measured, so its configurations
@@ -2485,16 +2503,18 @@ function selected() {
   const hashLevel = +document.querySelector('input[name=hashlevel]:checked').value;
   const grind = document.getElementById('grind').value;
   const hashes = hashesChoice();
+  // BLAKE2s is the conventional hash; BLAKE3 is shown in its place where that is chosen, for comparison.
+  const conventional = hashes === 'blake3' ? 'blake3' : 'blake2s';
   const level3 = level3Policy(hashes);
   return DATA.points.filter(p => fams.includes(p.family) && (p.step_rank === null || stepRanks.includes(Math.floor(p.step_rank)))    && (p.packing === null || packings.includes(p.packing ? 'packed' : 'today')) && (!paramsOnly || p.change === 'none')
     && (p.zk === null || p.zk === zk) && (p.floor === null || !p.pq || p.floor === (hashBased(p.family) ? hashLevel : floor))
-    && (!p.pq || p.hashes === 'any' || p.hashes === 'blake3' || p.hashes === level3 || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE3 ones; the 170-bit floor's configurations are under one of its policies alone
+    && (!p.pq || p.hashes === 'any' || p.hashes === conventional || p.hashes === level3 || (hashes === 'poseidon' && p.hashes === 'poseidon'))  // the option adds the Poseidon-priced configurations to the BLAKE2s ones; the 170-bit floor's configurations are under one of its policies alone
     && (p.grind === undefined || p.grind === null || String(p.grind) === grind));
 }
 const hashesChoice = () => document.querySelector('input[name=hashes]:checked').value;
 // The 170-bit floor's policy that the choice of hashes selects. A hash that matches the floor is
-// BLAKE2b-384, or SHA3-384 with its box ticked; conventional hashes only is BLAKE3 there too.
-const level3Policy = hashes => hashes !== 'matching' ? 'level3_blake3' : document.getElementById('sha3_384').checked ? 'level3_sha3_384' : 'level3_blake2b';
+// BLAKE2b-384, or SHA3-384 with its box ticked; conventional hashes only is BLAKE2s there too.
+const level3Policy = hashes => hashes !== 'matching' ? 'level3_blake2s' : document.getElementById('sha3_384').checked ? 'level3_sha3_384' : 'level3_blake2b';
 const ASSUMPTION = { ragu_pedersen: 'discrete log on Pallas and Vesta', akita_fp128: 'Module-SIS, random oracle', akita_fp64: 'Module-SIS, random oracle', akita_pasta_q64: 'Module-SIS, random oracle', akita_pasta_sis: 'Module-SIS, random oracle', akita_pasta: 'Module-SIS, random oracle', kishu_fp64_conventional: 'Module-SIS, random oracle', kishu_fp64_poseidon: 'Module-SIS, random oracle', flock_akita_q128: 'Module-SIS, random oracle; security ledger open',
   hinoki_pasta: 'random oracle', tanuki: 'random oracle', whir_pasta_arc: 'random oracle', whir_gold_arc: 'random oracle', whir_pasta_gold_arc: 'random oracle', plonky3_gold_arc: 'random oracle', flock_arc: 'random oracle', bitz_arc: 'random oracle',
   whir_pasta_rec: 'random oracle', whir_gold_rec: 'random oracle', whir_pasta_gold_rec: 'random oracle', plonky3_gold_rec: 'random oracle', flock_rec: 'random oracle', bitz_rec: 'random oracle' };
@@ -2909,8 +2929,8 @@ function fmt(n) { return n.toLocaleString('en-GB'); }
 // own. The model's tx_steps is the same function.
 // An application's own hashing is counted under the page's policy for a configuration with no
 // hashing of its own. At the 170-bit floor it is counted under the configuration's own policy
-// where that policy's hash matches the floor, and at BLAKE3's count under the BLAKE3 policy.
-const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes === 'level3_blake3' ? 'blake3' : p.hashes;
+// where that policy's hash matches the floor, and at BLAKE2s's count under the BLAKE2s policy.
+const appPolicy = (p, policy) => p.hashes === 'any' ? policy : p.hashes === 'level3_blake2s' ? 'blake2s' : p.hashes;
 // The sizings of the application that the configuration chooses among, each [units, Kishu's
 // application PIOP work]. A fixed-base multiplication's windows trade digits against cost, and
 // which trade is best depends on the step around the circuit. So a Kishu configuration has several
@@ -3153,7 +3173,7 @@ const powers = s => s.replace(/\^(-?[\d.]*\d)/g, '<sup>$1</sup>');
 // kind changes, so that neighbouring points, which differ in their numbers, break at the same
 // places. A line of sizes holds three of them at most, so its breaks do not depend on the numbers'
 // lengths; the others, whose text does not vary with a number, are broken at the width.
-const LABEL_SETTING = /checking field|transcript$|^(BLAKE3|BLAKE2b-384|Poseidon|SHA3-384|ZK|derived|packed|experimental|batched mask|Zook-style)$|^\d+[‑-]bit$|grinding$/;
+const LABEL_SETTING = /checking field|transcript$|^(BLAKE3|BLAKE2s( \(estimated from BLAKE3\))?|BLAKE2b-384|Poseidon|SHA3-384|ZK|derived|packed|experimental|batched mask|Zook-style)$|^\d+[‑-]bit$|grinding$/;
 const LABEL_DESIGN = /^Booleanity|^multiplication by|extension$|^Johnson bound|^unique decoding|[‑-]bit field$|root$|binders?$/;
 const labelKind = part => LABEL_SETTING.test(part) ? 'setting' : LABEL_DESIGN.test(part) ? 'design' : 'size';
 function wrapLabel(label, width = 60) {
@@ -3227,8 +3247,8 @@ function render() {
   // work, once a transaction (Akita's masking fold; the hash-based families'
   // masked prover extra).
   // The policy for a configuration with no hashing of its own. Those are at the two lower
-  // floors, where a hash that matches the floor is BLAKE3.
-  const txPolicy = hashesChoice() === 'poseidon' ? 'poseidon' : 'blake3';
+  // floors, where a hash that matches the floor is BLAKE2s.
+  const txPolicy = hashesChoice() === 'poseidon' ? 'poseidon' : hashesChoice() === 'blake3' ? 'blake3' : 'blake2s';
   // The PCD header is the application's choice and applies to every configuration alike: the
   // configurations are priced without one, and the selected header adds its elements at 64 bytes
   // each. A Tachyon transaction or the recovery circuit forces Tachyon's nine; the radio is greyed

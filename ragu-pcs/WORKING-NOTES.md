@@ -12381,3 +12381,296 @@ variations. ZIP 2005's update follows the statement.
 ### Next
 
 BLAKE2s for the families that are priced with BLAKE3. Then as in the entry above.
+
+## 2026-12-31, last: BLAKE2s as the frontier page's conventional hash
+
+### Decided (the user)
+
+- **BLAKE2s replaces BLAKE3 as the conventional hash on the frontier page**, in both of its options
+  for conventional hashes, and at the 170-bit floor as the alternative to a hash that matches it.
+  "Everything that referenced BLAKE3 should be referencing BLAKE2s instead unless there is a very
+  good reason." With arithmetic hashes allowed, the Poseidon configurations join the BLAKE2s ones.
+- **The text's figures are to be requoted under BLAKE2s too.** Those of every family but Kishu are
+  then estimates.
+- **A family's BLAKE2s is estimated from its BLAKE3 where it is not counted**, and the code and the
+  prose say so. A compression is 10/7 of BLAKE3's in a prime field's gates and natively. Its block
+  in a Flock-style witness is $2^{15}$ bits, which may be conservative.
+- **BitZ's measured times are charged the difference of the native costs** for each compression of
+  its commitment's tree and of its verifier's paths. BitZ is to be measured again with BLAKE2s.
+- **Tanuki starts unticked on the frontier page**, since its figures are stale.
+
+### What was done
+
+- **Every family has configurations under BLAKE2s** at the 128-bit and 147-bit floors. Akita's
+  variants, WHIR, and Plonky3 take the estimated gates and native cost. BitZ, the binary-field
+  family, and Flock-Akita have their own hash as a setting that is in force while a configuration is
+  priced, as a digit's price is.
+- **The page's options select BLAKE2s**, for the configurations shown and for an application's
+  hashes. The 170-bit floor's policy with BLAKE3 is replaced by one with BLAKE2s, and its eight
+  figures on the signature page and the security floors page are requoted.
+- **The page says how BLAKE2s is estimated**, and that the figures that its text quotes are still of
+  configurations with BLAKE3, which the plot does not show.
+
+### What was learnt
+
+- **Under BLAKE2s a merge of BitZ or the binary-field family has about twice the gates**, since the
+  block doubles. Its prover is between 1.6 and 2.8 times its BLAKE3 one, and its decider between 1.2
+  and 1.7 times. BitZ has fewer configurations, since more of its merges are past the measured
+  sizes.
+- **At the 170-bit floor with BLAKE2s, Kishu's merge with zero knowledge is 2.3 million digits**,
+  where it was 1.7 million with BLAKE3. Its commitments are 15% cheaper than with BLAKE2b-384, where
+  they were 39% cheaper.
+- **The new zero-knowledge configurations of Akita's own fields are all past the longest measured
+  opening.** They have no transaction prover.
+- **The differences between the two hashes beyond their rounds do not change a cost in the model.**
+  - A message's compressions are counted for each hash as it is specified. BLAKE2s is sequential, a
+    compression for each 64 bytes. BLAKE3 has a parent compression for each chunk of a long message.
+    A transcript under BLAKE3 is a chain of keyed calls, a compression a block, which is BLAKE2s's
+    own count.
+  - A tree's node is one compression with either, and a leaf is a compression for each 64 bytes.
+  - The model uses BLAKE3's extendable output nowhere.
+  - A domain separator costs nothing with either. BLAKE3 takes one as a key of 32 bytes. BLAKE2s has
+    8 bytes of personalization and 8 of salt, and its tree parameters, which have a node's depth and
+    offset. A longer constant separator is a first block, and the state after it is a constant in a
+    circuit.
+  - A direct count by the model's method for BLAKE3, 80 quarter-rounds at 262 gates and 256 gates of
+    output, is 21,216 gates for a BLAKE2s compression. The estimate by the rounds' ratio is 21,286.
+- **The requoting is a re-derivation and not a substitution.** A figure in the text is of a
+  particular configuration, such as a step of $2^{21}$ digits, and under BLAKE2s that configuration
+  may not exist. With the model's baseline switched, it stops at the first such figure.
+
+### What is open
+
+- **The text's figures under BLAKE2s.** The model has 230 uses of the BLAKE3 policy in the code of
+  its figures, and the prose has 129 figures and 18 guards that are named for BLAKE3. Each claim is
+  to be derived again.
+- **The commitment tree's hash.** Its page specifies BLAKE3 in its keyed mode, at every floor, with
+  its reasons. Whether it becomes BLAKE2s, and how the pool, the level, and the position are then
+  encoded, is a decision about the protocol.
+- **BitZ measured with BLAKE2s.**
+- **The model's BLAKE3 configurations** are still made and are in the page's data, for the text's
+  figures and the page's self-check.
+
+### Next
+
+The text's figures under BLAKE2s, a section at a time. Then as in the entries above.
+
+## 2026-12-31, after that: the switch taken up again, and the entries of 26 December
+
+### Decided (the user)
+
+- **BLAKE2s is the baseline in all cases, and BLAKE3 is still compared with it.** The comparison
+  that matters is for Hinoki, on the statements that might be deployed: the IronwoodJoinSplit in
+  both variants, and the recovery statements. A comparison that is already made for another proof
+  system is not dropped, and is not a priority.
+- **The commitment tree's hash changes to BLAKE2s-256**, by the specification that the branch for
+  the switch had.
+- **`H^qk` is BLAKE3 by definition.** It is going to be removed, and until it is removed it stays
+  BLAKE3.
+- **The tree-hash page is as intended**, with a hash's address in its personalization. Zakura's tree
+  differs from it: it omits the pool, the level, and the position. That should not affect the
+  performance significantly.
+- **A BLAKE2s compression in a prime field is taken at Sapling's count**, 21,006 constraints, in
+  place of the estimate scaled from BLAKE3's.
+
+### What was done
+
+- **The rehashed trees' hash is BLAKE2s-256**, with a hash's address in its personalization, by the
+  commit of zcash/pqzcash#99. The security floors page and the two recovery statements' pages that
+  named BLAKE3 for those trees say BLAKE2s.
+- **The frontier page has BLAKE3 as a fourth choice of hashes, for comparison.** It shows the
+  configurations with BLAKE3 in place of BLAKE2s at the 128-bit and 147-bit floors.
+- **Zoodles' authorization by preimage has the quantum key's hash as BLAKE3 under the BLAKE2s
+  policy.** The model had priced it as the policy's hash there. No quoted figure moved.
+
+### What was learnt
+
+- **This switch was planned on 26 December, and the plan was not read before the work of this day
+  began.** The three entries of that date have its rulings and its steps, and a draft pull request
+  was open for it.
+- **The model has `H^qk` as BLAKE3 under every policy** in the IronwoodJoinSplit, in the recovery
+  statements, and in the hardware wallet's statement alone. Zoodles' authorization by preimage was
+  the exception: there the quantum key's hash was priced as the policy's hash.
+- **Two things of this day's work depart from those rulings.**
+  - A cost was not to be scaled from another hash's. The estimate of a BLAKE2s compression at 10/7
+    of BLAKE3's is such a scaling, which the user ruled for now. Sapling's circuit has a BLAKE2s
+    compression at 21,006 constraints, which is a count for a prime field.
+  - The two hashes were to be timed natively at the same vectorization. No lane-parallel BLAKE2s for
+    NEON was found as a library, so the native ratio on the study's machine may not be 10/7.
+
+### What is open
+
+
+- **A prime field's count of a BLAKE2s compression** in place of the scaled estimate, and both
+  hashes timed natively.
+- **The text's figures under BLAKE2s**, as in the entry above.
+- **Hinoki's comparison with BLAKE3** on the frontier. Its times with BLAKE3 are measured for the
+  IronwoodJoinSplit and for two recovery statements, and are on the measurements page. The statement
+  with Bonsai Lite auth is not timed with BLAKE3.
+
+### Next
+
+The text's figures under BLAKE2s, a section at a time.
+
+## 2026-12-31, at the day's end: the statements' costs with BLAKE2s, and what is left of the requoting
+
+### Decided (the user)
+
+- **The requoting of the text's figures goes on in this pull request**, and is not left for a later
+  one.
+
+### What was done
+
+- **The statements' costs are quoted with BLAKE2s**, in Kishu, BitZ, and Flock. They are 62 figures,
+  for the IronwoodJoinSplit and its variants, the recovery statements, and a Bonsai verifier. No
+  guard failed.
+- **The model's choice of Kishu's best configuration takes a hash policy**, and a view of the
+  configurations that pins a conventional hash has that hash's configurations.
+
+### What was learnt
+
+- **Kishu takes between 5% and 9% longer for a join-split with BLAKE2s**, at the 147-bit floor with
+  zero knowledge, in one proof.
+
+  | Statement | With BLAKE3 | With BLAKE2s |
+  |---|---:|---:|
+  | IronwoodJoinSplit, 2 notes | 2.25 million digits, 0.320 s | 2.56 million digits, 0.336 s |
+  | IronwoodJoinSplit, 5 notes | 5.25 million digits, 0.481 s | 6.03 million digits, 0.524 s |
+  | IronwoodJoinSplit, 7 notes | 7.25 million digits, 0.580 s | 8.35 million digits, 0.629 s |
+  | With Bonsai Lite auth, 2 notes | 9.16 million digits, 0.654 s | 9.47 million digits, 0.688 s |
+
+- **The figures are requoted a part at a time.** A part of the model's figures is given BLAKE2s
+  explicitly, the model is run, and what fails is worked out again. Switching the model's baseline
+  at once stops at the first figure of a configuration that BLAKE2s does not have.
+- **The next part moves 201 figures and fails five guards.** It is every other figure of Kishu's
+  transactions. The five claims are these.
+  - A lineage step of Zoodles' sorted tree is under a sixth of a bucket's digits.
+  - The lineage step's best length is longer than the spend's own, and at that length the spend
+    costs under a tenth more than its least.
+  - Kishu's best configuration for the earlier recovery circuit takes two steps with zero knowledge,
+    each shorter than the one step that it takes without.
+  - The rule of thumb for a transaction's cost is within an eighth of the step table.
+  - A merge's sum-checks cost the same for each digit in use, at every step length of the table.
+
+### What is open
+
+- **Those five claims under BLAKE2s**, and the 201 figures with them.
+- **The rest of the text's figures**: Akita, WHIR, the frontier page's account of hashes, and the
+  170-bit floor's comparisons. Then the model's baseline, and the frontier page's sentence that its
+  text still quotes BLAKE3.
+- **Hinoki's comparison with BLAKE3 on the frontier.** The statement with Bonsai Lite auth is not
+  timed with BLAKE3.
+- **BitZ measured with BLAKE2s, and both hashes timed natively at the same vectorization.**
+
+### Next
+
+The five claims, and that part's figures. Then the rest of the text's figures.
+
+## 2026-12-31, the split: the switch on its own pull request
+
+### Decided (the user)
+
+- **The work is in two pull requests.** zcash/pqzcash#141 has the work on Hinoki: the measurements
+  chapter, Hinoki on the frontier from Zakura Common, Tanuki's staleness, and the
+  IronwoodJoinSplit's page quoting Hinoki from Zakura Common. zcash/pqzcash#99 has the switch from
+  BLAKE3 to BLAKE2s, stacked on it.
+
+### Next
+
+On the switch's branch, the five claims and the rest of the text's figures.
+
+## 2026-12-31, carried over: three decisions, and points of 25 to 28 December that these notes did not have
+
+### Decided (the user)
+
+- **The chained value commitments, and authorization by $t$ of 2 keys, come in a pull request after
+  zcash/pqzcash#99.**
+- **Zoodles' epoch nullifier with BLAKE2s has the nullifier key and rho as its message, and the
+  epoch in the personalization.** The message is 64 bytes, which is one compression. The question
+  had been open since 25 December.
+- **A statement that allows both authorizations is not described with the word "alone".** That word
+  is for a statement with the signature's route only. Decided on 27 December.
+
+### What was done
+
+- **The model has that message for the epoch nullifier under BLAKE2s.** Its count was one
+  compression already, of rho and the epoch with the key in no block, as under BLAKE3's keyed mode.
+  No figure moved. The Zoodles messages page says how the nullifier is keyed with BLAKE2s.
+- **The SaplingRecovery page has its small-order points among the reasons for its conditions**, and
+  not among what is not settled. The security sketch's list of what is open loses them too.
+
+### What was learnt
+
+- **A consensus rule keeps a Sapling ephemeral key of small order off the chain.** § 4.5 of the
+  protocol specification requires that an Output description's $\mathsf{cv}$ and $\mathsf{epk}$
+  are not of small order. The SaplingRecovery page had said that what the statement needs of
+  $\mathsf{epk}$ was not worked out.
+- **One message is most of what Hinoki's transcript absorbs.** A proof of the 2×2 IronwoodJoinSplit
+  absorbs about 1.74 Mbytes. The opening's weight vector alone is 1,638,400 bytes: 25 bytes for each
+  of the $2^{16}$ packed words, which are 16 of the word's value and 9 of framing. The verifier
+  absorbs the same. This was read on 26 December, at an earlier revision of Zakura Common than the
+  model's.
+- **A route that a proof does not take keeps its hashes in the statement**, so that the two cases
+  cannot be told apart. What can be saved is in generating the witness: those hashes' inputs are
+  fixed, so their trace is computed once. Settled with the user on 26 and 31 December.
+- **Zakura Common is licensed as MIT or Apache-2.0, as this repository is.** The tracked patches of
+  it are derived from its sources, and are under the same terms.
+
+### What is open
+
+- **The Zoodles messages page's table has no column for BLAKE2s.** It comes with the requoting of
+  that page.
+- **Whether the long transcript message costs the prover anything that matters.** It is not
+  measured. The user expects that it does not. A side hash for the messages that are expected to be
+  long would be the remedy. No issue is filed for it.
+- **Whether a conventional assumption can stand in for the model of the ChaCha20 block.** A
+  reduction to the block's security as a pseudorandom function does not go through as it stands,
+  since the adversary sees the key. This is not looked into further.
+
+### Next
+
+As in the entry above. These points do not change its order.
+
+## 2026-12-31, after the split: Bonsai Lite's parameters confirmed, and why SaplingRecovery's synthesis is long
+
+### Decided (the user)
+
+- **The Bonsai Lite page does not give the heights to which a key's trees are built**, for a regular
+  key or a custody one. Only verification is needed, and verification does not use them.
+
+### What was done
+
+- **The Bonsai Lite page's table lost its row on a regular key's live heights.** The page says after
+  the table why the build heights are left out.
+- **The regeneration chapter says that the frontier's configurations of Hinoki are measured in
+  Zakura Common.** It had said that they were of the earlier builds, which was true until this day's
+  work on the frontier. The model still reads the earlier builds' tables, for Tanuki's estimates and
+  for the rate of a bit sum-check.
+
+### What was learnt
+
+- **Valar Group confirmed Bonsai Lite's parameters.** Adam, of Valar Group, said that these are the
+  parameters that the group is operating on, and that no plan to change them further is being
+  tracked. A confirmation from Dev is pending. Their table equals the model's constants and the
+  page's, row by row: nodes of 18 bytes, 17 FORS trees of height 10, layers of heights 9 and 12, 144
+  chains with a digit sum of 91, five forced zero bits, a public key of 36 bytes, and a signature of
+  8,954 bytes.
+- **A regular key and a custody key differ for the signer alone.** A custody key builds its trees
+  whole, and can sign at every position. A regular key builds a part of each tree. Keys and
+  signatures are the same sizes for both, and the verifier takes no mode. So the statement and the
+  model's count do not depend on the kind of key.
+- **SaplingRecovery's long synthesis is the witness of its Jubjub arithmetic.** This is read from
+  Zakura Common's source and from the census, and is not profiled. The statement does Jubjub's
+  arithmetic in a foreign field, with a value as four limbs of 68 bits. It has 6,238 congruences of
+  that field, and no other measured statement has any. The witness of each is computed with integers
+  that are allocated on the heap, and each point operation takes two inversions in Jubjub's base
+  field. The 89.9 ms of synthesis is about 14 µs for each congruence.
+
+### What is open
+
+- **A profile of SaplingRecovery's synthesis.** It would say how the time divides between the
+  integers' arithmetic and the inversions. It is a timed run.
+
+### Next
+
+As in the entries above.

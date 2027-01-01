@@ -68,7 +68,7 @@ comparison. The factor in brackets is against the first cell: leanSPHINCS over B
 |---|---|---|
 | 147 bits, BLAKE3 | <!--fig:sigtx_leansphincs_147_s-->0.372<!--/fig--> s (×<!--fig:sigtx_leansphincs_147_x-->1.0<!--/fig-->) | <!--fig:sigtx_slhdsa_147_s-->9.69<!--/fig--> s (×<!--fig:sigtx_slhdsa_147_x-->26<!--/fig-->) |
 | 170 bits, BLAKE2b-384 | <!--fig:sigtx_leansphincs_level3_blake2b_s-->0.478<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake2b_x-->1.3<!--/fig-->) | <!--fig:sigtx_slhdsa_level3_blake2b_s-->12.9<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake2b_x-->35<!--/fig-->) |
-| 170 bits, BLAKE3 | <!--fig:sigtx_leansphincs_level3_blake3_s-->0.421<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake3_x-->1.1<!--/fig-->) | <!--fig:sigtx_slhdsa_level3_blake3_s-->12.4<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake3_x-->33<!--/fig-->) |
+| 170 bits, BLAKE2s | <!--fig:sigtx_leansphincs_level3_blake2s_s-->0.456<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_blake2s_x-->1.2<!--/fig-->) | <!--fig:sigtx_slhdsa_level3_blake2s_s-->12.5<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_blake2s_x-->34<!--/fig-->) |
 | 170 bits, SHA3-384 | <!--fig:sigtx_leansphincs_level3_sha3_384_s-->0.736<!--/fig--> s (×<!--fig:sigtx_leansphincs_level3_sha3_384_x-->2.0<!--/fig-->) | <!--fig:sigtx_slhdsa_level3_sha3_384_s-->14.9<!--/fig--> s (×<!--fig:sigtx_slhdsa_level3_sha3_384_x-->40<!--/fig-->) |
 
 In the table, <!--guard:sigtx_each_change_dearer:269b07-->the signature makes the transaction dearer

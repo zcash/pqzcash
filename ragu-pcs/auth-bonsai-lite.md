@@ -237,23 +237,23 @@ In Kishu, in one proof:
 
 | Statement | Digits | Time | Proof |
 |---|---|---|---|
-| IronwoodJoinSplit, 2 in and 2 out | <!--fig:app_ironwood_joinsplit_kishu-->2.25 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_one_step_kb-->74 kbytes<!--/fig--> |
-| IronwoodJoinSplit, 5 in and 5 out | <!--fig:app_ironwood_joinsplit_5x5_kishu-->5.25 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_5x5_one_step_s-->0.481<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_5x5_one_step_kb-->75 kbytes<!--/fig--> |
-| IronwoodJoinSplit, 7 in and 7 out | <!--fig:app_ironwood_joinsplit_7x7_kishu-->7.25 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_7x7_one_step_s-->0.580<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_7x7_one_step_kb-->75 kbytes<!--/fig--> |
-| With Bonsai Lite auth, 2 in and 2 out | <!--fig:app_ijs_with_bonsai_lite_kishu-->9.16 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_one_step_s-->0.654<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_one_step_kb-->76 kbytes<!--/fig--> |
-| With Bonsai Lite auth, 5 in and 5 out | <!--fig:app_ijs_with_bonsai_lite_5x5_kishu-->12.2 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_s-->0.794<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_kb-->76 kbytes<!--/fig--> |
-| With Bonsai Lite auth, 7 in and 7 out | <!--fig:app_ijs_with_bonsai_lite_7x7_kishu-->14.2 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_s-->0.888<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_kb-->76 kbytes<!--/fig--> |
+| IronwoodJoinSplit, 2 in and 2 out | <!--fig:app_ironwood_joinsplit_kishu-->2.56 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_one_step_s-->0.336<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_one_step_kb-->74 kbytes<!--/fig--> |
+| IronwoodJoinSplit, 5 in and 5 out | <!--fig:app_ironwood_joinsplit_5x5_kishu-->6.03 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_5x5_one_step_s-->0.524<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_5x5_one_step_kb-->75 kbytes<!--/fig--> |
+| IronwoodJoinSplit, 7 in and 7 out | <!--fig:app_ironwood_joinsplit_7x7_kishu-->8.35 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_7x7_one_step_s-->0.629<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_7x7_one_step_kb-->75 kbytes<!--/fig--> |
+| With Bonsai Lite auth, 2 in and 2 out | <!--fig:app_ijs_with_bonsai_lite_kishu-->9.47 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_one_step_s-->0.688<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_one_step_kb-->76 kbytes<!--/fig--> |
+| With Bonsai Lite auth, 5 in and 5 out | <!--fig:app_ijs_with_bonsai_lite_5x5_kishu-->12.9 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_s-->0.836<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_kb-->76 kbytes<!--/fig--> |
+| With Bonsai Lite auth, 7 in and 7 out | <!--fig:app_ijs_with_bonsai_lite_7x7_kishu-->15.3 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_s-->0.934<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_kb-->76 kbytes<!--/fig--> |
 
 In BitZ:
 
 | Statement | Bits | Steps | Time | Proof |
 |---|---|---|---|---|
-| IronwoodJoinSplit, 2 in and 2 out | <!--fig:app_ironwood_joinsplit_bitz-->6.02 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.0732<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->315 kbytes<!--/fig--> |
-| IronwoodJoinSplit, 5 in and 5 out | <!--fig:app_ironwood_joinsplit_5x5_bitz-->14.2 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_s-->0.108<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_kb-->342 kbytes<!--/fig--> |
-| IronwoodJoinSplit, 7 in and 7 out | <!--fig:app_ironwood_joinsplit_7x7_bitz-->19.6 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_steps-->2<!--/fig--> | <!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_s-->1.25<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_kb-->572 kbytes<!--/fig--> |
-| With Bonsai Lite auth, 2 in and 2 out | <!--fig:app_ijs_with_bonsai_lite_bitz-->12.5 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_bitz_zk_s-->0.108<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_bitz_zk_kb-->342 kbytes<!--/fig--> |
-| With Bonsai Lite auth, 5 in and 5 out | <!--fig:app_ijs_with_bonsai_lite_5x5_bitz-->20.7 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_steps-->2<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_s-->1.25<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_kb-->572 kbytes<!--/fig--> |
-| With Bonsai Lite auth, 7 in and 7 out | <!--fig:app_ijs_with_bonsai_lite_7x7_bitz-->26.1 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_steps-->2<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_s-->1.25<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_kb-->572 kbytes<!--/fig--> |
+| IronwoodJoinSplit, 2 in and 2 out | <!--fig:app_ironwood_joinsplit_bitz-->6.31 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.0732<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->315 kbytes<!--/fig--> |
+| IronwoodJoinSplit, 5 in and 5 out | <!--fig:app_ironwood_joinsplit_5x5_bitz-->14.9 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_s-->0.108<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_kb-->342 kbytes<!--/fig--> |
+| IronwoodJoinSplit, 7 in and 7 out | <!--fig:app_ironwood_joinsplit_7x7_bitz-->20.7 million<!--/fig--> | <!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_steps-->2<!--/fig--> | <!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_s-->1.25<!--/fig--> s | <!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_kb-->572 kbytes<!--/fig--> |
+| With Bonsai Lite auth, 2 in and 2 out | <!--fig:app_ijs_with_bonsai_lite_bitz-->12.8 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_bitz_zk_s-->0.108<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_bitz_zk_kb-->342 kbytes<!--/fig--> |
+| With Bonsai Lite auth, 5 in and 5 out | <!--fig:app_ijs_with_bonsai_lite_5x5_bitz-->21.4 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_steps-->2<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_s-->1.25<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_kb-->572 kbytes<!--/fig--> |
+| With Bonsai Lite auth, 7 in and 7 out | <!--fig:app_ijs_with_bonsai_lite_7x7_bitz-->27.2 million<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_steps-->2<!--/fig--> | <!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_s-->1.25<!--/fig--> s | <!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_kb-->572 kbytes<!--/fig--> |
 
 In Flock:
 
@@ -281,7 +281,7 @@ its best configuration, at the 147-bit floor with zero knowledge, on one core:
 
 | Proof system | Steps | Time | Proof |
 |---|---|---|---|
-| Kishu, in one proof | 1 | <!--fig:tx_bonsai_lite_one_step_s-->0.553<!--/fig--> s | <!--fig:tx_bonsai_lite_one_step_kb-->75 kbytes<!--/fig--> |
+| Kishu, in one proof | 1 | <!--fig:tx_bonsai_lite_one_step_s-->0.554<!--/fig--> s | <!--fig:tx_bonsai_lite_one_step_kb-->75 kbytes<!--/fig--> |
 | BitZ | <!--fig:tx_bonsai_lite_bitz_zk_steps-->1<!--/fig--> | <!--fig:tx_bonsai_lite_bitz_zk_s-->0.0732<!--/fig--> s | <!--fig:tx_bonsai_lite_bitz_zk_kb-->315 kbytes<!--/fig--> |
 | Flock | <!--fig:tx_bonsai_lite_flock_zk_steps-->2<!--/fig--> | <!--fig:tx_bonsai_lite_flock_zk_s-->0.646<!--/fig--> s | <!--fig:tx_bonsai_lite_flock_zk_kb-->378 kbytes<!--/fig--> |
 

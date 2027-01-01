@@ -65,14 +65,14 @@ as <!--fig:recovery_cap_limbs-->4<!--/fig--> limbs of 64 bits, a constraint eac
 in $\mathbb{F}_q$, so it is sound when every limb of the cap is at
 least <!--fig:recovery_cap_limb_margin-->59<!--/fig--> and below $q$. A limb falls outside that
 range with negligible probability. If one does, the tree, which ZIP 2005 has rehashed in any case,
-is rehashed under another BLAKE3 personalization.
+is rehashed under another BLAKE2s personalization.
 
-The frozen tree is rehashed, so it need be no deeper than its commitments fill. The rehash keys each
-node's hash by the node's position in the tree, which costs nothing with BLAKE3 and leaves an
-attacker no choice among many targets; the tree's hash still has to be collision-resistant. It is
-taken to have <!--fig:recovery_tree_height-->27<!--/fig--> levels at the freeze. Each
-arithmetization's configurations on the frontier page take the cap at the depth that costs them
-least. For Kishu <!--guard:recovery_cap_saves:386139-->that
+The frozen tree is rehashed, so it need be no deeper than its commitments fill. The rehash
+personalizes each node's hash by the node's position in the tree, which costs nothing with BLAKE2s
+and leaves an attacker no choice among many targets; the tree's hash still has to be
+collision-resistant. It is taken to have <!--fig:recovery_tree_height-->27<!--/fig--> levels at the
+freeze. Each arithmetization's configurations on the frontier page take the cap at the depth that
+costs them least. For Kishu <!--guard:recovery_cap_saves:386139-->that
 is <!--fig:recovery_cap_levels-->13<!--/fig-->
 levels<!--/guard-->: <!--fig:recovery_cap_entries-->8,192<!--/fig--> nodes,
 or <!--fig:recovery_cap_kb-->262 kbytes<!--/fig-->, for each node and wallet to hold, and a
@@ -104,8 +104,8 @@ Each note still has its own note commitment, its nullifier, the variable-base mu
 $[\mathsf{ivk}]\,g_d$, and its Merkle path.
 
 In Kishu the key's part
-is <!--fig:recovery_key_digits-->0.244 million<!--/fig--> digits, <!--fig:recovery_key_digits_pct-->29<!--/fig--> percent
-of the circuit, and <!--fig:recovery_key_doodads_zk_pct-->30<!--/fig--> percent of its doodads with
+is <!--fig:recovery_key_digits-->0.244 million<!--/fig--> digits, <!--fig:recovery_key_digits_pct-->27<!--/fig--> percent
+of the circuit, and <!--fig:recovery_key_doodads_zk_pct-->29<!--/fig--> percent of its doodads with
 zero knowledge. <!--guard:recovery_shared_key_saves:cbb9d9-->A zero-knowledge recovery transaction
 of four notes under one key takes <!--fig:tx_recovery4_shared_kishu_zk_s-->0.459<!--/fig--> s, where
 four notes each with its own authorization

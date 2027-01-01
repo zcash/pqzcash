@@ -15,6 +15,20 @@
 \Z:{\mathbb{Z}}
 \Zq:{\mathbb{Z}_q}
 
+# A pool's rehashed Merkle tree. The argument is the pool's name, or `pool` for any pool.
+\MerkleRehash:{\mathsf{MerkleRehash}^{\textit{#1}}}
+\MerkleRehashNode:{\mathsf{MerkleRehashNode}^{\textit{#1}}}
+\MerkleRehashDepth:{\mathsf{MerkleRehashDepth}^{\textit{#1}}}
+\MerkleRehashLast:{\mathsf{MerkleRehashLast}^{\textit{#1}}}
+\MerkleLeafHash:{\mathsf{MerkleLeafHash}^{\textit{#1}}}
+# A leaf's position, and what a Merkle path has at a layer. A layer is written as a subscript.
+\pos:{\mathsf{pos}}
+\leftpos:{\mathsf{leftpos}}
+\place:{\mathsf{place}}
+\node:{\mathsf{node}}
+# The empty sequence.
+\emptyseq:{[\,]}
+
 # Layout
 # Rows of an array are spaced further apart, so that stacked subscripts and superscripts in
 # adjacent rows of a statement do not touch.
