@@ -542,6 +542,20 @@ exhaustion bounds in the table above are at these geometries.
   switch, Fp64 sampling, the absorbs that are not messages. At the other six profiles the
   completeness bounds, the release and the publication endpoints are not restated in that order,
   so this difference too still separates them from the Rust.
+  **Open: IronwoodJoinSplit with two inputs in that order.** Its pinned publication statements
+  with the circuit side from the specification (`Fixed.joinSplit2_rust_publication_…`,
+  [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean)) are at the
+  Pallas pad order of the Rust (`Recovery.joinSplit2OrderRealGameChk`,
+  [KeyProfilesOrder](KeyProfilesOrder.lean)), and
+  `Recovery.joinSplit2_firstUpper_profile_rom_chk_finite_security` is at the default pad order.
+  So one publication of this profile in the order of the Rust needs four pieces: (1) the
+  pad-order layer for the games of that order, as a zero-knowledge statement and a bound on the
+  retries; (2) the bounds on one attempt at `RustDecoder.upperDecoder` for this geometry and
+  its profile numbers, for the pruned check and for any `PublicCheck`; (3) the release
+  statements; (4) the attempt and the publication statements, with the extra gate of this
+  circuit. Estimated at two checkpoints of the size of the two that did it for the key switch
+  authorization; piece (1) is not sized, since the pad-order layer has not been read against
+  the games of that order.
   [Note](notes/message-before-search.md)
 * **The round challenge of the Pallas gate.** The library has the reading of the Rust at ten
   zero-knowledge statements that end at a named model or profile, listed below. At one profile,
