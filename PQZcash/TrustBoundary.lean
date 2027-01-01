@@ -4932,8 +4932,8 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seed
 -- the statement at that layout. Above it, the key layer and the seven measured profiles are in
 -- this order (the block "The key layer for any codes, layout and due rounds", below), as
 -- success-only zero knowledge, and the retry policy of the key switch authorization is bounded
--- in it; the completeness of the other six profiles, the release and the publication statements
--- are not restated in it.
+-- in it for the pruned check only; the completeness of the other six profiles, the release and
+-- the publication statements are not restated in it.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
 assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
@@ -4948,10 +4948,11 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_suc
 -- search, the Recovery key with the Pallas side modelled, and the seven measured profiles in
 -- the order of the Rust, with the key layer they are built from (the block "The key layer for
 -- any codes, layout and due rounds", below). The seven are success-only zero knowledge in the
--- `chk` form. One completeness statement is at this decoder too: the retry policy at the key
--- switch authorization. Nothing else: the layouts `rustWorkChains` and `recoveryWorkChains`,
--- the completeness of the other six profiles, the release and the publication statements are
--- not restated.
+-- `chk` form. One completeness statement ends at a profile too: the retry policy at the key
+-- switch authorization, for the pruned check only; the bounds on one attempt and on the stops
+-- of the step list that it is built from are at this decoder as well. The layouts
+-- `rustWorkChains` and `recoveryWorkChains`, the completeness of the other six profiles, the
+-- release and the publication statements are not restated.
 -- Nothing is about soundness: `upperLimbLaw_root_le` counts the bad challenges of one fixed
 -- polynomial. The Rust cites ePrint 2026/762, Section 5, for the set of challenges.
 assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
@@ -7748,8 +7749,9 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_securi
 -- are in the next block.
 -- The pinned chain has, above its `chk` form, a pruned wrapper, an instance theorem that the
 -- hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
--- composed statements. OF THESE, ONE IS STATED IN THIS ORDER, completeness of the retry policy
--- (the block "The retry policy at key switch authorization in the order of the Rust", below).
+-- composed statements. OF THESE, ONE IS STATED IN THIS ORDER, completeness of the retry policy,
+-- for the pruned check only (the block "The retry policy at key switch authorization in the
+-- order of the Rust", below).
 -- The others are not: only the `chk` form of zero knowledge (the pruned check is its instance
 -- `PublicCheck.pruned`), no instance theorem, no uncapped form, no release, no composed
 -- statement.

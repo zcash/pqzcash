@@ -53,9 +53,10 @@ The bound on one attempt has three parts, and none of them reads what the two ch
 * **The stage ends in order**: for `firstAt` by `firstAt_laws` and `firstAt_ends`
   (`stageOkAt_weaveAt_of_alive`).
 
-The term `1 / 2 ^ 152` is the distance of `keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
-which is that of the pinned statement. The step list has `603` samples where the pinned
-statement has `614`, so `hn` asks `R₀.nh + 603 ≤ 2 ^ 16`.
+The term `1 / 2 ^ 152` is the distance of
+`keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security`, on which the zero-knowledge
+statement of the profile is built; it is that of the pinned statement. The step list has `603`
+samples where the pinned statement has `614`, so `hn` asks `R₀.nh + 603 ≤ 2 ^ 16`.
 
 ## What is and is not claimed
 
@@ -788,7 +789,8 @@ It is the statement of `keySwitchKey_profile_exhaustion_prob_le` with the decode
 **The constant is the same**, term by term: `13 / 50` for the opened positions, less than
 `10 ^ -29` for the pin solve, the headers, the caps of the two loops of the positions, the
 stops of the step list and the searches at their caps, and `1 / 2 ^ 152` for the distance of
-`keySwitchKey_firstUpper_profile_rom_chk_finite_security`. None of these terms reads the
+`keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security`, on which the
+zero-knowledge statement of the profile is built. None of these terms reads the
 order of message and search or the number of bytes of a round challenge of the gate (module
 docstring). The step list has `603` samples where that statement has `614`, so `hn` asks
 `R₀.nh + 603 ≤ 2 ^ 16`, and `hframe` is replaced by `hf₁`, `hf₂`, `hf₃`: the framers are

@@ -68,8 +68,8 @@ The list of `KeyRomFirstUpper.lean` holds at every profile here, and:
   absorbs of the Rust are a short framer is not shown. `MatchesPublication` is not proved.
 * Zero knowledge only, at each of the six profiles. No completeness of the retry policy is
   stated in this order at these six (at the key switch authorization it is, in
-  `KeyRomFirstUpperComplete.lean`), and no release statement at any profile; the pinned ones are
-  for the gates. Nothing on soundness.
+  `KeyRomFirstUpperComplete.lean`, for the pruned check only), and no release statement at any
+  profile; the pinned ones are for the gates. Nothing on soundness.
 * The six instances are stated with the check of a `PublicCheck`. The pinned endpoints of
   OrchardRecovery, SaplingRecovery, IronwoodJoinSplit with five inputs, the key switch
   validity and the Orchard key switch are stated for the pruned check, which is the instance

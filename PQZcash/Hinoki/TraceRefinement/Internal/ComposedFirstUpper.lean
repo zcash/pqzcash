@@ -109,8 +109,9 @@ circuit of the record `R`. `Holds` is derived by `RelationModel.holds_of_satisfi
 header is `unitReading`, so the step list has its `603` samples and no header sample.
 
 **This is the zero-knowledge term alone, not the publication statement.** It does not contain
-the bound on an attempt that publishes nothing, which is stated for these games with the circuit
-facts as hypotheses (`Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`), and it
+the bound on an attempt that publishes nothing, which is stated for these games at the pruned
+check with the circuit facts as hypotheses
+(`Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`), and it
 lacks a byte prover: no `SeededAttempt`, no `Matches`, and the observer is given the proof of
 the model, not bytes (module docstring).
 

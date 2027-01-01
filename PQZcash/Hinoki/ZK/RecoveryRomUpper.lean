@@ -47,11 +47,11 @@ chains built from the sites of the Rust and the composed statements are stated f
 and are not restated here; `KeyRomFirstUpper.lean` and `KeyRomFirstUpperProfiles.lean` state the
 seven measured profiles at this decoder, as success-only zero knowledge with the message before
 the search, and `KeyRomFirstUpperComplete.lean` bounds the retry policy of the key switch
-authorization there. The prover is the designed one with the placement S, not the prover of the
-Rust: `MatchesPublication` is not proved, and is false for the model until the other differences
-that `notes/message-before-search.md` lists are removed. The view is success-only, and nothing
-is said about soundness. `notes/gate-round-challenge.md` says which statements have this reading
-and which do not.
+authorization there, for the pruned check only. The prover is the designed one with the
+placement S, not the prover of the Rust: `MatchesPublication` is not proved, and is false for
+the model until the other differences that `notes/message-before-search.md` lists are removed.
+The view is success-only, and nothing is said about soundness. `notes/gate-round-challenge.md`
+says which statements have this reading and which do not.
 -/
 
 namespace PQZcash.Hinoki.ZK

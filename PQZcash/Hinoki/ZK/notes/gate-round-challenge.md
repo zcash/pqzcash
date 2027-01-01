@@ -113,7 +113,7 @@ So ten zero-knowledge statements at `upperDecoder` end at a named model or profi
 model in both orders of message and search, the Recovery key with the Pallas side modelled, and
 the seven measured profiles in the order of the Rust. One completeness statement ends at a
 profile too: at the key switch authorization the retry policy is bounded at this decoder, in the
-order of the Rust, by the constant of the pinned statement
+order of the Rust and for the pruned check only, by the constant of the pinned statement
 (`keySwitchKey_firstUpper_profile_exhaustion_prob_le`,
 [KeyRomFirstUpperComplete](../KeyRomFirstUpperComplete.lean)). The bound on one attempt does not
 read the number of bytes of a round challenge of the gate: the pin solve and the public check

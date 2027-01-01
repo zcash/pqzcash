@@ -88,8 +88,9 @@ pinned statement of its profile. These are success-only zero knowledge with the 
 `PublicCheck`. At the key switch authorization the retry policy is bounded in this order too
 (`Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`,
 [KeyRomFirstUpperComplete](../KeyRomFirstUpperComplete.lean)), with the constant of the pinned
-statement, `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`. The order is moved no further: not to the
-completeness of the other six profiles, the release or the publication statements.
+statement, `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`, for the pruned check only. The order is moved no
+further: not to the completeness of the other six profiles, the release or the publication
+statements.
 
 At `firstAt` the stage reads the stop rule of the game before the search, not at the gate of
 the `coin` step after it. The next section says why the model must do so. No statement says
@@ -116,13 +117,14 @@ endpoint uses it.
   `DueLaws` and two more laws (`DueEnds`: a due round is the first round of a step, and a `coin`
   step is left there), with the bound of the gates; the gates and `firstAt` obey them. Above a
   stage, the bound on an attempt that publishes nothing is stated in the order of the Rust at
-  the key switch authorization (`keySwitchKey_firstUpper_profile_exhaustion_prob_le`): the
-  attempt without searches has at the second decoder the bound that it has at the first,
-  because it reads the header coins, the frame of the opening and the stops of the
-  sacrifices, and the searches at their caps are those of the gates. At the other six profiles
-  it is stated at the gates only. One lemma shows that the public test of a stage is not empty
-  in this order: `stageOkAt_firstAt_search_coin` exhibits a stage of one search and one sample
-  that sends before the search and ends in order. It is one run of one stage, not a bound.
+  the key switch authorization, for the pruned check only
+  (`keySwitchKey_firstUpper_profile_exhaustion_prob_le`): the attempt without searches has at
+  the second decoder the bound that it has at the first, because it reads the header coins, the
+  frame of the opening and the stops of the sacrifices, and the searches at their caps are those
+  of the gates. At the other six profiles it is stated at the gates only. One lemma shows that
+  the public test of a stage is not empty in this order: `stageOkAt_firstAt_search_coin`
+  exhibits a stage of one search and one sample that sends before the search and ends in order.
+  It is one run of one stage, not a bound.
 * The framer that lists the Rust's absorbs (labels, headers, values the verifier computes) is
   not written. The theorems hold for any short framers, so they do not depend on it, but no
   statement says that a particular framer is the Rust's.
@@ -159,10 +161,11 @@ profiles too, until these other differences are removed:
   decoder has the reading of the Rust. Ten statements at it end at a named model or profile: the
   table model in both orders of message and search, the Recovery key with the Pallas side
   modelled, and the seven measured profiles in the order of the Rust, as success-only zero
-  knowledge. The retry policy at the key switch authorization is bounded at it too. The
-  completeness of the other profiles, the release theorems and the composed theorems are stated
-  with 64 bytes. The [note on the round challenge](gate-round-challenge.md) has the details.
-  Measured on two captures: 11 samples for KS and 15 for JS2.
+  knowledge. The retry policy at the key switch authorization is bounded at it too, for the
+  pruned check only. The completeness of the other profiles, the release theorems and the
+  composed theorems are stated with 64 bytes. The
+  [note on the round challenge](gate-round-challenge.md) has the details. Measured on two
+  captures: 11 samples for KS and 15 for JS2.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
   transcript into the ring-switch transcript, and the model absorbs nothing of that chain
   there. Not measured: the string falls in a header that the model leaves free, so a

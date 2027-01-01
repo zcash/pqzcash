@@ -491,13 +491,14 @@ exhaustion bounds in the table above are at these geometries.
   publication statement, which needs the completeness bound with that circuit side and a byte
   prover. [Note](notes/message-before-search.md)
 * **The round challenge of the Pallas gate.** The library has the reading of the Rust at ten
-  zero-knowledge statements that end at a named model or profile, listed below, at one
-  completeness statement (the retry policy at key switch authorization), and at no other. The
-  gate rounds have a coin code of their own. The decoder of every pinned endpoint reads it from
-  64 bytes, as before; a second decoder (`RustDecoder.upperDecoder`) reads it from 16 bytes, the
-  low 126 bits times `2⁻¹²⁸`, as the Rust does for a round of degree at most `256`, which covers
-  the seven profiles. At that decoder the library has the endpoint of the table model in both
-  orders of message and search
+  zero-knowledge statements that end at a named model or profile, listed below. One completeness
+  statement ends at a profile too: the retry policy at key switch authorization, for the pruned
+  check only; the bounds on one attempt and on the stops of the step list that it is built from
+  are at that reading as well. The gate rounds have a coin code of their own. The decoder of
+  every pinned endpoint reads it from 64 bytes, as before; a second decoder
+  (`RustDecoder.upperDecoder`) reads it from 16 bytes, the low 126 bits times `2⁻¹²⁸`, as the
+  Rust does for a round of degree at most `256`, which covers the seven profiles. At that
+  decoder the library has the endpoint of the table model in both orders of message and search
   (`Recovery.recovery_model_rom_atFirst_work_upper_run_successOnly_finite_security`) and the
   Pallas endpoint of the Recovery key, with the bound of the pinned statement at one block fewer
   for each gate round. No hiding bound and no bound on the stops of the step list uses the
@@ -506,9 +507,9 @@ exhaustion bounds in the table above are at these geometries.
   at the second decoder as success-only zero knowledge, each with its count of samples of the
   step list (`603` for `614` at the key switch authorization, `701` for `716` at
   IronwoodJoinSplit with two inputs, and so on). The retry policy at key switch authorization is
-  bounded there with the constant of the pinned statement. The layouts built from the sites of
-  the Rust, the completeness of the other six profiles, the release and the publication theorems
-  are not restated. [Note](notes/gate-round-challenge.md)
+  bounded there with the constant of the pinned statement, for the pruned check only. The
+  layouts built from the sites of the Rust, the completeness of the other six profiles, the
+  release and the publication theorems are not restated. [Note](notes/gate-round-challenge.md)
 * **The differences from the Rust transcript are measured, not only read.** The layout of the
   key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of captured
   proofs of KS and JS2 (`hinoki-check layout`, a report that accepts and rejects nothing). The
