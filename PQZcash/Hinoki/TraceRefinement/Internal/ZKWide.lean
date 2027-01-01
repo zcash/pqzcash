@@ -27,6 +27,9 @@ level 1 as an argument and evaluates it at the data words of those keys.
   words, final words, queries, binding samples, views and DEEP counts.
 * `payment2_pad_count` and its two siblings: `Spec.pads` at blocks of 256 words is the number of
   pads of the placement.
+* `traceWorkWidthsLanes`: the grind widths of a record in the order of the opening, for
+  `foldLog₁` folds at level 1. `traceWorkWidthsLanes_three`: at three folds it is
+  `traceWorkWidths`, by definition. `ZKKeySwitchValidity.lean` evaluates it at four folds.
 
 ## What is not proved
 
@@ -118,6 +121,25 @@ theorem keySwitchValidity_geometry :
       openingGeometry KeyOpening.keySwitchValidity := by
   rw [policy_key_switch_validity]
   decide +kernel
+
+/-- `traceWorkWidths` for a record with `foldLog₁` folds at level 1: the grind widths in the
+order of the opening. Level 0 has its batch search, a commit search and a batch search for each
+of its four folds, and the query search; level 1 has the same with `foldLog₁` folds. The list has
+`12 + 2 * foldLog₁` widths. -/
+def traceWorkWidthsLanes (foldLog₁ : Nat) (p : List Nat) (queryWork : Nat) : List Nat :=
+  [p.getD 9 0] ++ (List.replicate 4 [p.getD 8 0, p.getD 9 0]).flatten ++
+    [queryWork, p.getD 18 0] ++ (List.replicate foldLog₁ [p.getD 17 0, p.getD 18 0]).flatten ++
+    [queryWork]
+
+/-- At three folds `traceWorkWidthsLanes` is `traceWorkWidths`, by definition. -/
+theorem traceWorkWidthsLanes_three (p : List Nat) (queryWork : Nat) :
+    traceWorkWidthsLanes 3 p queryWork = traceWorkWidths p queryWork := rfl
+
+/-- `traceWorkWidthsLanes` has `12 + 2 * foldLog₁` widths: 18 at three folds and 20 at four. -/
+theorem traceWorkWidthsLanes_length (foldLog₁ : Nat) (p : List Nat) (queryWork : Nat) :
+    (traceWorkWidthsLanes foldLog₁ p queryWork).length = 12 + 2 * foldLog₁ := by
+  simp [traceWorkWidthsLanes]
+  omega
 
 /-- `Spec.pads` at blocks of 256 words is the number of pads of the placement of the payment of
 2 notes. -/

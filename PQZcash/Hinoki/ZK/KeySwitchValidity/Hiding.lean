@@ -57,7 +57,7 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 /-- **Hiding at the key switch validity, with the check a parameter.**
 `recovery_compact_successOnly_pruned_hvzk_capstone` for the placement `keySwitchValidityS` and the
 layout `keySwitchValidityLayout`. Conditional on `hblocks`: the committed words fill `451` blocks of
-128 words, the data lengths that the opening of the key serves. The other assumptions are unchanged,
+256 words, the data lengths that the opening of the key serves. The other assumptions are unchanged,
 with `GoodSPruned` at `keySwitchValidityS`.
 
 The statement is about the prefix model. The disclosures of the Rust's message, read on the

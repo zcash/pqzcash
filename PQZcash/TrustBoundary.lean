@@ -180,6 +180,15 @@ public import PQZcash.Hinoki.ZK.KeySwitchValidity.PlainRom
 public import PQZcash.Hinoki.ZK.KeySwitchValidity.Rom
 public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomComplete
 public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomPallas
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.SimView
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Profile
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.ProfileRom
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Release
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomOrder
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.ProfileOrder
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.ReleaseOrder
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.ReleaseRustBasis
+public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchValidity
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -874,6 +883,9 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_geometry
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment2_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment5_pad_count
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_pad_count
+assert_computable PQZcash.Hinoki.TraceRefinement.Internal.traceWorkWidthsLanes
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.traceWorkWidthsLanes_three
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.traceWorkWidthsLanes_length
 -- Any step list with the compact opening, and the step list with layers of temporary products
 -- (`StepListOpening.lean`, `StepListKeyOpening.lean`, `TemporaryTable.lean`,
 -- `TemporaryProducts.lean`). The `StepList` theorems are the Recovery capstones with the list,
@@ -1157,6 +1169,7 @@ assert_axioms PQZcash.Hinoki.Spec.policy_key_switch_orchard
 -- `PublicCheck`, exact coverage) and those for wider search caps.
 -- KeySwitchValidity/Opening.lean
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchValidity_headerCount
+assert_axioms PQZcash.Hinoki.ZK.Disclosures.keySwitchValidity_finalWords_le_domain
 -- KeySwitchValidity/Hiding.lean
 assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityLayout +choice
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_successOnly_pruned_hvzk_capstone
@@ -1208,6 +1221,72 @@ assert_axioms
 assert_axioms
   PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pallas_rom_numeric_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pallas_rom_exhaustion_tier2_prob_le
+-- KeySwitchValidity/SimView.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValiditySimView
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_sim_attempt_fail_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_sim_view_exists
+-- KeySwitchValidity/Profile.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.Profile.keySwitchValidity
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityAddresses
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityAddresses_starts
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_fits
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_dataWords
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_batched
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_padTotal
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_keyNumbers
+-- KeySwitchValidity/ProfileRom.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValiditySites
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityCompactBits
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityCompactBits_length
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityCompactBits_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_stopCounts
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValiditySites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_dataBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_end_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityProfileRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityProfileSimGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_profile_rom_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_profile_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_profile_sim_view_exists
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityInstanceReal
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityInstanceSim
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_instance_rom_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_instance_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.exists_keySwitchValidity_profile_instance
+-- KeySwitchValidity/Release.lean
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchValidity_release_finite_security
+-- KeySwitchValidity/RomOrder.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPallasOrderRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPallasOrderSimGame
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_order_rom_numeric_successOnly_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_order_rom_exhaustion_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPallasOrderRealGame_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPallasOrderSimGame_draws
+-- KeySwitchValidity/ProfileOrder.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityRustOrder +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rustOrder_slot
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rustOrder_ne_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rustSlots
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_batchRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rustLayoutWords
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityOrderRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityOrderSimGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_order_rom_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_order_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_order_sim_view_exists
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rust_rom_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rust_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityOrderRealGame_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityOrderSimGame_draws
+-- KeySwitchValidity/ReleaseOrder.lean
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchValidity_rust_release_finite_security
+-- KeySwitchValidity/ReleaseRustBasis.lean
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchValidity_release_finite_security_at_rustBasis
+-- TraceRefinement/Internal/ZKKeySwitchValidity.lean
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_work_widths
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_fixedMask
 -- End of the key switch validity.
 
 /-! ## Fields (`PQZcash/Fields/`) -/

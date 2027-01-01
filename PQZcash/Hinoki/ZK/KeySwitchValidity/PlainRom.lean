@@ -15,10 +15,10 @@ of the second tree, and bounds their distance given two inputs on the leaves of 
 both at the opening of the key switch validity (`KeySwitchValidity/Opening.lean`), as those files
 do at the five keys of `KeyOpening.lean`. No proof of a general theorem is repeated.
 
-The parameters are those of the games at IronwoodJoinSplit with five inputs except the geometry
-and the bits: trees of `2 ^ 19` and `2 ^ 17` columns, the caps `64` of the two loops of the
-positions, wide challenges of `64` blocks, the cap `128` of the searches that have none in the
-Rust, and the bits `keySwitchValidityBits`.
+The parameters are those of the games at the Orchard key switch except the geometry, the second
+tree and the bits: trees of `2 ^ 19` and `2 ^ 17` columns (`2 ^ 18` there), the caps `64` of the
+two loops of the positions, wide challenges of `64` blocks, the cap `128` of the searches that
+have none in the Rust, and the bits `keySwitchValidityBits`.
 
 ## What stays a hypothesis
 

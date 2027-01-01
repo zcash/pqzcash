@@ -23,7 +23,7 @@ existed. They are not repeated here:
 | `KeyOpening.keySwitchValidity`, `…_occupied`, `…_card_padIdx`, `…S_blockBlocks` | `…Wide` |
 | `GoodProb.keySwitchValidity_checkRoomL`, the rooms and the counts | `…WideRoom` |
 | `Prune.keySwitchValidity_goodCheckPruned_fail_pins_…`, `…_coinFreeBadPruned_…` | `…WideRoom` |
-| `LeafRank.keySwitchValidity_leafRoom`, `…_leaf_rank_capstone`, `…_leaf_guess_prob_le` | `…WideRoom` |
+| `LeafRank.keySwitchValidity_leafRoom`, `…_leaf_rank_capstone`, `…_leaf_guess_prob_le` | same |
 
 `…Wide` is `KeyOpeningWide.lean` and `…WideRoom` is `KeyOpeningWideRoom.lean`.
 
@@ -67,8 +67,15 @@ Lean policy is the Rust's is a reading.
 
 ## What this file adds
 
-`GoodProb.keySwitchValidity_headerCount`, the count of the binding points that the bounds on one
-attempt exclude. It says nothing about hiding, and no probability.
+* `GoodProb.keySwitchValidity_headerCount`, the count of the binding points that the bounds on
+  one attempt exclude.
+* `Disclosures.keySwitchValidity_finalWords_le_domain`: the 463 occupied blocks fit in the final
+  domain `2 ^ (17 - 8)` of the Rust's message. `Disclosures.finalWords_le_domain` has this fact
+  at the keys with blocks of 128 words, with the domain `2 ^ (n - 7)`. The theory of the zero
+  suffix (`ZeroSuffix.lean`, `ZeroSuffixRows.lean`, `ZeroSuffixHiding.lean`) takes the final
+  domain `f` as an argument and any geometry, so it applies at this key with `f = 2 ^ 9`.
+
+Neither says anything about hiding, and neither is a probability.
 -/
 
 namespace PQZcash.Hinoki.ZK.GoodProb
@@ -83,3 +90,17 @@ theorem keySwitchValidity_headerCount :
   decide
 
 end PQZcash.Hinoki.ZK.GoodProb
+
+namespace PQZcash.Hinoki.ZK.Disclosures
+
+/-- **The occupied blocks of the key switch validity fit in its final domain**: 463 of
+`2 ^ (17 - 8) = 512`. The message has `2 ^ 17` words and a block has `2 ^ 8` of them, four folds
+at each level. So `extendWords Geometry.keySwitchValidity (2 ^ (17 - 8))` maps the model of this
+key into its message, as `finalWords_le_domain` says for the keys with blocks of 128 words. That
+the Rust's final domain at this key has `2 ^ 9` words is a reading of its fold schedule, not a
+theorem. -/
+theorem keySwitchValidity_finalWords_le_domain :
+    Geometry.keySwitchValidity.finalWords ≤ 2 ^ (17 - 8) := by
+  decide
+
+end PQZcash.Hinoki.ZK.Disclosures

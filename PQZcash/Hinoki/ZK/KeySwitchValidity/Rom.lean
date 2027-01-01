@@ -28,8 +28,9 @@ draws one seed for the salts of the second tree.
 | `c * X * (2 ^ 23 + 8 * Tt)`, at most | `2 ^ 107` |
 | Distance of the games, at most | `1 / 2 ^ 149` |
 
-The constants `H = 19`, `M = 2 ^ 21` and `A = 2 ^ 23` of the general theorem are those of
-IronwoodJoinSplit with five inputs, which has trees of the same sizes.
+The constants `H = 19`, `M = 2 ^ 21` and `A = 2 ^ 23` of the general theorem are those used at
+IronwoodJoinSplit with five inputs and at the Orchard key switch, whose second tree has `2 ^ 18`
+columns. They are upper bounds, and they hold at the smaller second tree of this key.
 
 ## What stays a hypothesis
 
@@ -132,10 +133,11 @@ Where each number is read from.
 
 * The geometry `Geometry.keySwitchValidity` (`37` and `28` positions, the DEEP counts, `463` final
   words) and the trees of `2 ^ 19` and `2 ^ 17` columns follow the DKT26 policy on the occupied
-  prefix of `118528` words with 3072 pad words (`Spec.policy_key_switch_orchard`,
+  prefix of `118528` words with 3072 pad words, written for four folds at level 1
+  (`policy_key_switch_validity` of `TraceRefinement/Internal/ZKWide.lean`,
   `KeySwitchValidity/Opening.lean`), as the key probe of common `a71b2fe4` measured.
 * The bits `keySwitchValidityBits`: the DKT26 levels at the occupied words of the key
-  (`policyBits_keySwitchValidity`), with 14 bits per fold at level 0 and 12 at level 1, as the key
+  (`policyBits_keySwitchValidity`), with 14 bits per fold at level 0 and 11 at level 1, as the key
   probe of common `a71b2fe4` measured (`KeySwitchValidity/Sites.lean`).
 * The placement `keySwitchValidityS`: the fixed placement with its region of 3072 words, the design
   of `notes/fixed-placement.md`; the key probe of common `a71b2fe4` printed the same region, the

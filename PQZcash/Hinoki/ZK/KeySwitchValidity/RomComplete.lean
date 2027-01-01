@@ -22,10 +22,10 @@ With no hypothesis on the positions: one attempt fails with probability at most
 `182 / 10 ^ 6` is the proved bound on the positions at which the pruned check fails for a reason
 that does not depend on the field coins
 (`Prune.keySwitchValidity_coinFreeBadPruned_tier2_prob_le`, `KeyOpeningWideRoom.lean`). It is an
-upper bound, not the rate of the check, and the rate at this key was not measured. It is four
-times the `43 / 10 ^ 6` of the Orchard key switch, which has the same queries: the tree of level
-1 has half as many columns here, and a block of level 0 holds 16 positions, so 120 pairs of
-them in place of 28.
+upper bound, not the rate of the check, and the rate at this key was not measured. It is about
+four times the `43 / 10 ^ 6` of the Orchard key switch, which has the same queries: the tree of
+level 1 has half as many columns here, and a block of level 0 holds 16 positions, so 120 pairs
+of them in place of 28.
 
 These statements are completeness of the retry policy of the designed prover with the caps of
 the model. They are not hiding statements.
@@ -33,8 +33,11 @@ the model. They are not hiding statements.
 ## What is not stated at this key
 
 The conditional bounds under `Prune.CoinFreeIndepPruned`, which the keys with 8 lanes at level 1
-have in theorems named `_indep_`. That hypothesis is proved at no key. Its patterns were chosen
-at 8 lanes, and whether it is a reasonable hypothesis at 16 lanes was not examined.
+have in theorems named `_indep_`. The sets `extraWide` and the bound `wideBoundReal` take the
+number of lanes as an argument, so the statements would need no new general theorem. They are
+left out on purpose: the hypothesis is proved at no key, its only support is numerical evidence
+at `2 ^ 15` words and 8 lanes, and whether the same patterns are the right ones at 16 lanes was
+not examined. A theorem under it here would suggest a number with nothing behind it.
 
 ## What stays a hypothesis
 

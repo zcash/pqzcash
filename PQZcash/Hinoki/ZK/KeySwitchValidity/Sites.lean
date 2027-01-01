@@ -72,7 +72,7 @@ def keySwitchValidityBits (i : ℕ) : ℕ := keySwitchValidityBitsList.getD i 0
 
 /-- A search of the opening of the key switch validity has at most 18 bits. -/
 theorem keySwitchValidityBits_le (i : ℕ) : keySwitchValidityBits i ≤ 18 :=
-  getD_le_of_forall (by decide) i
+  getD_le_of_forall (by decide +kernel) i
 
 end Recovery
 
@@ -93,9 +93,10 @@ theorem keySwitchValidity_squeezes (n : ℕ) :
       (stage₂ Geometry.keySwitchValidity 64).sum = 66 ∧
       (stage₃ Geometry.keySwitchValidity 64 64).sum = 136 ∧
       ∀ g, groupWidth Geometry.keySwitchValidity 64 64 g ≤ 64 := by
-  refine ⟨?_, by decide, by decide, groupWidth_le_of le_rfl (by decide)⟩
+  refine ⟨?_, by decide +kernel, by decide +kernel,
+    groupWidth_le_of le_rfl (by decide +kernel)⟩
   rw [stage₁_sum]
-  exact congrArg (n + ·) (by decide)
+  exact congrArg (n + ·) (by decide +kernel)
 
 /-- The cap of the positions of level 0 at the key switch validity: `37` positions among
 `2 ^ 19` and a cap of `64` squeezes. The bound is not tight. -/
