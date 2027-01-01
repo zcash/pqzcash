@@ -18,6 +18,9 @@ public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
 public import PQZcash.Hinoki.ZK.ReadName
 public import PQZcash.Hinoki.ZK.RelationTablesPlain
+public import PQZcash.Hinoki.ZK.PallasSpecRounds
+public import PQZcash.Hinoki.ZK.PallasSpecCoeffs
+public import PQZcash.Hinoki.ZK.PallasSpecWeights
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
@@ -1054,10 +1057,10 @@ assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_named
 -- the batch as it is.
 -- NOT COVERED: that the linear part and the constant of the batch are those of the gate of
 -- the model (`Gate.linear`, `Gate.constant`); the weights (`PallasRun.equality` against
--- `eqWeight`); the round polynomials and the folding of the prover of the specification
--- (`PallasRun.coeffs`, `PallasRun.fold`), which no theorem relates to `sentRound` and
--- `bindLow` of the model; and the Rust prover, whose tables are those of the specification
--- by reading. So this is
+-- `eqWeight`) and the round polynomials and the folding of the prover of the specification
+-- (`PallasRun.coeffs`, `PallasRun.fold`), which the block below relates to the model for
+-- groups in general and no theorem yet for the batch of a record; and the Rust prover,
+-- whose tables are those of the specification by reading. So this is
 -- one piece of the content of the messages in `Matches` at key switch, and `Matches` is
 -- still proved for no byte prover. The specification has no prover function (its
 -- `PallasRun.rounds` compares a recorded run with a recomputation and reads the challenges
@@ -1090,6 +1093,85 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.groups_entry
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.bitRowsOk_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.table_readGates_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraTablesFromSpec_of_plain
+-- The arithmetic of the specification's gate sumcheck against the model's, for every ring in
+-- which the modulus of the specification is zero and with no relation or key
+-- (`ZK/PallasSpecRounds.lean`, `ZK/PallasSpecCoeffs.lean`, `ZK/PallasSpecWeights.lean`).
+-- `fold_cast`: an entry of `PallasRun.fold`, cast, is `bindLow` of the casts.
+-- `entry_foldAll`, `entry_foldAll_zero`: after the challenges so far the entries are
+-- `bindAll`, and row 0 is `tableAt`. `coeffs_sentRound`: message `k` of `PallasRun.coeffs`,
+-- cast, is message `k` of `sentRound` at the degrees of the groups. `equality_cast`,
+-- `weights_eqWeight`: the table of `PallasRun.equality`, cut as `pallasProjection` cuts it, is
+-- `eqWeight` below the cut and below `2 ^ m`.
+-- HYPOTHESES: `GroupOk` (rows of the length of the degree, entries below the modulus;
+-- without it the statements are false), degrees at least one, at most `2 ^ (m + 1)` rows.
+-- STATEMENT-LEVEL: `foldAll` (the groups after a list of challenges: the iteration of
+-- `PallasRun.fold` that the specification has only inside the program `PallasRun.rounds`)
+-- and `entry` (an entry of a group, zero where there is none). The named loops `foldRow`,
+-- `polyStep`, `pairPoly`, `addPoly`, `groupSums`, `eqStep` and `sentIdx`, `pairCoeff` are
+-- proof-level: `fold_eq`, `coeffs_eq` and `equality_eq` say that the functions of the
+-- specification are these loops.
+-- NOT COVERED: the program `PallasRun.rounds` (that its loop variable is `foldAll` of the
+-- challenges so far is by reading); masks, frames, bytes; the Rust prover.
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.forIn_id_inv
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.range_id_inv
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.forIn_id_push
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.ifPos
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.ifNeg
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.range2_size
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.range1_size
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.mul_cast'
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.minus_cast
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.interp_cast
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.foldRow
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.fold_eq
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getBang
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.rowBang
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getD_of_le
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.foldRow_size
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.foldRow_getD
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.fold_size
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.fold_degree
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.fold_row
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.GroupOk
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.row_of_le
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.GroupOk.fold
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.fold_cast
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.entry
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.foldAll
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.foldAll_degrees
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.foldAll_ok
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.foldAll_degree_mem
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.foldAll_rows
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.entry_map_fold
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.entry_foldAll
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.entry_foldAll_zero
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.polyStep
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.pairPoly
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.addPoly
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.groupSums
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.coeffs_eq
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getD_set
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getD_modify
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getD_push0
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.polyStep_spec
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.pairPoly_spec
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.list_id_inv
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.addPoly_spec
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.sentIdx
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.pairCoeff
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.groupSums_spec
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.coeffs_cast
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.length_mulLine
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.length_lineCoeffs
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.lineCoeffs_zero
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.coeffs_sentRound
+assert_computable PQZcash.Hinoki.ZK.PallasSpec.eqStep
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.equality_eq
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.mul_lt
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getD_push
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.eqStep_spec
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.equality_cast
+assert_axioms PQZcash.Hinoki.ZK.PallasSpec.weights_eqWeight
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,

@@ -149,6 +149,9 @@ public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
 public import PQZcash.Hinoki.ZK.RelationTablesPlain
+public import PQZcash.Hinoki.ZK.PallasSpecRounds
+public import PQZcash.Hinoki.ZK.PallasSpecCoeffs
+public import PQZcash.Hinoki.ZK.PallasSpecWeights
 public import PQZcash.Hinoki.ZK.RelationKey
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.SharedOracle
