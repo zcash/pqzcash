@@ -7745,7 +7745,10 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksFirstUpper_layout
 -- the placement, the profile and the pad addresses: from `OpeningNumbers` with the number `d`
 -- (a proposition on natural numbers and the geometry; seven values, with the numerals of the
 -- proofs of the pinned endpoints), sites sized at `upperCnt`, and the facts on the compiled
--- circuit, the two games are within `1 / 2 ^ d`. `StepSites.ofProfileUpper_sized` carries the
+-- circuit, the two games are within `1 / 2 ^ d`. The endpoint of the key switch authorization
+-- above is NOT an instance of it: it has its own three statements, and the seventh value,
+-- `keySwitch_openingNumbers`, is used by no statement; it shows that the generic statement
+-- applies at that key with the same number. `StepSites.ofProfileUpper_sized` carries the
 -- pinned sizes of the sites to the table `labelSitesUpper` for every profile, so no site list
 -- is evaluated again. The six instances name their count of samples as a numeral:
 -- IronwoodJoinSplit with two inputs `701` (pinned `716`), OrchardRecovery `717` (`732`),

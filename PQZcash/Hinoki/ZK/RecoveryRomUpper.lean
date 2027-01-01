@@ -40,16 +40,17 @@ blocks of this decoder: the first stage has one block fewer for each round of th
 
 ## What is not claimed
 
-The first two are endpoints of the table model, where `TableFacts` is a hypothesis at the
-laws of this decoder; the third has the Pallas side modelled at the Recovery key, in the order
-with the message at the `coin` step. The corollaries for the other keys, the profiles, the
-layouts of chains built from the sites of the Rust and the composed statements are stated for
-`rustDecoder` and are not restated here; `KeyRomFirstUpper.lean` states the profile of the
-key switch at this decoder. The prover is the designed one with
-the placement S, not the prover of the Rust: `MatchesPublication` is not proved, and is false
-for the model until the other differences that `notes/message-before-search.md` lists are
-removed. The view is success-only, and nothing is said about soundness.
-`notes/gate-round-challenge.md` says which statements have this reading and which do not.
+The first two are endpoints of the table model, where `TableFacts` is a hypothesis at the laws
+of this decoder; the third has the Pallas side modelled at the Recovery key, in the order with
+the message at the `coin` step. The corollaries for the other keys, the profiles, the layouts of
+chains built from the sites of the Rust and the composed statements are stated for `rustDecoder`
+and are not restated here; `KeyRomFirstUpper.lean` and `KeyRomFirstUpperProfiles.lean` state the
+seven measured profiles at this decoder, as success-only zero knowledge with the message before
+the search. The prover is the designed one with the placement S, not the prover of the Rust:
+`MatchesPublication` is not proved, and is false for the model until the other differences that
+`notes/message-before-search.md` lists are removed. The view is success-only, and nothing is
+said about soundness. `notes/gate-round-challenge.md` says which statements have this reading
+and which do not.
 -/
 
 namespace PQZcash.Hinoki.ZK

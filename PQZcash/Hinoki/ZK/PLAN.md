@@ -466,16 +466,17 @@ exhaustion bounds in the table above are at these geometries.
   layer, and at the seven measured profiles as success-only zero knowledge: the key games and
   the closed form of their distance are proved for any due rounds and any valid layout
   (`Recovery.key_rom_successOnlyAt_chk_finite_security`), and each profile is stated in that
-  order with the short round challenge, by one statement generic in the profile
-  (`Recovery.key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`) and its
-  instances (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`, `1 / 2 ^ 152`;
+  order with the short round challenge: the key switch authorization by its own statements
+  (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`, `1 / 2 ^ 152`), and the
+  other six as instances of one statement generic in the profile
+  (`Recovery.key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`;
   `Recovery.joinSplit2_firstUpper_profile_rom_chk_finite_security` and the five like it,
-  `1 / 2 ^ 149`; each the number of its pinned statement). The proofs of work are proved for any
-  rounds at which the prover sends its message (`due`) and any strings that the transcript
-  absorbs at the first round of a step (a framer). Every other endpoint above is the instance at
-  the gates, where the message follows the search. In the order of the Rust (`firstAt`,
-  `L.atFirst`) the library has the interactive statement with searches, its Fiat–Shamir bound
-  and the endpoint of the table model
+  `1 / 2 ^ 149`). Each number is that of the pinned statement of its profile. The proofs of work
+  are proved for any rounds at which the prover sends its message (`due`) and any strings that
+  the transcript absorbs at the first round of a step (a framer). Every other endpoint above is
+  the instance at the gates, where the message follows the search. In the order of the Rust
+  (`firstAt`, `L.atFirst`) the library has the interactive statement with searches, its
+  Fiat–Shamir bound and the endpoint of the table model
   (`Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security`), all
   success-only. The completeness bounds, the release and the publication endpoints are not
   restated in that order, so this difference too still separates them from the Rust. At key
@@ -504,8 +505,8 @@ exhaustion bounds in the table above are at these geometries.
   key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of captured
   proofs of KS and JS2 (`hinoki-check layout`, a report that accepts and rejects nothing). The
   comparison is of kinds and lengths, and of bytes for the first root and the context. In the
-  order of the Rust and with the second decoder, which for KS is the layout of its endpoint
-  in that order (`ksFirstUpper_layout`) and for JS2 a layout that no endpoint names yet,
+  order of the Rust and with the second decoder, which is the layout of the endpoint of each
+  circuit in that order (`ksFirstUpper_layout`, `js2FirstUpper_layout`),
   every fixed string and sample of the model outside the first opening is matched in order by
   an event of the run of the same kind and length: 1185 events for KS and 1290 for JS2. A
   further 763 and 984 events are strings in places that the theorems leave free (headers and

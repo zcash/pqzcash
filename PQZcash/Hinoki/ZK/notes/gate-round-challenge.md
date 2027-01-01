@@ -89,15 +89,14 @@ samples for `716`, and the key switch authorization `603` for `614`
 (`Recovery.joinSplit2_upper_nRounds`, `Recovery.keySwitchKey_upper_nRounds`, and one theorem
 for each other profile).
 
-A fourth statement ends at a profile. The key games, their two inputs and the closed form of
+Seven more statements end at a profile. The key games, their two inputs and the closed form of
 their distance are proved for any codes of the decoder (`RustDecoder.codedDecoder`;
 `upperDecoder` is the case `upperCnt`, `upperDec`), so the zero-knowledge statement at a key
-holds for any codes, with the same bound
-([KeyOpeningRomPlain](../KeyOpeningRomPlain.lean), `key_rom_successOnlyAt_chk_finite_security`).
-It is parametric, not free of the decoder: the facts on the table model are a hypothesis at
-the laws of the decoder with these codes, and only the form with the check of a `PublicCheck`
-is stated. The seven measured profiles are stated at `upperDecoder`, with the message before
-the search: the key switch authorization
+holds for any codes, with the same bound ([KeyOpeningRomPlain](../KeyOpeningRomPlain.lean),
+`key_rom_successOnlyAt_chk_finite_security`). It is parametric, not free of the decoder: the
+facts on the table model are a hypothesis at the laws of the decoder with these codes, and only
+the form with the check of a `PublicCheck` is stated. The seven measured profiles are stated at
+`upperDecoder`, with the message before the search: the key switch authorization
 (`keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
 [KeyRomFirstUpper](../KeyRomFirstUpper.lean)), within `1 / 2 ^ 152`, for a step list of `603`
 samples where the pinned one has `614`; and the other six
@@ -106,8 +105,9 @@ instances of one statement generic in the profile
 (`key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`). Each number is that of
 the pinned statement of its profile. The counts of samples are `701` for `716`
 (IronwoodJoinSplit with two inputs), `717` for `732` (OrchardRecovery), `703` for `720`
-(SaplingRecovery), `747` for `764` (IronwoodJoinSplit with five inputs) and `751` for `768`
-(the key switch validity and the Orchard key switch).
+(SaplingRecovery), `747` for `764` (IronwoodJoinSplit with five inputs) and `751` for `768` (the
+key switch validity and the Orchard key switch). The statement of the key switch authorization
+is not an instance of the generic one; it is proved by its own statements.
 
 So ten statements at `upperDecoder` end at a named model or profile: the table model in both
 orders of message and search, the Recovery key with the Pallas side modelled, and the seven

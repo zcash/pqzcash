@@ -12,7 +12,8 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 a number at the key switch. This file carries it to a number at the other six measured
 profiles, and does so once: the statement is generic in the geometry, the placement, the
 profile and the pad addresses, and what is particular to a key or to a profile is a short
-lemma.
+lemma. The endpoint of the key switch authorization is not an instance of it: it is proved in
+`KeyRomFirstUpper.lean` by its own three statements, which were written first.
 
 ## Results
 
@@ -72,9 +73,10 @@ The list of `KeyRomFirstUpper.lean` holds at every profile here, and:
   validity and the Orchard key switch are stated for the pruned check, which is the instance
   `PublicCheck.pruned`.
 * The site lists `joinSplit2UpperSites` and the five like it are tables of the model.
-  `LayoutReplay.lean` compares the layouts of the key switch and of IronwoodJoinSplit with two
-  inputs with captures of the Rust, by kinds and lengths; the other four are compared with
-  nothing.
+  `LayoutReplay.lean` evaluates the layouts of the key switch and of IronwoodJoinSplit with two
+  inputs, and the checker (`hinoki-check layout`) compares them with captures of the Rust, by
+  kinds and lengths. Of the six site lists here only that of IronwoodJoinSplit with two inputs
+  is compared; the other five are compared with nothing.
 * The facts on the compiled circuits are hypotheses, proved for no circuit of Hinoki.
 -/
 
@@ -305,7 +307,12 @@ opening, for a step list with at most `300` searches of the compact proof and `3
 circuit transcript. An attempt reads at most `33097210` blocks for at most `2 ^ 16` samples of
 the header reading and the step list (`keySwitch_keyBlocks`), and the number is `1 / 2 ^ 152`.
 These are the numerals of the proofs of the pinned endpoints at this opening; nothing is
-measured again. -/
+measured again.
+
+No statement uses this value. It shows that the generic statement
+`key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security` applies at the key switch
+with the number of `keySwitchKey_firstUpper_profile_rom_chk_finite_security`, which is proved
+by its own statements in `KeyRomFirstUpper.lean`. -/
 theorem keySwitch_openingNumbers :
     OpeningNumbers Geometry.keySwitch keySwitchS 128 13 13 128 128 128 keySwitchBits 300 34 33097210
       152 where

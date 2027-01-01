@@ -76,14 +76,15 @@ Above the table model, the key layer is proved for any due rounds and any valid 
 plain random-oracle theorem of Recovery, the key games with their two inputs, and the closed
 form of their distance (`Recovery.key_rom_successOnlyAt_chk_finite_security`,
 [KeyOpeningRomPlain](../KeyOpeningRomPlain.lean)). The seven measured profiles are stated in the
-order of the Rust, at `firstAt` and the layout `keyFirstChains`, with the short round
-challenge of the Pallas gate: the key switch authorization
+order of the Rust, at `firstAt` and the layout `keyFirstChains`, with the short round challenge
+of the Pallas gate: the key switch authorization
 (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
 [KeyRomFirstUpper](../KeyRomFirstUpper.lean), `1 / 2 ^ 152`) and the other six
 (`Recovery.joinSplit2_firstUpper_profile_rom_chk_finite_security` and the five like it,
-[KeyRomFirstUpperProfiles](../KeyRomFirstUpperProfiles.lean), `1 / 2 ^ 149`), all instances of
-one statement generic in the geometry and the profile. Each number is that of the pinned
-statement of its profile. These are success-only zero knowledge with the check of a
+[KeyRomFirstUpperProfiles](../KeyRomFirstUpperProfiles.lean), `1 / 2 ^ 149`). The six are
+instances of one statement generic in the geometry and the profile; the key switch authorization
+is proved by its own statements, written before the generic one. Each number is that of the
+pinned statement of its profile. These are success-only zero knowledge with the check of a
 `PublicCheck`. The order is moved no further: not to completeness, the release or the
 publication statements.
 
