@@ -235,8 +235,11 @@ state `3` and the weight `modelOnlyCost` otherwise. -/
 def moves (ts : Array Token) (es : Array Event) (c i j : Nat) : List (Op × Nat × Nat × Nat × Nat) :=
   let m := ts.size
   let n := es.size
-  let t := ts[i]!
-  let e := es[j]!
+  -- Past the ends these are the default token and event, read by no branch below: every use
+  -- of `t` is behind `i < m` and every use of `e` behind `j < n`. A read with `!` here printed
+  -- a panic line for each state at an end.
+  let t := ts.getD i default
+  let e := es.getD j default
   let run := if j < n then [(Op.runOnly j, e.cost, c, i, j + 1)] else []
   let tok :=
     if i < m then
