@@ -243,8 +243,10 @@ the checker fixes: the equality weights of a fixed point with its first coordina
 mix, which is the form the gate `gateExtra` has, and weights and a mix of no such form. It
 accepts when the field check of the specification accepts the run and no factor differs.
 
-This evaluates the conclusion of the open proposition `RelationModel.ExtraTablesFromSpec` on
-one run; it is not a proof of it. The weights are not those of the transcript of the run.
+This evaluates the conclusion of the proposition `RelationModel.ExtraTablesFromSpec` on one
+run; it is not a proof of it. The proposition is open for a record with bit products or
+selections and proved for the others (`RelationModel.extraTablesFromSpec_of_plain`). The
+weights are not those of the transcript of the run.
 Before that it checks that the bundle is the pinned key (`pinnedKey`) and that the run names
 the digest of that key; with `pinned = false` it checks neither. -/
 private def tables (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 := do

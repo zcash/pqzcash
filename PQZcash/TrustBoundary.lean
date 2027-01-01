@@ -16,6 +16,7 @@ public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
 public import PQZcash.Hinoki.ZK.ReadName
+public import PQZcash.Hinoki.ZK.RelationTablesPlain
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
@@ -896,12 +897,14 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
 -- two join-split `_of_satisfies` bounds further down; their model prover computes with its
 -- tables. `WF` is evaluated by `hinoki-check relation` on a key capture and proved for the
 -- sections of no key. The results go one way: no converse of the gate sum is stated.
--- NOT PROVED, AND OPEN: that the tables the prover of the specification builds
+-- OPEN FOR A RECORD WITH BIT PRODUCTS OR SELECTIONS (so at JS2), proved for the others
+-- (block "The tables of the prover of the specification, for a record with no optional
+-- rows" below): that the tables the prover of the specification builds
 -- (`PallasRun.readGates`, `PallasRun.readExtra`) are `Gate.table` of `gateOfExtra`.
 -- `ExtraTablesFromSpec` states it as a proposition, for the record that
 -- `Spec.checkRelation` returns for the sections (so one that passes `WF`) when the four
 -- tests `Relation.bitRowsOk`, `Relation.extraBits`, `Relation.subsetsOk` and
--- `Relation.unitOk` return `true`; nothing uses it. It covers the rows of the products, the
+-- `Relation.unitOk` return `true`; no bound uses it. It covers the rows of the products, the
 -- rows of the optional section and the order of the rows. It is about the readers of the
 -- specification, not about the Rust prover: that the Rust prover builds the tables of the
 -- specification is by reading and is stated by no proposition. Of the tests only
@@ -1024,6 +1027,53 @@ assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readFields
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readSide
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readOptional
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_named
+-- The tables of the prover of the specification, for a record with no optional rows
+-- (`ZK/RelationTablesPlain.lean`). `table_readGates_of_plain`: for the record `R` that
+-- `Spec.checkRelation` returns, with no bit product and no selection (`Relation.plain`), if
+-- `PallasRun.readGates` and then `PallasRun.readExtra` return a batch on the sections, every
+-- entry of the groups of the batch is, in the Pallas base field, the entry of `Gate.table`
+-- of `gateOf R` at the same indices on the slot integers of the grid.
+-- `extraTablesFromSpec_of_plain` is that as `ExtraTablesFromSpec c s e R` for every plain
+-- `R`; for a record with bit products or selections the proposition stays open. The record
+-- of the pinned key switch authorization key is plain (evaluated by `hinoki-check relation`,
+-- proved for the sections of no key); that of the join-split key is not.
+-- The proof runs the reader of the prover and the storing reader `Relation.readFields` from
+-- one cursor (`readGates_pair`; the names of the sections differ, `ReadName.lean` above):
+-- the prover closes a group when the number of factors changes, and `GroupsOf` says that
+-- its groups are the runs of `Relation.runs` (`List.splitBy`). STATEMENT-LEVEL for
+-- `readGates_pair` only: `rowOf`, `groupOf` (the row of a product and the group of a run as
+-- functions of the coefficients, the slot values and the weights). The two headline
+-- statements mention only definitions that were statement-level before.
+-- NOT COVERED: the linear part and the constant of the batch (`Batch.lin`,
+-- `Batch.constant`); the weights (`PallasRun.equality` against `eqWeight`); the round
+-- polynomials and the folding of the prover of the specification (`PallasRun.coeffs`,
+-- `PallasRun.fold`), which no theorem relates to `sentRound` and `bindLow` of the model;
+-- and the Rust prover, whose tables are those of the specification by reading. So this is
+-- one piece of the content of the messages in `Matches` at key switch, and `Matches` is
+-- still proved for no byte prover. The specification has no prover function (its
+-- `PallasRun.rounds` compares a recorded run with a recomputation and reads the challenges
+-- from the record), so `Matches` cannot be stated for "the prover of the specification" as
+-- things are (`Hinoki/ZK/notes/relation-ast.md`, §9).
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.splitBy_concat_false
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.splitBy_concat_true
+assert_computable PQZcash.Hinoki.ZK.RelationModel.rowOf
+assert_computable PQZcash.Hinoki.ZK.RelationModel.groupOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.getBang_eq_getD
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.row_pair
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.GroupsOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.groupOf_singleton
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.groupOf_concat
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.GroupsOf.push
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readGates_pair
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readExtra_groups_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.mul_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowOf_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.empty_entry
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.default_entry
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.groups_entry
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.bitRowsOk_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.table_readGates_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraTablesFromSpec_of_plain
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
@@ -1161,9 +1211,9 @@ assert_axioms
 -- the coefficients). With `gateExtra` the model prover is the prover with the linear-form
 -- tables, which use every entry of a side of a selection row. The prover of the
 -- specification builds these tables from fewer slots. That it has the same tables is NOT
--- PROVED (`ExtraTablesFromSpec`, block above, a proposition about the readers of the
--- specification), and that the Rust prover builds the tables of the specification is by
--- reading. Both are part of `Matches`.
+-- PROVED for a record with such rows (`ExtraTablesFromSpec`, block above, a proposition
+-- about the readers of the specification), and that the Rust prover builds the tables of
+-- the specification is by reading. Both are part of `Matches`.
 -- What separates them from a statement about the pinned key and the Rust prover: the three
 -- items of the key switch bounds (`hR` is about sections that are parameters; `inst`,
 -- `inputs`, `grid`, `values` are parameters; `Matches`), and at join-split also: the order

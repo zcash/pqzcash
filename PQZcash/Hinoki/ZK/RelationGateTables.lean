@@ -7,7 +7,7 @@ public import PQZcash.Hinoki.Spec.Keygen.RelationGateEval
 @[expose] public section
 
 /-!
-# The tables of the prover and the gate: an evaluator, and an open proposition
+# The tables of the prover and the gate: an evaluator, and a proposition open at JS2
 
 The gate `gateOfExtra` (`RelationGateExtra.lean`) gives the rows of the bit products and of
 the selections as the linear forms of the terminal claim. The prover of the specification
@@ -31,10 +31,13 @@ So the comparison `Relation.tableDiff`, which `hinoki-check tables` runs on a ca
 compares the tables of the prover of the specification with `Gate.table` of `gateOfExtra`.
 The loop of `tableDiff` itself has no theorem.
 
-## Open: the two agree on what the specification accepts
+## Open for a record with optional rows: the two agree on what the specification accepts
 
 `ExtraTablesFromSpec` states that the two agree, for the record of the sections when it
-passes four executable tests. It is NOT PROVED here, and nothing uses it. It is not needed
+passes four executable tests. It is NOT PROVED here. `RelationTablesPlain.lean` proves it
+for the records with no bit product and no selection (`extraTablesFromSpec_of_plain`), which
+is the case of the key switch authorization key; for a record with such rows, which is the
+case of the join-split key, it is open. No bound uses it. It is not needed
 for the zero-knowledge bound of the model, whose prover computes its round polynomials from
 `Gate.table`. It is part of a comparison of the model prover with the bytes of the Rust
 prover (`Matches`).
@@ -156,11 +159,12 @@ end Cast
 /-! ## The open proposition -/
 
 /-- **The tables of the prover of the specification are the tables of the gate, as a
-proposition. OPEN: not proved, and used by nothing.** Let `R` be the record that
-`Spec.checkRelation` returns for the sections at circuit `c`, so `R` is read by `Spec.parse`
-and passes the test `Relation.WF` at the profile and the expected dimensions of `c`, and let
-the four tests `Relation.bitRowsOk`, `Relation.extraBits`, `Relation.subsetsOk` and
-`Relation.unitOk` return `true` on it. Then for every instance, grid
+proposition. OPEN for a record with bit products or selections; proved for the others
+(`extraTablesFromSpec_of_plain`, `RelationTablesPlain.lean`). No bound uses it.** Let `R` be
+the record that `Spec.checkRelation` returns for the sections at circuit `c`, so `R` is read
+by `Spec.parse` and passes the test `Relation.WF` at the profile and the expected dimensions
+of `c`, and let the four tests `Relation.bitRowsOk`, `Relation.extraBits`,
+`Relation.subsetsOk` and `Relation.unitOk` return `true` on it. Then for every instance, grid
 and recorded slot values that the field check accepts, all weights `ws` and every `mix`: if
 `PallasRun.readGates` and then `PallasRun.readExtra` return a batch on the sections, then
 entry `j` of row `i` of group `g` of the batch is, in the Pallas base field, factor `j` of
@@ -189,10 +193,11 @@ reading the Rust and is stated by no proposition.
 `hinoki-check tables` evaluates the conclusion on a run of a capture, with
 `Relation.tableDiff`, whose right-hand side is this table by `table_gateOfExtra_rowValue`:
 on the run of the pinned join-split key and on the run of the pinned key switch key, at two
-choices of the weights, it finds no difference. That is not a proof. The test compares how
-the rows are built from the slots: an altered entry of the selection table makes the field
-check reject while the tables still agree, since both sides read the table from the same
-bytes. -/
+choices of the weights, it finds no difference. That is not a proof; for the record of the
+key switch key, which has no optional rows, the proof is `extraTablesFromSpec_of_plain`.
+The test compares how the rows are built from the slots: an altered entry of the selection
+table makes the field check reject while the tables still agree, since both sides read the
+table from the same bytes. -/
 def ExtraTablesFromSpec (c : Spec.Circuit) (s : Spec.Sections) (e : Spec.Expansion)
     (R : Relation) : Prop :=
   Spec.checkRelation c s e = .ok R → R.bitRowsOk = true → R.extraBits = true →
