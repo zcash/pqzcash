@@ -7335,12 +7335,21 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
 -- order of the Rust (`WorkChainLayout.atFirst`) and with the sites of the second decoder
 -- (`labelSitesUpper`), on a tape of zero blocks, and writes the kinds and lengths of what each
 -- chain hashes. The entries of a stage are those of `crunH` (`trace_fst`, `trace₁_entries`,
--- `trace₂_entries`, `trace₃_entries`). `Layout.report` aligns such a shape with the events of
--- a captured run and counts where they agree and differ; `hinoki-check layout` prints it.
--- THE REPORT IS A MEASUREMENT OF KINDS AND LENGTHS ON ONE CAPTURE. It reads no byte of an
--- absorbed string, it is proved for no capture, and agreement is not `MatchesPublication`.
--- No statement says that the alignment has the least weight, and no mode of the checker that
--- accepts or rejects a capture calls it.
+-- `trace₂_entries`, `trace₃_entries`), and the tokens of a chain are those of what `q₁` and
+-- `q₃E` hash (`chainItems_tok`, `lastItems_tok`). The list of the five chains, the blocks that
+-- each is given and the steps from which a loop is optional are the file's own, with no lemma.
+-- NO KEY ENDPOINT IS STATED AT THE LAYOUT IN THE ORDER OF THE RUST OR AT `labelSitesUpper`.
+-- `Layout.report` aligns such a shape with the events of a captured run and counts where they
+-- agree and differ; `hinoki-check layout` prints it.
+-- THE REPORT IS A MEASUREMENT OF KINDS AND LENGTHS ON THE CAPTURES IT IS RUN ON. It reads the
+-- bytes of an absorbed string for the first root and for the context of a chain alone, it is
+-- proved for no capture, and agreement is not `MatchesPublication`. A string that falls in a
+-- place of the shape is not compared at all. No statement says that the alignment has the
+-- least weight, and no mode of the checker that accepts or rejects a capture calls it.
+-- `+choice`: `openingUnit` has it from `openingEntries` and `plainOpeningEntries`, and passes
+-- it to `chains`, `render` and `shape`. The seven in `Layout` are functions of text: the core
+-- `String.splitOn`, `String.toNat?`, `String.toList` and `String.fromUTF8?` depend on
+-- `Classical.choice` in this toolchain.
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Tok
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Mode
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Item
@@ -7364,10 +7373,15 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.trace₃
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace₁_entries
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace₂_entries
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace₃_entries
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.headerSrc
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.headerEntries
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.headerItems
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.headerItems_tok
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Chain
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.chainItems
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastItems
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.chainItems_tok
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.lastItems_tok
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelOf
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.chains
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelName
@@ -7409,6 +7423,7 @@ assert_computable PQZcash.Hinoki.TraceRefinement.Layout.resizeCost
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Event.cost
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.wild
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.takes
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.valued
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.pair
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.moves
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.cell
@@ -7424,6 +7439,10 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Group
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.addGroup
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.analyse +choice
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.chainLines
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.firstAbsorb
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.lastSample
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.contextOf
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.tagged
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameEvents
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameBytes
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.report +choice

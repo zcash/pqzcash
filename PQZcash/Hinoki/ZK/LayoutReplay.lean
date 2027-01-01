@@ -25,6 +25,9 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   and the sites of a profile: the layout that the endpoints of the keys name. `Instance.layout`
   is that term (`ksPinned_layout`, `js2Pinned_layout`). With `first` it is
   `WorkChainLayout.atFirst` of it, the layout of the order of the Rust (`WorkChainsFirst.lean`).
+  No key endpoint is stated at that layout: the endpoints in the order of the Rust are those
+  of the table model, so the instances `first` and `first-upper` are layouts that no pinned
+  theorem about a key names.
 * The sites are `Recovery.labelSites`, so that `Instance.stepSites` is `StepSites.ofProfile`
   (`stepSites_labelSites`), or `Recovery.labelSitesUpper`, the table with the round challenge
   of the Pallas gate read from 16 bytes (`RustDecoderUpper.lean`). No theorem is stated for a
@@ -58,6 +61,15 @@ it as `wild`. The other entries are fixed by the layout: the two roots, a contex
 (`linkContext`), the nonce of a search in 8 bytes, a sample, and the entries of the first
 opening.
 
+## What is the library's and what is this file's
+
+The layout, the sites, the schedules and the steps of each stage are terms of the library.
+The header of a chain and the order of the parts of the last chain are written here, and
+`chainItems_tok`, `lastItems_tok` say that their tokens are those of what the queries `q₁` and
+`q₃E` hash. Three things are this file's own and have no lemma: the list of the five chains
+and their order (`chains`), the blocks of the tape that each chain of the first stage is given
+(`cut` of the next chain), and the numbers of the step from which a loop is optional.
+
 ## What is not claimed
 
 * The shape is one evaluation. No theorem says that the entries on another tape have the same
@@ -67,8 +79,9 @@ opening.
   have the mode `optional`: a run of the model ends the stage when the positions are found
   (`RustDecoder.stop₂`, `stop₃`), and no statement here says at which step.
 * Agreement of a shape with the events of a capture is agreement of kinds and lengths in
-  order. It says nothing of the bytes, and it is not `MatchesPublication`. A string that the
-  Rust absorbs at a `wild` token need not be a function of what the parameter may read.
+  order. Of the bytes it says something for the tokens with a value source alone, the first
+  root and the contexts, and it is not `MatchesPublication`. What a capture absorbs at a `wild`
+  token is not compared at all, and need not be a function of what the parameter may read.
 * The notes of a token (the step of the step list, its coin codes and the numbers of blocks
   that the decoder reads for them) are text for a reader. They are computed from `kind` and
   from the count of the decoder, and no statement is about them.
@@ -108,6 +121,10 @@ structure Item where
   tok : Tok
   /-- How often it occurs. -/
   mode : Mode
+  /-- The value that the token stands for, if a capture has a source for it: `-` for none,
+  `root` for the first root, `context` for the context that a chain absorbs (`linkContext`).
+  The checker matches such a token by its bytes. -/
+  src : String
   /-- Where the token comes from. -/
   note : String
 
@@ -119,7 +136,7 @@ def tokOf : Transcript.Entry → Tok
   | .sampled o => .sample o.length
 
 /-- One line of a shape file: the kind `W`, `A` or `S`, the number of bytes, the mode `1`, `?`
-or `+`, and the note. -/
+or `+`, the value source, and the note. -/
 def Item.line (it : Item) : String :=
   (match it.tok with
     | .wild => "W 0"
@@ -128,7 +145,7 @@ def Item.line (it : Item) : String :=
   (match it.mode with
     | .once => " 1 "
     | .optional => " ? "
-    | .many => " + ") ++ it.note
+    | .many => " + ") ++ it.src ++ " " ++ it.note
 
 /-! ## The tape -/
 
@@ -195,7 +212,7 @@ from number `opt` on has the mode `optional`. -/
 def items (notes : List String) (opt : ℕ)
     (t : (WState Block × List Transcript.Entry) × List ℕ) : List Item :=
   t.1.2.zipIdx.map fun ej =>
-    ⟨tokOf ej.1, if opt ≤ t.2.getD ej.2 0 then .optional else .once,
+    ⟨tokOf ej.1, if opt ≤ t.2.getD ej.2 0 then .optional else .once, "-",
       notes.getD (t.2.getD ej.2 0) ""⟩
 
 /-- A function of the first components of a list with its indices is a function of the
@@ -255,12 +272,31 @@ theorem trace₂_entries (bs : List Block) : (trace₂ L bs).1.2 = L.steps₂ []
 theorem trace₃_entries (bs : List Block) : (trace₃ L bs).1.2 = steps₃ L [] bs :=
   congrArg Prod.snd (trace_fst _ _ _ _ _ _ _)
 
-/-- The items of what a chain absorbs before its rounds, as the queries `q₁` have it: `pre`,
-the first root and `post`, read off the blocks `bs`. The root is 32 zero bytes. -/
+/-- The value source of an entry of a header. At the parameters of this file the headers of
+`rustWorkChains` are empty strings and contexts (`linkContext`), so an entry that is not a
+place is a context. -/
+def headerSrc (e : Transcript.Entry) : String := if tokOf e = .wild then "-" else "context"
+
+/-- The entries that a chain hashes before its rounds, as the queries `q₁` and `q₃E` have
+them: `pre`, the first root and `post`, read off the blocks `bs`. The root is 32 zero bytes. -/
+def headerEntries (k : Context) (bs : List Block) : List Transcript.Entry :=
+  absorbs (L.pre₁ k [] bs) ++
+    .absorbed (zero : Digest).toList :: absorbs (L.post₁ k [] bs)
+
+/-- The items of what a chain absorbs before its rounds: those of `headerEntries`, with the
+value sources of the root and of the contexts. -/
 def headerItems (k : Context) (bs : List Block) : List Item :=
-  (absorbs (L.pre₁ k [] bs)).map (fun e => ⟨tokOf e, .once, "header before the root (pre)"⟩) ++
-    ⟨tokOf (.absorbed (zero : Digest).toList), .once, "first root"⟩ ::
-      (absorbs (L.post₁ k [] bs)).map fun e => ⟨tokOf e, .once, "header after the root (post)"⟩
+  (absorbs (L.pre₁ k [] bs)).map
+      (fun e => ⟨tokOf e, .once, headerSrc e, "header before the root (pre)"⟩) ++
+    ⟨tokOf (.absorbed (zero : Digest).toList), .once, "root", "first root"⟩ ::
+      (absorbs (L.post₁ k [] bs)).map
+        fun e => ⟨tokOf e, .once, headerSrc e, "header after the root (post)"⟩
+
+/-- The tokens of the items of a header are those of `headerEntries`. -/
+theorem headerItems_tok (k : Context) (bs : List Block) :
+    (headerItems L k bs).map Item.tok = (headerEntries L k bs).map tokOf := by
+  simp only [headerItems, headerEntries, List.map_append, List.map_cons, List.map_map,
+    Function.comp_def]
 
 /-- A chain of a shape: the label of its context and its items. -/
 structure Chain where
@@ -283,10 +319,32 @@ optional. -/
 def lastItems (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
     (E : List Transcript.Entry) (bs₁ bs₂ bs₃ : List Block) : List Item :=
   headerItems L L.last bs₁ ++ items notes₁ L.st₁.steps.length (trace₁ L L.last bs₁) ++
-    ⟨tokOf (.absorbed (zero : Digest).toList), .once, "second root"⟩ ::
+    ⟨tokOf (.absorbed (zero : Digest).toList), .once, "-", "second root"⟩ ::
       (items notes₂ opt₂ (trace₂ L bs₂) ++
-        E.map (fun e => ⟨tokOf e, .many, "first opening, one for each element"⟩) ++
+        E.map (fun e => ⟨tokOf e, .many, "-", "first opening, one or more strings"⟩) ++
           items notes₃ opt₃ (trace₃ L bs₃))
+
+/-- **The tokens of a chain of the first stage are those of what `q₁` hashes**: the header
+`headerEntries`, which is the prefix in `WorkChainLayout.q₁`, and then the steps
+`WorkChainLayout.steps₁` of its rounds, on the blocks before the next chain. Which blocks
+those are (`cut` of the next chain) is the choice of this file, and no lemma is about it. -/
+theorem chainItems_tok (notes : List String) (k next : Context) (bs : List Block) :
+    (chainItems L notes k next bs).map Item.tok =
+      (headerEntries L k (bs.take (L.cut next bs)) ++
+        L.steps₁ k [] (bs.take (L.cut next bs))).map tokOf := by
+  rw [chainItems, List.map_append, List.map_append, headerItems_tok, items_tok, trace₁_entries]
+
+/-- **The tokens of the last chain are those of what `q₃E` hashes**: the header, then
+`WorkChainLayout.tail₃E` with the second root and the entries `E` of the first opening, then
+the steps `steps₃` of the third stage. -/
+theorem lastItems_tok (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
+    (E : List Transcript.Entry) (bs₁ bs₂ bs₃ : List Block) :
+    (lastItems L notes₁ notes₂ notes₃ opt₂ opt₃ E bs₁ bs₂ bs₃).map Item.tok =
+      (headerEntries L L.last bs₁ ++ (L.tail₃E zero E [] bs₁ [] bs₂ ++ steps₃ L [] bs₃)).map
+        tokOf := by
+  simp only [lastItems, WorkChainLayout.tail₃E, List.map_append, List.map_cons, List.map_map,
+    Function.comp_def, headerItems_tok, items_tok, trace₁_entries, trace₂_entries,
+    trace₃_entries, List.append_assoc, List.cons_append]
 
 /-- The label of a context as text, and a marker for a context without a label. -/
 def labelOf (k : Context) : String := k.label.getD "(no label)"
@@ -466,7 +524,7 @@ def render (circuit name : String) : String :=
   I.chains.foldl
     (fun acc c => c.items.foldl (fun a it => a ++ it.line ++ "\n")
       (acc ++ "chain " ++ c.label ++ "\n"))
-    ("hinoki-layout-shape 1\ncircuit " ++ circuit ++ "\ninstance " ++ name ++ "\n")
+    ("hinoki-layout-shape 2\ncircuit " ++ circuit ++ "\ninstance " ++ name ++ "\n")
 
 end Instance
 

@@ -10,10 +10,18 @@ model writes the shape of its transcript layout as a text file
 captured run, aligns each transcript of the run with the tokens of the shape, and reports
 where they agree and where they differ.
 
-The alignment is the one with the least weighted number of differences, so a reported
-difference cannot be removed by assigning the events to the tokens in another way. It compares
-kinds and lengths in order. It does not read the bytes of an event, so agreement is not
-equality of transcripts, and a place accepts strings that the model may have no way to compute.
+The alignment is computed to have the least total weight of differences. Every difference
+that the report counts has a positive weight, so no other assignment of the events to the
+tokens has fewer differences by weight. Which events carry the differences is not unique: in
+a run of equal events, or next to a place, another alignment of the same weight exists. No
+theorem says that `align` finds the least weight.
+
+The comparison is of kinds and lengths in order, with two exceptions that read bytes. A token
+for the first root is matched only to an absorbed string with the bytes of the root, and a
+token for the context of a chain only to one with the bytes of that context (`tagged`). No
+other byte is read, so agreement is not equality of transcripts. A place accepts every list
+of absorbed strings: what falls in a place is not compared at all, neither its lengths nor its
+order, and the model may have no way to compute it.
 
 The report is not a check of the capture: `hinoki-check bundle` does not call it, and the
 model is known to differ from the Rust transcript.
@@ -36,6 +44,10 @@ structure Token where
   /-- `0` if the token occurs once, `1` if it may be absent, `2` if it occurs any number of
   times. -/
   mode : Nat
+  /-- The value that the token stands for, if the run has a source for it: `0` for none, `1`
+  for the first root, `2` for the context that the chain absorbs. A token with a source is
+  matched only to an event with the bytes of that source (`Event.tags`). -/
+  src : Nat
   /-- Where the token comes from in the model. -/
   note : String
   deriving Inhabited
@@ -53,11 +65,11 @@ structure Shape where
   chains : Array ModelChain
   deriving Inhabited
 
-/-- One token line: the kind `A`, `S` or `W`, the size, the mode `1`, `?` or `+`, and the
-note. -/
+/-- One token line: the kind `A`, `S` or `W`, the size, the mode `1`, `?` or `+`, the value
+source `-`, `root` or `context`, and the note. -/
 def parseToken (line : String) : Except String Token := do
   match line.splitOn " " with
-  | k :: n :: m :: note =>
+  | k :: n :: m :: v :: note =>
     let kind ← match k with
       | "A" => pure 0
       | "S" => pure 1
@@ -69,7 +81,12 @@ def parseToken (line : String) : Except String Token := do
       | "?" => pure 1
       | "+" => pure 2
       | _ => throw s!"unknown mode in: {line}"
-    return ⟨kind, size, mode, " ".intercalate note⟩
+    let src ← match v with
+      | "-" => pure 0
+      | "root" => pure 1
+      | "context" => pure 2
+      | _ => throw s!"unknown value source in: {line}"
+    return ⟨kind, size, mode, src, " ".intercalate note⟩
   | _ => throw s!"short line: {line}"
 
 /-- The text after the first word of a line. -/
@@ -78,7 +95,7 @@ def afterWord (line : String) : String := " ".intercalate ((line.splitOn " ").dr
 /-- Read a shape file. -/
 def parseShape (text : String) : Except String Shape := do
   match (text.splitOn "\n").filter (· ≠ "") with
-  | "hinoki-layout-shape 1" :: c :: i :: rest =>
+  | "hinoki-layout-shape 2" :: c :: i :: rest =>
     unless c.startsWith "circuit " && i.startsWith "instance " do
       throw "the shape file has no circuit or no instance"
     let mut chains : Array ModelChain := #[]
@@ -90,7 +107,7 @@ def parseShape (text : String) : Except String Shape := do
         if chains.isEmpty then throw "a token comes before the first chain"
         chains := chains.modify (chains.size - 1) fun ch => { ch with tokens := ch.tokens.push t }
     return ⟨afterWord c, afterWord i, chains⟩
-  | _ => throw "not a shape file of format 1"
+  | _ => throw "not a shape file of format 2"
 
 /-! ## The transcripts of a run -/
 
@@ -102,6 +119,9 @@ structure Event where
   index : Nat
   lo : Nat
   hi : Nat
+  /-- The value sources whose bytes the event has, as a sum: `1` if its bytes are the first
+  root of the run, `2` if they are the context of its chain (`tagged`). -/
+  tags : Nat := 0
   deriving Inhabited
 
 /-- The events of one transcript of a run, with the label of its domain and the number of the
@@ -139,7 +159,7 @@ def runChains (input : ByteArray) : Except String (Array RunChain) := do
     else
       if chains.isEmpty then throw "an event comes before the first domain"
       chains := chains.modify cur fun c =>
-        { c with events := c.events.push ⟨f.tag.toNat, f.size, k, f.payload, f.stop⟩ }
+        { c with events := c.events.push ⟨f.tag.toNat, f.size, k, f.payload, f.stop, 0⟩ }
     k := k + 1
   return chains
 
@@ -189,11 +209,16 @@ token an event of its kind and length. -/
 def Token.takes (t : Token) (e : Event) : Bool :=
   (t.kind == 2 && e.kind == 0) || (t.mode == 2 && t.kind == e.kind && t.size == e.size)
 
+/-- The event has the bytes of the value source of the token, or the token has no source. -/
+def Token.valued (t : Token) (e : Event) : Bool :=
+  t.src == 0 || (e.tags / t.src) % 2 == 1
+
 /-- The weight of matching a token that occurs at most once to an event: `0` for the same kind
 and length, `resizeCost` for two samples of different lengths, and no match otherwise. Two
-absorbed strings of different lengths are not matched. -/
+absorbed strings of different lengths are not matched, and a token with a value source is
+matched only to an event with the bytes of the source. -/
 def Token.pair (t : Token) (e : Event) : Option Nat :=
-  if t.kind == 2 || t.mode == 2 || t.kind != e.kind then none
+  if t.kind == 2 || t.mode == 2 || t.kind != e.kind || !t.valued e then none
   else if t.size == e.size then some 0
   else if t.kind == 1 then some resizeCost
   else none
@@ -203,7 +228,9 @@ its weight and the state after it. Optional tokens are the steps of a loop that 
 leave early, so a run has a prefix of them. The state `c` says where the loop is: `0` open;
 `1` left, and then every optional token up to the next token that is not optional is passed;
 `2` open with a string taken by an optional place, which is allowed only if the optional
-token after the place is matched. -/
+token after the place is matched. The state `3` is for a repeated token: it has taken an
+event. A repeated token stands for one or more strings, so leaving it has no weight in the
+state `3` and the weight `modelOnlyCost` otherwise. -/
 def moves (ts : Array Token) (es : Array Event) (c i j : Nat) : List (Op × Nat × Nat × Nat × Nat) :=
   let m := ts.size
   let n := es.size
@@ -224,15 +251,18 @@ def moves (ts : Array Token) (es : Array Event) (c i j : Nat) : List (Op × Nat 
             | none => []) ++
           (if c == 0 then [(Op.skip i, 0, 1, i + 1, j)] else [])
       else if c == 2 then []
+      else if t.mode == 2 then
+        (if j < n && t.takes e then [(Op.elem i j, 0, 3, i, j + 1)] else []) ++
+        (if c == 3 then [(Op.skip i, 0, 0, i + 1, j)]
+          else [(Op.modelOnly i, modelOnlyCost, 0, i + 1, j)])
       else
         (match if j < n then t.pair e else none with
           | some 0 => [(Op.same i j, 0, 0, i + 1, j + 1)]
           | some w => [(Op.resize i j, w, 0, i + 1, j + 1)]
           | none => []) ++
-        (if t.wild || t.mode == 2 then [(Op.skip i, 0, 0, i + 1, j)] else []) ++
-        (if j < n && t.takes e then
-          [(if t.wild then Op.param i j else Op.elem i j, 0, 0, i, j + 1)] else []) ++
-        (if t.wild || t.mode == 2 then [] else [(Op.modelOnly i, modelOnlyCost, 0, i + 1, j)])
+        (if t.wild then [(Op.skip i, 0, 0, i + 1, j)] else []) ++
+        (if j < n && t.takes e then [(Op.param i j, 0, 0, i, j + 1)] else []) ++
+        (if t.wild then [] else [(Op.modelOnly i, modelOnlyCost, 0, i + 1, j)])
     else []
   tok ++ run
 
@@ -247,12 +277,12 @@ def costs (ts : Array Token) (es : Array Event) : Array Nat := Id.run do
   let m := ts.size
   let n := es.size
   let top := (modelOnlyCost + runSampleCost) * (m + n + 1)
-  let mut E : Array Nat := Array.replicate (3 * (m + 1) * (n + 1)) top
+  let mut E : Array Nat := Array.replicate (4 * (m + 1) * (n + 1)) top
   for a in [:m + 1] do
     let i := m - a
     for b in [:n + 1] do
       let j := n - b
-      for c in [:3] do
+      for c in [:4] do
         if i == m && j == n then
           if c != 2 then E := E.set! (cell m n c i j) 0
         else
@@ -322,6 +352,8 @@ def squeeze (xs : Array String) : String := Id.run do
 structure Tally where
   /-- Events that are a fixed token of the model. -/
   same : Nat := 0
+  /-- Those of them whose token has a value source: the event has the bytes of the source. -/
+  value : Nat := 0
   /-- Events in places of the model. -/
   param : Nat := 0
   /-- Events that are occurrences of repeated tokens. -/
@@ -347,7 +379,7 @@ structure Tally where
 /-- The sums of the counts of two transcripts. The first difference and the stretches of
 agreement are those of the first. -/
 def Tally.add (a b : Tally) : Tally :=
-  ⟨a.same + b.same, a.param + b.param, a.elem + b.elem, a.resize + b.resize,
+  ⟨a.same + b.same, a.value + b.value, a.param + b.param, a.elem + b.elem, a.resize + b.resize,
     a.runOnly + b.runOnly, a.modelOnly + b.modelOnly, a.stretches + b.stretches,
     (a.optional.1 + b.optional.1, a.optional.2 + b.optional.2), a.first, a.lead, a.longest⟩
 
@@ -414,7 +446,10 @@ def analyse (ts : Array Token) (es : Array Event) (ops : Array Op) :
       | .runOnly j => some (s!"run only: {es[j]!.text}", s!"run only: {es[j]!.text}")
       | .modelOnly i =>
         let t := ts[i]!
-        some (s!"model only: {t.text} [{blur t.note}]", s!"model only: {t.text} [{t.note}]")
+        let kind := (if t.mode == 2 then " repeated" else "") ++
+          (if t.src != 0 then " by value" else "")
+        some (s!"model only: {t.text}{kind} [{blur t.note}]",
+          s!"model only: {t.text}{kind} [{t.note}]")
       | .skip i =>
         let t := ts[i]!
         if t.mode == 2 && taken == 0 then
@@ -452,6 +487,7 @@ def analyse (ts : Array Token) (es : Array Event) (ops : Array Op) :
     match op with
     | .same i j =>
       tally := { tally with same := tally.same + 1 }
+      if ts[i]!.src != 0 then tally := { tally with value := tally.value + 1 }
       if ts[i]!.mode == 1 then
         tally := { tally with optional := (tally.optional.1 + 1, tally.optional.2) }
       next := if j + 1 < es.size then es[j + 1]!.index else next + 1
@@ -494,8 +530,9 @@ def chainLines (name : String) (mc : ModelChain) (rc : RunChain)
   let mut out : Array String := #[
     s!"{name}: model \"{mc.label}\", run \"{rc.label}\" at event {rc.start} ({labels})",
     s!"  {rc.events.size} events of the run, {mc.tokens.size} tokens of the model",
-    s!"  agree: {t.same} events are fixed tokens, {t.param} are strings in places, \
-      {t.elem} are elements of the opening",
+    s!"  agree: {t.same} events are fixed tokens ({t.value} matched by value, \
+      {t.same - t.value} by kind and length only), {t.elem} are elements of the opening",
+    s!"  not compared: {t.param} events are strings in places",
     s!"  differ: {t.runOnly} events of the run alone, {t.modelOnly} tokens of the model alone, \
       {t.resize} samples of another length, in {t.stretches} stretches",
     s!"  optional tokens of the model that the run has: {t.optional.1} of {t.optional.2}"]
@@ -510,6 +547,31 @@ def chainLines (name : String) (mc : ModelChain) (rc : RunChain)
     out := out.push s!"  {g.count} x place took: {g.text}"
     out := out.push s!"      first at event {g.event}, in the place of [{g.detail}]"
   return out
+
+/-- The bytes of the first absorbed string of a transcript. In the first transcript of a run
+this is the first root, as `Spec.TranscriptReplay.readBinding` reads it. -/
+def firstAbsorb (input : ByteArray) (rc : RunChain) : Option ByteArray :=
+  (rc.events.find? (·.kind == 0)).map fun e => input.extract e.lo e.hi
+
+/-- The bytes of the last sample of a transcript. -/
+def lastSample (input : ByteArray) (rc : RunChain) : Option ByteArray :=
+  (rc.events.toList.reverse.find? (·.kind == 1)).map fun e => input.extract e.lo e.hi
+
+/-- The transcript of the prover whose last sample is the context that chain `k` absorbs, with
+the chains counted from `0` in the order of the prover. The Rust samples a context of 32 bytes
+at the end of the circuit transcript and hands it to the reduction and to the ring switch, and
+it samples a second one at the end of the ring switch for the opening (`pcs/mod.rs:330`,
+`:646-649` at common `2b8f971e4`). -/
+def contextOf (k : Nat) : Option Nat :=
+  if k == 2 || k == 3 then some 1 else if k == 4 then some 3 else none
+
+/-- The events of a transcript with their value tags: `1` on an absorbed string with the bytes
+`root`, and `2` on one with the bytes `context`. -/
+def tagged (input : ByteArray) (root context : Option ByteArray) (rc : RunChain) : RunChain :=
+  { rc with events := rc.events.map fun e =>
+      let b := input.extract e.lo e.hi
+      { e with tags := (if e.kind == 0 && root == some b then 1 else 0) +
+          (if e.kind == 0 && context == some b then 2 else 0) } }
 
 /-- Two transcripts of a run have the same events: kinds and lengths in order. -/
 def sameEvents (a b : RunChain) : Bool :=
@@ -543,9 +605,12 @@ def report (text : String) (input : ByteArray) : Except String (Array String) :=
   let mut labels := 0
   let mut first : Option Nat := none
   let mut events := 0
+  let root := firstAbsorb input run[0]!
   for k in [:c] do
     let mc := shape.chains[k]!
-    let rc := run[k]!
+    let context := (contextOf k).bind fun q =>
+      if q < run.size then lastSample input run[q]! else none
+    let rc := tagged input root context run[k]!
     let a := analyse mc.tokens rc.events (align mc.tokens rc.events)
     let t := a.1
     out := out ++ chainLines s!"chain {k + 1}" mc rc a
@@ -557,7 +622,7 @@ def report (text : String) (input : ByteArray) : Except String (Array String) :=
   let mut replay := "none"
   let mut replayBytes := "none"
   if c < run.size then
-    let rc := run[c]!
+    let rc := tagged input root none run[c]!
     let mc := shape.chains[0]!
     out := out ++ chainLines "replay of chain 1 inside the last chain" mc rc
       (analyse mc.tokens rc.events (align mc.tokens rc.events))
@@ -581,7 +646,8 @@ def report (text : String) (input : ByteArray) : Except String (Array String) :=
     | some e => toString e
     | none => "none"
   out := out.push s!"LAYOUT circuit={shape.circuit} instance={shape.inst} chains={c} \
-    events={events} fixed={total.same} in_places={total.param} elements={total.elem} \
+    events={events} fixed={total.same} by_value={total.value} \
+    by_length={total.same - total.value} in_places={total.param} elements={total.elem} \
     run_only={total.runOnly} model_only={total.modelOnly} lengths={total.resize} \
     stretches={total.stretches} labels_differ={labels} first_difference={firstText} \
     optional={total.optional.1}/{total.optional.2} replay={replay} \
