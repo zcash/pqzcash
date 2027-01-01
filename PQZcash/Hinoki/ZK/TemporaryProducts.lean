@@ -1,5 +1,6 @@
 module
 
+public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.StepListOpening
 
 @[expose] public section
@@ -52,6 +53,9 @@ coordinates with `k` layers.
 * `opening_successOnly_checked_hvzk_capstone`: with the compact opening of a `KeyOpening` that
   holds the committed words, what the retrying prover publishes has the law of a simulator that
   takes no witness. It is `StepList.opening_successOnly_checked_hvzk_capstone` at this list.
+* `payment2_opening_successOnly_checked_hvzk_capstone` and its sibling for the payment of 5
+  notes: the same at the measured openings of the two payments, with their measured committed
+  words and one layer of 22 rounds. The profile, the model and the replay stay parameters.
 
 ## What is not proved
 
@@ -343,5 +347,100 @@ theorem opening_successOnly_checked_hvzk_capstone
     (kind := kind p rounds) O e hfit F piv u ν' Ob.honest hall hunit part c
 
 end Opening
+
+/-! ## At the openings of the two payments -/
+
+section Payments
+
+open LayoutS Disclosures Interactive CompactS
+
+variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
+  [DecidableEq Fq2] {Stmt Wit HC Hd Why : Type} {OC : Type*} {p : Profile} {ι : Type}
+  [Fintype ι] [DecidableEq ι] {ν : Laws (sorts Fp Fq2) HC} {Satisfies : Stmt → Wit → Prop}
+
+/-- The measured 60,579 committed words of the payment of 2 notes and the region fit the words
+of its opening. The number is measured by a key probe of common `a71b2fe4`. It includes the 51
+mask words of the layer of temporary products. -/
+theorem payment2_fit : 60579 + KeyOpening.payment2.region ≤ KeyOpening.payment2.words := by
+  rw [KeyOpening.payment2_words.1, KeyOpening.payment2_words.2]
+  omega
+
+/-- The measured 97,561 committed words of the payment of 5 notes and the region fit the words
+of its opening. The number is measured by a key probe of common `a71b2fe4`. It includes the 51
+mask words of the layer of temporary products. -/
+theorem payment5_fit : 97561 + KeyOpening.payment5.region ≤ KeyOpening.payment5.words := by
+  rw [KeyOpening.payment5_words.1, KeyOpening.payment5_words.2]
+  omega
+
+/-- **Hiding given the check at the opening of the payment of 2 notes, with its layer of
+temporary products.** `opening_successOnly_checked_hvzk_capstone` at the opening
+`KeyOpening.payment2`, with 60,579 committed words and one layer of 22 rounds. The geometry, the
+committed words and the rounds are measured and copied. The profile `p`, the model `M` and the
+replay `R` are parameters.
+
+Named assumptions: `Ob`, `hunit` and `hall`, as there. It is not a statement about a payment
+proof: `Ob` and `hunit` are proved for no model, and the list is the Rust's order by a reading.
+It has no room condition and does not say how often the check passes. The Rust does not run
+this check, and coverage without a check is open at this placement, which has block-pad
+blocks. -/
+theorem payment2_opening_successOnly_checked_hvzk_capstone
+    {M : ProverModel (sorts Fp Fq2) (kind p [22]) Stmt Wit Hd
+      (Fin KeyOpening.payment2.G.pins → F128) (ι → F128)}
+    {R : Replay (sorts Fp Fq2) (kind p [22]) Stmt HC Hd
+      (Fin KeyOpening.payment2.G.pins → F128) Why (ι → F128)}
+    {Part : StepList.FinalPub (sorts Fp Fq2) (kind p [22]) Stmt Hd KeyOpening.payment2.G OC →
+      Type*}
+    (e : ι ≃ Fin 60579) (F : Frame F128 KeyOpening.payment2.G Hd OC)
+    (piv : Fin KeyOpening.payment2.G.pins → KeyOpening.payment2.S.PadIdx) (u : ι) (ν' : PMF OC)
+    (Ob : Obligations M R ν Satisfies)
+    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
+    (hunit : ∀ x hd h pub,
+      (publicGame R (schedule p [22])).SimReachable (tapes ν (schedule p [22])) x hd h pub →
+        R.query pub (Pi.single u 1) = 1)
+    (part : ∀ (_ : Hd) (_ : Fin KeyOpening.payment2.G.pins → F128)
+      (pub : StepList.FinalPub (sorts Fp Fq2) (kind p [22]) Stmt Hd KeyOpening.payment2.G OC),
+        (Fin KeyOpening.payment2.G.laterCount → F128) → Part pub) (c : ℕ) :
+    PerfectHVZK Satisfies
+      (StepList.publishedLaw (schedule p [22]) M R (tapes ν (schedule p [22]))
+        (KeyOpening.payment2.dataOf e payment2_fit) F piv u ν'
+        (checkOf (KeyOpening.payment2.dataOf e payment2_fit) F R.query) part c)
+      (StepList.retrySimulator (schedule p [22]) R ν
+        (KeyOpening.payment2.dataOf e payment2_fit) F piv u ν'
+        (checkOf (KeyOpening.payment2.dataOf e payment2_fit) F R.query) c) :=
+  opening_successOnly_checked_hvzk_capstone KeyOpening.payment2 e payment2_fit F piv u ν' Ob
+    hall hunit part c
+
+/-- **Hiding given the check at the opening of the payment of 5 notes, with its layer of
+temporary products.** `opening_successOnly_checked_hvzk_capstone` at the opening
+`KeyOpening.payment5`, with 97,561 committed words and one layer of 22 rounds. The limits are
+those of `payment2_opening_successOnly_checked_hvzk_capstone`. -/
+theorem payment5_opening_successOnly_checked_hvzk_capstone
+    {M : ProverModel (sorts Fp Fq2) (kind p [22]) Stmt Wit Hd
+      (Fin KeyOpening.payment5.G.pins → F128) (ι → F128)}
+    {R : Replay (sorts Fp Fq2) (kind p [22]) Stmt HC Hd
+      (Fin KeyOpening.payment5.G.pins → F128) Why (ι → F128)}
+    {Part : StepList.FinalPub (sorts Fp Fq2) (kind p [22]) Stmt Hd KeyOpening.payment5.G OC →
+      Type*}
+    (e : ι ≃ Fin 97561) (F : Frame F128 KeyOpening.payment5.G Hd OC)
+    (piv : Fin KeyOpening.payment5.G.pins → KeyOpening.payment5.S.PadIdx) (u : ι) (ν' : PMF OC)
+    (Ob : Obligations M R ν Satisfies)
+    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
+    (hunit : ∀ x hd h pub,
+      (publicGame R (schedule p [22])).SimReachable (tapes ν (schedule p [22])) x hd h pub →
+        R.query pub (Pi.single u 1) = 1)
+    (part : ∀ (_ : Hd) (_ : Fin KeyOpening.payment5.G.pins → F128)
+      (pub : StepList.FinalPub (sorts Fp Fq2) (kind p [22]) Stmt Hd KeyOpening.payment5.G OC),
+        (Fin KeyOpening.payment5.G.laterCount → F128) → Part pub) (c : ℕ) :
+    PerfectHVZK Satisfies
+      (StepList.publishedLaw (schedule p [22]) M R (tapes ν (schedule p [22]))
+        (KeyOpening.payment5.dataOf e payment5_fit) F piv u ν'
+        (checkOf (KeyOpening.payment5.dataOf e payment5_fit) F R.query) part c)
+      (StepList.retrySimulator (schedule p [22]) R ν
+        (KeyOpening.payment5.dataOf e payment5_fit) F piv u ν'
+        (checkOf (KeyOpening.payment5.dataOf e payment5_fit) F R.query) c) :=
+  opening_successOnly_checked_hvzk_capstone KeyOpening.payment5 e payment5_fit F piv u ν' Ob
+    hall hunit part c
+
+end Payments
 
 end PQZcash.Hinoki.ZK.Temporary

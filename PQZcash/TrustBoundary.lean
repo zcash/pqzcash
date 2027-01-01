@@ -735,6 +735,9 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_pad_coun
 -- keys of common `a71b2fe4` use (one layer of 22 rounds each, measured). Its order and kinds are
 -- read from the Rust. `Temporary.Obligations` (with the final claim) and `hunit` are proved for
 -- no model: there is no replay and no prover model with layers, and no game at a payment key.
+-- The two `payment…_capstone` theorems are the join at the measured openings and committed words
+-- of the payments, with the profile, the model and the replay as parameters. They are hiding
+-- given a check that the Rust does not run, and say nothing about how often it passes.
 -- `TemporaryTable.lean` is algebra of clear values and of the verifier's forms for one level
 -- (`TempLevel.layer`, `level_masked`) and for all levels (`projection_all`). It is composed along
 -- no run.
@@ -810,6 +813,10 @@ assert_axioms PQZcash.Hinoki.ZK.Temporary.extraWords_nil
 assert_axioms PQZcash.Hinoki.ZK.Temporary.Obligations.honest
 assert_axioms PQZcash.Hinoki.ZK.Temporary.simulated
 assert_axioms PQZcash.Hinoki.ZK.Temporary.opening_successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Temporary.payment2_fit
+assert_axioms PQZcash.Hinoki.ZK.Temporary.payment5_fit
+assert_axioms PQZcash.Hinoki.ZK.Temporary.payment2_opening_successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Temporary.payment5_opening_successOnly_checked_hvzk_capstone
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
