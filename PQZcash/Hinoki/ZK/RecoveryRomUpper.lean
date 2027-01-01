@@ -26,6 +26,8 @@ reads that challenge from 16 bytes as the Rust does for a round of degree at mos
 * `Recovery.recovery_key_pallas_rom_full_work_upper_run_successOnly_finite_security`: the
   endpoint at the Recovery key with the Pallas side modelled, at `upperDecoder`. There
   `TableFacts` is a theorem, for the laws of any decoder.
+* `RustDecoder.upperDecoder_stepStop_card_prob_le`: the step list stops with probability at
+  most `stepStopBound p` at `upperDecoder`, the closed form of `rustDecoder_stepStop_prob_le`.
 * `Recovery.keyProfiles_degree_le`: the profiles of the keys have a round of the gate of degree
   at most `256`, the bound of the Rust for the challenge of 16 bytes.
 * `Recovery.joinSplit2_upper_nRounds` and the seven like it: the numbers of samples of the
@@ -411,14 +413,27 @@ modelled and the round challenge of the Pallas gate read from 16 bytes.**
 `RustDecoder.upperDecoder`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃` and the stop
 rules `stop₂`, `stop₃`. It is
 `recovery_key_pallas_rom_full_work_rust_run_successOnly_finite_security` with one decoder for
-the other, and with the same named assumptions. No hypothesis is about a reachable state: the
-facts of the table model are theorems of the model of the Pallas side for the laws of any
+the other. No hypothesis is about a reachable state, and none is on the shape of the queries:
+the facts of the table model are theorems of the model of the Pallas side for the laws of any
 decoder, so they hold for a challenge that takes `2 ^ 126` values as for one of 64 bytes.
+
+Named assumptions, those of the statement at `rustDecoder`.
+
+* The basis, the packing and numbers by reading: `D`, `hpk`, `hpacking`, `hend`, `Ft`.
+* The field and the limbs of the relation: `hm`, `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`.
+* The circuit and the relation: `hshape`, `hgates`, `hrel`, `hw`.
+* The transcript, the header, the encodings and the size of a wide challenge: `hL`, `hN₁`,
+  `hN₂`, `hN₃`, `hall`, `hq`, `hser`, `hserO`, `hk`, and the budgets `hpre`, `hpost`. `hN₁` is
+  at the number of samples of this decoder.
+
+The geometry `G`, the placement `S`, the data layout `DL`, the pivots, the header reading `R`,
+the reading `fq2`, the layout `L` with its schedules, and `J₁`, `J₂`, `J₃` are parameters: no
+hypothesis asks that a passing attempt exists for them, and no schedule is claimed to be that
+of the Rust. It is not shown that `hgates` and `hrel` hold for a circuit of Hinoki.
 
 The message of the prover is absorbed at the `coin` step here; the order of the Rust is in
 `recovery_model_rom_atFirst_work_upper_run_successOnly_finite_security`, for a table model.
-The geometry, the placement, the layouts and `J₁`, `J₂`, `J₃` are parameters, and no schedule
-is claimed to be that of the Rust. The differences from the Rust and the scope are those of
+The differences from the Rust and the scope are those of
 `recovery_pallas_rom_full_work_run_successOnly_finite_security` and of the module docstring of
 `RecoveryRomFullWork.lean`; nothing is said about soundness. -/
 theorem recovery_key_pallas_rom_full_work_upper_run_successOnly_finite_security
@@ -495,5 +510,48 @@ theorem recovery_key_pallas_rom_full_work_upper_run_successOnly_finite_security
 end KeyUpper
 
 end Recovery
+
+/-! ## The stops of the step list, in closed form -/
+
+namespace RustDecoder
+
+open PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS Recovery Checks Sampling
+
+section Stops
+
+variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
+  [DecidableEq Fq2] {Stmt HC Hd Why : Type} {header : Stmt → HC → Hd} {G : Geometry}
+  {S : Placement G} (R : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2) (β : ℕ → F128)
+  (k : ℕ) [NeZero k] (h₁ h₂ K₀ K₁ : ℕ) (hq₀ : G.queries₀ ≤ 2 ^ h₁)
+  (hq₁ : G.queries₁ ≤ 2 ^ h₂) {p : Profile}
+  {P : Compiled p Fp Fq2 Stmt Hd (Fin G.pins → F128)}
+  (D : LayoutS.DataLayout S (DataIdx p P.witnessWords)) (piv : Fin G.pins → S.PadIdx)
+
+local notation "𝒰" => upperDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+
+/-- **With the round challenge of the gate read from 16 bytes, the step list of one attempt of
+the designed prover stops with probability at most `stepStopBound p`, for every profile.** It
+is `rustDecoder_stepStop_prob_le` at `upperDecoder`, with the same bound: the number of
+sacrifices with a Pallas challenge times `1 / 2 ^ 128 + 1 / 2 ^ 258`, plus the number of
+sacrifices with a challenge of `F128` times `1 / 2 ^ 128`. The Pallas term is for a challenge
+of 64 bytes, which the sacrifices keep; a round of the gate has no stop rule. Conditions: `Fp`
+has characteristic `q` and `q` elements, with `2 ^ 128 ≤ q ≤ 2 ^ 256`. This is completeness of
+the retry policy of the designed prover, and it is the only bound on the failure of an attempt
+that is stated at this decoder. -/
+theorem upperDecoder_stepStop_card_prob_le (q : ℕ) [NeZero q] [CharP Fp q]
+    (hK : Fintype.card Fp = q) (hlo : 2 ^ 128 ≤ q) (hhi : q ≤ 2 ^ 256) (x : Stmt) :
+    stepStopProb (replay (Why := Why) P header) (𝒰).laws D (𝒰).frame piv
+        (uniform (Fin G.groups → Fin k → Block)) ((𝒰).good (Why := Why) D) x ≤
+      stepStopBound p := by
+  refine (upperDecoder_stepStop_prob_le (Why := Why) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ D piv
+    x).trans ?_
+  rw [rustDecoder_f128Zero, rustDecoder_pallasZero]
+  unfold stepStopBound
+  gcongr
+  exact castLaw_zero_le_of_card q hK hlo hhi
+
+end Stops
+
+end RustDecoder
 
 end PQZcash.Hinoki.ZK

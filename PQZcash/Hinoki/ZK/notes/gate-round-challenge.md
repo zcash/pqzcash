@@ -19,9 +19,20 @@ at most `256` the challenge is `grind_upper_limb` (`proof/reductions/masked_pall
 and writes the two words to the upper limbs of the Montgomery form. So the challenge is the
 integer of the low 126 bits of the sample, times `2⁻¹²⁸`. It takes `2 ^ 126` values.
 
+The Rust cites Dao, Biswas, Eagen, Milson, Papini and Thaler
+([ePrint 2026/762](https://eprint.iacr.org/2026/762), Section 5) for this set of challenges,
+at `grind_upper_limb` (`proof/reductions/masked_pallas.rs:236-237`) and at
+`Fp::from_upper_limbs` (`crates/pasta_curves/src/fields/fp.rs:488-493` of the same repository).
+The second comment says that the set is an injective uniform subset of size `2 ^ 126`. The
+library uses nothing of the paper beyond what these comments state.
+
 The bound `256` is `1 << (UPPER_LIMB_BITS + WORK_BITS - 128)` with `UPPER_LIMB_BITS = 126` and
 `WORK_BITS = 10`. Above it the Rust draws the challenge from 64 bytes, as every other Pallas
-challenge. No other challenge of the proof uses the short form.
+challenge. No other challenge of the proof uses the short form. The comment of the Rust gives
+the reason for the bound (`proof/reductions/pallas_gate_sumcheck/mod.rs:29-35`): a round of
+degree `d` errs on at most `d / 2 ^ 126` of the challenges and an attempt costs
+`2 ^ WORK_BITS` hashes, so the round stays within `2 ^ -128` only while
+`d ≤ 2 ^ (WORK_BITS - 2)`.
 
 The executable specification has the same value
 (`upperLimbChallenge`, [PallasSumcheck](../../Spec/Prover/PallasSumcheck.lean)).
@@ -37,9 +48,9 @@ bytes.
 
 **The decoder of the pinned endpoints** is `RustDecoder.rustDecoder`
 ([RustDecoder](../RustDecoder.lean)). It reads a coin of the code `pallasGate` exactly as one
-of the code `pallas`: two blocks, and the reduction of their 64 bytes
-(`rustDecoder_laws_pallasGate`). Every pinned statement keeps its text, and the game that it
-names is the game that it named before the code was split.
+of the code `pallas`: two blocks, and the reduction of their 64 bytes (`rustCnt_pallasGate`,
+`rustDec_pallasGate`, `rustDecoder_laws_pallasGate`). Every pinned statement keeps its text,
+and the game that it names is the game that it named before the code was split.
 
 **The decoder with the Rust's reading** is `RustDecoder.upperDecoder`
 ([RustDecoderUpper](../RustDecoderUpper.lean)). It is `rustDecoder` except at the code
@@ -57,8 +68,10 @@ the degrees `5` and `2` (`Recovery.keyProfiles_degree_le`,
 
 ## What holds with the Rust's reading
 
-The endpoints of Recovery below the profiles are stated for any decoder. At `upperDecoder`
-the library has three of them ([RecoveryRomUpper](../RecoveryRomUpper.lean)):
+Three endpoints of Recovery are stated for any decoder: the table model with proofs of work,
+the table model with the message before the search, and the Recovery key with the Pallas side
+modelled. The library has each of them at `upperDecoder`
+([RecoveryRomUpper](../RecoveryRomUpper.lean)):
 
 * `Recovery.recovery_model_rom_full_work_upper_run_successOnly_finite_security`: the endpoint
   of the table model with proofs of work;
@@ -86,7 +99,9 @@ challenge of 64 bytes of the pinned model is not uniform on the field either
 **The stops of the step list.** Nowhere. The step list stops at a zero challenge of a
 sacrifice. A round of the gate has no stop rule, and the sacrifices keep the code `pallas` and
 their law. The bound on the probability of a stop at `upperDecoder` is the bound at
-`rustDecoder`, for every profile (`upperDecoder_stepStop_prob_le`).
+`rustDecoder`, for every profile: as the union bound over the sacrifices
+(`upperDecoder_stepStop_prob_le`), and in the closed form `stepStopBound p` under the same
+conditions on the field (`upperDecoder_stepStop_card_prob_le`).
 
 **The public check and the failure of the pins.** Nowhere. The bounds on their failure are
 stated for any decoder, with hypotheses on the law of the header coins and on the frame of the
@@ -102,10 +117,10 @@ challenge is drawn, so this is the count for one round, not a bound for the hash
 
 ## What does not hold there
 
-* Every endpoint above those three is stated at `rustDecoder` only: the Pallas endpoints of
-  the other keys, the key endpoints, the seven profiles, the release theorems and the composed
-  theorems. Their statements name the decoder, the numbers of samples and the layouts of
-  chains, and each would change.
+* Every other endpoint is stated at `rustDecoder` only: the Pallas endpoints of the other
+  keys, the key endpoints, the seven profiles, the release theorems and the composed theorems.
+  Their statements name the decoder, the numbers of samples and the layouts of chains, and
+  each would change.
 * The layouts of chains built from the sites of the Rust (`rustWorkChains`,
   `recoveryWorkChains`) have a sample of 64 bytes at a round of the gate.
   `Recovery.labelSitesUpper` is the table of sites with one sample of 16 bytes there, and

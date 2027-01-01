@@ -129,8 +129,10 @@ the profiles and these other differences are removed too:
 
 * **Pallas round challenges.** The Rust derives a round challenge of the Pallas gate from a
   sample of 16 bytes, and the model of the pinned endpoints from one of 64 bytes. A second
-  decoder has the reading of the Rust, and the endpoint of the table model is stated at it,
-  in both orders of message and search. Every endpoint above is stated with 64 bytes. The
+  decoder has the reading of the Rust. Three endpoints are stated at it: the table model in
+  both orders of message and search, and the Recovery key with the Pallas side modelled. The
+  Pallas endpoints of the other keys, the key endpoints, the seven profiles, the release
+  theorems and the composed theorems are stated with 64 bytes. The
   [note on the round challenge](gate-round-challenge.md) has the details.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
   transcript into the ring-switch transcript, and the model absorbs nothing of that chain

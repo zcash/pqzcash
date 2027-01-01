@@ -4499,10 +4499,12 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_suc
 -- The round challenge of the Pallas gate as the Rust reads it (`RustDecoderUpper.lean`,
 -- `RecoveryRomUpper.lean`): from a sample of 16 bytes, the low 126 bits times `2⁻¹²⁸`, for a
 -- round of degree at most `256` (`grind_upper_limb`, at `2b8f971e4`). `upperDecoder` is
--- `rustDecoder` except at the coin code `pallasGate`. The two endpoints are those of the table
--- model at this decoder; the corollaries for the Pallas side, the profiles, the layouts built from
--- the sites of the Rust and the composed statements are not restated. Nothing is about soundness:
--- `upperLimbLaw_root_le` counts the bad challenges of one fixed polynomial.
+-- `rustDecoder` except at the coin code `pallasGate`. There are three endpoints at this decoder:
+-- the table model in both orders of message and search, and the Recovery key with the Pallas side
+-- modelled. The Pallas endpoints of the other keys, the key endpoints, the profiles, the layouts
+-- built from the sites of the Rust, the release and the composed statements are not restated.
+-- Nothing is about soundness: `upperLimbLaw_root_le` counts the bad challenges of one fixed
+-- polynomial. The Rust cites ePrint 2026/762, Section 5, for the set of challenges.
 assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
 assert_axioms PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree_eq
 assert_computable PQZcash.Hinoki.ZK.BlockField.pallasUpperOfBlock +choice
@@ -4518,6 +4520,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.countP_isGateRound_terminalSteps
 assert_axioms PQZcash.Hinoki.ZK.Recovery.countP_isGateRound_schedule
 assert_computable PQZcash.Hinoki.ZK.RustDecoder.upperCnt
 assert_computable PQZcash.Hinoki.ZK.RustDecoder.upperDec +choice
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustCnt_pallasGate
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustDec_pallasGate
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rounds_upperCnt
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.nRounds_upperCnt_add
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.nRounds_upperCnt_schedule
@@ -4533,6 +4537,7 @@ assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperCode_squeezePos
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_pallasZero
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_f128Zero
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_stepStop_prob_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_stepStop_card_prob_le
 assert_computable PQZcash.Hinoki.ZK.Recovery.labelSitesUpper
 assert_axioms PQZcash.Hinoki.ZK.Recovery.labelSitesUpper_samples
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keyProfiles_degree_le

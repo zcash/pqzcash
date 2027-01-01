@@ -18,9 +18,21 @@ the low 126 bits and writes them to the two upper limbs of the Montgomery form, 
 challenge is the integer of these 126 bits times `2⁻¹²⁸`. The executable specification has the
 same value (`Spec.Prover.PallasSumcheck.upperLimbChallenge`).
 
+The Rust cites Dao, Biswas, Eagen, Milson, Papini and Thaler, ePrint 2026/762, Section 5, for
+this set of challenges, at `grind_upper_limb` (`proof/reductions/masked_pallas.rs:236-237`) and
+at `Fp::from_upper_limbs` (`crates/pasta_curves/src/fields/fp.rs:488-493` of the same
+repository, which says that the set is an injective uniform subset of size `2 ^ 126`). Nothing
+of that paper is used here beyond what the two comments state, and no statement of it is
+formalized.
+
 This file has that reading as a second decoder. The round challenge of the gate has its own
-coin code, `CoinCode.pallasGate`, which `rustDecoder` reads as every other Pallas challenge.
+coin code, `CoinCode.pallasGate`, which `rustDecoder` reads as every other Pallas challenge
+(`rustCnt_pallasGate`, `rustDec_pallasGate`, `rustDecoder_laws_pallasGate`).
 `notes/gate-round-challenge.md` says which statements have the reading of the Rust.
+
+The declarations of the namespace `BlockField` and the table `Recovery.labelSitesUpper` are
+in this file, not in `BlockField.lean` and `RecoverySites.lean`, so that those two files and
+what they pin stay as they are.
 
 * `BlockField.pallasUpperOfBlock`: the challenge of a block, from its first 16 bytes.
 * `BlockField.upperLimbLaw`: the law of the challenge of a uniform block
@@ -37,8 +49,10 @@ coin code, `CoinCode.pallasGate`, which `rustDecoder` reads as every other Palla
   Recovery, for this decoder.
 * `nRounds_upperCnt_schedule`, `upperDecoder_np_add`: for every profile the step list has one
   sample fewer for each round of the gate.
-* `upperDecoder_stepStop_prob_le`: the bound on the probability that the step list stops is
-  the bound of `rustDecoder`. A round of the gate has no stop rule.
+* `upperDecoder_stepStop_prob_le`: the probability that the step list stops is at most the
+  union bound of `stepStopProb_le` at the laws of `rustDecoder`. A round of the gate has no
+  stop rule. `RecoveryRomUpper.lean` has the closed form `stepStopBound p`, as
+  `rustDecoder_stepStop_prob_le` has it (`upperDecoder_stepStop_card_prob_le`).
 * `Recovery.labelSitesUpper`, `labelSitesUpper_samples`: the sites of a round of the gate in
   this reading, the search and one sample of 16 bytes.
 
@@ -72,7 +86,11 @@ variable {Fp : Type} [Field Fp]
 /-- The largest degree of a round of the Pallas gate whose challenge the Rust reads from 16
 bytes: `1 << (UPPER_LIMB_BITS + WORK_BITS - 128)` with `UPPER_LIMB_BITS = 126` and
 `WORK_BITS = 10` (`proof/reductions/pallas_gate_sumcheck/mod.rs:27-36`,
-`proof/reductions/sumcheck.rs:18`). -/
+`proof/reductions/sumcheck.rs:18`). The comment of the Rust gives the reason: a round of degree
+`d` errs on at most `d / 2 ^ 126` of the challenges and an attempt costs `2 ^ WORK_BITS`
+hashes, so the round stays within `2 ^ -128` only while `d ≤ 2 ^ (WORK_BITS - 2)`. That
+argument is the Rust's and is not a statement here; `upperLimbLaw_root_le` is its first
+step. -/
 def upperLimbMaxDegree : ℕ := 2 ^ (126 + 10 - 128)
 
 /-- The bound is `256`. -/
@@ -270,6 +288,16 @@ def upperDec (fq2 : Block → Fq2) :
   | .bytes n, cs => rustDec fq2 (.bytes n) cs
   | .primes, cs => rustDec fq2 .primes cs
 
+/-- `rustCnt` gives a round challenge of the gate the samples of every other Pallas
+challenge: the numbers of samples of the pinned model at the two codes are the same. -/
+theorem rustCnt_pallasGate (n : ℕ) : rustCnt (.pallasGate n) = rustCnt (.pallas n) := rfl
+
+/-- `rustDec` reads a round challenge of the gate as every other Pallas challenge: the coins
+of the pinned model at the two codes are the same function of the blocks. -/
+theorem rustDec_pallasGate (fq2 : Block → Fq2) (n : ℕ)
+    (cs : Fin (rustCnt (.pallasGate n)) → Block) :
+    rustDec (Fp := Fp) fq2 (.pallasGate n) cs = rustDec (Fp := Fp) fq2 (.pallas n) cs := rfl
+
 /-- A step that is not a round of the gate has the samples of `rustCnt`, and a round of the
 gate has one fewer. -/
 theorem rounds_upperCnt (p : Profile) (l : Label) :
@@ -444,11 +472,13 @@ omit [Fintype Fp] [Fintype Fq2] in
 theorem upperDecoder_f128Zero : f128Zero (𝒰).laws.coin = f128Zero (ℰ).laws.coin := rfl
 
 /-- **With the round challenge of the gate read from 16 bytes, the step list of one simulated
-attempt stops with probability at most the bound of `rustDecoder`**: the number of Pallas
-sacrifices times the probability that a Pallas challenge of 64 bytes is zero, plus the number
-of sacrifices of `F128` times the probability that a challenge of `F128` is zero. For every
-profile. A round of the gate has no stop rule, so the law of its challenge does not enter.
-This is completeness of the retry policy of the designed prover; it is a union bound. -/
+attempt stops with probability at most the union bound of `stepStopProb_le` at the laws of
+`rustDecoder`**: the number of Pallas sacrifices times the probability that a Pallas challenge
+of 64 bytes is zero, plus the number of sacrifices of `F128` times the probability that a
+challenge of `F128` is zero. For every profile. A round of the gate has no stop rule, so the
+law of its challenge does not enter. `upperDecoder_stepStop_card_prob_le`
+(`RecoveryRomUpper.lean`) has the closed form `stepStopBound p`. This is completeness of the
+retry policy of the designed prover. -/
 theorem upperDecoder_stepStop_prob_le (x : Stmt) :
     stepStopProb (replay (Why := Why) P header) (𝒰).laws D (𝒰).frame piv
         (uniform (Fin G.groups → Fin k → Block)) ((𝒰).good (Why := Why) D) x ≤
