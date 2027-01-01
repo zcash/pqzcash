@@ -109,6 +109,8 @@ upstream `dfe5dda7`); its blocks are the same.
 
 * `KeyOpening.dataOf`; `KeyOpening.fit_of_occupied` and `KeyOpening.dataStart_of_occupied`:
   under the occupancy equation the data fit, and they start in the block after the region.
+  Both are the case of 128 words of `fit_of_occupied_block` and `dataStart_of_occupied_block`,
+  which take the number of words of a block.
 * Per opening: the occupancy (`joinSplit2_occupied`, …, `keySwitch_occupied` for the
   data lengths it serves), the numbers of pads and of disclosed values.
 
@@ -248,20 +250,42 @@ def dataOf (O : KeyOpening) {n : ℕ} (e : ι ≃ Fin n) (h : n + O.region ≤ O
   (O.tail (O.words - n) (by omega) (by omega)).comap (fun d => (e d).cast (by omega))
     fun _ _ h => e.injective (Fin.cast_injective _ h)
 
+/-- **The data fit under the occupancy equation, for blocks of any size.** If the region and
+the `n` data words rounded up to blocks of `b` words make the words of an opening, the data fit.
+The block of an opening has `16 * 2 ^ lanes₁` words: 128 at 8 lanes of level 1
+(`fit_of_occupied`) and 256 at 16 lanes. The hypothesis is the occupancy equation of the
+zero-suffix layout, `message_end = words`; the conclusion is the hypothesis of `dataOf`. -/
+theorem fit_of_occupied_block (O : KeyOpening) {b n : ℕ} (hb : 0 < b)
+    (h : O.region + b * ((n + (b - 1)) / b) = O.words) : n + O.region ≤ O.words := by
+  have h₁ := Nat.div_add_mod (n + (b - 1)) b
+  have h₂ := Nat.mod_lt (n + (b - 1)) hb
+  omega
+
+/-- **The data start in the first block after the region, for blocks of any size.** Under the
+occupancy equation with blocks of `b` words, fewer than `b` words of the model lie between the
+region and the data. -/
+theorem dataStart_of_occupied_block (O : KeyOpening) {b n : ℕ} (hb : 0 < b)
+    (h : O.region + b * ((n + (b - 1)) / b) = O.words) :
+    O.region ≤ O.words - n ∧ O.words - n < O.region + b := by
+  have h₁ := Nat.div_add_mod (n + (b - 1)) b
+  have h₂ := Nat.mod_lt (n + (b - 1)) hb
+  omega
+
 /-- If the region and the `n` data words rounded up to blocks of 128 make the words of an
 opening, the data fit. The hypothesis is the occupancy equation of the zero-suffix layout,
-`message_end = words`; the conclusion is the hypothesis of `dataOf`. -/
+`message_end = words`; the conclusion is the hypothesis of `dataOf`. It is
+`fit_of_occupied_block` at blocks of 128 words. -/
 theorem fit_of_occupied (O : KeyOpening) {n : ℕ}
-    (h : O.region + 128 * ((n + 127) / 128) = O.words) : n + O.region ≤ O.words := by
-  omega
+    (h : O.region + 128 * ((n + 127) / 128) = O.words) : n + O.region ≤ O.words :=
+  O.fit_of_occupied_block (b := 128) (by norm_num) h
 
 /-- Under the occupancy equation the data start in the first block after the region: at most
 127 words of the model lie between the region and the data, as in the Rust, where those words
-are mask-only. -/
+are mask-only. It is `dataStart_of_occupied_block` at blocks of 128 words. -/
 theorem dataStart_of_occupied (O : KeyOpening) {n : ℕ}
     (h : O.region + 128 * ((n + 127) / 128) = O.words) :
-    O.region ≤ O.words - n ∧ O.words - n < O.region + 128 := by
-  omega
+    O.region ≤ O.words - n ∧ O.words - n < O.region + 128 :=
+  O.dataStart_of_occupied_block (b := 128) (by norm_num) h
 
 /-- The opening at `2 ^ 15` words: the placement `recoveryS` and the layout `recoveryData`. -/
 def recovery15 : KeyOpening where

@@ -173,6 +173,13 @@ public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ProfileOrder
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseOrder
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseRustBasis
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchOrchard
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Opening
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Hiding
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Sites
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.PlainRom
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Rom
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomComplete
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomPallas
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -1138,6 +1145,70 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_fixedMask
 -- Spec/Keygen/BeepPolicy.lean
 assert_axioms PQZcash.Hinoki.Spec.policy_key_switch_orchard
 -- End of the Orchard key switch.
+-- The key switch validity (`ZK/KeySwitchValidity/`): the production key `KeySwitchValidityKey`,
+-- the first key with 16 lanes at level 1 that has the chain of statements of the keys with 8
+-- lanes. Its geometry, placement, rooms and bounds on the pruned check are pinned above with
+-- `KeyOpeningWide.lean` and `KeyOpeningWideRoom.lean`. Each pin here is at the tier of its twin
+-- at the Orchard key switch. The numbers of the opening and of the profile are measured by a key
+-- probe of common `a71b2fe4` and copied, a modeling choice; no trace capture of this key exists,
+-- and no statement of `TraceRefinement` about a capture is made at it. The facts on the compiled
+-- circuit and the premise `Agrees` of the release theorems stay hypotheses. Not stated at this
+-- key: the conditional bounds under `CoinFreeIndepPruned`, the variants of `Check/` (another
+-- `PublicCheck`, exact coverage) and those for wider search caps.
+-- KeySwitchValidity/Opening.lean
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitchValidity_headerCount
+-- KeySwitchValidity/Hiding.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityLayout +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_successOnly_pruned_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_successOnly_checked_hvzk_capstone
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_sampled_successOnly_checked_hvzk_error_bound
+-- KeySwitchValidity/Sites.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityBitsList
+assert_axioms PQZcash.Hinoki.ZK.Recovery.policyBits_keySwitchValidity
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityBits
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityBits_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.keySwitchValidity_squeezes
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.capBound_keySwitchValidity₀
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.capBound_keySwitchValidity₁
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_openSized
+assert_computable PQZcash.Hinoki.ZK.Recovery.KeySizes.keySwitchValidity
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_beepBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_keyBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_queries₀_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_queries₁_le
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPiv +choice
+-- KeySwitchValidity/PlainRom.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_plain_rom_close_of_columnGuess
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_plainLeafLaw
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_plainColumnGuess
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_plain_rom_close
+-- KeySwitchValidity/Rom.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValiditySimGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rom_successOnly_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rom_numeric_successOnly_finite_security_of_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rom_numeric_successOnly_finite_security
+-- KeySwitchValidity/RomComplete.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pairCount
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityAttemptRest
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityAttemptRest_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_attempt_fail_struct_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_attempt_fail_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_tier2_round_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rom_exhaustion_prob_le_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_rom_exhaustion_tier2_prob_le
+-- KeySwitchValidity/RomPallas.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPallasRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidityPallasSimGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pallas_rom_successOnly_finite_security
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pallas_rom_numeric_successOnly_finite_security_of_le
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pallas_rom_numeric_successOnly_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchValidity_pallas_rom_exhaustion_tier2_prob_le
+-- End of the key switch validity.
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
@@ -4879,6 +4950,8 @@ assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.joinSplit5_laterCount
 assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitch_laterCount
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening
 assert_computable PQZcash.Hinoki.ZK.LayoutS.KeyOpening.dataOf
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.fit_of_occupied_block
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.dataStart_of_occupied_block
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.fit_of_occupied
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.dataStart_of_occupied
 assert_computable PQZcash.Hinoki.ZK.LayoutS.KeyOpening.recovery15 +choice

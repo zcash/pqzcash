@@ -172,6 +172,13 @@ public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ProfileOrder
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseOrder
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseRustBasis
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchOrchard
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Opening
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Hiding
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Sites
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.PlainRom
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.Rom
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomComplete
+public import PQZcash.Hinoki.ZK.KeySwitchValidity.RomPallas
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
