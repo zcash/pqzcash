@@ -8314,11 +8314,15 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustShape +choice
 -- first root and the first sample of a chain are put in the header by convention. A framer
 -- cuts the message of its step: nothing gives a serialisation with which that message is the
 -- strings of the Rust, and a string that depends on earlier messages is outside a framer.
--- The headers stay parameters of the statements. Four listed differences remain (prime
--- sampling, the context sample, the digest handed to the ring switch, Fp64 sampling), and the
--- search caps are the model's, so `Matches` is still false for a byte prover that follows the
--- Rust. No lemma ties `rustShape` to a game: `ksRust_layout` says that its layout is
--- `Recovery.keyFirstChains` at these headers and framers, and no more.
+-- `Framer.cuts` gives strings of the table's lengths whatever the message is: it fills a short
+-- message with zero bytes and drops what is left of a long one, so the strings are a cut of
+-- the message only at a serialisation of exactly the step's total length (`flatten_cutTo`).
+-- The headers stay parameters of the statements. Five listed differences remain (prime
+-- sampling, the context sample, the digest handed to the ring switch, Fp64 sampling, and the
+-- absorbs that are not messages, narrowed to lengths read from captures and still a
+-- difference of bytes), and the search caps are the model's, so `Matches` is still false for a
+-- byte prover that follows the Rust. No lemma ties `rustShape` to a game: `ksRust_layout`
+-- says that its layout is `Recovery.keyFirstChains` at these headers and framers, and no more.
 assert_computable PQZcash.Hinoki.ZK.cutTo
 assert_axioms PQZcash.Hinoki.ZK.cutTo_lengths
 assert_axioms PQZcash.Hinoki.ZK.flatten_cutTo

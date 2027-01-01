@@ -213,7 +213,9 @@ sample of 32 bytes and a nonce of 8, each round challenge of the Pallas gate as 
 16 bytes, the other samples, the root) are matched in order, and its 114 other events are
 strings in places. It does not mean that the chain agrees event for event. The events that
 are not compared include strings that are listed differences: the digest handed to the ring
-switch (event 1404 for KS) and, at `first-upper`, the two strings of the first opening.
+switch (event 1404 for KS) and, at `first-upper`, the two strings of the first opening. At
+the instance `rust` the digest is not in a place: it is matched, by its length alone, to a
+header token of 32 zero bytes. The difference is not removed by that.
 
 What the matched tokens show:
 
@@ -304,7 +306,11 @@ table of its own with the earlier labels and is not compared with the Rust.
   layout, which the key games fill with their parameter `hdr`; it is not the `post` of the
   observer). A header of the model is a function of the chain, the messages and the blocks of
   the game, and the digest of the reduction chain is a value of the hash, so no header of the
-  model is that string; the comparison does not show this.
+  model is that string; the comparison does not show this. This is the picture at the
+  instances with places, `rust-opening` included. At `rust` the header after the root has
+  lengths (`ksStrings.post .ringSwitch`, whose sixth string has 32 bytes), so the digest is
+  matched to a token of 32 bytes by kind and length, as any other header string. The model
+  still has no step that asks for that digest, and the difference is not removed.
 * **Absorbs that are not messages of the prover.** They fall in places too. The report lists
   what each place took. For KS: 15 strings before the root of the circuit chain and 4
   between it and the first search; a string of 45 bytes and three of 32 before the search of
@@ -411,6 +417,25 @@ all put in the header, by convention: a comparison of lengths cannot tell a head
 strings of the first step. The shape is evaluated at headers of zero bytes and at empty
 messages of the prover cut by the framer, so a length in it is that of a token, whatever its
 bytes.
+
+A framer `Framer.cuts` gives strings of the lengths of its table whatever the message is
+(`cutTo`). A message with fewer bytes than the total of its step is filled with zero bytes,
+and the bytes of a longer one after the last string are dropped; at a step with no length
+the whole message is dropped. So the lengths of the shape do not depend on the message at
+all, which is why the shape can be evaluated at empty messages, and the strings that the
+model chain absorbs before a step are a cut of the message of the prover only when the
+serialisation `ser` gives exactly the total length of that step (`flatten_cutTo`). With any
+other serialisation the chain absorbs zeros, or a prefix of the message. The 8 bytes that
+stand for an accepted prime are an example: the model has no message that holds a prime at
+that step, so at these framers they are zero bytes unless `ser` puts them there.
+
+What would show the table wrong: a capture in which the number of strings or one of their
+lengths at a step of some kind differs from the table, which the report would give as a
+difference of lengths or as events of one side alone at that step. Two captures of each
+circuit do not. No lemma says that a table has as many entries as its schedule has steps:
+`Framer.cuts` reads the entry by the number of steps left, and with a table of another
+length the lengths would be read at other steps. That the tables here have the right length
+is seen in the shape files alone.
 
 It does not make the model's transcript that of the Rust. The statements at these framers
 (`keySwitchKey_rustStrings_publication_finite_security_of_satisfies`) have the headers and the

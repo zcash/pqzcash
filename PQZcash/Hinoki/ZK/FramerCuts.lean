@@ -77,7 +77,13 @@ stage, in the order of the schedule. With `left` steps left, the framer cuts the
 strings of the lengths of step `tbl.length - left`, each length cut at `2 ^ 64 - 1`; at a step
 past the table it absorbs nothing. It does not read the blocks. The table is meant to have as
 many entries as the schedule has steps: nothing here asks it, and with another number the
-lengths are read at other steps. -/
+lengths are read at other steps.
+
+The strings have the lengths of the table whatever the message is (`cutTo`). A message with
+fewer bytes than the step's total is filled with zero bytes, so the chain then absorbs zeros
+that the prover did not send; the bytes of a longer message after the last string are
+dropped, and at a step with no length the whole message is. The strings are the message, cut
+and nothing else, only when it has exactly the total length of the step (`flatten_cutTo`). -/
 def Framer.cuts (tbl : List (List ℕ)) : Framer := fun left a _ =>
   cutTo ((tbl.getD (tbl.length - left) []).map fun n => min n (2 ^ 64 - 1)) a
 

@@ -982,15 +982,23 @@ def rustOpeningShape (circuit : String) : Except String String := do
 
 /-- The framer of the first stage of the key switch authorization with the strings
 `ksStrings`: `Framer.cuts` of the table `Instance.cuts₁` of the instance in the order of the
-Rust with the short round challenge. It is short (`Framer.cuts_short`). -/
+Rust with the short round challenge. It is short (`Framer.cuts_short`).
+
+As every `Framer.cuts`, it gives strings of the lengths of the table whatever the message of
+the prover is: zero bytes where the message is too short, as for the 8 bytes of each accepted
+prime if the message of that step does not hold them, and nothing of the message at a step
+with no length. The strings are a cut of the message only for a serialisation `ser` that
+gives exactly the total length of each step (`flatten_cutTo`); none is given. -/
 def ksCuts₁ : Framer := Framer.cuts ((ks true true).cuts₁ ksStrings)
 
 /-- The framer of the second stage of the key switch authorization with the strings
-`ksStrings`. -/
+`ksStrings`. It fills and drops as `ksCuts₁` does: its strings are a cut of the message only
+at a serialisation of exactly the total length of each step. -/
 def ksCuts₂ : Framer := Framer.cuts ((ks true true).cuts₂ ksStrings)
 
 /-- The framer of the third stage of the key switch authorization with the strings
-`ksStrings`. -/
+`ksStrings`. It fills and drops as `ksCuts₁` does: its strings are a cut of the message only
+at a serialisation of exactly the total length of each step. -/
 def ksCuts₃ : Framer := Framer.cuts ((ks true true).cuts₃ ksStrings)
 
 /-- **The layout of the instance `rust` of the key switch is the layout of the games in the
