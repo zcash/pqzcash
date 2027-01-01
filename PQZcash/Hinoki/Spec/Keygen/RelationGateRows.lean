@@ -96,8 +96,9 @@ def extraBits (R : Relation) : Bool :=
 The two tests below are about the entries of the sides of the selection rows. With
 `extraBits` they are what makes the tables of the prover, which `PallasRun.readExtra` builds
 from entry 0 and the single-bit entries of a side, agree with the rows above, which use every
-entry. No theorem uses them: they are premises of the open proposition
-`RelationModel.ExtraTablesFromSpec`. -/
+entry. No theorem uses them: they are premises of the proposition
+`RelationModel.ExtraTablesFromSpec`, which is open for a record with bit products or
+selections and proved for a record with neither. -/
 
 /-- For each equation, the number of terms that the products, the public cells, the bit
 products and the selection rows add to it. An index outside the equations is not counted. -/

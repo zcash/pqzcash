@@ -45,8 +45,11 @@ specification (`Spec.Satisfies`) is not proved here; `PallasHolds` is the hypoth
 returns when it has no bit product and no selection. The gate of a
 relation with bit products or selections (the JS2 key) is not defined here: for such a record
 `gateOf` leaves them out, and `gateSum_gateOf` does not apply. It is `gateOfExtra` in
-`RelationGateExtra.lean`, with its gate sum. That `gateOf` is the batch that
-the Rust prover forms is by reading `PallasRun.readGates`, not by a theorem.
+`RelationGateExtra.lean`, with its gate sum. That the factor tables of `gateOf` are those
+which `PallasRun.readGates` builds is a theorem for such a record
+(`table_readGates_of_plain`, `RelationTablesPlain.lean`). That its linear part and its
+constant are those of `readGates`, and that the Rust prover forms the batch of `readGates`,
+are by reading, not by a theorem.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel

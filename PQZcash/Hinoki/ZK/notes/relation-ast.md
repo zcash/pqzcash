@@ -48,8 +48,9 @@ and `hrel`, holds for that gate when `HoldsExtra` holds on every satisfying witn
 from these (§6, "The JS2 bounds from `Spec.Satisfies`"): on the circuit side they assume
 only `Spec.checkRelation .js2 s e = .ok R` and `Spec.Satisfies`. Their model prover computes
 with the tables of `gateExtra`; that the prover of the specification has the same tables is
-open (`ExtraTablesFromSpec`; proved for a record with no optional rows, so at KS, §9), and
-that the Rust prover builds the tables of the specification is by reading.
+open (`ExtraTablesFromSpec`; proved for a record with no optional rows, so for the record
+of the pinned key switch key, which the checker finds plain, §9), and that the Rust prover
+builds the tables of the specification is by reading.
 
 **What the two sets of bounds do not reach.** Nothing in this note is about the five other
 profiles (JS5, OrchardRecovery, SaplingRecovery, the Orchard key switch and key switch
@@ -790,8 +791,9 @@ MEASURED by `hinoki-check tables` (leap-built checker):
 
 * On the two pinned runs the tables of the prover of the specification are the tables of
   the gate. This is the conclusion of `ExtraTablesFromSpec` on one grid per key and two
-  choices of weights. It is not a proof of it. (At KS the conclusion is now a theorem for
-  every grid and all weights, §9; at JS2 it is not.)
+  choices of weights. It is not a proof of it. (For the record of the pinned key switch
+  key, which the checker finds plain, the conclusion is now a theorem for every grid on
+  which the two readers return and all weights, §9; for the join-split record it is not.)
 * The first altered key is one where `subsetsOk` fails and the two sets of tables differ:
   an entry at a mask of two bits is no longer the product of its bits, the linear forms read
   it, and the prover's tables do not. The field check rejects that run, so it is not a
@@ -1278,7 +1280,8 @@ circuit side these would still stand between such a bound and "the pinned key":
   (`Relation.gateGroups`). `RelationOfKey` says that a record exists and passes `wf`, which
   asks that the numbers are distinct and in range, not that they are the prover's. Only a
   statement about the tables of the prover would constrain them: `ExtraTablesFromSpec` for
-  the rows of the field sumcheck (open, §6), and nothing yet for the binary sumcheck.
+  the rows of the field sumcheck (proved for a record with no bit product and no selection,
+  §9, and open for a record with such rows, §6), and nothing yet for the binary sumcheck.
 * **Nothing dropped or weakened.** The converse of link 4 (§6, "Trusted now").
 * **The maps.** `inst`, `inputs`, `grid` and `values`, from a statement and a witness to the
   bytes that `Spec.Satisfies` reads, are parameters. That the Rust prover builds these bytes

@@ -36,8 +36,8 @@ The loop of `tableDiff` itself has no theorem.
 `ExtraTablesFromSpec` states that the two agree, for the record of the sections when it
 passes four executable tests. It is NOT PROVED here. `RelationTablesPlain.lean` proves it
 for the records with no bit product and no selection (`extraTablesFromSpec_of_plain`), which
-is the case of the key switch authorization key; for a record with such rows, which is the
-case of the join-split key, it is open. No bound uses it. It is not needed
+the checker finds the record of the pinned key switch authorization key to be; for a record
+with such rows, as that of the join-split key, it is open. No bound uses it. It is not needed
 for the zero-knowledge bound of the model, whose prover computes its round polynomials from
 `Gate.table`. It is part of a comparison of the model prover with the bytes of the Rust
 prover (`Matches`).
@@ -156,7 +156,7 @@ theorem table_gateOfExtra_rowValue {R : Relation} {p : Spec.Profile} {d : Spec.D
 
 end Cast
 
-/-! ## The open proposition -/
+/-! ## The proposition, open for a record with optional rows -/
 
 /-- **The tables of the prover of the specification are the tables of the gate, as a
 proposition. OPEN for a record with bit products or selections; proved for the others

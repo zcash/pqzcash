@@ -22,9 +22,10 @@ file proves it for the records with no bit product and no selection (`Relation.p
   integers of the grid.
 * `extraTablesFromSpec_of_plain`: `ExtraTablesFromSpec c s e R` for every plain `R`.
 
-The record of the pinned key switch authorization key is plain; there the statement covers
-every factor of the field sumcheck. The record of the join-split key has bit products and
-selections, and for it `ExtraTablesFromSpec` is still open.
+The checker finds the record of the pinned key switch authorization key plain (a run, not a
+theorem); for that record the statement covers every factor of the field sumcheck. The
+record of the join-split key has bit products and selections, and for it
+`ExtraTablesFromSpec` is still open.
 
 ## What is not claimed
 

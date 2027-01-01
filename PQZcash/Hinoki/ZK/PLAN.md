@@ -220,9 +220,9 @@ a prover whose tables for the bit products and the selection are linear forms in
 of a side. The prover of the specification builds those tables from fewer slots, and so, by
 reading, does the Rust prover. That the tables of the specification's prover are the tables
 of `gateExtra` is open (`ExtraTablesFromSpec`, a proposition about the readers of the
-specification, proved only for a record with no such rows, which is the case of key switch
-authorization: `extraTablesFromSpec_of_plain`); that the Rust prover builds the tables of
-the specification is by reading. Both are part of `Matches`.
+specification, proved only for a record with no such rows, which the checker finds the
+record of the pinned key switch key to be: `extraTablesFromSpec_of_plain`); that the Rust
+prover builds the tables of the specification is by reading. Both are part of `Matches`.
 
 Six things separate the two JS2 bounds from a statement about the pinned key and the Rust
 prover: the three of the KS bounds above (the sections are parameters; the maps to bytes are
@@ -475,8 +475,9 @@ exhaustion bounds in the table above are at these geometries.
   prover of the specification builds for those rows (and, by reading, the Rust prover)
   assume both, and that they are the tables of `gateExtra`, with which the model prover of
   the JS2 bounds computes, is an open proposition about the readers of the specification
-  (`ExtraTablesFromSpec`; proved for a record without these rows, so at key switch, and
-  open at JS2). Its evidence on the pinned key is three executable tests of the
+  (`ExtraTablesFromSpec`; proved for a record without these rows, so for the record of the
+  pinned key switch key, which the checker finds plain, and open for the join-split
+  record). Its evidence on the pinned key is three executable tests of the
   record and a comparison of the tables of the specification's prover with those of the
   gate on one run, which finds no difference (`hinoki-check tables`;
   [the relation note](notes/relation-ast.md), §6). The tables of the Rust prover are not an
