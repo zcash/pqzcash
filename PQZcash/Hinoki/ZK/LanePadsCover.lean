@@ -23,7 +23,9 @@ the predicate about level 0. The fixed placement at the key switch is such a pla
 
 ## The argument
 
-`Peel.covers_prod_of_peeling` with two stages in place of the three of `coversSPruned`.
+`Peel.covers_of_peeling_capstone` with two stages in place of the three of `coversSPruned`. It
+is written once, in `coversS_lanePads_of_forced_with`, for the view with a linear function `X`
+of the folded message added; the statements of this file are the case `X = 0`.
 
 1. A disclosed functional that vanishes on the cube is a multiple of the extended weights plus
    a functional of the folded words. `LayoutS.Level0Forced` implies it, and is proved from
@@ -37,8 +39,12 @@ of level 1, or of the coins of level 1.
 ## Results
 
 * `GoodS₀`: the predicates `H0'`, `H1`, `H2`, `H3` on the coins of level 0.
+* `coversS_lanePads_of_forced_with`: for `S.blockBlocks = 0` and nonzero fold challenges of
+  level 0, `Covers` for the view with a linear function `X` of the folded message added, from
+  the exact condition on level 0 relative to the cube words that `X` does not see.
+  `FoldedCover.lean` has the case `X = id`, the whole folded message.
 * `coversS_lanePads_of_forced`: for `S.blockBlocks = 0`, nonzero fold challenges of level 0
-  and the exact condition on level 0 imply `Covers`.
+  and the exact condition on level 0 imply `Covers`. The case `X = 0`.
 * `coversS_lanePads`: for `S.blockBlocks = 0`, `GoodS₀` implies `Covers`, for every query.
 * `level₀Check`: the computable test of `GoodS₀`, the factors of `Prune.goodCheckPruned` other
   than its test of level 1. `goodS₀_of_level₀Check` is its soundness, and
@@ -113,37 +119,78 @@ theorem GoodS₀.of_goodSPruned {S : Placement G} {κ : Coins B G} {ℓ' : Dual 
     (h : Prune.GoodSPruned S κ ℓ') : GoodS₀ S κ :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
 
+/-- **Coverage of a placement S without block pads, with a linear function of the message of
+level 1 in the view.** Let `X` be any linear map of the message of level 1, the folded message
+`fold₀ κ` of the word. If the placement has no block-pad block (`hS`), the fold challenges of
+level 0 are nonzero (`hx`), and every disclosed functional that vanishes on the cube words that
+`X ∘ fold₀ κ` does not see is a multiple of the extended weights plus a functional of the folded
+words (`h₀`), the pads cover the data against the pins, the later disclosures and
+`X ∘ fold₀ κ` together.
+
+With `X = 0` the condition `h₀` is the one of `coversS_lanePads_of_forced`, on the whole cube.
+With `X = id` it is the condition on the cube words that fold to zero, and the view holds the
+whole folded message (`coversS_folded_of_forced`, `FoldedCover.lean`). The condition grows with
+what `X` shows: the one for `X = id` implies the one for every `X`.
+
+The proof is `Peel.covers_of_peeling_capstone` with two stages. The first peels with the cube
+words in the kernel of `X ∘ fold₀ κ`, where the functionals of `X ∘ fold₀ κ` vanish. The second
+is `fold₀_step`: the pads reach every folded word. It is exact and algebraic, says nothing about
+how often `h₀` holds, and does not apply to a placement with block-pad blocks. -/
+theorem coversS_lanePads_of_forced_with [CharP B 2] [Fintype ι] [DecidableEq ι]
+    {S : Placement G} {Ob : Type*} [AddCommGroup Ob] [Module B Ob] (X : Mid B G →ₗ[B] Ob)
+    (hS : S.blockBlocks = 0) (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B))
+    (hx : ∏ k, κ.x₀ k ≠ 0)
+    (h₀ : rowSpace κ (D.extend ℓ) ⊓ (cubeWords S ⊓ ker (X ∘ₗ fold₀ κ)).dualAnnihilator ≤
+      range (fold₀ κ).dualMap ⊔ span B {D.extend ℓ}) :
+    Covers ℓ D.E (P S) (((J κ).prod (Lmap κ (D.extend ℓ))).prod (X ∘ₗ fold₀ κ)) := by
+  refine covers_of_peeling_capstone (D.extend ℓ) (D.extend_comp_E ℓ) (D.extend_comp_P ℓ) 2
+    (fun t => match t with
+      | 0 => rowSpace κ (D.extend ℓ) ⊔ range (X ∘ₗ fold₀ κ).dualMap
+      | 1 => range (fold₀ κ).dualMap
+      | _ => ⊥)
+    (fun t => match t with
+      | 0 => cubeWords S ⊓ ker (X ∘ₗ fold₀ κ)
+      | _ => range (P S)) ?_ ?_ ?_ bot_le
+  · rw [range_dualMap_prod, range_dualMap_prod]
+    exact sup_le_sup_right (sup_le (range_dualMap_J_le κ _) (range_dualMap_Lmap_le κ _)) _
+  · intro t ht
+    match t, ht with
+    | 0, _ => exact inf_le_left.trans (cubeWords_le_range_P S)
+    | 1, _ => exact le_rfl
+    | t + 2, ht => exact absurd ht (by omega)
+  · intro t ht
+    match t, ht with
+    | 0, _ =>
+      rintro φ ⟨hφ, hann⟩
+      obtain ⟨r, hr, _, ⟨y, rfl⟩, rfl⟩ := mem_sup.mp hφ
+      -- A functional of `X ∘ fold₀ κ` vanishes on the kernel of `X ∘ fold₀ κ`.
+      have hy : (X ∘ₗ fold₀ κ).dualMap y ∈
+          (cubeWords S ⊓ ker (X ∘ₗ fold₀ κ)).dualAnnihilator :=
+        (mem_dualAnnihilator _).mpr fun w hw => by
+          rw [LinearMap.dualMap_apply, LinearMap.mem_ker.mp hw.2, map_zero]
+      have hr' : r ∈ (cubeWords S ⊓ ker (X ∘ₗ fold₀ κ)).dualAnnihilator := by
+        have h := sub_mem hann hy
+        rwa [add_sub_cancel_right] at h
+      exact add_mem (h₀ ⟨hr, hr'⟩) (mem_sup_left ⟨y ∘ₗ X, rfl⟩)
+    | 1, _ => exact (fold₀_step S hS κ hx).trans bot_le
+    | t + 2, ht => exact absurd ht (by omega)
+
 /-- **Coverage of a placement S without block pads, from the exact condition on level 0.** If
 the placement has no block-pad block (`hS`), the fold challenges of level 0 are nonzero (`hx`),
 and every disclosed functional that vanishes on the cube is a multiple of the extended weights
 plus a functional of the folded words (`h₀`), the pads cover the data for the query `ℓ`. `h₀`
-is implied by `LayoutS.Level0Forced`. It asks nothing of level 1. The two stages are in the
-module docstring. -/
+is implied by `LayoutS.Level0Forced`. It asks nothing of level 1. It is
+`coversS_lanePads_of_forced_with` with nothing of the folded message in the view (`X = 0`); the
+two stages are in the module docstring. -/
 theorem coversS_lanePads_of_forced [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placement G}
     (hS : S.blockBlocks = 0) (D : DataLayout S ι) (κ : Coins B G) (ℓ : Dual B (ι → B))
     (hx : ∏ k, κ.x₀ k ≠ 0)
     (h₀ : rowSpace κ (D.extend ℓ) ⊓ (cubeWords S).dualAnnihilator ≤
       range (fold₀ κ).dualMap ⊔ span B {D.extend ℓ}) :
-    Covers ℓ D.E (P S) ((J κ).prod (Lmap κ (D.extend ℓ))) := by
-  refine covers_prod_of_peeling (D.extend ℓ) (D.extend_comp_E ℓ) (D.extend_comp_P ℓ) 2
-    (fun t => match t with
-      | 0 => rowSpace κ (D.extend ℓ)
-      | 1 => range (fold₀ κ).dualMap
-      | _ => ⊥)
-    (fun t => match t with
-      | 0 => cubeWords S
-      | _ => range (P S))
-    (range_dualMap_J_le κ _) (range_dualMap_Lmap_le κ _) ?_ ?_ bot_le
-  · intro t ht
-    match t, ht with
-    | 0, _ => exact cubeWords_le_range_P S
-    | 1, _ => exact le_rfl
-    | t + 2, ht => exact absurd ht (by omega)
-  · intro t ht
-    match t, ht with
-    | 0, _ => exact h₀
-    | 1, _ => exact (fold₀_step S hS κ hx).trans bot_le
-    | t + 2, ht => exact absurd ht (by omega)
+    Covers ℓ D.E (P S) ((J κ).prod (Lmap κ (D.extend ℓ))) :=
+  (coversS_lanePads_of_forced_with (0 : Mid B G →ₗ[B] B) hS D κ ℓ hx
+    (by rwa [LinearMap.zero_comp, LinearMap.ker_zero, inf_top_eq])).of_ker_le
+    fun _ _ hw => congrArg Prod.fst hw
 
 /-- **Coverage of a placement S without block pads, from the predicate of level 0.** If the
 placement has no block-pad block (`hS`) and `GoodS₀` holds for the coins `κ`, the pads cover

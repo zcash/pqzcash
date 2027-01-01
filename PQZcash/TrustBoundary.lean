@@ -145,6 +145,8 @@ public import PQZcash.Hinoki.ZK.Check.LanePads
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
+public import PQZcash.Hinoki.ZK.FoldedCover
+public import PQZcash.Hinoki.ZK.Check.FoldedCover
 public import PQZcash.Hinoki.ZK.StepListOpening
 public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
@@ -581,6 +583,37 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_facts
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_level₀_finite_security_of_facts
+-- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
+-- block-pad block the pads cover the data against the pins, the later disclosures and the whole
+-- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position
+-- condition is `LayoutS.Level0ForcedRel`, which `H0'`, `H1`, `H2`, `H3` imply), so the law of
+-- the sent values and of every leaf input of an unsalted second tree is the same for two data
+-- with the same claim, outside an event of the field coins of probability `level₀Bound G`
+-- (`57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128` at the key switch). Fixed coins and linear algebra: no
+-- game and no hash. Every game of the library salts the second tree, and block-pad keys are
+-- not covered.
+assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads_of_forced_with
+assert_axioms PQZcash.Hinoki.ZK.Covers.map_uniform_eq
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.Level0ForcedRel
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.Level0ForcedRel.level0Forced
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.level0ForcedRel_of_h
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.level0ForcedRel_extend
+assert_axioms PQZcash.Hinoki.ZK.LanePads.foldedView
+assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_folded_of_forced
+assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_folded
+assert_axioms PQZcash.Hinoki.ZK.LanePads.exists_pads_folded
+assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads_with
+assert_axioms PQZcash.Hinoki.ZK.LanePads.bareColumns_law_eq_of_covers
+assert_axioms PQZcash.Hinoki.ZK.LanePads.foldedView_law_eq
+assert_axioms PQZcash.Hinoki.ZK.LanePads.bareColumns_law_eq
+assert_axioms PQZcash.Hinoki.ZK.Recovery.FoldedCoverageRare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.FoldedCoverageRare.exactCoverageRare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.foldedCoverageRare_lanePads
+assert_axioms PQZcash.Hinoki.ZK.Recovery.FoldedCoverageRare.bareColumns_law_ne_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.foldedCoverageRare_lanePads
+assert_axioms PQZcash.Hinoki.ZK.whatIfPayment2_foldedCoverageRare
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_foldedCoverageRare
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumns_law_ne_prob_le
 -- The openings with 16 lanes at level 1 (`LayoutSFamilyLanes.lean`, `KeyOpeningWide.lean`,
 -- `KeyOpeningWideRoom.lean`, `Check/LanePadsFamily.lean`, `TraceRefinement/Internal/ZKWide.lean`):
 -- the family of placements for any number of lanes at level 1 (equal to the family of
