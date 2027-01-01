@@ -309,18 +309,14 @@ theorem eval_readRounds : ∀ (i : ℕ) (rs : List ((K × K) × K)),
       CharTwo.add_self_eq_zero, add_zero]
 
 /-- **The verifier's invariant through one level.** Let the masked messages of a level be honest
-for the tables `A` and `B`: the initial claim `cubeSum r.length A B` plus word `i`, the honest
-rounds at the challenges `r` plus the words from `i + 1`, and the two terminals plus the factors
-`a` and `b` of the triples `w`, whose six words start at `start` with the two products derived.
-Then, on the committed words `mask`:
+for the tables `A` and `B`: the initial claim plus word `i`, the honest rounds at the challenges
+`r` plus the words from `i + 1`, and the two terminals plus the factors of the triples `w`,
+whose six words start at `start` with both products derived. Then on the committed words `mask`
+each of the four checks of the sacrificed product has the value zero, for every challenge `τ`,
+and the form after the level has the value of the form before it plus the clear claim, `ρ` times
+the clear left terminal and `ρ²` times the clear right terminal.
 
-* each of the four checks of the sacrificed product of the level has the value zero, for every
-  challenge `τ` and the honest differences;
-* the form after the level has the value of the form before it plus the initial claim, plus `ρ`
-  times the left terminal, plus `ρ²` times the right terminal, all clear.
-
-It is `eval_productChecks` with `runOpening_honestRounds`. It does not need the words of the
-level to be distinct from each other or from other words: that matters for hiding, not for this
+The words of the level need not be distinct here. That matters for hiding, not for this
 identity. -/
 theorem level_masked (i start : ℕ) (r : List K) (A B : ℕ → K) (linear : Affine K) (ρ τ : K)
     (w : Triple.Factors K) (ha : mask start = w.1.1) (hb : mask (start + 1) = w.1.2)

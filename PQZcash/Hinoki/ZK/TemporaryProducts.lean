@@ -75,6 +75,8 @@ coordinates with `k` layers.
   payments and is used in examples only.
 * What `Prefix.lean` does not prove for the Recovery list is not proved for this list either:
   uniform pads, Fiat–Shamir, and the two aborts of a product.
+* The theorems with the opening are about the model. They say nothing about the hash layer, the
+  probability that an attempt fails, or a view that contains a failed attempt.
 -/
 
 namespace PQZcash.Hinoki.ZK.Temporary
@@ -312,21 +314,15 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   {ν : Laws (sorts Fp Fq2) HC} {Satisfies : Stmt → Wit → Prop}
 
 /-- **Hiding given the check, with layers of temporary products, on an opening.** Take the step
-list with the layers `rounds`, a model `M` and a replay `R` on it with committed words indexed
-by `ι`, and an opening `O` whose words hold the `n` committed words after its region (`hfit`).
-For every satisfying witness, what the retrying prover publishes has the law of
-`StepList.retrySimulator`, which takes no witness. The check of an attempt is
-`CompactS.checkOf`, the test `Prune.goodCheckPruned`.
+list with the layers `rounds` and an opening `O` whose words hold the `n` committed words after
+its region (`hfit`). For every satisfying witness, what the retrying prover publishes has the
+law of `StepList.retrySimulator`, which takes no witness. It is
+`StepList.opening_successOnly_checked_hvzk_capstone` at this list, so the layers enter through
+the list, through `n` and through `Ob`, and the opening layer is not changed.
 
-Named assumptions: `Ob`, the obligations of the honest prover on this list, which include the
-final claim; `hunit`, the query is `1` on the unit vector of the word `u`; `hall`, every header
-is possible; `hfit`. The layers enter through the list, the number `n` of committed words and
-`Ob`. The opening layer is not changed.
-
-It is `StepList.opening_successOnly_checked_hvzk_capstone` at this list. It is a statement about
-the model. `Ob` and `hunit` are proved for no model with layers, no opening of a payment key has
-a game here, and nothing is said about the hash layer, the probability that an attempt fails or
-a view that contains a failed attempt. -/
+Named assumptions: `Ob`, the obligations of the honest prover, which include the final claim;
+`hunit`, the query is `1` on the unit vector of the word `u`; `hall`; `hfit`. `Ob` and `hunit`
+are proved for no model with layers. The other limits are in the module docstring. -/
 theorem opening_successOnly_checked_hvzk_capstone
     {Part : StepList.FinalPub (sorts Fp Fq2) (kind p rounds) Stmt Hd O.G OC → Type*} {n : ℕ}
     (e : ι ≃ Fin n) (hfit : n + O.region ≤ O.words) (F : Frame F128 O.G Hd OC)
@@ -373,16 +369,13 @@ theorem payment5_fit : 97561 + KeyOpening.payment5.region ≤ KeyOpening.payment
   omega
 
 /-- **Hiding given the check at the opening of the payment of 2 notes, with its layer of
-temporary products.** `opening_successOnly_checked_hvzk_capstone` at the opening
-`KeyOpening.payment2`, with 60,579 committed words and one layer of 22 rounds. The geometry, the
-committed words and the rounds are measured and copied. The profile `p`, the model `M` and the
-replay `R` are parameters.
+temporary products.** `opening_successOnly_checked_hvzk_capstone` at `KeyOpening.payment2`,
+with 60,579 committed words and one layer of 22 rounds. These numbers and the geometry are
+measured and copied. The profile `p`, the model `M` and the replay `R` are parameters.
 
-Named assumptions: `Ob`, `hunit` and `hall`, as there. It is not a statement about a payment
-proof: `Ob` and `hunit` are proved for no model, and the list is the Rust's order by a reading.
-It has no room condition and does not say how often the check passes. The Rust does not run
-this check, and coverage without a check is open at this placement, which has block-pad
-blocks. -/
+It is not a statement about a payment proof: `Ob` and `hunit` are proved for no model. It has
+no room condition, the Rust does not run this check, and coverage without a check is open at
+this placement, which has block-pad blocks. -/
 theorem payment2_opening_successOnly_checked_hvzk_capstone
     {M : ProverModel (sorts Fp Fq2) (kind p [22]) Stmt Wit Hd
       (Fin KeyOpening.payment2.G.pins → F128) (ι → F128)}

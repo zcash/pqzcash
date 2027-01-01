@@ -34,18 +34,18 @@ obligations of the honest prover on that list, which include the final claim, an
 is `1` on one unit word. For the Recovery list the second is a theorem about the replay, and the
 first follows from facts on single steps (`StepFacts`) that a table model of the prover satisfies
 under its own hypotheses (`TableFacts`). For the list with layers there is **no replay and no
-prover model**, so both are proved for nothing. That the list is the order of the Rust, and that each mask word of a layer is
-read by one message, are readings of the source, not theorems. The payment keys still have no
-game, no bound in the random-oracle model and no profile, and exact coverage is open at their
-placements ([`sixteen-lanes.md`](sixteen-lanes.md)). The theorem is hiding given a check that the
-Rust does not run.
+prover model**, so both are proved for nothing. That the list is the order of the Rust, and that
+each mask word of a layer is read by one message, are readings of the source, not theorems. The
+payment keys still have no game, no bound in the random-oracle model and no profile, and exact
+coverage is open at their placements ([`sixteen-lanes.md`](sixteen-lanes.md)). The theorem is
+hiding given a check that the Rust does not run.
 
-**The case of no layer.** `Recovery.Label` cannot be changed and has no steps of a layer, so the
-list with layers has its own labels. With no layer it is the Recovery list under the injection
-`base`, with the same kinds (`schedule_nil`, `kind_base_nil`) [LIBRARY]. No theorem transports a
-prover model or a replay along `base`. The Recovery capstones are recovered in another way: the
-join with the opening is now one theorem for every step list, and two Recovery capstones are
-restated word for word and proved from it in one line each (section 4).
+**The case of no layer.** The existing `Recovery.Label` was left as it is and has no steps of a
+layer, so the list with layers has its own labels. With no layer it is the Recovery list under
+the injection `base`, with the same kinds (`schedule_nil`, `kind_base_nil`) [LIBRARY]. No theorem
+transports a prover model or a replay along `base`. The Recovery capstones are recovered in
+another way: the join with the opening is now one theorem for every step list, and two Recovery
+capstones are restated word for word and proved from it in one line each (section 4).
 
 ## 2. The layer in the Rust [READ]
 
