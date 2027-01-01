@@ -122,6 +122,46 @@ steps left (`wrun_coin_blocks`, `wrun_work_blocks`). That file does not derive
 search that reached its cap: the schedule of the model is then dead and
 `Transcript.circuitGrind` returns `none`, and nothing relates the two.
 
+**(G) derived from a run of the model, for the circuit chain at the key switch**
+([TranscriptScriptSegment](../TranscriptScriptSegment.lean),
+[ComposedFirstUpperScript](../../TraceRefinement/Internal/ComposedFirstUpperScript.lean)).
+The hypotheses of the cases are derived from a successful run of the model attempt of the
+games in the order of the Rust, on one table, and the cases are composed:
+
+* `WorkChainLayout.answered_q₁`: the prover of the games asks, at each round of the first
+  stage, the query `q₁` of the layout at its messages so far. From this, the blocks of the
+  stage are `Answered` in every chain, with the context, the gate and the header of that
+  chain. The layout must be valid.
+* `wrun_reach`, `crunH_snd_of_gate_false`: a run that is not dead and got past a step was
+  at its start, and a chain has no steps before its gate opens.
+* `coins_of_stage_end`, `wrun_past_of_coins`: a first stage that its stop rule let run and
+  that ended in order read all its coins, so it is past every step before a `coin` step.
+* `Recovery.Seg`, `Recovery.segScript`, `Recovery.Seg.run`: a segment is a list of sites
+  of the three covered kinds; its script absorbs what the framer gives and does the
+  operation of each site; and the run of the script on the table is the segment of the
+  chain, by the cases above and `Script.runAt_bind`.
+* `keySwitchKeyFirstUpperEncAttempt_circuit_script`: on every table on which the attempt
+  runs its three stages (`Fixed.Steps`), for every first part of the sites of the circuit
+  chain that is a segment, the script of the part, run on that table from the transcript of
+  the circuit chain with its header, does not fail, and its transcript is the header with
+  the steps that the blocks of the first stage give the chain over the part. The test of
+  a search is `circuitWorkOk` and its cap the cap `2 ^ 10 * 128` of the model. All 119
+  sites of the circuit chain at the key switch are a segment
+  (`keySwitchKeyUpperSites_circuit_seg`); the first 53 are the Pallas stage
+  (`keySwitchPallasSites`).
+
+What this does not say. The script absorbs what the framer of the layout gives at each
+round, at the messages of the model prover, from the header that the layout gives the
+chain: that these are the strings of the Rust is (E), not started. The model samples a
+challenge of the bit sumcheck over the extension of Fp64 as 16 bytes where the Rust has a
+rejection loop, so for the last 66 sites the statement is about the model only. Nothing is
+said on a table on which the attempt does not run its three stages. The other four chains
+of the first stage need one more case, a search of the format of `grind`: at the key
+switch their sites are samples of at most 32 bytes and such searches, and no longer
+sample. The second and the third stage are not covered, and they differ in kind: a stage
+there ends at its stop rule before its schedule does (the loop of the positions), so the
+statement cannot be "the run got past the segment".
+
 From the three, both programs ask the oracle at the same points on every table, so they
 get the same answers, and the bytes agree. (G) is where the two halves of the work meet.
 

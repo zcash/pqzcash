@@ -1678,9 +1678,17 @@ degree 2, 11 rounds, not batched. All sizes are GUESSES.
      [TranscriptScriptChain](../TranscriptScriptChain.lean), with the script in
      [TranscriptScript](../TranscriptScript.lean): a sample of at most 32 bytes, a sample
      of 64 bytes read as two blocks, a search of the circuit format, and a search with a
-     sample as the run of a script, the shape of a round of the Pallas gate sumcheck. (G)
-     is not done: the other kinds of step, the headers, and the hypothesis that the blocks
-     of the rounds of a chain are the answers of the table are not in that file);
+     sample as the run of a script, the shape of a round of the Pallas gate sumcheck. For
+     the circuit chain at the key switch the hypotheses are DERIVED from a run of the model
+     attempt and the cases composed,
+     [TranscriptScriptSegment](../TranscriptScriptSegment.lean) and
+     [ComposedFirstUpperScript](../../TraceRefinement/Internal/ComposedFirstUpperScript.lean):
+     on every table on which the attempt runs its three stages, the script of a first part
+     of the chain has the steps that the blocks give the chain; the first 53 sites are the
+     stage. The four files have 2,109 lines. (G) is not done: a search of the format of
+     `grind` (the only other kind of step at the key switch), the other four chains of the
+     first stage, and the second and third stage, which end at a stop rule before their
+     schedule does);
    * (E) for the stage (700 to 900): the masks as sums with the pads, the operands and
      the sacrifice, the serializer, the round challenge from 16 bytes against the decoder
      of the model;

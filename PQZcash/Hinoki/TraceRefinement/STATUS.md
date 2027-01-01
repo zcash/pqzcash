@@ -202,9 +202,22 @@ circuit proof ([TranscriptScriptChain](../ZK/TranscriptScriptChain.lean),
 `WStage.circuitGrind_of_work`, `WStage.round_of_work_coin`). These take as a
 hypothesis that the blocks of the rounds of one chain are the answers of the
 table to the queries of that chain (a stage has several chains, each with its
-context, gate and header). That file does not derive the hypothesis from a run
-of the model and composes nothing along a schedule. No lemma covers a search
-that reached its cap, and no byte prover uses any of this.
+context, gate and header). No lemma covers a search that reached its cap.
+
+For one chain of one stage the hypotheses are derived from a run of the model
+and the steps are composed
+([TranscriptScriptSegment](../ZK/TranscriptScriptSegment.lean),
+[ComposedFirstUpperScript](Internal/ComposedFirstUpperScript.lean)): on every
+table on which the model attempt of the games at key switch authorization in the
+order of the Rust runs its three stages, the script of a first part of the
+circuit chain, run on that table from the transcript of the chain with its
+header, does not fail and has the steps that the blocks of the first stage give
+the chain (`keySwitchKeyFirstUpperEncAttempt_circuit_script`; all 119 sites of
+the chain are covered, the first 53 are the Pallas stage). The script absorbs
+what the framer of the layout gives at the messages of the model prover; that
+these and the header are the strings of the Rust is not stated. The other four
+chains of the first stage, the second and the third stage are not covered, and
+no byte prover uses any of this.
 
 When the theorem exists, three things stay outside it, and each is an
 assumption or a reading:

@@ -507,7 +507,12 @@ exhaustion bounds in the table above are at these geometries.
   bytes and a search of the circuit proof, that a step of the chain machine of the model is
   one operation of the transcript on every table
   ([TranscriptScriptChain](TranscriptScriptChain.lean)), given that the blocks of the
-  rounds of the chain are the answers of the table to its queries.
+  rounds of the chain are the answers of the table to its queries. For the circuit chain
+  of the first stage at the key switch authorization this is derived from a run of the
+  model attempt and composed: on every table on which the attempt runs its three stages,
+  the script of the chain has the steps that the blocks give the chain
+  ([TranscriptScriptSegment](TranscriptScriptSegment.lean),
+  [ComposedFirstUpperScript](../TraceRefinement/Internal/ComposedFirstUpperScript.lean)).
   It is to have a transcript of its own: a program in the order of the Rust on the
   transcript operations of [Blake2sTranscript](Blake2sTranscript.lean), which does not
   mention the layout of the model. So `Matches` has two halves, and both are theorems to
