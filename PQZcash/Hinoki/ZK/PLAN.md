@@ -377,7 +377,9 @@ exhaustion bounds in the table above are at these geometries.
   second root must be hard to find before it is sent; that statement is open
   ([note](notes/second-tree-salt.md) §8.1), so this does not yet justify removing the salts.
   At JS2 and the other block-pad keys a [study](notes/second-tree-salt.md) only measures
-  enough entropy in the closed leaves.
+  enough entropy in the closed leaves. That study ran JS2 and KS and says nothing of the
+  Orchard key switch or of the key switch validity; both have block-pad blocks, so the
+  theorems for KS do not apply there either.
 
 [Premise ledger](../TraceRefinement/STATUS.md) · [Prover handoff](PROVER-REFINEMENT.md)
 

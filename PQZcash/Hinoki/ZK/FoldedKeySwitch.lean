@@ -62,8 +62,8 @@ records).
 * **The first tree is not in the view.** `FoldedLeaf.lean` has the bound on a guess of one
   closed column of the first tree given this view.
 * **The other profiles are not covered.** IronwoodJoinSplit 2×2 and 5×5, OrchardRecovery,
-  SaplingRecovery and the Orchard key switch have block-pad blocks, and there the folded message
-  is not hidden as a whole.
+  SaplingRecovery, the Orchard key switch and the key switch validity have block-pad blocks, and
+  there the folded message is not hidden as a whole.
 * The Rust at common `a71b2fe4` salts the second tree (`salted(level) = level > 0`). Nothing
   here is a statement about it. The named assumptions `hwords`, `H` (the facts on single steps
   of the clear prover) and `hall` are those of `keySwitch_successOnly_checked_hvzk_capstone`.
