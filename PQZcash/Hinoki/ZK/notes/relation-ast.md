@@ -313,26 +313,31 @@ has to come with `readShape = .ok cols`, or with `Spec.Satisfies` on the same sh
 
 ### The runs on captures
 
-MEASURED. `hinoki-check holds --key DIR --run DIR` reads the record of the key
-(`checkRelation`), runs the satisfaction check of the specification on the run
-(`checkField`, `expansionOffset`, `Binary.evaluate`, the three parts of `Spec.Satisfies`), and
-runs `evalBinary` on the grid of the run, and `evalField` with `publicCells` of the instance
-when the record is `plain`. It accepts when all of them accept. The table is from one `prove`
-capture per circuit of the recorder of §2, case `synthetic-01`, tape 1, on 2027-01-01.
+MEASURED. `hinoki-check holds --key DIR --run DIR` checks that the bundle is the pinned key
+and that the run names its digest (§7), reads the record of the key (`checkRelation`), runs
+the satisfaction check of the specification on the run (`checkField`, `expansionOffset`,
+`Binary.evaluate`, the three parts of `Spec.Satisfies`), and runs `evalBinary` on the grid of
+the run, and the equations with `publicCells` of the instance: `evalField` when the record
+is `plain`, and `evalFieldExtra`, with the bit products and the selections, when it is not
+(below). It accepts when all of them accept. The table is from one `prove` capture per
+circuit of the recorder of §2, case `synthetic-01`, tape 1, on 2027-01-01. The key check and
+the JS2 equations were added after the first runs; the JS2 equations and the times are from
+runs with them.
 
 | | KS | JS2 |
 | --- | --- | --- |
 | the specification accepts the run | yes | yes |
 | gates and bindings (`evalBinary`) | 132,733 and 560 hold | 1,459,810 and 2,370 hold |
-| equations (`evalField`, with 8 public cells) | 1,220 hold | not evaluated: not `plain` |
-| time, with the checker built by leap | 32 s | 97 s |
+| equations, with 8 public cells | 1,220 hold (`evalField`) | 21,832 hold, with 9,253 bit products and 1 selection of 487 rows (`evalFieldExtra`) |
+| time, with the checker built by leap and the key check | 26 s (on the `bundle` capture below) | 198 s, of which the key check is about 85 s |
 
 Two KS runs with one grid bit flipped were rejected by both: bit 5, in slot 0, by the
 specification and by `evalField`; bit 357,000, in the binary region, by the specification and
 by `evalBinary`. All the runs above were made by hand, on `prove` captures.
 `scripts/check_hinoki_traces.py` has a call of the mode on the pinned run of each circuit (a
 `bundle` capture), which it skips with `--fresh`; no run of the script is reported here. The
-mode does not compare the run's key digest with the key; `hinoki-check bundle` does.
+mode now compares the run's key digest with the key and the key with the pin (§7), unless it
+is called with `--unpinned`.
 
 The KS run was repeated on a `bundle` capture of the same case and tape (the kind of capture
 the script passes to the mode), with the key bundle of §2: the specification accepts, 132,733
@@ -466,10 +471,85 @@ Three things separate these bounds from a statement about the pinned key:
    prover builds.
 3. `Matches`: that the byte prover is the modelled attempt. Proved for no byte prover.
 
-For JS2 two more pieces are needed before the field half: `equationVal` with the bit products
-and the selections (`readExtra`, `readSelection`), and `gateOf` with the rows that
-`PallasRun.readExtra` adds to the first group and the group of degree 3 for each selection.
-`circuit_holds` needs no change.
+### The optional section (JS2): MEASURED semantics, two named propositions, no gate
+
+The record of the JS2 key has 9,253 bit products and one selection of 487 rows. What they
+constrain was read from `FieldRelation.readExtra`, `readSelection` and `indicators`:
+
+* a bit product `(eq, out, left, right)` adds `left * right - out` to equation `eq`. On the
+  capture the first one is in equation 9,180 and says that slot 60,951 is the product of
+  slots 60,942 and 60,941;
+* a selection has a table of `64 * 2 * 16` field elements: the two coordinates of 1,024
+  points. A row has an equation pair and, for three groups of index bits (3, 3 and 4 bits),
+  the slots of their subset monomials: entry `m` of a group is the slot of the product of the
+  bits in the mask `m` (on the capture, entry 3 of the first group of row 0 is slot 60,951,
+  the output of the bit product above, and entries 1 and 2 are its operands). Inclusion and
+  exclusion
+  turn the monomials into the indicator of each exact assignment, and the row adds to its
+  two equations the two coordinates of the table entry that the ten bits select.
+
+The same was read in the Rust at `2b8f971e4` (a reading, READ, not a test).
+`crates/hinoki/src/circuit/relation/checking.rs:33-37` adds
+`values[left] * values[right] - values[output]` to the equation of each bit product.
+`crates/hinoki/src/circuit/relation/split_lookup.rs:95-125` (`Selection::evaluate`, compiled
+for tests only) forms the indicator of a mask as the signed sum of the subset monomials of
+its supersets, multiplies the low and the middle indicators, and on the high side applies
+the same transform to the table instead of the witness (`monomial_coefficients`), which is
+the transpose and gives the same sum. `proof/keygen.rs:453-468` writes the two blocks of the
+section in the layout that `FieldRelation.readExtra` reads.
+
+[RelationEval](../../Spec/Keygen/RelationEval.lean) has the evaluator `evalFieldExtra` and
+[RelationExtra](../RelationExtra.lean) the statement `PallasHoldsExtra`, both written from
+those readers. For a record without an optional section they are `evalField` and
+`PallasHolds` (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`), so nothing about
+KS changes. For JS2 NO THEOREM relates either to the specification, or one to the other. The
+test of the semantics is the measurement, on the JS2 capture and on four altered inputs. On
+each, the first equation that the specification reports and the first that the evaluator
+finds false were compared.
+
+| Input | Specification | Evaluator |
+| --- | --- | --- |
+| the captured run | accepts | 21,832 equations hold |
+| the output slot of bit product 0 flipped, in the grid and in the recorded slot values | rejects at equation 9,180 | first false equation 9,180 |
+| index bit 0 of selection row 0 flipped, with every bit product output recomputed | rejects at equation 722 | first false equation 722 |
+| the first coordinate of every table entry plus one (key bundle altered, `--unpinned`) | rejects at equation 18,434 | first false equation 18,434 |
+| the second coordinate of every table entry plus one (same) | rejects at equation 18,435 | first false equation 18,435 |
+
+The second row shows that the equation of a bit product is evaluated: without it the
+evaluator would not fail at 9,180. The last two show that a selection row reaches its pair
+of equations, first coordinate to the first (18,434 and 18,435 are the pair of row 0). The
+third row does not test the selection: the index bit is also in an earlier equation, which
+fails first. The choice of the table entry by the index bits is tested only by the accepted
+run, where 487 rows select entries and all 974 equations hold. Five inputs are not a proof.
+
+What is missing for JS2, in the order it would be proved
+([RelationSatisfiesExtra](../RelationSatisfiesExtra.lean) states the first two as
+propositions and derives `PallasHoldsExtra` from `Spec.Satisfies` given both):
+
+1. `FieldExtraFromSpec s R`, NOT PROVED: what `checkField` accepts, `evalFieldExtra` accepts.
+   It is the simulation of `readExtra` and `readSelection` by `Relation.readOptional`, as
+   `readFields_pair` is for the field section.
+2. `ExtraDecides R`, NOT PROVED: `evalFieldExtra` returns `true` exactly when
+   `PallasHoldsExtra` holds. It needs that the two loops of `FieldRelation.indicators`
+   compute `indicator`, and the sums as for `evalField_iff`.
+3. The gate, NOT DEFINED. `gateOf` has one row per product. `PallasRun.readExtra` does not
+   add one row per bit product: it merges consecutive bit products with the same right
+   operand into one row of the first (degree 2) group, with factors the right operand and
+   the weighted sum of the left operands, and moves the outputs into the linear part. For
+   each selection it adds one group of degree 3 whose rows are tables over the index bits,
+   64 rows per selection row. At JS2 the dimensions of the record are groups of degrees
+   `[2, 3, 4, 5, 3]` and 15 rounds: the last group is the selection, with
+   `64 * 487 = 31,168` rows, and it is what sets the 15 rounds. `Relation.runs` and
+   `Relation.dimensions` already count these groups and rows (the test `WF` passes on the
+   capture), but no gate of the model has them, so `hrel` of `JoinSplit2CircuitFacts` does
+   not follow from `PallasHoldsExtra`. It needs `gateOf` extended with the merged rows and
+   the selection group, and `gateSum_gateOf` for it. The merged rows use that the operands
+   are Boolean (`PallasRun.readExtra` rejects other values), which `PallasHoldsExtra` does
+   not say; it has to come from the equations of the key or be a further clause.
+
+`circuit_holds`, the binary side, needs no change: `hcirc` at JS2 follows from
+`BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`), which follows from `Spec.Satisfies`
+(`binaryHolds_of_satisfies`).
 
 **Trusted now, at KS:** `Spec.Satisfies` as the meaning of a satisfying witness. `parse` is
 trusted less than before, in one direction: every grid that the specification accepts
@@ -504,6 +584,51 @@ That the grid and the instance which the Rust prover builds satisfy `Spec.Satisf
 checked on captures only (`hinoki-check bundle`, `hinoki-check holds`); no theorem states it.
 
 ## 7. PLANNED: the record is the relation of the key (W10)
+
+### What ties `checkRelation c s e = .ok R` to the key today
+
+The composed theorems have `hR : Spec.checkRelation c s e = .ok R` for sections `s` and an
+expansion `e` that are parameters. They do not mention `Preprocesses`, a key image or the pin
+of the profile. The chain from the pinned digest to the record `R` has five links.
+
+| Link | What it says | Status |
+| --- | --- | --- |
+| 1. pin → sections | `DerivesKeyImage c s k`: `k = derive (profile c) s` and `k.digest = (profile c).pin`. `derive` hashes `s.fields`, `s.binary`, `s.placement` and `s.optional` (`relationDigest`). So sections with this property are fixed by the pin up to a collision of the key hash | executable check (`checkImage`, part of `checkKey`); the collision bound is not a theorem |
+| 2. sections → expansion | `measure c s e = .ok (expectedDimensions c)`. On its way `measure` compares the expansion with digests inside the sections: the address blocks with the placement (`SeparatedBindings.read`), the derived wires, the input slots, the gates, the counts and the additions with the binary section (`Binary.metadata`, and `checkBlocks` at JS2) | executable check (`checkDimensions`, part of `checkKey`) |
+| 1 and 2 together | `checkKey t = .ok () ↔ Preprocesses t.circuit t.sections t.expansion t.key` | THEOREM (`Internal.key_iff`) |
+| 3. `Preprocesses` → `parse` succeeds and passes `wf` | `measure c s e = .ok d → ∃ R, parse s e = .ok R ∧ R.WF (profile c) d` | MISSING (`parse_of_measure` below). Today `checkRelation` is a separate executable check on the same files |
+| 4. the record → what the specification enforces | what `Satisfies` accepts satisfies what `parse` stores of the equations, the gates, the addresses and the bindings | THEOREM, one direction, for the equations only without bit products and selections (§6) |
+| 5. the record → the numbering of the model | the `index` of each gate and the `slot` of each product, which `readGates` computes from the alignment blocks of `s.binary`, are the positions that the prover of the specification gives the gate and the product in the binary sumcheck | MISSING, and not part of `parse_of_measure`: `measure` returns only dimensions. It is a statement about `parse` and the readers of the prover (`Spec.Prover.BinarySumcheck`), or about `Matches` |
+
+What the checker does with these links. `hinoki-check key` and `bundle` run `checkKey`, so
+they establish links 1 and 2 for the files they read. `hinoki-check relation` and
+`hinoki-check holds` used to read the key bundle and call `checkRelation` without `checkKey`:
+they did not verify that the bundle is the pinned key. They now run `checkKey` first and
+reject a bundle that is not the pinned key, and `holds` also rejects a run that names another
+key digest. The flag `--unpinned` skips both, and the output then says that the bundle was
+not compared with the pin; it is for runs on altered sections (§6). So an accepted
+`hinoki-check relation --key DIR` now means: `Preprocesses` holds for the sections and the
+expansion in `DIR` (by `key_iff`, up to the correctness of the compiled checker), and
+`checkRelation` returned a record for the same sections and expansion. It is still two
+executable facts about one bundle, with no theorem between them.
+
+So W10 has three parts, and only the first is what the plan called W10:
+
+* (a) `parse_of_measure`, link 3. With it, `hR` follows from `Preprocesses c s e k`.
+* (b) link 5, the numbering. Nothing proved so far constrains `index` and `slot`; the
+  binary half of §6 discards them. Without it the bounds could be true of a circuit in
+  another order than the prover's.
+* (c) nothing dropped or weakened: the converse direction of link 4 (§6, "still trusted").
+  The counts give evidence for it and no theorem.
+
+One point to settle before (a) is attempted: `parse` rejects some inputs that the evaluating
+readers accept. `Relation.readPlacement` fails on a segment destination outside the packed
+wires, where `SeparatedBindings.logical` reads a default byte; and `Relation.readOptional`
+has a length check that `FieldRelation.readExtra` lacks. Whether the other checks of
+`measure` exclude these cases has not been examined. If they do not, `parse_of_measure` is
+false as stated and the readers of `parse` have to be loosened first.
+
+### The statements
 
 ```lean
 theorem parse_of_measure (h : measure c s e = .ok d) :

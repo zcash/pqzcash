@@ -96,10 +96,13 @@ not depend on it, and no theorem ties its result to `Preprocesses` or to the key
 `.lake/build/bin/hinoki-check holds --key "$d/js2" --run "$d/js2"` evaluates that record on
 the grid and the instance of a run ([RelationEval](../Spec/Keygen/RelationEval.lean)), next to
 the satisfaction check of the specification on the same run, and accepts when both accept.
-The evaluator is proved to decide `RelationModel.Holds`; for JS2 only its binary half is
-evaluated. The script calls it on the pinned run of each circuit, and not again with
-`--fresh`. It does not compare the run's key digest with the key (`hinoki-check bundle`
-does). That a run accepted by the specification is accepted by the evaluator is proved
+The evaluator is proved to decide `RelationModel.Holds`, which leaves out the bit products
+and the selection of JS2. For JS2 the equations are evaluated with those terms by
+`Relation.evalFieldExtra`, which no theorem relates to the specification or to the model
+yet. The script calls the mode on the pinned run of each circuit, and not again with
+`--fresh`. The modes `relation` and `holds` first check that the bundle is the pinned key
+(`checkKey`), and `holds` that the run names its digest; `--unpinned` skips both, for runs on
+altered sections. That a run accepted by the specification is accepted by the evaluator is proved
 ([RelationSatisfies](../ZK/RelationSatisfies.lean)): for the equations of a record without
 bit products and selections (KS, on the capture), and for the gates and the bindings of every
 record. The theorem is about the record that `Spec.parse`

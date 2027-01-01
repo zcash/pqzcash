@@ -119,7 +119,10 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   the grid which the Rust prover builds satisfies `Spec.Satisfies` is checked on captures
   only. `Relation.eval` decides `Holds`
   (`eval_iff`), and `hinoki-check holds` runs it on a captured run next to the satisfaction
-  check: both accept one KS run, and at JS2 the binary half accepts one run.
+  check: both accept one KS run. At JS2 the binary half accepts one run, and so does
+  `Relation.evalFieldExtra`, an evaluator of the equations with the bit products and the
+  selection that no theorem relates to the specification or to the model
+  ([the relation note](notes/relation-ast.md), §6, "The optional section").
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
   remain open. The pinned production recipes run a single attempt. They reject
