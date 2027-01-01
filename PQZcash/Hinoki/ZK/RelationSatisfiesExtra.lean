@@ -28,7 +28,9 @@ it for every record: `pallasHoldsExtra_of_parse`.
 
 Nothing here reaches the circuit record of join-split; `RelationGateExtra.lean` has the gate
 of the optional section, and `RelationFactsExtra.lean` the two facts of the record. No
-converse is proved. No bound uses `PallasHoldsExtra`.
+converse is proved. The join-split bounds of
+`TraceRefinement/Internal/ComposedSatisfiesJs2.lean` use `PallasHoldsExtra` through the gate
+sum of that gate.
 Nothing here says that an operand of a bit product or an entry of a selection row is 0 or 1,
 or that the entries of a side are the subset monomials of its index bits.
 -/

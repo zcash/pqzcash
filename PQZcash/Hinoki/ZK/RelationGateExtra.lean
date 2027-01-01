@@ -47,8 +47,9 @@ claimed".
 * `pairWeights_eqWeight`, `gateSum_gateExtra`: the weights `eqWeight e` of an equation point
   with at least one coordinate have the pair property with `mix = e 0`, so the gate sum holds
   for `gateExtra R pub e`. In the Rust the weights are the equality table of the equation
-  batching point and `coordinate_mix` is its first coordinate (`proof/mod.rs:273`); in the
-  specification `PallasRun.readExtra bat eq (point.getD 0 0)`.
+  batching point and `coordinate_mix` is its first coordinate (`Hinoki::batch`,
+  `crates/hinoki/src/proof/mod.rs:273` at `2b8f971e4`); in the specification
+  `PallasRun.readExtra bat eq (point.getD 0 0)`.
 * `gateOfExtra_of_plain`: for a record with no bit product and no selection, `gateOfExtra` is
   `gateOf`.
 * `gateShape_eq`: the degrees and the numbers of rows of `Relation.gateGroups` are
@@ -89,10 +90,19 @@ bits, or that entry 0 is one. The identity is algebra in the entries.
 That the tables the prover builds are `Gate.table` of this gate. They are built from fewer
 slots and agree with the linear forms only on some witnesses; the three tests
 `Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk` are meant for that, and the
-statement is the open proposition `ExtraTablesFromSpec` (`RelationGateTables.lean`). It is
-not needed for `hrel`; it is part of any comparison of the model prover with the bytes of the
-Rust prover. Nothing here is about the join-split circuit record or a bound: no corollary
-instantiates `JoinSplit2RelationFacts` with this gate yet.
+statement is the open proposition `ExtraTablesFromSpec` (`RelationGateTables.lean`), which
+`hinoki-check tables` evaluates on a capture. It is not needed for `hrel`; it is part of any
+comparison of the model prover with the bytes of the Rust prover.
+
+No converse: nothing here says that the gate sum at every point gives `PallasHoldsExtra`
+back.
+
+The record `JoinSplit2RelationFacts` is instantiated with `gateExtra` in
+`RelationFactsExtra.lean`, and the bounds that use it are
+`joinSplit2_rust_publication_finite_security_of_satisfies` and
+`joinSplit2_rust_publication_exact_finite_security_of_satisfies`
+(`TraceRefinement/Internal/ComposedSatisfiesJs2.lean`). Their model prover computes with the
+tables of this gate.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel

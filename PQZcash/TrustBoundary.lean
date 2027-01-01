@@ -10,6 +10,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
@@ -835,7 +836,8 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalFieldExtra_of_checkField
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.fieldExtraFromSpec_of_parse
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
 -- The gate of a record with an optional section (`Spec/Keygen/RelationGateRows.lean`,
--- `ZK/RelationGateExtra.lean`, `ZK/RelationGateTables.lean`, `ZK/RelationFactsExtra.lean`).
+-- `Spec/Keygen/RelationGateEval.lean`, `ZK/RelationGateExtra.lean`,
+-- `ZK/RelationGateTables.lean`, `ZK/RelationFactsExtra.lean`).
 -- `Relation.gateGroups` lists the rows of the field sumcheck of a record as data: the
 -- products, one row for each run of bit products with one right operand (in the first
 -- group), and 64 rows for each row of a selection, in a group of degree 3. `gateShape_eq`
@@ -856,16 +858,26 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
 -- `Relation.GateRow`), `PairWeights`, `Relation.bitRowsOk`, and `HoldsExtra`.
 -- `joinSplit2RelationFacts_of_holdsExtra` gives the two facts of the join-split record for
 -- `gateExtra` from `HoldsExtra`, which `holdsExtra_of_satisfies` derives from
--- `Spec.Satisfies` for the record of the sections. NO BOUND is stated with this gate: no
--- composed theorem is instantiated with it yet. `WF` is evaluated by `hinoki-check
--- relation` on a key capture and proved for the sections of no key.
--- NOT PROVED, AND OPEN: that the tables the prover builds (`PallasRun.readExtra`) are
--- `Gate.table` of `gateOfExtra`. `ExtraTablesFromSpec` states it as a proposition; nothing
--- uses it. The tests `Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk` are
--- three conditions for it, evaluated by the checker; of them only `extraBits` has a theorem
+-- `Spec.Satisfies` for the record of the sections. The bounds stated with this gate are the
+-- two join-split `_of_satisfies` bounds further down; their model prover computes with its
+-- tables. `WF` is evaluated by `hinoki-check relation` on a key capture and proved for the
+-- sections of no key. The results go one way: no converse of the gate sum is stated.
+-- NOT PROVED, AND OPEN: that the tables the prover builds (`PallasRun.readGates`,
+-- `PallasRun.readExtra`) are `Gate.table` of `gateOfExtra`. `ExtraTablesFromSpec` states it
+-- as a proposition, for the record of the sections when the four tests
+-- `Relation.bitRowsOk`, `Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk`
+-- return `true`; nothing uses it. It covers the rows of the products, the rows of the
+-- optional section and the order of the rows. Of the tests only `extraBits` has a theorem
 -- (`extraBits_le_one`: the slots it names are 0 or 1 on every grid). The zero-knowledge
 -- bound of the model does not need this agreement; a comparison with the bytes of the Rust
--- prover does.
+-- prover (`Matches`) does.
+-- EVALUATED, NOT PROVED: `Relation.rowValue` computes a factor of a row as an integer, and
+-- `rowValue_cast` and `table_gateOfExtra_rowValue` prove that it is the entry of
+-- `Gate.table` of `gateOfExtra`. `Relation.tableDiff` compares it with the tables of the
+-- prover of the specification, and `hinoki-check tables` runs that on a capture at two
+-- choices of weights fixed by the checker: no difference on the pinned join-split run
+-- (199,123 factors) and on the pinned key switch run (4,016). `tableDiff` is the loop of
+-- the checker; no theorem is about it.
 assert_computable PQZcash.Hinoki.Spec.Relation.bitRuns
 assert_computable PQZcash.Hinoki.Spec.Relation.gateGroups
 assert_computable PQZcash.Hinoki.Spec.Relation.gateShape
@@ -879,6 +891,9 @@ assert_computable PQZcash.Hinoki.Spec.Relation.productOf
 assert_computable PQZcash.Hinoki.Spec.Relation.sideProducts
 assert_computable PQZcash.Hinoki.Spec.Relation.subsetsOk
 assert_computable PQZcash.Hinoki.Spec.Relation.unitOk
+assert_computable PQZcash.Hinoki.Spec.Relation.mixedNat
+assert_computable PQZcash.Hinoki.Spec.Relation.rowValue
+assert_computable PQZcash.Hinoki.Spec.Relation.tableDiff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.splitBy_map
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_range_mul_list_sum
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_map_sub
@@ -930,6 +945,9 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateOfExtra_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.slot_le_one
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraBits_width
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraBits_le_one
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.mixedNat_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowValue_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.table_gateOfExtra_rowValue
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.ExtraTablesFromSpec
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.HoldsExtra
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_iff
@@ -1048,6 +1066,43 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_satisfies
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies
+-- The join-split bounds from the satisfaction predicate of the specification
+-- (`Internal/ComposedSatisfiesJs2.lean`).
+-- `joinSplit2_rust_publication_finite_security_of_satisfies`
+-- is `joinSplit2_rust_publication_finite_security_of_relation`, and
+-- `joinSplit2_rust_publication_exact_finite_security_of_satisfies` is
+-- `joinSplit2_rust_publication_exact_finite_security_of_facts` at the record of the
+-- relation, with `Spec.Satisfies .js2 s e` on the bytes of the pair (`js2Satisfies`), the
+-- bits of the packed grid (`gridData`), and the gate `RelationModel.gateExtra` at the public
+-- cells of the instance (`js2Public`). The record `JoinSplit2RelationFacts` is derived
+-- (`js2RelationFacts_of_checkRelation`): `hcirc` from the binary check and `hrel` from the
+-- field check of the specification. Their hypotheses are `hR`, `Spec.Satisfies`, the budgets
+-- and `Matches`; there is no `hplain` and no hypothesis on the optional section. `hR` is
+-- proved for the sections of no key and `Matches` for no byte prover.
+-- THE GATE: it is a free parameter of the `_of_relation` and `_of_facts` theorems, and the
+-- model prover computes with it (`clearOf`: its linear message is `Gate.linear`, its round
+-- messages and terminal factors come from `Gate.table`; the replay takes `Gate.constant` and
+-- the coefficients). With `gateExtra` the model prover is the prover with the linear-form
+-- tables, which use every entry of a side of a selection row. That the Rust prover, which
+-- builds these tables from fewer slots, has the same tables is NOT PROVED
+-- (`ExtraTablesFromSpec`, block above); it is part of `Matches`.
+-- What separates them from a statement about the pinned key and the Rust prover: the three
+-- items of the key switch bounds (`hR` is about sections that are parameters; `inst`,
+-- `inputs`, `grid`, `values` are parameters; `Matches`), and at join-split also: the order
+-- of the rows of the gate is by reading; the agreement of the tables is open; the counts and
+-- the constants are those of the transcript of the model at the JS2 profile (716 samples
+-- in its step list, 15 rounds, groups `[2, 3, 4, 5, 3]`), not those of the transcript of
+-- the Rust prover.
+-- STATEMENT-LEVEL DEFINITIONS of the two headline statements: `js2Satisfies` (with
+-- `Spec.Satisfies`), `gridData`, `js2Public` (with `Relation.publicCells`), and the gate
+-- `gateExtra` with everything listed as statement-level in the block on the gate above.
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.js2Satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.js2Public
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.js2RelationFacts_of_checkRelation
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security_of_satisfies
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_exact_finite_security_of_satisfies
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position

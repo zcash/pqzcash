@@ -29,18 +29,23 @@ profile of the key, and for the basis of the Rust (`RustBasis.dualBasis`).
   the two facts from `Holds` on the bits of every satisfying witness, for the gate
   `RelationModel.gate` (`gateSum_gateOf`, `circuit_holds`).
 * `joinSplit2_hcirc_of_binaryHolds`: the fact `hcirc` of the JS2 record from `BinaryHolds` on
-  the bits of every satisfying witness.
+  the bits of every satisfying witness. The fact `hrel` of the JS2 record is in
+  `RelationFactsExtra.lean`, for the gate `RelationModel.gateExtra`
+  (`joinSplit2RelationFacts_of_holdsExtra`).
 * `toy_holds`: `Holds` for the hand-made relation `Relation.toy` on bits that are not all zero,
   so `Holds` is satisfiable for a record that passes `WF` (at the toy profile).
 * `RelationModel.gateWeight`, `RelationModel.gridBits`: the gate weights at a gate point and the
-  bits of a packed grid. No bound uses them yet: the bounds keep `gateWeight` and `data` as
-  parameters. `RelationEval.lean` states on `gridBits` what the evaluator of a record decides.
+  bits of a packed grid. No bound uses `gateWeight`: the bounds keep it as a parameter.
+  `gridBits` is the `data` of the `_of_satisfies` bounds (`gridData`), and `RelationEval.lean`
+  states on it what the evaluator of a record decides.
 
 ## What is not shown
 
 `Holds` is proved for the relation of no key and for no witness of the specification, so the
 full records are still proved for no circuit of Hinoki. For the JS2 key, whose relation has bit
-products and selections, the gate stays a parameter with the hypothesis `hrel`. The test is a
+products and selections, the gate is a parameter of this file with the hypothesis `hrel`;
+`RelationFactsExtra.lean` proves `hrel` for the gate `RelationModel.gateExtra`, which has the
+rows of those terms, from `RelationModel.HoldsExtra`. The test is a
 hypothesis on a record `R`; that `R` is the relation of a key is not part of these statements.
 The weights of the cell bindings (`bindWeight`) stay a parameter: the Rust expands them from a
 seed of the transcript, and the model takes them as a function of the log.

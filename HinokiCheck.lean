@@ -2,6 +2,7 @@ import PQZcash.Hinoki.TraceRefinement.Release
 import PQZcash.Hinoki.Spec.Keygen.RelationEval
 import PQZcash.Hinoki.TraceRefinement.Check.Layout
 import PQZcash.Hinoki.Spec.Keygen.RelationGateRows
+import PQZcash.Hinoki.Spec.Keygen.RelationGateEval
 
 /-! # Checking a capture from disk
 
@@ -10,7 +11,9 @@ It selects the circuit profile from the key domain. Key mode checks
 preprocessing, while bundle mode also reads the prover run and checks it
 against that key. Relation mode reads the relation of a key as a record. Holds
 mode evaluates that record on the grid and the instance of a run, next to the
-satisfaction check of the specification.
+satisfaction check of the specification. Tables mode compares the tables of the
+field sumcheck that the prover of the specification builds on a run with the
+tables of the gate of the model.
 -/
 
 open PQZcash.Hinoki.Spec PQZcash.Hinoki.TraceRefinement
@@ -81,9 +84,13 @@ private def pinnedKey (t : KeyTrace) (pinned : Bool) : IO Bool := do
 /-- Reads the relation of a key as data and tests its bounds and dimensions, after checking
 that the bundle is the pinned key (`pinnedKey`). It then lists the groups of rows of the gate
 of the model (`Relation.gateShape`) and rejects if they are not the counts of the record and
-the dimensions of the profile, or if the test `Relation.bitRowsOk` fails. It prints the tests
-`Relation.extraBits`, `Relation.subsetsOk` and `Relation.unitOk` and does not reject on
-them: no theorem uses them yet. -/
+the dimensions of the profile, or if the test `Relation.bitRowsOk` fails. That rejection is a
+consistency check of the compiled code against proved statements, not a further filter: once
+`checkRelation` accepts at the JS2 or the KS profile it cannot fire (the shape is the counts
+of the record by `RelationModel.gateShape_eq`, the dimensions are those `checkRelation`
+compared, and `bitRowsOk` follows from a first group of degree 2,
+`RelationModel.bitRowsOk_of_groups`). It prints the tests `Relation.extraBits`,
+`Relation.subsetsOk` and `Relation.unitOk` and does not reject on them: no bound uses them. -/
 private def relation (dir : System.FilePath) (pinned : Bool) : IO UInt32 := do
   let t ← loadKey dir
   unless ← pinnedKey t pinned do return 1
@@ -188,9 +195,9 @@ private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 
           bit products and the selections (Relation.evalFieldExtra), which is proved to \
           decide RelationModel.PallasHoldsExtra and to accept what the specification's field \
           check accepts (RelationModel.pallasHoldsExtra_of_parse). RelationModel.Holds \
-          leaves those terms out; RelationModel.HoldsExtra has them, and with the tests of \
-          the relation mode it gives the circuit fact hrel for the gate \
-          RelationModel.gateExtra. No bound is stated with that gate yet. This run is one \
+          leaves those terms out; RelationModel.HoldsExtra has them, and with the test of \
+          the record it gives the circuit fact hrel for the gate RelationModel.gateExtra, \
+          which the join-split bounds of ComposedSatisfiesJs2 use. This run is one \
           evaluation, and it is not a proof about the key."
       return 0
     if binary && field then
@@ -204,6 +211,98 @@ private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 
         record does not hold on it"
     return 1
 
+/-- A fixed sequence of `n` field elements from a seed, by repeated squaring and adding a
+constant. The tables mode takes its weights from it. They are not random and they are not the
+challenges of a transcript. -/
+private def fixedElements (seed n : Nat) : Array Nat := Id.run do
+  let mut x := seed % FieldRelation.modulus
+  let mut out := #[]
+  for _ in [:n] do
+    x := (x * x + 0x9E3779B97F4A7C15F39CC0605CEDC835) % FieldRelation.modulus
+    out := out.push x
+  return out
+
+/-- Compares, on the grid and the instance of a run, the tables of the field sumcheck that
+the prover of the specification builds (`PallasRun.readGates`, then `PallasRun.readExtra`)
+with the factors of the rows of the gate of the model (`Relation.tableDiff`, whose factors
+`Relation.rowValue` are the entries of `Gate.table` of `RelationModel.gateOfExtra` by
+`RelationModel.table_gateOfExtra_rowValue`). It does so at two choices of the weights that
+the checker fixes: the equality weights of a fixed point with its first coordinate as the
+mix, which is the form the gate `gateExtra` has, and weights and a mix of no such form. It
+accepts when the field check of the specification accepts the run and no factor differs.
+
+This evaluates the conclusion of the open proposition `RelationModel.ExtraTablesFromSpec` on
+one run; it is not a proof of it. The weights are not those of the transcript of the run.
+Before that it checks that the bundle is the pinned key (`pinnedKey`) and that the run names
+the digest of that key; with `pinned = false` it checks neither. -/
+private def tables (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 := do
+  let t ← loadKey keyDir
+  let r ← loadRun runDir
+  unless ← pinnedKey t pinned do return 1
+  if pinned && r.keyDigest != t.key.digest then
+    IO.eprintln s!"rejected {repr t.circuit}: the run names another key digest"
+    return 1
+  let s := t.sections
+  let p := profile t.circuit
+  match checkRelation t.circuit s t.expansion with
+  | .error msg =>
+    IO.eprintln s!"rejected {repr t.circuit}: {msg}"
+    return 1
+  | .ok rel =>
+    let specOk ← match checkField s.fields s.optional p.shapeBytes r.x r.grid r.values with
+      | .ok () => pure true
+      | .error msg => do
+        IO.eprintln s!"the field check of the specification rejects the run: {msg}"
+        pure false
+    IO.println s!"tables {repr t.circuit}: the field check of the specification accepts the \
+      run: {specOk}"
+    IO.println s!"  tests of the record: bitRowsOk {rel.bitRowsOk}, extraBits \
+      {rel.extraBits}, subsetsOk {rel.subsetsOk}, unitOk {rel.unitOk}"
+    let vals := (rel.slotValues r.grid).map (· % FieldRelation.modulus)
+    let nEq := rel.equations.size
+    let point := fixedElements 1 (ceilLg nEq)
+    let choices := [
+      ("equality weights of a fixed point, mix its first coordinate",
+        (PallasRun.equality point).extract 0 nEq, point.getD 0 0),
+      ("fixed weights that are not equality weights, and a fixed mix",
+        fixedElements 2 nEq, (fixedElements 3 1).getD 0 0)]
+    let mut agree := true
+    for (name, ws, mix) in choices do
+      let batch : Except String PallasRun.Batch := do
+        let bat ← FieldRelation.exact "Pallas gate tables" s.fields
+          (PallasRun.readGates p.shapeBytes r.x r.grid r.values ws)
+        FieldRelation.exact "Pallas lookup tables" s.optional (PallasRun.readExtra bat ws mix)
+      match batch with
+      | .error msg =>
+        IO.println s!"  {name}: NO TABLES: the prover of the specification builds none: {msg}"
+        agree := false
+      | .ok bat =>
+        match rel.tableDiff ws mix vals bat.groups with
+        | .ok n =>
+          IO.println s!"  {name}: the {n} factors of the tables of the prover of the \
+            specification are those of the gate of the model"
+        | .error msg =>
+          IO.println s!"  {name}: DIFFERENCE: {msg}"
+          agree := false
+    if specOk && agree then
+      IO.println "The conclusion of RelationModel.ExtraTablesFromSpec was evaluated on this \
+        run at two choices of weights fixed by the checker, not those of its transcript. \
+        This is an evaluation, and it is not a proof of that proposition."
+      unless rel.bitRowsOk && rel.extraBits && rel.subsetsOk && rel.unitOk do
+        IO.println "A test of the record fails, so the premises of that proposition do not \
+          hold for this key; the tables agree on this run all the same."
+      return 0
+    if agree then
+      IO.eprintln s!"rejected {repr t.circuit}: the field check of the specification rejects \
+        the run, so the comparison says nothing about accepted runs"
+    else if specOk then
+      IO.eprintln s!"rejected {repr t.circuit}: the field check of the specification accepts \
+        a run on which the tables of its prover are not those of the gate of the model"
+    else
+      IO.eprintln s!"rejected {repr t.circuit}: the tables differ or were not built, on a run \
+        that the field check of the specification rejects"
+    return 1
+
 /-- Runs a mode that was called with `--unpinned` and ends its output with a line saying that
 the key bundle was not compared with the pin, whatever the mode returned, so that the result
 cannot be read as one about the pinned key. -/
@@ -213,7 +312,8 @@ private def unpinned (mode : IO UInt32) : IO UInt32 := do
     pinned digest (--unpinned)."
   return code
 
-/-- Dispatches key, bundle, relation and holds checks and reports the first rejection. -/
+/-- Dispatches key, bundle, relation, holds, tables and layout checks and reports the first
+rejection. -/
 def main (args : List String) : IO UInt32 := do
   if let ["layout","--key",k,"--run",r,"--shape",s] := args then return ← layout k r s
   if let ["relation","--key",k] := args then return ← relation k true
@@ -221,12 +321,16 @@ def main (args : List String) : IO UInt32 := do
   if let ["holds","--key",k,"--run",r] := args then return ← holds k r true
   if let ["holds","--key",k,"--run",r,"--unpinned"] := args then
     return ← unpinned (holds k r false)
+  if let ["tables","--key",k,"--run",r] := args then return ← tables k r true
+  if let ["tables","--key",k,"--run",r,"--unpinned"] := args then
+    return ← unpinned (tables k r false)
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)
     | _ => throw (IO.userError
         "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR \
           | relation --key DIR [--unpinned] | holds --key DIR --run DIR [--unpinned] \
+          | tables --key DIR --run DIR [--unpinned] \
           | layout --key DIR --run DIR --shape FILE")
   let t ← loadKey key
   let result ← match run with

@@ -36,7 +36,8 @@ degree 2 for them; `groupRows` and `gateGroups` do not, and `bitRowsOk` excludes
 `extraBits`, `subsetsOk` and `unitOk` are used by no theorem about the gate: the gate sum
 (`RelationModel.gateSum_gateOfExtra`) needs none of them. They are three conditions under
 which the tables that `PallasRun.readExtra` builds agree with the rows of this file on a
-witness of the equations; that agreement is not proved.
+witness of the equations; that agreement is not proved. `Relation.tableDiff`
+(`RelationGateEval.lean`) evaluates it on one run.
 -/
 
 namespace PQZcash.Hinoki.Spec
@@ -95,7 +96,8 @@ def extraBits (R : Relation) : Bool :=
 The two tests below are about the entries of the sides of the selection rows. With
 `extraBits` they are what makes the tables of the prover, which `PallasRun.readExtra` builds
 from entry 0 and the single-bit entries of a side, agree with the rows above, which use every
-entry. They are used by no theorem yet. -/
+entry. No theorem uses them: they are premises of the open proposition
+`RelationModel.ExtraTablesFromSpec`. -/
 
 /-- For each equation, the number of terms that the products, the public cells, the bit
 products and the selection rows add to it. An index outside the equations is not counted. -/

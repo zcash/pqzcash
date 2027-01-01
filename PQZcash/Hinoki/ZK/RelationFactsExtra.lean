@@ -27,17 +27,24 @@ section.
   the gate of `RelationGateExtra.lean` with the weights `eqWeight e` of the equation point
   `e` and the coordinate mix `e 0`. The weights are those of the key switch gate
   `RelationModel.gate`; the mix is the first coordinate of the same point, as the Rust takes
-  it (`proof/mod.rs:273`). The field `hrel` quantifies over every `e`, and the gate is a
-  parameter of the record, so this is the gate at the point the sumcheck of the model
-  reduces to.
+  it (`Hinoki::batch`, `crates/hinoki/src/proof/mod.rs:273` at `2b8f971e4`). The field `hrel`
+  quantifies over every `e`, and the gate is a parameter of the record, so this is the gate
+  at the point the sumcheck of the model reduces to.
 
 ## What is not claimed
 
-No bound is stated here: no theorem of `TraceRefinement` is instantiated with this gate yet.
-`hR` and `WF` are hypotheses; `hinoki-check relation` evaluates them on a key capture, and
-they are proved for the sections of no key. `HoldsExtra` says nothing of the word
-additions and the binary inputs, as `Holds`. That the tables of the Rust prover are those of
-`gateExtra` is not proved (`ExtraTablesFromSpec`, `RelationGateTables.lean`).
+No bound is stated here; the bounds with this gate are in
+`TraceRefinement/Internal/ComposedSatisfiesJs2.lean`. `hR` and `WF` are hypotheses;
+`hinoki-check relation` evaluates them on a key capture, and they are proved for the
+sections of no key. `HoldsExtra` says nothing of the word additions and the binary inputs,
+as `Holds`. That the tables of the Rust prover are those of `gateExtra` is not proved
+(`ExtraTablesFromSpec`, `RelationGateTables.lean`).
+
+The results go one way. `holdsExtra_of_satisfies` and
+`joinSplit2RelationFacts_of_holdsExtra` are implications, as is the gate sum
+`gateSum_gateOfExtra`; no converse is stated: nothing proves that the gate sum at every
+point gives `PallasHoldsExtra` back, or that bits on which `HoldsExtra` holds are the grid of
+a witness that the specification accepts.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel
