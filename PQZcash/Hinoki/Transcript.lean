@@ -29,10 +29,11 @@ query.
 
 Hinoki chains four transcripts. Each later one absorbs a 32-byte context that the verifier samples
 from an earlier one, with the other messages of its header. `collisionOfContexts` and
-`chain_prob_le` say that the context fixes the state it was sampled from. Two different states of a
-transcript give the same context only if the answers to their sample queries agree in their first
-32 bytes, and an adversary with a budget of `q` queries finds two such states with probability at
-most `C(q, 2) / 2^256`, where `C(q, 2) = q (q - 1) / 2`.
+`chain_prob_le` say that the context fixes the state it was sampled from.
+Two different states of a transcript give the same context only if the answers to their sample
+queries agree in their first 32 bytes. In the classical random-oracle model, an adversary with a
+budget of `q` classical queries finds two such states with probability at most `C(q, 2) / 2^256`,
+where `C(q, 2) = q (q - 1) / 2`. The lift to a quantum adversary is not done.
 
 A challenge of a later transcript then depends on the earlier steps through both results:
 `sampleQuery_inj` for the later transcript, and the link for each context on the way back. That
@@ -43,8 +44,9 @@ composition is not stated as one theorem here.
 Before some challenges the prover must find a nonce. The check hashes it, reads the first bytes of
 the hash as a little-endian integer, and asks for enough leading zero bits. There are two versions,
 `checkWork` and `checkCircuitWork`. `leadingZeros_prob` is the chance that one hash passes, and
-`checkWork_prob_le` and `checkCircuitWork_prob_le` bound the chance that a prover with a query
-budget passes the check. How this improves the soundness of the challenges that follow is not proved
+`checkWork_prob_le` and `checkCircuitWork_prob_le` bound the chance that a classical adversary with
+a budget of classical queries passes the check (classical random-oracle model; the lift to a quantum
+adversary is not done). How this improves the soundness of the challenges that follow is not proved
 here.
 -/
 
@@ -408,9 +410,10 @@ theorem leadingZeros_prob {width bits : ℕ} (hw : width ≤ 64) (hb : bits ≤ 
   rw [div_eq_mul_inv, ENNReal.mul_inv (Or.inl hKc) (Or.inl (ENNReal.natCast_ne_top _)), ← mul_assoc,
     ENNReal.mul_inv_cancel hKc (ENNReal.natCast_ne_top _), one_mul]
 
-/-- **The cost of a proof of work.** Suppose that whenever a run ends in `E`, it has asked for a
-hash with `bits` leading zeros. Then it ends in `E` with probability at most `2^-bits` for each
-query that it makes to the transcript oracle. -/
+/-- **The cost of a proof of work (classical ROM).** Suppose that whenever a run ends in `E`, it
+has asked for a hash with `bits` leading zeros. Then a run with a budget `q` of classical queries
+ends in `E` with probability at most `2^-bits` for each query that it makes to the transcript
+oracle. The lift to a quantum adversary is not done. -/
 theorem work_prob_le {width bits : ℕ} (hw : width ≤ 64) (hb : bits ≤ 8 * width) {α : Type*}
     {A : Blake3Comp α} {q : Blake3Oracle → ℕ} (hq : A.QueryBound q) {E : Set α}
     (hE : ∀ O : blake3.Tables, A.runTables O ∈ E → ∃ x : Context × List UInt8,
@@ -433,8 +436,9 @@ theorem work_prob_le {width bits : ℕ} (hw : width ≤ 64) (hb : bits ≤ 8 * w
     exact ⟨_, hx, hbits⟩
   · rw [Finset.sum_eq_single .transcript (fun i _ hi => by cases i <;> simp_all [ε]) (by simp)]
 
-/-- An adversary that outputs a transcript and a nonce passes `checkWork` with probability at most
-`2^-bits` for each query. The budget `q` counts the two queries of the check as well as its own. -/
+/-- A classical adversary that outputs a transcript and a nonce passes `checkWork` with probability
+at most `2^-bits` for each classical query (classical random-oracle model). The budget `q` counts
+the two queries of the check as well as its own. The lift to a quantum adversary is not done. -/
 theorem checkWork_prob_le {bits : ℕ} (hb : bits ≤ 64) {A : Blake3Comp (Transcript × UInt64)}
     {q : Blake3Oracle → ℕ} (hq : (A >>= fun out => out.1.checkWork bits out.2).QueryBound q) :
     ((A >>= fun out => out.1.checkWork bits out.2).runRandom []).toOuterMeasure
@@ -445,9 +449,10 @@ theorem checkWork_prob_le {bits : ℕ} (hb : bits ≤ 64) {A : Blake3Comp (Trans
   obtain ⟨-, hmem, hbits⟩ := of_checkWork ht'
   exact ⟨_, by rw [queries_bind]; exact List.mem_append_right _ hmem, hbits⟩
 
-/-- An adversary that outputs a transcript and a nonce passes `checkCircuitWork` with probability at
-most `2^-10` for each query. The budget `q` counts the two queries of the check as well as its
-own. -/
+/-- A classical adversary that outputs a transcript and a nonce passes `checkCircuitWork` with
+probability at most `2^-10` for each classical query (classical random-oracle model). The budget `q`
+counts the two queries of the check as well as its own. The lift to a quantum adversary is not
+done. -/
 theorem checkCircuitWork_prob_le {A : Blake3Comp (Transcript × UInt64)} {q : Blake3Oracle → ℕ}
     (hq : (A >>= fun out => out.1.checkCircuitWork out.2).QueryBound q) :
     ((A >>= fun out => out.1.checkCircuitWork out.2).runRandom []).toOuterMeasure
@@ -547,9 +552,10 @@ theorem queries_chainGame (O : blake3.Tables) (A : Blake3Comp (Transcript × Tra
         ⟨.transcript, (A.runTables O).2.sampleQuery 32⟩] := by
   simp [chainGame, queries_sample]
 
-/-- **The cost of breaking a chain.** An adversary outputs two different valid states of a
-transcript that give the same 32-byte context with probability at most `C(q, 2) / 2^256`. The
-budget `q` counts the two queries that sample the contexts as well as its own. -/
+/-- **The cost of breaking a chain (classical ROM).** A classical adversary outputs two different
+valid states of a transcript that give the same 32-byte context with probability at most
+`C(q, 2) / 2^256`. The budget `q` counts the two classical queries that sample the contexts as well
+as its own. The lift to a quantum adversary is not done. -/
 theorem chain_prob_le {A : Blake3Comp (Transcript × Transcript)} {q : Blake3Oracle → ℕ}
     (hq : (chainGame A).QueryBound q) :
     ((chainGame A).runRandom []).toOuterMeasure {y | y.1 = true} ≤

@@ -30,9 +30,11 @@ those of the parents, and so on up. They differ at first or the rows collide, an
 the root, so at some height two different pairs have the same hash. Both are among the queries of
 the two checks.
 
-`binding_prob_le` turns this into a probability: the chance that a run with a query budget outputs
-two such openings. Binding compares openings only. It does not give the rows that a prover has
-committed to but not opened, and extracting them from its queries is left to the proof of BEEP.
+`binding_prob_le` turns this into a probability in the classical random-oracle model: the chance
+that a classical adversary with a budget of classical queries outputs two such openings. The lift to
+a quantum adversary is not done. Binding compares openings only. It does not give the rows that a
+prover has committed to but not opened, and extracting them from its queries is left to the proof
+of BEEP.
 -/
 
 namespace PQZcash.Hinoki.Merkle
@@ -489,9 +491,10 @@ def bindingGame (A : Blake3Comp (Digest × Opening × Opening)) (height : ℕ) :
   let accepted₂ ← o₂.verify root height
   return accepted₁ && accepted₂ && decide (o₁.Disagree o₂)
 
-/-- **Merkle binding with random oracles.** An adversary opens one root in two ways with probability
-at most that of a collision of rows or of inner nodes. The budget `q` counts the queries of the two
-checks as well as its own. -/
+/-- **Merkle binding with classical random oracles (classical ROM).** A classical adversary opens
+one root in two ways with probability at most that of a collision of rows or of inner nodes. The
+budget `q` counts the classical queries of the two checks as well as its own. The lift to a quantum
+adversary is not done. -/
 theorem binding_prob_le {A : Blake3Comp (Digest × Opening × Opening)} {height : ℕ}
     {q : Blake3Oracle → ℕ} (hq : (bindingGame A height).QueryBound q) :
     ((bindingGame A height).runRandom []).toOuterMeasure {y | y.1 = true} ≤

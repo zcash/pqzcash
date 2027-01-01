@@ -9,8 +9,9 @@ public import Mathlib.Logic.Function.Basic
 # Computations with an indexed family of oracles
 
 A `MultiOracleComp spec α` is a computation that asks oracles for answers and returns an `α`. Each
-query names an oracle `i` and a point in that oracle's domain, and what follows may depend on the
-answer. Adversaries are written in this type, and so are the parts of the verifier that hash.
+query names an oracle `i` and one classical point in that oracle's domain, and what follows may
+depend on the answer. Classical adversaries are written in this type, and so are the parts of the
+verifier that hash. The type does not model quantum queries in superposition.
 
 The type and its query budget are those of Ironwood's `Zcash/Common/Oracle/MultiOracleComp.lean`.
 

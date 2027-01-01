@@ -35,6 +35,10 @@ among that run's queries. Three theorems turn this into a bound on the event for
 
 ## Adversaries
 
+Every query-bounded theorem in this file is in the classical random-oracle model: an adversary asks
+one classical point per query, not a quantum superposition. The lift of these bounds to a quantum
+adversary is not done.
+
 The adversary has no coins of its own. The bounds hold for every computation, so they hold for
 each way that an adversary's coins could fall.
 -/
@@ -143,12 +147,14 @@ namespace MultiOracleComp
 variable [DecidableEq ι] [Fintype ι] [∀ i, DecidableEq (spec.domain i)]
   [∀ i, Fintype (spec.range i)] [∀ i, Nonempty (spec.range i)] {α : Type*}
 
-/-- **The cost of a query.** Suppose that an answer of oracle `i` is bad with probability at most
-`ε i n`, where `n` is the number of queries that `i` has answered before. Then a run with budget
-`q` gets a bad answer with probability at most the sum of `ε i n` over the queries it can make.
+/-- **The cost of a query (classical ROM).** Suppose that an answer of oracle `i` is bad with
+probability at most `ε i n`, where `n` is the number of queries that `i` has answered before. Then
+a run with a budget `q` of classical queries gets a bad answer with probability at most the sum of
+`ε i n` over the queries it can make.
 
 Bad answers may depend on the log so far. For a collision they are the earlier answers, and for a
-preimage hit they are a set of targets that is fixed before the query. -/
+preimage hit they are a set of targets that is fixed before the query. The lift to a quantum
+adversary is not done. -/
 theorem hits_prob_le {bad : (log : spec.Log) → (x : spec.Query) → Set (spec.range x.1)}
     {ε : ι → ℕ → ℝ≥0∞}
     (hbad : ∀ (log : spec.Log) (x : spec.Query),
@@ -284,10 +290,10 @@ namespace MultiOracleComp
 variable [DecidableEq ι] [Fintype ι] [∀ i, DecidableEq (spec.domain i)]
   [∀ i, Fintype (spec.range i)] [∀ i, Nonempty (spec.range i)] {α : Type*}
 
-/-- **The birthday bound under a projection.** A run that makes at most `q i` queries to oracle `i`
-finds two answers that agree under `f` with probability at most `C(q i, 2) * m` divided by the
-number of answers, where `C(q, 2) = q (q - 1) / 2` and every fibre of `f` has at most `m`
-elements. -/
+/-- **The birthday bound under a projection (classical ROM).** A run that makes at most `q i`
+classical queries to oracle `i` finds two answers that agree under `f` with probability at most
+`C(q i, 2) * m` divided by the number of answers, where `C(q, 2) = q (q - 1) / 2` and every fibre
+of `f` has at most `m` elements. The lift to a quantum adversary is not done. -/
 theorem projCollision_prob_le {A : MultiOracleComp spec α} {q : ι → ℕ} (hq : A.QueryBound q)
     (i : ι) {β : Type*} (f : spec.range i → β) {m : ℕ} (hm : ∀ b, {r | f r = b}.ncard ≤ m) :
     (A.runRandom []).toOuterMeasure {y | y.2.HasProjCollision i f} ≤
@@ -327,9 +333,10 @@ theorem projCollision_prob_le {A : MultiOracleComp spec α} {q : ι → ℕ} (hq
         simp_rw [div_eq_mul_inv]
         rw [← sum_mul, ← sum_mul, ← Nat.cast_sum, sum_range_id, Nat.choose_two_right]
 
-/-- **The birthday bound.** A run that makes at most `q i` queries to oracle `i` finds a collision
-of that oracle with probability at most `q i * (q i - 1) / 2` divided by the number of answers.
-This is `projCollision_prob_le` for the identity, whose fibres have one element. -/
+/-- **The birthday bound (classical ROM).** A run that makes at most `q i` classical queries to
+oracle `i` finds a collision of that oracle with probability at most `q i * (q i - 1) / 2` divided
+by the number of answers. This is `projCollision_prob_le` for the identity, whose fibres have one
+element. The lift to a quantum adversary is not done. -/
 theorem collision_prob_le {A : MultiOracleComp spec α} {q : ι → ℕ} (hq : A.QueryBound q) (i : ι) :
     (A.runRandom []).toOuterMeasure {y | y.2.HasCollision i} ≤
       (q i).choose 2 / Fintype.card (spec.range i) := by
@@ -359,9 +366,10 @@ theorem exists_tables_of_mem_support {A : MultiOracleComp spec α} {a : α} {log
   obtain ⟨r, hr⟩ := List.exists_of_mem_keys (hqueries hx)
   rwa [← show O x.1 x.2 = r from hO _ hr] at hr
 
-/-- **From a computed collision to a probability.** Suppose that whenever a run against fixed
-functions ends in `E`, two of its queries to some oracle in `S` collide. Then a random run ends in
-`E` with probability at most the sum of the birthday bounds for the oracles in `S`. -/
+/-- **From a computed collision to a probability (classical ROM).** Suppose that whenever a run
+against fixed functions ends in `E`, two of its queries to some oracle in `S` collide. Then a
+random run with a budget `q` of classical queries ends in `E` with probability at most the sum of
+the birthday bounds for the oracles in `S`. The lift to a quantum adversary is not done. -/
 theorem event_prob_le_of_collision {A : MultiOracleComp spec α} {q : ι → ℕ} (hq : A.QueryBound q)
     (S : Finset ι) {E : Set α}
     (hE : ∀ O : spec.Tables, A.runTables O ∈ E → ∃ i ∈ S, Nonempty (Collision O i (A.queries O))) :
@@ -379,8 +387,9 @@ theorem event_prob_le_of_collision {A : MultiOracleComp spec α} {q : ι → ℕ
         measure_biUnion_finset_le S _
     _ ≤ _ := sum_le_sum fun i _ => collision_prob_le hq i
 
-/-- **From a computed collision under a projection to a probability.** As
-`event_prob_le_of_collision`, for one oracle and answers compared through `f`. -/
+/-- **From a computed collision under a projection to a probability (classical ROM).** As
+`event_prob_le_of_collision`, for one oracle and answers compared through `f`. The lift to a
+quantum adversary is not done. -/
 theorem event_prob_le_of_projCollision {A : MultiOracleComp spec α} {q : ι → ℕ}
     (hq : A.QueryBound q) (i : ι) {β : Type*} (f : spec.range i → β) {m : ℕ}
     (hm : ∀ b, {r | f r = b}.ncard ≤ m) {E : Set α}
@@ -393,10 +402,11 @@ theorem event_prob_le_of_projCollision {A : MultiOracleComp spec α} {q : ι →
   obtain ⟨c⟩ := hE O ha
   exact ⟨c.x, c.y, _, _, c.ne, c.eq, hlog _ c.mem_x, hlog _ c.mem_y⟩
 
-/-- **From a hit to a probability.** Suppose that whenever a run against fixed functions ends in
-`E`, one of its queries gets an answer in a set that is fixed for that query. If a uniform answer of
-oracle `i` is in that set with probability at most `ε i`, then a random run ends in `E` with
-probability at most `ε i` for each query to each oracle `i`. -/
+/-- **From a hit to a probability (classical ROM).** Suppose that whenever a run against fixed
+functions ends in `E`, one of its queries gets an answer in a set that is fixed for that query. If
+a uniform answer of oracle `i` is in that set with probability at most `ε i`, then a random run
+with a budget `q` of classical queries ends in `E` with probability at most `ε i` for each query to
+each oracle `i`. The lift to a quantum adversary is not done. -/
 theorem event_prob_le_of_hit {A : MultiOracleComp spec α} {q : ι → ℕ} (hq : A.QueryBound q)
     {targets : (x : spec.Query) → Set (spec.range x.1)} {ε : ι → ℝ≥0∞}
     (htargets : ∀ x, (uniform (spec.range x.1)).toOuterMeasure (targets x) ≤ ε x.1) {E : Set α}
