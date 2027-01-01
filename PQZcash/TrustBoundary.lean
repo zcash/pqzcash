@@ -4197,6 +4197,12 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_work_sim_fail_prob_le
 -- Rust: the digest of the chain, the root of the stream on the digest and the blocks of the stream
 -- on the root (`seedQuery`); a later block of a stream extends the last sample of the chain
 -- (`extendLast`), and the message of its round is not hashed.
+-- What the first round of a step absorbs is given by a framer for each stage (`Framer`): a
+-- function of the steps left, the message of the prover at the round and the blocks of the
+-- `coin` rounds so far. The layout theorems ask of a framer only that it is short
+-- (`Framer.Short`, `WorkChainLayout.Valid.withFrames`). `rustWorkChains` has the framer
+-- `Framer.atCoin`, which absorbs the message at the `coin` step and nothing before a search
+-- (`frameAt_atCoin`, `workAdd_atCoin`); this is the layout of the statements that follow.
 assert_axioms PQZcash.Hinoki.ZK.WState.todo_length_step_le
 assert_axioms PQZcash.Hinoki.ZK.SeedKind
 assert_axioms PQZcash.Hinoki.ZK.SeedKVal
@@ -4225,6 +4231,17 @@ assert_computable PQZcash.Hinoki.ZK.chainAdd
 assert_computable PQZcash.Hinoki.ZK.cstepH
 assert_computable PQZcash.Hinoki.ZK.crunH
 assert_computable PQZcash.Hinoki.ZK.chashed
+assert_axioms PQZcash.Hinoki.ZK.Framer
+assert_axioms PQZcash.Hinoki.ZK.Framer.Short
+assert_computable PQZcash.Hinoki.ZK.Framer.atCoin
+assert_axioms PQZcash.Hinoki.ZK.Framer.atCoin_short
+assert_axioms PQZcash.Hinoki.ZK.workAdd_atCoin
+assert_computable PQZcash.Hinoki.ZK.frameAt
+assert_axioms PQZcash.Hinoki.ZK.short_frameAt
+assert_axioms PQZcash.Hinoki.ZK.frameAt_take
+assert_axioms PQZcash.Hinoki.ZK.wrun_todo_suffix
+assert_axioms PQZcash.Hinoki.ZK.Framer.atCoin_of_suffix
+assert_axioms PQZcash.Hinoki.ZK.frameAt_atCoin
 assert_axioms PQZcash.Hinoki.ZK.foldl_cstepH_fst
 assert_axioms PQZcash.Hinoki.ZK.crunH_fst
 assert_axioms PQZcash.Hinoki.ZK.crunH_append
@@ -4318,6 +4335,8 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_weave
 assert_computable PQZcash.Hinoki.ZK.rustWorkChains
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_head_nil
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_valid
+assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.withFrames
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_rust_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_pallas_rom_full_work_run_successOnly_finite_security

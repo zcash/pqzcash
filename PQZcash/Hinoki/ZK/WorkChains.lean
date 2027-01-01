@@ -38,18 +38,23 @@ of steps of the schedule that are left names a round, since the number of blocks
   the circuit format (`seedAdd`). A chain has a gate, a set of numbers of steps left: a round
   adds to the chain only inside the gate. The gate of a chain holds from its first round on
   (`GateMono`).
+* `frameAt`: the messages that the framer of a stage (`Framer`) gives at each round of a run.
+  The first round of a step absorbs them, at a `coin` step and at a search. The chain reads
+  them as a function `fr` of the number of the round, so its lemmas do not mention the framer;
+  `frameAt_take` says that a framer reads the blocks before its round only.
 * A later block of a stream is a step `coin 0` whose number `blk` is not `0` (`contDue`). Its
   round adds no step: it extends the last sample of the chain by its 32 bytes, cut at `len`
   (`extendLast`). A sample of 64 bytes is a step `coin 2` and then such a step with
-  `blk = 1`. The message of the prover at that round is not hashed: the Rust absorbs nothing
-  between the blocks of a sample.
+  `blk = 1`. The framer is not consulted at that round: the Rust absorbs nothing between the
+  blocks of a sample.
 * `crunH`, `chashed`: the steps of a chain after some blocks, and what a main round hashes.
 * `gateCut`: the number of blocks before the gate opened. The headers of a chain read the
   messages and the blocks before it.
-* `WStage.queryC`: the query of a round. The first round of a step is a main round: the
-  digest of the chain before a search of the format of `grind`, the digest of a sample of 32
-  bytes before a search of the circuit format, and the digest of a sample of `len` bytes after
-  the framed message at a `coin` step. Every other round is seeded (`WStage.seedAt`): it asks
+* `WStage.queryC`: the query of a round. The first round of a step is a main round. It asks,
+  after the messages of the framer at that round: the digest of the chain before a search of
+  the format of `grind`, the digest of a sample of 32 bytes before a search of the circuit
+  format, and the digest of a sample of `len` bytes at a `coin` step. Every other round is
+  seeded (`WStage.seedAt`): it asks
   `seedQuery` on the 32 bytes of an earlier block. After the digest of a sample it asks the
   root of the stream on the digest, and then block `0` on the root. A later block of a stream
   asks block `blk` on the root, which is `blk + 1` blocks back. An answer of a search asks the
@@ -59,7 +64,10 @@ of steps of the schedule that are left names a round, since the number of blocks
 
 ## Results
 
-* `chashed_take_lt`: two main rounds of a run inside the gate hash steps of different lengths.
+* `chashed_take_lt`: two main rounds of a run inside the gate hash steps of different lengths,
+  for any messages of the framer.
+* `frameAt_atCoin`: what `Framer.atCoin` absorbs along a run, the layout with the message at
+  the `coin` step.
 * `gateCut_append`: the number of blocks before the gate opened does not change after it opened.
 * `WStage.queryC_root`, `queryC_work`, `seedC_take_ne`, `mainQuery_take_ne`: what `OpenShape`
   asks of the rounds of one chain.
@@ -116,7 +124,7 @@ theorem gateMono_true : GateMono fun _ => true := fun _ _ _ _ => rfl
 
 section Steps
 
-variable (frame : List UInt8 → List (List UInt8)) (len blk : ℕ → ℕ) (circ gate : ℕ → Bool)
+variable (len blk : ℕ → ℕ) (circ gate : ℕ → Bool)
 
 /-- The round reads the seed of a search: its first round if the search has no lead blocks,
 and the round after its lead blocks otherwise. -/
@@ -133,10 +141,11 @@ steps that are left. -/
 def seedAdd (s : WState Block) (b : Block) : List Transcript.Entry :=
   if seedDue s && circ s.todo.length then [.sampled (blockSeed b)] else []
 
-/-- The steps that a round adds to a chain with the gate `gate`: those of `workAdd` and the
-seed of a search of the circuit format, inside the gate, and nothing outside. -/
-def chainAdd (s : WState Block) (a : List UInt8) (b : Block) : List Transcript.Entry :=
-  if gate s.todo.length then workAdd frame len s a b ++ seedAdd circ s b else []
+/-- The steps that a round adds to a chain with the gate `gate`: those of `workAdd`, with the
+messages `fa` of the framer at this round, and the seed of a search of the circuit format,
+inside the gate, and nothing outside. -/
+def chainAdd (s : WState Block) (fa : List (List UInt8)) (b : Block) : List Transcript.Entry :=
+  if gate s.todo.length then workAdd len s fa b ++ seedAdd circ s b else []
 
 /-- The round reads a later block of the stream of the squeeze before it: the step is a `coin`
 step without lead blocks whose number `blk` is not `0`, after more than `blk` blocks. The
@@ -157,36 +166,108 @@ def extendLast (H : List Transcript.Entry) (b : Block) (n : ℕ) : List Transcri
   | some (.sampled p) => H.dropLast ++ [.sampled ((p ++ b.toList).take n)]
   | _ => H ++ [.sampled (b.toList.take n)]
 
-/-- One round: the state of the schedule and the steps of the chain, after one more block. A
-later block of a stream extends the last sample of the chain, and every other round adds the
-steps `chainAdd`. -/
-def cstepH (ms : List (List UInt8)) (s : WState Block × List Transcript.Entry) (b : Block) :
-    WState Block × List Transcript.Entry :=
+/-- One round: the state of the schedule and the steps of the chain, after one more block.
+`fr` gives the messages of the framer at each round, by the number of the round. A later block
+of a stream extends the last sample of the chain and absorbs nothing, and every other round
+adds the steps `chainAdd`. -/
+def cstepH (fr : ℕ → List (List UInt8)) (s : WState Block × List Transcript.Entry)
+    (b : Block) : WState Block × List Transcript.Entry :=
   (s.1.step b,
     if gate s.1.todo.length && contDue blk s.1 then extendLast s.2 b (len s.1.todo.length)
-    else s.2 ++ chainAdd frame len circ gate s.1 (ms.getD s.1.len []) b)
+    else s.2 ++ chainAdd len circ gate s.1 (fr s.1.len) b)
 
 /-- The state of the schedule `steps` and the steps that the rounds added to the chain with
-the gate `gate`, after the blocks `bs` with the messages `ms`. -/
-def crunH (steps : List (WStep Block)) (ms : List (List UInt8)) (bs : List Block) :
+the gate `gate`, after the blocks `bs`, with the messages `fr` of the framer at each round. -/
+def crunH (steps : List (WStep Block)) (fr : ℕ → List (List UInt8)) (bs : List Block) :
     WState Block × List Transcript.Entry :=
-  bs.foldl (cstepH frame len blk circ gate ms) (⟨steps, none, false, 0⟩, [])
+  bs.foldl (cstepH len blk circ gate fr) (⟨steps, none, false, 0⟩, [])
 
 /-- The steps that the main round after the blocks `bs` hashes, of those of its stage: the
-steps of the chain so far and, at the first round of a `coin` step, the framed message of the
-round. -/
-def chashed (steps : List (WStep Block)) (ms : List (List UInt8)) (bs : List Block) :
+steps of the chain so far and the messages of the framer at this round. A main round is the
+first round of a step, so these messages are absorbed before the digest of a search or of a
+sample is asked. -/
+def chashed (steps : List (WStep Block)) (fr : ℕ → List (List UInt8)) (bs : List Block) :
     List Transcript.Entry :=
-  (crunH frame len blk circ gate steps ms bs).2 ++
-    if isDigest (wrun steps bs) then [] else absorbs (frame (ms.getD bs.length []))
+  (crunH len blk circ gate steps fr bs).2 ++ absorbs (fr bs.length)
 
-variable {frame len blk circ gate}
+/-- **The messages of the framer at each round of a stage.** At round `i` of the run on the
+blocks `bs` with the messages `ms` of the prover, the framer reads the number of steps of the
+schedule left after the first `i` blocks, the message of the prover at round `i`, and the
+blocks of the `coin` rounds among the first `i` blocks. The chain absorbs the result at the
+first round of a step (`workAdd`, `chashed`), and does not read it at the other rounds. -/
+def frameAt (frame : Framer) (steps : List (WStep Block)) (ms : List (List UInt8))
+    (bs : List Block) (i : ℕ) : List (List UInt8) :=
+  frame (wrun steps (bs.take i)).todo.length (ms.getD i []) (coinsOf steps (bs.take i))
+
+variable {len blk circ gate}
+
+/-! ### The messages of the framer -/
+
+/-- The messages of a short framer are short, for short messages of the prover. -/
+theorem short_frameAt {frame : Framer} (hf : frame.Short) (steps : List (WStep Block))
+    {ms : List (List UInt8)} (hms : ∀ a ∈ ms, a.length < 2 ^ 64) (bs : List Block) (i : ℕ) :
+    ∀ x ∈ frameAt frame steps ms bs i, x.length < 2 ^ 64 :=
+  hf _ _ _ (length_getD_lt hms i)
+
+/-- The messages of the framer at the rounds up to round `i` of a run, computed from the first
+`i` blocks and the messages of the prover up to that round, are those computed from the whole
+run: a framer reads the blocks before its round only. -/
+theorem frameAt_take (frame : Framer) (steps : List (WStep Block))
+    (msg : List Block → List UInt8) {b : List Block} {i : ℕ} (hi : i < b.length) {k : ℕ}
+    (hk : k ≤ i) :
+    frameAt frame steps (msgsFrom msg [] (b.take i) ++ [msg (b.take i)]) (b.take i) k =
+      frameAt frame steps (msgsFrom msg [] b) b k := by
+  have h₁ := getD_msgsFrom_snoc msg (b.take i) [] (k := k) (by rw [List.length_take]; omega)
+  have h₂ := getD_msgsFrom msg b [] (k := k) (by omega)
+  simp only [List.nil_append] at h₁ h₂
+  simp only [frameAt, h₁, h₂, List.take_take, Nat.min_eq_left hk]
+
+/-- The steps left of a run are the last steps of its schedule. -/
+theorem wrun_todo_suffix (steps : List (WStep Block)) (bs : List Block) :
+    (wrun steps bs).todo <:+ steps := by
+  induction bs using List.reverseRecOn with
+  | nil => exact List.suffix_refl _
+  | append_singleton bs b ih =>
+    rw [wrun_snoc]
+    refine List.IsSuffix.trans ?_ ih
+    rcases wrun steps bs with ⟨todo, search, dead, n⟩
+    by_cases hst : (WState.mk todo search dead n).stopped = true
+    · simp [WState.step, hst]
+    · rw [Bool.not_eq_true] at hst
+      rcases todo with _ | ⟨st, rest⟩
+      · simp [WState.stopped] at hst
+      · rcases st with lead | ⟨lead, ok, cap⟩ <;> rcases search with _ | ⟨p, k⟩ <;>
+          simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte] <;> split_ifs <;>
+          first | exact List.suffix_refl _ | exact List.suffix_cons _ _
+
+/-- `Framer.atCoin` at a state whose steps left are the last steps of the schedule: the
+messages `frame a`, unless the state is at a search. -/
+theorem Framer.atCoin_of_suffix {steps : List (WStep Block)}
+    (frame : List UInt8 → List (List UInt8)) {s : WState Block} (h : s.todo <:+ steps)
+    (a : List UInt8) (coins : List Block) :
+    Framer.atCoin steps frame s.todo.length a coins = if isDigest s then [] else frame a := by
+  rcases s with ⟨todo, search, dead, n⟩
+  obtain ⟨pre, rfl⟩ := h
+  simp only [Framer.atCoin, isDigest, List.length_append, Nat.add_sub_cancel, List.drop_left]
+  rcases todo with _ | ⟨st, rest⟩
+  · rfl
+  · rcases st with lead | ⟨lead, ok, cap⟩ <;> rfl
+
+/-- **What `Framer.atCoin` absorbs along a run**: at round `i`, the messages `frame` of the
+message of the prover at that round, unless the schedule is at a search, where it absorbs
+nothing. With `workAdd_atCoin` this is the layout in which the message of the prover is
+absorbed at the first round of a `coin` step and a search hashes no message. -/
+theorem frameAt_atCoin (frame : List UInt8 → List (List UInt8)) (steps : List (WStep Block))
+    (ms : List (List UInt8)) (bs : List Block) (i : ℕ) :
+    frameAt (Framer.atCoin steps frame) steps ms bs i =
+      if isDigest (wrun steps (bs.take i)) then [] else frame (ms.getD i []) :=
+  Framer.atCoin_of_suffix frame (wrun_todo_suffix steps (bs.take i)) _ _
 
 /-- The rounds `cstepH` run the schedule as `WState.step` does: the steps of the chain do not
 feed back into the state. Gives `crunH_fst`. -/
-theorem foldl_cstepH_fst (ms : List (List UInt8)) (bs : List Block)
+theorem foldl_cstepH_fst (fr : ℕ → List (List UInt8)) (bs : List Block)
     (s : WState Block × List Transcript.Entry) :
-    (bs.foldl (cstepH frame len blk circ gate ms) s).1 = bs.foldl WState.step s.1 := by
+    (bs.foldl (cstepH len blk circ gate fr) s).1 = bs.foldl WState.step s.1 := by
   induction bs generalizing s with
   | nil => rfl
   | cons b bs ih =>
@@ -194,21 +275,22 @@ theorem foldl_cstepH_fst (ms : List (List UInt8)) (bs : List Block)
     rfl
 
 /-- The state of the schedule in `crunH` is `wrun`. -/
-theorem crunH_fst (steps : List (WStep Block)) (ms : List (List UInt8)) (bs : List Block) :
-    (crunH frame len blk circ gate steps ms bs).1 = wrun steps bs :=
-  foldl_cstepH_fst ms bs _
+theorem crunH_fst (steps : List (WStep Block)) (fr : ℕ → List (List UInt8)) (bs : List Block) :
+    (crunH len blk circ gate steps fr bs).1 = wrun steps bs :=
+  foldl_cstepH_fst fr bs _
 
 /-- The chain after `bs ++ t` is the chain after `bs` with the rounds of `t` run on it. -/
-theorem crunH_append (steps : List (WStep Block)) (ms : List (List UInt8)) (bs t : List Block) :
-    crunH frame len blk circ gate steps ms (bs ++ t) =
-      t.foldl (cstepH frame len blk circ gate ms) (crunH frame len blk circ gate steps ms bs) := by
+theorem crunH_append (steps : List (WStep Block)) (fr : ℕ → List (List UInt8))
+    (bs t : List Block) :
+    crunH len blk circ gate steps fr (bs ++ t) =
+      t.foldl (cstepH len blk circ gate fr) (crunH len blk circ gate steps fr bs) := by
   rw [crunH, List.foldl_append]
   rfl
 
-/-- `crunH` reads the messages of its rounds only. -/
-theorem crunH_congr (steps : List (WStep Block)) {ms ms' : List (List UInt8)} (bs : List Block)
-    (h : ∀ k < bs.length, ms.getD k [] = ms'.getD k []) :
-    crunH frame len blk circ gate steps ms bs = crunH frame len blk circ gate steps ms' bs := by
+/-- `crunH` reads the messages of the framer at its rounds only. -/
+theorem crunH_congr (steps : List (WStep Block)) {fr fr' : ℕ → List (List UInt8)}
+    (bs : List Block) (h : ∀ k < bs.length, fr k = fr' k) :
+    crunH len blk circ gate steps fr bs = crunH len blk circ gate steps fr' bs := by
   induction bs using List.reverseRecOn with
   | nil => rfl
   | append_singleton bs b ih =>
@@ -217,10 +299,10 @@ theorem crunH_congr (steps : List (WStep Block)) {ms ms' : List (List UInt8)} (b
     simp only [List.foldl_cons, List.foldl_nil, cstepH]
     rw [crunH_fst, wrun_len, h bs.length (by simp)]
 
-/-- `chashed` reads the messages up to the one of its round only. -/
-theorem chashed_congr (steps : List (WStep Block)) {ms ms' : List (List UInt8)} (bs : List Block)
-    (h : ∀ k ≤ bs.length, ms.getD k [] = ms'.getD k []) :
-    chashed frame len blk circ gate steps ms bs = chashed frame len blk circ gate steps ms' bs := by
+/-- `chashed` reads the messages of the framer up to those of its round only. -/
+theorem chashed_congr (steps : List (WStep Block)) {fr fr' : ℕ → List (List UInt8)}
+    (bs : List Block) (h : ∀ k ≤ bs.length, fr k = fr' k) :
+    chashed len blk circ gate steps fr bs = chashed len blk circ gate steps fr' bs := by
   rw [chashed, chashed, crunH_congr steps bs fun k hk => h k hk.le, h bs.length le_rfl]
 
 /-! ### The steps grow -/
@@ -246,29 +328,30 @@ def cpot (gate : ℕ → Bool) (s : WState Block × List Transcript.Entry) : ℕ
 
 /-- Inside the gate, the indicator of being in a search is at most the steps a round adds plus
 the indicator after it: `workAdd_pot` with the gate, which stays open by `GateMono`. -/
-theorem chainAdd_pot (hg : GateMono gate) (s : WState Block) (a : List UInt8) (b : Block) :
+theorem chainAdd_pot (hg : GateMono gate) (s : WState Block) (fa : List (List UInt8))
+    (b : Block) :
     (if s.search.isSome && gate s.todo.length then 1 else 0) ≤
-      (chainAdd frame len circ gate s a b).length +
+      (chainAdd len circ gate s fa b).length +
         if (s.step b).search.isSome && gate (s.step b).todo.length then 1 else 0 := by
   by_cases hgt : gate s.todo.length = true
   · have hgt' := hg _ _ (s.todo_length_step_le b) hgt
-    have := workAdd_pot (frame := frame) (len := len) s a b
+    have := workAdd_pot (len := len) s fa b
     simp only [chainAdd, hgt, hgt', ↓reduceIte, Bool.and_true, List.length_append]
     omega
   · simp [hgt]
 
 /-- A main round inside the gate adds what it hashes, and then one more step or an open step,
 unless the stage is dead after it. -/
-theorem chainAdd_main (hg : GateMono gate) (s : WState Block) (a : List UInt8) (b : Block)
-    (hs : s.stopped = false) (hn : s.search = none) (hgt : gate s.todo.length = true) :
-    (if isDigest s then [] else absorbs (frame a)).length ≤
-        (chainAdd frame len circ gate s a b).length ∧
+theorem chainAdd_main (hg : GateMono gate) (s : WState Block) (fa : List (List UInt8))
+    (b : Block) (hs : s.stopped = false) (hn : s.search = none)
+    (hgt : gate s.todo.length = true) :
+    (absorbs fa).length ≤ (chainAdd len circ gate s fa b).length ∧
       ((s.step b).dead = false →
-        (if isDigest s then [] else absorbs (frame a)).length + 1 ≤
-          (chainAdd frame len circ gate s a b).length +
+        (absorbs fa).length + 1 ≤
+          (chainAdd len circ gate s fa b).length +
             if (s.step b).search.isSome && gate (s.step b).todo.length then 1 else 0) := by
   have hgt' := hg _ _ (s.todo_length_step_le b) hgt
-  obtain ⟨h₁, h₂⟩ := workAdd_main (frame := frame) (len := len) s a b hs hn
+  obtain ⟨h₁, h₂⟩ := workAdd_main (len := len) s fa b hs hn
   simp only [chainAdd, hgt, hgt', ↓reduceIte, Bool.and_true, List.length_append]
   exact ⟨by omega, fun hd => by have := h₂ hd; omega⟩
 
@@ -279,34 +362,33 @@ theorem search_of_contDue {s : WState Block} (h : contDue blk s = true) : s.sear
 
 /-- One round does not lower the potential `cpot`: a later block of a stream keeps the length
 of the chain (`length_le_extendLast`), and every other round obeys `chainAdd_pot`. -/
-theorem cpot_cstepH_le (hg : GateMono gate) (ms : List (List UInt8))
+theorem cpot_cstepH_le (hg : GateMono gate) (fr : ℕ → List (List UInt8))
     (s : WState Block × List Transcript.Entry) (b : Block) :
-    cpot gate s ≤ cpot gate (cstepH frame len blk circ gate ms s b) := by
+    cpot gate s ≤ cpot gate (cstepH len blk circ gate fr s b) := by
   by_cases hc : (gate s.1.todo.length && contDue blk s.1) = true
   · have hn := search_of_contDue (Bool.and_eq_true_iff.mp hc).2
     have := length_le_extendLast s.2 b (len s.1.todo.length)
     simp only [cpot, cstepH, hc, ↓reduceIte, hn, Option.isSome_none, Bool.false_and,
       Bool.false_eq_true, add_zero]
     omega
-  · have := chainAdd_pot (frame := frame) (len := len) (circ := circ) hg s.1
-      (ms.getD s.1.len []) b
+  · have := chainAdd_pot (len := len) (circ := circ) hg s.1 (fr s.1.len) b
     simp only [cpot, cstepH, hc, Bool.false_eq_true, ↓reduceIte, List.length_append]
     rw [Nat.add_assoc]
     exact Nat.add_le_add_left this _
 
 /-- The potential `cpot` does not drop over any number of rounds. This gives the strict growth
 of `length_chashed_lt`. -/
-theorem cpot_foldl_le (hg : GateMono gate) (ms : List (List UInt8)) (t : List Block)
+theorem cpot_foldl_le (hg : GateMono gate) (fr : ℕ → List (List UInt8)) (t : List Block)
     (s : WState Block × List Transcript.Entry) :
-    cpot gate s ≤ cpot gate (t.foldl (cstepH frame len blk circ gate ms) s) := by
+    cpot gate s ≤ cpot gate (t.foldl (cstepH len blk circ gate fr) s) := by
   induction t generalizing s with
   | nil => exact le_rfl
-  | cons b t ih => exact (cpot_cstepH_le hg ms s b).trans (ih _)
+  | cons b t ih => exact (cpot_cstepH_le hg fr s b).trans (ih _)
 
 /-- The steps of a chain never get shorter over later rounds. -/
-theorem length_foldl_cstepH_le (ms : List (List UInt8)) (t : List Block)
+theorem length_foldl_cstepH_le (fr : ℕ → List (List UInt8)) (t : List Block)
     (s : WState Block × List Transcript.Entry) :
-    s.2.length ≤ (t.foldl (cstepH frame len blk circ gate ms) s).2.length := by
+    s.2.length ≤ (t.foldl (cstepH len blk circ gate fr) s).2.length := by
   induction t generalizing s with
   | nil => exact le_rfl
   | cons b t ih =>
@@ -317,97 +399,98 @@ theorem length_foldl_cstepH_le (ms : List (List UInt8)) (t : List Block)
     · simp
 
 /-- The steps of the chain after a main round: its block adds the steps `chainAdd`. -/
-theorem crunH_snoc_main (steps : List (WStep Block)) (ms : List (List UInt8)) (bs : List Block)
-    (b : Block) (hc : contDue blk (wrun steps bs) = false) :
-    cstepH frame len blk circ gate ms (crunH frame len blk circ gate steps ms bs) b =
+theorem crunH_snoc_main (steps : List (WStep Block)) (fr : ℕ → List (List UInt8))
+    (bs : List Block) (b : Block) (hc : contDue blk (wrun steps bs) = false) :
+    cstepH len blk circ gate fr (crunH len blk circ gate steps fr bs) b =
       ((wrun steps bs).step b,
-        (crunH frame len blk circ gate steps ms bs).2 ++
-          chainAdd frame len circ gate (wrun steps bs) (ms.getD bs.length []) b) := by
+        (crunH len blk circ gate steps fr bs).2 ++
+          chainAdd len circ gate (wrun steps bs) (fr bs.length) b) := by
   simp only [cstepH, crunH_fst, wrun_len, hc, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
 
 /-- What a main round inside the gate hashes is no longer than the steps after its block. -/
 theorem length_chashed_le (hg : GateMono gate) {steps : List (WStep Block)}
-    (ms : List (List UInt8)) {bs : List Block} (b : Block) (t : List Block)
+    (fr : ℕ → List (List UInt8)) {bs : List Block} (b : Block) (t : List Block)
     (hs : (wrun steps bs).stopped = false) (hn : (wrun steps bs).search = none)
     (hc : contDue blk (wrun steps bs) = false)
     (hgt : gate (wrun steps bs).todo.length = true) :
-    (chashed frame len blk circ gate steps ms bs).length ≤
-      (crunH frame len blk circ gate steps ms (bs ++ b :: t)).2.length := by
+    (chashed len blk circ gate steps fr bs).length ≤
+      (crunH len blk circ gate steps fr (bs ++ b :: t)).2.length := by
   rw [crunH_append, List.foldl_cons]
-  refine le_trans ?_ (length_foldl_cstepH_le ms t _)
-  have := (chainAdd_main (frame := frame) (len := len) (circ := circ) hg (wrun steps bs)
-    (ms.getD bs.length []) b hs hn hgt).1
-  rw [crunH_snoc_main steps ms bs b hc]
+  refine le_trans ?_ (length_foldl_cstepH_le fr t _)
+  have := (chainAdd_main (len := len) (circ := circ) hg (wrun steps bs) (fr bs.length) b hs hn
+    hgt).1
+  rw [crunH_snoc_main steps fr bs b hc]
   simp only [chashed, List.length_append]
   omega
 
 /-- What a main round inside the gate hashes is shorter than the steps at a later round
 outside a step: a `coin` step added its sample, and a search its nonce. -/
 theorem length_chashed_lt (hg : GateMono gate) {steps : List (WStep Block)}
-    (ms : List (List UInt8)) {bs : List Block} (b : Block) (t : List Block)
+    (fr : ℕ → List (List UInt8)) {bs : List Block} (b : Block) (t : List Block)
     (hs : (wrun steps bs).stopped = false) (hn : (wrun steps bs).search = none)
     (hc : contDue blk (wrun steps bs) = false)
     (hgt : gate (wrun steps bs).todo.length = true)
     (hd : (wrun steps (bs ++ b :: t)).dead = false)
     (hn' : (wrun steps (bs ++ b :: t)).search = none) :
-    (chashed frame len blk circ gate steps ms bs).length <
-      (crunH frame len blk circ gate steps ms (bs ++ b :: t)).2.length := by
+    (chashed len blk circ gate steps fr bs).length <
+      (crunH len blk circ gate steps fr (bs ++ b :: t)).2.length := by
   have hd' : ((wrun steps bs).step b).dead = false := by
     have := wrun_dead_append (steps := steps) (bs := bs ++ [b]) t (by simpa using hd)
     rwa [wrun_append] at this
-  have h₁ := (chainAdd_main (frame := frame) (len := len) (circ := circ) hg (wrun steps bs)
-    (ms.getD bs.length []) b hs hn hgt).2 hd'
-  have h₂ := cpot_foldl_le (frame := frame) (len := len) (blk := blk) (circ := circ) hg ms t
-    (cstepH frame len blk circ gate ms (crunH frame len blk circ gate steps ms bs) b)
+  have h₁ := (chainAdd_main (len := len) (circ := circ) hg (wrun steps bs) (fr bs.length) b hs
+    hn hgt).2 hd'
+  have h₂ := cpot_foldl_le (len := len) (blk := blk) (circ := circ) hg fr t
+    (cstepH len blk circ gate fr (crunH len blk circ gate steps fr bs) b)
   rw [← List.foldl_cons, ← crunH_append] at h₂
-  rw [crunH_snoc_main steps ms bs b hc] at h₂
+  rw [crunH_snoc_main steps fr bs b hc] at h₂
   simp only [cpot, crunH_fst, List.length_append, hn', Option.isSome_none,
     Bool.false_and, Bool.false_eq_true, ↓reduceIte, add_zero] at h₂
   simp only [chashed, List.length_append]
   omega
 
-/-- **Two main rounds of a run inside the gate hash steps of different lengths.** -/
+/-- **Two main rounds of a run inside the gate hash steps of different lengths.** The first
+adds the messages that it hashes and at least one more step before the second, at a `coin` step
+and at a search alike. -/
 theorem chashed_take_lt (hg : GateMono gate) {steps : List (WStep Block)}
-    (ms : List (List UInt8)) {b : List Block} {i j : ℕ} (hij : i < j) (hj : j ≤ b.length)
+    (fr : ℕ → List (List UInt8)) {b : List Block} {i j : ℕ} (hij : i < j) (hj : j ≤ b.length)
     (hi : (wrun steps (b.take i)).stopped = false) (hni : (wrun steps (b.take i)).search = none)
     (hci : contDue blk (wrun steps (b.take i)) = false)
     (hgt : gate (wrun steps (b.take i)).todo.length = true)
     (hdj : (wrun steps (b.take j)).dead = false) (hnj : (wrun steps (b.take j)).search = none) :
-    (chashed frame len blk circ gate steps ms (b.take i)).length <
-      (chashed frame len blk circ gate steps ms (b.take j)).length := by
+    (chashed len blk circ gate steps fr (b.take i)).length <
+      (chashed len blk circ gate steps fr (b.take j)).length := by
   obtain ⟨x, t, e⟩ := exists_take_eq_append_cons hij hj
   rw [e] at hdj hnj ⊢
-  refine (length_chashed_lt hg ms x t hi hni hci hgt hdj hnj).trans_le ?_
+  refine (length_chashed_lt hg fr x t hi hni hci hgt hdj hnj).trans_le ?_
   simp [chashed]
 
 /-- What a main round of a run inside the gate hashes is no longer than the steps of the run. -/
 theorem chashed_take_le (hg : GateMono gate) {steps : List (WStep Block)}
-    (ms : List (List UInt8)) {b : List Block} {i : ℕ} (hi' : i < b.length)
+    (fr : ℕ → List (List UInt8)) {b : List Block} {i : ℕ} (hi' : i < b.length)
     (hi : (wrun steps (b.take i)).stopped = false) (hni : (wrun steps (b.take i)).search = none)
     (hci : contDue blk (wrun steps (b.take i)) = false)
     (hgt : gate (wrun steps (b.take i)).todo.length = true) :
-    (chashed frame len blk circ gate steps ms (b.take i)).length ≤
-      (crunH frame len blk circ gate steps ms b).2.length := by
+    (chashed len blk circ gate steps fr (b.take i)).length ≤
+      (crunH len blk circ gate steps fr b).2.length := by
   obtain ⟨x, t, e⟩ := exists_take_eq_append_cons hi' le_rfl
   rw [List.take_length] at e
-  have := length_chashed_le (frame := frame) (len := len) (blk := blk) (circ := circ) hg ms x t
-    hi hni hci hgt
+  have := length_chashed_le (len := len) (blk := blk) (circ := circ) hg fr x t hi hni hci hgt
   rwa [← e] at this
 
 /-- The same, strictly, if the run does not end dead or inside a step. -/
 theorem chashed_take_lt_run (hg : GateMono gate) {steps : List (WStep Block)}
-    (ms : List (List UInt8)) {b : List Block} {i : ℕ} (hi' : i < b.length)
+    (fr : ℕ → List (List UInt8)) {b : List Block} {i : ℕ} (hi' : i < b.length)
     (hi : (wrun steps (b.take i)).stopped = false) (hni : (wrun steps (b.take i)).search = none)
     (hci : contDue blk (wrun steps (b.take i)) = false)
     (hgt : gate (wrun steps (b.take i)).todo.length = true) (hd : (wrun steps b).dead = false)
     (hn : (wrun steps b).search = none) :
-    (chashed frame len blk circ gate steps ms (b.take i)).length <
-      (crunH frame len blk circ gate steps ms b).2.length := by
+    (chashed len blk circ gate steps fr (b.take i)).length <
+      (crunH len blk circ gate steps fr b).2.length := by
   obtain ⟨x, t, e⟩ := exists_take_eq_append_cons hi' le_rfl
   rw [List.take_length] at e
   rw [e] at hd hn
-  have := length_chashed_lt (frame := frame) (len := len) (blk := blk) (circ := circ) hg ms x t
-    hi hni hci hgt hd hn
+  have := length_chashed_lt (len := len) (blk := blk) (circ := circ) hg fr x t hi hni hci hgt
+    hd hn
   rwa [← e] at this
 
 /-! ### The steps are short -/
@@ -421,14 +504,14 @@ theorem short_seedAdd (s : WState Block) (b : Block) : Short (seedAdd circ s b) 
     omega
   · exact short_nil
 
-/-- The steps a round adds are short when the frame keeps short messages short. A step of
+/-- The steps a round adds are short when the messages of the framer are. A step of
 `short_crunH`. -/
-theorem short_chainAdd (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64)
-    (s : WState Block) {a : List UInt8} (ha : a.length < 2 ^ 64) (b : Block) :
-    Short (chainAdd frame len circ gate s a b) := by
+theorem short_chainAdd (s : WState Block) {fa : List (List UInt8)}
+    (hfa : ∀ x ∈ fa, x.length < 2 ^ 64) (b : Block) :
+    Short (chainAdd len circ gate s fa b) := by
   unfold chainAdd
   split_ifs
-  · exact (short_workAdd hf s ha b).append (short_seedAdd s b)
+  · exact (short_workAdd s hfa b).append (short_seedAdd s b)
   · exact short_nil
 
 /-- A sample of fewer than `2 ^ 64` bytes that a later block of its stream extends is
@@ -444,11 +527,10 @@ theorem short_extendLast {H : List Transcript.Entry} (hH : Short H) (b : Block) 
     simp only [Transcript.Entry.payload, List.length_take]
     omega
 
-/-- The steps of a chain are short. -/
-theorem short_crunH (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64)
-    (hlen : ∀ t, len t < 2 ^ 64) (steps : List (WStep Block)) {ms : List (List UInt8)}
-    (hms : ∀ a ∈ ms, a.length < 2 ^ 64) (bs : List Block) :
-    Short (crunH frame len blk circ gate steps ms bs).2 := by
+/-- The steps of a chain are short, when the messages of the framer are. -/
+theorem short_crunH {fr : ℕ → List (List UInt8)} (hfr : ∀ k, ∀ x ∈ fr k, x.length < 2 ^ 64)
+    (hlen : ∀ t, len t < 2 ^ 64) (steps : List (WStep Block)) (bs : List Block) :
+    Short (crunH len blk circ gate steps fr bs).2 := by
   induction bs using List.reverseRecOn with
   | nil => exact short_nil
   | append_singleton bs b ih =>
@@ -456,32 +538,26 @@ theorem short_crunH (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.leng
     simp only [List.foldl_cons, List.foldl_nil, cstepH]
     split_ifs
     · exact short_extendLast ih b (hlen _)
-    · exact ih.append (short_chainAdd hf _ (length_getD_lt hms _) b)
+    · exact ih.append (short_chainAdd _ (hfr _) b)
 
-/-- The steps that a main round hashes are short. -/
-theorem short_chashed (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64)
-    (hlen : ∀ t, len t < 2 ^ 64) (steps : List (WStep Block)) {ms : List (List UInt8)}
-    (hms : ∀ a ∈ ms, a.length < 2 ^ 64) (bs : List Block) :
-    Short (chashed frame len blk circ gate steps ms bs) := by
-  refine (short_crunH hf hlen steps hms bs).append ?_
-  split_ifs
-  · exact short_nil
-  · exact short_absorbs (hf _ (length_getD_lt hms _))
+/-- The steps that a main round hashes are short, when the messages of the framer are. -/
+theorem short_chashed {fr : ℕ → List (List UInt8)} (hfr : ∀ k, ∀ x ∈ fr k, x.length < 2 ^ 64)
+    (hlen : ∀ t, len t < 2 ^ 64) (steps : List (WStep Block)) (bs : List Block) :
+    Short (chashed len blk circ gate steps fr bs) :=
+  (short_crunH hfr hlen steps bs).append (short_absorbs (hfr _))
 
-/-- What the main round after a prefix of a run hashes, with the messages of the prover up to
-that round, is what it hashes with the messages of the whole run. -/
-theorem chashed_msgsFrom_take (frame : List UInt8 → List (List UInt8)) (len blk : ℕ → ℕ)
-    (circ gate : ℕ → Bool) (steps : List (WStep Block)) (msg : List Block → List UInt8)
-    {b : List Block} {i : ℕ} (hi : i < b.length) :
-    chashed frame len blk circ gate steps (msgsFrom msg [] (b.take i) ++ [msg (b.take i)])
+/-- What the main round after a prefix of a run hashes, with the framer on the messages of the
+prover up to that round, is what it hashes with the framer on the whole run. -/
+theorem chashed_msgsFrom_take (frame : Framer) (len blk : ℕ → ℕ) (circ gate : ℕ → Bool)
+    (steps : List (WStep Block)) (msg : List Block → List UInt8) {b : List Block} {i : ℕ}
+    (hi : i < b.length) :
+    chashed len blk circ gate steps
+        (frameAt frame steps (msgsFrom msg [] (b.take i) ++ [msg (b.take i)]) (b.take i))
         (b.take i) =
-      chashed frame len blk circ gate steps (msgsFrom msg [] b) (b.take i) := by
+      chashed len blk circ gate steps (frameAt frame steps (msgsFrom msg [] b) b) (b.take i) := by
   refine chashed_congr steps _ fun k hk => ?_
   rw [List.length_take, Nat.min_eq_left hi.le] at hk
-  have h₁ := getD_msgsFrom_snoc msg (b.take i) [] (k := k) (by rw [List.length_take]; omega)
-  have h₂ := getD_msgsFrom msg b [] (k := k) (by omega)
-  simp only [List.nil_append] at h₁ h₂
-  rw [h₁, h₂, List.take_take, Nat.min_eq_left hk]
+  exact frameAt_take frame steps msg hi hk
 
 end Steps
 
@@ -592,7 +668,7 @@ theorem roundOf_searchKind (q : ℕ) (c : Bool) (bits n : ℕ) :
 
 namespace WStage
 
-variable (W : WStage) (frame : List UInt8 → List (List UInt8)) (circ gate : ℕ → Bool)
+variable (W : WStage) (frame : Framer) (circ gate : ℕ → Bool)
 
 /-- The seed of a round inside a step whose block follows `k + 1` blocks of the step, the
 first at the position `p`: the block before it. Its kind is the root of a stream if more lead
@@ -642,7 +718,8 @@ def queryC (ctx : Context) (H0 : List Transcript.Entry) (ms : List (List UInt8))
   match W.seedC circ bs with
   | some (p, k) => seedQuery ((bs[p]?.map blockSeed).getD []) k
   | none =>
-    mainQuery ctx (W.digC circ bs) (H0 ++ chashed frame W.len W.blk circ gate W.steps ms bs)
+    mainQuery ctx (W.digC circ bs)
+      (H0 ++ chashed W.len W.blk circ gate W.steps (frameAt frame W.steps ms bs) bs)
       (W.sampleLen bs)
 
 variable {W frame circ gate}
@@ -685,7 +762,8 @@ theorem sampleLen_ne (hW : W.Valid) (bs : List Block) : W.sampleLen bs ≠ 0 := 
 theorem queryC_main (ctx : Context) (H0 : List Transcript.Entry) (ms : List (List UInt8))
     {bs : List Block} (h : W.seedC circ bs = none) :
     W.queryC frame circ gate ctx H0 ms bs =
-      mainQuery ctx (W.digC circ bs) (H0 ++ chashed frame W.len W.blk circ gate W.steps ms bs)
+      mainQuery ctx (W.digC circ bs)
+        (H0 ++ chashed W.len W.blk circ gate W.steps (frameAt frame W.steps ms bs) bs)
         (W.sampleLen bs) := by
   simp only [queryC, h]
 
@@ -797,28 +875,29 @@ theorem queryC_take (ctx : Context) (H0 : List Transcript.Entry) (msg : List Blo
     W.queryC frame circ gate ctx H0 (msgsFrom msg [] (b.take i) ++ [msg (b.take i)])
         (b.take i) =
       mainQuery ctx (W.digC circ (b.take i))
-        (H0 ++ chashed frame W.len W.blk circ gate W.steps (msgsFrom msg [] b) (b.take i))
+        (H0 ++ chashed W.len W.blk circ gate W.steps (frameAt frame W.steps (msgsFrom msg [] b) b)
+          (b.take i))
         (W.sampleLen (b.take i)) := by
   rw [queryC_main _ _ _ hs, chashed_msgsFrom_take _ _ _ _ _ _ msg hi]
 
-/-- **Two main rounds of a run inside the gate have different queries**, in any contexts. -/
-theorem mainQuery_take_ne (hW : W.Valid) (hg : GateMono gate)
-    (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64)
-    {H0 : List Transcript.Entry} (hH0 : Short H0) {ms : List (List UInt8)}
-    (hms : ∀ a ∈ ms, a.length < 2 ^ 64) {b : List Block} {i j : ℕ} (hij : i < j)
+/-- **Two main rounds of a run inside the gate have different queries**, in any contexts and
+for any short messages `fr` of the framer. -/
+theorem mainQuery_take_ne (hW : W.Valid) (hg : GateMono gate) {fr : ℕ → List (List UInt8)}
+    (hfr : ∀ k, ∀ x ∈ fr k, x.length < 2 ^ 64) {H0 : List Transcript.Entry} (hH0 : Short H0)
+    {b : List Block} {i j : ℕ} (hij : i < j)
     (hj : j ≤ b.length) (hi : (wrun W.steps (b.take i)).stopped = false)
     (hsi : W.seedC circ (b.take i) = none)
     (hgt : gate (wrun W.steps (b.take i)).todo.length = true)
     (hdj : (wrun W.steps (b.take j)).dead = false)
     (hnj : (wrun W.steps (b.take j)).search = none) (ctx ctx' : Context) (d d' : Bool) :
-    mainQuery ctx d (H0 ++ chashed frame W.len W.blk circ gate W.steps ms (b.take i))
+    mainQuery ctx d (H0 ++ chashed W.len W.blk circ gate W.steps fr (b.take i))
         (W.sampleLen (b.take i)) ≠
-      mainQuery ctx' d' (H0 ++ chashed frame W.len W.blk circ gate W.steps ms (b.take j))
+      mainQuery ctx' d' (H0 ++ chashed W.len W.blk circ gate W.steps fr (b.take j))
         (W.sampleLen (b.take j)) := by
-  refine mainQuery_ne (hH0.append (short_chashed hf hW.len_lt _ hms _))
-    (hH0.append (short_chashed hf hW.len_lt _ hms _)) (sampleLen_lt hW _) (sampleLen_ne hW _)
+  refine mainQuery_ne (hH0.append (short_chashed hfr hW.len_lt _ _))
+    (hH0.append (short_chashed hfr hW.len_lt _ _)) (sampleLen_lt hW _) (sampleLen_ne hW _)
     (sampleLen_lt hW _) (sampleLen_ne hW _) ?_
-  have := chashed_take_lt (frame := frame) (len := W.len) (blk := W.blk) (circ := circ) hg ms
+  have := chashed_take_lt (len := W.len) (blk := W.blk) (circ := circ) hg fr
     hij hj hi (search_of_seedC_none hsi) (contDue_of_seedC_none hsi) hgt hdj hnj
   rw [List.length_append, List.length_append]
   omega

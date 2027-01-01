@@ -33,19 +33,35 @@ game; a step `work lead ok cap` is `lead` rounds, the round of the seed and the 
 answers. The state of the schedule after some blocks is `wrun`. The first round of a step is a
 main round. It asks:
 
-* at a `coin` step, the digest of a sample of `len` bytes after the framed message of the round
-  (`Transcript.sampleQuery`): the first call of a squeeze if the step has lead blocks;
+* at a `coin` step, the digest of a sample of `len` bytes (`Transcript.sampleQuery`): the first
+  call of a squeeze if the step has lead blocks;
 * at a search, the digest of the transcript (`Transcript.digestQuery`), or the digest of a sample
   of 32 bytes if the search samples its seed (`WorkChains.lean` chooses).
+
+In both cases the transcript first absorbs the messages that the framer of the stage gives for
+this round (`Framer`): a function of the number of steps left, the message of the prover at the
+round and the blocks of the `coin` rounds so far.
 
 `mainQuery` is the query of a main round. `mainQuery_ne` says that two of them on transcripts of
 different length differ, and `rootAt_mainQuery` that each holds the first root. The other rounds
 are seeded: the query is a function of an earlier block (`WorkChains.lean`).
 
-A round adds to the transcript (`workAdd`): the framed message at the first round of a `coin`
-step; the sampled bytes at its last round, the round of block `0` of the stream; the absorbed
-nonce at an accepted answer; and nothing at the other rounds. The message of the prover is
-absorbed at the first round of a `coin` step only.
+A round adds to the transcript (`workAdd`): the messages of the framer at the first round of a
+step; the sampled bytes at the last round of a `coin` step, the round of block `0` of the stream;
+the absorbed nonce at an accepted answer; and nothing at the other rounds.
+
+## The framer
+
+`Framer.Short` is the only law of a framer that the layout theorems use. Two framers are defined
+in the library. `Framer.atCoin` absorbs the message of the prover at the first round of a `coin`
+step and nothing at a search: then a search hashes a transcript that does not hold the message
+that follows it (`workAdd_atCoin`). This is the layout of every theorem above these files
+(`rustWorkChains`). `Framer.atFirst` (`WorkChainsFirst.lean`) absorbs the message at the first
+step after a `coin` step, a search included: the order of the Rust, which absorbs a message, then
+searches, then samples.
+
+What is not claimed: a framer is a table of what is absorbed where; no theorem says that a
+framer is the table of the Rust at a revision.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -125,9 +141,57 @@ end Machine
 
 /-! ## The steps of the transcript of a stage -/
 
+section Framing
+
+/-- **A framer**: what the transcript absorbs at the first round of a step, before anything
+else of that step. It reads the number of steps of the schedule of its stage that are left
+(which names the step, since the number of blocks is random), the message of the prover at
+that round, and the blocks of the `coin` rounds of the stage so far. The result is the list of
+the absorbed messages, in order: `[]` absorbs nothing.
+
+A framer is consulted at the first round of every step, a search included, so it can absorb the
+message of the prover before a search, split a message into frames by the step, and absorb a
+label or a function of the blocks so far at a step whose message is empty. It is not consulted
+at a later block of a stream (`contDue` in `WorkChains.lean`): the Rust absorbs nothing between
+the blocks of a sample.
+
+A layout has one framer for each of its three stages (`WorkChainLayout` in
+`WorkChainsShape.lean`), since the number of steps left is that of one stage. -/
+def Framer : Type := ℕ → List UInt8 → List Block → List (List UInt8)
+
+/-- A framer keeps short messages short: every message that it absorbs for a message of the
+prover shorter than `2 ^ 64` bytes is shorter than `2 ^ 64` bytes. This is all that the layout
+theorems ask of a framer. No injectivity is asked: the hiding argument does not use that the
+transcript binds the messages. -/
+def Framer.Short (f : Framer) : Prop :=
+  ∀ left a coins, a.length < 2 ^ 64 → ∀ x ∈ f left a coins, x.length < 2 ^ 64
+
+/-- **The framer of a layout that absorbs the message at the `coin` step.** With `left` steps
+of the schedule `steps` left, it absorbs `frame a` unless the step is a search, where it absorbs
+nothing. It does not read the blocks. `WorkChains.frameAt_atCoin` says what it absorbs along a
+run, and `workAdd_atCoin` what a round then adds. -/
+def Framer.atCoin (steps : List (WStep Block)) (frame : List UInt8 → List (List UInt8)) :
+    Framer := fun left a _ =>
+  match steps.drop (steps.length - left) with
+  | .work _ _ _ :: _ => []
+  | _ => frame a
+
+/-- `Framer.atCoin` is short when `frame` keeps short messages short. -/
+theorem Framer.atCoin_short (steps : List (WStep Block))
+    {frame : List UInt8 → List (List UInt8)}
+    (h : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64) :
+    (Framer.atCoin steps frame).Short := by
+  intro left a coins ha x hx
+  unfold Framer.atCoin at hx
+  split at hx
+  · exact absurd hx List.not_mem_nil
+  · exact h a ha x hx
+
+end Framing
+
 section Steps
 
-variable (frame : List UInt8 → List (List UInt8)) (len : ℕ → ℕ)
+variable (len : ℕ → ℕ)
 
 /-- The schedule is at a search. With `search = none` the search has not read its first
 block. -/
@@ -144,22 +208,23 @@ def leadOf (s : WState Block) : ℕ :=
   | [] => 0
 
 /-- The steps that a round appends to the transcript, for the state `s` before the round, the
-message `a` of the prover and the block `b`. `len` reads the number of steps of the schedule
-that are left.
+messages `fa` that the framer of the stage gives at this round, and the block `b`. `len` reads
+the number of steps of the schedule that are left.
 
-* The first round of a `coin` step adds the framed message. If the step has no lead blocks,
-  the round is also its last, and adds the sample of `len` bytes: a sample in one call.
+* The first round of a step, a `coin` step or a search, absorbs the messages `fa`.
+* The first round of a `coin` step without lead blocks is also its last, and then adds the
+  sample of `len` bytes: a sample in one call.
 * The last round of a `coin` step with lead blocks adds the sample: the first `len` bytes of
   its block, which is block `0` of the stream.
 * An accepted answer of a search adds the nonce in 8 bytes.
 
 A lead block, the seed of a search and a rejected answer add nothing. -/
-def workAdd (s : WState Block) (a : List UInt8) (b : Block) : List Transcript.Entry :=
+def workAdd (s : WState Block) (fa : List (List UInt8)) (b : Block) : List Transcript.Entry :=
   if s.stopped then [] else
+    (if s.search.isNone then absorbs fa else []) ++
     match s.todo, s.search with
     | .coin lead :: _, none =>
-      if lead = 0 then absorbs (frame a) ++ [.sampled (b.toList.take (len s.todo.length))]
-      else absorbs (frame a)
+      if lead = 0 then [.sampled (b.toList.take (len s.todo.length))] else []
     | .coin lead :: _, some (_, k) =>
       if k + 1 < lead then [] else [.sampled (b.toList.take (len s.todo.length))]
     | .work lead ok _ :: _, some (_, k) =>
@@ -167,16 +232,47 @@ def workAdd (s : WState Block) (a : List UInt8) (b : Block) : List Transcript.En
       else if ok b then [.absorbed (encodeU64 (UInt64.ofNat (k - lead)).toNat)] else []
     | _, _ => []
 
-variable {frame len}
+variable {len}
+
+/-- **The steps of a round with the message absorbed at the `coin` step only.** If the framer
+gives `frame a` unless the schedule is at a search (`Framer.atCoin` along a run, by
+`WorkChains.frameAt_atCoin`), a round adds: the framed message at the first round of a `coin`
+step, and with it the sample if the step has no lead blocks; the sample at the last round of a
+`coin` step with lead blocks; the nonce at an accepted answer of a search; and nothing
+otherwise. No search absorbs a message. -/
+theorem workAdd_atCoin (frame : List UInt8 → List (List UInt8)) (s : WState Block)
+    (a : List UInt8) (b : Block) :
+    workAdd len s (if isDigest s then [] else frame a) b =
+      if s.stopped then [] else
+        match s.todo, s.search with
+        | .coin lead :: _, none =>
+          if lead = 0 then absorbs (frame a) ++ [.sampled (b.toList.take (len s.todo.length))]
+          else absorbs (frame a)
+        | .coin lead :: _, some (_, k) =>
+          if k + 1 < lead then [] else [.sampled (b.toList.take (len s.todo.length))]
+        | .work lead ok _ :: _, some (_, k) =>
+          if k < lead then []
+          else if ok b then [.absorbed (encodeU64 (UInt64.ofNat (k - lead)).toNat)] else []
+        | _, _ => [] := by
+  rcases s with ⟨todo, search, dead, n⟩
+  by_cases hst : (WState.mk todo search dead n).stopped = true
+  · simp [workAdd, hst]
+  · rw [Bool.not_eq_true] at hst
+    rcases todo with _ | ⟨st, rest⟩
+    · simp [WState.stopped] at hst
+    · rcases st with lead | ⟨lead, ok, cap⟩ <;> rcases search with _ | ⟨p, k⟩ <;>
+        simp only [workAdd, isDigest, hst, Bool.false_eq_true, ↓reduceIte, Option.isNone_none,
+          Option.isNone_some, List.nil_append, absorbs, List.map_nil]
+      · split_ifs <;> simp
 
 /-! ### The steps grow -/
 
 /-- A round inside a search adds a step or stays inside a search: the indicator of being in a
 search is at most the steps added plus the indicator after the round. The potential argument of
 `WorkChains.chainAdd_pot`. -/
-theorem workAdd_pot (s : WState Block) (a : List UInt8) (b : Block) :
+theorem workAdd_pot (s : WState Block) (fa : List (List UInt8)) (b : Block) :
     (if s.search.isSome then 1 else 0) ≤
-      (workAdd frame len s a b).length + if (s.step b).search.isSome then 1 else 0 := by
+      (workAdd len s fa b).length + if (s.step b).search.isSome then 1 else 0 := by
   rcases s with ⟨todo, search, dead, n⟩
   by_cases hst : (WState.mk todo search dead n).stopped = true
   · simp [WState.step, hst]
@@ -200,14 +296,16 @@ theorem workAdd_pot (s : WState Block) (a : List UInt8) (b : Block) :
           simp only [WState.step, workAdd, hst, Bool.false_eq_true, ↓reduceIte]
           split_ifs <;> first | omega | simp_all
 
-/-- The first round of a step adds what it hashes, and then one more step or an open step,
-unless the stage is dead after it. -/
-theorem workAdd_main (s : WState Block) (a : List UInt8) (b : Block)
+/-- The first round of a step adds the messages of the framer, which its query hashes, and
+then one more step or an open step, unless the stage is dead after it. This holds at a `coin`
+step and at a search: a search absorbs the messages before it asks for its digest or its
+seed. -/
+theorem workAdd_main (s : WState Block) (fa : List (List UInt8)) (b : Block)
     (hs : s.stopped = false) (hn : s.search = none) :
-    (if isDigest s then [] else absorbs (frame a)).length ≤ (workAdd frame len s a b).length ∧
+    (absorbs fa).length ≤ (workAdd len s fa b).length ∧
       ((s.step b).dead = false →
-        (if isDigest s then [] else absorbs (frame a)).length + 1 ≤
-          (workAdd frame len s a b).length + if (s.step b).search.isSome then 1 else 0) := by
+        (absorbs fa).length + 1 ≤
+          (workAdd len s fa b).length + if (s.step b).search.isSome then 1 else 0) := by
   rcases s with ⟨todo, search, dead, n⟩
   cases hn
   cases todo with
@@ -217,37 +315,43 @@ theorem workAdd_main (s : WState Block) (a : List UInt8) (b : Block)
     | coin lead =>
       by_cases hl : lead = 0
       · subst hl
-        simp [WState.step, workAdd, isDigest, hs]
-      · simp [WState.step, workAdd, isDigest, hs, hl]
+        simp [WState.step, workAdd, hs]
+      · simp [WState.step, workAdd, hs, hl]
     | work lead ok cap =>
-      refine ⟨by simp [isDigest], fun hd => ?_⟩
+      refine ⟨by simp [workAdd, hs], fun hd => ?_⟩
       by_cases hc : cap = 0
       · subst hc
         simp [WState.step, hs] at hd
-      · simp [WState.step, workAdd, isDigest, hs, hc]
+      · simp [WState.step, workAdd, hs, hc]
 
 /-! ### The steps are short -/
 
 /-- No steps are short. -/
 theorem short_nil : Short [] := fun _ he => absurd he List.not_mem_nil
 
-/-- The steps a round adds are short when the messages are: the absorbed pieces of a short
-message, a sample of at most one block, and a nonce of 8 bytes. Used by
+/-- The steps a round adds are short when the messages of the framer are: the absorbed
+messages, a sample of at most one block, and a nonce of 8 bytes. Used by
 `WorkChains.short_chainAdd`. -/
-theorem short_workAdd (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64)
-    (s : WState Block) {a : List UInt8} (ha : a.length < 2 ^ 64) (b : Block) :
-    Short (workAdd frame len s a b) := by
+theorem short_workAdd (s : WState Block) {fa : List (List UInt8)}
+    (hfa : ∀ x ∈ fa, x.length < 2 ^ 64) (b : Block) : Short (workAdd len s fa b) := by
   have hsam : ∀ m : ℕ, Short [Transcript.Entry.sampled (b.toList.take m)] := fun m =>
     Short.cons (by
       simp only [Transcript.Entry.payload, List.length_take, Vector.length_toList]
       omega) short_nil
+  have habs : Short (if s.search.isNone then absorbs fa else []) := by
+    split_ifs
+    · exact short_absorbs hfa
+    · exact short_nil
   unfold workAdd
-  split_ifs
-  · exact short_nil
-  · split
+  by_cases hst : s.stopped = true
+  · simp only [hst, ↓reduceIte]
+    exact short_nil
+  · simp only [hst, Bool.false_eq_true, ↓reduceIte]
+    refine habs.append ?_
+    split
     · split_ifs
-      · exact (short_absorbs (hf a ha)).append (hsam _)
-      · exact short_absorbs (hf a ha)
+      · exact hsam _
+      · exact short_nil
     · split_ifs
       · exact short_nil
       · exact hsam _
@@ -258,7 +362,7 @@ theorem short_workAdd (hf : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.le
     · exact short_nil
 
 /-- Every entry of a list of short messages is short, and so is the default `[]` past its end.
-Feeds `short_chainAdd` in `WorkChains.lean`. -/
+Feeds `WorkChains.short_frameAt`. -/
 theorem length_getD_lt {ms : List (List UInt8)} (hms : ∀ a ∈ ms, a.length < 2 ^ 64) (i : ℕ) :
     (ms.getD i []).length < 2 ^ 64 := by
   by_cases hi : i < ms.length

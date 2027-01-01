@@ -46,7 +46,7 @@ first opening. -/
 def q₃E (r₁ r₂ : Digest) (E : List Transcript.Entry) (ms₁ : List (List UInt8))
     (bs₁ : List Block) (ms₂ : List (List UInt8)) (bs₂ : List Block) (ms : List (List UInt8))
     (bs : List Block) : Context × List UInt8 :=
-  L.st₃.queryC L.frame L.circL (fun _ => true) L.last
+  L.st₃.queryC L.frame₃ L.circL (fun _ => true) L.last
     (absorbs (L.pre₁ L.last ms₁ bs₁) ++
       .absorbed r₁.toList ::
         (absorbs (L.post₁ L.last ms₁ bs₁) ++ L.tail₃E r₂ E ms₁ bs₁ ms₂ bs₂)) ms bs
@@ -80,8 +80,9 @@ theorem short_base₃E (hL : L.Valid) (r₁ r₂ : Digest) {E : List Transcript.
         (absorbs (L.post₁ L.last ms₁ bs₁) ++ L.tail₃E r₂ E ms₁ bs₁ ms₂ bs₂)) :=
   (short_absorbs (hL.pre_lt _ _ _)).append (Short.cons (short_digest r₁)
     ((short_absorbs (hL.post_lt _ _ _)).append
-      ((short_crunH hL.frame_lt hL.st₁.len_lt _ hms₁ _).append (Short.cons (short_digest r₂)
-        ((short_crunH hL.frame_lt hL.st₂.len_lt _ hms₂ _).append hE)))))
+      ((short_crunH (short_frameAt hL.frame₁_lt _ hms₁ _) hL.st₁.len_lt _ _).append
+        (Short.cons (short_digest r₂)
+        ((short_crunH (short_frameAt hL.frame₂_lt _ hms₂ _) hL.st₂.len_lt _ _).append hE)))))
 
 /-- A main round of the third stage queries in the context of the last chain. `q₁_ne_q₃E`
 uses it to separate a round of the first stage in another chain. -/
@@ -106,8 +107,9 @@ theorem q₃E_sep (hL : L.Valid) (r₁ r₂ : Digest) {E : List Transcript.Entry
         (b.take j) := by
   unfold q₃E
   rw [WStage.queryC_take _ _ msg (by omega) hsi, WStage.queryC_take _ _ msg hj hsj]
-  exact WStage.mainQuery_take_ne hL.st₃ gateMono_true hL.frame_lt
-    (short_base₃E hL r₁ r₂ hE hms₁ hms₂ bs₁ bs₂) (short_msgsFrom hmsg b) hij hj.le hi
+  exact WStage.mainQuery_take_ne hL.st₃ gateMono_true
+    (short_frameAt hL.frame₃_lt _ (short_msgsFrom hmsg b) _)
+    (short_base₃E hL r₁ r₂ hE hms₁ hms₂ bs₁ bs₂) hij hj.le hi
     hsi rfl (WState.dead_of_stopped hj')
     (WStage.search_of_seedC_none hsj) _ _ _ _
 
@@ -126,13 +128,15 @@ theorem q₁_ne_q₃E (hL : L.Valid) {msg₁ : List Block → List UInt8}
   · rw [q₁_take hL msg₁ r hi hk hsi, q₃E, WStage.queryC_main _ _ _ hs]
     refine mainQuery_ne
       ((short_base₁ hL _ r _ _).append
-        (short_chashed hL.frame_lt hL.st₁.len_lt _ (short_msgsFrom hmsg₁ b₁) _))
+        (short_chashed (short_frameAt hL.frame₁_lt _ (short_msgsFrom hmsg₁ b₁) _) hL.st₁.len_lt
+          _ _))
       ((short_base₃E hL r₁ r₂ hE (short_msgsFrom hmsg₁ b₁) hms₂ b₁ bs₂).append
-        (short_chashed hL.frame_lt hL.st₃.len_lt _ hms _))
+        (short_chashed (short_frameAt hL.frame₃_lt _ hms _) hL.st₃.len_lt _ _))
       (WStage.sampleLen_lt hL.st₁ _) (WStage.sampleLen_ne hL.st₁ _)
       (WStage.sampleLen_lt hL.st₃ _) (WStage.sampleLen_ne hL.st₃ _) ?_
-    have := chashed_take_le (frame := L.frame) (len := L.st₁.len) (blk := L.st₁.blk)
-      (circ := L.circ₁) (L.gate_mono L.last) (msgsFrom msg₁ [] b₁) hi hsti
+    have := chashed_take_le (len := L.st₁.len) (blk := L.st₁.blk)
+      (circ := L.circ₁) (L.gate_mono L.last)
+      (frameAt L.frame₁ L.st₁.steps (msgsFrom msg₁ [] b₁) b₁) hi hsti
       (WStage.search_of_seedC_none hsi) (WStage.contDue_of_seedC_none hsi)
       (by rw [← hk]; exact gate_chainAt hL _)
     simp only [tail₃E, steps₁, List.length_append, List.length_cons]
@@ -158,13 +162,14 @@ theorem q₂_ne_q₃E (hL : L.Valid) (r₁ r₂ r₁' r₂' : Digest) {E : List 
   rw [q₂, WStage.queryC_take _ _ msg₂ hi hsi, q₃E, WStage.queryC_main _ _ _ hs]
   refine mainQuery_ne
     ((short_base₂ hL r₁ r₂ hms₁ bs₁).append
-      (short_chashed hL.frame_lt hL.st₂.len_lt _ (short_msgsFrom hmsg₂ b₂) _))
+      (short_chashed (short_frameAt hL.frame₂_lt _ (short_msgsFrom hmsg₂ b₂) _) hL.st₂.len_lt _ _))
     ((short_base₃E hL r₁' r₂' hE hms₁ (short_msgsFrom hmsg₂ b₂) bs₁ b₂).append
-      (short_chashed hL.frame_lt hL.st₃.len_lt _ hms _))
+      (short_chashed (short_frameAt hL.frame₃_lt _ hms _) hL.st₃.len_lt _ _))
     (WStage.sampleLen_lt hL.st₂ _) (WStage.sampleLen_ne hL.st₂ _)
     (WStage.sampleLen_lt hL.st₃ _) (WStage.sampleLen_ne hL.st₃ _) ?_
-  have := chashed_take_lt_run (frame := L.frame) (len := L.st₂.len) (blk := L.st₂.blk)
-    (circ := L.circL) gateMono_true (msgsFrom msg₂ [] b₂) hi hsti
+  have := chashed_take_lt_run (len := L.st₂.len) (blk := L.st₂.blk)
+    (circ := L.circL) gateMono_true (frameAt L.frame₂ L.st₂.steps (msgsFrom msg₂ [] b₂) b₂) hi
+    hsti
     (WStage.search_of_seedC_none hsi) (WStage.contDue_of_seedC_none hsi) rfl hd hn
   simp only [tail₂, tail₃E, steps₂, List.length_append, List.length_cons, List.length_nil]
   omega

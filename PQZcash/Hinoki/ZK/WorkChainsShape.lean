@@ -19,11 +19,13 @@ number of a round is random with searches, and the place in the schedule is not.
 the first step of the chain `k`. The rounds after the second commitment are in the chain
 `last`. A chain absorbs `pre`, the first root and `post`, which read the messages and the
 blocks before its first round (`cut`), and then the steps `chainAdd` of its rounds.
-`circ k` says that the searches of the chain `k` have the circuit format.
+`circ k` says that the searches of the chain `k` have the circuit format. Each stage has a
+framer (`Framer`, `OpenWorkLayout.lean`): `frame₁`, `frame₂`, `frame₃` give what the first round
+of each step of the stage absorbs.
 
 A squeeze is a step `coin 2` of the schedule. Its rounds are, by `WStage.queryC`, the three
 kinds of calls of the Rust (`transcript/mod.rs:67-73`, `suite.rs`): the digest of the chain
-after the framed message, the marker and the number of bytes; the root of the stream on the
+after the messages of the framer, the marker and the number of bytes; the root of the stream on the
 digest; and block `0` of the stream on the root, which is the block of the game. A step
 `coin 0` with `blk = j` after it is block `j` of the same stream.
 
@@ -38,8 +40,9 @@ A search is a step `work lead ok cap` of the schedule. Its rounds are:
 
 ## Results
 
-* `WorkChainLayout.openShape`: for a valid layout, the prover `rulesProver₃ L.rules …` has the
-  shape `OpenShape` with the input `seedQuery` of a seeded round, for stop rules that run a round
+* `WorkChainLayout.openShape`: for a valid layout, with any short framers, the prover
+  `rulesProver₃ L.rules …` has the shape `OpenShape` with the input `seedQuery` of a seeded
+  round, for stop rules that run a round
   only where its schedule has not stopped, and the third stage only after a second stage that
   did not end at a cap or in a search. Main rounds of two chains differ in the context. Main
   rounds of one chain hash steps of different lengths: the headers of the chain are the same
@@ -54,7 +57,10 @@ A search is a step `work lead ok cap` of the schedule. Its rounds are:
   of upstream `main`, which absorbs the root first, and the items of the policy that the key
   fixes in the precomputed order (proposed, on a local branch of the Rust).
   `rustWorkChains_head_nil`: at `head = []` the two chains have no header before the root, and
-  the root is at offset `0`.
+  the root is at offset `0`. Its framers are `Framer.atCoin` of one function `frame`: the
+  message of the prover is absorbed at the first round of a `coin` step.
+* `WorkChainLayout.withFrames`, `Valid.withFrames`: a valid layout with any other short framers
+  is valid, so every result of this file holds for it.
 
 ## What is not covered
 
@@ -93,9 +99,10 @@ context. The stages have the schedules `st₁`, `st₂`, `st₃`. `chainOf i` is
 round of the first stage at which `i` steps of the schedule are complete, and `start k` the
 first step of the chain `k`. The chain `k` absorbs the messages `pre k`, then the first root,
 then the messages `post k`, which read the messages and the blocks before its first round.
-Then a `coin` round absorbs the messages `frame` of the prover's message and samples, and a
-search adds its steps, in the circuit format if `circ k`. The rounds after the second
-commitment are in the chain `last`. `off k` is the number of bytes that `pre k` adds, where
+Then the first round of a step absorbs the messages that the framer of its stage gives, a
+`coin` round samples, and a search adds its steps, in the circuit format if `circ k`. The rounds
+after the second commitment are in the chain `last`. `off k` is the number of bytes that
+`pre k` adds, where
 the root is read. -/
 structure WorkChainLayout where
   /-- The chain of a step of the schedule of the first stage. -/
@@ -110,8 +117,13 @@ structure WorkChainLayout where
   post : Context → List (List UInt8) → List Block → List (List UInt8)
   /-- The number of bytes of the steps `pre`. -/
   off : Context → ℕ
-  /-- The messages that a `coin` round absorbs for the prover's message of the round. -/
-  frame : List UInt8 → List (List UInt8)
+  /-- The framer of the stage before the second commitment: what the first round of each of
+  its steps absorbs. -/
+  frame₁ : Framer
+  /-- The framer of the stage between the second commitment and the first opening. -/
+  frame₂ : Framer
+  /-- The framer of the stage after the first opening. -/
+  frame₃ : Framer
   /-- The searches of a chain have the format of the circuit transcript. -/
   circ : Context → Bool
   /-- The stage before the second commitment. -/
@@ -127,7 +139,8 @@ variable (L : WorkChainLayout)
 
 /-- The laws of a layout with several chains and searches. A step is not before the first
 step of its chain. No chain has the context of a work hash. The steps `pre` have `off` bytes.
-The headers and the framed messages are short. The stages are valid: a sample has at least one
+The headers are short and the three framers are short (`Framer.Short`). The stages are valid:
+a sample has at least one
 byte and fewer than `2 ^ 64`, and the bits of a search fit 4 bytes. -/
 structure Valid : Prop where
   start_le : ∀ i, L.start (L.chainOf i) ≤ i
@@ -136,10 +149,36 @@ structure Valid : Prop where
   off_pre : ∀ k ms bs, (Transcript.encode (absorbs (L.pre k ms bs))).length = L.off k
   pre_lt : ∀ k ms bs, ∀ x ∈ L.pre k ms bs, x.length < 2 ^ 64
   post_lt : ∀ k ms bs, ∀ x ∈ L.post k ms bs, x.length < 2 ^ 64
-  frame_lt : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ L.frame a, x.length < 2 ^ 64
+  frame₁_lt : L.frame₁.Short
+  frame₂_lt : L.frame₂.Short
+  frame₃_lt : L.frame₃.Short
   st₁ : L.st₁.Valid
   st₂ : L.st₂.Valid
   st₃ : L.st₃.Valid
+
+/-- The layout with other framers for its three stages. Nothing else of the layout changes:
+the schedules, the chains and the headers are those of `L`. -/
+def withFrames (f₁ f₂ f₃ : Framer) : WorkChainLayout :=
+  { L with frame₁ := f₁, frame₂ := f₂, frame₃ := f₃ }
+
+variable {L} in
+/-- **A valid layout with any short framers is valid.** The laws of a layout ask of its
+framers only that they are short, so `openShape`, `openShape_weave` and `openShape_plain` hold
+for every short framer. -/
+theorem Valid.withFrames (hL : L.Valid) {f₁ f₂ f₃ : Framer} (h₁ : f₁.Short) (h₂ : f₂.Short)
+    (h₃ : f₃.Short) : (L.withFrames f₁ f₂ f₃).Valid where
+  start_le := hL.start_le
+  chain_ne := hL.chain_ne
+  last_ne := hL.last_ne
+  off_pre := hL.off_pre
+  pre_lt := hL.pre_lt
+  post_lt := hL.post_lt
+  frame₁_lt := h₁
+  frame₂_lt := h₂
+  frame₃_lt := h₃
+  st₁ := hL.st₁
+  st₂ := hL.st₂
+  st₃ := hL.st₃
 
 /-! ### The chains of the first stage -/
 
@@ -178,11 +217,13 @@ def post₁ (k : Context) (ms : List (List UInt8)) (bs : List Block) : List (Lis
 
 /-- The steps that the rounds of the first stage added to the chain `k`. -/
 def steps₁ (k : Context) (ms : List (List UInt8)) (bs : List Block) : List Transcript.Entry :=
-  (crunH L.frame L.st₁.len L.st₁.blk L.circ₁ (L.gate k) L.st₁.steps ms bs).2
+  (crunH L.st₁.len L.st₁.blk L.circ₁ (L.gate k) L.st₁.steps
+    (frameAt L.frame₁ L.st₁.steps ms bs) bs).2
 
 /-- The steps that the rounds of the second stage added to the last chain. -/
 def steps₂ (ms : List (List UInt8)) (bs : List Block) : List Transcript.Entry :=
-  (crunH L.frame L.st₂.len L.st₂.blk L.circL (fun _ => true) L.st₂.steps ms bs).2
+  (crunH L.st₂.len L.st₂.blk L.circL (fun _ => true) L.st₂.steps
+    (frameAt L.frame₂ L.st₂.steps ms bs) bs).2
 
 /-- The steps of the last chain after its header and before the rounds of the second stage. -/
 def tail₂ (r₂ : Digest) (ms₁ : List (List UInt8)) (bs₁ : List Block) : List Transcript.Entry :=
@@ -198,14 +239,14 @@ def tail₃ (r₂ : Digest) (o : Merkle.Opening) (ms₁ : List (List UInt8)) (bs
 /-- The query of a round of the first stage: `WStage.queryC` in the chain of the round, after
 the header of that chain. -/
 def q₁ (r : Digest) (ms : List (List UInt8)) (bs : List Block) : Context × List UInt8 :=
-  L.st₁.queryC L.frame L.circ₁ (L.gate (L.chainAt bs)) (L.chainAt bs)
+  L.st₁.queryC L.frame₁ L.circ₁ (L.gate (L.chainAt bs)) (L.chainAt bs)
     (absorbs (L.pre₁ (L.chainAt bs) ms bs) ++
       .absorbed r.toList :: absorbs (L.post₁ (L.chainAt bs) ms bs)) ms bs
 
 /-- The query of a round of the second stage: in the last chain, after the second root. -/
 def q₂ (r₁ r₂ : Digest) (ms₁ : List (List UInt8)) (bs₁ : List Block) (ms : List (List UInt8))
     (bs : List Block) : Context × List UInt8 :=
-  L.st₂.queryC L.frame L.circL (fun _ => true) L.last
+  L.st₂.queryC L.frame₂ L.circL (fun _ => true) L.last
     (absorbs (L.pre₁ L.last ms₁ bs₁) ++
       .absorbed r₁.toList :: (absorbs (L.post₁ L.last ms₁ bs₁) ++ L.tail₂ r₂ ms₁ bs₁)) ms bs
 
@@ -214,7 +255,7 @@ first opening. -/
 def q₃ (r₁ r₂ : Digest) (o : Merkle.Opening) (ms₁ : List (List UInt8)) (bs₁ : List Block)
     (ms₂ : List (List UInt8)) (bs₂ : List Block) (ms : List (List UInt8)) (bs : List Block) :
     Context × List UInt8 :=
-  L.st₃.queryC L.frame L.circL (fun _ => true) L.last
+  L.st₃.queryC L.frame₃ L.circL (fun _ => true) L.last
     (absorbs (L.pre₁ L.last ms₁ bs₁) ++
       .absorbed r₁.toList ::
         (absorbs (L.post₁ L.last ms₁ bs₁) ++ L.tail₃ r₂ o ms₁ bs₁ ms₂ bs₂)) ms bs
@@ -296,7 +337,7 @@ theorem short_base₂ (hL : L.Valid) (r₁ r₂ : Digest) {ms₁ : List (List UI
       .absorbed r₁.toList :: (absorbs (L.post₁ L.last ms₁ bs₁) ++ L.tail₂ r₂ ms₁ bs₁)) :=
   (short_absorbs (hL.pre_lt _ _ _)).append (Short.cons (short_digest r₁)
     ((short_absorbs (hL.post_lt _ _ _)).append
-      ((short_crunH hL.frame_lt hL.st₁.len_lt _ hms₁ _).append
+      ((short_crunH (short_frameAt hL.frame₁_lt _ hms₁ _) hL.st₁.len_lt _ _).append
         (Short.cons (short_digest r₂) short_nil))))
 
 /-- The header of the last chain up to the first opening has short steps, when the messages of
@@ -310,22 +351,24 @@ theorem short_base₃ (hL : L.Valid) (r₁ r₂ : Digest) (o : Merkle.Opening)
         (absorbs (L.post₁ L.last ms₁ bs₁) ++ L.tail₃ r₂ o ms₁ bs₁ ms₂ bs₂)) :=
   (short_absorbs (hL.pre_lt _ _ _)).append (Short.cons (short_digest r₁)
     ((short_absorbs (hL.post_lt _ _ _)).append
-      ((short_crunH hL.frame_lt hL.st₁.len_lt _ hms₁ _).append (Short.cons (short_digest r₂)
-        ((short_crunH hL.frame_lt hL.st₂.len_lt _ hms₂ _).append (openingEntries_valid o))))))
+      ((short_crunH (short_frameAt hL.frame₁_lt _ hms₁ _) hL.st₁.len_lt _ _).append
+        (Short.cons (short_digest r₂)
+          ((short_crunH (short_frameAt hL.frame₂_lt _ hms₂ _) hL.st₂.len_lt _ _).append
+            (openingEntries_valid o))))))
 
 /-! ### Main rounds -/
 
 /-- A main round of a chain whose header starts with `pre` and the root `r`: `rootOf` reads
 `r` off its query, and the query is not the input of a search. -/
-theorem rootOf_queryC (hL : L.Valid) (W : WStage) (circ gate : ℕ → Bool) {k : Context}
-    (hk : k.isChain = true) (ms' : List (List UInt8)) (bs' : List Block)
+theorem rootOf_queryC (hL : L.Valid) (W : WStage) {frame : Framer} (circ gate : ℕ → Bool)
+    {k : Context} (hk : k.isChain = true) (ms' : List (List UInt8)) (bs' : List Block)
     (tl : List Transcript.Entry) (r : Digest) (ms : List (List UInt8)) {bs : List Block}
     (hs : W.seedC circ bs = none) :
-    L.rootOf (W.queryC L.frame circ gate k
+    L.rootOf (W.queryC frame circ gate k
         (absorbs (L.pre k ms' bs') ++ .absorbed r.toList :: tl) ms bs) = r ∧
-      ∀ d x, W.queryC L.frame circ gate k
+      ∀ d x, W.queryC frame circ gate k
         (absorbs (L.pre k ms' bs') ++ .absorbed r.toList :: tl) ms bs ≠ seedQuery d x := by
-  obtain ⟨h₁, h₂⟩ := WStage.queryC_root (W := W) (frame := L.frame) (circ := circ)
+  obtain ⟨h₁, h₂⟩ := WStage.queryC_root (W := W) (frame := frame) (circ := circ)
     (gate := gate) hk (absorbs (L.pre k ms' bs')) tl r ms hs
   refine ⟨?_, h₂⟩
   rw [rootOf, WStage.queryC_fst _ _ _ hs, ← hL.off_pre k ms' bs']
@@ -359,8 +402,8 @@ theorem q₁_take (hL : L.Valid) (msg : List Block → List UInt8) (r : Digest) 
       mainQuery k (L.st₁.digC L.circ₁ (b.take i))
         ((absorbs (L.pre₁ k (msgsFrom msg [] b) b) ++
             .absorbed r.toList :: absorbs (L.post₁ k (msgsFrom msg [] b) b)) ++
-          chashed L.frame L.st₁.len L.st₁.blk L.circ₁ (L.gate k) L.st₁.steps (msgsFrom msg [] b)
-            (b.take i))
+          chashed L.st₁.len L.st₁.blk L.circ₁ (L.gate k) L.st₁.steps
+            (frameAt L.frame₁ L.st₁.steps (msgsFrom msg [] b) b) (b.take i))
         (L.st₁.sampleLen (b.take i)) := by
   subst hk
   have hgt := gate_chainAt hL (b.take i)
@@ -377,8 +420,9 @@ theorem q₁_sep (hL : L.Valid) {msg : List Block → List UInt8}
       L.q₁ r (msgsFrom msg [] (b.take j) ++ [msg (b.take j)]) (b.take j) := by
   by_cases hk : L.chainAt (b.take i) = L.chainAt (b.take j)
   · rw [q₁_take hL msg r (by omega) hk hsi, q₁_take hL msg r hj rfl hsj]
-    refine WStage.mainQuery_take_ne hL.st₁ (L.gate_mono _) hL.frame_lt (short_base₁ hL _ r _ _)
-      (short_msgsFrom hmsg b) hij hj.le hi hsi ?_
+    refine WStage.mainQuery_take_ne hL.st₁ (L.gate_mono _)
+      (short_frameAt hL.frame₁_lt _ (short_msgsFrom hmsg b) _) (short_base₁ hL _ r _ _) hij hj.le
+      hi hsi ?_
       (WState.dead_of_stopped hj') (WStage.search_of_seedC_none hsj) _ _ _ _
     rw [← hk]
     exact gate_chainAt hL _
@@ -398,8 +442,9 @@ theorem q₂_sep (hL : L.Valid) (r₁ r₂ : Digest) {ms₁ : List (List UInt8)}
       L.q₂ r₁ r₂ ms₁ bs₁ (msgsFrom msg [] (b.take j) ++ [msg (b.take j)]) (b.take j) := by
   unfold q₂
   rw [WStage.queryC_take _ _ msg (by omega) hsi, WStage.queryC_take _ _ msg hj hsj]
-  exact WStage.mainQuery_take_ne hL.st₂ gateMono_true hL.frame_lt (short_base₂ hL r₁ r₂ hms₁ bs₁)
-    (short_msgsFrom hmsg b) hij hj.le hi hsi rfl
+  exact WStage.mainQuery_take_ne hL.st₂ gateMono_true
+    (short_frameAt hL.frame₂_lt _ (short_msgsFrom hmsg b) _) (short_base₂ hL r₁ r₂ hms₁ bs₁)
+    hij hj.le hi hsi rfl
     (WState.dead_of_stopped hj') (WStage.search_of_seedC_none hsj) _ _ _ _
 
 /-- **Two main rounds of the third stage of a run have different queries.** -/
@@ -416,8 +461,9 @@ theorem q₃_sep (hL : L.Valid) (r₁ r₂ : Digest) (o : Merkle.Opening)
         (b.take j) := by
   unfold q₃
   rw [WStage.queryC_take _ _ msg (by omega) hsi, WStage.queryC_take _ _ msg hj hsj]
-  exact WStage.mainQuery_take_ne hL.st₃ gateMono_true hL.frame_lt
-    (short_base₃ hL r₁ r₂ o hms₁ hms₂ bs₁ bs₂) (short_msgsFrom hmsg b) hij hj.le hi
+  exact WStage.mainQuery_take_ne hL.st₃ gateMono_true
+    (short_frameAt hL.frame₃_lt _ (short_msgsFrom hmsg b) _)
+    (short_base₃ hL r₁ r₂ o hms₁ hms₂ bs₁ bs₂) hij hj.le hi
     hsi rfl (WState.dead_of_stopped hj')
     (WStage.search_of_seedC_none hsj) _ _ _ _
 
@@ -435,13 +481,15 @@ theorem q₁_ne_q₂ (hL : L.Valid) {msg₁ : List Block → List UInt8}
   · rw [q₁_take hL msg₁ r₁ hi hk hsi, q₂, WStage.queryC_main _ _ _ hs]
     refine mainQuery_ne
       ((short_base₁ hL _ r₁ _ _).append
-        (short_chashed hL.frame_lt hL.st₁.len_lt _ (short_msgsFrom hmsg₁ b₁) _))
+        (short_chashed (short_frameAt hL.frame₁_lt _ (short_msgsFrom hmsg₁ b₁) _) hL.st₁.len_lt
+          _ _))
       ((short_base₂ hL r₁ r₂ (short_msgsFrom hmsg₁ b₁) b₁).append
-        (short_chashed hL.frame_lt hL.st₂.len_lt _ hms _))
+        (short_chashed (short_frameAt hL.frame₂_lt _ hms _) hL.st₂.len_lt _ _))
       (WStage.sampleLen_lt hL.st₁ _) (WStage.sampleLen_ne hL.st₁ _)
       (WStage.sampleLen_lt hL.st₂ _) (WStage.sampleLen_ne hL.st₂ _) ?_
-    have := chashed_take_le (frame := L.frame) (len := L.st₁.len) (blk := L.st₁.blk)
-      (circ := L.circ₁) (L.gate_mono L.last) (msgsFrom msg₁ [] b₁) hi hsti
+    have := chashed_take_le (len := L.st₁.len) (blk := L.st₁.blk)
+      (circ := L.circ₁) (L.gate_mono L.last)
+      (frameAt L.frame₁ L.st₁.steps (msgsFrom msg₁ [] b₁) b₁) hi hsti
       (WStage.search_of_seedC_none hsi) (WStage.contDue_of_seedC_none hsi)
       (by rw [← hk]; exact gate_chainAt hL _)
     simp only [tail₂, steps₁, List.length_append, List.length_cons, List.length_nil]
@@ -465,13 +513,15 @@ theorem q₁_ne_q₃ (hL : L.Valid) {msg₁ : List Block → List UInt8}
   · rw [q₁_take hL msg₁ r hi hk hsi, q₃, WStage.queryC_main _ _ _ hs]
     refine mainQuery_ne
       ((short_base₁ hL _ r _ _).append
-        (short_chashed hL.frame_lt hL.st₁.len_lt _ (short_msgsFrom hmsg₁ b₁) _))
+        (short_chashed (short_frameAt hL.frame₁_lt _ (short_msgsFrom hmsg₁ b₁) _) hL.st₁.len_lt
+          _ _))
       ((short_base₃ hL r₁ r₂ o (short_msgsFrom hmsg₁ b₁) hms₂ b₁ bs₂).append
-        (short_chashed hL.frame_lt hL.st₃.len_lt _ hms _))
+        (short_chashed (short_frameAt hL.frame₃_lt _ hms _) hL.st₃.len_lt _ _))
       (WStage.sampleLen_lt hL.st₁ _) (WStage.sampleLen_ne hL.st₁ _)
       (WStage.sampleLen_lt hL.st₃ _) (WStage.sampleLen_ne hL.st₃ _) ?_
-    have := chashed_take_le (frame := L.frame) (len := L.st₁.len) (blk := L.st₁.blk)
-      (circ := L.circ₁) (L.gate_mono L.last) (msgsFrom msg₁ [] b₁) hi hsti
+    have := chashed_take_le (len := L.st₁.len) (blk := L.st₁.blk)
+      (circ := L.circ₁) (L.gate_mono L.last)
+      (frameAt L.frame₁ L.st₁.steps (msgsFrom msg₁ [] b₁) b₁) hi hsti
       (WStage.search_of_seedC_none hsi) (WStage.contDue_of_seedC_none hsi)
       (by rw [← hk]; exact gate_chainAt hL _)
     simp only [tail₃, steps₁, List.length_append, List.length_cons]
@@ -497,13 +547,14 @@ theorem q₂_ne_q₃ (hL : L.Valid) (r₁ r₂ r₁' r₂' : Digest) (o : Merkle
   rw [q₂, WStage.queryC_take _ _ msg₂ hi hsi, q₃, WStage.queryC_main _ _ _ hs]
   refine mainQuery_ne
     ((short_base₂ hL r₁ r₂ hms₁ bs₁).append
-      (short_chashed hL.frame_lt hL.st₂.len_lt _ (short_msgsFrom hmsg₂ b₂) _))
+      (short_chashed (short_frameAt hL.frame₂_lt _ (short_msgsFrom hmsg₂ b₂) _) hL.st₂.len_lt _ _))
     ((short_base₃ hL r₁' r₂' o hms₁ (short_msgsFrom hmsg₂ b₂) bs₁ b₂).append
-      (short_chashed hL.frame_lt hL.st₃.len_lt _ hms _))
+      (short_chashed (short_frameAt hL.frame₃_lt _ hms _) hL.st₃.len_lt _ _))
     (WStage.sampleLen_lt hL.st₂ _) (WStage.sampleLen_ne hL.st₂ _)
     (WStage.sampleLen_lt hL.st₃ _) (WStage.sampleLen_ne hL.st₃ _) ?_
-  have := chashed_take_lt_run (frame := L.frame) (len := L.st₂.len) (blk := L.st₂.blk)
-    (circ := L.circL) gateMono_true (msgsFrom msg₂ [] b₂) hi hsti
+  have := chashed_take_lt_run (len := L.st₂.len) (blk := L.st₂.blk)
+    (circ := L.circL) gateMono_true (frameAt L.frame₂ L.st₂.steps (msgsFrom msg₂ [] b₂) b₂) hi
+    hsti
     (WStage.search_of_seedC_none hsi) (WStage.contDue_of_seedC_none hsi) rfl hd hn
   simp only [tail₂, tail₃, steps₂, List.length_append, List.length_cons, List.length_nil]
   omega
@@ -634,6 +685,12 @@ searches of the circuit chain have the circuit format (`proof/prover.rs:66`,
 (`pcs/mod.rs:546`). `len₁`, `bits₁` and `blk₁` are the bytes of a sample, the bits of a search
 and the number of a later block of a stream, at each step of the first stage.
 
+The framer of each stage is `Framer.atCoin` of `frame`, at the schedule of the stage: the first
+round of a `coin` step absorbs the messages `frame a` of the message `a` of the prover, and a
+search absorbs nothing before it (`frameAt_atCoin`, `workAdd_atCoin`). The Rust absorbs a
+message before the search that follows it; `WorkChainLayout.withFrames` gives the layout with
+other framers, and `Framer.atFirst` (`WorkChainsFirst.lean`) is the framer of that order.
+
 The circuit chain absorbs the statement bytes `stmt` before the first root. The witness-binding
 chain and the opening chain absorb `head` before the first root, and the opening chain its
 other headers after it (`postO₁`, the context below, `postO₂`). `head` is the part of the policy
@@ -694,7 +751,9 @@ def rustWorkChains (sW sC sR sS sO : List (WStep Block)) (stmt head : List (List
     | .ringSwitch => 41
     | .opening => (Transcript.encode (absorbs head)).length
     | _ => 0
-  frame := frame
+  frame₁ := Framer.atCoin (sW ++ sC ++ sR ++ sS ++ sO) frame
+  frame₂ := Framer.atCoin st₂.steps frame
+  frame₃ := Framer.atCoin st₃.steps frame
   circ k := decide (k = .circuitProof)
   st₁ := ⟨sW ++ sC ++ sR ++ sS ++ sO, len₁, bits₁, blk₁⟩
   st₂ := st₂
@@ -758,7 +817,9 @@ theorem rustWorkChains_valid (sW sC sR sS sO : List (WStep Block))
         · rw [length_linkContext]; norm_num
         · exact hpostO₂ ms bs x hx
     all_goals exact hpost _ ms bs x hx
-  frame_lt := hframe
+  frame₁_lt := Framer.atCoin_short _ hframe
+  frame₂_lt := Framer.atCoin_short _ hframe
+  frame₃_lt := Framer.atCoin_short _ hframe
   st₁ := ⟨fun t => (hlen₁ t).1, fun t => (hlen₁ t).2, hbits₁, hblk₁⟩
   st₂ := hst₂
   st₃ := hst₃
