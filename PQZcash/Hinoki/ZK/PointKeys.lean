@@ -46,7 +46,8 @@ profiles.
 * `TableFacts` without hypotheses. `pallas_tableFacts_of_data` proves it for every profile from
   `KeyNumbers` and facts on the circuit. `keySwitchKey_atPoint_keyNumbers` and
   `saplingRecovery_atPoint_keyNumbers` give `KeyNumbers` at the pad addresses of today's keys;
-  the facts on the circuit stay assumed, as without the flag.
+  the facts on the circuit stay assumed, as without the flag. `TablesMiniPoint.tableFacts`
+  is an instance of `TableFacts` with the flag, at a miniature.
 * Any numeral of the pull request. The witness words below are those of today's keys; nothing
   was measured with the change applied.
 * Any game in the random-oracle model, bound or sample count for a profile with the flag.

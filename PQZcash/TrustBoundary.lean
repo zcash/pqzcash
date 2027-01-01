@@ -61,6 +61,7 @@ public import PQZcash.Hinoki.ZK.Mask
 public import PQZcash.Hinoki.ZK.InterpolatedProducts
 public import PQZcash.Hinoki.ZK.InterpolatedAlone
 public import PQZcash.Hinoki.ZK.PointKeys
+public import PQZcash.Hinoki.ZK.TablesMiniPoint
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
@@ -2635,6 +2636,19 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_keyNumbers
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_atPoint_successOnly_checked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_successOnly_checked_hvzk_capstone
 assert_computable PQZcash.Hinoki.ZK.Recovery.Profile.atPoint
+
+-- The miniature of `TablesMini.lean` with the flag (`TablesMiniPoint.lean`): its two layers
+-- are checked at the point, and the instance has `TableFacts`. So `TableFacts` with the flag
+-- holds for one prover model, with the satisfiable relation of `TablesMini.sat_exists`. NOT
+-- SHOWN: a reachable state after the first step; anything about the tables of Hinoki.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.pointTrees
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.bit_zero
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.bit_one
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.dataLayout
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.rootTable
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.gatesHold
+assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.tableFacts
+assert_computable PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.source +choice
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps
