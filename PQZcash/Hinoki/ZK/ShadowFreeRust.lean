@@ -397,6 +397,49 @@ theorem relFrom_regroup_rust (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) {n o :
   Rounds.relFrom_regroup ws o sh sh' bs hl fun i hi c c' h =>
     rustEq_of_agree hk (by rw [← hW i hi]; exact h)
 
+/-- The widths `ws` are at least those of the rounds from round `o` on: each round squeezes
+the blocks that the decoder reads of it, and maybe more. -/
+def WideGe (G : Geometry) (K₀ K₁ n o : ℕ) (ws : List ℕ) : Prop :=
+  ∀ i (hi : i < ws.length), roundWidth G K₀ K₁ n (o + i) ≤ ws[i]
+
+omit [NeZero k] in
+/-- Widths that are those of the rounds are at least those of the rounds. -/
+theorem Wide.ge {n o : ℕ} {ws : List ℕ} (h : Wide G K₀ K₁ n o ws) : WideGe G K₀ K₁ n o ws :=
+  fun i hi => (h i hi).ge
+
+omit [NeZero k] in
+/-- Widths of consecutive rounds, appended. -/
+theorem WideGe.append {n o : ℕ} {a b : List ℕ} (ha : WideGe G K₀ K₁ n o a)
+    (hb : WideGe G K₀ K₁ n (o + a.length) b) : WideGe G K₀ K₁ n o (a ++ b) := by
+  intro i hi
+  by_cases h : i < a.length
+  · rw [List.getElem_append_left h]
+    exact ha i h
+  · rw [List.length_append] at hi
+    rw [List.getElem_append_right (by omega)]
+    have := hb (i - a.length) (by omega)
+    rwa [show o + a.length + (i - a.length) = o + i by omega] at this
+
+omit [NeZero k] in
+/-- **The first stage with any widths of the rounds of the header and of the step list
+squeezes what the decoder reads**: a round before round `n` has a squeeze, and the decoder
+reads block `0` of it; a group has its width. -/
+theorem wideGe_stage₁Of {n : ℕ} {ws₀ : List ℕ} (hn : ws₀.length = n)
+    (hpos : ∀ w ∈ ws₀, 0 < w) : WideGe G K₀ K₁ n 0 (stage₁Of G K₀ K₁ ws₀) := by
+  refine WideGe.append (fun i hi => ?_) (Wide.ge (wide_map _ fun j _ => by
+    rw [hn, Nat.zero_add, roundWidth_group]))
+  rw [roundWidth, ite_eq_left (by omega)]
+  exact hpos _ (List.getElem_mem hi)
+
+/-- **The completed rounds of the same squeezes with other shadows are read alike**, for
+widths that are at least those of the rounds: `relFrom_regroup_rust` with `WideGe`. -/
+theorem relFrom_regroup_ge (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) {n o : ℕ} {ws : List ℕ}
+    (hW : WideGe G K₀ K₁ n o ws) (sh sh' : List (Fin k → Block)) (bs : List Block)
+    (hl : sh.length = sh'.length) :
+    RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) o (regroup ws sh bs) (regroup ws sh' bs) :=
+  Rounds.relFrom_regroup ws o sh sh' bs hl fun i hi _ _ h =>
+    rustEq_of_agree hk fun j hj => h j (lt_of_lt_of_le hj (hW i hi))
+
 /-- A squeezed block of a completed wide challenge. -/
 theorem blk_fill {v : List Block} (s : Fin k → Block) {j : ℕ} (hj : j < v.length)
     (hjk : j < k) : blk (fill v s) j = v[j] := by
@@ -599,6 +642,62 @@ theorem relFrom_stage₃_run (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : �
     (by rw [List.length_drop, List.length_drop, List.length_ofFn, List.length_ofFn])
     (by rw [List.length_append]; omega) (posStop_drop_append _ _ _ E₀ b₃ hps)
 
+/-- The completed rounds of the three stages are read alike, if those of each stage are.
+
+Here the first stage has any widths `ws₁` with one round for each of the `n` rounds of the
+header and of the step list and for each group (`hl₁`), each round squeezing at least what the
+decoder reads of it (`hW₁`). `relFrom_three` is the case `stage₁ G K₀ K₁ n`. -/
+theorem relFrom_three_of (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
+    {ws₁ : List ℕ} (hl₁ : ws₁.length = n + (G.lanes₀ + 1)) (hW₁ : WideGe G K₀ K₁ n 0 ws₁)
+    {sh sh' : List (Fin k → Block)}
+    (hsh : sh.length = (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁).length)
+    (hsh' : sh'.length = (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁).length)
+    {b₁ X X' Y Y' : List Block} (hb₁ : (ws₁).sum = b₁.length)
+    (hX : (stage₂ G K₀).sum = X.length) (hX' : (stage₂ G K₀).sum = X'.length)
+    (H₂ : ∀ s s' : List (Fin k → Block), s.length = 2 → s'.length = 2 →
+      RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) (n + (G.lanes₀ + 1))
+        (regroup (stage₂ G K₀) s X) (regroup (stage₂ G K₀) s' X'))
+    (H₃ : ∀ s s' : List (Fin k → Block), s.length = G.lanes₁ + 2 → s'.length = G.lanes₁ + 2 →
+      RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) (n + (G.lanes₀ + 3))
+        (regroup (stage₃ G K₀ K₁) s Y) (regroup (stage₃ G K₀ K₁) s' Y')) :
+    RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) 0
+      (regroup (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh (b₁ ++ X ++ Y))
+      (regroup (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh' (b₁ ++ X' ++ Y')) := by
+  have hl₁ := hl₁
+  have hl₂ : (stage₂ G K₀).length = 2 := rfl
+  have hl₃ := length_stage₃ G K₀ K₁
+  have hlen : ∀ s : List (Fin k → Block),
+      s.length = (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁).length →
+      (s.take (ws₁).length).length = (ws₁).length ∧
+      ((s.drop (ws₁).length).take (stage₂ G K₀).length).length = 2 ∧
+      ((s.drop (ws₁).length).drop (stage₂ G K₀).length).length =
+        G.lanes₁ + 2 := by
+    intro s hs
+    rw [List.length_append, List.length_append, hl₁, hl₂, hl₃] at hs
+    rw [List.length_take, List.length_take, List.length_drop, List.length_drop,
+      List.length_drop, hl₁, hl₂]
+    omega
+  obtain ⟨u₁, u₂, u₃⟩ := hlen sh hsh
+  obtain ⟨v₁, v₂, v₃⟩ := hlen sh' hsh'
+  rw [Rounds.regroup_append₃ _ _ _ sh b₁ X Y hsh hb₁ hX,
+    Rounds.regroup_append₃ _ _ _ sh' b₁ X' Y' hsh' hb₁ hX']
+  refine Rounds.RelFrom.append (Rounds.RelFrom.append
+    (relFrom_regroup_ge hk hW₁ _ _ _ (u₁.trans v₁.symm)) ?_) ?_
+  · have e : 0 + (regroup (ws₁) (sh.take (ws₁).length) b₁).length =
+        n + (G.lanes₀ + 1) := by
+      rw [Rounds.length_regroup _ _ _ hb₁ u₁, hl₁, Nat.zero_add]
+    rw [e]
+    exact H₂ _ _ u₂ v₂
+  · have e : 0 + (regroup (ws₁) (sh.take (ws₁).length) b₁ ++
+        regroup (stage₂ G K₀)
+          ((sh.drop (ws₁).length).take (stage₂ G K₀).length) X).length =
+        n + (G.lanes₀ + 3) := by
+      rw [List.length_append, Rounds.length_regroup _ _ _ hb₁ u₁,
+        Rounds.length_regroup _ _ _ hX u₂, hl₁, hl₂]
+      omega
+    rw [e]
+    exact H₃ _ _ u₃ v₃
+
 /-- The completed rounds of the three stages are read alike, if those of each stage are. -/
 theorem relFrom_three (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
     {sh sh' : List (Fin k → Block)}
@@ -614,41 +713,57 @@ theorem relFrom_three (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
         (regroup (stage₃ G K₀ K₁) s Y) (regroup (stage₃ G K₀ K₁) s' Y')) :
     RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) 0
       (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh (b₁ ++ X ++ Y))
-      (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh' (b₁ ++ X' ++ Y')) := by
-  have hl₁ := length_stage₁ G K₀ K₁ n
-  have hl₂ : (stage₂ G K₀).length = 2 := rfl
-  have hl₃ := length_stage₃ G K₀ K₁
-  have hlen : ∀ s : List (Fin k → Block),
-      s.length = (stage₁ G K₀ K₁ n ++ stage₂ G K₀ ++ stage₃ G K₀ K₁).length →
-      (s.take (stage₁ G K₀ K₁ n).length).length = (stage₁ G K₀ K₁ n).length ∧
-      ((s.drop (stage₁ G K₀ K₁ n).length).take (stage₂ G K₀).length).length = 2 ∧
-      ((s.drop (stage₁ G K₀ K₁ n).length).drop (stage₂ G K₀).length).length =
-        G.lanes₁ + 2 := by
-    intro s hs
-    rw [List.length_append, List.length_append, hl₁, hl₂, hl₃] at hs
-    rw [List.length_take, List.length_take, List.length_drop, List.length_drop,
-      List.length_drop, hl₁, hl₂]
-    omega
-  obtain ⟨u₁, u₂, u₃⟩ := hlen sh hsh
-  obtain ⟨v₁, v₂, v₃⟩ := hlen sh' hsh'
-  rw [Rounds.regroup_append₃ _ _ _ sh b₁ X Y hsh hb₁ hX,
-    Rounds.regroup_append₃ _ _ _ sh' b₁ X' Y' hsh' hb₁ hX']
-  refine Rounds.RelFrom.append (Rounds.RelFrom.append
-    (relFrom_regroup_rust hk (wide_stage₁ n) _ _ _ (u₁.trans v₁.symm)) ?_) ?_
-  · have e : 0 + (regroup (stage₁ G K₀ K₁ n) (sh.take (stage₁ G K₀ K₁ n).length) b₁).length =
-        n + (G.lanes₀ + 1) := by
-      rw [Rounds.length_regroup _ _ _ hb₁ u₁, hl₁, Nat.zero_add]
-    rw [e]
-    exact H₂ _ _ u₂ v₂
-  · have e : 0 + (regroup (stage₁ G K₀ K₁ n) (sh.take (stage₁ G K₀ K₁ n).length) b₁ ++
-        regroup (stage₂ G K₀)
-          ((sh.drop (stage₁ G K₀ K₁ n).length).take (stage₂ G K₀).length) X).length =
-        n + (G.lanes₀ + 3) := by
-      rw [List.length_append, Rounds.length_regroup _ _ _ hb₁ u₁,
-        Rounds.length_regroup _ _ _ hX u₂, hl₁, hl₂]
+      (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh' (b₁ ++ X' ++ Y')) :=
+  relFrom_three_of hk n (length_stage₁ G K₀ K₁ n) (wide_stage₁ n).ge hsh hsh' hb₁ hX hX' H₂ H₃
+
+/-- **The completed rounds of a run that reaches the first opening.** The second chain ended
+at a stop of its loop or after all its squeezes (`hend`); its squeezes `b₂` are completed by the
+shadow tape `t₂` or `s₂`, and the rounds have the shadows `sh` or `sh'`. If the rounds of the
+third stage are read alike after any squeezes `E₀` in front (`H₃`), all the completed rounds
+are read alike.
+
+Here the first stage has any widths `ws₁` with one round for each of the `n` rounds of the
+header and of the step list and for each group (`hl₁`), each round squeezing at least what the
+decoder reads of it (`hW₁`). `relFrom_run` is the case `stage₁ G K₀ K₁ n`. -/
+theorem relFrom_run_of (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
+    {ws₁ : List ℕ} (hl₁ : ws₁.length = n + (G.lanes₀ + 1)) (hW₁ : WideGe G K₀ K₁ n 0 ws₁)
+    {sh sh' : List (Fin k → Block)}
+    (hsh : sh.length = (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁).length)
+    (hsh' : sh'.length = (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁).length)
+    {b₁ b₂ Y Y' : List Block} (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (hb₁ : b₁.length = (ws₁).sum)
+    (hend : stop₂ G h₁ b₂ = true ∨ b₂.length = (stage₂ G K₀).sum)
+    (H₃ : ∀ (E₀ : List Block) (s s' : List (Fin k → Block)), s.length = G.lanes₁ + 2 →
+      s'.length = G.lanes₁ + 2 →
+      RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) (n + (G.lanes₀ + 3))
+        (regroup (stage₃ G K₀ K₁) s (E₀ ++ Y)) (regroup (stage₃ G K₀ K₁) s' (E₀ ++ Y'))) :
+    RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) 0
+      (regroup (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh
+        (b₁ ++ completeTape t₂ b₂ ++ Y))
+      (regroup (ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh'
+        (b₁ ++ completeTape s₂ b₂ ++ Y')) := by
+  have hN : (stage₂ G K₀).sum = G.switchPins + K₀ := by simp [stage₂]
+  by_cases hlen : (stage₂ G K₀).sum ≤ b₂.length
+  · rw [completeTape_of_le t₂ hlen, completeTape_of_le s₂ hlen]
+    have e : ∀ Z : List Block, b₁ ++ b₂ ++ Z =
+        b₁ ++ b₂.take (stage₂ G K₀).sum ++ (b₂.drop (stage₂ G K₀).sum ++ Z) := fun Z => by
+      rw [List.append_assoc b₁ (b₂.take _), ← List.append_assoc (b₂.take _),
+        List.take_append_drop, List.append_assoc]
+    have hX : (stage₂ G K₀).sum = (b₂.take (stage₂ G K₀).sum).length := by
+      rw [List.length_take]
       omega
-    rw [e]
-    exact H₃ _ _ u₃ v₃
+    rw [e Y, e Y']
+    exact relFrom_three_of hk n hl₁ hW₁ hsh hsh' hb₁.symm hX hX
+      (fun s s' hs hs' => relFrom_regroup_rust hk (wide_stage₂ n) _ _ _ (hs.trans hs'.symm))
+      (H₃ _)
+  · have hd : stop₂ G h₁ b₂ = true := hend.resolve_right fun h => hlen h.ge
+    have hX : ∀ t : Fin (stage₂ G K₀).sum → Block,
+        (stage₂ G K₀).sum = (completeTape t b₂).length := fun t =>
+      (length_completeTape_of_le t (by omega)).symm
+    exact relFrom_three_of hk n hl₁ hW₁ hsh hsh' hb₁.symm (hX t₂) (hX s₂)
+      (fun s s' hs hs' => relFrom_stage₂ hk n hs hs' (by rw [← hN]; exact (hX t₂).symm)
+        (by rw [← hN]; exact (hX s₂).symm) hd)
+      (fun s s' hs hs' => H₃ [] s s' hs hs')
 
 /-- **The completed rounds of a run that reaches the first opening.** The second chain ended
 at a stop of its loop or after all its squeezes (`hend`); its squeezes `b₂` are completed by the
@@ -670,29 +785,56 @@ theorem relFrom_run (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
       (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh
         (b₁ ++ completeTape t₂ b₂ ++ Y))
       (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀ ++ stage₃ G K₀ K₁) sh'
-        (b₁ ++ completeTape s₂ b₂ ++ Y')) := by
+        (b₁ ++ completeTape s₂ b₂ ++ Y')) :=
+  relFrom_run_of hk n (length_stage₁ G K₀ K₁ n) (wide_stage₁ n).ge hsh hsh' t₂ s₂ hb₁ hend H₃
+
+/-- **The completed rounds of the first two stages of a run that reaches the first
+opening**, for the widths of these two stages alone.
+
+Here the first stage has any widths `ws₁` with one round for each of the `n` rounds of the
+header and of the step list and for each group (`hl₁`), each round squeezing at least what the
+decoder reads of it (`hW₁`). `relFrom_run₁₂` is the case `stage₁ G K₀ K₁ n`. -/
+theorem relFrom_run₁₂_of (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
+    {ws₁ : List ℕ} (hl₁ : ws₁.length = n + (G.lanes₀ + 1)) (hW₁ : WideGe G K₀ K₁ n 0 ws₁)
+    {sh sh' : List (Fin k → Block)}
+    (hsh : sh.length = (ws₁ ++ stage₂ G K₀).length)
+    (hsh' : sh'.length = (ws₁ ++ stage₂ G K₀).length)
+    {b₁ b₂ : List Block} (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (hb₁ : b₁.length = (ws₁).sum)
+    (hend : stop₂ G h₁ b₂ = true ∨ b₂.length = (stage₂ G K₀).sum) :
+    RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) 0
+      (regroup (ws₁ ++ stage₂ G K₀) sh (b₁ ++ completeTape t₂ b₂))
+      (regroup (ws₁ ++ stage₂ G K₀) sh' (b₁ ++ completeTape s₂ b₂)) := by
   have hN : (stage₂ G K₀).sum = G.switchPins + K₀ := by simp [stage₂]
   by_cases hlen : (stage₂ G K₀).sum ≤ b₂.length
   · rw [completeTape_of_le t₂ hlen, completeTape_of_le s₂ hlen]
-    have e : ∀ Z : List Block, b₁ ++ b₂ ++ Z =
-        b₁ ++ b₂.take (stage₂ G K₀).sum ++ (b₂.drop (stage₂ G K₀).sum ++ Z) := fun Z => by
-      rw [List.append_assoc b₁ (b₂.take _), ← List.append_assoc (b₂.take _),
-        List.take_append_drop, List.append_assoc]
-    have hX : (stage₂ G K₀).sum = (b₂.take (stage₂ G K₀).sum).length := by
-      rw [List.length_take]
-      omega
-    rw [e Y, e Y']
-    exact relFrom_three hk n hsh hsh' hb₁.symm hX hX
-      (fun s s' hs hs' => relFrom_regroup_rust hk (wide_stage₂ n) _ _ _ (hs.trans hs'.symm))
-      (H₃ _)
+    exact relFrom_regroup_ge hk (hW₁.append (by
+      rw [hl₁, Nat.zero_add]
+      exact (wide_stage₂ n).ge)) _ _ _ (hsh.trans hsh'.symm)
   · have hd : stop₂ G h₁ b₂ = true := hend.resolve_right fun h => hlen h.ge
+    have hl₁ := hl₁
+    have hl₂ : (stage₂ G K₀).length = 2 := rfl
+    rw [List.length_append, hl₁, hl₂] at hsh hsh'
+    have ht : ∀ s : List (Fin k → Block), s.length = n + (G.lanes₀ + 1) + 2 →
+        (s.take (ws₁).length).length = (ws₁).length ∧
+        (s.drop (ws₁).length).length = 2 := fun s hs => by
+      rw [List.length_take, List.length_drop, hl₁]
+      omega
     have hX : ∀ t : Fin (stage₂ G K₀).sum → Block,
-        (stage₂ G K₀).sum = (completeTape t b₂).length := fun t =>
-      (length_completeTape_of_le t (by omega)).symm
-    exact relFrom_three hk n hsh hsh' hb₁.symm (hX t₂) (hX s₂)
-      (fun s s' hs hs' => relFrom_stage₂ hk n hs hs' (by rw [← hN]; exact (hX t₂).symm)
-        (by rw [← hN]; exact (hX s₂).symm) hd)
-      (fun s s' hs hs' => H₃ [] s s' hs hs')
+        (completeTape t b₂).length = G.switchPins + K₀ := fun t => by
+      rw [← hN]
+      exact length_completeTape_of_le t (by omega)
+    rw [← List.take_append_drop (ws₁).length sh,
+      ← List.take_append_drop (ws₁).length sh',
+      Rounds.regroup_append _ _ _ _ _ _ hb₁.symm (ht _ hsh).1,
+      Rounds.regroup_append _ _ _ _ _ _ hb₁.symm (ht _ hsh').1]
+    refine Rounds.RelFrom.append (relFrom_regroup_ge hk hW₁ _ _ _
+      ((ht _ hsh).1.trans (ht _ hsh').1.symm)) ?_
+    have e : 0 + (regroup (ws₁) (sh.take (ws₁).length) b₁).length =
+        n + (G.lanes₀ + 1) := by
+      rw [Rounds.length_regroup _ _ _ hb₁.symm (ht _ hsh).1, hl₁, Nat.zero_add]
+    rw [e]
+    exact relFrom_stage₂ hk n (ht _ hsh).2 (ht _ hsh').2 (hX t₂) (hX s₂) hd
 
 /-- **The completed rounds of the first two stages of a run that reaches the first
 opening**, for the widths of these two stages alone. -/
@@ -705,35 +847,8 @@ theorem relFrom_run₁₂ (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (n : ℕ)
     (hend : stop₂ G h₁ b₂ = true ∨ b₂.length = (stage₂ G K₀).sum) :
     RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ n) 0
       (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀) sh (b₁ ++ completeTape t₂ b₂))
-      (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀) sh' (b₁ ++ completeTape s₂ b₂)) := by
-  have hN : (stage₂ G K₀).sum = G.switchPins + K₀ := by simp [stage₂]
-  by_cases hlen : (stage₂ G K₀).sum ≤ b₂.length
-  · rw [completeTape_of_le t₂ hlen, completeTape_of_le s₂ hlen]
-    exact relFrom_regroup_rust hk (wide_stages₁₂ n) _ _ _ (hsh.trans hsh'.symm)
-  · have hd : stop₂ G h₁ b₂ = true := hend.resolve_right fun h => hlen h.ge
-    have hl₁ := length_stage₁ G K₀ K₁ n
-    have hl₂ : (stage₂ G K₀).length = 2 := rfl
-    rw [List.length_append, hl₁, hl₂] at hsh hsh'
-    have ht : ∀ s : List (Fin k → Block), s.length = n + (G.lanes₀ + 1) + 2 →
-        (s.take (stage₁ G K₀ K₁ n).length).length = (stage₁ G K₀ K₁ n).length ∧
-        (s.drop (stage₁ G K₀ K₁ n).length).length = 2 := fun s hs => by
-      rw [List.length_take, List.length_drop, hl₁]
-      omega
-    have hX : ∀ t : Fin (stage₂ G K₀).sum → Block,
-        (completeTape t b₂).length = G.switchPins + K₀ := fun t => by
-      rw [← hN]
-      exact length_completeTape_of_le t (by omega)
-    rw [← List.take_append_drop (stage₁ G K₀ K₁ n).length sh,
-      ← List.take_append_drop (stage₁ G K₀ K₁ n).length sh',
-      Rounds.regroup_append _ _ _ _ _ _ hb₁.symm (ht _ hsh).1,
-      Rounds.regroup_append _ _ _ _ _ _ hb₁.symm (ht _ hsh').1]
-    refine Rounds.RelFrom.append (relFrom_regroup_rust hk (wide_stage₁ n) _ _ _
-      ((ht _ hsh).1.trans (ht _ hsh').1.symm)) ?_
-    have e : 0 + (regroup (stage₁ G K₀ K₁ n) (sh.take (stage₁ G K₀ K₁ n).length) b₁).length =
-        n + (G.lanes₀ + 1) := by
-      rw [Rounds.length_regroup _ _ _ hb₁.symm (ht _ hsh).1, hl₁, Nat.zero_add]
-    rw [e]
-    exact relFrom_stage₂ hk n (ht _ hsh).2 (ht _ hsh').2 (hX t₂) (hX s₂) hd
+      (regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀) sh' (b₁ ++ completeTape s₂ b₂)) :=
+  relFrom_run₁₂_of hk n (length_stage₁ G K₀ K₁ n) (wide_stage₁ n).ge hsh hsh' t₂ s₂ hb₁ hend
 
 end Stages
 
@@ -766,8 +881,16 @@ local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ h
 set_option quotPrecheck false in
 local notation "𝒲" => stage₁ G K₀ K₁ (R.nh + (ℰ).np) ++ stage₂ G K₀ ++ stage₃ G K₀ K₁
 
+section AnyWidths
+
+variable {ws₁ : List ℕ}
+
+set_option quotPrecheck false in
+/-- The widths of the three stages, for any widths `ws₁` of the first. -/
+local notation "𝒱" => ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁
+
 -- `Decoder.np` is a number of rounds that `whnf` would compute from the schedule each time it
--- meets the widths `𝒲`; the proof never needs its value.
+-- meets the widths `𝒱`; the proof never needs its value.
 variable [chk : PublicCheck S] in
 attribute [local irreducible] Decoder.np in
 /-- **The parts of the hashed prover of `codedDecoder` do not read the shadow blocks**, for
@@ -775,52 +898,63 @@ any codes and the check of any `PublicCheck`. The parts of the prover and the ru
 `codedDecoder cnt dec`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃` and the stop rules
 `stop₂`, `stop₃`, agree in two states with the same tape `ω` of the model and pads, whatever
 the wide shadows and the shadow tapes are. `sq_loopParts_rust_chk` is the case of
-`rustDecoder`. -/
-theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+`rustDecoder`.
+
+Here the first stage has any widths `ws₁`, with one round for each round of the header and of
+the step list and for each group (`hl₁`), each round squeezing at least what the decoder reads
+of it (`hW₁`). `sq_loopParts_coded_chk` is the case `stage₁`. A block that a round squeezes
+beyond those is a block of the game that no part of the prover reads. -/
+theorem sq_loopParts_coded_chk_of (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
       (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
-    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
+    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k)
+    (hl₁ : ws₁.length = R.nh + (ℰ).np + (G.lanes₀ + 1))
+    (hW₁ : WideGe G K₀ K₁ (R.nh + (ℰ).np) 0 ws₁) (x : Stmt) (w : Wit)
     (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
-    (a a' : Fin (𝒲).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (a a' : Fin (𝒱).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
     (t₃ s₃ : Fin (stage₃ G K₀ K₁).sum → Block) :
     LoopParts (optSer ser) (optSer serO)
-      (sqOpened₁ ℰ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) x)
+      (sqOpened₁ ℰ 𝒦 (ws₁) (stage₂ G K₀) x)
       (fun _ _ _ z => lastOpenedOf 𝒦 (firstLeaf h₁ h₂) z)
       (((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
-        ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲)
+        ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒱)
       (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ 𝒦 x w ω.1)
-      (sqRows₂ (P := P) ℰ Why D Src Cm M₀ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀)
+      (sqRows₂ (P := P) ℰ Why D Src Cm M₀ 𝒦 (ws₁) (stage₂ G K₀)
         (stage₃ G K₀ K₁) x w)
-      (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum (stage₃ G K₀ K₁).sum
+      (ws₁).sum (stage₂ G K₀).sum (stage₃ G K₀ K₁).sum
       Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) := by
   -- The game of the squeezes, and what it reads of two lists of blocks.
   let Gs := ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
-    ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲
+    ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒱
   have hsh : (List.ofFn a).length = (List.ofFn a').length := by
     rw [List.length_ofFn, List.length_ofFn]
   have hmsg : ∀ L L' : List Block, L.length = L'.length →
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
-        (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
+        (regroup 𝒱 (List.ofFn a) L) (regroup 𝒱 (List.ofFn a') L') →
       Gs.msg (ω, a) L = Gs.msg (ω, a') L' := fun L L' hL hrel =>
     (sameReads_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hrel).squeezeL_msg_eq_chk D
-      piv Src Cm M₀ Sat 𝒲 hL x w ω
+      piv Src Cm M₀ Sat 𝒱 hL x w ω
   have hflag : ∀ L L' : List Block, L.length = L'.length →
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
-        (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
+        (regroup 𝒱 (List.ofFn a) L) (regroup 𝒱 (List.ofFn a') L') →
       Rounds.flagStop (Gs.rounds (ω, a) [] L) = Rounds.flagStop (Gs.rounds (ω, a') [] L') :=
     fun L L' hL hrel => Rounds.Prover.flagStop_rounds_congr Gs Gs (ω, a) (ω, a') hL fun j =>
       hmsg _ _ (by rw [List.length_take, List.length_take, hL]) (hrel.regroup_take hsh hL j)
   have hlast : ∀ L L' : List Block,
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
-        (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
+        (regroup 𝒱 (List.ofFn a) L) (regroup 𝒱 (List.ofFn a') L') →
       lastOpenedOf 𝒦 (firstLeaf h₁ h₂) (Gs.last (ω, a) L) =
         lastOpenedOf 𝒦 (firstLeaf h₁ h₂) (Gs.last (ω, a') L') := fun L L' hrel =>
     (sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hrel).lastOpened_eq_chk D
       (tableModel P Cm Src M₀) piv Sat (firstLeaf h₁ h₂) x w ω
   -- The same blocks with the two wide shadows.
   have hA : ∀ bs : List Block, RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
-      (regroup 𝒲 (List.ofFn a) bs) (regroup 𝒲 (List.ofFn a') bs) := fun bs =>
-    relFrom_regroup_rust hk (wide_stages _) _ _ bs hsh
+      (regroup 𝒱 (List.ofFn a) bs) (regroup 𝒱 (List.ofFn a') bs) := fun bs =>
+    relFrom_regroup_ge hk ((hW₁.append (by
+      rw [hl₁, Nat.zero_add]
+      exact (wide_stage₂ _).ge)).append (by
+      rw [List.length_append, hl₁, Nat.zero_add]
+      exact (wide_stage₃ _).ge)) _ _ bs hsh
   have hm : ∀ bs : List Block, Gs.msg (ω, a) bs = Gs.msg (ω, a') bs := fun bs =>
     hmsg bs bs rfl (hA bs)
   have hrounds : ∀ bs : List Block, Gs.rounds (ω, a) [] bs = Gs.rounds (ω, a') [] bs :=
@@ -833,13 +967,13 @@ theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
       (completeTape t₃ b₃).length = (completeTape s₃ b₃).length := fun b₃ => by
     simp [completeTape]
   have hB : ∀ b₁ b₂ : List Block,
-      (loopRules Gs (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum
+      (loopRules Gs (ws₁).sum (stage₂ G K₀).sum
         (stage₃ G K₀ K₁).sum Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)).Reach₂
           ((ω, a), t₂, t₃) b₁ b₂ →
       ∀ r : List Block, RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
-        (regroup 𝒲 (List.ofFn a) (b₁ ++ completeTape t₂ b₂ ++ r))
-        (regroup 𝒲 (List.ofFn a') (b₁ ++ completeTape s₂ b₂ ++ r)) := fun b₁ b₂ hr r =>
-    relFrom_run hk _ List.length_ofFn List.length_ofFn t₂ s₂ (loopRules_reach₂ hr).1
+        (regroup 𝒱 (List.ofFn a) (b₁ ++ completeTape t₂ b₂ ++ r))
+        (regroup 𝒱 (List.ofFn a') (b₁ ++ completeTape s₂ b₂ ++ r)) := fun b₁ b₂ hr r =>
+    relFrom_run_of hk _ hl₁ hW₁ List.length_ofFn List.length_ofFn t₂ s₂ (loopRules_reach₂ hr).1
       (loopRules_reach₂ hr).2 fun E₀ s s' hs hs' =>
         relFrom_regroup_rust hk (wide_stage₃ _) _ _ _ (hs.trans hs'.symm)
   have hlenB : ∀ b₁ b₂ r : List Block, (b₁ ++ completeTape t₂ b₂ ++ r).length =
@@ -847,7 +981,7 @@ theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     rw [List.length_append, List.length_append, List.length_append, List.length_append,
       hlenT]
   have hstop : ∀ b₁ b₂ : List Block,
-      (loopRules Gs (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum
+      (loopRules Gs (ws₁).sum (stage₂ G K₀).sum
         (stage₃ G K₀ K₁).sum Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)).Reach₂
           ((ω, a), t₂, t₃) b₁ b₂ →
       ∀ b₃ : List Block,
@@ -859,7 +993,7 @@ theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
   · -- The columns of the second tree.
     funext b₁
     exact (sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec
-      (relFrom_regroup_rust hk (wide_stage₁ _) _ _ b₁
+      (relFrom_regroup_ge hk hW₁ _ _ b₁
         (by rw [List.length_take, List.length_take, hsh]))).wideRows₂_eq D Src Cm M₀ x w ω
   · funext bs
     exact congrArg (optSer ser) (hm bs)
@@ -883,7 +1017,7 @@ theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
       Rounds.Prover.map_snd_rounds, Rounds.Prover.map_snd_rounds,
       Rounds.Prover.map_snd_rounds]
     exact (sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec
-      (relFrom_run₁₂ hk _ List.length_replicate List.length_replicate t₂ s₂
+      (relFrom_run₁₂_of hk _ hl₁ hW₁ List.length_replicate List.length_replicate t₂ s₂
         (loopRules_reach₂ hr).1 (loopRules_reach₂ hr).2)).wideOpened₁_eq x
   · -- The messages of the third chain.
     funext bs
@@ -915,13 +1049,45 @@ theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
         rw [show completeTape t₃ b₃ = b₃ ++ (List.ofFn t₃).drop b₃.length from rfl,
           show completeTape s₃ b₃ = b₃ ++ (List.ofFn s₃).drop b₃.length from rfl,
           ← List.append_assoc, ← List.append_assoc]
-        exact (lastOpenedOf_squeeze_eq_empty_of_flag_chk D piv Src Cm M₀ Sat hq _ 𝒲 x w ω a _ _
-          hf).trans (lastOpenedOf_squeeze_eq_empty_of_flag_chk D piv Src Cm M₀ Sat hq _ 𝒲 x w ω
+        exact (lastOpenedOf_squeeze_eq_empty_of_flag_chk D piv Src Cm M₀ Sat hq _ 𝒱 x w ω a _ _
+          hf).trans (lastOpenedOf_squeeze_eq_empty_of_flag_chk D piv Src Cm M₀ Sat hq _ 𝒱 x w ω
             a' _ _ hf').symm
       · -- The loop stopped: the completed blocks are not read.
-        exact hlast _ _ (relFrom_run hk _ List.length_ofFn List.length_ofFn t₂ s₂
+        exact hlast _ _ (relFrom_run_of hk _ hl₁ hW₁ List.length_ofFn List.length_ofFn t₂ s₂
           (loopRules_reach₂ hr).1 (loopRules_reach₂ hr).2 fun E₀ s s' hs hs' =>
             relFrom_stage₃_run hk _ E₀ b₃ t₃ s₃ hs hs' hd)
+
+end AnyWidths
+
+-- `Decoder.np` is a number of rounds that `whnf` would compute from the schedule each time it
+-- meets the widths `𝒲`; the proof never needs its value.
+variable [chk : PublicCheck S] in
+attribute [local irreducible] Decoder.np in
+/-- **The parts of the hashed prover of `codedDecoder` do not read the shadow blocks**, for
+any codes and the check of any `PublicCheck`. The parts of the prover and the rules, for
+`codedDecoder cnt dec`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃` and the stop rules
+`stop₂`, `stop₃`, agree in two states with the same tape `ω` of the model and pads, whatever
+the wide shadows and the shadow tapes are. `sq_loopParts_rust_chk` is the case of
+`rustDecoder`. -/
+theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
+    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (a a' : Fin (𝒲).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (t₃ s₃ : Fin (stage₃ G K₀ K₁).sum → Block) :
+    LoopParts (optSer ser) (optSer serO)
+      (sqOpened₁ ℰ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) x)
+      (fun _ _ _ z => lastOpenedOf 𝒦 (firstLeaf h₁ h₂) z)
+      (((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
+        ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲)
+      (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ 𝒦 x w ω.1)
+      (sqRows₂ (P := P) ℰ Why D Src Cm M₀ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀)
+        (stage₃ G K₀ K₁) x w)
+      (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum (stage₃ G K₀ K₁).sum
+      Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) :=
+  sq_loopParts_coded_chk_of R β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv ser serO Src cnt dec Cm M₀ Sat hq
+    hk (length_stage₁ G K₀ K₁ _) (wide_stage₁ _).ge x w ω a a' t₂ s₂ t₃ s₃
 
 end CodedRuns
 

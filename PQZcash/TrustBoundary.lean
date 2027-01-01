@@ -8743,3 +8743,72 @@ assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameEvents
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameBytes
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.report +choice
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.labelDifferences +choice
+
+/-! ## Spare blocks: the key switch authorization in the order of the Rust with blocks of the
+game that no coin reads, and the context sample of the ring switch
+(`Hinoki/ZK/RustDecoder.lean` up to
+`Hinoki/TraceRefinement/Internal/ComposedRustContext.lean`) -/
+
+-- The Rust ends the ring switch with a sample of 32 bytes, the context that the opening
+-- absorbs (`pcs/mod.rs:719-723`, called at `:445`, absorbed at `pcs/beep/mod.rs:1345`, at
+-- common `2aba31a01`). The games above have no such sample: every block of their first stage
+-- before the groups of the opening is read by a coin of the step list or of the header. The
+-- entries below let a round of the step list squeeze more blocks than its coin reads.
+-- THE LOWER LAYER, IN PLACE. `stage₁Of G K₀ K₁ ws₀` is the first stage with any numbers `ws₀`
+-- of squeezes for the rounds before the groups of the opening; `stage₁ G K₀ K₁ n` is the case
+-- of `n` rounds of one squeeze (`stage₁Of_replicate`). `Singles ws₀ n k` says that `ws₀` has
+-- `n` rounds of at least one and at most `k` squeezes. `singles k sp nh np` gives a round of
+-- the header one squeeze and round `j` of the step list `1 + sp j`, cut at `k`: its first
+-- block, which the decoder reads, and `sp j` SPARE BLOCKS, which no coin reads.
+-- `roundBlocks k sp np` is the number of blocks of the rounds of the step list, and
+-- `spareAt js` the spare blocks after the rounds `js` (`roundBlocks_spareAt`). A lemma with
+-- the suffix `_of` is the lemma of the same name without it, for `stage₁Of` at widths with
+-- `Singles` (or at any widths of the right length, where the proof needs no more).
+-- NO PINNED DEFINITION CHANGED, and no statement. The PROOFS of four pinned lemmas of
+-- `ShadowFreeRust.lean` are now one line from their `_of` forms: `relFrom_three`,
+-- `relFrom_run`, `relFrom_run₁₂` and `sq_loopParts_coded_chk`.
+-- WHAT THESE DO NOT SAY: which block of a transcript is a spare block. `sp` is a parameter.
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.stage₁Of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.stage₁Of_replicate
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.length_stage₁Of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.Singles
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.singles_replicate
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.singles
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.roundBlocks
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.singles_singles
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.sum_singles
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.map_min_zero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.singles_zero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.roundBlocks_zero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.stage₁Of_singles_zero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.sum_stage₁Of
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.spareAt
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.sum_range_ite
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.sum_range_spareAt
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.roundBlocks_spareAt
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.width_le_of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedCode_squeezePos_of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.WideGe
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.Wide.ge
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.WideGe.append
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.wideGe_stage₁Of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.relFrom_regroup_ge
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.relFrom_three_of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.relFrom_run_of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.relFrom_run₁₂_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.sq_loopParts_coded_chk_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverAt₃_sameRuns_coded_chk_of
+assert_axioms PQZcash.Hinoki.ZK.take_sum_lt_take_sum
+assert_axioms PQZcash.Hinoki.ZK.take_sum_le_sum
+assert_computable PQZcash.Hinoki.ZK.hitPosOf
+assert_axioms PQZcash.Hinoki.ZK.hitPosOf_injective
+assert_axioms PQZcash.Hinoki.ZK.hitPosOf_lt
+assert_axioms PQZcash.Hinoki.ZK.stage₁Of_take_sum
+assert_axioms PQZcash.Hinoki.ZK.stage₁Of_getD
+assert_axioms PQZcash.Hinoki.ZK.stage₁Of_take_succ_le
+assert_axioms PQZcash.Hinoki.ZK.hitCoins_regroup_of
+assert_axioms PQZcash.Hinoki.ZK.hitCoins_regroup_uniform_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.length_keyChallenges_coded_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyChallenges_grpAt_coded_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuessAt_chk_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_coded_plainEnc_rom_close_of_columnGuessAt_chk_of

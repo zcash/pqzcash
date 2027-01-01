@@ -485,6 +485,155 @@ of the header and of the step list, then the groups `0` to `lanes₀` of the ope
 def stage₁ (n : ℕ) : List ℕ :=
   List.replicate n 1 ++ (List.range (G.lanes₀ + 1)).map (groupWidth G K₀ K₁)
 
+/-- The numbers of squeezes of the rounds of the first stage, for any numbers `ws₀` of squeezes
+of the rounds of the header and of the step list: these, then the groups `0` to `lanes₀` of the
+opening. `stage₁ G K₀ K₁ n` is the case of `n` rounds of one squeeze (`stage₁Of_replicate`).
+The decoder reads block `0` of a round of the header or of the step list, so a later block of
+such a round is a block of the game that no coin reads. -/
+def stage₁Of (ws₀ : List ℕ) : List ℕ :=
+  ws₀ ++ (List.range (G.lanes₀ + 1)).map (groupWidth G K₀ K₁)
+
+/-- `stage₁` is `stage₁Of` at rounds of one squeeze. -/
+theorem stage₁Of_replicate (n : ℕ) :
+    stage₁Of G K₀ K₁ (List.replicate n 1) = stage₁ G K₀ K₁ n := rfl
+
+/-- The first stage has one round for each width of `ws₀` and `lanes₀ + 1` for the groups of
+the opening. -/
+theorem length_stage₁Of (ws₀ : List ℕ) :
+    (stage₁Of G K₀ K₁ ws₀).length = ws₀.length + (G.lanes₀ + 1) := by
+  simp [stage₁Of]
+
+/-- The widths `ws₀` are those of `n` rounds of the header and of the step list, each with a
+squeeze and none with more than `k`. The decoder reads block `0` of each, which a round with a
+squeeze has. -/
+structure Singles (ws₀ : List ℕ) (n k : ℕ) : Prop where
+  /-- One width for each round. -/
+  length : ws₀.length = n
+  /-- Every round squeezes a block. -/
+  pos : ∀ w ∈ ws₀, 0 < w
+  /-- No round squeezes more than `k` blocks. -/
+  le : ∀ w ∈ ws₀, w ≤ k
+
+/-- Rounds of one squeeze are `Singles`, if `k` is not `0`. -/
+theorem singles_replicate (n : ℕ) {k : ℕ} (hk : 1 ≤ k) : Singles (List.replicate n 1) n k :=
+  ⟨List.length_replicate, fun w hw => by rw [List.eq_of_mem_replicate hw]; exact Nat.one_pos,
+    fun w hw => by rw [List.eq_of_mem_replicate hw]; exact hk⟩
+
+/-- **The numbers of squeezes of the rounds of the header and of the step list, with spare
+blocks.** A round of the header squeezes one block. Round `j` of the step list squeezes
+`1 + sp j` blocks, and at most the `k` blocks that a wide challenge holds: its first block,
+which the decoder reads, and `sp j` spare blocks, which are blocks of the game that no coin
+reads. The transcript of the Rust has such a block where it samples a value that is no
+challenge of the protocol, as the context of the opening at the end of the ring switch. With
+no spare block these are rounds of one squeeze (`singles_zero`). -/
+def singles (k : ℕ) (sp : ℕ → ℕ) (nh np : ℕ) : List ℕ :=
+  List.replicate nh 1 ++ (List.range np).map fun j => min k (1 + sp j)
+
+/-- The blocks of the `np` rounds of the step list with the spare blocks `sp`: the number of
+blocks of streams that the sites of the step list must have. With no spare block it is `np`
+(`roundBlocks_zero`). -/
+def roundBlocks (k : ℕ) (sp : ℕ → ℕ) (np : ℕ) : ℕ :=
+  ((List.range np).map fun j => min k (1 + sp j)).sum
+
+/-- The rounds `singles` are `Singles`, if `k` is not `0`. -/
+theorem singles_singles {k : ℕ} (hk : 1 ≤ k) (sp : ℕ → ℕ) (nh np : ℕ) :
+    Singles (singles k sp nh np) (nh + np) k where
+  length := by simp [singles]
+  pos w hw := by
+    rcases List.mem_append.mp hw with h | h
+    · rw [List.eq_of_mem_replicate h]
+      exact Nat.one_pos
+    · obtain ⟨j, -, rfl⟩ := List.mem_map.mp h
+      omega
+  le w hw := by
+    rcases List.mem_append.mp hw with h | h
+    · rw [List.eq_of_mem_replicate h]
+      exact hk
+    · obtain ⟨j, -, rfl⟩ := List.mem_map.mp h
+      exact Nat.min_le_left _ _
+
+/-- The squeezes of the rounds `singles`: one for each round of the header and `roundBlocks`
+for the rounds of the step list. -/
+theorem sum_singles (k : ℕ) (sp : ℕ → ℕ) (nh np : ℕ) :
+    (singles k sp nh np).sum = nh + roundBlocks k sp np := by
+  rw [singles, List.sum_append, List.sum_replicate, smul_eq_mul, mul_one, roundBlocks]
+
+/-- With no spare block the rounds of the step list squeeze one block each, if `k` is not
+`0`. -/
+theorem map_min_zero {k : ℕ} (hk : 1 ≤ k) (np : ℕ) :
+    ((List.range np).map fun j => min k (1 + (fun _ : ℕ => 0) j)) = List.replicate np 1 := by
+  refine List.ext_getElem (by simp) fun i h₁ h₂ => ?_
+  rw [List.getElem_map, List.getElem_replicate]
+  exact Nat.min_eq_right hk
+
+/-- With no spare block `singles` are rounds of one squeeze, if `k` is not `0`. -/
+theorem singles_zero {k : ℕ} (hk : 1 ≤ k) (nh np : ℕ) :
+    singles k (fun _ => 0) nh np = List.replicate (nh + np) 1 := by
+  rw [singles, map_min_zero hk, List.replicate_append_replicate]
+
+/-- With no spare block the rounds of the step list have `np` blocks, if `k` is not `0`. -/
+theorem roundBlocks_zero {k : ℕ} (hk : 1 ≤ k) (np : ℕ) : roundBlocks k (fun _ => 0) np = np := by
+  rw [roundBlocks, map_min_zero hk, List.sum_replicate, smul_eq_mul, mul_one]
+
+/-- The first stage with no spare block is `stage₁`, if `k` is not `0`. -/
+theorem stage₁Of_singles_zero {k : ℕ} (hk : 1 ≤ k) (nh np : ℕ) :
+    stage₁Of G K₀ K₁ (singles k (fun _ => 0) nh np) = stage₁ G K₀ K₁ (nh + np) := by
+  rw [singles_zero hk, stage₁Of_replicate]
+
+/-- The squeezes of the first stage depend on the widths `ws₀` through their sum: they are
+those of `stage₁` at as many rounds of one squeeze. -/
+theorem sum_stage₁Of (ws₀ : List ℕ) :
+    (stage₁Of G K₀ K₁ ws₀).sum = (stage₁ G K₀ K₁ ws₀.sum).sum := by
+  rw [stage₁Of, stage₁, List.sum_append, List.sum_append, List.sum_replicate, smul_eq_mul,
+    mul_one]
+
+/-- The spare blocks after the rounds `js` of the step list: one after round `j` for each time
+`j` is in `js`. -/
+def spareAt (js : List ℕ) (j : ℕ) : ℕ := js.count j
+
+/-- One of the rounds below `n` is round `a`, if `a` is below `n`. -/
+theorem sum_range_ite (a n : ℕ) :
+    ((List.range n).map fun j => if a = j then 1 else 0).sum = if a < n then 1 else 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.sum_append, ih]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+    split_ifs <;> omega
+
+/-- The spare blocks `spareAt js` of the rounds below `n` are one for each element of `js`, if
+these are rounds below `n`. -/
+theorem sum_range_spareAt (js : List ℕ) (n : ℕ) (h : ∀ j ∈ js, j < n) :
+    ((List.range n).map (spareAt js)).sum = js.length := by
+  induction js with
+  | nil =>
+    refine List.sum_eq_zero fun x hx => ?_
+    obtain ⟨j, -, rfl⟩ := List.mem_map.mp hx
+    rfl
+  | cons a js ih =>
+    have h₁ := ih fun j hj => h j (List.mem_cons_of_mem _ hj)
+    have h₂ := sum_range_ite a n
+    rw [ite_eq_left (h a List.mem_cons_self)] at h₂
+    have h₃ : (List.range n).map (spareAt (a :: js)) =
+        (List.range n).map fun j => spareAt js j + if a = j then 1 else 0 := by
+      refine List.map_congr_left fun j _ => ?_
+      simp only [spareAt, List.count_cons, beq_iff_eq]
+    rw [h₃, List.sum_map_add, h₁, h₂, List.length_cons]
+
+/-- **The blocks of the rounds of the step list with the spare blocks `spareAt js`** are one
+for each round and one for each element of `js`, when these are rounds of the step list and a
+wide challenge holds them all. -/
+theorem roundBlocks_spareAt {k : ℕ} (js : List ℕ) (np : ℕ) (hk : js.length < k)
+    (h : ∀ j ∈ js, j < np) : roundBlocks k (spareAt js) np = np + js.length := by
+  have h₁ : ((List.range np).map fun j => min k (1 + spareAt js j)) =
+      (List.range np).map fun j => 1 + spareAt js j := by
+    refine List.map_congr_left fun j _ => Nat.min_eq_right ?_
+    have := List.count_le_length (a := j) (l := js)
+    unfold spareAt
+    omega
+  rw [roundBlocks, h₁, List.sum_map_add, sum_range_spareAt js np h]
+  simp
+
 /-- The numbers of squeezes of the two rounds of the second stage: the points of the binding
 at the switch, and the cap of the loop of the positions of level 0. -/
 def stage₂ : List ℕ := [G.switchPins, K₀]
@@ -549,6 +698,19 @@ theorem width_le {k : ℕ} (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (hk₁ :
   · rw [h₄]
     exact hk _
 
+/-- No round squeezes more than `k` blocks, for the first stage `stage₁Of` at widths that are
+at most `k`: `width_le` for any widths of the rounds of the header and of the step list. -/
+theorem width_le_of {k : ℕ} (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (hk₁ : 1 ≤ k) {ws₀ : List ℕ}
+    (h₀ : ∀ w ∈ ws₀, w ≤ k) :
+    ∀ w ∈ stage₁Of G K₀ K₁ ws₀ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁, w ≤ k := by
+  intro w hw
+  rw [stage₁Of, List.append_assoc, List.append_assoc, List.mem_append] at hw
+  rcases hw with hw | hw
+  · exact h₀ w hw
+  · refine width_le G K₀ K₁ hk hk₁ 0 w ?_
+    rw [stage₁, List.replicate_zero, List.nil_append, List.append_assoc]
+    exact hw
+
 end Widths
 
 /-! ## The positions of level 0 are read from squeezed blocks -/
@@ -593,6 +755,48 @@ theorem codedCode_squeezePos (cnt : CoinCode → ℕ)
         (G.lanes₀ + 2)) =
       loopPos h₁ G.queries₀ K₀ hq₀
         (grpAt (groupsOf G n (Rounds.regroup (stage₁ G K₀ K₁ n ++ stage₂ G K₀) sh' bs))
+          (G.lanes₀ + 2)) := by
+    refine loopPos_congr h₁ G.queries₀ K₀ hq₀ fun i hi => ?_
+    rw [grpAt_of_lt _ hlt, grpAt_of_lt _ hlt]
+    -- The goal is unfolded first: unified through `blk` and `groupsOf`, it costs a timeout.
+    unfold blk groupsOf
+    exact Rounds.regroup_getD_apply _ sh sh' bs (hsh.trans hsh'.symm) _ default _
+      (by rw [hw, val_ofNat_of_lt k (lt_of_lt_of_le hi hK₀)]; exact hi)
+  change Finset.univ.image (fun a => Fin.castAdd (2 ^ h₂) (posIdx _ a)) =
+    Finset.univ.image (fun a => Fin.castAdd (2 ^ h₂) (posIdx _ a))
+  exact congrArg (fun s => Finset.univ.image fun a => Fin.castAdd (2 ^ h₂) (posIdx s a)) hS
+
+/-- **The positions of the first opening do not change when the blocks that the rounds of the
+first two stages do not squeeze are changed**, for `codedDecoder` at any codes and any widths
+`ws₀` of the rounds of the header and of the step list (`hws`: one width for each round): the
+statement of `codedCode_squeezePos` for the first stage `stage₁Of G K₀ K₁ ws₀`. The widths of
+these rounds do not enter: the loop reads the wide challenge of its group, whose round is in
+the second stage. `codedCode_squeezePos` is the case of rounds of one squeeze. -/
+theorem codedCode_squeezePos_of (cnt : CoinCode → ℕ)
+    (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c) (p : Profile)
+    (hK₀ : K₀ ≤ k) {ws₀ : List ℕ}
+    (hws : ws₀.length =
+      R.nh + (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).np) :
+    SqueezePos (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p)
+      (rustCode (Hd := Hd) β k h₁ h₂ K₀ K₁ hq₀ hq₁) (stage₁Of G K₀ K₁ ws₀) (stage₂ G K₀) := by
+  intro x sh sh' bs hsh hsh' hbs
+  set n := R.nh + (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).np with hn
+  have hl : (stage₁Of G K₀ K₁ ws₀).length = n + (G.lanes₀ + 1) := by
+    rw [length_stage₁Of, hws]
+  have hlt : G.lanes₀ + 2 < G.groups := by
+    change G.lanes₀ + 2 < G.lanes₀ + G.lanes₁ + 5
+    omega
+  -- The width of the round of the positions of level 0.
+  have hw : (stage₁Of G K₀ K₁ ws₀ ++ stage₂ G K₀).getD (n + (G.lanes₀ + 2)) 0 = K₀ := by
+    rw [List.getD_append_right _ _ _ _ (by rw [hl]; omega), hl]
+    have : n + (G.lanes₀ + 2) - (n + (G.lanes₀ + 1)) = 1 := by omega
+    rw [this]
+    rfl
+  have hS : loopPos h₁ G.queries₀ K₀ hq₀
+      (grpAt (groupsOf G n (Rounds.regroup (stage₁Of G K₀ K₁ ws₀ ++ stage₂ G K₀) sh bs))
+        (G.lanes₀ + 2)) =
+      loopPos h₁ G.queries₀ K₀ hq₀
+        (grpAt (groupsOf G n (Rounds.regroup (stage₁Of G K₀ K₁ ws₀ ++ stage₂ G K₀) sh' bs))
           (G.lanes₀ + 2)) := by
     refine loopPos_congr h₁ G.queries₀ K₀ hq₀ fun i hi => ?_
     rw [grpAt_of_lt _ hlt, grpAt_of_lt _ hlt]

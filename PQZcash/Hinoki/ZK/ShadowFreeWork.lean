@@ -501,6 +501,65 @@ local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ h
 set_option quotPrecheck false in
 local notation "𝒲" => stage₁ G K₀ K₁ (R.nh + (ℰ).np) ++ stage₂ G K₀ ++ stage₃ G K₀ K₁
 
+section AnyWidths
+
+variable {ws₁ : List ℕ}
+
+set_option quotPrecheck false in
+/-- The widths of the three stages, for any widths `ws₁` of the first. -/
+local notation "𝒱" => ws₁ ++ stage₂ G K₀ ++ stage₃ G K₀ K₁
+
+variable [chk : PublicCheck S] in
+/-- **The hashed prover of `codedDecoder` with searches has the same runs whatever its shadow
+blocks are, for any codes, any due rounds and the check of any `PublicCheck`.** For
+`codedDecoder cnt dec`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃`, the stop rules
+`stop₂`, `stop₃`, any rules `Rl` of a layout, any schedules, any rounds `due₁`, `due₂`, `due₃`
+with the laws `DueLaws` and any numbers `J₁`, `J₂`, `J₃` of blocks for the searches: the
+prover `workProverChkAt₃` in the state `((ω, a), t₂, t₃)` and in the state
+`((ω, a'), s₂, s₃)` has the same runs (`SameRuns`) with the rules `weaveRulesAt` over
+`sqRulesChk₃`. `workProver₃_sameRuns_rust_chk` is the case of `rustDecoder` and the gates.
+
+`hgood`: the test fails unless the third stage ended in order, as `workGoodAt` does. `hk`: no
+group squeezes more than `k` blocks. `hq`: an opening of level 1 has a position.
+
+Here the first stage has any widths `ws₁`, with one round for each round of the header and of
+the step list and for each group (`hl₁`), each round squeezing at least what the decoder reads
+of it (`hW₁`). `workProverAt₃_sameRuns_coded_chk` is the case `stage₁`. -/
+theorem workProverAt₃_sameRuns_coded_chk_of (Rl : Rules₃) (st₁ st₂ st₃ : List (WStep Block))
+    (due₁ due₂ due₃ : List Block → Bool) (hD₁ : DueLaws st₁ due₁) (hD₂ : DueLaws st₂ due₂)
+    (hD₃ : DueLaws st₃ due₃)
+    (J₁ J₂ J₃ : ℕ) (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
+    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k)
+    (hl₁ : ws₁.length = R.nh + (ℰ).np + (G.lanes₀ + 1))
+    (hW₁ : WideGe G K₀ K₁ (R.nh + (ℰ).np) 0 ws₁) (x : Stmt) (w : Wit)
+    (good : Blake2sView₃ h₁ h₂ → Bool)
+    (hgood : ∀ v, good v = true →
+      stageOkAt due₃ st₃ (stage₃ G K₀ K₁).sum J₃ v.coins₃ = true)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (a a' : Fin (𝒱).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (t₃ s₃ : Fin (stage₃ G K₀ K₁).sum → Block) :
+    SameRuns
+      (workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat Rl paths₁ paths₂ ser serO 𝒦
+        (ws₁) (stage₂ G K₀) (stage₃ G K₀ K₁) st₁ st₂ st₃ due₁ due₂
+        due₃ x w)
+      (weaveRulesAt due₁ due₂ due₃ st₁ st₂ st₃
+        (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (ws₁)
+          (stage₂ G K₀) (stage₃ G K₀ K₁) x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃)
+      (workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat Rl paths₁ paths₂ ser serO 𝒦
+        (ws₁) (stage₂ G K₀) (stage₃ G K₀ K₁) st₁ st₂ st₃ due₁ due₂
+        due₃ x w)
+      (weaveRulesAt due₁ due₂ due₃ st₁ st₂ st₃
+        (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (ws₁)
+          (stage₂ G K₀) (stage₃ G K₀ K₁) x w (stop₂ G h₁) (stop₃ G K₀ K₁ h₂)) J₁ J₂ J₃)
+      good ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) :=
+  sameRuns_weaveProverAt₃ st₁ st₂ st₃ due₁ due₂ due₃ hD₁ hD₂ hD₃ Rl paths₁ paths₂ J₁ J₂ J₃
+    (sq_loopParts_coded_chk_of R β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv ser serO Src cnt dec Cm M₀ Sat
+      hq hk hl₁ hW₁ x w ω a a' t₂ s₂ t₃ s₃) good hgood
+
+end AnyWidths
+
 variable [chk : PublicCheck S] in
 /-- **The hashed prover of `codedDecoder` with searches has the same runs whatever its shadow
 blocks are, for any codes, any due rounds and the check of any `PublicCheck`.** For
