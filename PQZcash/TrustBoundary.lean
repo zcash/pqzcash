@@ -8,6 +8,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Publication
 public import PQZcash.Hinoki.TraceRefinement.Internal.Composed
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -602,6 +603,45 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_facts
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_level₀_finite_security_of_facts
+-- The compiled relation as data (`Spec/Keygen/Relation.lean`, `ZK/RelationModel.lean`,
+-- `ZK/RelationFacts.lean`, `Internal/ComposedRelation.lean`). `Spec.parse` reads the sections of
+-- a key into a record, and `Relation.wf` is an executable test of its bounds and dimensions.
+-- Both are TRUSTED EXECUTABLE SPECIFICATION, read by the checker (`hinoki-check relation`): no
+-- theorem relates `parse` to `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`.
+-- `checkRelation_eq_ok` only unfolds the check. `toy_wf` evaluates the test on a hand-made
+-- relation, by `decide +kernel`. The `RelationModel` entries define the limbs and the binary
+-- circuit of a record and prove the seven dimension hypotheses of the circuit records from the
+-- test; `…CircuitFacts_of_relation` fill the records at the basis of the Rust, leaving `hcirc`
+-- and `hrel` (`…RelationFacts`), which are PROVED FOR NO RELATION. The `_of_relation` bounds
+-- take `Spec.checkRelation c s e = .ok R` as a hypothesis; it is proved for the sections of no
+-- key.
+assert_computable PQZcash.Hinoki.Spec.parse
+assert_computable PQZcash.Hinoki.Spec.Relation.dimensions
+assert_computable PQZcash.Hinoki.Spec.Relation.wf
+assert_computable PQZcash.Hinoki.Spec.Relation.plain
+assert_computable PQZcash.Hinoki.Spec.checkRelation
+assert_computable PQZcash.Hinoki.Spec.Relation.toy
+assert_axioms PQZcash.Hinoki.Spec.Relation.toy_wf
+assert_axioms PQZcash.Hinoki.Spec.checkRelation_eq_ok
+assert_computable PQZcash.Hinoki.ZK.RelationModel.limbs
+assert_computable PQZcash.Hinoki.ZK.RelationModel.circuit
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_slot
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_pos
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_width
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_address
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_length
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_below
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_wellFormed
+assert_axioms PQZcash.Hinoki.ZK.Release.KeySwitchKeyRelationFacts
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKeyCircuitFacts_of_relation
+assert_axioms PQZcash.Hinoki.ZK.Release.JoinSplit2RelationFacts
+assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2CircuitFacts_of_relation
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_relation
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_relation
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security_of_relation
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position

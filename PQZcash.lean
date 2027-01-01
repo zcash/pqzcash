@@ -123,6 +123,9 @@ public import PQZcash.Hinoki.ZK.Release
 public import PQZcash.Hinoki.ZK.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.ReleaseInstances
 public import PQZcash.Hinoki.ZK.ReleaseRustBasis
+public import PQZcash.Hinoki.Spec.Keygen.Relation
+public import PQZcash.Hinoki.ZK.RelationModel
+public import PQZcash.Hinoki.ZK.RelationFacts
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.GoodProbAssembled
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomComplete
@@ -140,6 +143,7 @@ public import PQZcash.Hinoki.ZK.LanePadsCover
 public import PQZcash.Hinoki.ZK.Check.LanePads
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
