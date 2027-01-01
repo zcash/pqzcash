@@ -26,8 +26,9 @@ witness without a check. The numbers 727, 149 and 182 per million bound how ofte
 fails, one that the Rust does not run. They do not measure how often coverage fails or a leak, and
 they are not hiding statements. The geometries are literals copied from a probe, and no theorem equates them
 with the Rust. The library has no game, no bound in the random-oracle model, no release theorem and
-no profile for these keys. The two payments also use a layer of temporary products that the model's
-step list does not have.
+no profile for these keys. The two payments also use a layer of temporary products. The library has
+a step list with such layers, and no replay or prover model on it
+([`temporary-products.md`](temporary-products.md)).
 
 **First tree.** `LeafRank.LeafRoom` asks `q₀ + pins + deep₀[0] + 1 ≤ 2^lanes₁ · C`. The reserve of
 1,280 words is `C = 5` blocks of 256, so a lane of level 0 has `16 · 5 = 80` cube coefficients, as
@@ -114,7 +115,8 @@ record at four folds is a reading of `view_count` in `pcs/beep/mod.rs` [READ]. T
 | New fact, done | A value of level 0 equal to a column of level 1 on the reached vectors is equal to it everywhere. It rests on an inequality of `F128`, checked by the kernel at four twists | `coincide_ne_beta128_four` [LIBRARY] |
 | Not done, not needed here | `CheckRoomHalf` for 16 lanes; which singles `Prune.prune` drops (`beta128_mem_prune_iff`) | `RoomL` holds at the three keys [LIBRARY] |
 | **Open** | Exact coverage with block-pad blocks | as at JS2 |
-| **Not modeled** | The layer of temporary products of the payments; the fold raise as a parameter | the raise leaves the queries unchanged and is bound in the transcript [READ] |
+| **Not modeled** | The fold raise as a parameter | the raise leaves the queries unchanged and is bound in the transcript [READ] |
+| **A step list only** | The layer of temporary products of the payments | `Temporary.schedule` and its join with the opening, under hypotheses that no model discharges [LIBRARY]; [`temporary-products.md`](temporary-products.md) |
 
 ## 4. What the library now has
 
@@ -215,7 +217,8 @@ At these members `ExactCoverageRare` holds with no excepted pattern of positions
 At the payment 2×2 the generic bound in the random-oracle model elaborates with the inputs about the
 opening discharged [SCRATCH]. Its remaining hypotheses are `TableFacts`, reachable headers, the
 sizes of the step list, the searches and the encodings, the query budgets and a satisfying witness.
-It is not a statement about a payment proof, because the step list has no temporary products.
+It is not a statement about a payment proof, because it is for the Recovery step list, which has
+no temporary products.
 
 The sizes below are estimates [INFERRED] from the text per key of the existing profiles.
 
@@ -230,7 +233,7 @@ The sizes below are estimates [INFERRED] from the text per key of the existing p
 | One-attempt release and wider caps | `Release.lean`, `Check/Release.lean`, `KeyProfilesUncapped.lean` | medium. It would pay 727, 149 or 182 per million |
 | Trace refinement at blocks of 256 | `../TraceRefinement/Internal/`, `../Spec/Keygen/FixedMask.lean` | medium to large. `SupportedBlock` admits 256 [READ], the rest was not examined |
 | Fold raise (payment 5×5) | `Spec.KeyPolicy.level` and the header reading | small to medium |
-| **Temporary products** (both payments) | none: `../Spec/Keygen/BinaryBlocks.lean` supports the profile without them [READ] | **large, a new argument** |
+| **Temporary products** (both payments) | The step list with layers, its join with the opening and the algebra of a level are in the library. A replay, the claim chain and a prover model with layers are not ([`temporary-products.md`](temporary-products.md#5-what-is-not-proved-and-why-it-is-not-small)). `../Spec/Keygen/BinaryBlocks.lean` supports the profile without them [READ] | **large**, along the files of the Recovery list; no new masking or coverage argument |
 | **Exact coverage with block-pad blocks** | [`exact-coverage.md`](exact-coverage.md) | **open research**, or a change of placement (section 5) |
 
 The key switch validity is the natural first key, since it has no temporary products [INFERRED].
