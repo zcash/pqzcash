@@ -35,7 +35,9 @@ Two studies measure the Rust prover at common `a71b2fe4` on local research branc
 not published. The [exact-coverage study](exact-coverage.md) asks how often the pads fail to
 cover the data at JS2 and KS; its KS case was later proved in Lean. The
 [second-tree salt study](second-tree-salt.md) asks what hides a closed leaf of the second
-Merkle tree if its salts are removed; nothing in it is machine-checked. Each says which of its
+Merkle tree if its salts are removed; its KS case was later proved in Lean in the interactive
+model only (its §8.1), the hashed protocol without those salts is open, and nothing else in it
+is machine-checked. Each says which of its
 statements are measured, argued on paper or conjectured.
 
 ## How to read the earlier work

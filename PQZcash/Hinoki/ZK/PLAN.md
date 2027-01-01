@@ -324,14 +324,18 @@ exhaustion bounds in the table above are at these geometries.
 * **An unsalted second tree.** Every random-oracle game here hashes the second Merkle tree with
   salts. For a placement with no block-pad block (KS), the interactive model has the statement
   without them: the view with the columns of the second tree at all positions in the clear has
-  the law of a simulator without witness (`Recovery.keySwitch_bare_successOnly_hvzk_capstone`,
-  `FoldedKeySwitch.lean`), from coverage with the whole folded message in the view
+  the law of a simulator without witness
+  (`Recovery.keySwitch_bare_successOnly_checked_hvzk_capstone`, `FoldedKeySwitch.lean`, for the
+  pruned check of the existing theorems; the variant without `checked` retries on the test of
+  level 0), from coverage with the whole folded message in the view
   (`Release.keySwitch_foldedCoverageRare`: `57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128`, every pattern
   of positions), and a closed column of the first tree keeps its guess bound given that view
   (`FoldedLeaf.lean`). The coins there are drawn, not hashed: a game in the random-oracle model
-  without those salts is not defined, and its bound is not proved. At JS2 and the other
-  block-pad keys a [study](notes/second-tree-salt.md) only measures enough entropy in the
-  closed leaves.
+  without those salts is not defined, and its bound is not proved. In the hashed protocol the
+  second root must be hard to find before it is sent; that statement is open
+  ([note](notes/second-tree-salt.md) §8.1), so this does not yet justify removing the salts.
+  At JS2 and the other block-pad keys a [study](notes/second-tree-salt.md) only measures
+  enough entropy in the closed leaves.
 
 [Premise ledger](../TraceRefinement/STATUS.md) · [Prover handoff](PROVER-REFINEMENT.md)
 

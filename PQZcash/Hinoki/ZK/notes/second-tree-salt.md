@@ -10,8 +10,18 @@ Nothing about the block-pad keys (JS2 and the others) is machine-checked. The ha
 research branch on common `a71b2fe4` and is not published (§10); the full tables are kept with
 it. Not reviewed.**
 
-Sections 0 to 7, 9 and 10 are the study as it was written before the Lean work, and are
-unchanged. Where they mark §3.5 as PAPER, or say that no Lean was written, read them with §8.1.
+Sections 0 to 7, 9 and 10 are the study as it was written before the Lean work. They are
+unchanged except where a sentence read as "the salt can be removed at KS": those sentences now
+carry the caveat of the hashed protocol, and each addition is marked *(Added with §8.1.)*. Where
+these sections mark §3.5 as PAPER, or say that no Lean was written, read them with §8.1.
+
+**What is and is not justified at KS.** The linear algebra is a theorem: in the interactive
+model, where the coins are drawn, a view with every leaf input of an unsalted second tree has
+the law of a simulator. That does not yet justify removing the salt. In the hashed protocol the
+coins after the second commitment are hashes of a transcript that holds the second root, and
+without salts that root is a function of the folded message. The simulator must program those
+hashes, so the second root must be hard to find before it is sent (§8.1, "The missing step").
+That statement is open, and no random-oracle game without these salts exists.
 
 At `zakura-core/common` `a71b2fe4` (fixed pad placement) the first Merkle tree (16 lanes) has
 no leaf salts and the second (8 lanes) has 32-byte salts (`salted(level) = level > 0`,
@@ -42,7 +52,8 @@ both trees on the old layout. It is a local note and is not tracked; its summary
 
 **Verdict.**
 
-* **KS: on paper the salt of the second tree can go, and no entropy argument is needed.** PAPER
+* **KS: on paper the salt of the second tree can go, with no entropy argument on the closed
+  leaves; the random-oracle game that would justify it is not written.** PAPER
   (§3.5), for every pattern of opened positions: the sent values *together with the whole
   folded message* (hence every leaf and every node of the second tree) have a law that does not
   depend on the witness. MEASURED: the exact coverage test with every cell of the folded message
@@ -54,6 +65,11 @@ both trees on the old layout. It is a local note and is not tracked; its summary
   does *not* give is the proof shape used for the first tree (closed leaves replaced by random
   digests): for the second tree that shape needs `t₁ ≥ 2` on every closed leaf, which fails on a
   structural family of positions with probability `2^-37.0` (below).
+  *(Added with §8.1.)* The linear algebra of this bullet is now a theorem, but only in the
+  interactive model, where the coins are drawn. In the hashed protocol the coins after the
+  second commitment are hashes of a root that, without salts, is a function of the folded
+  message. Programming them needs that root to be unguessable (§8.1, step 2). No random-oracle
+  game without these salts exists, so nothing here yet justifies removing the salt.
 * **JS2: on the evidence yes, but there is no proof, and the argument is of a weaker kind.** The
   folded message is *not* hidden as a whole (blocks from 88 on have one pad a block). Each
   closed leaf is hidden by pad entropy: MEASURED `t₁ = 7` (896 bits) on every closed leaf of
@@ -68,7 +84,9 @@ both trees on the old layout. It is a local note and is not tracked; its summary
   lemma (`t₀ ≥ 8 − hits`; MEASURED `t₀ ∈ {15, 16}` without a coin on the leaf, 14 or 15 with
   one, on 210,981 closed leaves; 12 to 15 given also the folded message), and exact coverage
   held in every run at the production pads (638).
-* **In one line:** drop it at KS once §8.1 is done in Lean (no rule, no new assumption); at JS2
+* **In one line:** drop it at KS once step (iii) of §8.1, the random-oracle game without salts
+  on the second tree, is done in Lean; coverage and hiding in the interactive model are done
+  (no rule; whether a new assumption is needed is part of that open step); at JS2
   and the three keys like it keep it, unless the layout gets a pad for every cell (remedy (c))
   or the conjecture is proved. Dropping it at JS2 today with a position rule is supported by
   every measurement here and by no theorem.
@@ -147,7 +165,9 @@ that argument (`Q / 2^128` on the event), and `t₁ = 0` breaks it on the event.
 pairs have rank 14, runs of 4 and 8 leaves 28 and 56 (MEASURED); only single-leaf entropy
 enters the argument because a query names one leaf.
 
-**4. Remedies (§7).** (a) keep the salt: nothing to do, 800 / 1,024 bytes a proof and half the
+**4. Remedies (§7).** *(Added with §8.1: where (c) and (e) say that the KS argument applies,
+that is the argument in the interactive model; the random-oracle game is open at every key.)*
+(a) keep the salt: nothing to do, 800 / 1,024 bytes a proof and half the
 hashing of the second tree's leaves. (b) a position rule: the exact rule fires with probability
 `2^-72.8` / `2^-37.0`; in the Lean it can live in the model's public check at that cost, which
 is invisible at JS2 and would be the largest term of the release bound at KS (`2 / 10^30`
@@ -157,7 +177,9 @@ apply at every key; it does not raise `t₁` on the structural family (no placem
 that irrelevant. (d) salting only the low leaves: removes the family, awkward (proof length
 varies), does not touch the conjecture at JS2.
 
-**5. Lean (§8).** Two different theorems, neither written. KS-type keys (`m₁ = F′`): `Covers`
+**5. Lean (§8).** Two different theorems. The first (KS-type keys) is in the library in the
+interactive model (§8.1); its random-oracle game is not written. The second is not written.
+KS-type keys (`m₁ = F′`): `Covers`
 for the view *with the folded message*, a three-line paper proof with no positions hypothesis,
 next to the existing `LanePads.coversS_lanePads_of_forced`; the first-tree lemma already holds
 modulo the folded message. JS2-type keys: a level-1 analogue of `leaf_rank_novel_capstone` needs
@@ -437,6 +459,12 @@ forced with leaves of rank 0); and `w = 0` on every leaf and every set ranked at
 leaves at once (joint rank 72 = all of `K_f`). The hypothesis (G0) is used: with coins in a
 doubly degenerate position the test leaks (§4.5).
 
+*(Added with §8.1.)* "No bound on `t₁` is needed" is about the law of the view for coins that
+are drawn. It is not the whole argument for the hashed protocol: there the simulator programs
+the hashes that follow the second root, and that needs a statement about how hard the root is
+to find (§8.1, "The missing step"), which is an entropy statement on the folded message, though
+not one on single closed leaves given the view.
+
 At JS2 the same test fails by at least 16 (the number of probes) in 13 of 13 runs, as it must:
 `f` modulo `(1,…,1)` on a block from 88 on is a function of the witness. There a set of leaves
 large enough to exhaust `K_f` (386 dimensions, about 56 leaves) moves with the witness
@@ -658,6 +686,12 @@ at rank 2 with leaves 1 to 3: `2 + 21 = 23`).
 | (d) salt only the leaves below 32 (JS2) or 64 (KS) | removes the family: `t₁ ≤ 1` needs `7u − 1 ≤ q₀`, so at most 4 (JS2) or 7 (KS) closed leaves in the block, and a block has at most `q₁` opened ones (PAPER, from the law) | a salt in the proof only when such a leaf is opened: the proof length varies; two leaf formats in one tree | argued; does not touch the conjecture at JS2 |
 | (e) a simulator that computes the leaves the proof determines | no rule needed; pays `2^-63` on the `t₁ = 1` event only (`2^-135.8` an attempt at JS2) | proof effort; at KS §8.1 is this simulator for every leaf | argued (`drop-salts.md` §6) |
 
+*(Added with §8.1.)* Rows (c) and (e) rest on §3.5 and §8.1. What is proved there is coverage
+and hiding in the interactive model. For the hashed protocol each of them still needs the
+random-oracle game without salts on the second tree, with its missing step on the second root
+(§8.1). Until that is written, (a) remains the only option with a theorem for the protocol, as
+its row says.
+
 On (b): the rule is a public function of the two position sets.
 
 * **In the Lean** the model has a public check and a retry loop, while the Rust at `a71b2fe4`
@@ -667,8 +701,9 @@ On (b): the rule is a public function of the two position sets.
   ([PLAN](../PLAN.md)). **At KS it would be the largest term**: the release bound against the
   exact check is `2 / 10^30 + 2 / 2^152`
   (`keySwitchKey_release_exact_lanePads_finite_security`, `Check/KeySwitchFree.lean`), and
-  `2^-37.0 ≈ 7 / 10^12`. So at KS the rule is the wrong tool and §8.1 the right one. No change of
-  the Rust either way.
+  `2^-37.0 ≈ 7 / 10^12`. So at KS the rule is the wrong tool and §8.1 the right one, once its
+  random-oracle game is written *(added with §8.1: it is not)*. No change of the Rust either
+  way.
 * **In the Rust**, to enforce it: the verifier rejects a proof whose positions break the rule,
   and the prover, which already searches a nonce before each level's positions
   (`transcript.work(policy.query_work, Work::Query)`), continues that search past a nonce whose
@@ -711,13 +746,14 @@ word: for every data change with claim zero there is a pad change with the same 
 later disclosures and the same folded message.
 
 **The general-position condition (G0) (LIBRARY).** In rank form it is the level-0 condition
-above, `LayoutS.Level0ForcedRel`. It needs no new condition on the coins:
+above, `LayoutS.Level0ForcedRel` (`GoodS.lean`). It needs no new condition on the coins:
 `LayoutS.level0ForcedRel_of_h` proves it from the four public predicates `H0'`, `H1`, `H2`,
 `H3` that coverage without the folded message already used, because `Level0.forced`
 (`Level0.lean`) was stated from the start for the cube tables that fold to zero. So
 `LanePads.coversS_folded` has the hypothesis `LanePads.GoodS₀` and nothing else.
-`Level0ForcedRel` implies the older `Level0Forced` (`Level0ForcedRel.level0Forced`); the
-converse is still not proved and is not needed.
+`Level0ForcedRel` implies the older `Level0Forced` (`Level0ForcedRel.level0Forced`), and
+`level0Forced_of_h` is now proved that way, with its statement unchanged: there is one proof
+of the level-0 step. The converse is still not proved and is not needed.
 
 *Its probability.* `Recovery.foldedCoverageRare_lanePads` (`Check/FoldedCover.lean`): for every
 weight functional, all binding points outside `HeaderBad`, and **every** pair of sets of opened
@@ -735,8 +771,23 @@ shows the later rows and the folded message has the law of the simulator
 (`placementS_folded_late_checked_hvzk_capstone`, and for any step list
 `StepList.folded_successOnly_hvzk_capstone`). The simulator is the existing one: dummy data,
 pads corrected to the pins, and it opens the folded message of its dummy word. For
-`S.blockBlocks = 0` and the check `CompactS.level₀CheckOf`, the test of level 0, the coverage
-premise is a theorem.
+`S.blockBlocks = 0` the coverage premise is a theorem, for two checks.
+
+*Which check an attempt runs.* A hiding theorem with retries is about the prover that retries
+on the check in its statement. There are two families, and they are about two provers:
+
+* `CompactS.level₀CheckOf`, the test `LanePads.level₀Check` of the coins of level 0. This is
+  **not** the check of the existing hiding theorems. Its failure bound is the numeral above and
+  excepts no pattern of opened positions. Theorems: `StepList.lanePads_folded_successOnly_…`,
+  `lanePads_bare_lateChecked_…`, `lanePads_bare_successOnly_hvzk_capstone`, and at KS
+  `Recovery.keySwitch_folded_successOnly_…`, `keySwitch_bare_lateChecked_…`,
+  `keySwitch_bare_successOnly_hvzk_capstone`.
+* `CompactS.checkOf`, the pruned test `Prune.goodCheckPruned`: the check of
+  `successOnly_checked_hvzk_capstone` and of `keySwitch_successOnly_checked_hvzk_capstone`. It
+  implies the test of level 0 (`LanePads.level₀Check_of_goodCheckPruned`), so the same coverage
+  applies. Theorems: the same six names with `_checked` before `_hvzk_capstone`. The numeral
+  above is not a bound for this check: the bound that the library has for it at KS has the term
+  `13 / 50` for the positions (`Prune.keySwitch_goodCheckPruned_fail_pins_struct_prob_le`).
 
 **The second tree in the clear (LIBRARY, interactive model).** `CompactS.bareOut K` maps the
 later rows and the folded message to the later rows and the column `K.column₁ mid j` at every
@@ -744,13 +795,16 @@ position `j` of the second tree, opened or not: the whole input of leaf `j` when
 hashed without a salt. `StepList.lanePads_bare_lateChecked_hvzk_capstone` (the whole view of
 one attempt) and `StepList.lanePads_bare_successOnly_hvzk_capstone` (what the retrying prover
 publishes) say that this view has the law of a simulator without witness, which computes the
-columns from its simulated folded message. At KS, for the Recovery step list and
-`keySwitchLayout`: `Recovery.keySwitch_bare_successOnly_hvzk_capstone`
-(`FoldedKeySwitch.lean`), with the named assumptions of
-`keySwitch_successOnly_checked_hvzk_capstone` (`hwords`, `H`, `hall`). No salt of the second
-tree occurs in these statements. At fixed coins, `LanePads.bareColumns_law_eq` and
-`Release.keySwitch_bareColumns_law_ne_prob_le` say the same of the joint law of the pins, the
-later disclosures and all columns, with the numeral above.
+columns from its simulated folded message; these two retry on the test of level 0, and the
+`_checked` variants on the pruned check. At KS, for the Recovery step list and
+`keySwitchLayout` (`FoldedKeySwitch.lean`):
+`Recovery.keySwitch_bare_successOnly_checked_hvzk_capstone` has the check, the layout and the
+named assumptions (`hwords`, `H`, `hall`) of `keySwitch_successOnly_checked_hvzk_capstone`, so
+it is about the prover of that theorem; `Recovery.keySwitch_bare_successOnly_hvzk_capstone`
+has the same assumptions and the test of level 0 as its check, so it is about a prover that
+retries on that test. No salt of the second tree occurs in these statements. At fixed coins,
+`LanePads.bareColumns_law_eq` and `Release.keySwitch_bareColumns_law_ne_prob_le` say the same
+of the joint law of the pins, the later disclosures and all columns, with the numeral above.
 
 **The first tree given the folded message (LIBRARY).** `FoldedLeaf.lean`:
 `LeafRank.leaf_rank_novel_capstone` was already stated for every `A` with
@@ -766,8 +820,14 @@ pads too.
 message (`LanePads.fold₀_comp_P_surjective`), so a column of the second tree is uniform:
 it has a fixed value, and two columns are equal, with probability at most
 `|B| ^ -(2 ^ lanes₁)` (`bareColumn_value_prob_le`, `bareColumn_pair_prob_le`; `|F128| ^ -8` at
-KS). This is the bound for an attempt of which nothing is shown. It is not `t₁` of §1, which is
-given the view.
+KS). The two take a premise on the column code: it reads something at the position (`hj`), and
+it reads different functionals at the two positions (`hjj`). Both hold for the column code of
+the decoder (`RustDecoder.rustCode_ev₁_ne_zero`, with one final word;
+`rustCode_ev₁_injective`, with two final words and a tree of at most `2^128` positions), so at
+KS the bounds for that code have no premise on the code left
+(`Release.keySwitch_rustColumn_value_prob_le`, `keySwitch_rustColumn_pair_prob_le`). This is
+the bound for an attempt of which nothing is shown, for fold challenges of level 0 that are
+fixed and nonzero. It is not `t₁` of §1, which is given the view.
 
 **What is not in Lean: the game (iii).** No game hashes the second tree without salts. The
 theorems above are about the interactive model, where the coins of the opening are drawn and
@@ -783,17 +843,17 @@ What it needs, by the files of the present proof for the first tree without salt
    column these stages need a plain counterpart: the leaf queries of the second tree become
    ordinary queries, as those of the first tree are in `plainChoose₁`.
 2. *The second root cannot be guessed.* Programming the coins after the second commitment needs
-   that the observer has not queried the second root. Today the salts give it. Without salts it
-   is the entropy of the folded message given what was sent before the second commitment: the
-   pads reach all `2 ^ lanes₁ · F′` cells (`fold₀_comp_P_surjective`), and fewer values than that
-   are sent before. That count is not written; `FiatShamirPlainRoot.lean` (745) does the
-   analogue for the first root.
+   that the transcript input that holds the second root is new. Today the salts give it.
+   Without salts it is a statement about the entropy of the folded message. It is stated below
+   ("The missing step") and it is open; `FiatShamirPlainRoot.lean` (745) does the analogue for
+   the first root.
 3. *Leaf inputs that a query must not hit.* The generic bound takes, for the first tree, the
    chance `δv` that a column has a fixed value and the chance `δp` that two columns are equal,
    both with nothing conditioned on; `key_plainLeafLaw` (`PlainColumnKeys.lean`, 835) gets them
    from `leaf_value_prob_le` and `leaf_pair_prob_le`, and `FiatShamirPlainForget.lean` (1,009)
    uses them. For the second tree the two bounds are `bareColumn_value_prob_le` and
-   `bareColumn_pair_prob_le` (LIBRARY), with `hj`, `hjj` to be discharged for the code.
+   `bareColumn_pair_prob_le` (LIBRARY), with `hj`, `hjj` discharged for the code of the decoder.
+   They are for fixed fold challenges, which is not yet the form that the game takes (below).
 4. *The published attempt.* No guess bound: the simulator's columns have the law of the
    prover's, jointly with the view, by `lanePads_bare_lateChecked_hvzk_capstone`. The guess
    bound of the first tree must be the one given the second tree, `leaf_bare_guess_prob_le`
@@ -809,8 +869,99 @@ No `PlainColumnGuess` for the second tree and no position rule is needed on this
 route of the first tree, closed leaves replaced by random digests, is not available: it needs
 `t₁ ≥ 2` given the view on every closed leaf, which fails on the structural family (§0).
 
-**Open.** No independence statement on curves. The size of step (iii) is the cost; no
-mathematical obstacle was found, and none was ruled out beyond the steps listed.
+**The missing step: the second root is hard to find before it is sent (OPEN).** Nothing in
+this paragraph is proved, on paper or in Lean. It states what step 2 asks for, so that it can
+be attempted. The terms are those of the game without salts on the first tree
+(`FiatShamirPlain.lean`, `FiatShamirPlainRun.lean`, `FiatShamirPlainRoot.lean`), read from
+their statements; the counterpart for the second tree does not exist.
+
+*Where it is used.* The proof compares an attempt with one in which every query of the attempt
+to the transcript oracle and to the leaf oracle is programmed (`fsPlainHybrid`). Programming
+fails when the input is already a key of the cache. Every coin drawn after the second
+commitment is the answer at a transcript input that holds the second root `R₁`. With an
+unsalted second tree, `R₁` is the root over the leaf inputs `K.column₁ mid j`, for all
+positions `j`, of the folded message `mid = fold₀ κ (D.E d + P S p)`. Only the fold challenges
+`κ.x₀` of level 0 enter `fold₀ κ`.
+
+*To whom, and given what.* The experiment of these games has two phases (`twoPhase`,
+`Program.lean`): the observer queries the oracles, then the prover runs, then the observer
+sees the published proof and queries again. So the cache that an attempt meets is fixed before
+its pads are drawn: it holds the observer's first queries and the entries of earlier attempts
+of the loop, whose states are independent. The observer does not see the first root or the
+fold challenges before the second root exists. What can make programming fail is therefore a
+coincidence with a fixed cache and with what the attempt itself has asked so far, which is the
+first root `R₀`, the leaf inputs of the first tree, and the transcript inputs up to the one
+that gives `x₀`. All of these are functions of the same pads.
+
+*The statement (A), in the form of `PlainPassFail`.* For every cache `L` within the budget, on
+average over the state of the attempt (data fixed, pads uniform), its tapes and the fresh
+digests, the following has probability at most `ε₂`:
+
+* (a) a leaf input of the second tree is a key of the cache when the attempt hashes it, where
+  the cache is `L` with the entries that this attempt has added, or two positions of the second
+  tree have the same leaf input;
+* (b) or, when (a) does not happen, so that the leaf digests of the second tree are uniform and
+  independent of the cache, the transcript input that holds `R₁` is a key of the cache.
+
+`ε₂` should be of the size of what it replaces: with salts, the term
+`(m₂ · (q ℓ + m₁) + C(m₂, 2)) / |Salt|` of `plainPass_fail_avg_le` and the seed term
+`blake2sPlainSeedBound`. The same event for a failed attempt, against the cache of the
+observer's second phase, is the counterpart of `PlainJunkGuess`: the entries of a failed
+attempt stay in the oracle, and the observer must not find them.
+
+*The statement (B), if the observer is adaptive inside one proof.* In an experiment where the
+observer sees `R₀`, the messages between the two commitments and `x₀`, and may query before
+the second root is sent, (A) is not enough. What is needed then is a bound given a view: no
+function of that view and of the observer's cache names a leaf input of the second tree, or
+`R₁`, except with probability `ε₂`. The games of this directory do not need (B).
+
+*What the model provides (LIBRARY).* For a placement with `S.blockBlocks = 0`, fixed `x₀` with
+`∏ x₀ ≠ 0`, fixed data and uniform pads:
+
+* the pads reach every folded message (`LanePads.fold₀_comp_P_surjective`): all
+  `2 ^ lanes₁ · F′` cells, `8 · 53 = 424` field elements at KS;
+* a leaf input of the second tree is a given value with probability at most
+  `|B| ^ -(2 ^ lanes₁)`, and two positions have the same input with at most that probability
+  (`bareColumn_value_prob_le`, `bareColumn_pair_prob_le`). At KS, for the code of the decoder,
+  `|F128| ^ -8 = 2^-1024` with no premise on the code
+  (`Release.keySwitch_rustColumn_value_prob_le`, `keySwitch_rustColumn_pair_prob_le`).
+
+These are the shapes `hv` and `hp` that `plainLeaves_fail_prob_le` (`LeavesPlain.lean`) takes
+for the first tree, where they give `m · k · δv + C(m, 2) · δp` for `m` leaves and a cache with
+`k` leaf entries. Nothing conditioned on is the right form for (A), because the cache is fixed
+before the pads.
+
+*What is not provided: the gap between these bounds and (A).* None of these is written.
+
+1. *The fold challenges are not fixed.* `x₀` is the answer at a transcript input that holds
+   `R₀`, a function of the pads. The column bounds need `x₀` independent of the pads. That is
+   so once that input is programmed, which is the step on the first root that the library has;
+   the column bounds must then be used on average over the tape, and the event `∏ x₀ = 0`, of
+   probability at most `lanes₀ / |B|`, charged.
+2. *The cache is not fixed.* In (a) it holds the leaf entries of the first tree of the same
+   attempt, whose keys are functions of the same pads. It is needed that a leaf input of the
+   second tree is not a leaf input of the first tree: by the two encodings, if their ranges are
+   disjoint, or by a bound.
+3. *Inputs that depend on the tape.* `plainLeaves_fail_prob_le` takes leaf inputs that are
+   functions of the state alone. Here they are functions of the state and of `x₀`. A form on
+   average over the draw is needed.
+4. *The columns of the prover.* `ColumnCode.column₁` must be identified with the rows that the
+   hashed prover of the key puts in its second tree, as `PlainColumnKeys.lean` does for the
+   first tree (`key_plainLeafLaw`).
+5. *The root on fresh digests.* For (b): the root of the second tree on uniform digests is a
+   given value with probability at most some `ρ₂`, the hypothesis `hroot` of
+   `plainPass_fail_avg_le` for the second tree, and then the bound `q τ · ρ₂`.
+6. *For (B) only.* A bound given `R₀`, the messages between the commitments and `x₀`. Its
+   linear part is the rank of a column of the folded message on the pad changes that keep the
+   values sent before the second commitment. The library has no such statement: the bounds
+   above condition on nothing, and coverage says that the law does not depend on the data, not
+   that it has entropy. The measured `K_f = 72` (top table) is the dimension that the folded
+   message keeps given every sent value of a whole proof, and is MEASURED only. `R₀` is a hash
+   of the pads and would have to be handled as the closed columns of the first tree are.
+
+**Open.** No independence statement on curves. The missing step above is open. The size of
+step (iii) is the rest of the cost; beyond the steps listed no mathematical obstacle was found,
+and none was ruled out.
 
 ### 8.2 Keys with block pads (`laneEnd < finalWords`: JS2 and the other three)
 
@@ -867,7 +1018,9 @@ The first statement is Lemma 3 with (ii) as the necessary condition of §3.3; it
 ## 9. Caveats, and what was cut short
 
 * **Nothing here is machine-checked.** The statements marked PAPER are arguments in this note;
-  the ones marked MEASURED are counts on the patterns that were run.
+  the ones marked MEASURED are counts on the patterns that were run. *(Added with §8.1: the
+  Proposition of §3.5 and its consequences in the interactive model are now in the library.
+  Nothing about the hashed protocol without these salts is.)*
 * **JS2 rests on a conjecture.** Off the structural family, `t₁ = 7` and `w = 0` are measured
   (every closed leaf of 267 openings in the black box, 35 million leaves, and of 2,620 patterns
   by the criterion, 343 million), not proved. A pattern with a dependency that does not extend
@@ -876,7 +1029,9 @@ The first statement is Lemma 3 with (ii) as the necessary condition of §3.3; it
 * **The hiding at JS2 is computational.** The second tree as a whole is a function of 386 pad
   dimensions and the witness. What hides the witness is that each leaf input has at least 7 field
   elements of min-entropy and is only seen through a hash modelled as a random oracle. At KS
-  nothing of that kind is used.
+  nothing of that kind is used for the closed leaves given the view. *(Added with §8.1.)* The
+  hashed protocol at KS still needs one entropy statement in the random-oracle model: the
+  second root must be hard to find before it is sent (§8.1, "The missing step"). It is open.
 * **The law is measured as an equality.** Its upper bounds are identities. The probabilities of
   §5 are exact for the law; only the part of the blocks `{0}` and `{1}` is a proved lower bound
   for the truth, and nothing here is a proved upper bound.
@@ -886,6 +1041,9 @@ The first statement is Lemma 3 with (ii) as the necessary condition of §3.3; it
   random point). A level-1 statement for all weights is not available by the level-0 argument
   (§8.2).
 * **KS for all patterns is a paper proof** (§3.5), checked on the patterns that were run.
+  *(Added with §8.1: now a theorem, `LanePads.coversS_folded`, for coins that pass the test of
+  level 0. It is a statement about fixed coins, and through `FoldedHiding.lean` about the
+  interactive model. It does not say that the salt can be removed from the hashed protocol.)*
 * **`w` is measured through 16 random probes**: a data dependence is missed with probability
   about `2^-128`, and values above 16 show as 16. `t₀` is a lower bound from 24 random kernel
   vectors.
@@ -908,7 +1066,8 @@ The first statement is Lemma 3 with (ii) as the necessary condition of §3.3; it
     A DEEP point of level 1 over a closed leaf of the second tree was not run.
   * Remedy (c) was not built: a paper argument, KS as its instance, and the criterion with
     `m₁ = F′` on 360 patterns.
-  * No Lean was written. The three other keys were not run.
+  * No Lean was written *(added with §8.1: for the study as it stood; see §8.1 for what was
+    written since)*. The three other keys were not run.
   * Compute: about 75 minutes of 8 single-threaded workers (validation 10, black box 41,
     positions 19, second validation 3), on a machine that was also busy with other work.
 
