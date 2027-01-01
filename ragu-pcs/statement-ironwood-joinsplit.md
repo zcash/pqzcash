@@ -634,6 +634,93 @@ zero knowledge:
 Hinoki's prototype has a statement that allows either authorization, which it calls its payment
 statement. Its [sizes and times](hinoki-measurements.md) are measured.
 
+## The one-time viewing key option
+
+A wallet may give out an address under a *one-time viewing key* of an account, so that the address
+does not share an incoming viewing key with the account's other addresses. Since November 2026 the
+Vizor wallet has offered that for the payout and refund addresses of a swap, as a setting of
+software accounts and in the Ironwood pool only [\[vizor-swaps\]](#ref-vizor-swaps). A one-time
+viewing key has the account's $\mathsf{ak}$ and $\mathsf{nk}$, and an $\mathsf{rivk}$ of its own
+[\[one-time-ivk\]](#ref-one-time-ivk):
+
+$$
+\begin{array}{l}
+\mathsf{H^{rivk\_onetime}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}, \mathsf{id}) = \\
+\qquad \mathsf{ToScalar^{Orchard}}\big(\mathsf{PRF^{expand}_{rivk\_ext}}\big([\mathtt{0x85}] \,||\, \mathsf{I2LEOSP}_{256}(\mathsf{ak}) \,||\, \mathsf{I2LEOSP}_{256}(\mathsf{nk}) \,||\, \mathsf{id}\big)\kern-0.15em\big)
+\end{array}
+$$
+
+That is $\mathsf{H^{rivk\_int}_{rivk\_ext}}$ with another first byte, and with nine bytes
+$\mathsf{id}$ after $\mathsf{nk}$ that name the key. In the wallet's convention they are a byte for
+the key's purpose, and then a 64-bit index in little-endian order. The key's incoming viewing key is
+$\mathsf{Commit^{ivk}}$ of $\mathsf{ak}$ and $\mathsf{nk}$ with that randomness.
+
+With the account's spending key, [the statement](#the-statement) has no witness for a note at such
+an address, since the note's $\mathsf{pk_d}$ is under neither $\mathsf{ivk\_ext}$ nor
+$\mathsf{ivk\_int}$. The Action statement can spend the note, since it does not constrain how
+$\mathsf{rivk}$ is derived, but it [stops at
+activation](interim-shielded.md#when-each-statement-is-accepted). So as the interim protocol stands,
+a note of a one-time viewing key that is unspent at activation could not be spent afterwards. This
+option gives it a witness.
+
+The option is one auxiliary input,
+
+$$
+\mathsf{onetime} \;{\small ⦂}\; \mathbb{B}^{{\kern-0.1em\tiny\mathbb{Y}}[9]} \cup \{\bot\}
+$$
+
+and one changed condition. Among [the statement](#the-statement)'s conditions for the keys, the
+definition of $\mathsf{rivk\_int}$ becomes:
+
+$$
+\text{let } \mathsf{rivk\_int} = \begin{cases}
+  \mathsf{H^{rivk\_int}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}), &\text{if } \mathsf{onetime} = \bot \\
+  \mathsf{H^{rivk\_onetime}_{rivk\_ext}}(\mathsf{ak}, \mathsf{nk}, \mathsf{onetime}), &\text{otherwise}
+\end{cases}
+$$
+
+Nothing else changes. So a one-time viewing key takes the internal key's place in a proof:
+$\mathsf{ivk\_int}$ is then its incoming viewing key, and an input with $\mathsf{internal}_i = 1$ is
+a note of that key. In the wallet's convention that incoming viewing key is the external one of the
+full viewing key that the one-time $\mathsf{rivk}$ gives. A note under that full viewing key's
+internal key has no witness here, and the convention gives out no address under it. One proof spends
+notes of the external key and of one other key. So a wallet that holds a note at an internal address
+and a note of a one-time viewing key spends them in two proofs. $\mathsf{onetime}$ is an auxiliary
+input, so a proof does not show which key it used. The changed condition is not one that [the Bonsai
+Lite option](#the-bonsai-lite-option) replaces, so a statement can have both options.
+
+The statement accepts any $\mathsf{id}$, and does not check the wallet's convention. This is what
+the option changes for the statement's security, and what it leaves as it was:
+
+- **Secrets.** $\mathsf{ak}$, $\mathsf{nk}$, and $\mathsf{rivk\_ext}$ are derived as before. A
+  one-time $\mathsf{rivk}$ is a hash of those three and of $\mathsf{id}$, which is not a secret. So
+  the option adds no secret: a witness for a note of a one-time viewing key needs what a witness for
+  the account's other notes needs, and $\mathsf{id}$. A wallet has to keep $\mathsf{id}$, or be able
+  to derive it again.
+- **Key binding.** ZIP 2005's argument [\[ZIP-2005\]](#ref-zip2005) models each derivation of
+  $\mathsf{rivk}$ as a random oracle, and bounds a break by the number of the adversary's queries.
+  The one-time derivation would be one more such oracle. Its input has $\mathsf{ak}$ and
+  $\mathsf{nk}$, as the internal one's has, and no other use of $\mathsf{PRF^{expand}}$ in the
+  protocol specification or the ZIPs has its first byte. It differs in that the prover chooses a
+  part of its input. The argument tells which derivation a witness used from the value of
+  $\mathsf{rivk}$. With this option the argument would need $\mathsf{id}$ as well, so a witness
+  would have to carry $\mathsf{onetime}$, and queries at any $\mathsf{id}$ would count among the
+  adversary's. This extension is not written out.
+- **Nullifiers and balance.** A note of a one-time viewing key has its nullifier under the account's
+  $\mathsf{nk}$, as the account's other notes have. The conditions on notes, paths, nullifiers, and
+  values do not change.
+- **Other notes.** With $\mathsf{onetime} = \bot$ the conditions are those of [the
+  statement](#the-statement). So the option takes no witness away from a note that has one.
+
+The option costs a selection between the two derivations and at most one compression of BLAKE2b,
+since the hash's input is 106 bytes. A circuit that has the option pays that in every proof. With
+the selection before the reduction to a scalar, the option adds neither a reduction nor a fixed-base
+multiplication. A third incoming viewing key would add one of each, which is why a one-time viewing
+key takes the internal key's place.
+
+The option is not priced by the model. Hinoki's prototype has it in a later revision than the one
+measured here [\[Hinoki-one-time\]](#ref-hinoki-one-time).
+
 ## What is not settled
 
 - **The Bonsai Lite option.** [The option](#the-bonsai-lite-option) is priced by a design that has
@@ -643,8 +730,21 @@ statement. Its [sizes and times](hinoki-measurements.md) are measured.
   defined for Ironwood inputs alone, and its form for another pool is left for later. Bonsai Lite is
   an experimental profile, which its authors describe as pending independent review.
 - **What an output's memo and ciphertext need.** The statement says nothing about note encryption.
+- **The one-time viewing key option.** [The option](#the-one-time-viewing-key-option) is not priced,
+  and the Lean formalization does not have it. The derivation of a one-time viewing key is a
+  wallet's convention, and its first byte $\mathtt{0x85}$ is not reserved. How ZIP 2005's
+  key-binding argument extends to the option is outlined above and not written out.
 
 ## References
 
 - <a id="ref-zip2005"></a>[ZIP-2005] Daira-Emma Hopwood, Jack Grigg. ZIP 2005: Ironwood Quantum
   Recoverability. <https://zips.z.cash/zip-2005>
+- <a id="ref-one-time-ivk"></a>[one-time-ivk] zakura-core/wallet-libraries at a revision of December
+  2026, the one-time IVK
+  convention. <https://github.com/zakura-core/wallet-libraries/tree/7ab5160ed81aca5b2b2bb8b22133903e160fe4fe/zakura/one-time-ivk>
+- <a id="ref-vizor-swaps"></a>[vizor-swaps] chainapsis/vizor-wallet at release 0.0.65 of November
+  2026, its page on swap
+  addresses. <https://github.com/chainapsis/vizor-wallet/blob/d0edb5b13890dd33d9bb93b5c4e50fd9973fa4e6/docs/near-swap-receiving.md>
+- <a id="ref-hinoki-one-time"></a>[Hinoki-one-time] The viewing keys of the IronwoodJoinSplit in the
+  Hinoki prototype, in the repository zakura-core/common:
+  [`ironwood_joinsplit/mod.rs`](https://github.com/zakura-core/common/blob/a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6/crates/orchard/src/circuit/halo2/pq_shielded/ironwood_joinsplit/mod.rs#L619-L706).
