@@ -98,15 +98,18 @@ the grid and the instance of a run ([RelationEval](../Spec/Keygen/RelationEval.l
 the satisfaction check of the specification on the same run, and accepts when both accept.
 The evaluator is proved to decide `RelationModel.Holds`, which leaves out the bit products
 and the selection of JS2. For JS2 the equations are evaluated with those terms by
-`Relation.evalFieldExtra`, which no theorem relates to the specification or to the model
-yet. The script calls the mode on the pinned run of each circuit, and not again with
-`--fresh`. The modes `relation` and `holds` first check that the bundle is the pinned key
-(`checkKey`), and `holds` that the run names its digest; `--unpinned` skips both, for runs on
-altered sections. That a run accepted by the specification is accepted by the evaluator is proved
-([RelationSatisfies](../ZK/RelationSatisfies.lean)): for the equations of a record without
-bit products and selections (KS, on the capture), and for the gates and the bindings of every
-record. The theorem is about the record that `Spec.parse`
-returns for any sections; the run is what evaluates it on the sections of a key.
+`Relation.evalFieldExtra`, which is proved to decide `RelationModel.PallasHoldsExtra` and to
+accept what the field check of the specification accepts; the gate of the model has no row
+for those terms, so no bound uses it. The script calls the mode on the pinned run of each
+circuit, and not again with `--fresh`. The modes `relation` and `holds` first check that the
+bundle is the pinned key (`checkKey`), and `holds` that the run names its digest;
+`--unpinned` skips both, for runs on altered sections, and then the last line of the output
+says that the result is not about the pinned key. That a run accepted by the specification
+is accepted by the evaluator is proved ([RelationSatisfies](../ZK/RelationSatisfies.lean),
+[RelationSatisfiesExtra](../ZK/RelationSatisfiesExtra.lean)): for the equations of every
+record, with its bit products and selections if it has them, and for the gates and the
+bindings of every record. The theorem is about the record that `Spec.parse` returns for any
+sections; the run is what evaluates it on the sections of a key.
 `.lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape FILE` aligns the
 events of a run with a transcript shape of the zero-knowledge model, written by
 `lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper`, and prints where the

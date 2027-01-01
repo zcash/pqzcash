@@ -387,7 +387,9 @@ exhaustion bounds in the table above are at these geometries.
   `binaryHolds_of_satisfies`). These stay hypotheses: that `Spec.checkRelation` returns the
   record for the sections of the key, which the compiled checker evaluates on a capture and
   no theorem proves; `R.plain = true` at KS, evaluated by the same run; and at JS2 the fact
-  `hrel`, whose gate is not defined for a relation with bit products and selections. The
+  `hrel`, whose gate is not defined for a relation with bit products and selections (the
+  equations with those terms, `PallasHoldsExtra`, do follow from `Spec.Satisfies` for every
+  record, `pallasHoldsExtra_of_parse`; no gate and no bound uses them). The
   maps `inst`, `inputs`, `grid`, `values` from a statement and a witness to bytes are
   parameters: that the grid and the instance which the Rust prover builds satisfy
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:

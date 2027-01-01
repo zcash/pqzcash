@@ -23,7 +23,7 @@ that now names them, what is proved from it, and what is left.
 | `hcirc` | LIBRARY from `BinaryHolds` (`circuit_holds`) | LIBRARY from `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`) |
 | `hrel` | LIBRARY from `PallasHolds` (`gateSum_gateOf`) | hypothesis; gate not defined |
 | `Relation.WF` for the key | MEASURED on one capture | MEASURED on one capture |
-| `PallasHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`pallasHolds_of_satisfies`, §6) | not stated: bit products and selections |
+| the equations for satisfying witnesses | `PallasHolds`, LIBRARY from `Spec.Satisfies` (`pallasHolds_of_satisfies`, §6) | `PallasHoldsExtra` (with the bit products and the selection), LIBRARY from `Spec.Satisfies` (`pallasHoldsExtra_of_parse`, §6); it gives no gate fact |
 | `BinaryHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`binaryHolds_of_satisfies`, §6) | same |
 | the record is the relation of the key | PLANNED (§7) | PLANNED (§7) |
 
@@ -36,7 +36,11 @@ gates and the bindings from its binary check. At
 JS2 `hcirc` follows from `BinaryHolds` in the same way, and `BinaryHolds` from
 `Spec.Satisfies` by the same theorem as at KS; no JS2 bound is yet stated with
 `BinaryHolds` or `Spec.Satisfies` in place of `hcirc`: the `_of_relation` theorem takes the record
-`JoinSplit2RelationFacts`, whose fields are `hcirc` and `hrel`.
+`JoinSplit2RelationFacts`, whose fields are `hcirc` and `hrel`. The JS2 equations with the
+bit products and the selection also follow from `Spec.Satisfies` now
+(`pallasHoldsExtra_of_parse`, §6), for every record and with no hypothesis on the optional
+section. `hrel` does not follow from them: the gate of the model has no row for a bit product
+or a selection.
 
 **The hypothesis every theorem here shares.** Each `_of_relation`, `_of_holds` and
 `_of_satisfies` theorem (§4, §5, §6) assumes `Spec.checkRelation c s e = .ok R`. Read it with
@@ -471,7 +475,7 @@ Three things separate these bounds from a statement about the pinned key:
    prover builds.
 3. `Matches`: that the byte prover is the modelled attempt. Proved for no byte prover.
 
-### The optional section (JS2): MEASURED semantics, two named propositions, no gate
+### The optional section (JS2): the equations are LIBRARY, no gate
 
 The record of the JS2 key has 9,253 bit products and one selection of 487 rows. What they
 constrain was read from `FieldRelation.readExtra`, `readSelection` and `indicators`:
@@ -502,10 +506,32 @@ section in the layout that `FieldRelation.readExtra` reads.
 [RelationExtra](../RelationExtra.lean) the statement `PallasHoldsExtra`, both written from
 those readers. For a record without an optional section they are `evalField` and
 `PallasHolds` (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`), so nothing about
-KS changes. For JS2 NO THEOREM relates either to the specification, or one to the other. The
-test of the semantics is the measurement, on the JS2 capture and on four altered inputs. On
-each, the first equation that the specification reports and the first that the evaluator
-finds false were compared.
+KS changes. Two theorems now relate them, for every record:
+
+* `evalFieldExtra_iff` ([RelationExtraEval](../RelationExtraEval.lean)): the evaluator
+  returns `true` exactly when `PallasHoldsExtra` holds in the Pallas base field. Its main
+  step is `indicators_cast`: the two loops of `FieldRelation.indicators`, on entries below
+  the modulus, compute the inclusion and exclusion of `indicator`.
+* `evalFieldExtra_of_checkField` ([RelationSatisfiesExtra](../RelationSatisfiesExtra.lean)):
+  if `parse s e = .ok R` and `checkField` accepts an instance, a grid and slot values on the
+  sections, the evaluator accepts the grid. Its main step is `readExtra_pair`
+  ([RelationSatisfiesOptional](../RelationSatisfiesOptional.lean)), which runs
+  `FieldRelation.readExtra` and `Relation.readOptional` from one cursor, as
+  `readFields_pair` does for the field section. `selection_loop` shows that the loops of
+  `readSelection`, which skip a zero weight, return the sums that the evaluator computes
+  without skipping.
+
+Together: `pallasHoldsExtra_of_parse`, which gives `PallasHoldsExtra R` on the public cells
+and the slot integers of every witness with `Spec.Satisfies c s e x inputs grid values`, from
+`Spec.parse s e = .ok R` alone. The two propositions that the previous checkpoint named,
+`FieldExtraFromSpec` and `ExtraDecides`, are theorems (`fieldExtraFromSpec_of_parse`,
+`extraDecides`). As for the field section the implication goes one way: a bit product or a
+selection row that `parse` dropped would not be caught.
+
+The runs below were made before these proofs and are kept as a test of the compiled
+evaluator, which the theorems are about only through its definition. On the JS2 capture and
+on four altered inputs, the first equation that the specification reports and the first that
+the evaluator finds false were compared.
 
 | Input | Specification | Evaluator |
 | --- | --- | --- |
@@ -522,30 +548,37 @@ third row does not test the selection: the index bit is also in an earlier equat
 fails first. The choice of the table entry by the index bits is tested only by the accepted
 run, where 487 rows select entries and all 974 equations hold. Five inputs are not a proof.
 
-What is missing for JS2, in the order it would be proved
-([RelationSatisfiesExtra](../RelationSatisfiesExtra.lean) states the first two as
-propositions and derives `PallasHoldsExtra` from `Spec.Satisfies` given both):
+What is missing for JS2 is the gate, NOT DEFINED. `gateOf` has one row per product.
+`PallasRun.readExtra` does not add one row per bit product: it merges consecutive bit
+products with the same right operand into one row of the first (degree 2) group, with
+factors the right operand and the weighted sum of the left operands, and moves the outputs
+into the linear part. For each selection it adds one group of degree 3 whose rows are tables
+over the index bits, 64 rows per selection row. At JS2 the dimensions of the record are
+groups of degrees `[2, 3, 4, 5, 3]` and 15 rounds: the last group is the selection, with
+`64 * 487 = 31,168` rows, and it is what sets the 15 rounds. `Relation.runs` and
+`Relation.dimensions` already count these groups and rows (the test `WF` passes on the
+capture), but no gate of the model has them, so `hrel` of `JoinSplit2CircuitFacts` does not
+follow from `PallasHoldsExtra`. It needs `gateOf` extended with the merged rows and the
+selection group, and `gateSum_gateOf` for it.
 
-1. `FieldExtraFromSpec s R`, NOT PROVED: what `checkField` accepts, `evalFieldExtra` accepts.
-   It is the simulation of `readExtra` and `readSelection` by `Relation.readOptional`, as
-   `readFields_pair` is for the field section.
-2. `ExtraDecides R`, NOT PROVED: `evalFieldExtra` returns `true` exactly when
-   `PallasHoldsExtra` holds. It needs that the two loops of `FieldRelation.indicators`
-   compute `indicator`, and the sums as for `evalField_iff`.
-3. The gate, NOT DEFINED. `gateOf` has one row per product. `PallasRun.readExtra` does not
-   add one row per bit product: it merges consecutive bit products with the same right
-   operand into one row of the first (degree 2) group, with factors the right operand and
-   the weighted sum of the left operands, and moves the outputs into the linear part. For
-   each selection it adds one group of degree 3 whose rows are tables over the index bits,
-   64 rows per selection row. At JS2 the dimensions of the record are groups of degrees
-   `[2, 3, 4, 5, 3]` and 15 rounds: the last group is the selection, with
-   `64 * 487 = 31,168` rows, and it is what sets the 15 rounds. `Relation.runs` and
-   `Relation.dimensions` already count these groups and rows (the test `WF` passes on the
-   capture), but no gate of the model has them, so `hrel` of `JoinSplit2CircuitFacts` does
-   not follow from `PallasHoldsExtra`. It needs `gateOf` extended with the merged rows and
-   the selection group, and `gateSum_gateOf` for it. The merged rows use that the operands
-   are Boolean (`PallasRun.readExtra` rejects other values), which `PallasHoldsExtra` does
-   not say; it has to come from the equations of the key or be a further clause.
+Two things the gate needs that `PallasHoldsExtra` does not say, with where they can come
+from (MEASURED on the JS2 key capture by a scratch script that reads the slot table and the
+optional section; no Lean test exists yet, and `Relation.wf` does not test either):
+
+* *Boolean operands.* `PallasRun.readExtra` rejects a bit product whose operands or output
+  exceed 1, and `subsetBits` rejects a selection entry that exceeds 1; the merged row and the
+  tables over the index bits are right only for such values. `FieldRelation.readExtra`, which
+  `Spec.Satisfies` runs, has no such check. On the capture every slot that the optional
+  section names has width 1: the 9,253 outputs, the 9,253 left and the 9,253 right operands
+  of the bit products, and all `487 * 32 = 15,584` entries of the selection rows (none is
+  absent). A slot of width 1 has the value 0 or 1 on every grid. So the source chosen for
+  the gate step is a test of the record, "every slot named by a bit product or a selection
+  side has width 1", as an executable definition next to `wf`; with it the Boolean
+  hypothesis of the gate lemma holds for every grid, in particular for the witnesses of
+  `Spec.Satisfies`, and needs neither `BinaryHolds` nor a check of the specification.
+* *The merged rows.* The 9,253 bit products form 3,409 runs of one right operand, so the
+  first group gets 3,409 rows from them. The order in the section decides the runs;
+  `order_bit_products` in the Rust sorts by right operand and equation.
 
 `circuit_holds`, the binary side, needs no change: `hcirc` at JS2 follows from
 `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`), which follows from `Spec.Satisfies`
@@ -554,7 +587,8 @@ propositions and derives `PallasHoldsExtra` from `Spec.Satisfies` given both):
 **Trusted now, at KS:** `Spec.Satisfies` as the meaning of a satisfying witness. `parse` is
 trusted less than before, in one direction: every grid that the specification accepts
 satisfies the equations, the gates and the bindings that `parse` stores, at the addresses it
-stores (`evalField_of_checkField`, `evalBinary_of_evaluate`). A reading by `parse` that
+stores (`evalField_of_checkField`, `evalBinary_of_evaluate`), and the bit products and the
+selection rows that it stores (`evalFieldExtra_of_checkField`). A reading by `parse` that
 stores something the specification does not enforce would make this unprovable. One that
 drops or weakens something would not be caught: the theorems are implications, and for
 example a binding stored one bit too narrow still holds on every accepted grid.
@@ -568,8 +602,7 @@ example a binding stored one bit too narrow still holds on every accepted grid.
   is numbered by them. A wrong reading of the alignment that still passes `wf` would leave
   the bounds true of a circuit in another order, and no theorem here would show it;
 * `stop` of each gate, the header and the region bounds of the record;
-* the bit products and the selections of the optional section, the word additions and the
-  binary inputs.
+* the word additions and the binary inputs.
 
 Evidence against drops, none of it a theorem. The number of gates is proved equal to the
 count of the expansion (`readGates_run`); the number of bindings is tied by no theorem. The
@@ -606,7 +639,8 @@ they establish links 1 and 2 for the files they read. `hinoki-check relation` an
 they did not verify that the bundle is the pinned key. They now run `checkKey` first and
 reject a bundle that is not the pinned key, and `holds` also rejects a run that names another
 key digest. The flag `--unpinned` skips both, and the output then says that the bundle was
-not compared with the pin; it is for runs on altered sections (§6). So an accepted
+not compared with the pin, where the check would have been and again in its last line,
+whatever the mode returned; it is for runs on altered sections (§6). So an accepted
 `hinoki-check relation --key DIR` now means: `Preprocesses` holds for the sections and the
 expansion in `DIR` (by `key_iff`, up to the correctness of the compiled checker), and
 `checkRelation` returned a record for the same sections and expansion. It is still two
@@ -621,12 +655,27 @@ So W10 has three parts, and only the first is what the plan called W10:
 * (c) nothing dropped or weakened: the converse direction of link 4 (§6, "still trusted").
   The counts give evidence for it and no theorem.
 
-One point to settle before (a) is attempted: `parse` rejects some inputs that the evaluating
-readers accept. `Relation.readPlacement` fails on a segment destination outside the packed
-wires, where `SeparatedBindings.logical` reads a default byte; and `Relation.readOptional`
-has a length check that `FieldRelation.readExtra` lacks. Whether the other checks of
-`measure` exclude these cases has not been examined. If they do not, `parse_of_measure` is
-false as stated and the readers of `parse` have to be loosened first.
+Two places where `parse` rejects an input that one evaluating reader, taken alone, accepts
+were examined by reading the definitions (READ, not a theorem). Neither makes
+`parse_of_measure` false.
+
+* `Relation.readPlacement` fails on a segment destination outside the packed wires, where
+  `SeparatedBindings.logical` reads a default byte. `measure` runs `SeparatedBindings.read`
+  on the placement section, and that calls the same `SeparatedBindings.segments n`, which
+  bounds every destination below `n` in both of its branches: a segment of stride 1 must
+  have `first + length ≤ n`, and one of a larger stride `first + (length - 1) * stride <
+  grouped` with `grouped ≤ n`. The packed wires of `readPlacement` have exactly `n` entries
+  (one for each `j < len` of each block, and the `len` sum to `n`). So the failing branch is
+  not reached when `segments` has returned. The proof of (a) needs these two facts as
+  lemmas; they are not in Lean.
+* `Relation.readOptional` requires `count * (8 + 64 * 2 * 16 * 32)` bytes before the
+  selections, and `FieldRelation.readExtra` and `PallasRun.readExtra` (the reader that
+  `measure` runs on the optional section) do not. Each of their `count` iterations reads 8
+  bytes and then 2,048 field elements of 32 bytes, so a run that returns has consumed at
+  least that many bytes. The proof of (a) needs that count as a lemma.
+
+The remaining checks of `parse` and of its readers were not compared one by one with those
+of `measure`; that comparison is the content of (a).
 
 ### The statements
 
@@ -667,8 +716,9 @@ and `wf` would no longer be trusted: they would be derived objects.
   hypothesis `hholds`, for an abstract `Satisfies`, proved for the relation of no key
   (`toy_holds` is about a hand-made relation and one choice of bits); the `_of_satisfies`
   bounds are the ones without it. At JS2, `hrel` itself stays a hypothesis (the gate with bit
-  products and selections is not defined); `BinaryHolds` follows from `Spec.Satisfies`, but
-  no JS2 bound is stated from it.
+  products and selections is not defined); `BinaryHolds` follows from `Spec.Satisfies`, and
+  so do the equations with the optional section (`PallasHoldsExtra`,
+  `pallasHoldsExtra_of_parse`), but no JS2 bound is stated from either.
 * That `data` is the grid of the prover and `pub` its public cells: in the `_of_satisfies`
   bounds they are the bits of `grid w` and the public cells of `inst x`, but `inst`, `inputs`,
   `grid` and `values` are parameters, and `Matches` is where a byte prover meets them.

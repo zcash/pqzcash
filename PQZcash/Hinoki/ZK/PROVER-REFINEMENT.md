@@ -120,8 +120,10 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   only. `Relation.eval` decides `Holds`
   (`eval_iff`), and `hinoki-check holds` runs it on a captured run next to the satisfaction
   check: both accept one KS run. At JS2 the binary half accepts one run, and so does
-  `Relation.evalFieldExtra`, an evaluator of the equations with the bit products and the
-  selection that no theorem relates to the specification or to the model
+  `Relation.evalFieldExtra`, the evaluator of the equations with the bit products and the
+  selection. It decides `PallasHoldsExtra`, which follows from `Spec.Satisfies`
+  (`pallasHoldsExtra_of_parse`); the gate of the model has no row for those terms, so `hrel`
+  at JS2 is still a hypothesis
   ([the relation note](notes/relation-ast.md), §6, "The optional section").
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
