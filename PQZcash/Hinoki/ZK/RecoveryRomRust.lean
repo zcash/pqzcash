@@ -41,12 +41,22 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 local notation "ℰ" => rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
 
 omit [Fintype Fp] [Fintype Fq2] in
+/-- Every header is the header of some wide challenges of `codedDecoder`, for any codes, if it
+is the header of some blocks. `rustDecoder_hall` is the case of `rustDecoder`. -/
+theorem codedDecoder_hall (cnt : CoinCode → ℕ)
+    (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c)
+    (hall : ∀ x hd, ∃ f : Fin R.nh → Block, header x (R.decH f) = hd) (x : Stmt) (hd : Hd) :
+    ∃ f : Fin (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).nh → Fin k → Block,
+      header x ((codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).decH f) = hd := by
+  obtain ⟨f, hf⟩ := hall x hd
+  exact ⟨fun i _ => f i, hf⟩
+
+omit [Fintype Fp] [Fintype Fq2] in
 /-- Every header is the header of some wide challenges, if it is the header of some blocks. -/
 theorem rustDecoder_hall
     (hall : ∀ x hd, ∃ f : Fin R.nh → Block, header x (R.decH f) = hd) (x : Stmt) (hd : Hd) :
-    ∃ f : Fin (ℰ).nh → Fin k → Block, header x ((ℰ).decH f) = hd := by
-  obtain ⟨f, hf⟩ := hall x hd
-  exact ⟨fun i _ => f i, hf⟩
+    ∃ f : Fin (ℰ).nh → Fin k → Block, header x ((ℰ).decH f) = hd :=
+  codedDecoder_hall R β k h₁ h₂ K₀ K₁ hq₀ hq₁ rustCnt (rustDec fq2) hall x hd
 
 end Endpoint
 

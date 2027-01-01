@@ -338,6 +338,35 @@ def rustDecoder (p : Profile) : Decoder p Fp Fq2 Stmt HC Hd header G (Fin k → 
   pinMid hd i := shiftPoint β 0 G.lanes₁ G.finalWords (R.z hd i ^ 2 ^ G.lanes₀)
   rd hd c := novelCoins β (rustRaw β h₁ h₂ K₀ K₁ hq₀ hq₁ (R.z hd) c)
 
+/-- **The decoder of the coins of the Rust, for any numbers of samples and any reading of a
+coin from its samples.** A coin of the code `c` has `cnt c` wide challenges, and it is `dec c`
+of block `0` of each. Every other field is that of `rustDecoder`: the header coins, the
+default coins, the pin directions and the coins of a group of the opening. `rustDecoder` is
+the case `rustCnt`, `rustDec` (`rustDecoder_eq_coded`), and `upperDecoder`
+(`RustDecoderUpper.lean`) is the case `upperCnt`, `upperDec` (`upperDecoder_eq_coded`). A
+statement about `codedDecoder cnt dec` is a statement about both. Nothing is claimed of the
+law of a coin: it is that of `dec` on uniform blocks, whatever `dec` is. -/
+def codedDecoder (cnt : CoinCode → ℕ)
+    (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c) (p : Profile) :
+    Decoder p Fp Fq2 Stmt HC Hd header G (Fin k → Block) where
+  nh := R.nh
+  decH f := R.decH fun i => blk (f i) 0
+  recH := R.recH
+  recH_header := R.recH_header
+  cnt := cnt
+  dec c cs := dec c fun i => blk (cs i) 0
+  dflt l := zeroVCoin (kind p l)
+  pinDir hd i b := R.z hd i ^ 2 ^ (b : ℕ)
+  pinMid hd i := shiftPoint β 0 G.lanes₁ G.finalWords (R.z hd i ^ 2 ^ G.lanes₀)
+  rd hd c := novelCoins β (rustRaw β h₁ h₂ K₀ K₁ hq₀ hq₁ (R.z hd) c)
+
+/-- **The decoder of the pinned endpoints is `codedDecoder` at `rustCnt` and `rustDec`**, by
+definition. -/
+theorem rustDecoder_eq_coded (p : Profile) :
+    rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p =
+      codedDecoder R β k h₁ h₂ K₀ K₁ hq₀ hq₁ rustCnt (rustDec fq2) p :=
+  rfl
+
 /-- The field elements of an opening whose group `i` is read from the field elements `rs i`,
 with the binding points `z`: what `Disclosures.assemble` keeps of the coins of each group. -/
 def mixRaw (z : Fin G.pins → F128) (rs : ℕ → Raw F128 G) : Raw F128 G where
@@ -377,12 +406,13 @@ theorem mixRaw_rustRaw (z : Fin G.pins → F128) (oc : Fin G.groups → Fin k �
         (posOf β (loopPos h₂ G.queries₁ K₁ hq₁ (grpAt oc (G.lanes₀ + G.lanes₁ + 4)))) :=
   rfl
 
-/-- **The coins that the frame of the decoder reads.** They are the coins `novelCoins β` of the
-field elements `rawOf`, as in the model law `GoodProb.coinLawPins`: the binding points of the
-header, the field element of the cell of every other name, and the positions that the two
-loops draw from the groups `lanes₀ + 2` and `lanes₀ + lanes₁ + 4`. -/
-theorem rustFrame_coins (p : Profile) (hd : Hd) (oc : Fin G.groups → Fin k → Block) :
-    (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p).frame.coins hd oc =
+/-- **The coins that the frame of `codedDecoder` reads**, for any codes: the coins
+`novelCoins β` of the field elements `rawOf`. The frame does not read `cnt` or `dec`.
+`rustFrame_coins` is the case of `rustDecoder`. -/
+theorem codedFrame_coins (cnt : CoinCode → ℕ)
+    (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c) (p : Profile)
+    (hd : Hd) (oc : Fin G.groups → Fin k → Block) :
+    (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).frame.coins hd oc =
       novelCoins β (rawOf (withPins (R.z hd) (fieldsOf oc))
         (posOf β (loopPos h₁ G.queries₀ K₀ hq₀ (grpAt oc (G.lanes₀ + 2))))
         (posOf β (loopPos h₂ G.queries₁ K₁ hq₁ (grpAt oc (G.lanes₀ + G.lanes₁ + 4))))) := by
@@ -391,6 +421,17 @@ theorem rustFrame_coins (p : Profile) (hd : Hd) (oc : Fin G.groups → Fin k →
       (fun i => shiftPoint β 0 G.lanes₁ G.finalWords (R.z hd i ^ 2 ^ G.lanes₀))
       (fun i => novelCoins β (rustRaw β h₁ h₂ K₀ K₁ hq₀ hq₁ (R.z hd) (grpAt oc i))) = _
   rw [assemble_novelCoins, mixRaw_rustRaw]
+
+/-- **The coins that the frame of the decoder reads.** They are the coins `novelCoins β` of the
+field elements `rawOf`, as in the model law `GoodProb.coinLawPins`: the binding points of the
+header, the field element of the cell of every other name, and the positions that the two
+loops draw from the groups `lanes₀ + 2` and `lanes₀ + lanes₁ + 4`. -/
+theorem rustFrame_coins (p : Profile) (hd : Hd) (oc : Fin G.groups → Fin k → Block) :
+    (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p).frame.coins hd oc =
+      novelCoins β (rawOf (withPins (R.z hd) (fieldsOf oc))
+        (posOf β (loopPos h₁ G.queries₀ K₀ hq₀ (grpAt oc (G.lanes₀ + 2))))
+        (posOf β (loopPos h₂ G.queries₁ K₁ hq₁ (grpAt oc (G.lanes₀ + G.lanes₁ + 4))))) :=
+  codedFrame_coins R β k h₁ h₂ K₀ K₁ hq₀ hq₁ rustCnt (rustDec fq2) p hd oc
 
 /-- **The column code of the decoder.** Symbol `j` of the encoding of a message of level 1 is its
 evaluation at the field element of index `j`, and symbol `j` of the encoding of a final message
@@ -403,12 +444,21 @@ def rustCode : ColumnCode F128 G Hd (Fin G.groups → Fin k → Block) (2 ^ h₁
   pos₀ _ oc a := posIdx (loopPos h₁ G.queries₀ K₀ hq₀ (grpAt oc (G.lanes₀ + 2))) a
   pos₁ _ oc a := posIdx (loopPos h₂ G.queries₁ K₁ hq₁ (grpAt oc (G.lanes₀ + G.lanes₁ + 4))) a
 
+/-- **The opened positions of the frame of `codedDecoder` are positions of the code**, for
+any codes: the hypothesis `hK` of the endpoint. `rustCode_reads` and `upperCode_reads` are its
+cases. -/
+theorem codedCode_reads (cnt : CoinCode → ℕ)
+    (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c) (p : Profile) :
+    (rustCode (Hd := Hd) β k h₁ h₂ K₀ K₁ hq₀ hq₁).Reads
+      (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).frame :=
+  ⟨fun _ _ _ => rfl, fun _ _ _ => rfl⟩
+
 /-- **The opened positions of the frame of the decoder are positions of the code**: the
 hypothesis `hK` of the endpoint. -/
 theorem rustCode_reads (p : Profile) :
     (rustCode (Hd := Hd) β k h₁ h₂ K₀ K₁ hq₀ hq₁).Reads
       (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p).frame :=
-  ⟨fun _ _ _ => rfl, fun _ _ _ => rfl⟩
+  codedCode_reads R β k h₁ h₂ K₀ K₁ hq₀ hq₁ rustCnt (rustDec fq2) p
 
 /-- **The positions of level 0 are read from the group of the positions of level 0**, so they
 are known before the challenges of level 1: the hypothesis `hpos` of the endpoint. -/
@@ -515,16 +565,20 @@ theorem val_ofNat_of_lt {i : ℕ} (hi : i < k) : ((Fin.ofNat k i : Fin k) : ℕ)
   Nat.mod_eq_of_lt hi
 
 /-- **The positions of the first opening do not change when the blocks that the rounds of the
-first two stages do not squeeze are changed**: the hypothesis `hsq` of the endpoint, for the
-widths `stage₁` and `stage₂`. The loop reads the first `K₀` blocks of the wide challenge of
-its group, and the round of the group squeezes `K₀` blocks. -/
-theorem rustCode_squeezePos (p : Profile) (hK₀ : K₀ ≤ k) :
-    SqueezePos (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p)
+first two stages do not squeeze are changed**, for `codedDecoder` at any codes: the hypothesis
+`hsq` of the endpoint, for the widths `stage₁` and `stage₂`. The loop reads the first `K₀`
+blocks of the wide challenge of its group, and the round of the group squeezes `K₀` blocks.
+The number of samples of the step list does not enter. `rustCode_squeezePos` and
+`upperCode_squeezePos` are its cases. -/
+theorem codedCode_squeezePos (cnt : CoinCode → ℕ)
+    (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c) (p : Profile)
+    (hK₀ : K₀ ≤ k) :
+    SqueezePos (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p)
       (rustCode (Hd := Hd) β k h₁ h₂ K₀ K₁ hq₀ hq₁)
-      (stage₁ G K₀ K₁ (R.nh + (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p).np))
+      (stage₁ G K₀ K₁ (R.nh + (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).np))
       (stage₂ G K₀) := by
   intro x sh sh' bs hsh hsh' hbs
-  set n := R.nh + (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p).np with hn
+  set n := R.nh + (codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p).np with hn
   have hlt : G.lanes₀ + 2 < G.groups := by
     change G.lanes₀ + 2 < G.lanes₀ + G.lanes₁ + 5
     omega
@@ -549,6 +603,17 @@ theorem rustCode_squeezePos (p : Profile) (hK₀ : K₀ ≤ k) :
   change Finset.univ.image (fun a => Fin.castAdd (2 ^ h₂) (posIdx _ a)) =
     Finset.univ.image (fun a => Fin.castAdd (2 ^ h₂) (posIdx _ a))
   exact congrArg (fun s => Finset.univ.image fun a => Fin.castAdd (2 ^ h₂) (posIdx s a)) hS
+
+/-- **The positions of the first opening do not change when the blocks that the rounds of the
+first two stages do not squeeze are changed**: the hypothesis `hsq` of the endpoint, for the
+widths `stage₁` and `stage₂`. The loop reads the first `K₀` blocks of the wide challenge of
+its group, and the round of the group squeezes `K₀` blocks. -/
+theorem rustCode_squeezePos (p : Profile) (hK₀ : K₀ ≤ k) :
+    SqueezePos (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p)
+      (rustCode (Hd := Hd) β k h₁ h₂ K₀ K₁ hq₀ hq₁)
+      (stage₁ G K₀ K₁ (R.nh + (rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p).np))
+      (stage₂ G K₀) :=
+  codedCode_squeezePos R β k h₁ h₂ K₀ K₁ hq₀ hq₁ rustCnt (rustDec fq2) p hK₀
 
 end Squeeze
 

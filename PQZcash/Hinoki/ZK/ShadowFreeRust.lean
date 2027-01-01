@@ -117,23 +117,24 @@ theorem rustEq_of_agree (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) {n i : ℕ}
 
 end Relation
 
-section Decoder
+section Coded
 
 variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq2]
   {Stmt HC Hd : Type} {header : Stmt → HC → Hd} {G : Geometry}
   (R : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2) (β : ℕ → F128) (k : ℕ)
   [NeZero k] (h₁ h₂ K₀ K₁ : ℕ) (hq₀ : G.queries₀ ≤ 2 ^ h₁) (hq₁ : G.queries₁ ≤ 2 ^ h₂)
-  (p : Profile)
+  (p : Profile) (cnt : CoinCode → ℕ)
+  (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c)
 
-local notation "ℰ" => rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+local notation "ℰ" => codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p
 
 local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ hq₀ hq₁
 
-/-- The test of a rejected challenge reads the wide challenge of a group through the blocks
-that its round squeezes: every coin that `zeroBad` tests in group `g` is a field element of
-the opening whose cell is in group `g` (`cellOf`), and its slot is below the width of the
-group (`cellOf_slot_lt`). -/
-theorem zeroBad_congr (hd : Hd) {g : ℕ} (hg : g < G.groups) {c c' : Fin k → Block}
+/-- The test of a rejected challenge of `codedDecoder`, for any codes, reads the wide challenge
+of a group through the blocks that its round squeezes: every coin that `zeroBad` tests in
+group `g` is a field element of the opening whose cell is in group `g` (`cellOf`), and its
+slot is below the width of the group (`cellOf_slot_lt`). -/
+theorem zeroBad_congr_coded (hd : Hd) {g : ℕ} (hg : g < G.groups) {c c' : Fin k → Block}
     (h : RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np) (R.nh + (ℰ).np + g) c c') :
     zeroBad (ℰ).rd hd g c = zeroBad (ℰ).rd hd g c' := by
   -- A field element of group `g` is read alike from `c` and `c'`.
@@ -184,9 +185,10 @@ theorem zeroBad_congr (hd : Hd) {g : ℕ} (hg : g < G.groups) {c c' : Fin k → 
       simp only [e₀, e₁, e₂]
   exact Bool.eq_iff_iff.mpr (by rw [← Bool.not_eq_false, ← Bool.not_eq_false, key])
 
-/-- **Two lists of wide challenges that are read alike round by round are read alike by the
-decoder of the Rust and its column code.** -/
-theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
+/-- **Two lists of wide challenges that are read alike round by round are read alike by
+`codedDecoder` and the column code of the Rust**, for any codes. A coin of the step list reads
+block `0` of its wide challenges, whatever `dec` does with it. -/
+theorem sameRead_of_relFrom_coded {cs cs' : List (Fin k → Block)}
     (h : RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0 cs cs') :
     (ℰ).SameRead 𝒦 cs cs' := by
   have hg : ∀ i, RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np) i (cs.getD i default)
@@ -206,7 +208,7 @@ theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
         decCoin (ℰ).cnt (ℰ).dec κ (L.drop a) = decCoin (ℰ).cnt (ℰ).dec κ (L'.drop a) := by
     intro L L' m hL hm hm' κ a
     refine decCoin_congr_rel (fun c c' => blk c 0 = blk c' 0)
-      (fun c f f' hf => rustDecoder_dec_congr R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p c hf) κ
+      (fun c f f' hf => codedDecoder_dec_congr R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec c hf) κ
       fun j => ?_
     rw [getD_drop, getD_drop]
     by_cases hj : a + j < m
@@ -214,7 +216,7 @@ theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
     · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega)]
   refine ⟨h.length_eq, ?_, ?_, ?_, fun hd => ?_, fun hd => ?_, fun hd => ?_, fun hd => ?_,
     fun hd => ?_⟩
-  · exact rustDecoder_decH_congr R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p fun i =>
+  · exact codedDecoder_decH_congr R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec fun i =>
       (hg i).head (by have := i.isLt; change (i : ℕ) < R.nh at this; omega)
   · refine hpre _ _ (ℰ).np (fun j hj => ?_) (by rw [List.length_take]; omega)
       (by rw [List.length_take]; omega)
@@ -224,7 +226,7 @@ theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
       (by rw [List.length_ofFn]) (by rw [List.length_ofFn]))
     rw [getD_ofFn _ _ hj, getD_ofFn _ _ hj]
     exact (hg _).head (by change R.nh + j < R.nh + (ℰ).np; omega)
-  · refine rustFrame_coins_eq_of R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hd (fun a ha => ?_) ?_ ?_
+  · refine codedFrame_coins_eq_of R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hd (fun a ha => ?_) ?_ ?_
     · unfold fieldsOf slotF
       rw [grpAt_of_lt _ (cellOf_group_lt a), grpAt_of_lt _ (cellOf_group_lt a)]
       exact congrArg f128OfBlock ((hg _).field _ (cellOf_group_lt a) rfl
@@ -237,9 +239,9 @@ theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
     rw [List.length_drop, List.length_drop, h.length_eq]
     refine congrArg (List.any _) (funext fun i => congrArg (_ && ·) ?_)
     rw [getD_drop, getD_drop]
-    exact zeroBad_congr R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hd i.isLt (hg _)
+    exact zeroBad_congr_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hd i.isLt (hg _)
   · exact congrArg (List.any _) (funext fun i =>
-      zeroBad_congr R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hd i.isLt (hg _))
+      zeroBad_congr_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hd i.isLt (hg _))
   · funext a
     change posIdx (loopPos h₁ G.queries₀ K₀ hq₀ (grpAt _ (G.lanes₀ + 2))) a =
       posIdx (loopPos h₁ G.queries₀ K₀ hq₀ (grpAt _ (G.lanes₀ + 2))) a
@@ -251,12 +253,49 @@ theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
     rw [grpAt_of_lt _ hlt₁, grpAt_of_lt _ hlt₁]
     exact congrArg (posIdx · a) ((hg _).pos₁ rfl)
 
+/-- Lists that are read alike round by round have first parts that `codedDecoder` reads
+alike, for any codes. -/
+theorem sameReads_of_relFrom_coded {cs cs' : List (Fin k → Block)}
+    (h : RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0 cs cs') :
+    (ℰ).SameReads 𝒦 cs cs' :=
+  fun i => sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec (h.take i)
+
+end Coded
+
+section Decoder
+
+variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq2]
+  {Stmt HC Hd : Type} {header : Stmt → HC → Hd} {G : Geometry}
+  (R : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2) (β : ℕ → F128) (k : ℕ)
+  [NeZero k] (h₁ h₂ K₀ K₁ : ℕ) (hq₀ : G.queries₀ ≤ 2 ^ h₁) (hq₁ : G.queries₁ ≤ 2 ^ h₂)
+  (p : Profile)
+
+local notation "ℰ" => rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+
+local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ hq₀ hq₁
+
+/-- The test of a rejected challenge reads the wide challenge of a group through the blocks
+that its round squeezes: every coin that `zeroBad` tests in group `g` is a field element of
+the opening whose cell is in group `g` (`cellOf`), and its slot is below the width of the
+group (`cellOf_slot_lt`). -/
+theorem zeroBad_congr (hd : Hd) {g : ℕ} (hg : g < G.groups) {c c' : Fin k → Block}
+    (h : RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np) (R.nh + (ℰ).np + g) c c') :
+    zeroBad (ℰ).rd hd g c = zeroBad (ℰ).rd hd g c' :=
+  zeroBad_congr_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p rustCnt (rustDec fq2) hd hg h
+
+/-- **Two lists of wide challenges that are read alike round by round are read alike by the
+decoder of the Rust and its column code.** -/
+theorem sameRead_of_relFrom {cs cs' : List (Fin k → Block)}
+    (h : RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0 cs cs') :
+    (ℰ).SameRead 𝒦 cs cs' :=
+  sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p rustCnt (rustDec fq2) h
+
 /-- Lists that are read alike round by round have first parts that the decoder reads
 alike. -/
 theorem sameReads_of_relFrom {cs cs' : List (Fin k → Block)}
     (h : RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0 cs cs') :
     (ℰ).SameReads 𝒦 cs cs' :=
-  fun i => sameRead_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p (h.take i)
+  sameReads_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p rustCnt (rustDec fq2) h
 
 end Decoder
 
@@ -705,7 +744,7 @@ namespace Recovery
 open PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS Checks RustDecoder
 open Rounds (regroup RelFrom)
 
-section SameRuns
+section CodedRuns
 
 variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
   [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
@@ -717,9 +756,10 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (ctx : Context)
   (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ h₁ + 2 ^ h₂)) → List Digest)
   (ser serO : RoundMsg (Fin G.pins → F128) (Chunk (sorts Fp Fq2)) F128 → List UInt8)
-  (Src : Source p Fp Fq2 Stmt Hd (Fin G.pins → F128))
+  (Src : Source p Fp Fq2 Stmt Hd (Fin G.pins → F128)) (cnt : CoinCode → ℕ)
+  (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c)
 
-local notation "ℰ" => rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+local notation "ℰ" => codedDecoder (Fp := Fp) R β k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p
 
 local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ hq₀ hq₁
 
@@ -730,9 +770,13 @@ local notation "𝒲" => stage₁ G K₀ K₁ (R.nh + (ℰ).np) ++ stage₂ G K�
 -- meets the widths `𝒲`; the proof never needs its value.
 variable [chk : PublicCheck S] in
 attribute [local irreducible] Decoder.np in
-/-- `sq_loopParts_rust` for the check of a `PublicCheck`: the same statement with `Decoder.goodChk`
-in place of `Decoder.good`. `sq_loopParts_rust` is the case `PublicCheck.pruned`. -/
-theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+/-- **The parts of the hashed prover of `codedDecoder` do not read the shadow blocks**, for
+any codes and the check of any `PublicCheck`. The parts of the prover and the rules, for
+`codedDecoder cnt dec`, `rustCode`, the widths `stage₁`, `stage₂`, `stage₃` and the stop rules
+`stop₂`, `stop₃`, agree in two states with the same tape `ω` of the model and pads, whatever
+the wide shadows and the shadow tapes are. `sq_loopParts_rust_chk` is the case of
+`rustDecoder`. -/
+theorem sq_loopParts_coded_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
       (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
     (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
@@ -758,8 +802,8 @@ theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
         (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
       Gs.msg (ω, a) L = Gs.msg (ω, a') L' := fun L L' hL hrel =>
-    (sameReads_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hrel).squeezeL_msg_eq_chk D piv Src Cm
-      M₀ Sat 𝒲 hL x w ω
+    (sameReads_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hrel).squeezeL_msg_eq_chk D
+      piv Src Cm M₀ Sat 𝒲 hL x w ω
   have hflag : ∀ L L' : List Block, L.length = L'.length →
       RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
         (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
@@ -771,7 +815,7 @@ theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
         (regroup 𝒲 (List.ofFn a) L) (regroup 𝒲 (List.ofFn a') L') →
       lastOpenedOf 𝒦 (firstLeaf h₁ h₂) (Gs.last (ω, a) L) =
         lastOpenedOf 𝒦 (firstLeaf h₁ h₂) (Gs.last (ω, a') L') := fun L L' hrel =>
-    (sameRead_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p hrel).lastOpened_eq_chk D
+    (sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec hrel).lastOpened_eq_chk D
       (tableModel P Cm Src M₀) piv Sat (firstLeaf h₁ h₂) x w ω
   -- The same blocks with the two wide shadows.
   have hA : ∀ bs : List Block, RelFrom (RustEq h₁ h₂ K₀ K₁ hq₀ hq₁ (R.nh + (ℰ).np)) 0
@@ -814,7 +858,7 @@ theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     fun b₁ b₂ hr => ?_, fun b₁ b₂ b₃ hr he => ?_⟩
   · -- The columns of the second tree.
     funext b₁
-    exact (sameRead_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+    exact (sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec
       (relFrom_regroup_rust hk (wide_stage₁ _) _ _ b₁
         (by rw [List.length_take, List.length_take, hsh]))).wideRows₂_eq D Src Cm M₀ x w ω
   · funext bs
@@ -838,7 +882,7 @@ theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     rw [List.map_append, List.map_append, Rounds.Prover.map_snd_rounds,
       Rounds.Prover.map_snd_rounds, Rounds.Prover.map_snd_rounds,
       Rounds.Prover.map_snd_rounds]
-    exact (sameRead_of_relFrom R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+    exact (sameRead_of_relFrom_coded R β k h₁ h₂ K₀ K₁ hq₀ hq₁ p cnt dec
       (relFrom_run₁₂ hk _ List.length_replicate List.length_replicate t₂ s₂
         (loopRules_reach₂ hr).1 (loopRules_reach₂ hr).2)).wideOpened₁_eq x
   · -- The messages of the third chain.
@@ -878,6 +922,53 @@ theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
         exact hlast _ _ (relFrom_run hk _ List.length_ofFn List.length_ofFn t₂ s₂
           (loopRules_reach₂ hr).1 (loopRules_reach₂ hr).2 fun E₀ s s' hs hs' =>
             relFrom_stage₃_run hk _ E₀ b₃ t₃ s₃ hs hs' hd)
+
+end CodedRuns
+
+section SameRuns
+
+variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
+  [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
+  {header : Stmt → HC → Hd} (R : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2)
+  (β : ℕ → F128) (k : ℕ) [NeZero k] (h₁ h₂ K₀ K₁ : ℕ) (hq₀ : G.queries₀ ≤ 2 ^ h₁)
+  (hq₁ : G.queries₁ ≤ 2 ^ h₂) (Why : Type)
+  {P : Compiled p Fp Fq2 Stmt Hd (Fin G.pins → F128)}
+  (D : LayoutS.DataLayout S (DataIdx p P.witnessWords)) (piv : Fin G.pins → S.PadIdx)
+  (ctx : Context)
+  (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ h₁ + 2 ^ h₂)) → List Digest)
+  (ser serO : RoundMsg (Fin G.pins → F128) (Chunk (sorts Fp Fq2)) F128 → List UInt8)
+  (Src : Source p Fp Fq2 Stmt Hd (Fin G.pins → F128))
+
+local notation "ℰ" => rustDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
+
+local notation "𝒦" => rustCode (Hd := Hd) (G := G) β k h₁ h₂ K₀ K₁ hq₀ hq₁
+
+set_option quotPrecheck false in
+local notation "𝒲" => stage₁ G K₀ K₁ (R.nh + (ℰ).np) ++ stage₂ G K₀ ++ stage₃ G K₀ K₁
+
+variable [chk : PublicCheck S] in
+attribute [local irreducible] Decoder.np in
+/-- `sq_loopParts_rust` for the check of a `PublicCheck`: the same statement with `Decoder.goodChk`
+in place of `Decoder.good`. `sq_loopParts_rust` is the case `PublicCheck.pruned`. -/
+theorem sq_loopParts_rust_chk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop) (hq : 0 < G.queries₁)
+    (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k) (x : Stmt) (w : Wit)
+    (ω : ProverTape (sorts Fp Fq2) (kind p) (schedule p) × (S.PadIdx → F128))
+    (a a' : Fin (𝒲).length → Fin k → Block) (t₂ s₂ : Fin (stage₂ G K₀).sum → Block)
+    (t₃ s₃ : Fin (stage₃ G K₀ K₁).sum → Block) :
+    LoopParts (optSer ser) (optSer serO)
+      (sqOpened₁ ℰ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀) x)
+      (fun _ _ _ z => lastOpenedOf 𝒦 (firstLeaf h₁ h₂) z)
+      (((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).prover x w).squeeze
+        ((wideLayoutChk (P := P) ℰ Why D piv Src Cm M₀ Sat).halt x) 𝒲)
+      (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ 𝒦 x w ω.1)
+      (sqRows₂ (P := P) ℰ Why D Src Cm M₀ 𝒦 (stage₁ G K₀ K₁ (R.nh + (ℰ).np)) (stage₂ G K₀)
+        (stage₃ G K₀ K₁) x w)
+      (stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum (stage₂ G K₀).sum (stage₃ G K₀ K₁).sum
+      Rounds.flagStop (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) ((ω, a), t₂, t₃) ((ω, a'), s₂, s₃) :=
+  sq_loopParts_coded_chk R β k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv ser serO Src rustCnt (rustDec fq2) Cm
+    M₀ Sat hq hk x w ω a a' t₂ s₂ t₃ s₃
 
 attribute [local irreducible] Decoder.np in
 /-- **The parts of the hashed prover of the decoder of the Rust do not read the shadow
