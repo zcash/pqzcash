@@ -64,7 +64,17 @@ the test of a `PublicCheck`, with spare blocks.** The statement of
 `keySwitchFirstUpperSpareRealGameChk`, with the same bound. The sites `T` have `roundBlocks 128 sp
 np` blocks of streams (`hT`, `hn`). Not claimed: that the prover of the Rust is this prover; which
 block of the transcript of the Rust is a spare block. This is completeness of the retry policy of
-the designed prover with the caps of the model, not hiding. -/
+the designed prover with the caps of the model, not hiding.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+bound on the probability that an attempt, or the retry policy, of these games returns nothing, with
+the caps of the model, which is a statement on completeness and not on hiding. The differences from
+the transcript of the Rust that are left, by reading both sources and not by a theorem: prime
+sampling; the digest of the reduction transcript handed to the ring switch; Fp64 sampling; the
+absorbs that are not messages, for which the headers, the framers and the serialisations are
+parameters; the context sample of the ring switch, unless the sites and the spare blocks are those
+of `Recovery.keySwitchContext`; the framing of the first opening, unless the entries are
+`rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitch_firstUpperSpare_rom_exhaustion_chk_prob_le
     (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p P.witnessWords ≤ 3712)
@@ -172,7 +182,17 @@ a bound on the test of a `PublicCheck`, with spare blocks.** The statement of
 `keySwitchFirstUpperSparePallasRealGameChk`, with the same bound. The facts on the compiled circuit
 are assumed, as there. Not claimed: that the prover of the Rust is this prover; which block of the
 transcript of the Rust is a spare block. This is completeness of the retry policy of the designed
-prover with the caps of the model, not hiding. -/
+prover with the caps of the model, not hiding.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+bound on the probability that an attempt, or the retry policy, of these games returns nothing, with
+the caps of the model, which is a statement on completeness and not on hiding. The differences from
+the transcript of the Rust that are left, by reading both sources and not by a theorem: prime
+sampling; the digest of the reduction transcript handed to the ring switch; Fp64 sampling; the
+absorbs that are not messages, for which the headers, the framers and the serialisations are
+parameters; the context sample of the ring switch, unless the sites and the spare blocks are those
+of `Recovery.keySwitchContext`; the framing of the first opening, unless the entries are
+`rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitch_firstUpperSpare_pallas_rom_exhaustion_chk_prob_le
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p words ≤ 3712)
@@ -279,7 +299,17 @@ of the Rust, from a bound on the test of a `PublicCheck`, with spare blocks.** T
 (`hT`, `hn` as in `keySwitchKey_firstUpperSpare_profile_exhaustion_prob_le`) and the same bound. The
 facts on the compiled circuit are assumed, as there. Not claimed: that the prover of the Rust is
 this prover; which block of the transcript of the Rust is a spare block. This is completeness of the
-retry policy of the designed prover with the caps of the model, not hiding. -/
+retry policy of the designed prover with the caps of the model, not hiding.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+bound on the probability that an attempt, or the retry policy, of these games returns nothing, with
+the caps of the model, which is a statement on completeness and not on hiding. The differences from
+the transcript of the Rust that are left, by reading both sources and not by a theorem: prime
+sampling; the digest of the reduction transcript handed to the ring switch; Fp64 sampling; the
+absorbs that are not messages, for which the headers, the framers and the serialisations are
+parameters; the context sample of the ring switch, unless the sites and the spare blocks are those
+of `Recovery.keySwitchContext`; the framing of the first opening, unless the entries are
+`rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_profile_exhaustion_chk_prob_le
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

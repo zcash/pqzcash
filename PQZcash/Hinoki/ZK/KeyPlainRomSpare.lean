@@ -454,7 +454,16 @@ block adds no term: it is a uniform block of the game that no coin reads.
 
 The hypotheses are those of that statement. Not claimed: that the prover of the Rust is this prover;
 which block of the transcript of the Rust is a spare block; anything about the probability that an
-attempt passes. -/
+attempt passes.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks:
+success-only zero knowledge of the designed prover of these games, with the check of a
+`PublicCheck`. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem key_spare_rom_successOnlyAt_chk_finite_security (hL : L.Valid)
     (hD₁ : DueLaws L.st₁.steps due₁) (hD₂ : DueLaws L.st₂.steps due₂)
     (hD₃ : DueLaws L.st₃.steps due₃)

@@ -132,7 +132,16 @@ It is `key_spare_rom_successOnlyAt_chk_finite_security` at `upperCnt`, `upperDec
 and `firstAt`. The other hypotheses are those of
 `key_firstUpperEnc_rom_successOnly_chk_finite_security`. Not claimed: that the prover of the Rust is
 this prover; which block of the transcript of the Rust is a spare block; anything about the
-probability that an attempt passes. -/
+probability that an attempt passes.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks:
+success-only zero knowledge of the designed prover of these games, with the check of a
+`PublicCheck`. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem key_firstUpperSpare_rom_successOnly_chk_finite_security
     (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (L : LeafRoom G S) (h128 : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)
@@ -248,7 +257,16 @@ blocks included, by `2 ^ 16`, and the blocks of an attempt stay below the bound 
 
 The sites `T` have `roundBlocks 128 sp np` blocks of streams (`hT`). The other hypotheses are those
 of that statement. Not claimed: that the prover of the Rust is this prover; which block of the
-transcript of the Rust is a spare block. -/
+transcript of the Rust is a spare block.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks:
+success-only zero knowledge of the designed prover of these games, with the check of a
+`PublicCheck`. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitch_firstUpperSpare_rom_numeric_successOnly_chk_finite_security
     (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p P.witnessWords ≤ 3712)
@@ -410,7 +428,16 @@ with the message before the search, the short round challenge and spare blocks: 
 `keySwitchFirstUpperSparePallasRealGameChk` and `keySwitchFirstUpperSparePallasSimGameChk`; it is
 `keySwitch_firstUpperSpare_rom_numeric_successOnly_chk_finite_security` with `TableFacts` proved
 from the facts on the compiled circuit, which are assumed as there. The hypotheses are those of that
-statement, with the blocks of streams `roundBlocks 128 sp np` in `hT` and `hn`. -/
+statement, with the blocks of streams `roundBlocks 128 sp np` in `hT` and `hn`.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks:
+success-only zero knowledge of the designed prover of these games, with the check of a
+`PublicCheck`. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitch_firstUpperSpare_pallas_rom_numeric_successOnly_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p words ≤ 3712)
@@ -561,7 +588,16 @@ model alone.
 Not claimed. That the prover of the Rust is this prover; which block of the transcript of the Rust
 is a spare block: `sp` and `T` are parameters, and the instance for the context sample of the ring
 switch is in `KeySwitchContext.lean`. Nothing on completeness in this statement, and nothing on
-soundness. -/
+soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks:
+success-only zero knowledge of the designed prover of these games, with the check of a
+`PublicCheck`. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

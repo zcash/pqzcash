@@ -136,9 +136,10 @@ theorem ksContext_sites : (ks true true).contextSites = keySwitchKeyContextSites
 /-- The framer of the first stage of the key switch authorization with the strings `ksStrings`
 and the context sample of the ring switch: `Framer.cuts` of the table `Instance.contextCuts₁`.
 It is short (`Framer.cuts_short`). It fills and drops as `ksCuts₁` does: its strings are a cut
-of the message only at a serialisation of exactly the total length of each step, and at the
-context sample it drops the whole message. The framers of the other two stages are `ksCuts₂`
-and `ksCuts₃`. -/
+of the message only at a serialisation of exactly the total length of each step. At the
+context sample it gives no string; the prover of the games sends nothing before a later block
+of a round (`SqueezeRounds.lean`), so the message there is empty. The framers of the other two
+stages are `ksCuts₂` and `ksCuts₃`. -/
 def ksContextCuts₁ : Framer := Framer.cuts ((ks true true).contextCuts₁ ksStrings)
 
 /-- **The layout of the instance `rust-context` of the key switch is the layout of the games

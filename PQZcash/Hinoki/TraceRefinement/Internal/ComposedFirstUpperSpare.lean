@@ -160,7 +160,16 @@ The statement of `keySwitchKey_firstUpperEnc_publication_finite_security` for th
 `keySwitchKeyFirstUpperSpareProfileSimGameChk` at the sites and the spare blocks of the record `X`.
 `hn` asks `R₀.nh + roundBlocks 128 X.sp 603 ≤ 2 ^ 16`. The first term makes the bound weak.
 `Matches` is proved for no byte prover. Not claimed: that the prover of the Rust is the prover of
-these games; which block of the transcript of the Rust is a spare block; anything on soundness. -/
+these games; which block of the transcript of the Rust is a spare block; anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -274,7 +283,16 @@ blocks, at the fixed choices of `ReleaseInstances.lean`, at the pruned check.** 
 the header `unitReading`, `Why := Unit`, and serializers and header items cut by `cap`. The circuit
 record `facts` is assumed. `Matches` is proved for no byte prover. Not claimed: that the prover of
 the Rust is the prover of these games; which block of the transcript of the Rust is a spare block;
-anything on soundness. -/
+anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_finite_security_of_facts
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (facts : KeySwitchKeyCircuitFacts Satisfies coord basis dual rho data slots limbs gate
@@ -330,7 +348,16 @@ blocks, at the fixed choices of `ReleaseInstances.lean`, at the exact check: wit
 `keySwitchKeyFirstUpperSpareProfileSimGameChk` at the sites and the spare blocks of the record `X`.
 The circuit record `facts` is assumed. `Matches` is proved for no byte prover. Not claimed: that the
 prover of the Rust is the prover of these games; which block of the transcript of the Rust is a
-spare block; anything on soundness. -/
+spare block; anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_facts
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (facts : KeySwitchKeyCircuitFacts Satisfies coord basis dual rho data slots limbs gate
@@ -422,7 +449,16 @@ blocks, for a relation that the checker read, at the pruned check.** The stateme
 `hR` is proved for the sections of no key and the two facts of `KeySwitchKeyRelationFacts` for no
 relation. `Matches` is proved for no byte prover. Not claimed: that the prover of the Rust is the
 prover of these games; which block of the transcript of the Rust is a spare block; anything on
-soundness. -/
+soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_finite_security_of_relation
     {Satisfies : Stmt → Wit → Prop} {s : Spec.Sections} {e : Spec.Expansion}
     {R : Spec.Relation} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
@@ -479,7 +515,16 @@ blocks, for a relation that the checker read, at the exact check.** The statemen
 `hR` is proved for the sections of no key and the two facts of `KeySwitchKeyRelationFacts` for no
 relation. `Matches` is proved for no byte prover. Not claimed: that the prover of the Rust is the
 prover of these games; which block of the transcript of the Rust is a spare block; anything on
-soundness. -/
+soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_relation
     {Satisfies : Stmt → Wit → Prop} {s : Spec.Sections} {e : Spec.Expansion}
     {R : Spec.Relation} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
@@ -548,7 +593,16 @@ blocks, from the satisfaction predicate of the specification: within `2601 / 10 
 The hypotheses left are `hR`, `hplain`, `ksSatisfies` for the pair, the short framers, the budgets
 of the observer and `Matches`. `Matches` is proved for no byte prover. Not claimed: that the prover
 of the Rust is the prover of these games; which block of the transcript of the Rust is a spare
-block; anything on soundness. -/
+block; anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -627,7 +681,16 @@ blocks, from the satisfaction predicate of the specification: within `2 / 10 ^ 3
 The hypotheses left are `hR`, `hplain`, `ksSatisfies` for the pair, the short framers, the budgets
 of the observer and `Matches`. `Matches` is proved for no byte prover. Not claimed: that the prover
 of the Rust is the prover of these games; which block of the transcript of the Rust is a spare
-block; anything on soundness. -/
+block; anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -702,7 +765,16 @@ it and spare blocks, at the pruned check.** The statement of
 blocks of the record `X`: `keySwitchKey_firstUpperSpare_publication_finite_security_of_satisfies` at
 `rustOpeningEntries`. The framers and the headers stay parameters. `Matches` is proved for no byte
 prover. Not claimed: that the prover of the Rust is the prover of these games; which block of the
-transcript of the Rust is a spare block; anything on soundness. -/
+transcript of the Rust is a spare block; anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_rustOpeningSpare_publication_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -783,7 +855,16 @@ the spare blocks of the record `X`:
 `keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_satisfies` at
 `rustOpeningEntries`. The framers and the headers stay parameters. `Matches` is proved for no byte
 prover. Not claimed: that the prover of the Rust is the prover of these games; which block of the
-transcript of the Rust is a spare block; anything on soundness. -/
+transcript of the Rust is a spare block; anything on soundness.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a byte
+prover that matches the attempt of these games is within this bound of a simulator that reads the
+statement alone. The differences from the transcript of the Rust that are left, by reading both
+sources and not by a theorem: prime sampling; the digest of the reduction transcript handed to the
+ring switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers
+and the serialisations are parameters; the context sample of the ring switch, unless the sites and
+the spare blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless
+the entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_rustOpeningSpare_publication_exact_lanePads_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))

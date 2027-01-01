@@ -72,7 +72,15 @@ with sites `T` and spare blocks `sp` as parameters (`hT`, `hn` as in
 probability that one reference attempt publishes no proof, plus `1 / 2 ^ 152`, of the simulator. The
 error term is not bounded here. `agree` is proved for no release. Not claimed: that the prover of
 the Rust is the prover of these games; which block of the transcript of the Rust is a spare block.
--/
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+release that agrees with the attempt of these games where it publishes is within this bound of the
+simulator. The differences from the transcript of the Rust that are left, by reading both sources
+and not by a theorem: prime sampling; the digest of the reduction transcript handed to the ring
+switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers and the
+serialisations are parameters; the context sample of the ring switch, unless the sites and the spare
+blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless the
+entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_release_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -164,7 +172,16 @@ with sites `T` and spare blocks `sp` as parameters (`hT`, `hn` as in
 `keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security`). The first term is the bound of
 `keySwitchKey_firstUpperSpare_profile_exhaustion_prob_le` at one attempt and makes the bound weak.
 `agree` is proved for no release. Not claimed: that the prover of the Rust is the prover of these
-games; which block of the transcript of the Rust is a spare block. -/
+games; which block of the transcript of the Rust is a spare block.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+release that agrees with the attempt of these games where it publishes is within this bound of the
+simulator. The differences from the transcript of the Rust that are left, by reading both sources
+and not by a theorem: prime sampling; the digest of the reduction transcript handed to the ring
+switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers and the
+serialisations are parameters; the context sample of the ring switch, unless the sites and the spare
+blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless the
+entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_release_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -238,7 +255,16 @@ a `PublicCheck`, with spare blocks.** The statement of
 with sites `T` and spare blocks `sp` as parameters (`hT`, `hn` as in
 `keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security`), with the same bound. `agree` is
 proved for no release. Not claimed: that the prover of the Rust is the prover of these games; which
-block of the transcript of the Rust is a spare block. -/
+block of the transcript of the Rust is a spare block.
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+release that agrees with the attempt of these games where it publishes is within this bound of the
+simulator. The differences from the transcript of the Rust that are left, by reading both sources
+and not by a theorem: prime sampling; the digest of the reduction transcript handed to the ring
+switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers and the
+serialisations are parameters; the context sample of the ring switch, unless the sites and the spare
+blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless the
+entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_release_rare_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -319,7 +345,15 @@ with sites `T` and spare blocks `sp` as parameters (`hT`, `hn` as in
 `keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security`). The reference game at the exact
 check is a law, not an execution. `agree` is proved for no release. Not claimed: that the prover of
 the Rust is the prover of these games; which block of the transcript of the Rust is a spare block.
--/
+
+A reader may conclude only what the statement named above gives, for games with spare blocks: a
+release that agrees with the attempt of these games where it publishes is within this bound of the
+simulator. The differences from the transcript of the Rust that are left, by reading both sources
+and not by a theorem: prime sampling; the digest of the reduction transcript handed to the ring
+switch; Fp64 sampling; the absorbs that are not messages, for which the headers, the framers and the
+serialisations are parameters; the context sample of the ring switch, unless the sites and the spare
+blocks are those of `Recovery.keySwitchContext`; the framing of the first opening, unless the
+entries are `rustOpeningEntries`. The caps of the searches are the model's. -/
 theorem keySwitchKey_firstUpperSpare_release_exact_lanePads_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
