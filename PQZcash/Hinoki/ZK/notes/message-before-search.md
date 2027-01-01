@@ -154,18 +154,15 @@ the profiles and these other differences are removed too:
   values that the verifier computes in the middle of a chain. A framer can express them, and
   none is written. Not measured as a difference: the strings fall in places that the model
   leaves free. The report of the measurement lists their lengths.
-* **Labels of the domains.** Four of the five chains have another label in the Rust than in
-  `Context.label`: the Rust has `v2` where the model has `v1`, and `Halo2 BitZ reduction v2`
-  where the model has `Halo2 BitZ Akita reduction v1`. The label of the circuit chain is the
-  same. This difference was found by the measurement and is on two captures.
 
 The differences are read from both sources at common `a71b2fe4`, and the round challenge of
 the Pallas gate at `2b8f971e4`. The [note on the layout replay](layout-replay.md) has the
 measurement: the layout of the endpoints is evaluated and aligned with the events of captured
-proofs of KS and JS2, by kinds and lengths. Outside the differences above it found none that
-a comparison of lengths can see: with the order of the Rust and the second decoder, every
-other fixed string and sample of the model has an event of the run of the same kind and
-length, in order. The strings that the model leaves free are not compared, so the list is
-not known to be complete. The order of message
-and search is measured too, as 673 and 885 strings before a search. None of this is a
-theorem.
+proofs of KS and JS2, by kinds and lengths. Outside the differences above it found none that a
+comparison of lengths can see: with the order of the Rust and the second decoder, every other
+fixed string and sample of the model has an event of the run of the same kind and length, in
+order. The strings that the model leaves free are not compared, so the list is not known to be
+complete. The measurement also found a difference that was on no list: four of the five domain
+labels of `Context.label` were older than those of the Rust. The labels are now the Rust's,
+and the checker mode of the measurement compares them exactly. The order of message and search
+is measured too, as 673 and 885 strings before a search. None of this is a theorem.

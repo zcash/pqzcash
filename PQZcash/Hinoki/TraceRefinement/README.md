@@ -139,7 +139,8 @@ kinds and lengths agree and differ ([Check/Layout](Check/Layout.lean)). It compa
 bytes only for the first root and for the context that a chain absorbs. Of the four shapes
 that the script writes, only `pinned` is the layout of a key endpoint of the model; `first`,
 `upper` and `first-upper` are layouts that no key endpoint names yet. It is a report: it
-exits with `0` on any difference, no other mode calls it, and the script does not run it. The
+exits with `0` on any difference of kinds and lengths, and with `1` only if a domain label of
+the run is not the label of the model. No other mode calls it, and the script does not run it. The
 [note on the layout replay](../ZK/notes/layout-replay.md) has the results.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.

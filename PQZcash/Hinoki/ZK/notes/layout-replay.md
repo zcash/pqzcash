@@ -115,8 +115,9 @@ lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper > ks.shape
 The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. In
 that line `fixed` counts the events matched to a fixed token, `by_value` those of them
 matched by their bytes, and `in_places` the events that are not compared. It
-exits with `0` whatever the differences, and with `1` only for a file that it cannot read or
-a shape for another circuit. It is not part of `hinoki-check bundle` and the trace script
+exits with `0` whatever the differences of kinds and lengths. It exits with `1` for a file
+that it cannot read, for a shape for another circuit, and for a domain label of the run that
+is not the label of the model. It is not part of `hinoki-check bundle` and the trace script
 does not call it.
 
 ## Results
@@ -195,28 +196,31 @@ What the matched tokens show:
 | Prime sampling | all four | the run has 26 samples of 8 bytes at events 272 to 299, and an absorbed string of 8 bytes after three of them; the model has 3 samples | 28 samples at events 408 to 437 |
 | Context sample | all four | a sample of 32 bytes ends the ring-switch chain, event 1725; the model has none | event 2103 |
 | Framing of the first opening | all four | the run absorbs two strings, of 13824 and 11424 bytes, events 1861 and 1862; the model has a string of 16 bytes and one or two of 32 for each element | 8192 and 12416 bytes, events 2216 and 2217 |
-| Labels of the domains | all four | four of the five labels differ | the same four |
 
-The first five are on the list of the note. The counts of the first row are the events of
+The five are on the list of the note. The counts of the first row are the events of
 the run alone at `pinned`, less those of prime sampling, the context sample and the two
 strings of the first opening. The instance `upper` removes the second row and nothing else.
 The instance `first` removes the first row; it also has the first opening with salts, as the
 table-model endpoints in that order have it, so its shape has three repeated tokens there
 where `pinned` has two, and the tokens of the model alone go from 2 to 3.
 
-**The labels are a difference that was not on the list.** The model's `Context.label`
-([Blake2s](../Blake2s.lean)) has `Halo2 BEEP witness binding v1`,
-`Halo2 BitZ Akita reduction v1`, `Halo2 BitZ ring switch v1` and `Halo2 BEEP opening v1`. The
-captures have `Halo2 BEEP witness binding v2`, `Halo2 BitZ reduction v2`,
-`Halo2 BitZ ring switch v2` and `Halo2 BEEP opening v2`, and so does the Rust source at common
-`a71b2fe4` and `2b8f971e4` (`pcs/mod.rs:35-36`, `pcs/beep/mod.rs:43-44`). The label of the
-circuit chain is the same on both sides. The specification of the trace checker already has
-the labels of the Rust (`TranscriptReplay.bindingDomain`). The theorems use that the labels of
-two contexts differ and that a label is short, so they hold with either set; the hashed bytes
-do not. At this commit the old labels are in four files: `Context.label` in
-[Blake2s](../Blake2s.lean), comments of `Blake2sChains.lean` and `RecoveryFinal.lean` that
-quote them, and the table of the earlier BLAKE3 model, `Hinoki/Blake3.lean`. The change of
-`Context.label` to the labels of the Rust is the next commit after the layout replay.
+**The labels were a difference that was not on the list, and it is removed.** At the first
+measurement the model's `Context.label` ([Blake2s](../Blake2s.lean)) had
+`Halo2 BEEP witness binding v1`, `Halo2 BitZ Akita reduction v1`, `Halo2 BitZ ring switch v1`
+and `Halo2 BEEP opening v1`, and the captures had `Halo2 BEEP witness binding v2`,
+`Halo2 BitZ reduction v2`, `Halo2 BitZ ring switch v2` and `Halo2 BEEP opening v2`, as the Rust
+source at common `a71b2fe4` and `2b8f971e4` has (`pcs/mod.rs:35-36`, `pcs/beep/mod.rs:43-44`).
+`Context.label` now has the labels of the Rust. The theorems read a label through two facts
+alone, that the labels of two contexts differ and that a label is short, and both are proved
+again for the new strings; no count and no bound changes. The labels are compared as
+strings, not by length: `Layout.labelDifferences` compares the label of every transcript of a
+run with the label of the model for that chain, and `hinoki-check layout` fails if one
+differs. On the four captures all eleven start-domain events have the label of the model, and
+a shape with the old labels is rejected. Two of the labels are also equal, by a theorem, to
+the constants with which the trace checker replays a capture (`label_witnessBinding`,
+`label_fp64Reduction`); the trace specification has no named constant for the other three.
+The earlier BLAKE3 model (`Hinoki/Blake3.lean`) keeps a table of its own with the earlier
+labels and is not compared with the Rust.
 
 ### What the comparison cannot see
 

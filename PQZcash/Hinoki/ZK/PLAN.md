@@ -498,10 +498,11 @@ exhaustion bounds in the table above are at these geometries.
   are not compared. The remaining 24 and 26 events of the run are samples of the loop of prime
   sampling beyond the three of the model, and the context sample, which the model does not
   have. The string in the role of the context of the opening is found by the bytes of that
-  sample, so there only its place agrees. The labels of four of the five domains differ, which
-  no list had. The digest handed to the ring switch and the absorbs that are not messages are
-  among the strings that are not compared. Agreement on four captures is not
-  `MatchesPublication`. [Note](notes/layout-replay.md)
+  sample, so there only its place agrees. Four of the five domain labels of the model were
+  older than the Rust's, which no list had; `Context.label` now has the labels of the Rust,
+  and the mode fails if a label of a run is not the model's. The digest handed to the ring
+  switch and the absorbs that are not messages are among the strings that are not compared.
+  Agreement on four captures is not `MatchesPublication`. [Note](notes/layout-replay.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production
