@@ -48,9 +48,12 @@ profiles.
   `saplingRecovery_atPoint_keyNumbers` give `KeyNumbers` at the pad addresses of today's keys;
   the facts on the circuit stay assumed, as without the flag. `TablesMiniPoint.tableFacts`
   is an instance of `TableFacts` with the flag, at a miniature.
-* Any numeral of the pull request. The witness words below are those of today's keys; nothing
-  was measured with the change applied.
-* Any game in the random-oracle model, bound or sample count for a profile with the flag.
+* Any numeral of SaplingRecovery with the change applied: its witness words are those of
+  today's key. At the key switch authorization the committed words, the pad addresses and the
+  searches were printed by probes in a scratch copy of the pull request
+  (`PointKeysRom.lean`, `notes/what-if.md`).
+* Any game in the random-oracle model in this file. `PointKeysRom.lean` has the
+  zero-knowledge statement at the key switch authorization; SaplingRecovery has none.
 * The other five keys. With the flag their list is a hybrid: the pull request also checks
   their Pallas products at one point, and `Recovery.schedule` does not.
 -/

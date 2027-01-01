@@ -62,6 +62,7 @@ public import PQZcash.Hinoki.ZK.InterpolatedProducts
 public import PQZcash.Hinoki.ZK.InterpolatedAlone
 public import PQZcash.Hinoki.ZK.PointKeys
 public import PQZcash.Hinoki.ZK.TablesMiniPoint
+public import PQZcash.Hinoki.ZK.PointKeysRom
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
@@ -2649,6 +2650,32 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.rootTable
 assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.gatesHold
 assert_axioms PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.tableFacts
 assert_computable PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.source +choice
+
+-- The hashed layer at the key switch authorization with the flag (`PointKeysRom.lean`):
+-- `keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security` is
+-- `keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`, which is stated
+-- for every profile, at the profile with the flag, with the number `1 / 2 ^ 152` of
+-- `keySwitchKey_firstUpper_profile_rom_chk_finite_security`. No statement of the hashed layer
+-- needed a form for the flag; the numerals are new: `547` samples at `upperCnt`, `286`
+-- searches of the compact proof with the bits `keySwitchKeyPointCompactBits`, `34` of the
+-- circuit transcript. The searches, their bits and their order are those printed by probes
+-- in a scratch copy of the pull request at `3d36b750e` on one honest proof, compared by a
+-- script (`notes/what-if.md`); `547` is evaluated. ASSUMED: what
+-- `keySwitchKey_firstUpper_profile_rom_chk_finite_security` assumes, with `hn` at `547`.
+-- NOT SHOWN: that the record of the two evaluations is what the Rust absorbs (the model
+-- records the pair divided by the weight of the last node; a framer reads the blocks so far
+-- and can multiply it back, and the statement is for every short framer; none is defined);
+-- that the sites are the order of the Rust with the change, as a theorem; completeness, the
+-- release and the publication statements with the flag; any other key.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_upper_nRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointCompactBits_length
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointUpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointUpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_words_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperProfileRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperProfileSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps

@@ -109,7 +109,7 @@ at level 1 the last round of level 1 is the tightest there.
 | `deep₀`, `deep₁` | generic theorems, positions bounds, pad counts | `laterCount`, coin counts, squeezes, work bits, block budgets | layer 2 when a room fails |
 | 16 lanes at level 1 | the generic theorems listed in [`sixteen-lanes.md`](sixteen-lanes.md#3-what-was-already-generic-in-the-number-of-lanes): hiding given the check, `LeafRoom` and its bounds, coverage without block pads, the generic bound in the random-oracle model | `FamilyL` and `CheckRoomL` in place of `Family` and `CheckRoom`, which fix `lanes₁ = 3`. The second tier counts 120 pairs of positions in a block, not 28. The layout has blocks of 256 words (`KeyOpening.fit_of_occupied_block`), the opening has 20 searches in place of 18, and the policy record is `policyLanes 4` with the widths `traceWorkWidthsLanes 4` | exact coverage with block-pad blocks. At the two payments, every per-key game and the profile, and a replay and a prover model with their layer of temporary products. KSV has the games, the profile and the release theorem (`KeySwitchValidity/`): nothing became open there that is not open at JS2 |
 | Layers of temporary products before the opening | the masking argument and the opening layer: `StepList.opening_successOnly_checked_hvzk_capstone` (`StepListKeyOpening.lean`) takes any step list, and `Temporary.schedule` (`TemporaryProducts.lean`) is the list with `k` layers | the committed words, 51 more for a layer of 22 rounds, and through them `F` and the schedule; the coordinates of the batch challenge, `4 (k + 1)` | `Schedule.Honest` for the new list: the final claim through the layers needs a replay and a prover model with layers. Every file written for the Recovery list: the claim chain, the hash layer, the games |
-| Products checked together at one point of an interpolation, in place of one sacrifice each ([common#1474](https://github.com/zakura-core/common/pull/1474)) | the opening layer: hiding given the check and the bound on the check are stated for any committed words and any weights of the claim, and the conditions read the geometry only. The masking lemma of the new message, `Interpolated.stage_hvzk` (`InterpolatedProducts.lean`), and hiding given the check for the step list of the variant under its obligations, `Interpolated.opening_successOnly_checked_hvzk_capstone` (`InterpolatedSteps.lean`) | the committed words, 27 to 31 fewer, and with them `F` at KSO, 1003 to 1002; the samples, 56 to 80 fewer; the searches and their bits; the stop term; the Pallas pad words, 143 → 144 and 153 → 154 | For the product trees, nothing at the interactive layer: `Recovery.schedule` reads the flag `Profile.pointwise` there, and the replay, the claim chain and the table model have the new steps, so the step facts follow from `TableFacts` as before (`PointKeys.lean` states it at the two keys with one Pallas product). Still to redo: the Pallas products of the five keys with twelve, whose list with the flag is a hybrid and not the pull request's; the Pallas rows for them; the hashed games, the decoders and the numerals of every profile ([section below](#products-checked-together-at-one-point-of-an-interpolation)) |
+| Products checked together at one point of an interpolation, in place of one sacrifice each ([common#1474](https://github.com/zakura-core/common/pull/1474)) | the opening layer: hiding given the check and the bound on the check are stated for any committed words and any weights of the claim, and the conditions read the geometry only. The masking lemma of the new message, `Interpolated.stage_hvzk` (`InterpolatedProducts.lean`), and hiding given the check for the step list of the variant under its obligations, `Interpolated.opening_successOnly_checked_hvzk_capstone` (`InterpolatedSteps.lean`) | the committed words, 27 to 31 fewer, and with them `F` at KSO, 1003 to 1002; the samples, 56 to 80 fewer; the searches and their bits; the stop term; the Pallas pad words, 143 → 144 and 153 → 154 | For the product trees, nothing at the interactive layer: `Recovery.schedule` reads the flag `Profile.pointwise` there, and the replay, the claim chain and the table model have the new steps, so the step facts follow from `TableFacts` as before (`PointKeys.lean` states it at the two keys with one Pallas product). At the key switch authorization the hashed zero-knowledge statement is an instance as well (`PointKeysRom.lean`). Still to redo: the Pallas products of the five keys with twelve, whose list with the flag is a hybrid and not the pull request's; the Pallas rows for them; the hashed games and the numerals of the other six profiles, and completeness, release and publication with the flag at all seven ([section below](#products-checked-together-at-one-point-of-an-interpolation)) |
 | Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
 | Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
 | No salts on the second tree | layers 1 and 2. Without block-pad blocks (KS), layer 1 also with the whole folded message, or the columns of the second tree at all positions, in the view (`FoldedHiding.lean`), and the bound on a closed first-tree column given that view (`FoldedLeaf.lean`) | none yet | the whole of layer 3: no game hashes the second tree without salts. With block-pad blocks a new leaf argument is needed as well ([`second-tree-salt.md`](second-tree-salt.md)) |
@@ -281,8 +281,10 @@ coverage. [`exact-coverage.md`](exact-coverage.md) measures it at the present ge
 ## Products checked together at one point of an interpolation
 
 Studied 2027-01-02. The Rust is [common#1474](https://github.com/zakura-core/common/pull/1474) at
-`3d36b750e`, read and not run; source paths are relative to `crates/hinoki/src`. The marks are
-those of [the section above](#changes-already-studied), with READ at that revision. The scratch
+`3d36b750e`, read; it was run at the key switch authorization only, with print probes
+([below](#measured-at-the-pull-request)). Source paths are relative to `crates/hinoki/src`. The
+marks are those of [the section above](#changes-already-studied), with READ at that revision
+and MEASURED for a number that a probe printed. The scratch
 file elaborates at `56d1a472` and is not in the library. The numbers of committed words are the
 measured ones of the seven profiles, so they speak for the keys at common `a71b2fe4` (`main`,
 five commits after the base `82058d492` of the pull request; the sources of the pull request
@@ -415,7 +417,16 @@ not retry.
   widths [EVAL]; the placement `(10, 14, 88)` exists (1,426 copied pads for 1,680 slots) and
   both rooms hold as before, 51 of 80 and 73 of 88 [PROVED in a scratch file]. The hypothesis
   `hblocks` of the KSO theorems, 979 data blocks, is false for the new count.
-* **Layer 3.** The games hash the Recovery step list. None is stated for the new list.
+* **Layer 3.** The games hash the Recovery step list, and their statements are for every
+  profile: the chains, the sites and the bound read the profile through its step list and
+  take the numbers of samples and of searches as hypotheses. At the key switch authorization
+  the statement with the flag is an instance, with the number `1 / 2 ^ 152` of today's
+  (`keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security`, `PointKeysRom.lean`)
+  [PROVED, in the library, on the study branch]. No statement of this layer needed a second
+  form for the flag; the numerals are new. The model records the two evaluations divided by
+  the weight of the last node, and the Rust absorbs the pair itself. The statement is for
+  every short framer, and a framer reads the blocks of the stage so far, so it can multiply
+  the record back; no such framer is written. None is stated at another key.
 
 ### Numerals that move
 
@@ -437,8 +448,11 @@ replacement is a reading]. The searches are [COMPUTED] from `labelSites` and `wo
 | KSV | 115,377 → 115,348 | 463 | 768 → 688 | 751 → 671 | 395 → 379 |
 
 * The data words of KS and SaplingRecovery are proved for the witness words of today's keys
-  (`keySwitchKey_atPoint_dataWords`, `saplingRecovery_atPoint_dataWords`); they are not
-  measured with the change applied.
+  (`keySwitchKey_atPoint_dataWords`, `saplingRecovery_atPoint_dataWords`). At KS the `3,665`,
+  the `286` searches with their bits and the `56` fewer samples are [MEASURED]
+  ([below](#measured-at-the-pull-request)), and `558` and `547` are proved for the step list
+  (`keySwitchKey_atPoint_nRounds`, `keySwitchKey_atPoint_upper_nRounds`). The other rows are
+  not measured with the change applied.
 * The search for `ρ` of the product trees has 7 bits where each `τ` had 2, and the search of
   the batch challenge 6 bits where it had 8: it has `M + 3` coordinates in place of `4M`. No
   search is wider than the 9 bits of trace packing, as before.
@@ -475,12 +489,66 @@ replacement is a reading]. The searches are [COMPUTED] from `labelSites` and `wo
    are generic. So the variant needs either the stack restated for `Interpolated.schedule`,
    or the Recovery list itself made to depend on a flag of the profile, which changes pinned
    definitions. 31 files name a step or a count that changes.
-3. The numerals of the seven profiles, and `KeySwitchOrchard/` at 1,002 blocks.
+3. The numerals of the seven profiles, and `KeySwitchOrchard/` at 1,002 blocks. Done at KS
+   for the zero-knowledge statement (`PointKeysRom.lean`).
 4. The executable specification of the prover and the two captures, which are in the old wire
    format.
 
 This is the size of the change that gave the keys with one product their branch
 ([`key-profiles.md`](key-profiles.md), section 5), on both reductions.
 
-Not examined: soundness of the new check; the Rust was not built or run, so no count above is
-measured with the change applied; the two payments.
+### Measured at the pull request
+
+At the key switch authorization only. The sources of the pull request at `3d36b750e`, and of
+its base `82058d492`, were copied to a scratch folder (`git archive`), and print statements
+were added there: the layouts of the mask words and the policy at key generation, and in a
+proof each search (its kind, its bits, the number of coordinates) and each sample (its
+bytes). No source of the protocol was changed otherwise and nothing was merged. The example
+that records a trace is on `main` after the base and is not in the pull request, so it was
+not used. The run is one test of the crate:
+
+```
+cargo test --offline --release -p zakura-orchard --features recovery-circuit,test-rigidity \
+  --lib --no-run
+<test binary> --exact pq_shielded::key_switch::authorization::tests::proves_each_vector \
+  --test-threads 1 --nocapture
+```
+
+The numbers of a proof are those of the prover of the first vector. The head was run three
+times.
+
+| | Base `82058d492` | Head `3d36b750e` | In the model with the flag |
+| --- | --- | --- | --- |
+| Committed words (`data_words` of the policy) | 3,692 | 3,665 | `keySwitchKey_atPoint_dataWords` |
+| Witness words | 2,941 | 2,941 | the same |
+| Mask words of the product trees; checks | 540; 60 | 513; 18 | `Profile.gkrWords`; `M + 3` |
+| Mask words of the binary gates; checks | 41; 4 | 41; 4 | not touched |
+| Mask words of the claim, with the two of each of 20 rounds | 621 | 594 | 594 |
+| Pad addresses, 31 Pallas pad words, one Pallas product | | the same | `keySwitchKeyAddresses` |
+| Policy but for the data words | | the same | the geometry |
+| Searches of the compact proof | 300: 295 of 2 bits, then 4, 5, 6, 8, 9 | 286: 280 of 2 bits, then 4, 5, 6, 6, 7, 9 | `keySwitchKeyPointCompactBits` |
+| Searches of the circuit transcript; of the opening | 34; 18 | 34; 18 | 34; the opening is not touched |
+| Samples of 16 bytes in the product trees | | 56 fewer | `614 → 558`, `603 → 547` |
+
+All rows are [MEASURED] in the two middle columns. Between base and head the events before
+the opening differ in one place: 15 searches of 2 bits with one sample each and a search of
+8 bits with 60 samples become a search of 7 bits with one sample and a search of 6 bits with
+18 samples. The site lists of the model without and with the flag
+(`keySwitchKeyUpperSites`, `keySwitchKeyPointUpperSites`) differ in the same place by the
+same events [COMPUTED, by a script on the printed lists].
+
+The order: the 320 searches before the opening, with their kinds and bits, are those of
+`keySwitchKeyPointUpperSites` in order, and the numbers of samples of 16 bytes between two
+searches agree in 319 of the 321 gaps. The Rust has two more before the first search and two
+more after the last, as at the base, where the same comparison gives 334 searches in order
+and the same two gaps [COMPUTED, by a script, on one proof; no theorem states it].
+
+Not measured: the numbers `558` and `547` themselves, since the Rust draws samples that are
+not steps of the list (those four, a sample of 32 bytes before each search of the circuit
+transcript, and samples of 8 bytes whose number varies between runs); the number of samples
+of the opening, which varies by one between runs; SaplingRecovery and the other five keys;
+the proof size (the fixtures of the test are proofs of different sizes for reasons that are
+not the change alone).
+
+Not examined: soundness of the new check; the two payments; any key but the key switch
+authorization with the change applied.
