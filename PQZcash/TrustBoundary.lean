@@ -59,6 +59,7 @@ public import PQZcash.Hinoki.ZK.GoodProbLevelRecovery
 public import PQZcash.Hinoki.ZK.JointView
 public import PQZcash.Hinoki.ZK.Mask
 public import PQZcash.Hinoki.ZK.InterpolatedProducts
+public import PQZcash.Hinoki.ZK.InterpolatedAlone
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
@@ -2490,6 +2491,9 @@ assert_axioms PQZcash.Hinoki.ZK.Interpolated.pointRule_eq_none_iff
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_last_ne_zero_of_pointRule
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_mul_normal_add
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.announce_eq_smul_normal
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.below_productCheck
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.below_evalForm
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.below_evalChecks
 assert_computable PQZcash.Hinoki.ZK.Interpolated.productCheck
 assert_computable PQZcash.Hinoki.ZK.Interpolated.pointRule
 
@@ -2499,7 +2503,7 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.pointRule
 -- theorem of the opening at this list. ASSUMED there: `Obligations` (the deterministic facts
 -- of an honest prover, which include the final claim), `hunit`, `hall`, `hfit`; `Degenerate`
 -- shows that they hold together for a model that sends zeros. NOT SHOWN HERE: the
--- obligations for a model of a prover of the variant; any game in the random-oracle model,
+-- obligations for a model of a prover of this list; any game in the random-oracle model,
 -- bound, profile or opening of a key for this list; that the list is the order of the Rust.
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.sent_point
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.sent_evaluations
@@ -2514,6 +2518,29 @@ assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.obligations
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.query_unit
 assert_computable PQZcash.Hinoki.ZK.Interpolated.kind
 assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
+
+-- The new steps as a protocol by themselves (`InterpolatedAlone.lean`): `n` masked pairs of
+-- factors, the point, the two evaluations and the batch weights, over the binary field, with
+-- a prover whose committed words are the pads and the product values and a verifier whose
+-- final claim batches the product checks and the three forms at the point. `Alone.honest`
+-- proves `Schedule.Honest` for them, for distinct nodes, so `Alone.simulated` has no
+-- hypothesis about the prover. NOT SHOWN HERE: anything about Hinoki's prover (the required
+-- claim of each product is a public constant in this list); the Pallas side; an opening;
+-- soundness; a relation between this list and `Interpolated.schedule`.
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_eq_add_linear
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.reach_satisfies
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.words_left
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.words_right
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.words_product
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.filterMap_map_none
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.filterMap_map_some
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.sent_mask
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.reach_kids
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.claim_of_lists
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.honest
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Alone.simulated
+assert_computable PQZcash.Hinoki.ZK.Interpolated.Alone.kind
+assert_computable PQZcash.Hinoki.ZK.Interpolated.Alone.schedule
 
 -- Bounded integers masked by XOR (`Xor.lean`).
 assert_axioms PQZcash.Hinoki.ZK.Xor.stage_hvzk

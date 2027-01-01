@@ -374,8 +374,14 @@ not retry.
   `announce_eq_smul_normal`). The theorem at this list is
   `Interpolated.opening_successOnly_checked_hvzk_capstone` [PROVED, in the library]. Its
   hypotheses are those of the list with temporary products: the obligations of an honest
-  prover on the new list, which are proved for no model of a prover of the variant, and the
+  prover on the new list, which are proved for no model of a prover of that list, and the
   unit word of the query, which trace packing gives and the change does not touch.
+  For the new steps by themselves the obligations are proved: `InterpolatedAlone.lean` has `n`
+  masked pairs of factors with public products, the point, the two evaluations and the batch
+  weights, a prover that commits the `4n + 3` words and a verifier whose claim batches the
+  `n` product checks and the three forms, and `Interpolated.Alone.honest` proves
+  `Schedule.Honest` for them, so `Interpolated.Alone.simulated` assumes nothing about the
+  prover [PROVED, in the library]. It is over the binary field and is not a prover of Hinoki.
 * **Layer 2.** `CheckFailsRare` is a bound for every weight functional, and `CheckRoom`,
   `CheckRoomL`, `CheckRoomHalf`, `LeafRoom` and `Family` read the geometry. The policy record
   but for the data words is the same at JS2, OrchardRecovery, SaplingRecovery, JS5, KS and KSV
@@ -423,15 +429,18 @@ replacement is a reading]. The searches are [COMPUTED] from `labelSites` and `wo
 ### What a full treatment needs
 
 1. Done without a new kind (`InterpolatedSteps.lean`): the step list for every profile, its
-   simulation and hiding given the check, under the obligations of an honest prover. A
+   simulation and hiding given the check, under the obligations of an honest prover; and the
+   obligations themselves for the new steps alone (`InterpolatedAlone.lean`). A
    constructor of `Schedule.Kind` for a pad scaled by a scalar of the log would put the pair
    itself into the record. It needs a case in about 55 match arms of 11 files and buys no law.
-2. For a prover: the children of a layer and the operands of a product as `mask` steps (the
-   Pallas operands of a key with a product sumcheck already are), the point as `coins`, the
-   two evaluations, and `M + 3` coordinates at `gkrFinish`. Then the replay with the three new
-   forms, the claim chain (`Interpolated.valueAt_products` is its identity), the layout of the
-   mask words and of the Pallas pad words, the Pallas rows without the product sumcheck, the
-   stops, the sites and the decoders. 31 files name a step or a count that changes.
+2. For a prover of the list: the replay with the three new forms, the claim chain
+   (`Interpolated.valueAt_products` is its identity, as in `Alone.claim_of_lists`), the layout
+   of the mask words and of the Pallas pad words, the Pallas rows without the product
+   sumcheck, the stops, the sites and the decoders. These files are written for
+   `Recovery.kind p` and `Recovery.schedule p`, not for a list: only the `StepList` theorems
+   are generic. So the variant needs either the stack restated for `Interpolated.schedule`,
+   or the Recovery list itself made to depend on a flag of the profile, which changes pinned
+   definitions. 31 files name a step or a count that changes.
 3. The numerals of the seven profiles, and `KeySwitchOrchard/` at 1,002 blocks.
 4. The executable specification of the prover and the two captures, which are in the old wire
    format.

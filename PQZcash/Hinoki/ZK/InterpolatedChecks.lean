@@ -37,6 +37,8 @@ it stops, and the clear value that the prover masks. No step list is defined her
   `Interpolated.valueAt_products`.
 * `eval_finishAffine_evalChecks`: batching checks that vanish with the three forms keeps the
   value of the claim, for any batch weights.
+* `below_productCheck`, `below_evalChecks`: the forms name only the words of the factors and of
+  the product values.
 * `pointRule_eq_none_iff` and `weight_last_ne_zero_of_pointRule`: past the point, the point is
   no node and the weight of the last node is not zero.
 * `announce_eq_smul_normal`: the message of `Interpolated.stage`, which is the pair of
@@ -172,6 +174,46 @@ theorem eval_finishAffine_evalChecks (mask : ℕ → K) (claim : Affine K)
   · exact eval_evalChecks mask hy a b ρ ha hb hc c h
 
 end Forms
+
+/-! ## The words that the forms name -/
+
+section Below
+
+variable {K : Type} [Field K] [DecidableEq K] {N : ℕ}
+
+omit [DecidableEq K] in
+/-- The check of a product names its three words and the words of the required claim. -/
+theorem below_productCheck {a b c : ℕ} (ha : a < N) (hb : b < N) (hc : c < N)
+    (left right : Affine K) {required : Affine K} (hreq : required.Below N) :
+    (productCheck a b c left right required).Below N := by
+  refine Affine.Below.addScaled (fun x hx => ?_) hreq 1
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl <;> assumption
+
+omit [DecidableEq K] in
+/-- The form of an evaluation names the `m` words from `start`. -/
+theorem below_evalForm {m start : ℕ} (h : start + m ≤ N) (x : Fin m → K) (ρ u : K) :
+    (evalForm start x ρ u).Below N := by
+  intro t ht
+  simp only [evalForm, List.mem_map] at ht
+  obtain ⟨j, -, rfl⟩ := ht
+  have := j.2
+  change start + (j : ℕ) < N
+  omega
+
+omit [DecidableEq K] in
+/-- The three forms name the words of the factors and of the product values. -/
+theorem below_evalChecks {n aStart bStart cStart : ℕ} (ha : aStart + (n + 1) ≤ N)
+    (hb : bStart + (n + 1) ≤ N) (hc : cStart + (2 * n + 1) ≤ N) (y : Fin (2 * n + 1) → K)
+    (ρ u v : K) : ∀ c ∈ evalChecks aStart bStart cStart y ρ u v, c.Below N := by
+  intro c hmem
+  simp only [evalChecks, List.mem_cons, List.not_mem_nil, or_false] at hmem
+  rcases hmem with rfl | rfl | rfl
+  · exact below_evalForm ha _ _ _
+  · exact below_evalForm hb _ _ _
+  · exact below_evalForm hc _ _ _
+
+end Below
 
 /-! ## The point -/
 

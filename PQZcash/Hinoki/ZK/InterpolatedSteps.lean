@@ -79,7 +79,9 @@ draws themselves, which `ProverModel.data` can read.
   zeros. For the Recovery list, `StepFacts` gives the obligations from facts about single
   steps, and the designed prover of `RecoveryBase.lean` and the files after it proves those.
   Their counterparts for this list need a replay with the new forms and its claim chain.
-  `InterpolatedChecks.lean` has the identities that such a chain would use at the new steps.
+  `InterpolatedChecks.lean` has the identities that such a chain would use at the new steps,
+  and `InterpolatedAlone.lean` proves the obligations for a prover and a verifier of the new
+  steps by themselves, with public products. That is not a prover of this list.
 * **Nothing about the hash layer.** No game in the random-oracle model, no bound, no profile
   and no opening of a key is stated for this list. The theorems with the opening are about the
   model: they say nothing about the probability that an attempt fails, or about a view that
