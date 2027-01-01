@@ -836,16 +836,17 @@ theorem labels_before_root {X r : List Label}
     · exact early_pallasSteps p _ hl
     · exact early_bridgeSteps p _ hl
   have hZ : Label.coordinateQuotients ∉ ((List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++
-      (Label.gkrFinish :: ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
+      (treeClose p ++ ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
         (Label.gateClaim :: ((List.range p.productLog).map Label.gateRound ++
           (Label.gateChildren :: Label.gateEta :: Label.gateFinish :: Label.bindingSeed ::
             Label.batchBeta :: ((List.range p.logBits).map Label.openingRound ++
               [Label.trace]))))))) := by
     intro hmem
-    simp only [layerSteps, List.mem_append, List.mem_flatMap, List.mem_cons, List.mem_map,
-      List.mem_range, List.not_mem_nil, reduceCtorEq, and_false, exists_false, or_false,
-      false_or] at hmem
-    split at hmem <;> simp at hmem
+    cases hpt : p.pointTrees <;>
+      simp only [layerSteps, treeClose, hpt, List.mem_append, List.mem_flatMap, List.mem_cons,
+        List.mem_map, List.mem_range, List.not_mem_nil, reduceCtorEq, and_false, exists_false,
+        or_false, false_or, Bool.false_eq_true, ↓reduceIte] at hmem <;>
+      split at hmem <;> simp at hmem
   exact ((List.append_cons_inj_of_notMem hX hZ).mp (htail.symm.trans h.symm)).1.symm
 
 /-- A log whose last three records are those of rows 14 to 16 has the masked folds of row 14,
@@ -988,8 +989,7 @@ Pallas reduction, rows 2 to 5, 8 and 9 of `notes/schedule.md`. -/
 def PallasMessage : Label → Prop
   | .pallasLinear | .pallasRound _ | .terminalFactor _ _ | .productOperands _ _ | .batchRound _
   | .batchTerminal
-  | .productPair _ _ | .pallasPoint | .pallasEvals
-  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
+  | .productPair _ _ | .pallasPoint | .pallasEvals => True
   | _ => False
 
 section Assumed

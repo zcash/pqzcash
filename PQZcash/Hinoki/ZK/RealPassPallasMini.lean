@@ -89,7 +89,7 @@ theorem pm_romFailProb_add_le_one (x : Unit) :
       (fun _ _ => rfl) (fun _ => rfl) nvZ_ne) ?_
     fun _ h pub => pm_good_prob_ge basis g dual rho _ h pub
   rw [← pm_sacrifice_count]
-  exact recovery_tapeContinues_prob_ge (P := 𝒫) ℰ Why
+  exact recovery_tapeContinues_prob_ge (P := 𝒫) ℰ Why rfl
     (rustDecoder_pallas_ne_zero pmReading (fun _ => 0) Novel.beta128 8 1 1 4 4
       nv_queries_le nv_queries_le PallasRunMini.profile)
     (rustDecoder_f128_ne_zero pmReading (fun _ => 0) Novel.beta128 8 1 1 4 4

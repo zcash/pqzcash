@@ -25,6 +25,7 @@ public import PQZcash.Hinoki.ZK.JointView
 public import PQZcash.Hinoki.ZK.Mask
 public import PQZcash.Hinoki.ZK.InterpolatedProducts
 public import PQZcash.Hinoki.ZK.InterpolatedAlone
+public import PQZcash.Hinoki.ZK.PointKeys
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel

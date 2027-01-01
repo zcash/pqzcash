@@ -26,8 +26,10 @@ committed bits.
 * `Inv p σ pads s c`: the invariant. On every `mask` with `Compat`, each form of the verifier's
   state `s` has the value of the clear state `c`, every recorded check of a sacrificed product
   vanishes, and the two targets of the opening sumcheck differ by the inherited mask claim.
-* `StepOk`: what `Inv` asks of a record. Only the children of a layer and the terminals of the
-  binary gates ask something: the two clear values multiply to the clear claim.
+* `StepOk`: what `Inv` asks of a record. The children of a layer and the terminals of the
+  binary gates ask that the two clear values multiply to the clear claim. When the layers are
+  checked at one point (`Profile.pointTrees`), the two evaluations ask that the point is no
+  node and that each is `Interpolated.normal` of the factors drawn plus its pad.
 
 ## What is proved
 
@@ -73,9 +75,11 @@ structure Count where
   fβ : ℕ
   /-- Occurrences of `trace`. -/
   tr : ℕ
+  /-- Pairs of factors drawn for the layers of the product trees checked at one point. -/
+  kw : ℕ
 
 /-- Nothing done. -/
-def Count.zero : Count := ⟨0, 0, 0, 0, 0, 0, 0, 0⟩
+def Count.zero : Count := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The count after one more step. -/
 def Count.bump (σ : Count) : Label → Count
@@ -89,6 +93,9 @@ def Count.bump (σ : Count) : Label → Count
   | .batchBeta => { σ with fβ := σ.fβ + 1 }
   | .openingRound _ => { σ with ow := σ.ow + 1 }
   | .trace => { σ with tr := σ.tr + 1 }
+  | .gkrKids _ => { σ with kw := σ.kw + 1 }
+  | .gkrEvals => { σ with kw := σ.kw + 1 }
+  | .gkrFinishPoint => { σ with fa := σ.fa + 1 }
   | _ => σ
 
 /-- The count after the steps `ls`. -/
@@ -129,11 +136,16 @@ tree has room for its two words. The triples of layer `e` come after those of `e
 words of the binary gates start after none and its triples after the claim word and the round
 words. The batch comes after both reductions and before the opening rounds, and trace packing
 after every mask word. A step of rows 1 to 17 of `notes/schedule.md` comes before the end of the
-product trees. -/
+product trees. When the layers are checked at one point (`Profile.pointTrees`), the masked
+children of layer `e` come after those of `e` layers and the two evaluations after those of all
+layers. The children with a sacrifice occur only without that flag. -/
 def Ok (p : Profile) (σ : Count) : Label → Prop
   | .coordinateQuotients => σ.rw = 0 ∧ σ.gw = 0 ∧ σ.fa = 0
   | .gkrRound _ _ => σ.gw = 0 ∧ σ.rw + 2 ≤ p.gkrRoundWords ∧ σ.fa = 0
-  | .gkrChildren e => σ.tw = 6 * e ∧ e ≤ p.rowsLog ∧ σ.fa = 0
+  | .gkrChildren e => σ.tw = 6 * e ∧ e ≤ p.rowsLog ∧ σ.fa = 0 ∧ p.pointTrees = false
+  | .gkrKids e => σ.kw = e ∧ e ≤ p.rowsLog ∧ σ.fa = 0 ∧ p.pointTrees = true
+  | .gkrEvals => σ.kw = p.rowsLog + 1 ∧ σ.fa = 0 ∧ p.pointTrees = true
+  | .gkrFinishPoint => σ.fβ = 0
   | .gkrJoin _ => σ.fa = 0
   | .gkrFinish => σ.fβ = 0
   | .gateBatch => True
@@ -145,8 +157,10 @@ def Ok (p : Profile) (σ : Count) : Label → Prop
   | .bindingSeed => True
   | .batchBeta => 0 < σ.fa ∧ 0 < σ.fb ∧ σ.ow = 0
   | .openingRound _ => 0 < σ.fβ ∧ σ.ow < p.logBits
-  | .trace => σ.rw = p.gkrRoundWords ∧ σ.tw = 6 * (p.rowsLog + 1) ∧ σ.gw = p.gateWords ∧
-      σ.ow = p.logBits ∧ 0 < σ.fa ∧ 0 < σ.fβ ∧ σ.tr = 0
+  | .trace => σ.rw = p.gkrRoundWords ∧
+      σ.tw = (if p.pointTrees then 0 else 6 * (p.rowsLog + 1)) ∧ σ.gw = p.gateWords ∧
+      σ.ow = p.logBits ∧ 0 < σ.fa ∧ 0 < σ.fβ ∧ σ.tr = 0 ∧
+      σ.kw = if p.pointTrees then p.rowsLog + 2 else 0
   | _ => σ.fa = 0
 
 /-- Every step of the list `ls`, run from the count `σ`, has what `Ok` asks. -/
@@ -275,33 +289,49 @@ theorem sched_openingRounds (p : Profile) (m : ℕ) (σ : Count) (hβ : 0 < σ.f
     rw [List.range_succ, List.map_append, sched_append, List.foldl_append, h2]
     exact ⟨⟨h1, ⟨hβ, by change σ.ow + m < _; omega⟩, trivial⟩, rfl⟩
 
+/-- The count after `n` layers of the product trees: the round words, and six triple words for
+each layer or, when the layers are checked at one point, one pair of factors for each. -/
+def layerCount (p : Profile) (n : ℕ) : Count :=
+  ⟨p.roundBase n, if p.pointTrees then 0 else 6 * n, 0, 0, 0, 0, 0, 0,
+    if p.pointTrees then n else 0⟩
+
 /-- The first `n` layers of the product trees are in order from the empty count, and draw the
-round words of `n` layers and `n` triples. -/
+round words of `n` layers and the words of their children. -/
 theorem sched_layers (p : Profile) (n : ℕ) (hn : n ≤ p.rowsLog + 1) :
     Sched p Count.zero ((List.range n).flatMap (layerSteps p)) ∧
-      ((List.range n).flatMap (layerSteps p)).foldl Count.bump Count.zero =
-        (⟨p.roundBase n, 6 * n, 0, 0, 0, 0, 0, 0⟩ : Count) := by
+      ((List.range n).flatMap (layerSteps p)).foldl Count.bump Count.zero = layerCount p n := by
   induction n with
-  | zero => exact ⟨trivial, rfl⟩
+  | zero => exact ⟨trivial, by simp [layerCount, Count.zero, Profile.roundBase]⟩
   | succ n ih =>
     obtain ⟨h1, h2⟩ := ih (by omega)
     have hb : p.roundBase n + 2 * (p.columnsLog + 2 + n) ≤ p.gkrRoundWords := by
       rw [← p.roundBase_succ, p.gkrRoundWords_eq]
       exact p.roundBase_mono hn
-    obtain ⟨h3, h4⟩ := sched_gkrRounds p n (p.columnsLog + 2 + n)
-      (⟨p.roundBase n, 6 * n, 0, 0, 0, 0, 0, 0⟩ : Count) rfl rfl hb
+    obtain ⟨h3, h4⟩ := sched_gkrRounds p n (p.columnsLog + 2 + n) (layerCount p n) rfl rfl hb
     rw [List.range_succ, List.flatMap_append, sched_append, List.foldl_append, h2,
       List.flatMap_singleton, layerSteps, sched_append, List.foldl_append, h4]
-    refine ⟨⟨h1, h3, ⟨rfl, by omega, rfl⟩, rfl, trivial⟩, ?_⟩
-    rw [p.roundBase_succ]
-    rfl
+    refine ⟨⟨h1, h3, ?_⟩, ?_⟩
+    · cases hpt : p.pointTrees
+      · exact ⟨⟨by simp [layerCount, hpt], by omega, rfl, hpt⟩, rfl, trivial⟩
+      · exact ⟨⟨by simp [layerCount, hpt], by omega, rfl, hpt⟩, rfl, trivial⟩
+    · cases hpt : p.pointTrees <;>
+        simp [layerCount, hpt, Count.bump, p.roundBase_succ, Nat.mul_add]
+
+/-- The steps that close the product trees are in order after the layers. -/
+theorem sched_treeClose (p : Profile) :
+    Sched p (layerCount p (p.rowsLog + 1)) (treeClose p) ∧
+      (treeClose p).foldl Count.bump (layerCount p (p.rowsLog + 1)) =
+        (⟨p.gkrRoundWords, if p.pointTrees then 0 else 6 * (p.rowsLog + 1), 0, 0, 1, 0, 0, 0,
+          if p.pointTrees then p.rowsLog + 2 else 0⟩ : Count) := by
+  cases hpt : p.pointTrees <;>
+    simp [treeClose, hpt, Sched, Ok, layerCount, Count.bump, p.gkrRoundWords_eq]
 
 /-- The schedule from the root point of the product trees on. -/
 theorem schedule_eq_tail (p : Profile) :
     schedule p = (Label.slack :: (pallasSteps p ++ bridgeSteps p ++
         [Label.folds, Label.pallasQuotient, Label.fingerprintQuotients])) ++
       (Label.coordinateQuotients :: ((List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++
-        (Label.gkrFinish :: ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
+        (treeClose p ++ ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
           (Label.gateClaim :: ((List.range p.productLog).map Label.gateRound ++
             (Label.gateChildren :: Label.gateEta :: Label.gateFinish :: Label.bindingSeed ::
               Label.batchBeta :: ((List.range p.logBits).map Label.openingRound ++
@@ -324,12 +354,15 @@ theorem sched_schedule (p : Profile) : Sched p Count.zero (schedule p) := by
     · trivial
   obtain ⟨e1, e2⟩ := sched_early p Count.zero rfl _ hearly
   obtain ⟨l1, l2⟩ := sched_layers p (p.rowsLog + 1) (Nat.le_refl _)
+  obtain ⟨c1, c2⟩ := sched_treeClose p
   obtain ⟨g1, g2⟩ := sched_gateRounds p p.productLog
-    (⟨p.roundBase (p.rowsLog + 1), 6 * (p.rowsLog + 1), 1, 0, 1, 0, 0, 0⟩ : Count) Nat.one_pos rfl
+    (⟨p.gkrRoundWords, if p.pointTrees then 0 else 6 * (p.rowsLog + 1), 1, 0, 1, 0, 0, 0,
+      if p.pointTrees then p.rowsLog + 2 else 0⟩ : Count) Nat.one_pos rfl
     (Nat.le_refl _)
   obtain ⟨o1, o2⟩ := sched_openingRounds p p.logBits
-    (⟨p.roundBase (p.rowsLog + 1), 6 * (p.rowsLog + 1), 1 + 2 * p.productLog + 6, 0, 1, 1, 1, 0⟩ :
-      Count)
+    (⟨p.gkrRoundWords, if p.pointTrees then 0 else 6 * (p.rowsLog + 1),
+      1 + 2 * p.productLog + 6, 0, 1, 1, 1, 0,
+      if p.pointTrees then p.rowsLog + 2 else 0⟩ : Count)
     Nat.one_pos (Nat.le_of_eq (Nat.zero_add _))
   have hbatch : ∀ σ : Count, Sched p σ (if 0 < p.gateLog then [Label.gateBatch] else []) ∧
       (if 0 < p.gateLog then [Label.gateBatch] else []).foldl Count.bump σ = σ := by
@@ -337,12 +370,13 @@ theorem sched_schedule (p : Profile) : Sched p Count.zero (schedule p) := by
     split <;> exact ⟨by simp [Sched, Ok], rfl⟩
   rw [schedule_eq_tail]
   refine Sched.append_of e1 e2 ⟨⟨rfl, rfl, rfl⟩, ?_⟩
-  refine Sched.append_of l1 l2 ⟨rfl, ?_⟩
+  refine Sched.append_of l1 l2 ?_
+  refine Sched.append_of c1 c2 ?_
   refine Sched.append_of (hbatch _).1 (hbatch _).2 ⟨⟨rfl, rfl⟩, ?_⟩
   refine Sched.append_of g1 g2
     ⟨⟨rfl, rfl⟩, trivial, trivial, trivial, ⟨Nat.one_pos, Nat.one_pos, rfl⟩, ?_⟩
   exact Sched.append_of o1 o2
-    ⟨⟨rfl, rfl, rfl, Nat.zero_add _, Nat.one_pos, Nat.one_pos, rfl⟩, trivial⟩
+    ⟨⟨rfl, rfl, rfl, Nat.zero_add _, Nat.one_pos, Nat.one_pos, rfl, rfl⟩, trivial⟩
 
 /-! ## Entries of a list that grows at its end -/
 
@@ -393,11 +427,14 @@ structure CState where
 def CState.init : CState :=
   ⟨0, 0, (0, 0), 0, 0, 0⟩
 
-/-- The two pads of a round, from its draw. Zero for a draw of another step. -/
+/-- The two pads of a round, of the masked children of a layer or of the two evaluations, from
+its draw. Zero for a draw of another step. -/
 def padPair : PadEv (sorts Fp Fq2) (kind p) → Fin 2 → F128
   | ⟨.gkrRound _ _, u⟩ => u
   | ⟨.gateRound _, u⟩ => u
   | ⟨.openingRound _, u⟩ => u
+  | ⟨.gkrKids _, u⟩ => u
+  | ⟨.gkrEvals, u⟩ => u
   | _ => 0
 
 /-- The pad of the initial claim of the binary gates, from its draw. -/
@@ -449,6 +486,8 @@ def cstep (P : Compiled p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pins)
       { c with
         target := Mask.binaryUpdate (rec.2 0) c.target (rec.1 0 + padPair pe 0)
           (rec.1 1 + padPair pe 1) }
+  | ⟨.gkrKids _, rec⟩ => { c with kids := (rec.1 0 + padPair pe 0, rec.1 1 + padPair pe 1) }
+  | ⟨.gkrFinishPoint, _⟩ => { c with arith := c.claim + P.leafConst ctx s.seen }
   | _ => c
 
 /-- One record and its draw: the verifier's state and the clear state after them. -/
@@ -523,25 +562,52 @@ theorem vfold_seen (P : Compiled p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pins)
 `maskWordsOf` holds the words drawn so far, at the offset that the region has in the complete
 layout (`transcript_masks.rs:18-61`, `pcs/mod.rs:198-232`). The round words of the product trees
 start at `0`, their triples at `gkrRoundWords`, the words of the binary gates and of the opening
-rounds at `gkrWords`. Words not yet drawn are free. -/
+rounds at `gkrWords`. Words not yet drawn are free.
+
+The last two parts are for layers checked at one point (`treeMaskWords`), where the words are
+not in the order of the draws. Pair `k` of the factors drawn is at the words `aStart + k` and
+`bStart + k`, and the word `cStart + k` is its product. Once all `rowsLog + 2` pairs are drawn,
+every word of the product region is the value `kidProducts` at its node. Without that flag no
+pair is drawn, and with it no triple. -/
 def Compat (p : Profile) (pads : List (PadEv (sorts Fp Fq2) (kind p))) (mask : ℕ → F128) : Prop :=
   (∀ k, k < (pads.flatMap roundWords).length → mask k = (pads.flatMap roundWords).getD k 0) ∧
     (∀ k, k < (pads.flatMap gkrTripleWords).length →
       mask (p.gkrRoundWords + k) = (pads.flatMap gkrTripleWords).getD k 0) ∧
-    ∀ k, k < (pads.flatMap tailWords).length →
-      mask (p.gkrWords + k) = (pads.flatMap tailWords).getD k 0
+    (∀ k, k < (pads.flatMap tailWords).length →
+      mask (p.gkrWords + k) = (pads.flatMap tailWords).getD k 0) ∧
+    (∀ k, k < (pads.flatMap kidPairs).length →
+      mask (p.aStart + k) = (kidWord pads k).1 ∧ mask (p.bStart + k) = (kidWord pads k).2 ∧
+        mask (p.cStart + k) = (kidWord pads k).1 * (kidWord pads k).2) ∧
+    (p.rowsLog + 2 ≤ (pads.flatMap kidPairs).length →
+      ∀ j : Fin (2 * (p.rowsLog + 1) + 1), mask (p.cStart + (j : ℕ)) = kidProducts pads j)
 
 variable {pads : List (PadEv (sorts Fp Fq2) (kind p))} {pe : PadEv (sorts Fp Fq2) (kind p)}
   {mask : ℕ → F128}
 
+/-- A pair of factors of the earlier draws is a pair of the draws. -/
+theorem kidWord_concat_lt {i : ℕ} (hi : i < (pads.flatMap kidPairs).length) :
+    kidWord (pads ++ [pe]) i = kidWord pads i := by
+  rw [kidWord, kidWord, flatMap_concat, getD_append_lt _ _ _ hi]
+
+/-- The pairs of factors of the last draw follow those of the earlier draws. -/
+theorem kidWord_concat_add (j : ℕ) :
+    kidWord (pads ++ [pe]) ((pads.flatMap kidPairs).length + j) = (kidPairs pe).getD j (0, 0) := by
+  rw [kidWord, flatMap_concat, getD_append_add]
+
 /-- Words that agree with the draws agree with the earlier draws. -/
 theorem Compat.of_concat (h : Compat p (pads ++ [pe]) mask) : Compat p pads mask := by
-  obtain ⟨h1, h2, h3⟩ := h
-  simp only [flatMap_concat, List.length_append] at h1 h2 h3
-  refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk => ?_⟩
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  simp only [flatMap_concat, List.length_append] at h1 h2 h3 h4 h5
+  refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk => ?_, fun k hk => ?_, fun hk j => ?_⟩
   · rw [h1 k (by omega), getD_append_lt _ _ _ hk]
   · rw [h2 k (by omega), getD_append_lt _ _ _ hk]
   · rw [h3 k (by omega), getD_append_lt _ _ _ hk]
+  · rw [← kidWord_concat_lt (pe := pe) hk]
+    exact h4 k (by omega)
+  · rw [h5 (by omega) j, kidProducts, kidProducts]
+    have hw : ∀ i : Fin (p.rowsLog + 1 + 1), kidWord (pads ++ [pe]) i = kidWord pads i :=
+      fun i => kidWord_concat_lt (by have := i.2; omega)
+    simp only [hw]
 
 /-- The round words of the last draw follow those of the earlier draws. -/
 theorem Compat.round_new (h : Compat p (pads ++ [pe]) mask) (j : ℕ)
@@ -564,9 +630,21 @@ theorem Compat.triple_new (h : Compat p (pads ++ [pe]) mask) (j : ℕ)
 theorem Compat.tail_new (h : Compat p (pads ++ [pe]) mask) (j : ℕ)
     (hj : j < (tailWords pe).length) :
     mask (p.gkrWords + ((pads.flatMap tailWords).length + j)) = (tailWords pe).getD j 0 := by
-  have := h.2.2 ((pads.flatMap tailWords).length + j)
+  have := h.2.2.1 ((pads.flatMap tailWords).length + j)
     (by rw [flatMap_concat, List.length_append]; omega)
   rw [this, flatMap_concat, getD_append_add]
+
+/-- The words of a pair of factors of the last draw, and the word of their product. -/
+theorem Compat.kid_new (h : Compat p (pads ++ [pe]) mask) (j : ℕ)
+    (hj : j < (kidPairs pe).length) :
+    mask (p.aStart + ((pads.flatMap kidPairs).length + j)) = ((kidPairs pe).getD j (0, 0)).1 ∧
+      mask (p.bStart + ((pads.flatMap kidPairs).length + j)) =
+        ((kidPairs pe).getD j (0, 0)).2 ∧
+      mask (p.cStart + ((pads.flatMap kidPairs).length + j)) =
+        ((kidPairs pe).getD j (0, 0)).1 * ((kidPairs pe).getD j (0, 0)).2 := by
+  have := h.2.2.2.1 ((pads.flatMap kidPairs).length + j)
+    (by rw [flatMap_concat, List.length_append]; omega)
+  rwa [kidWord_concat_add] at this
 
 end Clear
 
@@ -583,15 +661,27 @@ section Invariant
 variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq2]
   {Stmt Hd Pins : Type} {p : Profile}
 
-/-- The words of the product trees are the round words and six for each layer. -/
+/-- The words of the product trees are the round words and the words of the products of the
+layers. -/
 theorem Profile.gkrWords_eq (p : Profile) :
-    p.gkrWords = p.gkrRoundWords + 6 * (p.rowsLog + 1) :=
+    p.gkrWords = p.gkrRoundWords + p.treeWords :=
   rfl
 
 /-- The words before those of the opening rounds. -/
 theorem Profile.affineWords_eq (p : Profile) :
-    p.affineWords = p.gkrRoundWords + 6 * (p.rowsLog + 1) + (1 + 2 * p.productLog + 6) :=
+    p.affineWords = p.gkrRoundWords + p.treeWords + (1 + 2 * p.productLog + 6) :=
   rfl
+
+/-- Six words for the triple of each layer. -/
+theorem Profile.treeWords_of_not {p : Profile} (h : p.pointTrees = false) :
+    p.treeWords = 6 * (p.rowsLog + 1) := by
+  simp [Profile.treeWords, h]
+
+/-- The factors of `rowsLog + 2` nodes and the product at `2 * (rowsLog + 1) + 1` nodes, when the
+layers are checked at one point. -/
+theorem Profile.treeWords_of {p : Profile} (h : p.pointTrees = true) :
+    p.treeWords = 4 * (p.rowsLog + 1) + 3 := by
+  simp [Profile.treeWords, h]
 
 /-- The pads of the opening rounds are two words for each round. -/
 theorem openingPads_length (rs : List (OpenRound F128)) :
@@ -642,6 +732,8 @@ structure Words (p : Profile) (σ : Count) (pads : List (PadEv (sorts Fp Fq2) (k
   rw_len : (pads.flatMap roundWords).length = σ.rw
   /-- The triple words of the product trees drawn. -/
   tw_len : (pads.flatMap gkrTripleWords).length = σ.tw
+  /-- The pairs of factors drawn for layers checked at one point. -/
+  kw_len : (pads.flatMap kidPairs).length = σ.kw
   /-- The counter in the product trees. -/
   next_gkr : σ.gw = 0 → s.nextWord = σ.rw
   /-- The counter in the rounds of the binary gates. -/
@@ -691,7 +783,7 @@ variable {σ σ' : Count} {pads : List (PadEv (sorts Fp Fq2) (kind p))}
 /-- The invariant holds before the first step. -/
 theorem Inv.init : Inv p Count.zero ([] : List (PadEv (sorts Fp Fq2) (kind p))) (VState.init _)
     CState.init where
-  words := ⟨rfl, rfl, fun _ => rfl, fun h => absurd h (Nat.lt_irrefl 0)⟩
+  words := ⟨rfl, rfl, rfl, fun _ => rfl, fun h => absurd h (Nat.lt_irrefl 0)⟩
   below := ⟨Affine.below_const _ _, Affine.below_const _ _, Affine.below_const _ _,
     Affine.below_const _ _, fun _ h => (nomatch h)⟩
   lens := ⟨fun h => absurd h (Nat.lt_irrefl 0), fun h => absurd h (Nat.lt_irrefl 0),
@@ -703,11 +795,13 @@ theorem Inv.init : Inv p Count.zero ([] : List (PadEv (sorts Fp Fq2) (kind p))) 
 
 /-- The words and the counter after a step, from the words that the step draws. -/
 theorem Words.step (h : Words p σ pads s) (h1 : σ'.rw = σ.rw + (roundWords pe).length)
-    (h2 : σ'.tw = σ.tw + (gkrTripleWords pe).length) (hn1 : σ'.gw = 0 → s'.nextWord = σ'.rw)
+    (h2 : σ'.tw = σ.tw + (gkrTripleWords pe).length)
+    (h3 : σ'.kw = σ.kw + (kidPairs pe).length) (hn1 : σ'.gw = 0 → s'.nextWord = σ'.rw)
     (hn2 : 0 < σ'.gw → σ'.gw ≤ 1 + 2 * p.productLog → s'.nextWord = p.gkrWords + σ'.gw) :
     Words p σ' (pads ++ [pe]) s' :=
   ⟨by rw [flatMap_concat, List.length_append, h.rw_len, h1],
-    by rw [flatMap_concat, List.length_append, h.tw_len, h2], hn1, hn2⟩
+    by rw [flatMap_concat, List.length_append, h.tw_len, h2],
+    by rw [flatMap_concat, List.length_append, h.kw_len, h3], hn1, hn2⟩
 
 /-- The gate and opening words drawn so far. -/
 theorem Opening.tail_len (h : Opening p σ pads s c) :
@@ -800,17 +894,24 @@ variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq
 
 /-- The steps that neither the verifier's state nor the clear state reads, and that draw no mask
 word: rows 1 to 16 of `notes/schedule.md`, the unused bits, the coordinates that batch the binary
-gates, the seed of the cell bindings, and trace packing. -/
+gates, the seed of the cell bindings, trace packing, and the point at which the layers are
+checked: the verifier reads that point from the log at the step of the two evaluations. -/
 def Quiet : Label → Prop
-  | .gateBatch | .bindingSeed | .trace => True
-  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
+  | .gateBatch | .bindingSeed | .trace | .gkrPoint => True
   | l => Early l
 
 /-- **What the invariant asks of the record of a step.** For the children of a layer of the
 product trees and for the terminals of the binary gates: the two messages are clear values `l`,
 `r` under the first two factors of the drawn triple, the differences are `Triple.respond` of the
-recorded challenge, and `l * r` is the claim of the clear run. Nothing for any other step. -/
-def StepOk (c : CState) (pe : PadEv (sorts Fp Fq2) (kind p)) : Event p Fp Fq2 → Prop
+recorded challenge, and `l * r` is the claim of the clear run. For the masked children of a
+layer checked at one point: the two messages are clear values `l`, `r` under the two pads, and
+`l * r` is the claim of the clear run. For the two evaluations: the weight of the last node at
+the recorded point is not zero, and each message is the clear value `Interpolated.normal` of the
+factors drawn so far under its pad, so the message times the weight is the value at the point of
+the polynomial through all factors (`Interpolated.weight_mul_normal_add`). `s` is the verifier's
+state before the step and `pads` are the draws before it. Nothing for any other step. -/
+def StepOk (s : VState (Event p Fp Fq2)) (pads : List (PadEv (sorts Fp Fq2) (kind p)))
+    (c : CState) (pe : PadEv (sorts Fp Fq2) (kind p)) : Event p Fp Fq2 → Prop
   | ⟨.gkrChildren _, rec⟩ =>
       ∃ l r, (tripleParts rec).1 = (l + (padTriple pe).1.1, r + (padTriple pe).1.2) ∧
         (tripleParts rec).2.2 = Triple.respond (tripleParts rec).2.1 (padTriple pe) ∧
@@ -819,20 +920,29 @@ def StepOk (c : CState) (pe : PadEv (sorts Fp Fq2) (kind p)) : Event p Fp Fq2 �
       ∃ l r, (tripleParts rec).1 = (l + (padTriple pe).1.1, r + (padTriple pe).1.2) ∧
         (tripleParts rec).2.2 = Triple.respond (tripleParts rec).2.1 (padTriple pe) ∧
         l * r = c.claim
+  | ⟨.gkrKids _, rec⟩ =>
+      ∃ l r, rec.1 0 = l + padPair pe 0 ∧ rec.1 1 = r + padPair pe 1 ∧ l * r = c.claim
+  | ⟨.gkrEvals, rec⟩ =>
+      Interpolated.weight (Interpolated.low p.treeNodes) (treePoint s.seen)
+          (Fin.last (p.rowsLog + 1)) ≠ 0 ∧
+        rec.1 0 = Interpolated.normal (Interpolated.low p.treeNodes) (treePoint s.seen)
+          (fun j : Fin (p.rowsLog + 1) => (kidWord pads j).1) + padPair pe 0 ∧
+        rec.1 1 = Interpolated.normal (Interpolated.low p.treeNodes) (treePoint s.seen)
+          (fun j : Fin (p.rowsLog + 1) => (kidWord pads j).2) + padPair pe 1
   | _ => True
 
 /-- A step that draws no mask word and changes no field that the invariant reads. -/
 theorem Inv.frame {σ' : Count}
     {pe : PadEv (sorts Fp Fq2) (kind p)} {s' : VState (Event p Fp Fq2)} {c' : CState}
     (h : Inv p σ pads s c) (hσ : σ' = σ) (hr : roundWords pe = []) (ht : gkrTripleWords pe = [])
-    (hg : tailWords pe = []) (h1 : s'.claim = s.claim) (h2 : s'.linear = s.linear)
+    (hk : kidPairs pe = []) (hg : tailWords pe = []) (h1 : s'.claim = s.claim) (h2 : s'.linear = s.linear)
     (h3 : s'.kids = s.kids) (h4 : s'.checks = s.checks) (h5 : s'.arith = s.arith)
     (h6 : s'.binary = s.binary) (h7 : s'.nextWord = s.nextWord) (h8 : s'.target = s.target)
     (h9 : s'.weights = s.weights) (h10 : s'.openPoint = s.openPoint) (k1 : c'.claim = c.claim)
     (k2 : c'.linear = c.linear) (k3 : c'.kids = c.kids) (k4 : c'.arith = c.arith)
     (k5 : c'.binary = c.binary) (k6 : c'.target = c.target) : Inv p σ' (pads ++ [pe]) s' c' := by
   subst hσ
-  refine ⟨h.words.step (by rw [hr]; rfl) (by rw [ht]; rfl)
+  refine ⟨h.words.step (by rw [hr]; rfl) (by rw [ht]; rfl) (by rw [hk]; rfl)
       (fun a => by rw [h7]; exact h.words.next_gkr a)
       (fun a b => by rw [h7]; exact h.words.next_gate a b),
     ⟨by rw [h1]; exact h.below.claim, by rw [h2]; exact h.below.linear,
@@ -848,7 +958,7 @@ theorem Inv.frame {σ' : Count}
 
 /-- The invariant does not read the count of trace packing. -/
 theorem Inv.bump_trace (h : Inv p σ pads s c) : Inv p (σ.bump .trace) pads s c :=
-  ⟨⟨h.words.rw_len, h.words.tw_len, h.words.next_gkr, h.words.next_gate⟩, h.below,
+  ⟨⟨h.words.rw_len, h.words.tw_len, h.words.kw_len, h.words.next_gkr, h.words.next_gate⟩, h.below,
     ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, h.evals, h.opening⟩
 
 /-- A quiet step keeps the invariant. -/
@@ -859,8 +969,9 @@ theorem inv_quiet (h : Inv p σ pads s c) {l : Label} (hl : Quiet l)
   cases l <;> first
     | exact False.elim hl
     | exact h.frame rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+        rfl
     | exact h.bump_trace.frame rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-        rfl rfl rfl
+        rfl rfl rfl rfl
 
 /-- The root point: the claim is the public root. -/
 theorem inv_root (h : Inv p σ pads s c)
@@ -870,7 +981,7 @@ theorem inv_root (h : Inv p σ pads s c)
       (advance P ctx s ⟨.coordinateQuotients, e⟩)
       (cstep P ctx s c ⟨.coordinateQuotients, u⟩ ⟨.coordinateQuotients, e⟩) := by
   obtain ⟨hrw, hgw, -⟩ := hok
-  refine ⟨h.words.step rfl rfl (fun _ => hrw.symm) (fun hg => absurd hgw (Nat.ne_of_gt hg)),
+  refine ⟨h.words.step rfl rfl rfl (fun _ => hrw.symm) (fun hg => absurd hgw (Nat.ne_of_gt hg)),
     ⟨Affine.below_const _ _, h.below.linear, h.below.kid1, h.below.kid2,
       fun _ hk => (nomatch hk)⟩,
     ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
@@ -890,7 +1001,7 @@ theorem inv_gkrRound (h : Inv p σ pads s c) (e t : ℕ)
   obtain ⟨hgw, hroom, -⟩ := hok
   have hn : s.nextWord = σ.rw := h.words.next_gkr hgw
   have hN := p.affineWords_eq
-  refine ⟨h.words.step rfl rfl (fun _ => by change s.nextWord + 2 = σ.rw + 2; rw [hn])
+  refine ⟨h.words.step rfl rfl rfl (fun _ => by change s.nextWord + 2 = σ.rw + 2; rw [hn])
       (fun hg => absurd hgw (Nat.ne_of_gt hg)),
     ⟨below_gkrRoundAffine h.below.claim (Affine.below_read (by omega) _)
       (Affine.below_read (by omega) _) _ _, h.below.linear, h.below.kid1, h.below.kid2,
@@ -917,13 +1028,14 @@ forms have the clear values and the four checks vanish (`children_evals`). -/
 theorem inv_gkrChildren (h : Inv p σ pads s c) (e : ℕ)
     (rec : (kind p (.gkrChildren e)).Record (sorts Fp Fq2))
     (w : (kind p (.gkrChildren e)).Pad (sorts Fp Fq2)) (hok : Ok p σ (.gkrChildren e))
-    (hstep : StepOk c ⟨.gkrChildren e, w⟩ ⟨.gkrChildren e, rec⟩) :
+    (hstep : StepOk s pads c ⟨.gkrChildren e, w⟩ ⟨.gkrChildren e, rec⟩) :
     Inv p (σ.bump (.gkrChildren e)) (pads ++ [⟨.gkrChildren e, w⟩])
       (advance P ctx s ⟨.gkrChildren e, rec⟩)
       (cstep P ctx s c ⟨.gkrChildren e, w⟩ ⟨.gkrChildren e, rec⟩) := by
-  obtain ⟨htw, he, -⟩ := hok
+  obtain ⟨htw, he, -, hpt⟩ := hok
   have hN := p.affineWords_eq
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  have hT := p.treeWords_of_not hpt
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨h.below.claim, h.below.linear, Affine.below_read (by omega) _,
       Affine.below_read (by omega) _, ?_⟩,
     ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
@@ -947,7 +1059,7 @@ theorem inv_gkrJoin (h : Inv p σ pads s c) (e : ℕ)
     (u : (kind p (.gkrJoin e)).Pad (sorts Fp Fq2)) :
     Inv p (σ.bump (.gkrJoin e)) (pads ++ [⟨.gkrJoin e, u⟩]) (advance P ctx s ⟨.gkrJoin e, rec⟩)
       (cstep P ctx s c ⟨.gkrJoin e, u⟩ ⟨.gkrJoin e, rec⟩) := by
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨below_joinAffine h.below.kid1 h.below.kid2 _, h.below.linear, h.below.kid1, h.below.kid2,
       h.below.checks⟩,
     ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
@@ -965,7 +1077,170 @@ theorem inv_gkrFinish (h : Inv p σ pads s c) (rec : (kind p .gkrFinish).Record 
     (u : (kind p .gkrFinish).Pad (sorts Fp Fq2)) :
     Inv p (σ.bump .gkrFinish) (pads ++ [⟨.gkrFinish, u⟩]) (advance P ctx s ⟨.gkrFinish, rec⟩)
       (cstep P ctx s c ⟨.gkrFinish, u⟩ ⟨.gkrFinish, rec⟩) := by
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
+    ⟨h.below.claim, h.below.linear, h.below.kid1, h.below.kid2, h.below.checks⟩,
+    ⟨fun _ => ?_, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
+    h.opening.frame rfl rfl rfl rfl rfl rfl rfl⟩
+  · change ((finishAffine s.claim s.checks _).dense p.affineWords).length = _
+    simp [Affine.dense]
+  · have E := h.evals mask hm.of_concat
+    refine ⟨E.claim, E.linear, E.kid1, E.kid2, E.checks, ?_, E.binary⟩
+    change (finishAffine s.claim s.checks (List.ofFn rec)).announced + P.leafConst ctx s.seen +
+      ∑ i : Fin p.affineWords,
+        ((finishAffine s.claim s.checks (List.ofFn rec)).dense p.affineWords).getD i 0 * mask i =
+      c.claim + P.leafConst ctx s.seen
+    rw [add_right_comm, finish_eval mask _ _ _ _ h.below.claim h.below.checks E.checks, E.claim]
+
+/-- **The masked children of a layer checked at one point keep the invariant**, when the record
+is as `StepOk` says: the two forms have the clear values and the check of the product vanishes
+(`Interpolated.eval_productCheck`). -/
+theorem inv_gkrKids (h : Inv p σ pads s c) (e : ℕ)
+    (rec : (kind p (.gkrKids e)).Record (sorts Fp Fq2))
+    (u : (kind p (.gkrKids e)).Pad (sorts Fp Fq2)) (hok : Ok p σ (.gkrKids e))
+    (hstep : StepOk s pads c ⟨.gkrKids e, u⟩ ⟨.gkrKids e, rec⟩) :
+    Inv p (σ.bump (.gkrKids e)) (pads ++ [⟨.gkrKids e, u⟩])
+      (advance P ctx s ⟨.gkrKids e, rec⟩)
+      (cstep P ctx s c ⟨.gkrKids e, u⟩ ⟨.gkrKids e, rec⟩) := by
+  obtain ⟨hkw, he, -, hpt⟩ := hok
+  obtain ⟨l, r, hl, hr, hlr⟩ := hstep
+  have hN := p.affineWords_eq
+  have hT := p.treeWords_of hpt
+  have hA : p.aStart = p.gkrRoundWords := rfl
+  have hB : p.bStart = p.gkrRoundWords + (p.rowsLog + 2) := rfl
+  have hC : p.cStart = p.gkrRoundWords + 2 * (p.rowsLog + 2) := rfl
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
+    ⟨h.below.claim, h.below.linear, Affine.below_read (by omega) _,
+      Affine.below_read (by omega) _, ?_⟩,
+    ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
+    h.opening.frame rfl rfl rfl rfl rfl rfl rfl⟩
+  · intro k hk
+    rcases List.mem_append.mp hk with hk | hk
+    · exact h.below.checks k hk
+    · obtain rfl := List.mem_singleton.mp hk
+      exact Interpolated.below_productCheck (by omega) (by omega) (by omega) _ _ h.below.claim
+  · have E := h.evals mask hm.of_concat
+    obtain ⟨ka, kb, kc⟩ := hm.kid_new 0 Nat.zero_lt_one
+    rw [h.words.kw_len, hkw, Nat.add_zero] at ka kb kc
+    have k1 : (Affine.read (rec.1 0) (p.aStart + e)).eval mask = rec.1 0 + u 0 := by
+      rw [Affine.eval_read, ka]
+      rfl
+    have k2 : (Affine.read (rec.1 1) (p.bStart + e)).eval mask = rec.1 1 + u 1 := by
+      rw [Affine.eval_read, kb]
+      rfl
+    refine ⟨E.claim, E.linear, k1, k2, fun k hk => ?_, E.arith, E.binary⟩
+    rcases List.mem_append.mp hk with hk | hk
+    · exact E.checks k hk
+    · obtain rfl := List.mem_singleton.mp hk
+      change (Interpolated.productCheck (p.aStart + e) (p.bStart + e) (p.cStart + e)
+        (.read (rec.1 0) (p.aStart + e)) (.read (rec.1 1) (p.bStart + e)) s.claim).eval mask = 0
+      rw [hl, hr]
+      exact Interpolated.eval_productCheck mask _ _ _ s.claim l r (u 0) (u 1) ka kb kc
+        (E.claim.trans hlr.symm)
+
+/-- **The three forms at the point vanish on the words of the draws.** Let all pairs of factors
+but the last be drawn before the draw `pe`, which adds the pair `t`. Let the weight of the last
+node at `ρ` be nonzero. Then the forms for the evaluations `weight * (normal + t)` vanish: these
+are the values at `ρ` of the polynomials through all factors
+(`Interpolated.weight_mul_normal_add`), the words of the factors are the pairs drawn and the
+words of the product are `kidProducts` (`Interpolated.eval_evalChecks`). -/
+theorem evals_vanish {pads : List (PadEv (sorts Fp Fq2) (kind p))}
+    {pe : PadEv (sorts Fp Fq2) (kind p)} (mask : ℕ → F128) (hpt : p.pointTrees = true)
+    (hm : Compat p (pads ++ [pe]) mask)
+    (hK : (pads.flatMap kidPairs).length = p.rowsLog + 1) (t : F128 × F128)
+    (hpe : kidPairs pe = [t]) {ρ : F128}
+    (hw : Interpolated.weight (Interpolated.low p.treeNodes) ρ (Fin.last (p.rowsLog + 1)) ≠ 0) :
+    ∀ k ∈ Interpolated.evalChecks p.aStart p.bStart p.cStart p.treeNodes ρ
+        (Interpolated.weight (Interpolated.low p.treeNodes) ρ (Fin.last (p.rowsLog + 1)) *
+          (Interpolated.normal (Interpolated.low p.treeNodes) ρ
+            (fun j : Fin (p.rowsLog + 1) => (kidWord pads j).1) + t.1))
+        (Interpolated.weight (Interpolated.low p.treeNodes) ρ (Fin.last (p.rowsLog + 1)) *
+          (Interpolated.normal (Interpolated.low p.treeNodes) ρ
+            (fun j : Fin (p.rowsLog + 1) => (kidWord pads j).2) + t.2)),
+      k.eval mask = 0 := by
+  have hlen : ((pads ++ [pe]).flatMap kidPairs).length = p.rowsLog + 2 := by
+    rw [flatMap_concat, List.length_append, hK, hpe]
+    rfl
+  have hlast : kidWord (pads ++ [pe]) (p.rowsLog + 1) = t := by
+    have := kidWord_concat_add (pads := pads) (pe := pe) 0
+    rwa [Nat.add_zero, hK, hpe] at this
+  have hlow : ∀ j, j < p.rowsLog + 1 → kidWord (pads ++ [pe]) j = kidWord pads j :=
+    fun j hj => kidWord_concat_lt (by omega)
+  have ha : ∀ j : Fin (p.rowsLog + 1 + 1), mask (p.aStart + (j : ℕ)) =
+      (kidWord (pads ++ [pe]) (j : ℕ)).1 :=
+    fun j => (hm.2.2.2.1 j (by have := j.2; omega)).1
+  have hb : ∀ j : Fin (p.rowsLog + 1 + 1), mask (p.bStart + (j : ℕ)) =
+      (kidWord (pads ++ [pe]) (j : ℕ)).2 :=
+    fun j => (hm.2.2.2.1 j (by have := j.2; omega)).2.1
+  have hc : ∀ j : Fin (2 * (p.rowsLog + 1) + 1), mask (p.cStart + (j : ℕ)) =
+      Interpolated.products p.treeNodes
+        (fun i : Fin (p.rowsLog + 1 + 1) => (kidWord (pads ++ [pe]) (i : ℕ)).1)
+        (fun i : Fin (p.rowsLog + 1 + 1) => (kidWord (pads ++ [pe]) (i : ℕ)).2) j :=
+    hm.2.2.2.2 (by omega)
+  have hsa : (Fin.snoc (fun j : Fin (p.rowsLog + 1) => (kidWord pads (j : ℕ)).1) t.1 :
+      Fin (p.rowsLog + 1 + 1) → F128) =
+      fun i : Fin (p.rowsLog + 1 + 1) => (kidWord (pads ++ [pe]) (i : ℕ)).1 := by
+    funext i
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · rw [Fin.snoc_last]
+      exact (congrArg Prod.fst hlast).symm
+    · rw [Fin.snoc_castSucc]
+      exact (congrArg Prod.fst (hlow j j.2)).symm
+  have hsb : (Fin.snoc (fun j : Fin (p.rowsLog + 1) => (kidWord pads (j : ℕ)).2) t.2 :
+      Fin (p.rowsLog + 1 + 1) → F128) =
+      fun i : Fin (p.rowsLog + 1 + 1) => (kidWord (pads ++ [pe]) (i : ℕ)).2 := by
+    funext i
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · rw [Fin.snoc_last]
+      exact (congrArg Prod.snd hlast).symm
+    · rw [Fin.snoc_castSucc]
+      exact (congrArg Prod.snd (hlow j j.2)).symm
+  have hz := Interpolated.eval_evalChecks mask (p.treeNodes_injective hpt) _ _ ρ ha hb hc
+  rw [← hsa, ← hsb, ← Interpolated.weight_mul_normal_add hw,
+    ← Interpolated.weight_mul_normal_add hw] at hz
+  exact hz
+
+/-- **The two evaluations keep the invariant**, when the record is as `StepOk` says: the three
+forms at the point vanish (`Interpolated.eval_evalChecks`). The words of the factors are the
+pairs drawn, the last of them at this step, and the words of the product are the values
+`kidProducts` at the nodes, which `Compat` gives once all pairs are drawn. -/
+theorem inv_gkrEvals (h : Inv p σ pads s c) (rec : (kind p .gkrEvals).Record (sorts Fp Fq2))
+    (u : (kind p .gkrEvals).Pad (sorts Fp Fq2)) (hok : Ok p σ .gkrEvals)
+    (hstep : StepOk s pads c ⟨.gkrEvals, u⟩ ⟨.gkrEvals, rec⟩) :
+    Inv p (σ.bump .gkrEvals) (pads ++ [⟨.gkrEvals, u⟩]) (advance P ctx s ⟨.gkrEvals, rec⟩)
+      (cstep P ctx s c ⟨.gkrEvals, u⟩ ⟨.gkrEvals, rec⟩) := by
+  obtain ⟨hkw, -, hpt⟩ := hok
+  obtain ⟨hw, h0, h1⟩ := hstep
+  have hN := p.affineWords_eq
+  have hT := p.treeWords_of hpt
+  have hA : p.aStart = p.gkrRoundWords := rfl
+  have hB : p.bStart = p.gkrRoundWords + (p.rowsLog + 2) := rfl
+  have hC : p.cStart = p.gkrRoundWords + 2 * (p.rowsLog + 2) := rfl
+  have hK : (pads.flatMap kidPairs).length = p.rowsLog + 1 := h.words.kw_len.trans hkw
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
+    ⟨h.below.claim, h.below.linear, h.below.kid1, h.below.kid2, ?_⟩,
+    ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
+    h.opening.frame rfl rfl rfl rfl rfl rfl rfl⟩
+  · intro k hk
+    rcases List.mem_append.mp hk with hk | hk
+    · exact h.below.checks k hk
+    · exact Interpolated.below_evalChecks (by omega) (by omega) (by omega) _ _ _ _ k hk
+  · have E := h.evals mask hm.of_concat
+    refine ⟨E.claim, E.linear, E.kid1, E.kid2, fun k hk => ?_, E.arith, E.binary⟩
+    rcases List.mem_append.mp hk with hk | hk
+    · exact E.checks k hk
+    · rw [h0, h1] at hk
+      exact evals_vanish mask hpt hm hK (u 0, u 1) rfl hw k hk
+
+/-- **The weights after the point keep the invariant**, as the end of the product trees does
+without the point (`inv_gkrFinish`): the batched claim, which now holds the checks of all
+layers and the three forms at the point, has the value of the clear claim. -/
+theorem inv_gkrFinishPoint (h : Inv p σ pads s c)
+    (rec : (kind p .gkrFinishPoint).Record (sorts Fp Fq2))
+    (u : (kind p .gkrFinishPoint).Pad (sorts Fp Fq2)) :
+    Inv p (σ.bump .gkrFinishPoint) (pads ++ [⟨.gkrFinishPoint, u⟩])
+      (advance P ctx s ⟨.gkrFinishPoint, rec⟩)
+      (cstep P ctx s c ⟨.gkrFinishPoint, u⟩ ⟨.gkrFinishPoint, rec⟩) := by
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨h.below.claim, h.below.linear, h.below.kid1, h.below.kid2, h.below.checks⟩,
     ⟨fun _ => ?_, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
     h.opening.frame rfl rfl rfl rfl rfl rfl rfl⟩
@@ -988,7 +1263,7 @@ theorem inv_gateClaim (h : Inv p σ pads s c) (rec : (kind p .gateClaim).Record 
   have htail : (pads.flatMap tailWords).length = 0 := by rw [h.opening.tail_len, hgw, how]
   have hN := p.affineWords_eq
   have hG := p.gkrWords_eq
-  refine ⟨h.words.step rfl rfl (fun hg => absurd hg (Nat.succ_ne_zero _))
+  refine ⟨h.words.step rfl rfl rfl (fun hg => absurd hg (Nat.succ_ne_zero _))
       (fun _ _ => by change p.gkrWords + 1 = p.gkrWords + (σ.gw + 1); rw [hgw]),
     ⟨Affine.below_read (by omega) _, Affine.below_read (by omega) _, h.below.kid1,
       h.below.kid2, fun _ hk => (nomatch hk)⟩,
@@ -1018,7 +1293,7 @@ theorem inv_gateRound (h : Inv p σ pads s c) (t : ℕ)
     rfl
   have hN := p.affineWords_eq
   have hG := p.gkrWords_eq
-  refine ⟨h.words.step rfl rfl (fun hg => absurd hg (Nat.succ_ne_zero _))
+  refine ⟨h.words.step rfl rfl rfl (fun hg => absurd hg (Nat.succ_ne_zero _))
       (fun _ _ => by change s.nextWord + 2 = p.gkrWords + (σ.gw + 2); omega),
     ⟨below_gateRoundAffine h.below.claim (Affine.below_read (by omega) _)
       (Affine.below_read (by omega) _) _, h.below.linear, h.below.kid1, h.below.kid2,
@@ -1043,7 +1318,7 @@ says. -/
 theorem inv_gateChildren (h : Inv p σ pads s c)
     (rec : (kind p .gateChildren).Record (sorts Fp Fq2))
     (w : (kind p .gateChildren).Pad (sorts Fp Fq2)) (hok : Ok p σ .gateChildren)
-    (hstep : StepOk c ⟨.gateChildren, w⟩ ⟨.gateChildren, rec⟩) :
+    (hstep : StepOk s pads c ⟨.gateChildren, w⟩ ⟨.gateChildren, rec⟩) :
     Inv p (σ.bump .gateChildren) (pads ++ [⟨.gateChildren, w⟩])
       (advance P ctx s ⟨.gateChildren, rec⟩)
       (cstep P ctx s c ⟨.gateChildren, w⟩ ⟨.gateChildren, rec⟩) := by
@@ -1053,7 +1328,7 @@ theorem inv_gateChildren (h : Inv p σ pads s c)
     rfl
   have hN := p.affineWords_eq
   have hG := p.gkrWords_eq
-  refine ⟨h.words.step rfl rfl (fun hg => absurd hg (Nat.succ_ne_zero _))
+  refine ⟨h.words.step rfl rfl rfl (fun hg => absurd hg (Nat.succ_ne_zero _))
       (fun _ hle => absurd hle (by change ¬ σ.gw + 6 ≤ _; omega)),
     ⟨h.below.claim, h.below.linear, Affine.below_read (by omega) _,
       Affine.below_read (by omega) _, ?_⟩,
@@ -1078,7 +1353,7 @@ theorem inv_gateEta (h : Inv p σ pads s c) (rec : (kind p .gateEta).Record (sor
     (u : (kind p .gateEta).Pad (sorts Fp Fq2)) :
     Inv p (σ.bump .gateEta) (pads ++ [⟨.gateEta, u⟩]) (advance P ctx s ⟨.gateEta, rec⟩)
       (cstep P ctx s c ⟨.gateEta, u⟩ ⟨.gateEta, rec⟩) := by
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨h.below.claim, (h.below.linear.addScaled h.below.kid1 _).addScaled h.below.kid2 _,
       h.below.kid1, h.below.kid2, h.below.checks⟩,
     ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_,
@@ -1095,7 +1370,7 @@ theorem inv_gateFinish (h : Inv p σ pads s c)
     (u : (kind p .gateFinish).Pad (sorts Fp Fq2)) :
     Inv p (σ.bump .gateFinish) (pads ++ [⟨.gateFinish, u⟩]) (advance P ctx s ⟨.gateFinish, rec⟩)
       (cstep P ctx s c ⟨.gateFinish, u⟩ ⟨.gateFinish, rec⟩) := by
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨h.below.claim, h.below.linear, h.below.kid1, h.below.kid2, h.below.checks⟩,
     ⟨h.lens.arith, fun _ => ?_, h.lens.weights⟩, fun mask hm => ?_,
     h.opening.frame rfl rfl rfl rfl rfl rfl rfl⟩
@@ -1118,7 +1393,7 @@ theorem inv_batchBeta (h : Inv p σ pads s c) (rec : (kind p .batchBeta).Record 
   obtain ⟨hfa, hfb, how⟩ := hok
   have hlen : s.arith.2.length = s.binary.2.length :=
     (h.lens.arith hfa).trans (h.lens.binary hfb).symm
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨h.below.claim, h.below.linear, h.below.kid1, h.below.kid2, h.below.checks⟩,
     ⟨h.lens.arith, h.lens.binary, fun _ => ?_⟩, fun mask hm => ?_, ?_⟩
   · change (List.zipWith _ s.arith.2 s.binary.2).length = _
@@ -1152,7 +1427,7 @@ theorem inv_openingRound (h : Inv p σ pads s c) (t : ℕ)
     Inv p (σ.bump (.openingRound t)) (pads ++ [⟨.openingRound t, u⟩])
       (advance P ctx s ⟨.openingRound t, rec⟩)
       (cstep P ctx s c ⟨.openingRound t, u⟩ ⟨.openingRound t, rec⟩) := by
-  refine ⟨h.words.step rfl rfl h.words.next_gkr h.words.next_gate,
+  refine ⟨h.words.step rfl rfl rfl h.words.next_gkr h.words.next_gate,
     ⟨h.below.claim, h.below.linear, h.below.kid1, h.below.kid2, h.below.checks⟩,
     ⟨h.lens.arith, h.lens.binary, h.lens.weights⟩, fun mask hm => ?_, ?_⟩
   · have E := h.evals mask hm.of_concat
@@ -1180,7 +1455,8 @@ have what `Ok` asks of the steps before it, and let its record be as `StepOk` sa
 invariant holds after the step, for the verifier's state after `advance` and the clear state
 after `cstep`. -/
 theorem inv_step (h : Inv p σ pads s c) (l : Label) (e : (kind p l).Record (sorts Fp Fq2))
-    (u : (kind p l).Pad (sorts Fp Fq2)) (hok : Ok p σ l) (hstep : StepOk c ⟨l, u⟩ ⟨l, e⟩) :
+    (u : (kind p l).Pad (sorts Fp Fq2)) (hok : Ok p σ l)
+    (hstep : StepOk s pads c ⟨l, u⟩ ⟨l, e⟩) :
     Inv p (σ.bump l) (pads ++ [⟨l, u⟩]) (advance P ctx s ⟨l, e⟩)
       (cstep P ctx s c ⟨l, u⟩ ⟨l, e⟩) := by
   cases l with
@@ -1196,6 +1472,9 @@ theorem inv_step (h : Inv p σ pads s c) (l : Label) (e : (kind p l).Record (sor
   | gateFinish => exact inv_gateFinish P ctx h e u
   | batchBeta => exact inv_batchBeta P ctx h e u hok
   | openingRound t => exact inv_openingRound P ctx h t e u
+  | gkrKids e' => exact inv_gkrKids P ctx h e' e u hok hstep
+  | gkrEvals => exact inv_gkrEvals P ctx h e u hok hstep
+  | gkrFinishPoint => exact inv_gkrFinishPoint P ctx h e u
   | _ => exact inv_quiet P ctx h (by exact True.intro) e u
 
 end Steps

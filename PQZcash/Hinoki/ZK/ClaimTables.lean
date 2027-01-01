@@ -120,15 +120,21 @@ product trees is one of the `columnsLog + 2 + e` rounds of a layer `e ≤ rowsLo
 root point, the join of the layer before, or round `t - 1`. The children follow the last round and
 the join follows the children. The end of the product trees follows the last join. A round of the
 binary gates is one of `productLog` rounds and follows the claim or the round before. The
-terminals follow the last round, and the four steps after them follow each other. Nothing is
-said about the other steps. -/
+terminals follow the last round, and the four steps after them follow each other. When the
+layers are checked at one point (`Profile.pointTrees`), the masked children take the place of
+the children, the point follows the last join, the two evaluations follow the point and the
+weights follow the evaluations. Nothing is said about the other steps. -/
 def Follows (p : Profile) (a : Label) : Label → Prop
   | .gkrRound e t => t < p.columnsLog + 2 + e ∧ e ≤ p.rowsLog ∧
       ((t = 0 ∧ e = 0 ∧ a = .coordinateQuotients) ∨ (t = 0 ∧ ∃ e', e = e' + 1 ∧ a = .gkrJoin e') ∨
         ∃ t', t = t' + 1 ∧ a = .gkrRound e t')
   | .gkrChildren e => a = .gkrRound e (p.columnsLog + 1 + e)
-  | .gkrJoin e => a = .gkrChildren e
+  | .gkrJoin e => a = if p.pointTrees then .gkrKids e else .gkrChildren e
   | .gkrFinish => a = .gkrJoin p.rowsLog
+  | .gkrKids e => a = .gkrRound e (p.columnsLog + 1 + e)
+  | .gkrPoint => a = .gkrJoin p.rowsLog
+  | .gkrEvals => a = .gkrPoint
+  | .gkrFinishPoint => a = .gkrEvals
   | .gateRound t => t < p.productLog ∧
       ((t = 0 ∧ a = .gateClaim) ∨ ∃ t', t = t' + 1 ∧ a = .gateRound t')
   | .gateChildren =>
@@ -203,7 +209,9 @@ theorem linked_layer (p : Profile) (e : ℕ) (he : e ≤ p.rowsLog) (a : Label)
   obtain ⟨h1, h2⟩ := linked_from p (Label.gkrRound e) (p.columnsLog + 1 + e) a ha
     fun j hj => ⟨by omega, he, Or.inr (Or.inr ⟨j, rfl, rfl⟩)⟩
   rw [layerSteps, hn, linked_append, lastOr_append, h2]
-  exact ⟨⟨h1, rfl, rfl, trivial⟩, rfl⟩
+  cases hpt : p.pointTrees
+  · exact ⟨⟨h1, rfl, by simp [Follows, hpt], trivial⟩, rfl⟩
+  · exact ⟨⟨h1, rfl, by simp [Follows, hpt], trivial⟩, rfl⟩
 
 /-- The steps of the layers `0, …, n` after the root point are linked, and end with the join of
 layer `n`. -/
@@ -235,6 +243,13 @@ theorem linked_gateRounds (p : Profile) :
       ⟨by omega, Or.inl ⟨rfl, rfl⟩⟩ fun j hj => ⟨by omega, Or.inr ⟨j, rfl, rfl⟩⟩
     exact ⟨h1, h2 ▸ Or.inr ⟨A, hA, rfl⟩⟩
 
+/-- The steps that close the product trees follow the last join and each other. -/
+theorem linked_treeClose (p : Profile) : Linked p (.gkrJoin p.rowsLog) (treeClose p) := by
+  unfold treeClose
+  split
+  · exact ⟨rfl, rfl, rfl, trivial⟩
+  · exact ⟨rfl, trivial⟩
+
 /-- **Every step of the schedule has what `Follows` asks**, for every profile. -/
 theorem linked_schedule (p : Profile) : Linked p .slack (schedule p) := by
   have hearly : ∀ l ∈ Label.slack :: (pallasSteps p ++ bridgeSteps p ++
@@ -265,8 +280,8 @@ theorem linked_schedule (p : Profile) : Linked p .slack (schedule p) := by
   refine ⟨linked_of_forall p (fun l hl a => follows_of_early p (hearly l hl) a) _, trivial, ?_⟩
   rw [linked_append]
   refine ⟨l1, ?_⟩
-  rw [l2]
-  refine ⟨rfl, hbatch _ _ ?_⟩
+  rw [l2, linked_append]
+  refine ⟨linked_treeClose p, hbatch _ _ ?_⟩
   rw [linked_append]
   exact ⟨g1, g2, rfl, rfl, rfl, rfl, hopen⟩
 
@@ -513,9 +528,10 @@ theorem Source.agrees_compiled (S : Source p Fp Fq2 Stmt Hd Pins) (words packing
 
 /-! ## What the clear run satisfies after each step -/
 
-/-- The steps of the layers of the product trees. -/
+/-- The steps of the layers of the product trees, with the point and the two evaluations of
+layers checked at one point. -/
 def TreeStep : Label → Prop
-  | .gkrRound _ _ | .gkrChildren _ | .gkrJoin _ => True
+  | .gkrRound _ _ | .gkrChildren _ | .gkrJoin _ | .gkrKids _ | .gkrPoint | .gkrEvals => True
   | _ => False
 
 /-- What the tables ask of the record of a step: the clear message, which is the record plus
@@ -527,6 +543,8 @@ def Clr (S : Source p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pins) (bits : ℕ 
   | ⟨.gkrChildren _, rec⟩ =>
       ((tripleParts rec).1.1 + (padTriple pe).1.1, (tripleParts rec).1.2 + (padTriple pe).1.2) =
         treeKids p st bits
+  | ⟨.gkrKids _, rec⟩ =>
+      (rec.1 0 + padPair pe 0, rec.1 1 + padPair pe 1) = treeKids p st bits
   | ⟨.gateClaim, rec⟩ => rec.1 0 + padOne pe = S.gateClaim ctx st bits
   | ⟨.gateRound _, rec⟩ => (fun i => rec.1 i + padPair pe i) = S.gateRound ctx st bits
   | ⟨.gateChildren, rec⟩ =>
@@ -542,7 +560,9 @@ tables and the clear state `cs`.
 * After the children, the two kept values are those of the child tables at the point.
 * After a join, the claim is the value of the next level at the longer point.
 * In the binary gates, the claim is `Checks.cubeSum` of the folded tables, the kept first message
-  is the initial claim, and after `η` the binary claim is `Source.gateSum`. -/
+  is the initial claim, and after `η` the binary claim is `Source.gateSum`.
+* After the masked children of a layer checked at one point, as after the children. After the
+  point and after the two evaluations, as after the last join: these steps leave the claim. -/
 def After (p : Profile) (S : Source p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pins)
     (bits : ℕ → F128) (st : TState) (cs : CState) : Label → Prop
   | .coordinateQuotients => st.tree.length = p.columnsLog + 2
@@ -564,6 +584,11 @@ def After (p : Profile) (S : Source p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pi
   | .gateEta => st.rounds.length = p.productLog ∧ cs.linear = S.gateSum ctx st bits
   | .gateFinish => st.rounds.length = p.productLog ∧ cs.binary = S.gateSum ctx st bits
   | .bindingSeed => st.rounds.length = p.productLog ∧ cs.binary = S.gateSum ctx st bits
+  | .gkrKids e => st.tree.length = p.columnsLog + 2 + e ∧ cs.kids = treeKids p st bits
+  | .gkrPoint => st.tree.length = p.columnsLog + 3 + p.rowsLog ∧
+      cs.claim = mle st.tree (level p.treeLog (leafTable st.leaf bits) st.tree.length)
+  | .gkrEvals => st.tree.length = p.columnsLog + 3 + p.rowsLog ∧
+      cs.claim = mle st.tree (level p.treeLog (leafTable st.leaf bits) st.tree.length)
   | _ => True
 
 /-- **Every step keeps `After`.** Let `After` hold after the step `a`, let the step `l` follow `a`
@@ -623,10 +648,24 @@ theorem after_step (P : Compiled p Fp Fq2 Stmt Hd Pins) (S : Source p Fp Fq2 Stm
     obtain rfl := hbits (Or.inl trivial)
     obtain rfl : a = .gkrRound e' (p.columnsLog + 1 + e') := hfol
     exact ⟨h.1, hclr⟩
+  | gkrKids e' =>
+    obtain rfl := hbits (Or.inl trivial)
+    obtain rfl : a = .gkrRound e' (p.columnsLog + 1 + e') := hfol
+    exact ⟨h.1, hclr⟩
+  | gkrPoint =>
+    obtain rfl := hbits (Or.inl trivial)
+    obtain rfl : a = .gkrJoin p.rowsLog := hfol
+    exact h
+  | gkrEvals =>
+    obtain rfl := hbits (Or.inl trivial)
+    obtain rfl : a = .gkrPoint := hfol
+    exact h
   | gkrJoin e' =>
     obtain rfl := hbits (Or.inl trivial)
-    obtain rfl : a = .gkrChildren e' := hfol
-    obtain ⟨hlen, hk⟩ := h
+    obtain ⟨hlen, hk⟩ : st.tree.length = p.columnsLog + 2 + e' ∧
+        cs.kids = treeKids p st bits' := by
+      rw [show a = if p.pointTrees then .gkrKids e' else .gkrChildren e' from hfol] at h
+      split at h <;> exact h
     change (st.tree ++ [e 0]).length = p.columnsLog + 3 + e' ∧
       (1 + e 0) * cs.kids.1 + e 0 * cs.kids.2 =
         mle (st.tree ++ [e 0])
@@ -703,8 +742,11 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 
 omit [Fintype Fp] [Fintype Fq2] in
 /-- The clear values of the table model. From the root point on they are the messages of the
-tables over the committed bits `bitTable P (C.words …)`: see the module docstring. A step that
-only draws coins has no clear value. The steps before the product trees are those of `M₀`. -/
+tables over the committed bits `bitTable P (C.words …)`: see the module docstring. For layers
+checked at one point, the masked children are the children of the tables, and each of the two
+evaluations is `Interpolated.normal` of the factors drawn so far at the point of the log: the
+evaluation of the factor polynomial without its last factor, divided by the weight of the last
+node. A step that only draws coins has no clear value. The steps before the product trees are those of `M₀`. -/
 def tableClear (P : Compiled p Fp Fq2 Stmt Hd Pins)
     (C : Committed p P.witnessWords Fp Fq2 Stmt Wit) (S : Source p Fp Fq2 Stmt Hd Pins)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd Pins (Data p P.witnessWords)) :
@@ -716,6 +758,17 @@ def tableClear (P : Compiled p Fp Fq2 Stmt Hd Pins)
       some (treeKids p (tfold S q.reg q.events) (bitTable P (C.words q.reg.stmt s.wit s.pads)))
   | .gkrJoin _, _, _ => some ()
   | .gkrFinish, _, _ => some ()
+  | .gkrKids _, q, s =>
+      some ![(treeKids p (tfold S q.reg q.events)
+          (bitTable P (C.words q.reg.stmt s.wit s.pads))).1,
+        (treeKids p (tfold S q.reg q.events) (bitTable P (C.words q.reg.stmt s.wit s.pads))).2]
+  | .gkrPoint, _, _ => some ()
+  | .gkrEvals, q, s =>
+      some ![Interpolated.normal (Interpolated.low p.treeNodes) (treePoint q.events)
+          (fun j : Fin (p.rowsLog + 1) => (kidWord s.pads j).1),
+        Interpolated.normal (Interpolated.low p.treeNodes) (treePoint q.events)
+          (fun j : Fin (p.rowsLog + 1) => (kidWord s.pads j).2)]
+  | .gkrFinishPoint, _, _ => some ()
   | .gateBatch, _, _ => some ()
   | .gateClaim, q, s =>
       some fun _ => S.gateClaim q.reg (tfold S q.reg q.events)
@@ -753,7 +806,6 @@ def tableModel (P : Compiled p Fp Fq2 Stmt Hd Pins)
 `notes/schedule.md`. -/
 def Abstract : Label → Prop
   | .coordinateQuotients => True
-  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
   | l => Early l
 
 omit [Fintype Fp] [Fintype Fq2] in
@@ -947,6 +999,20 @@ theorem reach_after {header : Stmt → HC → Hd}
         change (v₁ + a + a, v₂ + b + b) = _
         rw [hv']
         simp only [add_assoc, CharTwo.add_self_eq_zero, add_zero]
+      | gkrKids e' =>
+        obtain ⟨-, rfl⟩ := hsent
+        obtain rfl : (![(treeKids p (tfold S q.reg q.events)
+              (bitTable P (C.words q.reg.stmt t.wit t.pads))).1,
+            (treeKids p (tfold S q.reg q.events)
+              (bitTable P (C.words q.reg.stmt t.wit t.pads))).2] : Fin 2 → F128) = v :=
+          Option.some.inj hv
+        change ((treeKids p (tfold S q.reg q.events)
+              (bitTable P (C.words q.reg.stmt t.wit t.pads))).1 + (c.1 : Fin 2 → F128) 0 +
+            (c.1 : Fin 2 → F128) 0,
+          (treeKids p (tfold S q.reg q.events)
+              (bitTable P (C.words q.reg.stmt t.wit t.pads))).2 + (c.1 : Fin 2 → F128) 1 +
+            (c.1 : Fin 2 → F128) 1) = _
+        simp only [add_assoc, CharTwo.add_self_eq_zero, add_zero]
       | gateClaim =>
         obtain ⟨-, rfl⟩ := hsent
         have hv' : (fun _ => S.gateClaim q.reg (tfold S q.reg q.events)
@@ -997,24 +1063,79 @@ theorem reach_before {header : Stmt → HC → Hd}
   obtain ⟨hq, -⟩ := reach_labels h
   exact ⟨_, (linked_schedule p).follows hq, reach_after hroot hwords htree h _ hq⟩
 
+/-- **Before the two evaluations the point of the log is no node**, for any prover model: the
+step before is the point (`linked_schedule`), and a run goes on past it only when its rule
+`Interpolated.pointRule` did not stop. The layers are then checked at one point, so the nodes
+are distinct. -/
+theorem reach_point {header : Stmt → HC → Hd}
+    {M : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd Pins (Data p P.witnessWords)}
+    {r : List Label} {q : Pub (sorts Fp Fq2) (kind p) Stmt Hd Pins}
+    {t : Sec (sorts Fp Fq2) (kind p) Wit}
+    (h : Reach M (replay (Why := Why) P header) ν Satisfies (schedule p) (.gkrEvals :: r) q t) :
+    p.pointTrees = true ∧ ∀ j, treePoint q.events ≠ p.treeNodes j := by
+  obtain ⟨hq, -⟩ := reach_labels h
+  have hok : Ok p (countOf (q.events.map Sigma.fst)) .gkrEvals := (sched_schedule p).ok hq
+  have hlast : lastOr .slack (q.events.map Sigma.fst) = .gkrPoint :=
+    (linked_schedule p).follows hq
+  obtain ⟨pre, hpre⟩ := eq_concat_of_lastOr hlast (fun hne => by cases hne)
+  have hsch : schedule p = pre ++ .gkrPoint :: .gkrEvals :: r := by
+    rw [← hq, hpre, List.append_assoc]
+    rfl
+  obtain ⟨q₀, t₀, v, c, e, h₀, hv, hsent, rfl, rfl⟩ := reach_prev hsch h
+  obtain ⟨hnone, rfl⟩ := hsent
+  have hnone' : Interpolated.pointRule (Why := Why) p.treeNodes (c.2 0) = none := by
+    have h' : (if p.pointTrees then Interpolated.pointRule (Why := Why) p.treeNodes (c.2 0)
+        else none) = none := hnone
+    simp only [hok.2.2, ↓reduceIte] at h'
+    exact h'
+  have hρ : treePoint (q₀.push [⟨.gkrPoint, c.2⟩]).events = c.2 0 := by
+    simp [treePoint, pointOf, Log.push, List.filterMap_append]
+  refine ⟨hok.2.2, fun j => ?_⟩
+  rw [hρ]
+  exact (Interpolated.pointRule_eq_none_iff (Why := Why) _ _).mp hnone' j
+
 /-! ## The four hypotheses on clear values -/
 
 /-- **The children of each layer multiply to the clear claim, for the table model**
 (`GkrProducts`). Conditional on `RootHolds` and on fixed witness words. After the last round of a
-layer every coordinate is bound, and `Checks.layerSum_zero` gives the product. -/
+layer every coordinate is bound, and `Checks.layerSum_zero` gives the product. For layers
+checked at one point the masked children are the same two values, the two evaluations are
+`Interpolated.normal` by the definition of the model, and the weight of the last node is not
+zero because the point passed its rule (`reach_point`). -/
 theorem tables_gkrProducts {header : Stmt → HC → Hd}
     (hroot : RootHolds P C S (tableModel P C S M₀) (replay (Why := Why) P header) ν Satisfies)
     (hwords : WordsFixed C) (htree : TreeWordsFixed C) :
     GkrProducts P (tableModel P C S M₀) (replay (Why := Why) P header) ν Satisfies := by
-  intro e r q t v h hv
-  obtain ⟨a, hfol, haft⟩ := reach_before hroot hwords htree h
-  obtain rfl : a = .gkrRound e (p.columnsLog + 1 + e) := hfol
-  obtain ⟨hlen, -, hc⟩ := haft
-  obtain rfl : treeKids p (tfold S q.reg q.events)
-      (bitTable P (C.words q.reg.stmt t.wit t.pads)) = v := Option.some.inj hv
-  rw [hc, show (tfold S q.reg q.events).tree.length - (p.columnsLog + 1 + e + 1) = 0 from by omega,
-    layerSum_zero]
-  rfl
+  refine ⟨fun {e r q t v} h hv => ?_, fun {e r q t v} h hv => ?_, fun {r q t v} h hv => ?_⟩
+  · obtain ⟨a, hfol, haft⟩ := reach_before hroot hwords htree h
+    obtain rfl : a = .gkrRound e (p.columnsLog + 1 + e) := hfol
+    obtain ⟨hlen, -, hc⟩ := haft
+    obtain rfl : treeKids p (tfold S q.reg q.events)
+        (bitTable P (C.words q.reg.stmt t.wit t.pads)) = v := Option.some.inj hv
+    rw [hc,
+      show (tfold S q.reg q.events).tree.length - (p.columnsLog + 1 + e + 1) = 0 from by omega,
+      layerSum_zero]
+    rfl
+  · obtain ⟨a, hfol, haft⟩ := reach_before hroot hwords htree h
+    obtain rfl : a = .gkrRound e (p.columnsLog + 1 + e) := hfol
+    obtain ⟨hlen, -, hc⟩ := haft
+    obtain rfl : (![(treeKids p (tfold S q.reg q.events)
+          (bitTable P (C.words q.reg.stmt t.wit t.pads))).1,
+        (treeKids p (tfold S q.reg q.events)
+          (bitTable P (C.words q.reg.stmt t.wit t.pads))).2] : Fin 2 → F128) = v :=
+      Option.some.inj hv
+    rw [hc,
+      show (tfold S q.reg q.events).tree.length - (p.columnsLog + 1 + e + 1) = 0 from by omega,
+      layerSum_zero]
+    rfl
+  · obtain ⟨hpt, hρ⟩ := reach_point h
+    obtain rfl : (![Interpolated.normal (Interpolated.low p.treeNodes) (treePoint q.events)
+          (fun j : Fin (p.rowsLog + 1) => (kidWord t.pads j).1),
+        Interpolated.normal (Interpolated.low p.treeNodes) (treePoint q.events)
+          (fun j : Fin (p.rowsLog + 1) => (kidWord t.pads j).2)] : Fin 2 → F128) = v :=
+      Option.some.inj hv
+    exact ⟨Interpolated.weight_last_ne_zero
+      (Interpolated.low_injective (p.treeNodes_injective hpt)) fun j => hρ _, rfl, rfl⟩
 
 /-- **The terminals of the binary gates multiply to the clear claim, for the table model**
 (`GateProduct`). Conditional as `tables_gkrProducts`. After the last round the tables have one
@@ -1048,10 +1169,17 @@ theorem tables_leafProjection {header : Stmt → HC → Hd}
     (hbelow : ∀ ctx evs i, (S.leaves ctx evs i).Below (2 ^ p.logBits)) :
     LeafProjection P S.tables C (tableModel P C S M₀) (replay (Why := Why) P header) ν
       Satisfies := by
-  intro r q t h
+  intro l r q t hl h
   obtain ⟨a, hfol, haft⟩ := reach_before hroot hwords htree h
-  obtain rfl : a = .gkrJoin p.rowsLog := hfol
-  obtain ⟨hlen, hc⟩ := haft
+  obtain ⟨hlen, hc⟩ : (tfold S q.reg q.events).tree.length = p.columnsLog + 3 + p.rowsLog ∧
+      (clearFold P q.reg q.events t.pads).claim = mle (tfold S q.reg q.events).tree
+        (level p.treeLog (leafTable (tfold S q.reg q.events).leaf
+          (bitTable P (C.words q.reg.stmt t.wit t.pads))) (tfold S q.reg q.events).tree.length) := by
+    rcases hl with rfl | rfl
+    · obtain rfl : a = .gkrJoin p.rowsLog := hfol
+      exact haft
+    · obtain rfl : a = .gkrEvals := hfol
+      exact haft
   have hN : (tfold S q.reg q.events).tree.length = p.treeLog := hlen
   rw [hc, hN, level_self,
     mle_leaves _ _ (fun i _ => tfold_leaf_below S hbelow q.reg q.events i), hagree.leaf_const]

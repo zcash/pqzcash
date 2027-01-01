@@ -176,33 +176,43 @@ def pallasStops (p : Profile) : Label → ℕ
   | .batchTerminal => 1
   | _ => 0
 
-/-- The number of sacrifices of step `l` with a challenge of `F128`. -/
-def f128Stops : Label → ℕ
+/-- The number of values of a challenge of `F128` on which step `l` stops: one for a sacrifice,
+which stops on a zero challenge, and the number of nodes for the point at which the layers of
+the product trees are checked, which stops on a node. -/
+def f128Stops (p : Profile) : Label → ℕ
   | .gkrChildren _ => 1
   | .gateChildren => 1
+  | .gkrPoint => if p.pointTrees then 2 * (p.rowsLog + 1) + 1 else 0
   | _ => 0
 
 /-- The number of sacrifices of the step list with a challenge of the Pallas base field. -/
 def pallasStopCount (p : Profile) : ℕ := ((schedule p).map (pallasStops p)).sum
 
-/-- The number of sacrifices of the step list with a challenge of `F128`. -/
-def f128StopCount (p : Profile) : ℕ := ((schedule p).map f128Stops).sum
+/-- The number of values of a challenge of `F128` on which a step of the list stops: its
+sacrifices with a challenge of `F128`, and the nodes of its point. -/
+def f128StopCount (p : Profile) : ℕ := ((schedule p).map (f128Stops p)).sum
 
 variable (ν : (c : CoinCode) → PMF ((sorts Fp Fq2).Coin c))
 
 /-- The probability that a challenge of one element of the Pallas base field is zero. -/
 noncomputable def pallasZero : ℝ≥0∞ := (ν (.pallas 1)).toOuterMeasure {s : Fin 1 → Fp | s 0 = 0}
 
-/-- The probability that a challenge of one element of `F128` is zero. -/
-noncomputable def f128Zero : ℝ≥0∞ := (ν (.f128 1)).toOuterMeasure {s : Fin 1 → F128 | s 0 = 0}
+/-- The largest probability of one value of a challenge of one element of `F128`. It bounds
+the probability that the challenge is zero, which stops a sacrifice, and the probability that
+it is a given node, which stops the point. For a uniform challenge every value has this
+probability. -/
+noncomputable def f128Zero : ℝ≥0∞ :=
+  ⨆ x : F128, (ν (.f128 1)).toOuterMeasure {s : Fin 1 → F128 | s 0 = x}
 
 /-- The bound on the stop of step `l`: the probability of a zero challenge for a product with
-a sacrifice, and `0` for every other step. -/
+a sacrifice, the number of nodes times the largest probability of one value for the point of
+the product trees, and `0` for every other step. -/
 noncomputable def stopBound (p : Profile) : Label → ℝ≥0∞
   | .productOperands _ _ => if p.batched then 0 else pallasZero ν
   | .batchTerminal => pallasZero ν
   | .gkrChildren _ => f128Zero ν
   | .gateChildren => f128Zero ν
+  | .gkrPoint => (if p.pointTrees then 2 * (p.rowsLog + 1) + 1 else 0 : ℕ) * f128Zero ν
   | _ => 0
 
 /-- The step of a product stops with probability `0` when the products are batched, and with
@@ -221,8 +231,43 @@ theorem product_stop_le (b : Bool) :
       {s : Fin 1 → Fp | s 0 = 0} fun _ _ _ hs => hs
   · exact Kind.stop_le_zero ν _ fun _ _ => rfl
 
+/-- **The point of the product trees stops with probability at most the number of nodes times
+the largest probability of one value**, and never when the layers are not checked at one point.
+It is a union bound over the nodes. -/
+theorem point_stop_le (p : Profile) :
+    ((kind p .gkrPoint).simLaw ν).toOuterMeasure
+        {c | ¬ ∀ q : Q, (kind p .gkrPoint).Continues
+          (rule (Fp := Fp) (Fq2 := Fq2) (Why := Why) p Q .gkrPoint) q c} ≤
+      stopBound ν p .gkrPoint := by
+  change (ν (.f128 1)).toOuterMeasure
+      {c : Fin 1 → F128 | ¬ ∀ _ : Q, (if p.pointTrees then
+        Interpolated.pointRule (Why := Why) p.treeNodes (c 0) else none) = none} ≤
+    (if p.pointTrees then 2 * (p.rowsLog + 1) + 1 else 0 : ℕ) * f128Zero ν
+  cases hpt : p.pointTrees
+  · rw [show {c : Fin 1 → F128 | ¬ ∀ _ : Q, (if false = true then
+        Interpolated.pointRule (Why := Why) p.treeNodes (c 0) else none) = none} = ∅ from
+      Set.eq_empty_of_forall_notMem fun c hc => hc fun _ => rfl]
+    exact (MeasureTheory.measure_empty (μ := (ν (.f128 1)).toOuterMeasure)).le.trans zero_le
+  · have hsub : {c : Fin 1 → F128 | ¬ ∀ _ : Q, (if true = true then
+        Interpolated.pointRule (Why := Why) p.treeNodes (c 0) else none) = none} ⊆
+        ⋃ j : Fin (2 * (p.rowsLog + 1) + 1), {s : Fin 1 → F128 | s 0 = p.treeNodes j} := by
+      intro c hc
+      by_contra hno
+      refine hc fun _ => ?_
+      simp only [↓reduceIte]
+      exact (Interpolated.pointRule_eq_none_iff (Why := Why) _ _).mpr fun j hj =>
+        hno (Set.mem_iUnion.mpr ⟨j, hj⟩)
+    refine (MeasureTheory.measure_mono hsub).trans
+      ((MeasureTheory.measure_iUnion_fintype_le _ _).trans ?_)
+    refine (Finset.sum_le_sum fun j _ => le_iSup
+      (fun x : F128 => (ν (.f128 1)).toOuterMeasure {s : Fin 1 → F128 | s 0 = x})
+      (p.treeNodes j)).trans_eq ?_
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ↓reduceIte]
+    rfl
+
 /-- **Each rule of the Recovery proof stops with probability at most `stopBound`**, from any
-public state: only a product with a sacrifice stops, on a zero challenge. -/
+public state: a product with a sacrifice stops on a zero challenge, and the point of the product
+trees on a node. No other step stops. -/
 theorem rule_stop_le (p : Profile) (l : Label) :
     ((kind p l).simLaw ν).toOuterMeasure
         {c | ¬ ∀ q : Q, (kind p l).Continues
@@ -250,16 +295,18 @@ theorem rule_stop_le (p : Profile) (l : Label) :
   | coordinateQuotients => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gkrRound _ _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gkrChildren _ =>
-    exact Kind.stop_triple_le ν FieldCode.f128 (CoinCode.f128 1) _
-      {s : Fin 1 → F128 | s 0 = 0} fun _ _ _ hs => hs
+    exact (Kind.stop_triple_le ν FieldCode.f128 (CoinCode.f128 1) _
+      {s : Fin 1 → F128 | s 0 = 0} fun _ _ _ hs => hs).trans
+        (le_iSup (fun x : F128 => (ν (.f128 1)).toOuterMeasure {s : Fin 1 → F128 | s 0 = x}) 0)
   | gkrJoin _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gkrFinish => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gateBatch => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gateClaim => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gateRound _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gateChildren =>
-    exact Kind.stop_triple_le ν FieldCode.f128 (CoinCode.f128 1) _
-      {s : Fin 1 → F128 | s 0 = 0} fun _ _ _ hs => hs
+    exact (Kind.stop_triple_le ν FieldCode.f128 (CoinCode.f128 1) _
+      {s : Fin 1 → F128 | s 0 = 0} fun _ _ _ hs => hs).trans
+        (le_iSup (fun x : F128 => (ν (.f128 1)).toOuterMeasure {s : Fin 1 → F128 | s 0 = x}) 0)
   | gateEta => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gateFinish => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | bindingSeed => exact Kind.stop_le_zero ν _ fun _ _ => rfl
@@ -270,7 +317,7 @@ theorem rule_stop_le (p : Profile) (l : Label) :
   | pallasPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | pallasEvals => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gkrKids _ => exact Kind.stop_le_zero ν _ fun _ _ => rfl
-  | gkrPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
+  | gkrPoint => exact point_stop_le ν p
   | gkrEvals => exact Kind.stop_le_zero ν _ fun _ _ => rfl
   | gkrFinishPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
 
@@ -278,7 +325,7 @@ omit [Fintype Fp] [Fintype Fq2] in
 /-- The bound of a step is its numbers of sacrifices times the probabilities of a zero
 challenge. -/
 theorem stopBound_eq (p : Profile) (l : Label) :
-    stopBound ν p l = pallasStops p l * pallasZero ν + f128Stops l * f128Zero ν := by
+    stopBound ν p l = pallasStops p l * pallasZero ν + f128Stops p l * f128Zero ν := by
   cases l <;> simp [stopBound, pallasStops, f128Stops]
 
 omit [Fintype Fp] [Fintype Fq2] in
@@ -287,7 +334,7 @@ a zero challenge. -/
 theorem sum_stopBound (p : Profile) :
     ∀ steps : List Label, (steps.map (stopBound ν p)).sum =
       ((steps.map (pallasStops p)).sum : ℕ) * pallasZero ν +
-        ((steps.map f128Stops).sum : ℕ) * f128Zero ν
+        ((steps.map (f128Stops p)).sum : ℕ) * f128Zero ν
   | [] => by simp
   | l :: r => by
     rw [List.map_cons, List.sum_cons, sum_stopBound p r, stopBound_eq, List.map_cons,
@@ -377,7 +424,10 @@ theorem stopCounts_slackBits (p : Profile) (s : ℕ) :
       f128StopCount { p with slackBits := s } = f128StopCount p := by
   have hk : pallasStops { p with slackBits := s } = pallasStops p :=
     funext fun l => by cases l <;> rfl
-  exact ⟨congrArg (fun f => ((schedule p).map f).sum) hk, rfl⟩
+  have hf : f128Stops { p with slackBits := s } = f128Stops p :=
+    funext fun l => by cases l <;> rfl
+  exact ⟨congrArg (fun f => ((schedule p).map f).sum) hk,
+    congrArg (fun f => ((schedule p).map f).sum) hf⟩
 
 /-- **Recovery has one sacrifice with a Pallas challenge and 18 with a challenge of `F128`**,
 for the gate groups `[2, 3, 4, 5, 3]`: the terminal product of the batch, the children of the
@@ -419,10 +469,14 @@ omit [Fintype Fp] [Fintype Fq2] in
 It is exact: 16 bytes of a sample are a uniform element of `F128`. -/
 theorem rustDecoder_f128Zero : f128Zero (ℰ).laws.coin = 1 / 2 ^ 128 := by
   rw [f128Zero, rustDecoder_laws_f128]
-  have hset : {s : Fin 1 → F128 | s 0 = 0} = (fun s : Fin 1 → F128 => s 0) ⁻¹' {0} := rfl
-  rw [hset, ← PMF.toOuterMeasure_map_apply, map_uniform_fin_one, PMF.toOuterMeasure_apply_singleton,
-    uniform_apply, F128.card, one_div]
-  norm_num
+  have hone : ∀ x : F128,
+      (uniform (Fin 1 → F128)).toOuterMeasure {s : Fin 1 → F128 | s 0 = x} = 1 / 2 ^ 128 := by
+    intro x
+    have hset : {s : Fin 1 → F128 | s 0 = x} = (fun s : Fin 1 → F128 => s 0) ⁻¹' {x} := rfl
+    rw [hset, ← PMF.toOuterMeasure_map_apply, map_uniform_fin_one,
+      PMF.toOuterMeasure_apply_singleton, uniform_apply, F128.card, one_div]
+    norm_num
+  exact (iSup_congr hone).trans iSup_const
 
 omit [Fintype Fq2] in
 /-- **A Pallas challenge of the decoder of the Rust is zero with the probability that an

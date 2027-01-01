@@ -175,12 +175,49 @@ def tailWords : PadEv (sorts Fp Fq2) (kind p) → List F128
   | _ => []
 
 omit [Fintype Fp] [Fintype Fq2] in
+/-- The pair of factors that a draw adds when the layers of the product trees are checked at one
+point: the pads of the two children of a layer, and the pads of the two evaluations, which are
+the factors of the last node. -/
+def kidPairs : PadEv (sorts Fp Fq2) (kind p) → List (F128 × F128)
+  | ⟨.gkrKids _, u⟩ => [(u 0, u 1)]
+  | ⟨.gkrEvals, u⟩ => [(u 0, u 1)]
+  | _ => []
+
+omit [Fintype Fp] [Fintype Fq2] in
+/-- Pair `i` of the factors of a list of draws, or zeros. -/
+def kidWord (pads : List (PadEv (sorts Fp Fq2) (kind p))) (i : ℕ) : F128 × F128 :=
+  (pads.flatMap kidPairs).getD i (0, 0)
+
+omit [Fintype Fp] [Fintype Fq2] in
+/-- The values of the product of the layers at the nodes: at each of the
+`2 * (rowsLog + 1) + 1` nodes, the product of the two values interpolated from the factors
+(`prepare`, `transcript_masks.rs:198-222` of `zakura-core/common` pull request 1474 at
+`3d36b750e`). The Rust writes the product of the two factors at the first `rowsLog + 2` nodes,
+which is the same value when the nodes are distinct (`Interpolated.products_low`). -/
+def kidProducts (pads : List (PadEv (sorts Fp Fq2) (kind p))) :
+    Fin (2 * (p.rowsLog + 1) + 1) → F128 :=
+  Interpolated.products p.treeNodes (fun i => (kidWord pads i).1) fun i => (kidWord pads i).2
+
+omit [Fintype Fp] [Fintype Fq2] in
+/-- The words of the products of the layers of the product trees: the triples of the layers in
+the order of the draws. When the layers are checked at one point (`Profile.pointTrees`): the
+left factors, the right factors, then the values of the product at the nodes (`words`,
+`transcript_masks.rs:110-117` at `3d36b750e`). These are not in the order of the draws: each
+draw adds one left and one right factor. -/
+def treeMaskWords (pads : List (PadEv (sorts Fp Fq2) (kind p))) : List F128 :=
+  if p.pointTrees then
+    (pads.flatMap kidPairs).map Prod.fst ++ (pads.flatMap kidPairs).map Prod.snd ++
+      List.ofFn (kidProducts pads)
+  else pads.flatMap gkrTripleWords
+
+omit [Fintype Fp] [Fintype Fq2] in
 /-- **The mask words of a list of draws, in the order of the Rust layout**
 (`transcript_masks.rs:18-61`, `pcs/mod.rs:198-232`): the round words of all layers of the product
-trees, then the triples of the layers, then the words of the binary gates and of the opening
-rounds. Within a region the order is the order of the draws. -/
+trees, then the words of the products of the layers (`treeMaskWords`), then the words of the
+binary gates and of the opening rounds. Within a region the order is the order of the draws,
+except for the products of layers checked at one point. -/
 def maskWordsOf (pads : List (PadEv (sorts Fp Fq2) (kind p))) : List F128 :=
-  pads.flatMap roundWords ++ pads.flatMap gkrTripleWords ++ pads.flatMap tailWords
+  pads.flatMap roundWords ++ treeMaskWords pads ++ pads.flatMap tailWords
 
 omit [Fintype Fp] [Fintype Fq2] in
 /-- **The mask words are the drawn pads, by position.** Mask word `k` of the committed vector is

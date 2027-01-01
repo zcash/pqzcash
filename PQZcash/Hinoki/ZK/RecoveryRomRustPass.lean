@@ -80,8 +80,10 @@ variable (ν : (c : CoinCode) → PMF ((sorts Fp Fq2).Coin c))
 include hp hf in
 /-- **Every step of the Recovery proof has possible coins on which its rule does not stop**,
 when the challenge `1` is possible for the two codes of the products with a sacrifice,
-`pallas 1` and `f128 1`. No other rule of `Recovery.rule` stops, on any coins. -/
-theorem exists_simCoin_of_ones (p : Profile) (l : Label) :
+`pallas 1` and `f128 1`, and the layers of the product trees are not checked at one point
+(`hpt`). No other rule of `Recovery.rule` then stops, on any coins. With the point the
+challenge `1` is a node, on which the point stops, so this criterion does not apply. -/
+theorem exists_simCoin_of_ones (p : Profile) (hpt : p.pointTrees = false) (l : Label) :
     ∃ t ∈ ((kind p l).simLaw ν).support,
       ∀ q : Q, (kind p l).Continues (rule (Fp := Fp) (Fq2 := Fq2) (Why := Why) p Q l) q t := by
   have hs : ∀ c, ∃ s, s ∈ (ν c).support := fun c => (ν c).support_nonempty
@@ -200,7 +202,9 @@ theorem exists_simCoin_of_ones (p : Profile) (l : Label) :
     exact Kind.exists_mask ν _ _ _ _ s hs fun _ _ => rfl
   | gkrPoint =>
     obtain ⟨s, hs⟩ := hs _
-    exact Kind.exists_coins ν _ _ s hs fun _ => rfl
+    refine Kind.exists_coins ν _ _ s hs fun _ => ?_
+    change (if p.pointTrees then _ else none) = none
+    simp only [hpt, Bool.false_eq_true, ↓reduceIte]
   | gkrEvals =>
     obtain ⟨s, hs⟩ := hs _
     exact Kind.exists_mask ν _ _ _ _ s hs fun _ _ => rfl
@@ -226,8 +230,9 @@ possible for the codes `pallas 1` and `f128 1` (`hp`, `hf`). Let `f` be header c
 header the pin solve on the pivots `piv` succeeds (`hsolve`), and for every completed step list let
 there be opening challenges on which the check `Decoder.good` passes (`hgood`). Then `romFailProb`
 is less than `1`. The coins of the other codes are arbitrary, and the opening challenges may depend
-on the public state. It gives no value for the probability. -/
-theorem romFailProb_lt_one_of_ones (x : Stmt)
+on the public state. It gives no value for the probability. The layers of the product trees
+are not checked at one point (`hpt`): see `exists_simCoin_of_ones`. -/
+theorem romFailProb_lt_one_of_ones (x : Stmt) (hpt : p.pointTrees = false)
     (hp : (fun _ => 1) ∈ (E.laws.coin (.pallas 1)).support)
     (hf : (fun _ => 1) ∈ (E.laws.coin (.f128 1)).support) (f : Fin E.nh → C)
     (hsolve : (pivotSolve (E.frame.J (header x (E.decH f)) ∘ₗ LayoutS.P S) piv).isSome)
@@ -237,7 +242,7 @@ theorem romFailProb_lt_one_of_ones (x : Stmt)
   refine lt_of_le_of_ne (toOuterMeasure_apply_le_one _ _) fun h1 => ?_
   replace h1 := (PMF.toOuterMeasure_apply_eq_one_iff _ _).mp h1
   obtain ⟨t, ht, htc⟩ := exists_tapeContinues (replay (Why := Why) P header) E.laws
-    (fun l => exists_simCoin_of_ones E.laws.coin hp hf p l) (schedule p)
+    (fun l => exists_simCoin_of_ones E.laws.coin hp hf p hpt l) (schedule p)
   obtain ⟨pub, hpub⟩ := simulate_isDone (replay (Why := Why) P header) (schedule p)
     (start (sorts Fp Fq2) (kind p) x (header x (E.decH f)) 0) t htc
   obtain ⟨oc, hoc⟩ := hgood pub
@@ -559,7 +564,7 @@ probability `romFailProb` that it keeps nothing is less than `1`, for every stat
 value of the probability is proved. -/
 theorem nv_romFailProb_lt_one (x : F128) :
     romFailProb (P := 𝒫) ℰ Why 𝒟 (nvPiv 11) x < 1 :=
-  romFailProb_lt_one_of_ones (P := 𝒫) ℰ Why 𝒟 (nvPiv 11) x
+  romFailProb_lt_one_of_ones (P := 𝒫) ℰ Why 𝒟 (nvPiv 11) x rfl
     (rustDecoder_pallas_one _ _ _ _ _ _ _ _ _ _ _ 1) (rustDecoder_f128_one _ _ _ _ _ _ _ _ _ _ _ 1)
     (fun _ _ => RecoveryRomMini.oneBlock)
     (nvSolve_isSome Novel.beta128 11 _ _ nvZ (fun i => nvZ i ^ 2 ^ (nvG 11).lanes₀)

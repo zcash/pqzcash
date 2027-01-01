@@ -259,10 +259,6 @@ def clearOf (gate : (Fin p.eqLog → Fp) → Gate Fp) (slots : ℕ) (v : ℕ →
   | .productPair _ _ => some fun _ => 0
   | .pallasPoint => some ()
   | .pallasEvals => some fun _ => 0
-  | .gkrKids _ => some fun _ => 0
-  | .gkrPoint => some ()
-  | .gkrEvals => some fun _ => 0
-  | .gkrFinishPoint => some ()
   | _ => none
 
 /-- **One step keeps the invariant of the replay.** For a state whose count is the number of

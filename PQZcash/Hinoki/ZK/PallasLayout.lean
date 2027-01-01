@@ -100,12 +100,12 @@ variable {Fp Fq2 : Type} [Field Fp] [DecidableEq Fp] [Field Fq2] [DecidableEq Fq
 theorem padCount_after (p : Profile) :
     ∀ l ∈ bridgeSteps p ++ reductionSteps p ++ ringSwitchSteps p, padCount p l = 0 := by
   intro l hl
-  simp only [bridgeSteps, reductionSteps, ringSwitchSteps, layerSteps, List.mem_append,
-    List.mem_cons, List.mem_map, List.mem_flatMap, List.mem_range, List.not_mem_nil,
-    or_false] at hl
+  simp only [bridgeSteps, reductionSteps, ringSwitchSteps, layerSteps, treeClose,
+    List.mem_append, List.mem_cons, List.mem_map, List.mem_flatMap, List.mem_range,
+    List.not_mem_nil, or_false] at hl
   cases l <;> first
     | rfl
-    | (exfalso; simp at hl)
+    | (exfalso; cases hpt : p.pointTrees <;> simp [hpt] at hl)
 
 /-- The pad words of the whole schedule are those of rows 1 to 10. -/
 theorem sum_padCount_schedule (p : Profile) :

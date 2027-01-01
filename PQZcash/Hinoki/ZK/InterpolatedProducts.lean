@@ -73,24 +73,31 @@ section Weights
 variable {K : Type*} [Field K] {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The weight of node `i` at the point `ρ`: the value at `ρ` of the Lagrange basis polynomial of
-node `i` among the nodes `x`. -/
-noncomputable def weight (x : ι → K) (ρ : K) (i : ι) : K :=
-  (Lagrange.basis Finset.univ x i).eval ρ
+node `i` among the nodes `x` (`weight_eq_eval`), as a product over the other nodes. It is
+computable when the field operations are. -/
+def weight (x : ι → K) (ρ : K) (i : ι) : K :=
+  ∏ j ∈ Finset.univ.erase i, (x i - x j)⁻¹ * (ρ - x j)
+
+/-- The weight is the value at `ρ` of the Lagrange basis polynomial of the node. -/
+theorem weight_eq_eval (x : ι → K) (ρ : K) (i : ι) :
+    weight x ρ i = (Lagrange.basis Finset.univ x i).eval ρ := by
+  simp only [weight, Lagrange.basis, Lagrange.basisDivisor, eval_prod, eval_mul, eval_C, eval_sub,
+    eval_X]
 
 /-- The value at `ρ` interpolated from the values `a` at the nodes `x`. -/
-noncomputable def valueAt (x : ι → K) (ρ : K) (a : ι → K) : K :=
+def valueAt (x : ι → K) (ρ : K) (a : ι → K) : K :=
   ∑ i, a i * weight x ρ i
 
 /-- `valueAt` is the value at `ρ` of the interpolation polynomial. -/
 theorem valueAt_eq_eval (x : ι → K) (ρ : K) (a : ι → K) :
     valueAt x ρ a = (Lagrange.interpolate Finset.univ x a).eval ρ := by
-  simp only [valueAt, weight, Lagrange.interpolate_apply, eval_finsetSum, eval_mul, eval_C]
+  simp only [valueAt, weight_eq_eval, Lagrange.interpolate_apply, eval_finsetSum, eval_mul,
+    eval_C]
 
 /-- The weight as a product over the other nodes. -/
 theorem weight_eq_prod (x : ι → K) (ρ : K) (i : ι) :
-    weight x ρ i = ∏ j ∈ Finset.univ.erase i, (x i - x j)⁻¹ * (ρ - x j) := by
-  simp only [weight, Lagrange.basis, Lagrange.basisDivisor, eval_prod, eval_mul, eval_C, eval_sub,
-    eval_X]
+    weight x ρ i = ∏ j ∈ Finset.univ.erase i, (x i - x j)⁻¹ * (ρ - x j) :=
+  rfl
 
 /-- **The weight of a node is zero exactly at the other nodes.** -/
 theorem weight_ne_zero_iff {x : ι → K} (hx : Function.Injective x) (ρ : K) (i : ι) :
@@ -119,7 +126,7 @@ section Last
 variable {K : Type*} [Field K] {n : ℕ}
 
 /-- The part of the interpolated value that the first `n` values fix. -/
-noncomputable def known (x : Fin (n + 1) → K) (ρ : K) (a : Fin n → K) : K :=
+def known (x : Fin (n + 1) → K) (ρ : K) (a : Fin n → K) : K :=
   ∑ i : Fin n, a i * weight x ρ i.castSucc
 
 /-- The interpolated value is the known part plus the last value times the weight of the last
@@ -191,12 +198,12 @@ theorem scale_surjective {c : K} (hc : c ≠ 0) : Function.Surjective (scale c) 
   ⟨(w.1 / c, w.2 / c), Prod.ext (mul_div_cancel₀ _ hc) (mul_div_cancel₀ _ hc)⟩
 
 /-- The weight of the last node at the point of the public state. -/
-noncomputable def lastWeight (nodes : P → Fin (n + 1) → K) (point : P → K) (p : P) : K :=
+def lastWeight (nodes : P → Fin (n + 1) → K) (point : P → K) (p : P) : K :=
   weight (nodes p) (point p) (Fin.last n)
 
 /-- The clear part of the two evaluations: what the factors `a s`, `b s` of the `n` products fix.
 The private state holds these factors, and the public state the nodes and the point. -/
-noncomputable def clear (nodes : P → Fin (n + 1) → K) (point : P → K) (a b : σ → Fin n → K)
+def clear (nodes : P → Fin (n + 1) → K) (point : P → K) (a b : σ → Fin n → K)
     (p : P) (s : σ) : K × K :=
   (known (nodes p) (point p) (a s), known (nodes p) (point p) (b s))
 
@@ -281,7 +288,7 @@ theorem low_injective {y : Fin (2 * n + 1) → K} (hy : Function.Injective y) :
 
 /-- The committed values of the product: at each of the `2 * n + 1` nodes, the product of the
 two interpolated values of the factors. -/
-noncomputable def products (y : Fin (2 * n + 1) → K) (a b : Fin (n + 1) → K)
+def products (y : Fin (2 * n + 1) → K) (a b : Fin (n + 1) → K)
     (j : Fin (2 * n + 1)) : K :=
   valueAt (low y) (y j) a * valueAt (low y) (y j) b
 

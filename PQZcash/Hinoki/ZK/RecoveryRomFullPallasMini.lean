@@ -104,7 +104,7 @@ variable {Aux γ : Type}
 value of the probability is proved. -/
 theorem pm_romFailProb_lt_one (x : Unit) :
     romFailProb (P := 𝒫) ℰ Why 𝒟 (nvPiv 45) x < 1 :=
-  romFailProb_lt_one_of_ones (P := 𝒫) ℰ Why 𝒟 (nvPiv 45) x
+  romFailProb_lt_one_of_ones (P := 𝒫) ℰ Why 𝒟 (nvPiv 45) x rfl
     (rustDecoder_pallas_one _ _ _ _ _ _ _ _ _ _ _ 1) (rustDecoder_f128_one _ _ _ _ _ _ _ _ _ _ _ 1)
     (fun _ _ => RecoveryRomMini.oneBlock)
     (nvSolve_isSome Novel.beta128 45 _ _ nvZ (fun i => nvZ i ^ 2 ^ (nvG 45).lanes₀)

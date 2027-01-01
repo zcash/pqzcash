@@ -91,16 +91,17 @@ theorem schedule_before_root {r : List Label} {q : Pub (sorts Fp Fq2) (kind p) S
     · exact early_pallasSteps p _ hl
     · exact early_bridgeSteps p _ hl
   have hZ : Label.coordinateQuotients ∉ ((List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++
-      (Label.gkrFinish :: ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
+      (treeClose p ++ ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
         (Label.gateClaim :: ((List.range p.productLog).map Label.gateRound ++
           (Label.gateChildren :: Label.gateEta :: Label.gateFinish :: Label.bindingSeed ::
             Label.batchBeta :: ((List.range p.logBits).map Label.openingRound ++
               [Label.trace]))))))) := by
     intro hmem
-    simp only [layerSteps, List.mem_append, List.mem_flatMap, List.mem_cons, List.mem_map,
-      List.mem_range, List.not_mem_nil, reduceCtorEq, and_false, exists_false, or_false,
-      false_or] at hmem
-    split at hmem <;> simp at hmem
+    cases hpt : p.pointTrees <;>
+      simp only [layerSteps, treeClose, hpt, List.mem_append, List.mem_flatMap, List.mem_cons,
+        List.mem_map, List.mem_range, List.not_mem_nil, reduceCtorEq, and_false, exists_false,
+        or_false, false_or, Bool.false_eq_true, ↓reduceIte] at hmem <;>
+      split at hmem <;> simp at hmem
   obtain ⟨-, -, hr⟩ := (List.append_cons_inj_of_notMem hX hZ).mp (htail.symm.trans hq.symm)
   refine ⟨Label.slack :: (pallasSteps p ++ bridgeSteps p), ?_⟩
   rw [htail, hr]

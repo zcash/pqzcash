@@ -211,7 +211,7 @@ include hp hf in
 /-- **Each rule of the Recovery proof continues with probability at least `m` at a product
 with a sacrifice, and `1` at every other step**, from any public state, when a challenge of
 each of the two fields is not zero with probability at least `m`. -/
-theorem rule_continues_prob_ge (p : Profile) (l : Label) :
+theorem rule_continues_prob_ge (p : Profile) (hpt : p.pointTrees = false) (l : Label) :
     (if sacrifice p l then m else 1) ≤ ((kind p l).simLaw ν).toOuterMeasure
       {c | ∀ q : Q, (kind p l).Continues
         (rule (Fp := Fp) (Fq2 := Fq2) (Why := Why) p Q l) q c} := by
@@ -258,7 +258,10 @@ theorem rule_continues_prob_ge (p : Profile) (l : Label) :
   | pallasPoint => exact one_le_continues_prob ν _ fun _ _ => rfl
   | pallasEvals => exact one_le_continues_prob ν _ fun _ _ => rfl
   | gkrKids _ => exact one_le_continues_prob ν _ fun _ _ => rfl
-  | gkrPoint => exact one_le_continues_prob ν _ fun _ _ => rfl
+  | gkrPoint =>
+    refine one_le_continues_prob ν _ fun _ _ => ?_
+    change (if p.pointTrees then _ else none) = none
+    simp only [hpt, Bool.false_eq_true, ↓reduceIte]
   | gkrEvals => exact one_le_continues_prob ν _ fun _ _ => rfl
   | gkrFinishPoint => exact one_le_continues_prob ν _ fun _ _ => rfl
 
@@ -289,8 +292,10 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 
 /-- **For the replay of Hinoki, no rule stops with probability at least `m ^ n`**, where `n`
 is the number of products with a sacrifice in the schedule and a challenge of each of the two
-fields is not zero with probability at least `m`. -/
-theorem recovery_tapeContinues_prob_ge {m : ℝ≥0∞}
+fields is not zero with probability at least `m`. The layers of the product trees are not
+checked at one point (`hpt`): with the point a run also stops when the point is a node, which
+this bound does not count. -/
+theorem recovery_tapeContinues_prob_ge {m : ℝ≥0∞} (hpt : p.pointTrees = false)
     (hp : m ≤ (E.laws.coin (.pallas 1)).toOuterMeasure {s : Fin 1 → Fp | s 0 ≠ 0})
     (hf : m ≤ (E.laws.coin (.f128 1)).toOuterMeasure {s : Fin 1 → F128 | s 0 ≠ 0}) :
     m ^ (schedule p).countP (sacrifice p) ≤
@@ -298,7 +303,7 @@ theorem recovery_tapeContinues_prob_ge {m : ℝ≥0∞}
         {t | TapeContinues (replay (Why := Why) P header) (schedule p) t} := by
   rw [← prod_sacrifice]
   exact tapeContinues_prob_ge (replay (Why := Why) P header) E.laws _
-    (fun l => rule_continues_prob_ge E.laws.coin hp hf p l) (schedule p)
+    (fun l => rule_continues_prob_ge E.laws.coin hp hf p hpt l) (schedule p)
 
 omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
 /-- **The simulator of one attempt keeps its view when nothing fails.** On coins for which

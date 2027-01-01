@@ -129,8 +129,7 @@ def Unmodelled : Label → Prop
   | .slack | .headerWork | .pallasLinear | .pallasRound _ | .terminalFactor _ _
   | .productOperands _ _ | .projection | .batchMix | .batchRound _ | .batchTerminal | .pallasFinal
   | .fp64Round _ | .context
-  | .productPair _ _ | .pallasPoint | .pallasEvals
-  | .gkrKids _ | .gkrPoint | .gkrEvals | .gkrFinishPoint => True
+  | .productPair _ _ | .pallasPoint | .pallasEvals => True
   | _ => False
 
 namespace Rows

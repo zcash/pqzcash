@@ -1,6 +1,8 @@
 module
 
+public import PQZcash.Fields.Binary128Nat
 public import PQZcash.Hinoki.ZK.Checks
+public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.Prefix
 
 @[expose] public section
@@ -72,6 +74,12 @@ an error in a step function below cannot make `Obligations.claim` false. It woul
   layer `e` at `gkrRoundWords + 6 * e`. `inv_step` of `ClaimChain.lean` proves, for every profile,
   that the indices of `vstep` are the positions in `Claim.maskWordsOf`. That `maskWordsOf` is the
   layout of the Rust is the reading.
+* **The layers checked at one point** (`Profile.pointTrees`, the steps `gkrKids`, `gkrPoint`,
+  `gkrEvals`, `gkrFinishPoint`): a reading of `zakura-core/common` pull request 1474 at
+  `3d36b750e`. The words are the left factors at `aStart`, the right factors at `bStart` and
+  the values of the product at the nodes at `cStart`; the nodes are `0, 1, …` as elements of
+  the binary field; the point is rejected at a node; the three forms at the point are
+  `Interpolated.evalChecks`. No trace of the Rust is compared with it.
 -/
 
 namespace PQZcash.Hinoki.ZK.Recovery
@@ -87,10 +95,43 @@ namespace Profile
 def gkrRoundWords (p : Profile) : ℕ :=
   2 * ((List.range (p.rowsLog + 1)).map fun e => p.columnsLog + 2 + e).sum
 
-/-- The mask words of the product trees: the round words, then six for the triples of each layer
-(`transcript_masks.rs:34-36`). -/
+/-- The mask words of the products of the layers: six for the triples of each layer
+(`transcript_masks.rs:34-36`). When the layers are checked at one point they are the
+`rowsLog + 2` left factors, as many right factors, and the `2 * (rowsLog + 1) + 1` values of
+the product (`words`, `transcript_masks.rs:110-117` of `zakura-core/common` pull request 1474
+at `3d36b750e`). -/
+def treeWords (p : Profile) : ℕ :=
+  if p.pointTrees then 4 * (p.rowsLog + 1) + 3 else 6 * (p.rowsLog + 1)
+
+/-- The mask words of the product trees: the round words, then the words of the products. -/
 def gkrWords (p : Profile) : ℕ :=
-  p.gkrRoundWords + 6 * (p.rowsLog + 1)
+  p.gkrRoundWords + p.treeWords
+
+/-- The nodes of the products of the layers: the elements `0, 1, …, 2 * (rowsLog + 1)` of the
+binary field, as `F::from_bits` gives them (`transcript_masks.rs:213-216` at `3d36b750e`). -/
+def treeNodes (p : Profile) : Fin (2 * (p.rowsLog + 1) + 1) → F128 :=
+  fun j => F128.ofNat j
+
+/-- The nodes are distinct when the layers are checked at the point. -/
+theorem treeNodes_injective {p : Profile} (h : p.pointTrees = true) :
+    Function.Injective p.treeNodes := by
+  have hlt : 2 * (p.rowsLog + 1) < 2 ^ 128 := by
+    simp only [pointTrees, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact h.2
+  intro i j hij
+  have := congrArg F128.toNat hij
+  rw [treeNodes, treeNodes, F128.toNat_ofNat_of_lt (by omega),
+    F128.toNat_ofNat_of_lt (by omega)] at this
+  exact Fin.ext this
+
+/-- The first word of the left factors of the layers. -/
+def aStart (p : Profile) : ℕ := p.gkrRoundWords
+
+/-- The first word of the right factors of the layers. -/
+def bStart (p : Profile) : ℕ := p.gkrRoundWords + (p.rowsLog + 2)
+
+/-- The first word of the values of the product of the layers. -/
+def cStart (p : Profile) : ℕ := p.gkrRoundWords + 2 * (p.rowsLog + 2)
 
 /-- The mask words of the binary gate reduction: the initial claim, two for each round, and one
 pair of triples (`transcript_masks.rs:48-53`). -/
@@ -207,6 +248,27 @@ def childrenStep (s : VState E) (start : ℕ) (m : F128 × F128) (τ : F128) (de
     checks := s.checks ++
       productChecks start (.read m.1 start) (.read m.2 (start + 1)) s.claim τ de.1 de.2 }
 
+/-- The masked children of a layer whose product is checked at the point, for factors at the
+words `a` and `b` and their product at `c`: the check of the product is recorded, with no
+sacrifice (`children` and `product`, `transcript_masks.rs:300-355` at `3d36b750e`). -/
+def kidsStep (s : VState E) (a b c : ℕ) (m : Fin 2 → F128) : VState E :=
+  { s with
+    kids := (.read (m 0) a, .read (m 1) b)
+    checks := s.checks ++
+      [Interpolated.productCheck a b c (.read (m 0) a) (.read (m 1) b) s.claim] }
+
+/-- The two evaluations at the point `ρ`: the three forms at the point are recorded
+(`finish`, `transcript_masks.rs:357-409` at `3d36b750e`). The record `m` is the pair of
+evaluations divided by the weight of the last node, so the evaluations are `m` times the
+weight. -/
+def evalsStep {n : ℕ} (s : VState E) (a b c : ℕ) (y : Fin (2 * n + 1) → F128)
+    (ρ : F128) (m : Fin 2 → F128) : VState E :=
+  { s with
+    checks := s.checks ++
+      Interpolated.evalChecks a b c y ρ
+        (Interpolated.weight (Interpolated.low y) ρ (Fin.last n) * m 0)
+        (Interpolated.weight (Interpolated.low y) ρ (Fin.last n) * m 1) }
+
 /-- The scalar `z` joins the two children into the claim of the next layer, and becomes a
 coordinate of the point (`pcs/gkr/mod.rs:1037-1041`, `:1023`). -/
 def joinStep (s : VState E) (z : F128) : VState E :=
@@ -288,6 +350,15 @@ def traceParts (n : ℕ)
 
 /-! ### The replay of a log -/
 
+/-- The point of a record of the point of the product trees. -/
+def pointOf : Event p Fp Fq2 → Option F128
+  | ⟨.gkrPoint, rec⟩ => some (rec 0)
+  | _ => none
+
+/-- The point of the product trees in a log: the last one recorded, or zero. -/
+def treePoint (evs : List (Event p Fp Fq2)) : F128 :=
+  ((evs.filterMap pointOf).getLast?).getD 0
+
 /-- **One record of the log.** A record of the product trees, the binary gates, the batch or the
 opening rounds updates the state as its step says. Any other record leaves it unchanged. -/
 def vstep (P : Compiled p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pins)
@@ -309,6 +380,11 @@ def vstep (P : Compiled p Fp Fq2 Stmt Hd Pins) (ctx : Ctx Stmt Hd Pins)
   | ⟨.gateFinish, rec⟩ => gateFinishStep p.affineWords s (List.ofFn rec)
   | ⟨.batchBeta, rec⟩ => batchStep (P.gateConst ctx s.seen) s (rec 0)
   | ⟨.openingRound _, rec⟩ => openingStep s rec.1 (rec.2 0)
+  | ⟨.gkrKids e, rec⟩ => kidsStep s (p.aStart + e) (p.bStart + e) (p.cStart + e) rec.1
+  | ⟨.gkrEvals, rec⟩ =>
+      evalsStep s p.aStart p.bStart p.cStart p.treeNodes (treePoint s.seen) rec.1
+  | ⟨.gkrFinishPoint, rec⟩ =>
+      gkrFinishStep p.affineWords (P.leafConst ctx s.seen) s (List.ofFn rec)
   | _ => s
 
 /-- One record: update the state and remember the record. -/
@@ -442,7 +518,8 @@ def rule (p : Profile) (Q : Type) : (l : Label) → (kind p l).Rule (sorts Fp Fq
   | .pallasPoint => fun _ _ => none
   | .pallasEvals => fun _ _ _ => none
   | .gkrKids _ => fun _ _ _ => none
-  | .gkrPoint => fun _ _ => none
+  | .gkrPoint => fun _ coin =>
+      if p.pointTrees then Interpolated.pointRule p.treeNodes (coin 0) else none
   | .gkrEvals => fun _ _ _ => none
   | .gkrFinishPoint => fun _ _ => none
 

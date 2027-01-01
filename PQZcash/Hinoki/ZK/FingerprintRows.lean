@@ -263,7 +263,7 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 /-- The steps of the schedule after row 16. -/
 def afterFingerprints (p : Profile) : List Label :=
   Label.coordinateQuotients :: ((List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++
-    (Label.gkrFinish :: ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
+    (treeClose p ++ ((if 0 < p.gateLog then [Label.gateBatch] else []) ++
       (Label.gateClaim :: ((List.range p.productLog).map Label.gateRound ++
         (Label.gateChildren :: Label.gateEta :: Label.gateFinish :: Label.bindingSeed ::
           Label.batchBeta :: ((List.range p.logBits).map Label.openingRound ++
@@ -274,12 +274,17 @@ theorem not_early_afterFingerprints (p : Profile) : ∀ l ∈ afterFingerprints 
   intro l hl
   simp only [afterFingerprints, layerSteps, List.mem_append, List.mem_flatMap, List.mem_cons,
     List.mem_map, List.mem_range, List.not_mem_nil, or_false] at hl
-  rcases hl with rfl | ⟨e, -, ⟨t, -, rfl⟩ | rfl | rfl⟩ | rfl | hl
+  rcases hl with rfl | ⟨e, -, ⟨t, -, rfl⟩ | rfl | rfl⟩ | hl | hl
   · exact id
   · exact id
+  · split <;> exact id
   · exact id
-  · exact id
-  · exact id
+  · unfold treeClose at hl
+    split at hl
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with rfl | rfl | rfl <;> exact id
+    · obtain rfl := List.mem_singleton.mp hl
+      exact id
   · rcases hl with hl | rfl | ⟨t, -, rfl⟩ | rfl | rfl | rfl | rfl | rfl | ⟨t, -, rfl⟩ | rfl
     · split at hl
       · obtain rfl := List.mem_singleton.mp hl

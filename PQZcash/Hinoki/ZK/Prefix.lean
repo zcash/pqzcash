@@ -193,9 +193,18 @@ def products (p : Profile) : ℕ := (p.groups.map (· - 1)).sum
 has its own sacrifice. This is the test of `masked_pallas.rs::Exchange::mul`. -/
 def batched (p : Profile) : Bool := decide (4 ≤ p.products)
 
-/-- The layers of the product trees are checked at one point: the profile asks for it and there
-are at least two layers (`batch_triples`, `pcs/gkr/transcript_masks.rs:106-108`). -/
-def pointTrees (p : Profile) : Bool := p.pointwise && decide (2 ≤ p.rowsLog + 1)
+/-- The layers of the product trees are checked at one point: the profile asks for it, there
+are at least two layers (`batch_triples`, `pcs/gkr/transcript_masks.rs:106-108`), and the
+`2 * (rowsLog + 1) + 1` nodes `0, 1, …` are distinct elements of the binary field. The last
+condition holds for every key: the Rust asks for a distinct domain when it prepares the words
+(`transcript_masks.rs:207`). -/
+def pointTrees (p : Profile) : Bool :=
+  p.pointwise && decide (2 ≤ p.rowsLog + 1) && decide (2 * (p.rowsLog + 1) < 2 ^ 128)
+
+/-- Without the flag the layers have a sacrifice each. -/
+theorem pointTrees_of_not_pointwise {p : Profile} (h : p.pointwise = false) :
+    p.pointTrees = false := by
+  simp [pointTrees, h]
 
 /-- The products of terminal factors are checked at one point: the profile asks for it and
 there are at least two (`batch_products`, `proof/reductions/masked_pallas.rs:106-116`). -/
@@ -401,26 +410,22 @@ def pallasStepsPoint (p : Profile) : List Label :=
 def bridgeSteps (p : Profile) : List Label :=
   [.columns] ++ (List.range p.logBits).map .fp64Round ++ [.context]
 
-/-- Layer `e` of the product trees: its rounds, its children and the scalar that joins them. -/
+/-- Layer `e` of the product trees: its rounds, its children and the scalar that joins them.
+When the layers are checked at the point (`Profile.pointTrees`), the children are a masked pair
+with no sacrifice. -/
 def layerSteps (p : Profile) (e : ℕ) : List Label :=
-  (List.range (p.columnsLog + 2 + e)).map (.gkrRound e) ++ [.gkrChildren e, .gkrJoin e]
+  (List.range (p.columnsLog + 2 + e)).map (.gkrRound e) ++
+    [if p.pointTrees then .gkrKids e else .gkrChildren e, .gkrJoin e]
+
+/-- The steps that close the product trees: the weights that batch the checks, and before them
+the point and the two evaluations when the layers are checked at the point. -/
+def treeClose (p : Profile) : List Label :=
+  if p.pointTrees then [.gkrPoint, .gkrEvals, .gkrFinishPoint] else [.gkrFinish]
 
 /-- The reduction transcript: folds, quotients, and the product trees. -/
 def reductionSteps (p : Profile) : List Label :=
   [.folds, .pallasQuotient, .fingerprintQuotients, .coordinateQuotients] ++
-    (List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++ [.gkrFinish]
-
-/-- Layer `e` of the product trees when the layers are checked at the point: its rounds, its
-masked children and the scalar that joins them. -/
-def layerStepsPoint (p : Profile) (e : ℕ) : List Label :=
-  (List.range (p.columnsLog + 2 + e)).map (.gkrRound e) ++ [.gkrKids e, .gkrJoin e]
-
-/-- The reduction transcript when the layers are checked at the point: after the last layer
-come the point, the two evaluations and the batch weights. -/
-def reductionStepsPoint (p : Profile) : List Label :=
-  [.folds, .pallasQuotient, .fingerprintQuotients, .coordinateQuotients] ++
-    (List.range (p.rowsLog + 1)).flatMap (layerStepsPoint p) ++
-    [.gkrPoint, .gkrEvals, .gkrFinishPoint]
+    (List.range (p.rowsLog + 1)).flatMap (layerSteps p) ++ treeClose p
 
 /-- The ring-switch transcript: the binary gates, the opening sumcheck and trace packing. -/
 def ringSwitchSteps (p : Profile) : List Label :=
@@ -430,22 +435,34 @@ def ringSwitchSteps (p : Profile) : List Label :=
     (List.range p.logBits).map .openingRound ++ [.trace]
 
 /-- The schedule: every step from the commitment header to trace packing, in transcript order.
-The unused committed bits come first, since the prover draws them with the commitment. -/
+The unused committed bits come first, since the prover draws them with the commitment.
+
+The list reads the flag `Profile.pointwise` in the product trees only (`Profile.pointTrees`).
+With the flag it is the step list of `zakura-core/common` pull request 1474 for a key with one
+product of terminal factors. For a key with several it is a hybrid that is no protocol of the
+Rust: the pull request also checks those products at one point (`scheduleWith`). -/
 def schedule (p : Profile) : List Label :=
   .slack :: (pallasSteps p ++ bridgeSteps p ++ reductionSteps p ++ ringSwitchSteps p)
 
-/-- The schedule that reads the flag of the profile: the steps of `schedule p`, with the
-products of the Pallas gates and of the product trees checked at one point each when the
-profile asks for it and the reduction has at least two products. -/
+/-- The whole variant: the steps of `schedule p`, with the products of the Pallas gates also
+checked at one point when the profile asks for it and there are at least two
+(`Profile.pointPallas`). `schedule p` reads the flag in the product trees only. The two lists
+are the same when `pointPallas` is false, which it is for a key with one product of terminal
+factors. No prover or replay of this file or of the files after it is for `scheduleWith`. -/
 def scheduleWith (p : Profile) : List Label :=
   .slack ::
     ((if p.pointPallas then pallasStepsPoint p else pallasSteps p) ++ bridgeSteps p ++
-      (if p.pointTrees then reductionStepsPoint p else reductionSteps p) ++ ringSwitchSteps p)
+      reductionSteps p ++ ringSwitchSteps p)
 
-/-- Without the flag the flagged schedule is `schedule p`. -/
-theorem scheduleWith_of_not_pointwise {p : Profile} (h : p.pointwise = false) :
+/-- When the Pallas products are not checked at the point, the whole variant is `schedule p`. -/
+theorem scheduleWith_of_not_pointPallas {p : Profile} (h : p.pointPallas = false) :
     scheduleWith p = schedule p := by
-  simp [scheduleWith, schedule, Profile.pointPallas, Profile.pointTrees, h]
+  simp [scheduleWith, schedule, h]
+
+/-- Without the flag the whole variant is `schedule p`. -/
+theorem scheduleWith_of_not_pointwise {p : Profile} (h : p.pointwise = false) :
+    scheduleWith p = schedule p :=
+  scheduleWith_of_not_pointPallas (by simp [Profile.pointPallas, h])
 
 /-! ## The obligations and the capstone -/
 

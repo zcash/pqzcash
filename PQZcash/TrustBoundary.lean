@@ -60,6 +60,7 @@ public import PQZcash.Hinoki.ZK.JointView
 public import PQZcash.Hinoki.ZK.Mask
 public import PQZcash.Hinoki.ZK.InterpolatedProducts
 public import PQZcash.Hinoki.ZK.InterpolatedAlone
+public import PQZcash.Hinoki.ZK.PointKeys
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
@@ -2504,8 +2505,9 @@ assert_axioms PQZcash.Hinoki.ZK.Interpolated.below_evalChecks
 assert_computable PQZcash.Hinoki.ZK.Interpolated.productCheck
 assert_computable PQZcash.Hinoki.ZK.Interpolated.pointRule
 
--- The step list of the variant (`InterpolatedSteps.lean`), beside `Recovery.schedule`: no
--- kind of step is added and no definition of the Recovery list is changed. `simulated` and
+-- The step list of the variant (`InterpolatedSteps.lean`), beside `Recovery.schedule`, with
+-- labels of its own: no kind of step is added. Under `Interpolated.toRecovery` it is
+-- `Recovery.scheduleWith` of the profile with the flag (`map_schedule`). `simulated` and
 -- `opening_successOnly_checked_hvzk_capstone` are `Schedule.simulated` and the `StepList`
 -- theorem of the opening at this list. ASSUMED there: `Obligations` (the deterministic facts
 -- of an honest prover, which include the final claim), `hunit`, `hall`, `hfit`; `Degenerate`
@@ -2529,23 +2531,110 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
 -- The steps of the variant in `Recovery.Label` (`Prefix.lean`), on the study branch of
 -- `zakura-core/common` pull request 1474. `Recovery.Profile` has the flag `pointwise`, false by
 -- default, and `Recovery.Label` has seven more steps: `productPair`, `pallasPoint`,
--- `pallasEvals`, `gkrKids`, `gkrPoint`, `gkrEvals`, `gkrFinishPoint`. `Recovery.schedule` does
--- NOT read the flag: no step list of a theorem of the library has one of the seven steps, and
--- every theorem pinned before this block has its statement unchanged. `Recovery.scheduleWith`
--- is the list that reads the flag, it is `Recovery.schedule` without it
--- (`scheduleWith_of_not_pointwise`), and with it the list of `InterpolatedSteps.lean` under
--- `Interpolated.toRecovery` (`Interpolated.map_schedule`, with the same kinds by
--- `kind_toRecovery`).
+-- `pallasEvals`, `gkrKids`, `gkrPoint`, `gkrEvals`, `gkrFinishPoint`.
 --
--- PINNED DEFINITIONS WHOSE BODY GAINED THE SEVEN CASES: `Recovery.kind`, `Recovery.rule`
--- (no rule of the seven stops: a stop at a node needs a value of the free type `Why`),
--- `Recovery.clearOf` (zeros; not a model of the clear values), `Recovery.labelSites` (the
--- searches and samples read in the pull request). NOT PINNED, ALSO CHANGED: the predicates
--- `Early`, `Quiet`, `Abstract`, `Unmodelled` and `PallasMessage` count the new steps among
--- those that their theorems leave alone, and `LayoutReplay.labelName` names them. PINNED
--- THEOREMS WHOSE PROOF GAINED THE SEVEN CASES, STATEMENT UNCHANGED: `Recovery.rule_stop_le`,
--- `Recovery.exists_simCoin_of_ones`, and the unpinned `rule_continues_prob_ge`.
--- NOT SHOWN HERE: anything about a prover or a replay on `scheduleWith` with the flag set.
+-- `Recovery.schedule` READS THE FLAG IN THE PRODUCT TREES ONLY (`Profile.pointTrees`: the flag,
+-- at least two layers, distinct nodes): the layers send masked children with no sacrifice
+-- (`gkrKids`), and the trees close with the point, the two evaluations and the weights
+-- (`treeClose`). Without the flag it is the list it was, and every theorem pinned before this
+-- block has its statement unchanged; the statements that changed are listed below and none
+-- is an endpoint of the census. THE LIST WITH THE FLAG IS A HYBRID AT A KEY WITH SEVERAL
+-- PRODUCTS OF TERMINAL FACTORS (JoinSplit2, JoinSplit5, Orchard recovery, both Orchard key
+-- switches): there pull request 1474 also checks the Pallas products at one point, and
+-- `Recovery.schedule` does not. It is the pull request's step list where there is one such
+-- product (key switch authorization, Sapling recovery). `Recovery.scheduleWith` is the list
+-- with the Pallas part as well; no prover or replay is for it where it differs.
+--
+-- WITH THE FLAG, FOR THE PRODUCT TREES: the replay records the check of each product and the
+-- three forms at the point (`vstep`, with `Interpolated.productCheck` and `evalChecks`), the
+-- rule of the point stops at a node without a reason (`rule`, `Interpolated.pointRule`), the
+-- mask words are the factors, then the values of the product at the nodes (`treeMaskWords`,
+-- `maskWordsOf`), and the invariant of the claim chain holds at the three new steps
+-- (`inv_gkrKids`, `inv_gkrEvals`, `inv_gkrFinishPoint`, with `compat_maskWordsOf` for the
+-- layout). The table model gives the clear values: the children of the tables, and for the
+-- two evaluations `Interpolated.normal` of the factors drawn (`tableClear`). So
+-- `tables_gkrProducts` and `TableFacts.stepFacts` hold for a profile with the flag as
+-- without it, under the same hypotheses. ASSUMED as before: `TableFacts` and what it names.
+-- NOT SHOWN: that the list and the layout are those of the Rust of the pull request (they
+-- are a reading of it at `3d36b750e`); any numeral, layout of a key or bound for a profile
+-- with the flag; the Pallas part.
+--
+-- PINNED DEFINITIONS WHOSE BODY CHANGED FOR THE FLAG: `Recovery.kind`, `Recovery.layerSteps`,
+-- `Recovery.reductionSteps` and with them `Recovery.schedule`; `Recovery.Profile.gkrWords`
+-- (`4 * (rowsLog + 1) + 3` words for the products of the layers in place of six a layer);
+-- `Recovery.vstep`, `Recovery.rule`, `Recovery.replay`; `Recovery.maskWordsOf`;
+-- `Recovery.tableModel` (through `tableClear`); `Recovery.afterFingerprints`;
+-- `Recovery.labelSites`; `Recovery.clearOf` (zeros for the three Pallas steps, which no list
+-- with a prover has); `Interpolated.weight`, now the product over the other nodes and
+-- computable, with `weight_eq_eval` for the Lagrange basis polynomial. THE STOP COUNT: `Recovery.f128Stops` takes the profile and counts the
+-- point as one stop for each node, `Recovery.stopBound` bounds the point by that number times
+-- `Recovery.f128Zero`, and `Recovery.f128Zero` IS NOW THE LARGEST PROBABILITY OF ONE VALUE of
+-- a challenge, which bounds both a zero challenge and a given node. For the decoder of the
+-- Rust it is `1 / 2 ^ 128` as before (`rustDecoder_f128Zero`, statement unchanged), so no
+-- bound of a key changes; for arbitrary laws `stepStopProb_le` is the same text with this
+-- larger quantity. NOT PINNED, ALSO CHANGED: `Count`, `Ok`, `Compat`, `Words`, `StepOk`,
+-- `cstep`, `Quiet`, `Late`, `SumOk`, `wstep`, `GkrProducts` (now three facts: children, masked
+-- children, evaluations), `LeafProjection`, `Follows`, `TreeStep`, `Clr`, `After`,
+-- `Abstract`, `Unmodelled`, `PallasMessage`.
+--
+-- THEOREMS WHOSE STATEMENT CHANGED, none an endpoint: `sched_layers`, `schedule_eq_tail`,
+-- `Profile.gkrWords_eq`, `Profile.affineWords_eq`, `Words.step`, `Inv.frame`,
+-- `inv_gkrChildren`, `inv_gateChildren`, `inv_step` (the argument of `StepOk`),
+-- `stopBound_eq`, `sum_stopBound`; and FOUR GAINED THE HYPOTHESIS `p.pointTrees = false`:
+-- `exists_simCoin_of_ones`, `romFailProb_lt_one_of_ones`, `rule_continues_prob_ge`,
+-- `recovery_tapeContinues_prob_ge`. These four bound the probability that no step stops by
+-- the challenges that are not zero; with the point a run also stops on a node, and the
+-- challenge `1` is a node, so they are stated for the protocol with sacrifices only.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Profile.pointTrees_of_not_pointwise
+assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointPallas
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Profile.treeNodes_injective
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_eq_eval
+assert_axioms PQZcash.Hinoki.ZK.Recovery.sched_treeClose
+assert_axioms PQZcash.Hinoki.ZK.Recovery.kidWord_concat_lt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.kidWord_concat_add
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Compat.kid_new
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Profile.treeWords_of_not
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Profile.treeWords_of
+assert_axioms PQZcash.Hinoki.ZK.Recovery.inv_gkrKids
+assert_axioms PQZcash.Hinoki.ZK.Recovery.evals_vanish
+assert_axioms PQZcash.Hinoki.ZK.Recovery.inv_gkrEvals
+assert_axioms PQZcash.Hinoki.ZK.Recovery.inv_gkrFinishPoint
+assert_axioms PQZcash.Hinoki.ZK.Recovery.getD_ofFn
+assert_axioms PQZcash.Hinoki.ZK.Recovery.compat_maskWordsOf
+assert_axioms PQZcash.Hinoki.ZK.Recovery.linked_treeClose
+assert_axioms PQZcash.Hinoki.ZK.Recovery.reach_point
+assert_axioms PQZcash.Hinoki.ZK.Recovery.point_stop_le
+assert_computable PQZcash.Hinoki.ZK.Interpolated.weight +choice
+assert_computable PQZcash.Hinoki.ZK.Interpolated.normal +choice
+assert_computable PQZcash.Hinoki.ZK.Interpolated.evalChecks +choice
+assert_computable PQZcash.Hinoki.ZK.Recovery.treeMaskWords +choice
+assert_computable PQZcash.Hinoki.ZK.Recovery.treeClose
+
+-- The two keys with one product of terminal factors, with the flag (`PointKeys.lean`): the key
+-- switch authorization and SaplingRecovery. Their list with the flag is the whole variant
+-- (`*_atPoint_scheduleWith`). The two capstones are the theorems of `KeyOpeningHiding.lean`,
+-- which are stated for every profile, at the table model, with `TableFacts.stepFacts` for the
+-- step facts. ASSUMED, as without the flag: the bound on the committed words (`hwords`,
+-- `hblocks`), `TableFacts`, `hall`. `KeyNumbers` holds with the flag at the pad addresses of
+-- today's keys (`KeyNumbers.atPoint`), so `pallas_tableFacts_of_data` gives `TableFacts` from
+-- the facts on the circuit that it asks without the flag. NOT SHOWN: any measured numeral of
+-- the pull request (the data words and the pad addresses are those of today's keys); any
+-- game in the random-oracle model; the five keys with several products, whose list with the
+-- flag is a hybrid.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_pointTrees
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_pointTrees
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_scheduleWith
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_scheduleWith
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_dataWords
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_dataWords
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_stopCounts
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_stopCounts
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyNumbers.atPoint
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_keyNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_keyNumbers
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_atPoint_successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_successOnly_checked_hvzk_capstone
+assert_computable PQZcash.Hinoki.ZK.Recovery.Profile.atPoint
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps

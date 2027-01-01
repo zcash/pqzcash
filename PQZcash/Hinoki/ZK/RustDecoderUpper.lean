@@ -235,7 +235,13 @@ theorem countP_isGateRound_schedule (p : Profile) :
     obtain ⟨e, -, he⟩ := List.mem_flatMap.mp hl
     simp only [layerSteps, List.mem_append, List.mem_map, List.mem_range, List.mem_cons,
       List.not_mem_nil, or_false] at he
-    rcases he with ⟨t, -, rfl⟩ | rfl | rfl <;> simp [Label.isGateRound]
+    rcases he with ⟨t, -, rfl⟩ | rfl | rfl
+    · simp [Label.isGateRound]
+    · cases p.pointTrees <;> simp [Label.isGateRound]
+    · simp [Label.isGateRound]
+  have hclose : (treeClose p).countP Label.isGateRound = 0 := by
+    unfold treeClose
+    split_ifs <;> rfl
   have hbatch : (if p.batched then
       [Label.batchMix] ++ (List.range p.batchRounds).map Label.batchRound ++
         [Label.batchTerminal] else []).countP Label.isGateRound = 0 := by
@@ -247,7 +253,8 @@ theorem countP_isGateRound_schedule (p : Profile) :
       Label.isGateRound = 0 := by
     split_ifs <;> rfl
   simp only [schedule, pallasSteps, bridgeSteps, reductionSteps, ringSwitchSteps,
-    List.countP_cons, List.countP_append, List.countP_nil, hgate, hlayers, hbatch, hbatchLog,
+    List.countP_cons, List.countP_append, List.countP_nil, hgate, hlayers, hclose, hbatch,
+    hbatchLog,
     countP_isGateRound_terminalSteps, hmap Label.fp64Round _ fun _ => rfl,
     hmap Label.gateRound _ fun _ => rfl, hmap Label.openingRound _ fun _ => rfl,
     Label.isGateRound, Bool.false_eq_true, ↓reduceIte, Nat.add_zero, Nat.zero_add]

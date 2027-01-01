@@ -112,7 +112,7 @@ variable {K : Type} [Field K]
 
 /-- The form that ties a sent evaluation `u` to the `m` words from `start`: the words with the
 weights of the nodes `x` at `ρ`, less `u`. -/
-noncomputable def evalForm {m : ℕ} (start : ℕ) (x : Fin m → K) (ρ u : K) : Affine K :=
+def evalForm {m : ℕ} (start : ℕ) (x : Fin m → K) (ρ u : K) : Affine K :=
   ⟨-u, (List.finRange m).map fun j : Fin m => (start + (j : ℕ), weight x ρ j)⟩
 
 /-- The value of the form is the value interpolated from the words, less `u`. -/
@@ -133,7 +133,7 @@ variable {n : ℕ}
 /-- The three forms recorded after the point `ρ`, for the `n + 1` left factors from the word
 `aStart`, the `n + 1` right factors from `bStart` and the `2 * n + 1` product values from
 `cStart`: `u` and `v` against the factors, and `u * v` against the product values. -/
-noncomputable def evalChecks (aStart bStart cStart : ℕ) (y : Fin (2 * n + 1) → K) (ρ u v : K) :
+def evalChecks (aStart bStart cStart : ℕ) (y : Fin (2 * n + 1) → K) (ρ u v : K) :
     List (Affine K) :=
   [evalForm aStart (low y) ρ u, evalForm bStart (low y) ρ v, evalForm cStart y ρ (u * v)]
 
@@ -255,7 +255,7 @@ variable {K : Type*} [Field K] {n : ℕ}
 
 /-- The clear value that the prover masks with the last factor: the part of the evaluation that
 the first `n` factors fix, divided by the weight of the last node. -/
-noncomputable def normal (x : Fin (n + 1) → K) (ρ : K) (a : Fin n → K) : K :=
+def normal (x : Fin (n + 1) → K) (ρ : K) (a : Fin n → K) : K :=
   known x ρ a / weight x ρ (Fin.last n)
 
 /-- **The masked message times the weight is the evaluation.** For a nonzero weight of the last

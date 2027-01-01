@@ -171,7 +171,7 @@ theorem nv_romFailProb_add_le_one (x : F128) :
       (fun _ _ => rfl) (fun _ => rfl) nvZ_ne) ?_
     fun _ h pub => nv_good_prob_ge k basis dual rho _ h pub
   rw [← nv_sacrifice_count]
-  exact recovery_tapeContinues_prob_ge (P := 𝒫) ℰ Why
+  exact recovery_tapeContinues_prob_ge (P := 𝒫) ℰ Why rfl
     (rustDecoder_pallas_ne_zero (nvReading 11) (fun _ => 0) Novel.beta128 8 1 1 4 4
       nv_queries_le nv_queries_le TablesMini.profile)
     (rustDecoder_f128_ne_zero (nvReading 11) (fun _ => 0) Novel.beta128 8 1 1 4 4

@@ -113,7 +113,8 @@ namespace Recovery.Profile
 
 /-- The product trees have at least two layers, so their products are checked at one point
 (`batch_triples`, `pcs/gkr/transcript_masks.rs:106-108` at `3d36b750e`). -/
-def treesAtPoint (p : Profile) : Bool := decide (2 ≤ p.rowsLog + 1)
+def treesAtPoint (p : Profile) : Bool :=
+  decide (2 ≤ p.rowsLog + 1) && decide (2 * (p.rowsLog + 1) < 2 ^ 128)
 
 /-- The Pallas gates have at least two products of terminal factors, so they are checked at one
 point (`batch_products`, `proof/reductions/masked_pallas.rs:106-116` at `3d36b750e`). -/
@@ -307,7 +308,7 @@ theorem map_schedule (p : Profile) :
   have hP : ({ p with pointwise := true } : Profile).pointPallas = p.pallasAtPoint :=
     Bool.true_and _
   have hT : ({ p with pointwise := true } : Profile).pointTrees = p.treesAtPoint :=
-    Bool.true_and _
+    congrArg (· && decide (2 * (p.rowsLog + 1) < 2 ^ 128)) (Bool.true_and _)
   have hpal : (pallasSteps p).map (toRecovery p) =
       if p.pallasAtPoint then Recovery.pallasStepsPoint p else Recovery.pallasSteps p := by
     have ht := map_terminalSteps p p.pallasAtPoint 0 p.groups
@@ -334,29 +335,27 @@ theorem map_schedule (p : Profile) :
     conv_rhs => rw [← List.map_id ls]
     exact List.map_congr_left fun l hl => hbase l fun h => hls (h ▸ hl)
   have hlayer : ∀ e, (layerSteps p e).map (toRecovery p) =
-      if p.treesAtPoint then Recovery.layerStepsPoint p e else Recovery.layerSteps p e := by
+      Recovery.layerSteps { p with pointwise := true } e := by
     intro e
-    unfold layerSteps
+    unfold layerSteps Recovery.layerSteps
+    rw [hT]
     cases hb : p.treesAtPoint
-    · simp only [Bool.false_eq_true, ↓reduceIte, List.map_append, List.map_map,
-        Recovery.layerSteps]
+    · simp only [Bool.false_eq_true, ↓reduceIte, List.map_append, List.map_map]
       rfl
-    · simp only [↓reduceIte, List.map_append, List.map_map, Recovery.layerStepsPoint]
+    · simp only [↓reduceIte, List.map_append, List.map_map]
       rfl
   have hred : (reductionSteps p).map (toRecovery p) =
-      if p.treesAtPoint then Recovery.reductionStepsPoint p else Recovery.reductionSteps p := by
-    unfold reductionSteps
+      Recovery.reductionSteps { p with pointwise := true } := by
+    unfold reductionSteps Recovery.reductionSteps Recovery.treeClose
     rw [List.map_append, List.map_append, List.map_append, List.map_flatMap,
-      funext hlayer]
+      funext hlayer, hT]
     cases hb : p.treesAtPoint
-    · simp only [Bool.false_eq_true, ↓reduceIte, Recovery.reductionSteps]
-      simp [toRecovery, hb]
-    · simp only [↓reduceIte, Recovery.reductionStepsPoint]
-      simp [toRecovery, hb]
-  rw [schedule, Recovery.scheduleWith, hP, hT, List.map_cons, List.map_append, List.map_append,
+    · simp [toRecovery, hb]
+    · simp [toRecovery, hb]
+  rw [schedule, Recovery.scheduleWith, hP, List.map_cons, List.map_append, List.map_append,
     List.map_append, hpal, hred, hmapbase _ (by simp [bridgeSteps]),
     hmapbase _ (by simp [ringSwitchSteps])]
-  cases p.pallasAtPoint <;> cases p.treesAtPoint <;> rfl
+  cases p.pallasAtPoint <;> rfl
 
 /-! ## Counts -/
 
