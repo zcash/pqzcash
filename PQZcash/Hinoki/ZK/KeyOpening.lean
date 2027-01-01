@@ -92,7 +92,7 @@ and 51932 at upstream `18b3a519` (one more witness word, from the public withdra
 upstream `dfe5dda7`); its blocks are the same.
 
 * At the four Recovery keys `E` is the Rust's `message_end` with 3072 pad words. Measured: JS2's
-  numbers come from the trace capture at common `a71b2fe4` (`TraceRefinement/STATUS.md`). The
+  numbers come from the trace capture (`TraceRefinement/STATUS.md` names its revision). The
   other three keys have no trace capture; a key probe of common `a71b2fe4` built each production
   key and printed its policy (`notes/fixed-placement.md`, section 3): 34525, 51932 and 69332 data
   words, the final words, queries and DEEP counts of the table, and `view_count` 1064, 1262 and

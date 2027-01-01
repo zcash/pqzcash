@@ -69,9 +69,9 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
 | key switch validity (`KeySwitchValidityKey`), blocks of 256 | 115,377 | 118,528 | 463 | 5, 7, 88 | 37 / 28 | 3,3,3,3 / 3,3,3,3 | 2,983 | 1,541 | `KeyOpening.keySwitchValidity` |
 
 * At the four Recovery keys `E` is upstream's `message_end` with 3,072 pads. The final words,
-  queries, DEEP counts and disclosed values (`2 +` later disclosures) are those of common
-  `a71b2fe4`: for JS2 from the trace capture, for the other three from the key probe of
-  section 3.0 [read: measured]. The final words and queries are the same as at `9193b6fe`; the
+  queries, DEEP counts and disclosed values (`2 +` later disclosures) are measured: for JS2
+  from the trace capture at the recorder pin, for the other three from the key probe of
+  section 3.0 at common `a71b2fe4` [read: measured]. The final words and queries are the same as at `9193b6fe`; the
   DEEP counts and disclosures are not. The final words 266 and 566 are those of the key table of
   "How Hinoki Works" for the signed Recovery 2×2 and 5×5 keys [read].
 * All seven profiles use the DKT26 schedule. For the first five rows it is proved in
