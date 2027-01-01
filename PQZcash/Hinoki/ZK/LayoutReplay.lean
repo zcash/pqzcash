@@ -635,12 +635,14 @@ theorem js2Pinned_layout :
   simp only [Instance.layout, Instance.base, Instance.stepSites, js2, joinSplit2Sites,
     StepSites.ofProfile, chainSites, Bool.false_eq_true, ↓reduceIte]
 
-/-- **The instance `first-upper` of the key switch is the layout of its endpoint in the order
-of the Rust**: `Recovery.keyFirstChains` at `Geometry.keySwitch`, the caps `128`, the sites
-`keySwitchKeyUpperSites` and the bits `keySwitchBits`, at the parameters of the module
-docstring and the framers `oneString`. This is the layout of the games of
-`keySwitchKey_firstUpper_profile_rom_chk_finite_security` at these headers and framers, with
-no header sample. It says nothing of a capture. -/
+/-- **The instance `first-upper` of the key switch is the layout of its endpoint in the order of
+the Rust**: `Recovery.keyFirstChains` at `Geometry.keySwitch`, the caps `128`, the sites
+`keySwitchKeyUpperSites` and the bits `keySwitchBits`, at the parameters of the module docstring
+and the framers `oneString`. This is the layout of the games of
+`keySwitchKey_firstUpper_profile_rom_chk_finite_security` at these headers and framers, with no
+header sample; the release and the publication statements of this key in the order of the Rust
+are stated for those games (`TraceRefinement/Internal/ComposedFirstUpper.lean`). It says nothing
+of a capture. -/
 theorem ksFirstUpper_layout :
     (ks true true).layout =
       keyFirstChains Geometry.keySwitch 128 128 keySwitchKeyUpperSites 128 keySwitchBits 0 [[]]

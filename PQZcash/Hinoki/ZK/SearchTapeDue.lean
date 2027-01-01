@@ -35,9 +35,10 @@ file has two more.
 ## What is not covered
 
 `DueEnds` is not proved for `stepAt`. Above a stage, the bound on a key whose attempts publish
-nothing is stated for `firstAt` at the key switch authorization, for the pruned check only
+nothing is stated for `firstAt` at the key switch authorization
 (`KeyRomFirstUpperComplete.lean`), and for the gates at the other keys; the release and the
-composed statements are stated for the gates only.
+composed statements are stated for `firstAt` at that key (`ReleaseFirstUpper.lean`,
+`TraceRefinement/Internal/ComposedFirstUpper.lean`) and for the gates at the others.
 -/
 
 namespace PQZcash.Hinoki.ZK

@@ -88,9 +88,16 @@ pinned statement of its profile. These are success-only zero knowledge with the 
 `PublicCheck`. At the key switch authorization the retry policy is bounded in this order too
 (`Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`,
 [KeyRomFirstUpperComplete](../KeyRomFirstUpperComplete.lean)), with the constant of the pinned
-statement, `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`, for the pruned check only. The order is moved no
-further: not to the completeness of the other six profiles, the release or the publication
-statements.
+statement, `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`, for the pruned check, and from a bound on the
+test of any `PublicCheck`
+([Check/KeyRomFirstUpperComplete](../Check/KeyRomFirstUpperComplete.lean)). One publication at
+that key is stated in this order as well: the release statements
+([ReleaseFirstUpper](../ReleaseFirstUpper.lean)) and the publication statements for a byte
+prover ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)), at the
+pruned check within `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` and at the exact check within
+`2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152`, the constants of the pinned statements. The order is
+moved no further: not to the completeness, the release or the publication statements of the
+other six profiles.
 
 At `firstAt` the stage reads the stop rule of the game before the search, not at the gate of
 the `coin` step after it. The next section says why the model must do so. No statement says
@@ -102,29 +109,32 @@ endpoint uses it.
 
 ## What does not hold there
 
-* Apart from the zero-knowledge statements of the seven profiles and the bound on the retry
-  policy at the key switch authorization, every endpoint above the key layer is stated at the
-  gates only: the pruned wrappers, the instance theorems, the uncapped forms, the completeness
-  bounds of the other six profiles, the release theorems and the composed theorems. At key
-  switch authorization the zero-knowledge term alone is stated with the circuit side from the
-  specification ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)):
-  it does not contain the bound on an attempt that publishes nothing, which is stated for these
-  games with the circuit facts as hypotheses, and it lacks a byte prover, so it is not the
-  publication statement. The salted games of `KeyOpeningRom.lean` and the endpoints of the
-  Recovery key of `2 ^ 15` words are at the gates too.
+* Apart from the zero-knowledge statements of the seven profiles and, at the key switch
+  authorization, the bound on the retry policy, the release and the publication statements,
+  every endpoint above the key layer is stated at the gates only: the pruned wrappers, the
+  instance theorems, the uncapped forms and, at the other six profiles, the completeness bounds,
+  the release theorems and the composed theorems. At key switch authorization the publication
+  statements are stated with the circuit side from the specification
+  ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)), at the pruned
+  check and at the exact check. The other forms of the pinned chain are not restated as
+  publication statements there: for any `PublicCheck`, at the exact check with the bound
+  `2601 / 10 ^ 4`, with the coverage hypothesis, and at the test of level 0. The salted games of
+  `KeyOpeningRom.lean` and the endpoints of the Recovery key of `2 ^ 15` words are at the gates
+  too.
 * Completeness above a stage. The bounds on the probability that a stage with searches ends in
   order ([SearchTapeComplete](../SearchTapeComplete.lean)) hold for any due rounds that obey
   `DueLaws` and two more laws (`DueEnds`: a due round is the first round of a step, and a `coin`
   step is left there), with the bound of the gates; the gates and `firstAt` obey them. Above a
   stage, the bound on an attempt that publishes nothing is stated in the order of the Rust at
-  the key switch authorization, for the pruned check only
-  (`keySwitchKey_firstUpper_profile_exhaustion_prob_le`): the attempt without searches has at
-  the second decoder the bound that it has at the first, because it reads the header coins, the
-  frame of the opening and the stops of the sacrifices, and the searches at their caps are those
-  of the gates. At the other six profiles it is stated at the gates only. One lemma shows that
-  the public test of a stage is not empty in this order: `stageOkAt_firstAt_search_coin`
-  exhibits a stage of one search and one sample that sends before the search and ends in order.
-  It is one run of one stage, not a bound.
+  the key switch authorization (`keySwitchKey_firstUpper_profile_exhaustion_prob_le` for the
+  pruned check, `keySwitchKey_firstUpper_profile_exhaustion_chk_prob_le` from a bound on the
+  test of any `PublicCheck`): the attempt without searches has at the second decoder the bound
+  that it has at the first, because it reads the header coins, the frame of the opening and the
+  stops of the sacrifices, and the searches at their caps are those of the gates. At the other
+  six profiles it is stated at the gates only. One lemma shows that the public test of a stage
+  is not empty in this order: `stageOkAt_firstAt_search_coin` exhibits a stage of one search and
+  one sample that sends before the search and ends in order. It is one run of one stage, not a
+  bound.
 * The framer that lists the Rust's absorbs (labels, headers, values the verifier computes) is
   not written. The theorems hold for any short framers, so they do not depend on it, but no
   statement says that a particular framer is the Rust's.
@@ -151,21 +161,24 @@ such as `stepAt`, where a stage can be inside a step with its message sent.
 
 ## `Matches` is still unproved, and still false
 
-`MatchesPublication` is proved for no prover. The order of message and search is one
-difference between the model and the Rust transcript, and it is removed in the zero-knowledge
-statements of the seven profiles alone. The statement stays false for the model, at those
-profiles too, until these other differences are removed:
+`MatchesPublication` is proved for no prover. The order of message and search is one difference
+between the model and the Rust transcript, and it is removed in the zero-knowledge statements of
+the seven profiles and, at the key switch authorization, in the bound on the retry policy, the
+release and the publication statements. `Matches` for the attempt of those publication
+statements (`keySwitchKeyFirstUpperAttempt`) stays false for a byte prover that follows the
+Rust, and the statement stays false for the model at the other profiles too, until these other
+differences are removed:
 
 * **Pallas round challenges.** The Rust derives a round challenge of the Pallas gate from a
   sample of 16 bytes, and the model of the pinned endpoints from one of 64 bytes. A second
   decoder has the reading of the Rust. Ten statements at it end at a named model or profile: the
   table model in both orders of message and search, the Recovery key with the Pallas side
   modelled, and the seven measured profiles in the order of the Rust, as success-only zero
-  knowledge. The retry policy at the key switch authorization is bounded at it too, for the
-  pruned check only. The completeness of the other profiles, the release theorems and the
-  composed theorems are stated with 64 bytes. The
-  [note on the round challenge](gate-round-challenge.md) has the details. Measured on two
-  captures: 11 samples for KS and 15 for JS2.
+  knowledge. The retry policy at the key switch authorization is bounded at it too, and the
+  release and the publication statements of that key in the order of the Rust are at it. The
+  completeness, the release theorems and the composed theorems of the other profiles are stated
+  with 64 bytes. The [note on the round challenge](gate-round-challenge.md) has the details.
+  Measured on two captures: 11 samples for KS and 15 for JS2.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
   transcript into the ring-switch transcript, and the model absorbs nothing of that chain
   there. Not measured: the string falls in a header that the model leaves free, so a

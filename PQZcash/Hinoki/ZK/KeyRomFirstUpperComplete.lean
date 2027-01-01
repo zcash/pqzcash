@@ -68,12 +68,14 @@ circuit, which are proved for no circuit of Hinoki, and that the framers are sho
 
 Not stated here: the conditional sharp forms (`…_indep_…`), the cap form at `66` attempts, a
 view of the simulator for some randomness, an instance at which the hypotheses hold together,
-the uncapped forms, and the other six profiles. No release and no composed statement is
-stated in this order. The prover is the designed one, not the Rust's: of the listed
-differences from the transcript of the Rust, the order of message and search and the
-challenge of 16 bytes are removed, and the others stay (the digest handed to the ring
-switch, the context sample, prime sampling, Fp64 sampling, the framing of the first opening,
-the absorbs that are not messages, the caps of the searches;
+the uncapped forms, and the other six profiles. The same bounds for the check of a
+`PublicCheck`, from a bound on its test, are in `Check/KeyRomFirstUpperComplete.lean`; the
+release and the publication statements that use them are in `ReleaseFirstUpper.lean` and
+`TraceRefinement/Internal/ComposedFirstUpper.lean`. The prover is the designed one, not the
+Rust's: of the listed differences from the transcript of the Rust, the order of message and
+search and the challenge of 16 bytes are removed, and the others stay (the digest handed to the
+ring switch, the context sample, prime sampling, Fp64 sampling, the framing of the first
+opening, the absorbs that are not messages, the caps of the searches;
 `notes/message-before-search.md`). `MatchesPublication` is not proved.
 -/
 
@@ -815,10 +817,9 @@ else. Not claimed: that the prover of the Rust is this prover. Of the listed dif
 the transcript of the Rust, the order of message and search and the challenge of 16 bytes are
 removed, and the others stay: the digest handed to the ring switch, the context sample, prime
 sampling, Fp64 sampling, the framing of the first opening, the absorbs that are not messages,
-the caps of the searches; and the framers and the headers are parameters. The Rust has no
-rank check and runs one attempt. No sharp conditional form, no instance theorem that the
-hypotheses are jointly satisfiable, no release and no composed statement are stated in this
-order. -/
+the caps of the searches; and the framers and the headers are parameters. The Rust has no rank
+check and runs one attempt. No sharp conditional form and no instance theorem that the
+hypotheses are jointly satisfiable are stated in this order. -/
 theorem keySwitchKey_firstUpper_profile_exhaustion_prob_le
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

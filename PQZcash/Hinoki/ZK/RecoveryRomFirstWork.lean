@@ -27,7 +27,8 @@ and absorbed before that search.
 This is the endpoint of the table model with `TableFacts` only. The corollaries for the model of
 the Pallas side, the decoder of the Rust, the profiles and the composed statements are stated
 for the order with the message at the `coin` step and are not restated here;
-`KeyRomFirstUpper.lean` states the profile of the key switch in this order. The prover is the
+`KeyRomFirstUpper.lean` states the profile of the key switch in this order, and
+`TraceRefinement/Internal/ComposedFirstUpper.lean` one publication at it. The prover is the
 designed one with the placement S, not the prover of the Rust: `MatchesPublication` is not
 proved, and is false for the model until the other differences that
 `notes/message-before-search.md` lists are removed. The view is success-only, and nothing is

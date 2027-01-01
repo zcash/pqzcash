@@ -59,18 +59,23 @@ and an attempt reads fewer blocks; the number is rounded to the same power of tw
   prover, with the check of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact
   proof. The pinned chain has more above that form: a pruned wrapper, an instance theorem that
   the hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
-  composed statements. None of them is stated here; the bound on the retry policy alone is in
-  `KeyRomFirstUpperComplete.lean`, for the pruned check only.
+  composed statements. None of them is stated in this file. The last three are stated for these
+  games elsewhere: the bound on the retry policy in `KeyRomFirstUpperComplete.lean` (the pruned
+  check) and `Check/KeyRomFirstUpperComplete.lean` (from a bound on the test of a
+  `PublicCheck`), the release in `ReleaseFirstUpper.lean`, and the publication statements in
+  `TraceRefinement/Internal/ComposedFirstUpper.lean`. The first three are stated nowhere.
 * `upperDecoder` reads the short challenge at every profile. The Rust reads it for a degree of
   at most `256` (`keyProfiles_degree_le` checks the profiles of the keys).
 * Zero knowledge only in this file: nothing on soundness, where the number of values of the
   short challenge enters (`upperLimbLaw_root_le`), and nothing on completeness. The retry policy
   of the games of this key is bounded in `KeyRomFirstUpperComplete.lean`
   (`keySwitchKey_firstUpper_profile_exhaustion_prob_le`), with the constant of the pinned
-  statement, for the pruned check only (`chk := PublicCheck.pruned keySwitchS`); the statements
-  of this file are for any `PublicCheck`.
+  statement, for the pruned check (`chk := PublicCheck.pruned keySwitchS`), and in
+  `Check/KeyRomFirstUpperComplete.lean` from a bound on the test of any `PublicCheck`; the
+  statements of this file are for any `PublicCheck`.
 * One key here. The other six measured profiles are in `KeyRomFirstUpperProfiles.lean`. The
-  release and the publication statements are not stated in this order.
+  release and the publication statements in this order are stated for this key alone
+  (`ReleaseFirstUpper.lean`, `TraceRefinement/Internal/ComposedFirstUpper.lean`).
 * The sites `keySwitchKeyUpperSites` are a table of the model. `LayoutReplay.lean` compares the
   layout built from them with captures of the Rust, by kinds and lengths.
 * Everything that `key_rom_successOnly_finite_security` lists as idealized.
@@ -615,8 +620,11 @@ sampling, the framing of the first opening, the absorbs that are not messages, t
 searches), and the framers and the headers are parameters (module docstring). No pruned wrapper,
 no instance theorem that the hypotheses are jointly satisfiable, and no uncapped form are
 stated. Nothing on completeness in this statement: the retry policy of these games is bounded by
-`keySwitchKey_firstUpper_profile_exhaustion_prob_le` (`KeyRomFirstUpperComplete.lean`), for the
-pruned check only. No release and no composed statement in this order. Nothing on soundness. -/
+`keySwitchKey_firstUpper_profile_exhaustion_prob_le` (`KeyRomFirstUpperComplete.lean`) for the
+pruned check, and from a bound on the test of any `PublicCheck` in
+`Check/KeyRomFirstUpperComplete.lean`. The release and the publication statements built on this
+one are in `ReleaseFirstUpper.lean` and `TraceRefinement/Internal/ComposedFirstUpper.lean`.
+Nothing on soundness. -/
 theorem keySwitchKey_firstUpper_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

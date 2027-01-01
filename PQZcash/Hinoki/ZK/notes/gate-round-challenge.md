@@ -111,14 +111,17 @@ is not an instance of the generic one; it is proved by its own statements.
 
 So ten zero-knowledge statements at `upperDecoder` end at a named model or profile: the table
 model in both orders of message and search, the Recovery key with the Pallas side modelled, and
-the seven measured profiles in the order of the Rust. One completeness statement ends at a
-profile too: at the key switch authorization the retry policy is bounded at this decoder, in the
-order of the Rust and for the pruned check only, by the constant of the pinned statement
-(`keySwitchKey_firstUpper_profile_exhaustion_prob_le`,
-[KeyRomFirstUpperComplete](../KeyRomFirstUpperComplete.lean)). The bound on one attempt does not
-read the number of bytes of a round challenge of the gate: the pin solve and the public check
-read the header coins and the frame of the opening, and the step list stops at a sacrifice only
-(`RustDecoder.upperDecoder_key_attempt_fail_prob_le`).
+the seven measured profiles in the order of the Rust. One profile has more at this decoder: at
+the key switch authorization the retry policy is bounded, in the order of the Rust, by the
+constant of the pinned statement (`keySwitchKey_firstUpper_profile_exhaustion_prob_le`,
+[KeyRomFirstUpperComplete](../KeyRomFirstUpperComplete.lean), for the pruned check;
+[the form from a bound on the test](../Check/KeyRomFirstUpperComplete.lean) for any
+`PublicCheck`), and the release and the publication statements are stated
+([ReleaseFirstUpper](../ReleaseFirstUpper.lean),
+[ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)). The bound on one
+attempt does not read the number of bytes of a round challenge of the gate: the pin solve and
+the public check read the header coins and the frame of the opening, and the step list stops at
+a sacrifice only (`RustDecoder.upperDecoder_key_attempt_fail_prob_le`).
 
 ## Where the number of values of the challenge enters
 
@@ -150,13 +153,12 @@ challenge is drawn, so this is the count for one round, not a bound for the hash
 
 * At each of the seven profiles the success-only zero-knowledge statement with the check of a
   `PublicCheck` is at `upperDecoder`, and at the key switch authorization the bound on the retry
-  policy. The pruned wrappers, the instance theorems, the uncapped forms, the completeness of
-  the other six profiles, the release and the composed theorems are stated at `rustDecoder`
-  only. Their statements name the decoder, the numbers of samples and the layouts of chains, and
-  each would change. At key switch authorization the zero-knowledge term alone is stated with
-  the circuit side from the specification
-  ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)); it is not the
-  publication statement.
+  policy, the release and the publication statements, as new theorems beside the pinned ones
+  ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean) has the
+  publication statements, with the circuit side from the specification). The pruned wrappers,
+  the instance theorems, the uncapped forms and, at the other six profiles, the completeness,
+  the release and the composed theorems are stated at `rustDecoder` only. Their statements name
+  the decoder, the numbers of samples and the layouts of chains, and each would change.
 * The layouts of chains built from the sites of the Rust (`rustWorkChains`,
   `recoveryWorkChains`) have a sample of 64 bytes at a round of the gate.
   `Recovery.labelSitesUpper` is the table of sites with one sample of 16 bytes there, and

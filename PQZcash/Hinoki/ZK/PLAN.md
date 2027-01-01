@@ -104,7 +104,12 @@ that checks exact coverage by 2 / 10³⁰ + 2 ROM, in place of 2601 / 10⁴ + 2 
 2 / 10³⁰ is the bound of `keySwitchKey_profile_exhaustion_chk_prob_le` on one reference
 attempt that publishes nothing, which absorbs η. The same bound holds against a computable test of level 0 only
 (`PublicCheck.level₀`, `keySwitchKey_release_level₀_finite_security`), and for a byte prover
-in [ComposedFree](../TraceRefinement/Internal/ComposedFree.lean).
+in [ComposedFree](../TraceRefinement/Internal/ComposedFree.lean). The bounds
+2601 / 10⁴ + 2 ROM and 2 / 10³⁰ + 2 ROM are also stated for the games with the message
+absorbed before the nonce search and the round challenge of the Pallas gate read from 16
+bytes, as the Rust transcript has them, for a release
+([ReleaseFirstUpper](ReleaseFirstUpper.lean)) and for a byte prover
+([ComposedFirstUpper](../TraceRefinement/Internal/ComposedFirstUpper.lean)).
 [Any placement](Check/LanePads.lean) · [Key switch](Check/KeySwitchFree.lean)
 
 The hypotheses of these theorems are those of the other release theorems. The reference game
@@ -498,22 +503,35 @@ exhaustion bounds in the table above are at these geometries.
   success-only. At key switch authorization the retry policy is bounded in that order too, with
   the constant of the pinned statement
   (`Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`,
-  `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`, for the pruned check). The completeness bounds of the
-  other six profiles, the release and the publication endpoints are not restated in that order,
-  so this difference too still separates them from the Rust. At key switch authorization the
-  zero-knowledge term is also stated with the circuit side from the specification
-  (`Fixed.keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies`); it is not the
-  publication statement, which needs the completeness bound with that circuit side and a byte
-  prover. [Note](notes/message-before-search.md)
+  `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`, for the pruned check; `…_exhaustion_chk_prob_le` from a
+  bound on the test of any `PublicCheck`), and **one publication is stated in that order**: the
+  release statements (`Release.keySwitchKey_firstUpper_release_finite_security` and the form at
+  the exact check, [ReleaseFirstUpper](ReleaseFirstUpper.lean)) and the publication statements
+  for a byte prover, with the circuit side from the specification
+  ([ComposedFirstUpper](../TraceRefinement/Internal/ComposedFirstUpper.lean)):
+  `Fixed.keySwitchKey_firstUpper_publication_finite_security_of_satisfies`, within
+  `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` at the pruned check, and
+  `Fixed.keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_satisfies`,
+  within `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` at the exact check. The constants are those
+  of the pinned statements. These are the publication statements whose model transcript is the
+  shape that the layout measurement compares with captures. `Matches` stays a hypothesis, and
+  stays false for a byte prover that follows the Rust by the six differences that remain: prime
+  sampling, the context sample, the framing of the first opening, the digest handed to the ring
+  switch, Fp64 sampling, the absorbs that are not messages. At the other six profiles the
+  completeness bounds, the release and the publication endpoints are not restated in that order,
+  so this difference too still separates them from the Rust.
+  [Note](notes/message-before-search.md)
 * **The round challenge of the Pallas gate.** The library has the reading of the Rust at ten
-  zero-knowledge statements that end at a named model or profile, listed below. One completeness
-  statement ends at a profile too: the retry policy at key switch authorization, for the pruned
-  check only; the bounds on one attempt and on the stops of the step list that it is built from
-  are at that reading as well. The gate rounds have a coin code of their own. The decoder of
-  every pinned endpoint reads it from 64 bytes, as before; a second decoder
-  (`RustDecoder.upperDecoder`) reads it from 16 bytes, the low 126 bits times `2⁻¹²⁸`, as the
-  Rust does for a round of degree at most `256`, which covers the seven profiles. At that
-  decoder the library has the endpoint of the table model in both orders of message and search
+  zero-knowledge statements that end at a named model or profile, listed below. At one profile,
+  key switch authorization, the retry policy is bounded at that reading too, for the pruned
+  check and from a bound on the test of any `PublicCheck`, with the bounds on one attempt and on
+  the stops of the step list that it is built from; the release and the publication statements
+  of that profile in the order of the Rust are at that reading as well. The gate rounds have a
+  coin code of their own. The decoder of every pinned endpoint reads it from 64 bytes, as
+  before; a second decoder (`RustDecoder.upperDecoder`) reads it from 16 bytes, the low 126 bits
+  times `2⁻¹²⁸`, as the Rust does for a round of degree at most `256`, which covers the seven
+  profiles. At that decoder the library has the endpoint of the table model in both orders of
+  message and search
   (`Recovery.recovery_model_rom_atFirst_work_upper_run_successOnly_finite_security`) and the
   Pallas endpoint of the Recovery key, with the bound of the pinned statement at one block fewer
   for each gate round. No hiding bound and no bound on the stops of the step list uses the
@@ -522,27 +540,30 @@ exhaustion bounds in the table above are at these geometries.
   at the second decoder as success-only zero knowledge, each with its count of samples of the
   step list (`603` for `614` at the key switch authorization, `701` for `716` at
   IronwoodJoinSplit with two inputs, and so on). The retry policy at key switch authorization is
-  bounded there with the constant of the pinned statement, for the pruned check only. The
-  layouts built from the sites of the Rust, the completeness of the other six profiles, the
-  release and the publication theorems are not restated. [Note](notes/gate-round-challenge.md)
+  bounded there with the constant of the pinned statement, and one publication at that profile
+  is compared with its simulator there, with the constants of the pinned statements. The layouts
+  built from the sites of the Rust and, at the other six profiles, the completeness, the release
+  and the publication theorems are not restated. [Note](notes/gate-round-challenge.md)
 * **The differences from the Rust transcript are measured, not only read.** The layout of the
   key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of captured
   proofs of KS and JS2 (`hinoki-check layout`, a report that accepts and rejects nothing). The
   comparison is of kinds and lengths, and of bytes for the first root and the context. In the
   order of the Rust and with the second decoder, which is the layout of the endpoint of each
-  circuit in that order (`ksFirstUpper_layout`, `js2FirstUpper_layout`),
-  every fixed string and sample of the model outside the first opening is matched in order by
-  an event of the run of the same kind and length: 1185 events for KS and 1290 for JS2. A
-  further 763 and 984 events are strings in places that the theorems leave free (headers and
-  framings; the two strings with which the run frames the first opening fall there too), and
-  are not compared. The remaining 24 and 26 events of the run are samples of the loop of prime
-  sampling beyond the three of the model, and the context sample, which the model does not
-  have. The string in the role of the context of the opening is found by the bytes of that
-  sample, so there only its place agrees. Four of the five domain labels of the model were
-  older than the Rust's, which no list had; `Context.label` now has the labels of the Rust,
-  and the mode fails if a label of a run is not the model's. The digest handed to the ring
-  switch and the absorbs that are not messages are among the strings that are not compared.
-  Agreement on four captures is not `MatchesPublication`. [Note](notes/layout-replay.md)
+  circuit in that order (`ksFirstUpper_layout`, `js2FirstUpper_layout`), every fixed string and
+  sample of the model outside the first opening is matched in order by an event of the run of
+  the same kind and length: 1185 events for KS and 1290 for JS2. A further 763 and 984 events
+  are strings in places that the theorems leave free (headers and framings; the two strings with
+  which the run frames the first opening fall there too), and are not compared. The remaining 24
+  and 26 events of the run are samples of the loop of prime sampling beyond the three of the
+  model, and the context sample, which the model does not have. The string in the role of the
+  context of the opening is found by the bytes of that sample, so there only its place agrees.
+  Four of the five domain labels of the model were older than the Rust's, which no list had;
+  `Context.label` now has the labels of the Rust, and the mode fails if a label of a run is not
+  the model's. The digest handed to the ring switch and the absorbs that are not messages are
+  among the strings that are not compared. Agreement on four captures is not
+  `MatchesPublication`. The publication statements of KS in the order of the Rust are at the
+  measured shape (`ksFirstUpper_layout`); JS2 has none in that order.
+  [Note](notes/layout-replay.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production

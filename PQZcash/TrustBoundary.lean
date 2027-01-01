@@ -4983,9 +4983,10 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seed
 -- `L.atFirst f₁ f₂ f₃`), with the same bound and the same hypotheses; `…_atFirst_work_run_…` is
 -- the statement at that layout. Above it, the key layer and the seven measured profiles are in
 -- this order (the block "The key layer for any codes, layout and due rounds", below), as
--- success-only zero knowledge, and the retry policy of the key switch authorization is bounded
--- in it for the pruned check only; the completeness of the other six profiles, the release and
--- the publication statements are not restated in it.
+-- success-only zero knowledge. At the key switch authorization the retry policy is bounded in
+-- it, and one publication is compared with its simulator, at the pruned check and at the
+-- exact check; at the other six profiles the completeness, the release and the publication
+-- statements are not restated in it.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
 assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
@@ -5000,11 +5001,12 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_suc
 -- search, the Recovery key with the Pallas side modelled, and the seven measured profiles in
 -- the order of the Rust, with the key layer they are built from (the block "The key layer for
 -- any codes, layout and due rounds", below). The seven are success-only zero knowledge in the
--- `chk` form. One completeness statement ends at a profile too: the retry policy at the key
--- switch authorization, for the pruned check only; the bounds on one attempt and on the stops
--- of the step list that it is built from are at this decoder as well. The layouts
--- `rustWorkChains` and `recoveryWorkChains`, the completeness of the other six profiles, the
--- release and the publication statements are not restated.
+-- `chk` form. At one profile, the key switch authorization, the retry policy is bounded at
+-- this decoder too, for the pruned check and from a bound on the test of any `PublicCheck`,
+-- with the bounds on one attempt and on the stops of the step list that it is built from; and
+-- the release and the publication statements are stated there. The layouts `rustWorkChains`
+-- and `recoveryWorkChains` and, at the other six profiles, the completeness, the release and
+-- the publication statements are not restated.
 -- Nothing is about soundness: `upperLimbLaw_root_le` counts the bad challenges of one fixed
 -- polynomial. The Rust cites ePrint 2026/762, Section 5, for the set of challenges.
 assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
@@ -7801,12 +7803,11 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_securi
 -- are in the next block.
 -- The pinned chain has, above its `chk` form, a pruned wrapper, an instance theorem that the
 -- hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
--- composed statements. OF THESE, ONE IS STATED IN THIS ORDER, completeness of the retry policy,
--- for the pruned check only (the block "The retry policy at key switch authorization in the
--- order of the Rust", below).
+-- composed statements. OF THESE, THREE ARE STATED IN THIS ORDER AT THIS KEY: completeness of
+-- the retry policy, the release and the composed statements (the blocks from "The retry
+-- policy at key switch authorization in the order of the Rust", below).
 -- The others are not: only the `chk` form of zero knowledge (the pruned check is its instance
--- `PublicCheck.pruned`), no instance theorem, no uncapped form, no release, no composed
--- statement.
+-- `PublicCheck.pruned`), no instance theorem, no uncapped form.
 -- The facts on the compiled circuit are hypotheses, as in the pinned statement.
 assert_computable PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper
 assert_axioms PQZcash.Hinoki.ZK.Recovery.flatMap_labelSitesUpper_samples
@@ -7895,11 +7896,11 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2FirstUpper_layout
 -- from the specification (`Internal/ComposedFirstUpper.lean`): `Spec.checkRelation`, `R.plain`
 -- and `Spec.Satisfies`, as in `keySwitchKey_publication_finite_security_of_satisfies`. The
 -- two games of the model are within `1 / 2 ^ 152` for at most `2 ^ 10` attempts.
--- THIS IS THE ZERO-KNOWLEDGE TERM ALONE, NOT THE PUBLICATION STATEMENT. Of the three
--- ingredients of the pinned one it lacks two: the bound on an attempt that publishes nothing
--- (`2601 / 10 ^ 4`; stated for these games in the next block, not with this circuit side),
--- and a byte prover (`SeededAttempt`, `Matches`, the encoding of the proof). The observer is
--- given the proof of the model, not bytes. `hR` is proved for the sections of no key.
+-- THIS IS THE ZERO-KNOWLEDGE TERM ALONE, NOT THE PUBLICATION STATEMENT. It has no bound on an
+-- attempt that publishes nothing and no byte prover: the observer is given the proof of the
+-- model, not bytes. The publication statements for these games are pinned below (the block
+-- "One publication by a byte prover at key switch authorization in the order of the Rust").
+-- `hR` is proved for the sections of no key.
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies
 -- The retry policy at key switch authorization in the order of the Rust
 -- (`KeyRomFirstUpperComplete.lean`). In the games of
@@ -7978,6 +7979,44 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_finite_s
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_rare_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_exact_lanePads_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_finite_security_of_facts
+-- One publication by a byte prover at key switch authorization in the order of the Rust
+-- (`Internal/ComposedFirstUpper.lean`). `keySwitchKeyFirstUpperAttempt` is the `SeededAttempt`
+-- of the games of `keySwitchKey_firstUpper_profile_rom_chk_finite_security`, and `Matches`
+-- for it gives the `Agrees` premise of the release statements above
+-- (`keySwitchKeyFirstUpperAttempt_agrees`). A byte prover that matches the attempt of the
+-- pruned check is within `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` of the simulator
+-- (`keySwitchKey_firstUpper_publication_finite_security`; `_of_facts` at the fixed choices of
+-- `ReleaseInstances.lean`; `_of_relation` for a relation that `Spec.checkRelation` returned;
+-- `_of_satisfies` from `Spec.Satisfies`), and one that matches the attempt of the exact check
+-- within `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` (`…_exact_lanePads_…`, the last three
+-- forms). The constants are those of the pinned statements of this key.
+-- THESE ARE THE PUBLICATION STATEMENTS WHOSE MODEL TRANSCRIPT IS THE MEASURED SHAPE
+-- `first-upper` (`LayoutReplay.ksFirstUpper_layout`): the message absorbed before the search,
+-- the round challenge of the Pallas gate read from 16 bytes.
+-- `Matches` IS A HYPOTHESIS, PROVED FOR NO BYTE PROVER, AND STILL FALSE FOR ONE THAT FOLLOWS
+-- THE RUST (by reading both sources, not a theorem). Six listed differences of the transcript
+-- stay: prime sampling, the context sample, the framing of the first opening, the digest of
+-- the reduction transcript handed to the ring switch, Fp64 sampling, and the absorbs that are
+-- not messages of the prover (the framers and the headers are parameters). The layout
+-- measurement compares kinds and lengths on four captures and leaves 39 % of the events of
+-- the KS run uncompared; it is not a step of a proof of `Matches`.
+-- `hR` is proved for the sections of no key, and the facts on the compiled circuit for no
+-- circuit of Hinoki. The statements with `2601 / 10 ^ 4` are at the pruned check, for which
+-- that bound is proved; the zero-knowledge term holds for every `PublicCheck`.
+-- NOT SHOWN: the same for the other six profiles; the other forms of the pinned chain (any
+-- `PublicCheck`, the coverage hypothesis, the test of level 0) as publication statements;
+-- anything about an execution of the Rust prover; soundness.
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperAttemptSpec
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperAttempt
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperAttempt_game
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperAttempt_agrees
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_finite_security
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_finite_security_of_relation
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_relation
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_satisfies
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
@@ -7990,9 +8029,12 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_finite_s
 -- `trace₂_entries`, `trace₃_entries`), and the tokens of a chain are those of what `q₁` and
 -- `q₃E` hash (`chainItems_tok`, `lastItems_tok`). The list of the five chains, the blocks that
 -- each is given and the steps from which a loop is optional are the file's own, with no lemma.
--- ONE ENDPOINT AT A PROFILE IS STATED AT THE LAYOUT IN THE ORDER OF THE RUST AND AT
--- `labelSitesUpper`: the key switch authorization (`ksFirstUpper_layout`,
--- `keySwitchKey_firstUpper_profile_rom_chk_finite_security`). None is at the other shapes.
+-- THE ENDPOINTS IN THE ORDER OF THE RUST ARE STATED AT THE LAYOUT IN THAT ORDER AND AT
+-- `labelSitesUpper`, the shape `first-upper`: the zero-knowledge statements of the two
+-- circuits (`ksFirstUpper_layout`, `keySwitchKey_firstUpper_profile_rom_chk_finite_security`;
+-- `js2FirstUpper_layout`, `joinSplit2_firstUpper_profile_rom_chk_finite_security`) and, at the
+-- key switch authorization, the release and the publication statements. None is at the
+-- shapes `first` and `upper`.
 -- `Layout.report` aligns such a shape with the events of a captured run and counts where they
 -- agree and differ; `hinoki-check layout` prints it.
 -- THE REPORT IS A MEASUREMENT OF KINDS AND LENGTHS ON THE CAPTURES IT IS RUN ON. It reads the

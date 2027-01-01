@@ -321,13 +321,24 @@ and not which sample is the accepted one.
 ## What agreement means
 
 Agreement says that, on these captures, the Rust takes the samples and the searches that the
-evaluated layout has, with the same lengths and in the same order, absorbs the first root
-where the layout has it, and absorbs a context where the layout has one. For the reduction
-and the ring switch that context is the sample that the model has. For the opening it is a
-sample of the run that the model does not have, so only its place agrees. About the strings
-in the places it says nothing. It
-is evidence that the site tables, the step lists and the schedule of the model describe the
-samples and the searches of the Rust outside the listed differences. It does not say that a
-framer and headers exist with which the model's transcript is that of the Rust, and it is
-not a step of a proof of `MatchesPublication`: that statement is about bytes, for every
+evaluated layout has, with the same lengths and in the same order, absorbs the first root where
+the layout has it, and absorbs a context where the layout has one. For the reduction and the
+ring switch that context is the sample that the model has. For the opening it is a sample of the
+run that the model does not have, so only its place agrees. About the strings in the places it
+says nothing. It is evidence that the site tables, the step lists and the schedule of the model
+describe the samples and the searches of the Rust outside the listed differences. It does not
+say that a framer and headers exist with which the model's transcript is that of the Rust, and
+it is not a step of a proof of `MatchesPublication`: that statement is about bytes, for every
 tape, and the measurement is about lengths, on four.
+
+One publication statement has a measured shape as its model transcript. At key switch
+authorization, `keySwitchKey_firstUpper_publication_finite_security_of_satisfies` and the form
+at the exact check
+([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)) are stated for
+the games whose layout is the shape `first-upper` of KS (`ksFirstUpper_layout`). Their
+hypothesis `Matches` is not supported by this measurement, for the reasons of this section, and
+it is still false for a byte prover that follows the Rust, by the differences that remain at
+this shape: the three of the table above (prime sampling, the context sample, the framing of the
+first opening) and those that the comparison cannot see (the digest handed to the ring switch,
+the absorbs that are not messages, Fp64 sampling). JS2 has no publication statement at its shape
+`first-upper`.
