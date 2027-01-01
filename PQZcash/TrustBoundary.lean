@@ -768,13 +768,18 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- packs it, or `publicCells` the instance as the Rust reads it, the bounds are about another
 -- model, and no theorem compares them. `BinaryFromSpec` is statement-level for
 -- `binaryFromSpec_of_parse` only; the bounds do not mention it.
--- Unlike the `_of_relation` and `_of_holds` proofs, these use both halves of `hR`, and both
--- are theorems about what `parse` stores: every grid that the specification accepts satisfies
--- the equations, the gates and the bindings that `parse` stores, at the addresses it stores.
--- A reading by `parse` that changes one of them would make this unprovable. A reading that
--- drops some would not be caught: there is no converse. `parse` is trusted for what these
--- theorems do not cover: the bit products and the selections of the optional section, the
--- word additions and the binary inputs.
+-- Unlike the `_of_relation` and `_of_holds` proofs, these also use the `parse` half of `hR`:
+-- the field half and the binary half of `Holds` are theorems about what `parse` stores. Every
+-- grid that the specification accepts satisfies the equations, the gates and the bindings
+-- that `parse` stores, at the addresses it stores. A reading by `parse` that stores something
+-- the specification does not enforce would make this unprovable. One that drops or weakens
+-- something (a binding stored one bit too narrow, say) would not be caught: the theorems are
+-- implications. `parse` is still trusted for everything they do not constrain: that nothing
+-- was dropped or weakened; the `index` of each gate and the `slot` of each product, which
+-- `readGates` computes from the alignment blocks, which the proof discards (`gateCore`) and
+-- by which `RelationModel.circuit` of the headline is numbered; `stop`, the header and the
+-- region bounds; the bit products and the selections of the optional section; the word
+-- additions and the binary inputs.
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.bind_ok
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.det
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_ok

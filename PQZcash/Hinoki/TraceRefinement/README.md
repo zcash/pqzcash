@@ -100,8 +100,9 @@ The evaluator is proved to decide `RelationModel.Holds`; for JS2 only its binary
 evaluated. The script calls it on the pinned run of each circuit, and not again with
 `--fresh`. It does not compare the run's key digest with the key (`hinoki-check bundle`
 does). That a run accepted by the specification is accepted by the evaluator is proved
-([RelationSatisfies](../ZK/RelationSatisfies.lean)): for the equations at KS, and for the
-gates and the bindings at both circuits. The theorem is about the record that `Spec.parse`
+([RelationSatisfies](../ZK/RelationSatisfies.lean)): for the equations of a record without
+bit products and selections (KS, on the capture), and for the gates and the bindings of every
+record. The theorem is about the record that `Spec.parse`
 returns for any sections; the run is what evaluates it on the sections of a key.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.

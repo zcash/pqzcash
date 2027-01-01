@@ -160,10 +160,10 @@ compiled relation, and the statements assume instead:
   bounds not derived from `Spec.Satisfies`: their `Satisfies` is abstract (the paragraph
   after this list has the bounds where it is derived). The only instance in the library is
   a hand-made relation at a toy profile (`toy_wf`, `toy_holds`), which shows that the test
-  and `Holds` can be met together and nothing about a key. An executable evaluator, `Relation.eval`, is proved to
-  return `true` exactly when `Holds` holds (`eval_iff`), and `hinoki-check holds` found it
-  true on one captured KS run that the specification accepts. That is an evaluation on one
-  input, not the implication;
+  and `Holds` can be met together and nothing about a key. An executable evaluator,
+  `Relation.eval`, is proved to return `true` exactly when `Holds` holds (`eval_iff`), and
+  `hinoki-check holds` found it true on one captured KS run that the specification accepts.
+  That is an evaluation on one input, not the implication;
 * as before, `Satisfies x w`, the query budgets, and `Matches`, **proved for no prover**.
 
 **`Holds` is now derived from the satisfaction predicate of the specification, at KS.**
@@ -382,15 +382,22 @@ exhaustion bounds in the table above are at these geometries.
   bindings of the record hold on the bits of a satisfying witness
   (`keySwitchKeyRelationFacts_of_holds`,
   `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`). `Holds` is derived
-  from `Spec.Satisfies` at KS (`holds_of_satisfies`; the gates and bindings also at JS2,
-  `binaryHolds_of_satisfies`). Two things stay hypotheses: that `Spec.checkRelation` returns
-  the record for the sections of the key, which the compiled checker evaluates on a capture
-  and no theorem proves; and at JS2 the fact `hrel`, whose gate is not defined for a relation
-  with bit products and selections. `parse` is trusted executable specification: no theorem
-  relates it to `measure` or `Preprocesses`. It is related to `Satisfies` in one direction
-  (what the specification accepts satisfies what `parse` stores of the equations, the gates,
-  the addresses and the bindings), and not for the bit products, the selections, the word
-  additions or the binary inputs.
+  from `Spec.Satisfies` for a record `R` with `Spec.parse s e = .ok R` and `R.plain = true`
+  (`holds_of_satisfies`; the gates and bindings for every record, so also at JS2,
+  `binaryHolds_of_satisfies`). These stay hypotheses: that `Spec.checkRelation` returns the
+  record for the sections of the key, which the compiled checker evaluates on a capture and
+  no theorem proves; `R.plain = true` at KS, evaluated by the same run; and at JS2 the fact
+  `hrel`, whose gate is not defined for a relation with bit products and selections. The
+  maps `inst`, `inputs`, `grid`, `values` from a statement and a witness to bytes are
+  parameters: that the grid and the instance which the Rust prover builds satisfy
+  `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
+  no theorem relates it to `measure` or `Preprocesses`. It is related to `Satisfies` in one
+  direction (what the specification accepts satisfies what `parse` stores of the equations,
+  the gates, the addresses and the bindings). That does not constrain: whether something was
+  dropped or weakened; the `index` of each gate and the `slot` of each product, by which the
+  circuit of the model is numbered; `stop`, the header and the region bounds; the bit
+  products, the selections, the word additions and the binary inputs
+  ([the relation note](notes/relation-ast.md), §6).
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

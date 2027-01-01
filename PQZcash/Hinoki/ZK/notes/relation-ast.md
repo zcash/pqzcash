@@ -49,16 +49,17 @@ two limits in mind.
   the equation for no key.
 * (b) It is not tied to `Preprocesses` or to the key digest. No theorem says that the record
   `R` is the relation whose digest is pinned, or the one that `measure` reads. That is W10
-  (§7), and it is not done. Of what `Satisfies` reads, only the field section is related to
-  the record (§6).
+  (§7), and it is not done. Of what `Satisfies` reads, the field, placement, derived and gate
+  sections are related to the record in one direction (§6): what the specification accepts
+  satisfies what the record stores.
 
 The proofs of §4 and §5 use only the second half of the hypothesis, the test `R.WF`
 (`checkRelation_eq_ok`). The reader `parse` is in the statements to name where `R` comes
 from. So a wrong `parse` cannot make a theorem false; it can only make false the reading that
 `R` is the relation of the key. The same holds for `wf`, `dimensions`, `runs` and `plain`: a
 wrong test would break the proofs or the claim that a capture passes, not the theorems. The
-field half of §6 also uses the first half, `parse s e = .ok R`: it is a theorem about what
-`parse` stores.
+theorems of §6 also use the first half, `parse s e = .ok R`: the field half and the binary
+half of `Holds` are theorems about what `parse` stores.
 
 ## 1. The record and its reader
 
@@ -113,16 +114,19 @@ theorem checkRelation_eq_ok :
 
 **Trusted.** `parse`, `Relation.wf`, `Relation.dimensions`, `Relation.runs`, `Relation.plain`
 and `checkRelation` are executable specification, read by the checker. Nothing proves that
-`parse` returns what `measure`, `Preprocesses` and `Satisfies` read, or what the Rust compiles.
+`parse` returns what `measure` and `Preprocesses` read, or what the Rust compiles. For
+`Satisfies` there is the one-directional statement of §6, and no more.
 
 **Statement-level definitions.** The headline statements of §5 are written in `limbs`,
 `circuit`, `gate` / `gateOf` (with `eqWeight`), `PallasHolds`, `BinaryHolds` and `Holds`. They
 are not executable trust, but a reader has to inspect them: if `limbs`, `circuit` or `gate`
 is not what the Rust computes, the bound is about another model, and `Matches` is what then
 fails; if `Holds` is too strong, the `_of_holds` theorems say nothing. They were written by
-reading `PallasRelation`, `PallasTables`, `BinaryRelation` and `BinaryBindings`; no theorem
-compares them with those readers (§6). The rest of §3 to §5 is proof-side: lemmas and
-theorems that the kernel checks and that no statement is phrased in.
+reading `PallasRelation`, `PallasTables`, `BinaryRelation` and `BinaryBindings`. No theorem
+compares `limbs`, `circuit` or `gate` with those readers. `PallasHolds`, `BinaryHolds` and
+`Holds` are derived from what the readers of `Satisfies` accept (§6). The rest of §3 to §5
+is proof-side: lemmas and theorems that the kernel checks and that no statement is phrased
+in.
 
 ## 2. The two key captures
 
@@ -338,8 +342,9 @@ captures are one input for the evaluator.
 
 So on these runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
 returns, up to the correctness of the compiled evaluation. That the record holds on every
-grid the specification accepts is now a theorem (below): for the equations at KS, and for
-the gates and bindings at both circuits. The runs remain what they were, evaluations on
+grid the specification accepts is now a theorem (below): for the equations of a record
+without bit products and selections (KS, on the capture), and for the gates and bindings of
+every record. The runs remain what they were, evaluations on
 these inputs; they are the only thing here that touches the sections of a real key.
 
 ### The implication: both halves are LIBRARY
@@ -470,9 +475,33 @@ and the selections (`readExtra`, `readSelection`), and `gateOf` with the rows th
 trusted less than before, in one direction: every grid that the specification accepts
 satisfies the equations, the gates and the bindings that `parse` stores, at the addresses it
 stores (`evalField_of_checkField`, `evalBinary_of_evaluate`). A reading by `parse` that
-changes one of them would make this unprovable. A reading that drops some would not be
-caught: there is no converse. What `parse` stores of the word additions and the binary
-inputs is in no theorem here.
+stores something the specification does not enforce would make this unprovable. One that
+drops or weakens something would not be caught: the theorems are implications, and for
+example a binding stored one bit too narrow still holds on every accepted grid.
+
+`parse` is still trusted for everything these theorems do not constrain:
+
+* that nothing was dropped or weakened (above);
+* the `index` of each gate and the `slot` of each product, which `readGates` computes from
+  the alignment blocks. The proof discards both (`gateCore`), and `readGates_run` holds
+  whatever the blocks are. But `RelationModel.circuit`, which is in the headline statement,
+  is numbered by them. A wrong reading of the alignment that still passes `wf` would leave
+  the bounds true of a circuit in another order, and no theorem here would show it;
+* `stop` of each gate, the header and the region bounds of the record;
+* the bit products and the selections of the optional section, the word additions and the
+  binary inputs.
+
+Evidence against drops, none of it a theorem. The number of gates is proved equal to the
+count of the expansion (`readGates_run`); the number of bindings is tied by no theorem. The
+gate and product counts of the record agree with counts measured from the Rust: 132,733 gates
+and 92,947 products at KS ([key-profiles](key-profiles.md), the `gateLog` and `productLog`
+rows), 1,459,810 and 1,322,120 at JS2 ([key-profiles-tz](key-profiles-tz.md)). The auditor
+of this checkpoint also walked the sections of the captures with a separate script that
+ignores the stored counts, and found the same numbers and 560 bindings at KS, 2,370 at JS2.
+No tracked independent source exists for the number of bindings.
+
+That the grid and the instance which the Rust prover builds satisfy `Spec.Satisfies` is
+checked on captures only (`hinoki-check bundle`, `hinoki-check holds`); no theorem states it.
 
 ## 7. PLANNED: the record is the relation of the key (W10)
 
