@@ -1,10 +1,12 @@
 # The compiled relation as data, and the circuit records
 
 **Status (2027-01-01): Lean definitions and theorems in the build, runs of the compiled
-checker on two key captures and three run captures, and a plan. Each statement below is
-marked LIBRARY (in the build and pinned in `TrustBoundary.lean`), MEASURED (a run of
-`hinoki-check`, not a theorem) or PLANNED (a statement written here, not in Lean). The
-circuit records are still proved for no Hinoki circuit. Not reviewed.**
+checker on two key captures, three run captures and altered copies of them, and a plan.
+Each statement below is marked LIBRARY (in the build and pinned in `TrustBoundary.lean`),
+MEASURED (a run of `hinoki-check`, not a theorem), READ (a comparison of definitions or of
+the Rust source by reading, not a theorem), OPEN (a proposition stated in Lean and not
+proved) or PLANNED (a statement written here, not in Lean). The circuit records are still
+proved for no Hinoki circuit. Not reviewed.**
 
 The zero-knowledge bounds assume a circuit record, `KeySwitchKeyCircuitFacts` or
 `JoinSplit2CircuitFacts` ([ReleaseInstances](../ReleaseInstances.lean)): ten hypotheses on the
@@ -25,7 +27,7 @@ that now names them, what is proved from it, and what is left.
 | `Relation.WF` for the key | MEASURED on one capture | MEASURED on one capture |
 | the equations for satisfying witnesses | `PallasHolds`, LIBRARY from `Spec.Satisfies` (`pallasHolds_of_satisfies`, §6) | `PallasHoldsExtra` (with the bit products and the selection), LIBRARY from `Spec.Satisfies` (`pallasHoldsExtra_of_parse`, §6) |
 | `BinaryHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`binaryHolds_of_satisfies`, §6) | same |
-| the record is the relation of the key | PLANNED (§7) | PLANNED (§7) |
+| the record is the relation of the key | OPEN (§7): stated (`RelationOfKey`), compared with the key check by reading, MEASURED on bundles | same |
 
 At KS the record is reduced to three hypotheses about the compiled relation: the equation
 `Spec.checkRelation .ks s e = .ok R`, the test `R.plain`, and `RelationModel.Holds` on the
@@ -69,9 +71,10 @@ two limits in mind.
   the equation for no key.
 * (b) It is not tied to `Preprocesses` or to the key digest. No theorem says that the record
   `R` is the relation whose digest is pinned, or the one that `measure` reads. That is W10
-  (§7), and it is not done. Of what `Satisfies` reads, the field, optional, placement, derived
-  and gate sections are related to the record in one direction (§6): what the specification
-  accepts satisfies what the record stores.
+  (§7). It is stated as the open proposition `Spec.RelationOfKey`, with a side condition
+  that the first plan did not have, and it is not proved. Of what `Satisfies` reads, the field,
+  optional, placement, derived and gate sections are related to the record in one direction
+  (§6): what the specification accepts satisfies what the record stores.
 
 The proofs of §4 and §5 use only the second half of the hypothesis, the test `R.WF`
 (`checkRelation_eq_ok`). The reader `parse` is in the statements to name where `R` comes
@@ -911,7 +914,7 @@ No tracked independent source exists for the number of bindings.
 That the grid and the instance which the Rust prover builds satisfy `Spec.Satisfies` is
 checked on captures only (`hinoki-check bundle`, `hinoki-check holds`); no theorem states it.
 
-## 7. PLANNED: the record is the relation of the key (W10)
+## 7. The record and the key check (W10): compared and tested, not proved
 
 ### What ties `checkRelation c s e = .ok R` to the key today
 
@@ -921,91 +924,352 @@ of the profile. The chain from the pinned digest to the record `R` has five link
 
 | Link | What it says | Status |
 | --- | --- | --- |
-| 1. pin → sections | `DerivesKeyImage c s k`: `k = derive (profile c) s` and `k.digest = (profile c).pin`. `derive` hashes `s.fields`, `s.binary`, `s.placement` and `s.optional` (`relationDigest`). So sections with this property are fixed by the pin up to a collision of the key hash | executable check (`checkImage`, part of `checkKey`); the collision bound is not a theorem |
+| 1. pin → sections | `DerivesKeyImage c s k`: `Admissible (profile c) s` (a header test), `k = derive (profile c) s` and `k.digest = (profile c).pin`. `derive` hashes `s.fields`, `s.binary`, `s.placement` and `s.optional` (`relationDigest`). So sections with this property are fixed by the pin up to a collision of the key hash | executable check (`checkImage`, part of `checkKey`); the collision bound is not a theorem |
 | 2. sections → expansion | `measure c s e = .ok (expectedDimensions c)`. On its way `measure` compares the expansion with digests inside the sections: the address blocks with the placement (`SeparatedBindings.read`), the derived wires, the input slots, the gates, the counts and the additions with the binary section (`Binary.metadata`, and `checkBlocks` at JS2) | executable check (`checkDimensions`, part of `checkKey`) |
 | 1 and 2 together | `checkKey t = .ok () ↔ Preprocesses t.circuit t.sections t.expansion t.key` | THEOREM (`Internal.key_iff`) |
-| 3. `Preprocesses` → `parse` succeeds and passes `wf` | `measure c s e = .ok d → ∃ R, parse s e = .ok R ∧ R.WF (profile c) d` | MISSING (`parse_of_measure` below). Today `checkRelation` is a separate executable check on the same files |
+| 3. `Preprocesses` → `checkRelation` returns a record | `Spec.RelationOfKey c`: `Preprocesses c s e k → emptySlotsInColumns c s = true → ∃ R, checkRelation c s e = .ok R` | OPEN. Stated in Lean ([RelationKey](../../Spec/Keygen/RelationKey.lean)), compared test by test by reading and tested on bundles (below). As first planned, from `measure` alone and without the side condition, it is false |
 | 4. the record → what the specification enforces | what `Satisfies` accepts satisfies what `parse` stores of the equations, the bit products, the selections, the gates, the addresses and the bindings | THEOREM, one direction (§6): `evalField_of_checkField` and `evalFieldExtra_of_checkField` for the equations, the second with the bit products and the selections, and `evalBinary_of_evaluate` for the gates, the addresses and the bindings |
-| 5. the record → the numbering of the model | the `index` of each gate and the `slot` of each product, which `readGates` computes from the alignment blocks of `s.binary`, are the positions that the prover of the specification gives the gate and the product in the binary sumcheck | MISSING, and not part of `parse_of_measure`: `measure` returns only dimensions. It is a statement about `parse` and the readers of the prover (`Spec.Prover.BinarySumcheck`), or about `Matches` |
+| 5. the record → the numbering of the model | the `index` of each gate and the `slot` of each product, which `readGates` computes from the alignment blocks of `s.binary`, are the positions that the prover of the specification gives the gate and the product in the binary sumcheck | MISSING, and not part of link 3: `measure` returns only dimensions. It is a statement about `parse` and the readers of the prover (`Spec.Prover.BinarySumcheck`), or about `Matches` |
 
 What the checker does with these links. `hinoki-check key` and `bundle` run `checkKey`, so
-they establish links 1 and 2 for the files they read. `hinoki-check relation` and
-`hinoki-check holds` used to read the key bundle and call `checkRelation` without `checkKey`:
-they did not verify that the bundle is the pinned key. They now run `checkKey` first and
-reject a bundle that is not the pinned key, and `holds` also rejects a run that names another
-key digest. The flag `--unpinned` skips both, and the output then says that the bundle was
-not compared with the pin, where the check would have been and again in its last line,
-whatever the mode returned; it is for runs on altered sections (§6). So an accepted
-`hinoki-check relation --key DIR` now means: `Preprocesses` holds for the sections and the
+they establish links 1 and 2 for the files they read. `hinoki-check relation`, `holds` and
+`tables` run `checkKey` first and reject a bundle that is not the pinned key; the flag
+`--unpinned` skips that, and the output then says so. So an accepted
+`hinoki-check relation --key DIR` means: `Preprocesses` holds for the sections and the
 expansion in `DIR` (by `key_iff`, up to the correctness of the compiled checker), and
 `checkRelation` returned a record for the same sections and expansion. It is still two
 executable facts about one bundle, with no theorem between them.
 
-So W10 has three parts, and only the first is what the plan called W10:
+### `parse` and `wf` against the key check, test by test (READ)
 
-* (a) `parse_of_measure`, link 3. With it, `hR` follows from `Preprocesses c s e k`.
-* (b) link 5, the numbering. Nothing proved so far constrains `index` and `slot`; the
-  binary half of §6 discards them. Without it the bounds could be true of a circuit in
-  another order than the prover's.
-* (c) nothing dropped or weakened: the converse direction of link 4 (§6, "still trusted").
-  The counts give evidence for it and no theorem.
+The first plan stated link 3 as `measure c s e = .ok d → ∃ R, parse s e = .ok R ∧ R.WF
+(profile c) d` (`parse_of_measure`). To see whether that is true, every place where `parse`
+can fail and every conjunct of `Relation.wf` was compared with what `measure` and
+`Admissible` enforce. The comparison is by reading the definitions: it is not a theorem, and
+a row marked "implied" is a claim that a proof would have to make good. Three rows are not
+implied as first stated. The third column says, for those, what the Rust does
+(`crates/hinoki` at `2b8f971e4`, by reading; the Rust has no reader of a key from its
+sections, so no altered key can be given to it, and nothing was run).
 
-Two places where `parse` rejects an input that one evaluating reader, taken alone, accepts
-were examined by reading the definitions (READ, not a theorem). Neither makes
-`parse_of_measure` false.
+`parse`, in the order of its steps:
 
-* `Relation.readPlacement` fails on a segment destination outside the packed wires, where
-  `SeparatedBindings.logical` reads a default byte. `measure` runs `SeparatedBindings.read`
-  on the placement section, and that calls the same `SeparatedBindings.segments n`, which
-  bounds every destination below `n` in both of its branches: a segment of stride 1 must
-  have `first + length ≤ n`, and one of a larger stride `first + (length - 1) * stride <
-  grouped` with `grouped ≤ n`. The packed wires of `readPlacement` have exactly `n` entries
-  (one for each `j < len` of each block, and the `len` sum to `n`). So the failing branch is
-  not reached when `segments` has returned. The proof of (a) needs these two facts as
-  lemmas; they are not in Lean.
-* `Relation.readOptional` requires `count * (8 + 64 * 2 * 16 * 32)` bytes before the
-  selections, and `FieldRelation.readExtra` and `PallasRun.readExtra` (the reader that
-  `measure` runs on the optional section) do not. Each of their `count` iterations reads 8
-  bytes and then 2,048 field elements of 32 bytes, so a run that returns has consumed at
-  least that many bytes. The proof of (a) needs that count as a lemma.
+| Test of `parse` | Enforced in the key check by | Implied? |
+| --- | --- | --- |
+| P1. field section: eight header numbers, the first label | `PallasRun.readGates` reads the same numbers and label from the same cursor | yes |
+| P2. `available (nSlots * 8)`, a bit and a width for each slot | `FieldRelation.readSlots`: the same `available` and reads | yes |
+| P3. the second label, the count and the canonical coefficients (`field`) | the same steps of `readGates` | yes |
+| P4. `available (8 * nEqs)` | not tested as such; `readGates` reads a constant index and a count, 8 bytes, for each of the `nEqs` equations | yes; needs a count of the bytes a run has read |
+| P5. each equation: a constant index and a list of terms (`readTerms`) | `checked coeff`, `FieldRelation.linear`: the same layout, and the indices bounded | yes |
+| P6. `available (12 * nProducts)`; each product: equation, degree, `available (4 * degree + 4)`, the factors, a coefficient index | `readGates` reads the same without the two `available`; each product has at least 12 bytes and each factor at least 4 | yes; byte count |
+| P7. `available (12 * nPublic)`; each public cell 8 + 4 bytes | the same reads | yes; byte count |
+| P8. the field section is consumed | `exact "fields"`, same cursor | yes |
+| P9. bit products: label, count, `available (count * 20)`, 8 + 4 + 4 + 4 bytes each | `PallasRun.readExtra`: the same | yes |
+| P10. selections: label, count, `available (count * (8 + 65536))` | not tested; each selection reads 8 bytes and 2,048 field elements | yes; byte count |
+| P11. each selection: `available (65536 + nRows * 40)`, 2,048 canonical elements, each row an equation and three sides (`readSide`: tag 0, or tag 1 and a slot) | the same `available`, 64 × (16 + 16) `field`, `subsetBits` with the same tags | yes |
+| P12. the optional section is consumed | `exact "optional"` | yes |
+| P13. placement: label, four numbers, `SeparatedBindings.segments n` | `SeparatedBindings.read`: the same calls | yes |
+| P14. `blocks.size == 16 * count` | `read`, "invalid address block count" | yes |
+| P15. the digests of the address blocks are skipped by a length formula | `read` compares and skips `chunked blocks`; the lengths are equal (`size_chunked`, LIBRARY) | yes |
+| P16. each block: no mask bit beyond its length, its two bases continue | `SeparatedBindings.unpack`: the same three tests | yes |
+| P17. a segment destination is inside the packed wires | `segments` bounds every destination below `n` in both branches, and the packed wires have `n` entries | yes; two lemmas not in Lean |
+| P18. bindings: count, `available (33 * count)`, start, width, tag, then a cell or a canonical constant | `read`: the same | yes |
+| P19. the placement section is consumed | `exact "placement"` | yes |
+| P20. `e.counts.size == 48` | the first test of `measure` | yes |
+| P21. `n == address.size`, with `n` the first count | `Binary.metadata`: `n == grid.size` for the `n` of the binary section, and `e.counts == numbers [n, …]`; the grid is what `read` returned, one byte a wire | yes; needs the size of what `read` returns and `readLE` of `numbers` |
+| P22. `e.slots.size == 4 * ni` | `measure`: `ni * 4 == e.slots.size` | yes |
+| P23. alignment at KS: the binary section starts with the flat label | `metadata` at offset 0: `label "bitz-binary-circuit-v8"` | yes |
+| P24. alignment at JS2: the interleaved label, a count `n > 0`, `48 * n` bytes | `BlockExpansion.check`: the label, `readN 8`, `available (48 * nb)`. It does NOT test `nb > 0`: with no block it asks for empty `e.gates` and `e.derived`, and `measure` then returns `gateLog = 0` | at the expected dimensions yes (`gateLog = 21` forces a gate). NOT for arbitrary dimensions `d` |
+| P25. derived wires: `available nd`, `nd` forms (`readForm`) | `Binary.derivations`, `Binary.form`: the same layout, and the wires bounded | yes |
+| P26. gates: `available (7 * ng)`; each gate an output, a varint, a form, a tag, and two forms after tag 1 | `Binary.gates`: the same | yes |
+| P27. alignment origins at KS (one identity block) | hold for the identity block | yes |
+| P28. alignment origins at JS2: for each block `a.gate == gate`, `a.product == prod`, `gate ≤ stop ≤ ng` | `BlockExpansion.check`: `a.gate == pos.gates`, `a.product == pos.products`, where `pos` counts the gate and product records that `expand` verified byte for byte in `e.gates`, and `pos.gateByte == gates.size` | yes; needs that the records `expand` verifies are the records `Binary.gates` reads (4 bytes, a canonical LEB128 number against `varint`, a form, a tag), so the two counts agree |
+| P29. `a.lane < a.width` (JS2) | `checkAlignment`: every block is counted (`seen == lanes.size`), and a counted block is lane 0 of width 1 or one of the lanes `0 … w - 1` of a group of width `w` | yes; needs a counting argument over its loops |
+| P30. at the end `gate == ng` and `prod == np` | `Binary.gates` reads `ng` gates and tests `seen == products` | yes |
+| P31. the derived and the gate streams are consumed | `exact "derived"`, `exact "gates"` | yes |
+| P32. additions until the end of the section: five numbers, `available len`, tags below 4 | `Binary.additions`: exactly `na` of them to the end, the same layout. Each has at least 40 bytes, so the loop bound `size / 40 + 1` of `readAdditions` suffices | yes |
 
-The remaining checks of `parse` and of its readers were not compared one by one with those
-of `measure`; that comparison is the content of (a).
+`Relation.wf`, conjunct by conjunct:
 
-### The statements
+| Test of `wf` | Enforced in the key check by | Implied? | The Rust |
+| --- | --- | --- | --- |
+| F1. `bits == p.fieldBits` | the first test of `measure` | yes | |
+| F2. `rows == 2 ^ p.rowLog` | NOT by `measure`, which reads `rows` and tests only `0 < rows` (`readGates`). `Admissible` has it | by `Preprocesses` yes, by `measure` alone NO (bundle `rows-plus-1` below) | The header number is the row count of the Halo 2 circuit (`relation.rows`, `circuit/relation/mod.rs:1315`, written at `proof/keygen.rs:482`); the opening row log is a separate parameter (`keygen.rs:46-49`, `122-125`). The Rust does not ask that they agree. Both pinned profiles have them equal, and `Admissible` and `fieldOk` ask for that alike, so nothing to report |
+| F3a. each slot: `width ≤ 255`, `bit + width ≤ bits` | `FieldRelation.readSlots` | yes | |
+| F3b. each slot of positive width: `bit + width ≤ columns * 2 ^ rowLog` | `Intervals.placement`: `cover 0 ranges` returns `live ≥ bit + width`, and `(live + rows - 1) / rows == p.columns` | yes; needs that `Array.qsort` returns a permutation of its input, for which core, Batteries and Mathlib have no lemma at this toolchain | |
+| F3c. the same for a slot of width zero: `bit ≤ columns * 2 ^ rowLog` | NOT enforced: `cover` skips empty ranges, and `readSlots` asks `bit ≤ bits` only | NO (bundle `empty-slot-at-grid-end` below) | The Rust does not care where an empty slot is: `place_slots` leaves it where it was (`circuit/relation/separated_binary.rs:661-663`), and reading or writing it touches no bit (`Slot::words`, `circuit/relation/mod.rs:458-464`). So a key with such a slot would be accepted by the Rust and by the key check, and rejected by `wf`: our reader is stricter than the system. See "The strictness about empty slots" below |
+| F4. canonical coefficients | `field` (in `parse` itself) | yes | |
+| F5. equations: constant and term indices in range | `checked`, `linear` | yes | |
+| F6. products: `eq < nEq`, degree 2 to 5, indices in range | `readGates`, "unsupported product index or degree", `checked`, `linear` | yes | |
+| F7. public cells: `eq < nEq`, `advice ≤ cell < advice + columns * rows` | `readGates`, "public contribution out of range" | yes | |
+| F8. bit products: `eq < nEq`, three slots in range | `PallasRun.readExtra`: `checked weights` with `nEq` weights, `checked bat.slots` | yes | |
+| F9. selections: 2,048 canonical entries; each row an even `eq` with `eq + 1 < nEq`, sides of 8, 8 and 16 entries, slots in range | `field`; "selection equation pair"; `subsetBits` | yes | |
+| B1. `projection ≤ wordBase ≤ arithmetic ≤ endBit` | `unpack`, "overlapping binary placement regions" | yes | |
+| B2. `endBit == bits` | the last test of `Intervals.placement` | yes | |
+| B3. every address below `bits` | the two overflow tests of `unpack` | yes | |
+| B4. every input a wire | `metadata`: `slot < n` | yes | |
+| B5. derived forms name existing wires and earlier derived wires | `Binary.form` with the limit `i` | yes | |
+| B6. gates: output a wire, `stop ≤ derived.size`, forms in range | `Binary.gates`, "gate range", `form` at `stop` | yes | |
+| B7. `index < gates.size` and the indices distinct; `slot < np` and the slots distinct | KS: the index is the position and the slot the count of products so far. JS2: `checkAlignment` (groups placed one after another from 0, every lane of a group present, one shape in a group) | KS yes. JS2 yes; needs the counting argument of P29 and that the gate and product counts of a block depend on its shape only | |
+| B8. bindings: width 1 to 255, `start + width ≤ n`, the cell empty or inside `[projection, wordBase)`, the constant canonical | `read`: the same tests, made whether or not values are evaluated | yes | |
+| B9. additions: width 32 or 64, output range, `before ≤ gates.size`, length a positive multiple of the width, wires in range | `Binary.additions`, "layout" and "input" | yes | |
+| D1 to D4. `eqLog`, `gateLog`, `productLog`, `columnBits` | `ceilLg` of the same header number, of `ng`, of `np` (with `seen == products`), and the limb count over the same slot widths | yes | |
+| D5. `groups`, `rounds`, `degree` from `Relation.groupRows` | the groups of the batch of `readGates` and `readExtra` | yes; needs that `groupRows` lists the degrees and the row counts of that batch, which is not in Lean (`gateShape_eq` relates `groupRows` to `gateGroups`, not to the batch) | |
+
+And one test that is not in `checkRelation` but is a hypothesis of the KS bounds:
+
+| Test | Enforced in the key check by | Implied? | The Rust |
+| --- | --- | --- | --- |
+| `R.plain` at KS: no bit product and no selection | NOT enforced. The measured groups `[2]` exclude a selection with a row, but a run of bit products adds rows to the first group, and 11 rounds hold up to 2,048 rows against the 2,008 of the key | NO (bundle `one-bit-product` below). It follows from `s.optional.size = 0` (`plain_of_optional_empty`, LIBRARY) | The Rust writes the two optional parts when the relation has them (`proof/keygen.rs:453`, `463`) and asks nothing of them per profile. A key switch key with a bit product is another key, accepted alike by the Rust, by `measure` and by `checkRelation`; only its digest differs. Nothing to report |
+
+So, as read:
+
+* With `measure` alone the statement is false (F2): `rows` is tested by `Admissible`. The
+  hypothesis has to be `Preprocesses`, which is what the key check gives anyway.
+* With arbitrary dimensions `d` the statement is false at JS2 (P24). At the expected
+  dimensions it is not.
+* One test of `wf` is implied by nothing in the key check (F3c).
+* No row says "the Rust rejects and the key check accepts": nothing here is a gap in the key
+  specification of the base PR.
+
+### The strictness about empty slots
+
+`Relation.fieldOk` asks of every slot that it ends inside the arithmetic columns. The model
+uses that bound for the limbs of the slot only (`limbs_address`, through `slot_bounds`), and
+a slot of width zero has no limb (`mem_limbs`: limb `k` exists when `20 * k < width`). Its
+value is zero wherever it starts. So for such a slot the test is an artifact of how `fieldOk`
+was written, not something a proof needs.
+
+Can a key that the Rust compiles have an empty slot beyond the arithmetic columns? By
+reading, not one that passes the key check. The compiler makes an empty slot in two places.
+On the field side (`Compiler::read` of a public cell of declared width 0, and `assign` with
+no bits, `circuit/relation/mod.rs:2105-2110`, `2627-2630`) the slot is put at the current
+end of the field bits, which is at most the start of the binary slots; `place_slots` does
+not move it, and after the move that number is at most the end of the arithmetic columns
+(`separated_binary.rs:586-596`: the field bits come first). And for a binding of width 0
+(`mod.rs:1894-1898`) the slot is a view into the binary slots, which can lie beyond the
+columns; but the key check rejects a binding of width 0 (`SeparatedBindings.read`, "invalid
+interval for binding"). Neither pinned key has a slot of width zero at all (MEASURED: 8,852
+slots at KS and 82,191 at JS2, none empty).
+
+Two ways to close this:
+
+* Keep `wf` and carry the side condition. `Spec.emptySlotsInColumns c s` is the test on the
+  field section; it is `true` on both pinned bundles. This is what `RelationOfKey` does.
+* Weaken `fieldOk` to ask the column bound of slots of positive width only. Then link 3
+  needs no side condition. It changes a pushed definition, the statement of `slot_bounds`
+  and one step of `limbs_address`; no other proof uses the bound. NOT DONE: it is a change
+  of the statement of every theorem with `WF` in it, so it was left for a decision.
+
+### The statement, in Lean and open
 
 ```lean
-theorem parse_of_measure (h : measure c s e = .ok d) :
-    ∃ R, parse s e = .ok R ∧ R.WF (profile c) d
+def emptySlotsInColumns (c : Circuit) (s : Sections) : Bool   -- a test of `s.fields`
 
-theorem checkRelation_of_preprocesses (h : Preprocesses c s e k) :
-    ∃ R, checkRelation c s e = .ok R
+def RelationOfKey (c : Circuit) : Prop :=
+  ∀ (s : Sections) (e : Expansion) (k : KeyImage),
+    Preprocesses c s e k → emptySlotsInColumns c s = true →
+      ∃ R, checkRelation c s e = .ok R
 ```
 
-`measure` runs the evaluating readers on a zero grid and returns the dimensions; the first
-statement says that whenever it succeeds, `parse` succeeds on the same sections and its record
-passes the test with the same dimensions. The second follows with `checkRelation_eq_ok`. With
-it the hypothesis `hR` of the bounds of §5 is replaced by `Preprocesses c s e k`, which pins
-the key digest (`DerivesKeyImage`) and which the checker establishes for a capture. The record
-is then a function of sections with the pinned digest, up to a collision of the key hash.
+([RelationKey](../../Spec/Keygen/RelationKey.lean); OPEN, used by nothing.) With it the
+hypothesis `hR` of the bounds of §5 and §6 would follow from `Preprocesses c s e k`, which
+names the pinned digest and which the checker establishes for a capture, and from one more
+executable test of the sections. At KS the bounds also assume `R.plain`, which would follow
+from a second test of the sections, `s.optional.size = 0`
+(`plain_of_optional_empty`, [RelationKey](../RelationKey.lean), LIBRARY;
+`checkRelation_plain_of_key` in the same file puts the two together, with
+`RelationOfKey .ks` as a hypothesis, so it establishes nothing while that is open). The
+bounds themselves are not restated in that form: their hypothesis would be an open
+proposition. So the list of what
+the relation reader asks beyond the key check is, as read: the empty slots (an artifact,
+above) and, at KS, the empty optional section (a property of the pinned key).
 
-`parse_of_measure` is the largest piece: `wf` tests more than `measure` (distinct indices, the
-order of the regions, ranges of bindings and additions), so each test has to be derived from a
-check that some reader of `measure` makes, or else moved to a separate executable check whose
-result stays a hypothesis. The expansion `e` is authenticated by `measure` against the digests
-in `s.binary` and `s.placement`; `parse` relies on that and does not repeat it.
+The digest half of `Preprocesses` cannot be used by a proof of `RelationOfKey`: nothing is
+proved about a hash value. A proof has `Admissible` and `measure` to work with, and it has
+to work for all sections that pass them. That is why a test of `wf` that fails on some
+altered sections has to become a hypothesis even though those sections do not have the
+pinned digest: without `emptySlotsInColumns` the statement is not false of them (they do
+not satisfy `Preprocesses`), but no proof of it could exist that does not invert the hash.
 
-**Trusted after W10:** the executable specification of preprocessing and satisfaction
-(`Preprocesses`, `Satisfies`), the pinned digest, and the correspondence of the Rust compiler
-and prover with them, which the trace checker tests on captures and no theorem states. `parse`
-and `wf` would no longer be trusted: they would be derived objects.
+### The statement tested on bundles (MEASURED)
+
+`hinoki-check tie --key DIR` evaluates on one bundle, separately: the digest part of the key
+check, `Admissible`, `measure` against the expected dimensions, `emptySlotsInColumns` and
+`checkRelation`. It returns 1 when the three hypotheses that a proof can use hold and
+`checkRelation` rejects, which would be a counterexample to the statement with `Admissible`
+and `measure` in place of `Preprocesses` (a stronger statement than `RelationOfKey`). Runs of
+the leap-built checker, by hand; the script of the recorder does not call this mode.
+
+| Bundles | `Admissible` | `measure` | empty slots | `checkRelation` |
+| --- | --- | --- | --- | --- |
+| KS pinned | true | the expected dimensions | true | accepts; optional section of 0 bytes, plain |
+| JS2 pinned | true | the expected dimensions | true | accepts; 9,253 bit products, 1 selection |
+| `rows-plus-1` (KS, JS2) | false | the expected dimensions | true | rejects (field side) |
+| `empty-slot-at-grid-end`, `empty-slot-after-columns` (KS, JS2) | true | the expected dimensions | false | rejects (field side) |
+| `empty-slot-at-columns-end`, `empty-slot-at-zero` (KS, JS2) | true | the expected dimensions | true | accepts |
+| `one-bit-product` (KS) | true | the expected dimensions | true | accepts; 1 bit product, not plain |
+| `empty-selection-list` (KS) | true | the expected dimensions | true | accepts; optional section of 40 bytes, plain |
+| `advice-plus-1`; `slot-I-width-zero-moved` for the first two slots and the last (KS, JS2) | true | rejects | not evaluated | rejects |
+| bounds, value in range: 9 at KS, 12 at JS2 | true | the expected dimensions | true | accepts |
+| bounds, value out of range: 9 at KS, 13 at JS2 | true | rejects | not evaluated | rejects |
+| alignment blocks (JS2): 8 of 9 | true | rejects | not evaluated | rejects |
+| alignment blocks (JS2): `block-0-productBase` plus one | true | rejects | not evaluated | accepts (block 0 has no product, so `parse` does not use the number) |
+| one byte changed, KS: 136 bundles | true | 15 the expected dimensions, 121 rejects | true for the 15 | the 15 accepted; of the 121, 38 accepted and 83 rejected |
+| one byte changed, JS2: 21 bundles | true | 4 the expected dimensions, 17 rejects | true for the 4 | the 4 accepted; of the 17, 8 accepted and 9 rejected |
+
+In all, 2 pinned bundles and 229 altered ones (165 from KS, 64 from JS2). In none of them do
+the header test, the expected dimensions and the test of the empty slots hold while
+`checkRelation` rejects (the mode returned 0 on each). `checkRelation` rejected sections
+with the expected dimensions in exactly the three kinds that the comparison predicts:
+`rows-plus-1` (F2) and the two empty slots beyond the columns (F3c). That `measure` rejects
+and `checkRelation` accepts (47 bundles) is the missing converse: `parse` does not compare
+the digests of the expansion with the binary section, and it skips numbers it has no use
+for.
+
+What these runs are and are not. The one-byte changes are a weak test: most of them break a
+digest or a count, and `measure` rejects before the tests in question are reached. The
+bounds and the block changes aim at tests of `wf` one at a time, one instance each. No run
+exercises P24 (no alignment block), which needs other dimensions, or D5. The runs support
+the table; they do not prove a row of it.
+
+The altered bundles are under the scratchpad and are not tracked. Each is the pinned bundle
+with one file of `compile/` changed, as follows; every offset is a byte offset in that file.
+
+* `rows-plus-1`: the number at byte 8 of `fields` (the rows) plus one.
+* `advice-plus-1`: the number at byte 16 of `fields` plus one.
+* `empty-slot-…`: the number at byte 24 of `fields` (the slot count) plus one, and eight
+  bytes inserted after the last slot, at byte `99 + 8 * nSlots` (99 is 64 bytes of header
+  and the 35 bytes of the first label): a bit as a 4-byte number, then the width 0. The bit
+  is the number of grid bits (`at-grid-end`), the end of the arithmetic columns plus one
+  (`after-columns`), that end (`at-columns-end`), or 0 (`at-zero`). The end of the columns
+  is `16 * 2 ^ 14` at KS and `37 * 2 ^ 16` at JS2.
+* `slot-I-width-zero-moved`: the eight bytes of slot `I`, at `99 + 8 * I`, replaced by the
+  number of grid bits and the width 0.
+* `one-bit-product` (KS): the empty `optional` replaced by the 30 bytes of the label
+  `batched Pallas bit products v1`, the count 1 in 8 bytes, and 20 zero bytes (equation 0,
+  output, left and right slot 0).
+* `empty-selection-list` (KS): `optional` replaced by the label
+  `shared Pallas point selection v2` and the count 0 in 8 bytes.
+* `FILE-byte-N-to-V`: byte `N` of `compile/FILE` set to `V`. The offsets were drawn by
+  Python's `random.Random` with seed 1 (KS) and 2 (JS2); half of them flip the low bit of
+  the byte and half set a random value, and for `fields` one in three is drawn inside the
+  header and the slot table.
+* Bounds (`…-last` and `…-first` are the last and the first value in range, `…-past` and
+  `…-before` the first value out of it; one number of the section replaced in place). In
+  `fields`: the constant index, the slot and the coefficient index of the first term of
+  equation 0; the equation and the coefficient index of product 0; the equation (8 bytes)
+  and the cell of public cell 0, against the advice count and the advice count plus
+  `columns * rows`. In `optional` (JS2): the equation and the output slot of bit product 0;
+  the equation of row 0 of selection 0, at the last even value in range, that plus 2, and an
+  odd value. In `placement`: the start of binding 0, at the wire count less its width and
+  one more, with the copy of that start in the last `32 * count` bytes of `binary` changed
+  to the same value.
+* `block-I-FIELD-to-V` (JS2): one of the six 8-byte numbers of alignment block `I` of
+  `binary` (gate, product, gateBase, productBase, width, lane, at byte `41 + 48 * I`) set to
+  `V`: the two bases of block 0 plus one, its width 2, the gate and the product origin of
+  block 1 plus one, the lane of the first block of a group of 64 set to 1 and to 64, its
+  width 65, and the gate base of the last block less one.
+
+### What a proof of `RelationOfKey` needs
+
+It is more than one checkpoint. The theorems of §6 relate two readers that both returned;
+here one reader has to be shown to return because the other did, for each of the seven
+sections, and then each conjunct of `wf` has to be read off the run of the evaluating
+reader. The readers that `measure` runs are also not those of §6 (`PallasRun.readGates` and
+`readExtra` in place of `FieldRelation.readFields` and `readExtra`, and the binary readers
+with values not evaluated). The pieces, with what exists:
+
+| Piece | Rows above | Exists | To do |
+| --- | --- | --- | --- |
+| a cursor never passes the end; bytes read by a loop | P4, P6, P7, P10 | `available_ok`, `readN_room` | a byte-count invariant for `linear`, a product, a selection |
+| field section: `readGates` returns ⇒ `Relation.readFields` returns, with the bounds F3a, F5 to F7 | P1 to P8 | `linear_readTerms` (both returned) | progress for five loops |
+| optional section: `readExtra` returns ⇒ `readOptional` returns, with F8, F9 | P9 to P12 | `readSide_pair` (both returned) | progress for two loops |
+| placement: `read` returns ⇒ `readPlacement` returns, with B1, B3, B8 | P13 to P19 | `size_chunked`, `segments_contig` | destinations inside the wires (P17); progress for three loops |
+| `Intervals.placement` ⇒ B2 and F3b | F3b, B2 | none | `cover` bounds every range; `Array.qsort` permutes |
+| counts and inputs | P20 to P22, B4 | `parse_binary` (unfolds `parse`) | `readLE` of `numbers`; size of the output of `read` |
+| derived wires, gates at KS, additions | P25 to P27, P30 to P32, B5, B6, B9, B7 at KS | `form_readForm`, `readGates_run`, `gates_run` (both returned) | progress for three loops; the identity numbering |
+| gates at JS2: the block expansion | P24, P28, P29, B7 | none | `expand` against `Binary.gates`; the counting argument of `checkAlignment`. The largest piece |
+| dimensions | D1 to D5 | `gateShape_eq` | `groupRows` against the batch of `readGates` and `readExtra` |
+
+A key switch statement alone (`RelationOfKey .ks`) needs every piece but the block
+expansion.
+
+### What would then remain between the bounds and the pinned key
+
+Suppose `RelationOfKey` were proved and the two sets of `_of_satisfies` bounds were restated
+with `Preprocesses c s e k`, `emptySlotsInColumns c s = true` and, at KS,
+`s.optional.size = 0` in place of `hR` and `hplain`, the record obtained from them. On the
+circuit side these would still stand between such a bound and "the pinned key":
+
+* **The hypotheses are executable checks, not kernel facts.** `Preprocesses` contains the
+  equation `k.digest = (profile c).pin` for a BLAKE2 digest of megabytes of sections, and
+  `measure … = .ok (expectedDimensions c)`. `key_iff` proves that the compiled function
+  `checkKey` returns `.ok ()` exactly when `Preprocesses` holds. Nothing evaluates `checkKey`
+  in the kernel, so for the pinned bundle `Preprocesses` rests on a run of the compiled
+  checker. The two side conditions are of the same kind. That the sections with the pinned
+  digest are unique is up to a collision of the key hash, for which there is no bound here.
+* **The numbering.** The `index` of each gate and the `slot` of each product (link 5), by
+  which `circuit F128 R` of the bounds is numbered, and the order of the rows of the gate
+  (`Relation.gateGroups`). `RelationOfKey` says that a record exists and passes `wf`, which
+  asks that the numbers are distinct and in range, not that they are the prover's. Only a
+  statement about the tables of the prover would constrain them: `ExtraTablesFromSpec` for
+  the rows of the field sumcheck (open, §6), and nothing yet for the binary sumcheck.
+* **Nothing dropped or weakened.** The converse of link 4 (§6, "Trusted now").
+* **The maps.** `inst`, `inputs`, `grid` and `values`, from a statement and a witness to the
+  bytes that `Spec.Satisfies` reads, are parameters. That the Rust prover builds these bytes
+  is checked on captures only.
+* **`Matches`**, which is false for a prover that follows the Rust as the transcript of the
+  model stands (§0).
+
+### The five profiles without a capture
+
+JS5, OrchardRecovery, SaplingRecovery, the Orchard key switch and key switch validity have
+circuit records in the bounds of the model and nothing in this note. `Spec.Circuit` has the
+two cases `js2` and `ks` (`Spec/Keygen/Preprocess.lean`, a file of the base PR, not changed
+here), and the recorder writes bundles for those two only.
+
+What is already stated for any circuit or any record:
+
+* `Spec.parse`, `Relation.wf`, `Relation.dimensions` and the readers: no circuit in them.
+  `Spec.checkRelation c` takes the profile and the expected dimensions from `c`.
+* The model objects of a record (§3: `limbs`, `circuit`, `gateOf`, `gateOfExtra`) and the
+  dimension facts from `WF` (§4), for any profile `p` and dimensions `d`.
+* The gate sums: `gateSum_gateOf` and `gateSum_gateOfExtra` (with `bitRowsOk` and
+  `PairWeights`), `circuit_holds`, and `gateShape_eq`.
+* From the specification: `holds_of_satisfies`, `binaryHolds_of_satisfies`,
+  `pallasHoldsExtra_of_parse` and `holdsExtra_of_satisfies` take `Spec.Satisfies c s e` for
+  any `c : Spec.Circuit`, and `plain_of_optional_empty` any sections.
+* The open propositions `ExtraTablesFromSpec c s e R` and `RelationOfKey c`.
+
+What a further circuit would need, as a list:
+
+1. In the base PR: a case of `Spec.Circuit` with its `profile` (the numbers, the instance
+   shape, the pinned digest), its case of `expansionOffset` (whether its binary section is
+   flat or in blocks) and of `expectedDimensions`.
+2. From the Rust: a key bundle and a run from the recorder for that circuit, and the pinned
+   digest of its key.
+3. Runs: `hinoki-check key`, `relation`, `holds`, `tables` and `tie` on them.
+4. In the model: the geometry of the profile and its circuit record
+   (`…CircuitFacts`, [ReleaseInstances](../ReleaseInstances.lean)); then its
+   `…RelationFacts` record and the theorem `…CircuitFacts_of_relation`, which compares
+   `expectedDimensions` with the numbers of the geometry (for JS2 and KS these are
+   `joinSplit2CircuitFacts_of_relation` and `keySwitchKeyCircuitFacts_of_relation`; their
+   proofs are the same steps at other numbers).
+5. The composed bound of the profile, then its `_of_relation` and `_of_satisfies` forms as
+   in `ComposedRelation.lean`, `ComposedSatisfies.lean` and `ComposedSatisfiesJs2.lean`,
+   with `gateExtra` if its relation has an optional section and `gate` with `hplain` if not.
+
+Nothing in 4 and 5 is specific to join-split or key switch beyond the numbers, but none of it
+is written for the five profiles, and 1 to 3 do not exist for them.
 
 ## 8. What stays a hypothesis today
 
 * `Spec.checkRelation c s e = .ok R`, for the sections of each key. Evaluated by the compiled
   checker on one key bundle per circuit; proved in the kernel for none, and tied to the key
-  digest by no theorem (§0).
-* `R.plain = true` at KS: true of the capture by the same run.
+  digest by no theorem (§0). The proposition that would tie it, `Spec.RelationOfKey`, is open
+  (§7).
+* `R.plain = true` at KS: true of the capture by the same run. It follows from
+  `s.optional.size = 0` (`plain_of_optional_empty`), and the key check implies neither (§7).
 * `Holds` is no longer one of them at KS: with `hR` and `R.plain` it follows from
   `Spec.Satisfies` (`holds_of_satisfies`, §6). In the `_of_holds` bounds it is still the
   hypothesis `hholds`, for an abstract `Satisfies`, proved for the relation of no key

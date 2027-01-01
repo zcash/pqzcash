@@ -154,7 +154,8 @@ compiled relation, and the statements assume instead:
   sections, and `R` passes an executable test. It is run on one key bundle per circuit, by
   `hinoki-check relation`; it is proved in the kernel for no key, and no theorem ties it to
   `Preprocesses` or to the key digest;
-* `R.plain = true`, that the record has no optional section, checked by the same run;
+* `R.plain = true`, that the record has no optional section, checked by the same run (it
+  follows from `s.optional.size = 0`, `plain_of_optional_empty`);
 * `RelationModel.Holds`: the equations, gates and bindings of `R` hold on the bits
   `data x w` of every satisfying pair. **Proved for the relation of no key**, and in these
   bounds not derived from `Spec.Satisfies`: their `Satisfies` is abstract (the paragraph
@@ -426,7 +427,9 @@ exhaustion bounds in the table above are at these geometries.
   (`holds_of_satisfies`; the gates and bindings for every record, so also at JS2,
   `binaryHolds_of_satisfies`). These stay hypotheses: that `Spec.checkRelation` returns the
   record for the sections of the key, which the compiled checker evaluates on a capture and
-  no theorem proves; `R.plain = true` at KS, evaluated by the same run. At JS2 both facts
+  no theorem proves; `R.plain = true` at KS, evaluated by the same run, and which follows
+  from `s.optional.size = 0`, a test of the sections (`plain_of_optional_empty`); the key
+  check implies neither. At JS2 both facts
   now follow too, for the gate `gateExtra`, which has the rows of the bit products and of
   the selection: the equations with those terms (`PallasHoldsExtra`) follow from
   `Spec.Satisfies` for every record (`pallasHoldsExtra_of_parse`), the gate sum `hrel`
@@ -437,7 +440,12 @@ exhaustion bounds in the table above are at these geometries.
   maps `inst`, `inputs`, `grid`, `values` from a statement and a witness to bytes are
   parameters: that the grid and the instance which the Rust prover builds satisfy
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
-  no theorem relates it to `measure` or `Preprocesses`. It is related to `Satisfies` in one
+  no theorem relates it to `measure` or `Preprocesses`. The statement that would is stated
+  and open (`Spec.RelationOfKey`: sections that pass the key check, and whose slots of width
+  zero are inside the arithmetic columns, are read by `checkRelation` into a record); its
+  tests of `parse` and `wf` were compared with the key check one by one by reading, and
+  `hinoki-check tie` evaluates it on key bundles ([the relation note](notes/relation-ast.md),
+  §7). It is related to `Satisfies` in one
   direction (what the specification accepts satisfies what `parse` stores of the equations,
   the bit products, the selections, the gates, the addresses and the bindings). That does not
   constrain: whether something was dropped or weakened; the `index` of each gate and the

@@ -123,7 +123,16 @@ the entries of `Gate.table` of the gate
 ([RelationGateTables](../ZK/RelationGateTables.lean)); the loop is not verified. It
 evaluates the conclusion of the open proposition `ExtraTablesFromSpec` on one run and is not
 a proof of it. The weights are not those of the transcript of the run. The script does not
-call this mode. The modes `relation`, `holds` and `tables` first check that the
+call this mode.
+`.lake/build/bin/hinoki-check tie --key "$d/js2"` evaluates on one key bundle, separately,
+the digest part of the key check, the header test `Admissible`, `measure` against the
+expected dimensions, the test `emptySlotsInColumns` and `checkRelation`. It returns 1 when
+the header test, the dimensions and the test of the empty slots hold and `checkRelation`
+rejects. That would be a counterexample to the open proposition `Spec.RelationOfKey`
+([RelationKey](../Spec/Keygen/RelationKey.lean)), which says that sections passing the key
+check are read into a record; the mode is a test of it on one bundle, pinned or altered,
+and proves nothing. The script does not call it.
+The modes `relation`, `holds` and `tables` first check that the
 bundle is the pinned key (`checkKey`), and `holds` and `tables` that the run names its
 digest; `--unpinned` skips both, for runs on altered sections, and then the last line of the output
 says that the result is not about the pinned key. That a run accepted by the specification
