@@ -203,7 +203,8 @@ end Novel
 and 430 of `2 ^ 9` at the three keys of `2 ^ 16` words, 566 of `2 ^ 10` at IronwoodJoinSplit with
 five inputs, and 53 of `2 ^ 6` at the key switch. So `extendWords G (2 ^ (n - 7))` maps the model
 of each of these keys into its message of `2 ^ n` words. The keys with blocks of 256 words
-(`KeyOpeningWide.lean`) are not among them. -/
+(`KeyOpeningWide.lean`) are not among them; their final domain is `2 ^ (n - 8)`, and
+`keySwitchValidity_finalWords_le_domain` has the fact at the key switch validity. -/
 theorem finalWords_le_domain :
     Geometry.joinSplit2.finalWords ≤ 2 ^ (16 - 7) ∧
       Geometry.orchardRecovery.finalWords ≤ 2 ^ (16 - 7) ∧

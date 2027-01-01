@@ -732,9 +732,10 @@ assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitch_leaf_bare_guess_prob_le
 -- `FamilyL.exactCoverageRare_lanePads` has `laneEnd = finalWords` as a hypothesis, and the one
 -- member with 16 lanes that has it, `FamilyL.whatIfPayment2`, is a what-if with 16 home blocks
 -- that is not the placement of any key. No game, no bound in the random-oracle model and no
--- statement about a prover in rounds is stated at them. The lemmas generic in the number of lanes
--- that these files use are pinned with their files below (`CoincideNe`, `CheckRoomL`,
--- `checkRoomL_…`).
+-- statement about a prover in rounds is stated at them in these files. The key switch validity
+-- has them in `ZK/KeySwitchValidity/`, pinned in its own block below; the two payments have none.
+-- The lemmas generic in the number of lanes that these files use are pinned with their files
+-- below (`CoincideNe`, `CheckRoomL`, `checkRoomL_…`).
 -- LayoutSFamilyLanes.lean
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.eq_of_mod_div_mod
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL

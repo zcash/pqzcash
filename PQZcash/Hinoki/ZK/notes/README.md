@@ -10,17 +10,20 @@ To ask whether a result survives a change of parameters, start with
 
 ## Which layout does a note describe?
 
-The [fixed-placement note](fixed-placement.md) describes the six profile
+The [fixed-placement note](fixed-placement.md) describes the seven profile
 theorems. KS and the [recorder](https://github.com/zakura-core/common/pull/1483)
 now use the same 53 blocks. References to a proposed 59-block floor in
-earlier studies concern the old five-point schedule. All six profiles now use
+earlier studies concern the old five-point schedule. All seven profiles now use
 the DKT26 sampling schedule: JS2 and KS as their trace captures record it, and
-OrchardRecovery, SaplingRecovery, JS5 and the Orchard key switch as key probes
-at common `a71b2fe4` measured it (section 3 of the fixed-placement note).
+OrchardRecovery, SaplingRecovery, JS5, the Orchard key switch and the key switch
+validity as key probes at common `a71b2fe4` measured it (section 3 of the
+fixed-placement note).
 
-The two Bonsai payment keys and the key switch validity key have 16 lanes at level 1
-and are not among the six profiles. [The note on 16 lanes](sixteen-lanes.md) says which
-conditions and bounds the library has for them and what is missing.
+Three production keys have 16 lanes at level 1. The key switch validity key is the
+seventh profile, the only one with 16 lanes. The two Bonsai payment keys are not
+among the profiles. [The note on 16 lanes](sixteen-lanes.md) says which conditions
+and bounds the library has for the three keys, what the key switch validity has
+beyond them, and what is missing at the payments.
 The two payments also run a masked sumcheck for their temporary products before the
 opening. [The note on temporary products](temporary-products.md) describes that layer,
 says why it adds steps and data words and no new kind of disclosure, and lists what

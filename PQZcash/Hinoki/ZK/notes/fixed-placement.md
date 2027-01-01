@@ -17,8 +17,9 @@ Marks:
 ## 1. The rule [read]
 
 The [fixed layout in common #1431](https://github.com/zakura-core/common/blob/a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6/crates/hinoki/src/pcs/beep/fixed_mask.rs)
-uses the key’s final fold to determine the block width. Each of the six Lean profiles here
-uses 128 words per block. The [measured KS instance](../../TraceRefinement/Internal/Measured.lean) uses this same rule.
+uses the key’s final fold to determine the block width. Six of the seven Lean profiles here
+use 128 words per block. The seventh, the key switch validity, folds four variables at level 1 and
+uses 256 (its row in section 3). The [measured KS instance](../../TraceRefinement/Internal/Measured.lean) uses this same rule.
 
 Constants: `PAD_WORDS = 3072`, `RESERVED = 1280`, groups of 16 words, `FIRST_BLOCK_PAD = 88`, block
 `B = 128`. For a key with `a` data words the occupied prefix is
@@ -65,6 +66,7 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
 | IronwoodJoinSplit, N=5 | 69,332 | 72,448 | 566 | 10, 14, 88 | 33 / 26 | 3,3,3,3 / 3,3,3 | 2,382 | 1,334 | `KeyOpening.joinSplit5` |
 | key switch authorization | 3,692 | 6,784 | 53 | 10, 14, 53 | 54 / 32 | 3,3,3,3 / 2,2,2 | 1,624 | 1,193 | `KeyOpening.keySwitch` |
 | Orchard key switch (`KeySwitchOrchardKey`) | 125,201 | 128,384 | 1,003 | 10, 14, 88 | 37 / 28 | 3,3,3,3 / 3,3,3 | 2,819 | 1,849 | `KeyOpening.keySwitchOrchard` |
+| key switch validity (`KeySwitchValidityKey`), blocks of 256 | 115,377 | 118,528 | 463 | 5, 7, 88 | 37 / 28 | 3,3,3,3 / 3,3,3,3 | 2,983 | 1,541 | `KeyOpening.keySwitchValidity` |
 
 * At the four Recovery keys `E` is upstream's `message_end` with 3,072 pads. The final words,
   queries, DEEP counts and disclosed values (`2 +` later disclosures) are those of common
@@ -72,7 +74,7 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
   section 3.0 [read: measured]. The final words and queries are the same as at `9193b6fe`; the
   DEEP counts and disclosures are not. The final words 266 and 566 are those of the key table of
   "How Hinoki Works" for the signed Recovery 2×2 and 5×5 keys [read].
-* All six profiles use the DKT26 schedule. For the first five rows it is proved in
+* All seven profiles use the DKT26 schedule. For the first five rows it is proved in
   `RecoveryPolicyBits.lean` (`policyBits_*`) and `Spec/Keygen/BeepPolicy.lean` (`policy_js2`,
   `policy_orchard_recovery`, `policy_sapling_recovery`, `policy_js5`, `policy_ks_auth`).
 * The row of the Orchard key switch has its own files. A key probe of common `a71b2fe4` measured
@@ -80,6 +82,15 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
   `policy_key_switch_orchard` and `policyBits_keySwitchOrchard`, its opening
   `KeySwitchOrchard/Opening.lean`, and it serves the data lengths 125,185–125,312
   (`keySwitchOrchard_occupied`).
+* The row of the key switch validity is the one row with `B = 256`. Its blocks are of 256 words,
+  so `F′ = E / 256`, the member is `(5, 7, 88)` of `FamilyL` in `LayoutSFamilyLanes.lean` (the
+  same 1,280 and 1,792 words of cube and home blocks), a block has 16 lanes, and the copied pads
+  are `16 (m₁ − 12) + (F′ − m₁) = 1,591`. The key probe measured it [read: measured]
+  ([`sixteen-lanes.md`](sixteen-lanes.md)); its schedule is `policy_key_switch_validity`
+  (`policyLanes` with four folds) and `policyBits_keySwitchValidity`, its opening is in
+  `KeyOpeningWide.lean` with the chain of theorems in `KeySwitchValidity/`, and it serves the
+  data lengths 115,201–115,456 (`keySwitchValidity_occupied`). The formulas of section 2 are for
+  `B = 128` and do not apply to this row as written.
 * The occupancy theorems (`joinSplit2_occupied` and its siblings) give the data lengths each opening
   serves: 30,849–30,976, 34,433–34,560, 51,841–51,968, 69,249–69,376, and at the key switch every
   `3,585 ≤ a ≤ 3,712` (`keySwitch_occupied`).

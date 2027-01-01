@@ -1,8 +1,11 @@
 # The keys with 16 lanes at level 1
 
 Three production keys fold four variables at the second BEEP level, so both levels have 16 lanes:
-the Bonsai payment 2×2, the Bonsai payment 5×5 and the key switch validity. The six modeled
-profiles have 8 lanes at level 1. This note answers two questions about the three keys. Do the pads
+the Bonsai payment 2×2, the Bonsai payment 5×5 and the key switch validity. Six of the seven
+modeled profiles have 8 lanes at level 1. The seventh is the key switch validity, which has the
+chain of theorems of a profile since [section 7](#7-the-key-switch-validity-the-seventh-profile);
+the two payments have conditions and bounds only. This note answers two questions about the three
+keys. Do the pads
 hide the closed columns of the first Merkle tree when its leaves have no salts? Is joint hiding of
 all disclosed values proved with the fixed placement and no runtime check?
 
@@ -19,16 +22,18 @@ Lean paths are relative to `PQZcash/Hinoki/ZK/`. The Rust is `zakura-core/common
 | --- | --- | --- |
 | payment 2×2 | The room holds, 43 of 80, and a closed column has rank at least `8 − coinHits` modulo the view [LIBRARY]. No game in the library | **Not proved.** A sufficient test fails with probability at most `727 / 10^6` plus coin terms [LIBRARY] |
 | payment 5×5 | The same, 41 of 80 [LIBRARY] | **Not proved.** The same with `149 / 10^6` [LIBRARY] |
-| key switch validity | The same, 43 of 80 [LIBRARY] | **Not proved.** The same with `182 / 10^6` [LIBRARY] |
+| key switch validity | The same, 43 of 80 [LIBRARY]. The games with an unsalted first tree are within `1 / 2^149` in the random-oracle model, under the hypotheses of section 7 [LIBRARY] | **Not proved.** The same with `182 / 10^6` [LIBRARY]. One publication is within `183 / 10^6 + 2^-148` of the simulated game, a bound that pays for every run on which that test fails [LIBRARY] |
 
 **Strongest caveat.** Nothing here says that a production proof with 16 lanes at level 1 hides its
 witness without a check. The numbers 727, 149 and 182 per million bound how often a sufficient test
 fails, one that the Rust does not run. They do not measure how often coverage fails or a leak, and
 they are not hiding statements. The geometries are literals copied from a probe, and no theorem equates them
-with the Rust. The library has no game, no bound in the random-oracle model, no release theorem and
-no profile for these keys. The two payments also use a layer of temporary products. The library has
+with the Rust. For the two payments the library has no game, no bound in the random-oracle model,
+no release theorem and no profile. They also use a layer of temporary products. The library has
 a step list with such layers, and no replay or prover model on it
-([`temporary-products.md`](temporary-products.md)).
+([`temporary-products.md`](temporary-products.md)). For the key switch validity the library has
+all four (section 7), and the term `183 / 10^6` of its one-attempt bound is this rejection bound:
+it is not small, and only a proof of exact coverage with block-pad blocks would make it small.
 
 **First tree.** `LeafRank.LeafRoom` asks `q₀ + pins + deep₀[0] + 1 ≤ 2^lanes₁ · C`. The reserve of
 1,280 words is `C = 5` blocks of 256, so a lane of level 0 has `16 · 5 = 80` cube coefficients, as
@@ -99,7 +104,10 @@ disclosed values and DEEP counts. `payment2_pad_count` and its two siblings do t
 pads. The records also have the positions and the fold and batch work of the table above. Two
 things stay outside the theorems: the data words are measured, and that the Rust computes this
 record at four folds is a reading of `view_count` in `pcs/beep/mod.rs` [READ]. The copied pads
-(`Spec.copiedPads` with blocks of 256) are compared in a scratch file only [SCRATCH].
+(`Spec.copiedPads` with blocks of 256) and the 20 work widths are compared with the model at the
+key switch validity [LIBRARY]: `keySwitchValidity_fixedMask` and `keySwitchValidity_work_widths`
+in [`ZKKeySwitchValidity.lean`](../../TraceRefinement/Internal/ZKKeySwitchValidity.lean). At the
+two payments they are compared in a scratch file only [SCRATCH].
 
 ## 3. What was already generic in the number of lanes
 
@@ -109,12 +117,15 @@ record at four folds is a reading of `view_count` in `pcs/beep/mod.rs` [READ]. T
 | Class | Statements | Evidence |
 | --- | --- | --- |
 | Already generic | `Geometry`, `Placement`, `DataLayout`, `KeyOpening`; `LeafRoom` and its rank and guess bounds | used at the three keys [LIBRARY] |
-| Already generic | Hiding given the pruned check, `opening_successOnly_checked_hvzk_capstone` | takes any `KeyOpening`; instantiated at payment 2×2 [SCRATCH] |
+| Already generic | Hiding given the pruned check, `opening_successOnly_checked_hvzk_capstone` | takes any `KeyOpening`; instantiated at payment 2×2 [SCRATCH] and at the key switch validity [LIBRARY] |
 | Already generic | Coverage without block pads: `exactCoverageRare_lanePads`, `checkFailsRare_level₀`, `checkFailsRare_exact_lanePads` | the first and last restated for `FamilyL` [LIBRARY] |
 | Already generic | The bounds below the room structure: `level₁CheckPruned_fail_prob_le`, `goodCheckPruned_fail_pins_prob_le`, `rankCheckPruned_fail_posOf_pins_prob_le`, `coinFreeBad_prob_le`, `coinFreeBadPruned_tier2_prob_le` | used by the `checkRoomL_…` bounds of `KeyOpeningComplete.lean` [LIBRARY] |
 | Already generic | The degree count, `coinFreeBadPruned_degree_prob_le` | at payment 2×2 [SCRATCH], weaker there than the two tiers |
 | Already generic | The bound in the random-oracle model, `opening_rom_successOnly_finite_security` | at payment 2×2 [SCRATCH], hypotheses in section 6 |
-| Already generic | `key_rom_exhaustion_prob_le`, `Release.simulation` | signatures only [READ] |
+| Already generic | The games with an unsalted first tree and their bound, `key_rom_successOnly_finite_security`; one attempt, `key_attempt_fail_prob_le`, `key_sim_attempt_fail_prob_le`; `key_rom_exhaustion_prob_le`; the facts from a compiled circuit, `pallas_tableFacts_of_data`; `Release.simulation`; the sizes of the searches, `OpenSized`, which counts `2 · lanes₀ + 2 · lanes₁ + 4` of them; the zero suffix for any final domain | used at the key switch validity [LIBRARY] |
+| Already generic | The profile of the relation, its step sites and its schedule: `Profile`, `StepSites.ofProfile`, `nRounds`. They describe the reductions before the opening and do not mention the lanes of BEEP | used at the key switch validity [LIBRARY] |
+| Mechanical, done | The occupancy equation of a layout, `KeyOpening.fit_of_occupied_block` and `dataStart_of_occupied_block`, for blocks of any size; the statements for blocks of 128 are their case | [LIBRARY] |
+| Mechanical, done | The grind widths of a policy record in opening order for any number of folds at level 1, `traceWorkWidthsLanes`; at three folds it is `traceWorkWidths` by definition | [LIBRARY] |
 | Mechanical, done | `Family` to `FamilyL`, `CheckRoom` to `CheckRoomL`, 28 to 120 pairs of positions in a block. Each proof of a bound is written once, without the number of lanes, and the statement for 8 lanes is its case. The exception is `Family`, which keeps its own proofs and is linked by `Family.toFamilyL_placement` | [LIBRARY] |
 | New fact, done | A value of level 0 equal to a column of level 1 on the reached vectors is equal to it everywhere. It rests on an inequality of `F128`, checked by the kernel at four twists | `coincide_ne_beta128_four` [LIBRARY] |
 | Not done, not needed here | `CheckRoomHalf` for 16 lanes; which singles `Prune.prune` drops (`beta128_mem_prune_iff`) | `RoomL` holds at the three keys [LIBRARY] |
@@ -160,6 +171,8 @@ is its case.
   The file also has one member with 16 lanes that does satisfy it, the what-if of section 5.
 * [`../TraceRefinement/Internal/ZKWide.lean`](../../TraceRefinement/Internal/ZKWide.lean): the
   policy with four folds at the three keys (section 2).
+* [`KeySwitchValidity/`](../KeySwitchValidity/Opening.lean): the chain of a profile at the key
+  switch validity (section 7).
 
 ### Numerals [LIBRARY]
 
@@ -218,6 +231,10 @@ At these members `ExactCoverageRare` holds with no excepted pattern of positions
 
 ## 6. What a full profile theorem still needs
 
+**The key switch validity has it** (section 7), at the sizes the table below estimated. Every row
+but the last four was done there by following the pattern named in the row, with no new general
+theorem. What follows is what the two payments still lack.
+
 At the payment 2×2 the generic bound in the random-oracle model elaborates with the inputs about the
 opening discharged [SCRATCH]. Its remaining hypotheses are `TableFacts`, reachable headers, the
 sizes of the step list, the searches and the encodings, the query budgets and a satisfying witness.
@@ -234,10 +251,101 @@ The sizes below are estimates [INFERRED] from the text per key of the existing p
 | Games and the bound in the random-oracle model | `KeyOpeningRomPlain.lean`, `KeyOpeningRomPallas.lean`, `KeyProfilesRom.lean` | ~1,500 lines per key, mechanical |
 | Completeness of the retry policy and exhaustion | `KeyOpeningRomComplete.lean`, `KeyOpeningInstance.lean` | ~870 lines per key |
 | Order of the Pallas pad words | `KeyOpeningRomOrder.lean`, `KeyProfilesOrder.lean` | ~570 lines per key |
-| One-attempt release and wider caps | `Release.lean`, `Check/Release.lean`, `KeyProfilesUncapped.lean` | medium. It would pay 727, 149 or 182 per million |
-| Trace refinement at blocks of 256 | `../TraceRefinement/Internal/`, `../Spec/Keygen/FixedMask.lean` | medium to large. `SupportedBlock` admits 256 [READ], the rest was not examined |
+| One-attempt release and wider caps | `Release.lean`, `Check/Release.lean`, `KeyProfilesUncapped.lean` | medium. It would pay 727, 149 or 182 per million. The release is done at the key switch validity; the variants of `Check/` and the wider caps are stated at no key with 16 lanes |
+| Trace refinement at blocks of 256 | `../TraceRefinement/Internal/`, `../Spec/Keygen/FixedMask.lean` | medium to large. `SupportedBlock` admits 256 [READ], and the functions of `FixedMask.lean` take the block as an argument and give the measured numbers at the key switch validity [LIBRARY]. The checker was not examined, and there is no capture |
 | Fold raise (payment 5×5) | `Spec.KeyPolicy.level` and the header reading | small to medium |
 | **Temporary products** (both payments) | The step list with layers, its join with the opening and the algebra of a level are in the library. A replay, the claim chain and a prover model with layers are not ([`temporary-products.md`](temporary-products.md#5-what-is-not-proved-and-why-it-is-not-small)). `../Spec/Keygen/BinaryBlocks.lean` supports the profile without them [READ] | **large**, along the files of the Recovery list; no new masking or coverage argument |
 | **Exact coverage with block-pad blocks** | [`exact-coverage.md`](exact-coverage.md) | **open research**, or a change of placement (section 5) |
 
-The key switch validity is the natural first key, since it has no temporary products [INFERRED].
+The key switch validity was the natural first key, since it has no temporary products and no fold
+raise. It is done (section 7).
+
+## 7. The key switch validity, the seventh profile
+
+[`KeySwitchValidity/`](../KeySwitchValidity/Opening.lean) has one file for each file of
+`KeySwitchOrchard/`, the template of a profile with 8 lanes. **No step of the chain failed at 16
+lanes, and none needed a new idea.** Every general theorem it uses takes any geometry, and the
+number of lanes enters only through the geometry literal, the room conditions of section 4 and the
+count of the searches.
+
+### What was measured [MEASURED]
+
+A second probe at common `a71b2fe4`, a local patch that only prints, ran in the test
+`key_matches_the_pinned_digest` of the key and in an added test that makes and verifies one honest
+proof. It printed the profile of the relation and the searches of that proof.
+
+| | |
+| --- | --- |
+| Relation | 14,567,633 witness bits, `2^15` rows, 70,012 equations (`eq_log` 17) |
+| Gate | degree 5, 17 rounds, groups of 2, 3, 4 and 5 factors, one selection, 12 terminal products |
+| Pallas reduction | 103 messages, 4 batch rounds, 153 pad words |
+| Binary side | `gate_log` 23, `product_log` 23, **no temporary products** |
+| Opening of the circuit side | `2^16` rows, `2^8` columns, 126 data columns, 252 folds of 80 bits |
+| Words | 114,432 witness, 815 mask, 130 of trace packing, 115,377 committed |
+| Layout | region 3,072 words, 76 lane-pad blocks, 375 block-pad blocks, data start 3,151 |
+| One honest proof | 74,468 bytes, verified; 395 searches of the compact proof (390 of 2 bits, one each of 4, 5, 7, 8, 9), 44 of the circuit transcript, 20 of the opening |
+| Widths of the 20 searches | `13,14,13,14,13,14,13,14,13,18,9,11,9,11,9,11,9,11,9,18` |
+
+The relation is an IronwoodJoinSplit with 10 inputs and 2 outputs and the opening of a key
+commitment, compiled with four folds at level 1 [READ]. It verifies no proof: the Rust function
+that verifies a key switch checks a proof of this key beside the others [READ].
+
+Against the Lean [LIBRARY unless tagged]: the model's functions at the measured profile give the
+115,377 committed words (`keySwitchValidity_dataWords`), the starts of the pad regions
+(`keySwitchValidityAddresses_starts`), the 153 pad words (`keySwitchValidity_padTotal`), and a
+step list whose searches are the 395 and 44 above with the same bits
+(`keySwitchValiditySites_sized`, checked by the kernel, up to order). A script outside the Lean
+compared the 439 searches of the circuit transcript and the compact proof of the one proof with
+those of the model's table, in order: they agree [SCRIPT]. The samples between them were not
+compared. The policy with four folds gives the 20 widths (`policyBits_keySwitchValidity`,
+`keySwitchValidity_work_widths`).
+
+### What holds [LIBRARY]
+
+| Step | Declaration | Numeral |
+| --- | --- | --- |
+| Hiding given the check, exact | `keySwitchValidity_successOnly_checked_hvzk_capstone` | no error term |
+| Sizes of the opening | `keySwitchValidity_openSized`, `keySwitchValidity_squeezes`, `keySwitchValidity_keyBlocks` | 20 searches; 35, 66 and 136 squeezes; an attempt of at most 113,968,368 blocks |
+| First tree without salts | `keySwitchValidity_plain_rom_close`, from `keySwitchValidity_leafRoom` | |
+| Zero knowledge in the random-oracle model | `keySwitchValidity_profile_rom_finite_security` | `1 / 2^149`, for `c ≤ 2^10` attempts and `2^64` queries to each oracle in each phase |
+| One attempt of the designed prover fails | `keySwitchValidity_attempt_fail_tier2_prob_le` | at most `182 / 10^6` plus a rest of at most `10^-30` |
+| No proof after `c` attempts | `keySwitchValidity_profile_exhaustion_prob_le` | `(183 / 10^6)^c + 1 / 2^149` |
+| The simulator returns a view | `keySwitchValidity_profile_sim_view_exists` | an attempt fails with probability at most `183 / 10^6` |
+| The hypotheses hold together | `exists_keySwitchValidity_profile_instance` | at an empty circuit, a consistency check only |
+| One publication | `keySwitchValidity_release_finite_security` | `183 / 10^6 + 1 / 2^149 + 1 / 2^149` |
+| The same at the Rust's pad order and basis | `keySwitchValidity_rust_release_finite_security`, `keySwitchValidity_release_finite_security_at_rustBasis` | the same |
+| Zero suffix | `keySwitchValidity_finalWords_le_domain` | 463 blocks in a final domain of `2^9` |
+
+The hypotheses are those of the other profiles: the facts on the compiled circuit, proved for no
+circuit of Hinoki; the header and the encodings; a satisfying witness; the budgets; and, for the
+release, agreement of the published proof with the model on checked successes, proved for no
+prover.
+
+### What was generalized in the number of lanes for this key
+
+Two statements fixed blocks of 128 words or three folds. Each now has a form for any size, and
+the old statement is its case with name, statement and pin unchanged.
+
+* `KeyOpening.fit_of_occupied` and `dataStart_of_occupied` (blocks of 128) are the case `b = 128`
+  of `fit_of_occupied_block` and `dataStart_of_occupied_block`.
+* `traceWorkWidths` (three folds, 18 widths) is `traceWorkWidthsLanes 3` by definition
+  (`traceWorkWidthsLanes_three`).
+
+Everything else was already stated for any geometry, or had been generalized for the bounds of
+section 4 (`FamilyL`, `CheckRoomL`, 120 pairs in a block, `policyLanes`).
+
+### What is not stated, and the caveats
+
+* **Exact coverage is open**, with 375 block-pad blocks. So `183 / 10^6` is the rejection bound of
+  a conservative test that the Rust does not run. It says nothing on how often the Rust's single
+  attempt would fail that test in practice, which was not measured at this key.
+* **No capture.** `TraceRefinement/` has no statement about an execution of this key. The geometry
+  and the profile are literals of one build and one proof.
+* The conditional bounds under `CoinFreeIndepPruned` (theorems named `_indep_` at the keys with 8
+  lanes) are not stated. The sets of patterns and their bound take the number of lanes, so no
+  general theorem is missing. They are left out because the hypothesis is proved nowhere and was
+  tried numerically at 8 lanes only.
+* The variants of `Check/` (another `PublicCheck`, the exact check) and those for wider search
+  caps are not stated, as at the Orchard key switch.
+* The 9 bits of a search of the compact proof hold for the one measured proof. Key validation
+  admits up to 11.

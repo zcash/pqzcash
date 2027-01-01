@@ -70,11 +70,12 @@ and the raise is not a parameter here. The two payments use one layer of tempora
 the binary circuit. The step list of this development has no such layer, so no statement about a
 prover in rounds here is about a payment proof.
 
-This file says nothing about hiding or about how often the public check passes. The library
-has no reference game, no simulator, no bound in the random-oracle model and no `KeyProfile` for
-an opening with 16 lanes at level 1. What it has at these openings is in
-`KeyOpeningWideRoom.lean`: room conditions, bounds on a sufficient test that the Rust does not
-run, and the rank of a closed column of the first tree.
+This file says nothing about hiding or about how often the public check passes. At the three
+openings `KeyOpeningWideRoom.lean` has room conditions, bounds on a sufficient test that the Rust
+does not run, and the rank of a closed column of the first tree. For the two payments the
+library has no reference game, no simulator, no bound in the random-oracle model and no profile.
+For the key switch validity it has them in `KeySwitchValidity/`, the first opening with 16 lanes
+at level 1 with the chain of theorems of a profile.
 -/
 
 namespace PQZcash.Hinoki.ZK

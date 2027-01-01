@@ -4,14 +4,16 @@ This note says how to use the Lean development to answer "does zero knowledge st
 change X" for the Hinoki/BEEP opening. It lists the parameters, what each one moves, how to test a
 change, and the changes already studied. Lean paths are relative to `PQZcash/Hinoki/ZK/`.
 
-It speaks only for the six modeled openings: JS2, OrchardRecovery, SaplingRecovery, JS5, the
-Orchard key switch (KSO, the key `KeySwitchOrchardKey`) and key switch authorization (KS). "The
-four Recovery keys" below are the first four; KSO has the same member of the placement family and
-the same conditions, in its own directory `KeySwitchOrchard/`. For the two Bonsai payment keys and
-the key switch validity key, which have 16 lanes at level 1, the library has a placement, the room
-conditions, a rank bound on closed first-tree columns and a bound on the failure of the pruned
-check. It has no game, no bound in the random-oracle model and no profile for them
-([`sixteen-lanes.md`](sixteen-lanes.md)). The two
+It speaks only for the seven modeled openings: JS2, OrchardRecovery, SaplingRecovery, JS5, the
+Orchard key switch (KSO, the key `KeySwitchOrchardKey`), key switch authorization (KS) and the key
+switch validity (KSV, the key `KeySwitchValidityKey`). "The four Recovery keys" below are the
+first four; KSO has the same member of the placement family and the same conditions, in its own
+directory `KeySwitchOrchard/`. KSV is the one modeled opening with 16 lanes at level 1: its
+conditions are those of `FamilyL` and `CheckRoomL`, and its chain of theorems is in
+`KeySwitchValidity/`. For the two Bonsai payment keys, which also have 16 lanes at level 1, the
+library has a placement, the room conditions, a rank bound on closed first-tree columns and a
+bound on the failure of the pruned check. It has no game, no bound in the random-oracle model and
+no profile for them ([`sixteen-lanes.md`](sixteen-lanes.md)). The two
 payments also run a layer of temporary products before the opening. The library has the step list
 with such layers and its join with the opening, under hypotheses that no model of the prover
 discharges ([`temporary-products.md`](temporary-products.md)).
@@ -26,8 +28,9 @@ There are three layers. A change can break one and leave the others.
    pruned check, assuming the step facts of the clear prover (`StepFacts`) and that every header
    is possible. It has no room condition.
 2. **The check passes often enough.** This needs `GoodProb.CheckRoom` (`KeyOpeningRoom.lean`) at the
-   four Recovery keys and at KSO (`KeySwitchOrchard/Opening.lean`), and `GoodProb.CheckRoomHalf`
-   (`KeyOpeningSwitch.lean`) with a degree count (`CoinFreeDegree.lean`) at KS.
+   four Recovery keys and at KSO (`KeySwitchOrchard/Opening.lean`), `GoodProb.CheckRoomL` at KSV
+   (`KeyOpeningWideRoom.lean`), and `GoodProb.CheckRoomHalf` (`KeyOpeningSwitch.lean`) with a
+   degree count (`CoinFreeDegree.lean`) at KS.
 3. **The random-oracle bound and the one-attempt comparison.** The generic bound
    `key_rom_successOnly_chk_finite_security` (`KeyOpeningRomPlain.lean`) needs `LeafRank.LeafRoom`
    (`LeafRankMembers.lean`), sizes and caps, but neither room condition of layer 2. It also takes
@@ -69,7 +72,7 @@ blocks, home blocks, first block-pad block. In the Rust's terms `C = reserve / 1
 | Basis of the code | `Novel.beta128` (`Novel.lean`) | bit basis of `F128` |
 
 **Salts.** `keyPlainRealGame` (`KeyPlainRom.lean`) hashes the first tree without salts and the second
-with salts from one seed per attempt. All six profile theorems use it. That the unsalted first tree
+with salts from one seed per attempt. All seven profile theorems use it. That the unsalted first tree
 hides its closed columns rests on `LeafRank.leaf_rank_novel_capstone` (`LeafRankNovel.lean`) and on
 the inputs proved in `PlainColumnKeys.lean`. `keyRealGame` (`KeyOpeningRom.lean`) and `finalRealGame`
 (`RecoveryFinal.lean`) salt both trees and model older revisions. No theorem here covers a second
@@ -93,8 +96,8 @@ With 16 lanes at level 1 the blocks have 256 words. `FamilyL.slots` has 16 and 2
 and 120, the level-0 rooms have `16 C` in place of `8 C`, and the last round of level 1 reads
 `deep₁[2] + deep₁[3]`.
 
-The room predicates also contain the earlier rounds. At each of the six modeled keys the last round
-of level 1 is the tightest there.
+The room predicates also contain the earlier rounds. At each of the six modeled keys with 8 lanes
+at level 1 the last round of level 1 is the tightest there.
 
 ## What moves with each parameter
 
@@ -102,9 +105,9 @@ of level 1 is the tightest there.
 | --- | --- | --- | --- |
 | `F` (data length) | generic theorems of layers 1–3 | `*_laterCount`, pad counts, `*_goodCount`, coin terms, and the schedule if the policy crosses a step | `hblocks` of the per-key theorems is false until `finalWords` is updated |
 | `(C, H, m₁)`, reserve, pad words | generic theorems. If `F` is unchanged, also squeeze and block counts | pad counts, slack of the rooms. New pad words also change `F` | layers 2 and 3 at a key whose room fails |
-| `q₀`, `q₁` | generic theorems | the per-key positions bound (100, 114, 159, 29 per million, 43 at KSO, 13/50 at KS), exhaustion and release bounds, `laterCount`, squeezes, loop caps | layer 2 when a room fails |
+| `q₀`, `q₁` | generic theorems | the per-key positions bound (100, 114, 159, 29 per million, 43 at KSO, 182 at KSV, 13/50 at KS), exhaustion and release bounds, `laterCount`, squeezes, loop caps | layer 2 when a room fails |
 | `deep₀`, `deep₁` | generic theorems, positions bounds, pad counts | `laterCount`, coin counts, squeezes, work bits, block budgets | layer 2 when a room fails |
-| 16 lanes at level 1 | the generic theorems listed in [`sixteen-lanes.md`](sixteen-lanes.md#3-what-was-already-generic-in-the-number-of-lanes): hiding given the check, `LeafRoom` and its bounds, coverage without block pads, the generic bound in the random-oracle model | `FamilyL` and `CheckRoomL` in place of `Family` and `CheckRoom`, which fix `lanes₁ = 3`. The second tier counts 120 pairs of positions in a block, not 28 | every per-key game and profile, exact coverage with block-pad blocks, and for the payments a replay and a prover model with their layer of temporary products |
+| 16 lanes at level 1 | the generic theorems listed in [`sixteen-lanes.md`](sixteen-lanes.md#3-what-was-already-generic-in-the-number-of-lanes): hiding given the check, `LeafRoom` and its bounds, coverage without block pads, the generic bound in the random-oracle model | `FamilyL` and `CheckRoomL` in place of `Family` and `CheckRoom`, which fix `lanes₁ = 3`. The second tier counts 120 pairs of positions in a block, not 28. The layout has blocks of 256 words (`KeyOpening.fit_of_occupied_block`), the opening has 20 searches in place of 18, and the policy record is `policyLanes 4` with the widths `traceWorkWidthsLanes 4` | exact coverage with block-pad blocks. At the two payments, every per-key game and the profile, and a replay and a prover model with their layer of temporary products. KSV has the games, the profile and the release theorem (`KeySwitchValidity/`): nothing became open there that is not open at JS2 |
 | Layers of temporary products before the opening | the masking argument and the opening layer: `StepList.opening_successOnly_checked_hvzk_capstone` (`StepListKeyOpening.lean`) takes any step list, and `Temporary.schedule` (`TemporaryProducts.lean`) is the list with `k` layers | the committed words, 51 more for a layer of 22 rounds, and through them `F` and the schedule; the coordinates of the batch challenge, `4 (k + 1)` | `Schedule.Honest` for the new list: the final claim through the layers needs a replay and a prover model with layers. Every file written for the Recovery list: the claim chain, the hash layer, the games |
 | Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
 | Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
@@ -160,6 +163,13 @@ literals of a key enter in the theorems whose names begin with that key.
    on one honest proof: the data words and the policy record; the profile of the relation
    (`KeySwitchOrchard/Profile.lean` has the list); the number and the bits of the searches. Each
    numeral of a bound is then forced by the build, as in step 5.
+
+   **A new key with 16 lanes at level 1** and no temporary products follows `KeySwitchValidity/`
+   in the same way. Its geometry, its member of `FamilyL`, the rooms `CheckRoomL` and `LeafRoom`
+   and the bound on the pruned check go beside those of the three keys in `KeyOpeningWide.lean`
+   and `KeyOpeningWideRoom.lean`; its policy record is `policyLanes 4` in
+   `../TraceRefinement/Internal/ZKWide.lean`; `hblocks` counts blocks of 256 words. No general
+   theorem needs an edit. A key with temporary products or a fold raise is not covered by this.
 4. **Rebuild** with `lake build PQZcash MetaCheck CensusCheck --wfail`.
 5. **Read the first failure.**
    * `Family.*`, field `slots`, `cube_home_le` or `laneEnd_le`: there is no placement.
@@ -201,10 +211,11 @@ study was made at the five keys of `KeyOpening.lean`; only the row that names KS
 | Query work 17 instead of 18 | The queries and DEEP counts stay at OrchardRecovery, SaplingRecovery and JS5. JS2 moves to 33 / 26 queries and `3,3,3` at level 1, with positions bound 113.6 per million. Every condition holds | schedule PROVED from `Spec.KeyPolicy.level`, rooms and bound COMPUTED |
 | Data grows or shrinks by one block | JS2 (`F = 266`) and KS (`F = 53`) change schedule at once. The schedule is constant for `F` in 268–304 (Orchard), 426–451 (Sapling), 535–605 (JS5), 963–1007 (KSO, `F = 1003`; its 2¹⁷ packed words hold 1,024 blocks) | EVAL |
 | Is the Orchard key switch, `KeySwitchOrchardKey`, covered as the Recovery keys are? | Yes, at the production constants (3,072 pad words, reserve 1,280, `m₁ = 88`) and the DKT26 schedule (37 / 28 queries). Every condition holds: 1,427 copied pads for 1,680 home slots, 51 of 80 at level 0, 73 of 88 at level 1, 43 of 80 for a closed column. Positions bound 43 per million, games within 2⁻¹⁴⁹, exhaustion (44 / 10⁶)ᶜ + 2⁻¹⁴⁹, one publication 44 / 10⁶ + 2⁻¹⁴⁸. The variants of the rows above (other pad words, reserves, query work) were not studied at this key | PROVED, in the library (`KeySwitchOrchard/`); the geometry and the profile MEASURED at `a71b2fe4` and copied |
+| Is the key switch validity, `KeySwitchValidityKey`, which has 16 lanes at level 1, covered as the keys with 8 lanes are? | Yes, at the production constants (3,072 pad words, reserve 1,280, first block-pad block 88, blocks of 256 words) and the DKT26 schedule with four folds at level 1 (37 / 28 queries). Every condition holds: 1,591 copied pads for 1,680 home slots, 51 of 80 at level 0, 73 of 88 at level 1, 43 of 80 for a closed column. Positions bound 182 per million, games within 2⁻¹⁴⁹, exhaustion (183 / 10⁶)ᶜ + 2⁻¹⁴⁹, one publication 183 / 10⁶ + 2⁻¹⁴⁸. No step failed or needed a new idea at 16 lanes. Exact coverage is open, with 375 block-pad blocks, so the 183 per million is the rejection bound of the conservative test. The conditional bounds under `CoinFreeIndepPruned` and the variants of the rows above were not studied at this key | PROVED, in the library (`KeySwitchValidity/`); the geometry and the profile MEASURED at `a71b2fe4` and copied |
 | Which nonzero coins does the coverage proof use? | 15 at 16 and 8 lanes: every fold challenge and weight scalar of both levels (8 and 6), and the scalar at the switch | that a passing pruned check makes them all nonzero is PROVED, that the proof uses each is by reading it |
 | Which does the Rust at `a71b2fe4` reject? | 4, the fold challenges of level 0. The other 11 are zero with probability at most 11 / 2¹²⁸. With one draw at a time set to zero, at one position pattern each of JS2 and KS, only a zero fold challenge of level 0 leaked; no other single zero did ([`exact-coverage.md`](exact-coverage.md) §5.4, §7). That measures single zeros at two keys; it is not a proof | READ, COMPUTED; the zeros MEASURED |
 | Lane pads on every occupied block at JS2, so that nothing is charged for the positions | With 14 home blocks there is no such placement: 1,936 copied pads for 1,680 home slots. With 17 home blocks (a pad region of 27 blocks, 3,456 words, and `F = 269`) `ExactCoverageRare` holds for every pattern of positions with `η = 57 / 2¹²⁸ + 30 · 34,432 / 2¹²⁸`. Supplied: the `Family` record and `CheckRoom₀`. No release theorem was instantiated, and the schedule at 269 blocks was not re-evaluated | PROVED from `exactCoverageRare_lanePads`; the schedule INFERRED |
-| First tree without salts at the three keys with 16 lanes at level 1 | The room for a closed column holds, 43, 41 and 43 of 80 at the payments 2×2 and 5×5 and the key switch validity, and with it the rank bound. No game at these keys is in the library. The generic bound in the random-oracle model was instantiated at the opening of the payment 2×2 only, with `TableFacts` and the sizes as hypotheses, and it does not cover temporary products ([`sixteen-lanes.md`](sixteen-lanes.md)) | room and rank PROVED, in the library; the instance PROVED in a scratch file at `75c8186f` |
+| First tree without salts at the three keys with 16 lanes at level 1 | The room for a closed column holds, 43, 41 and 43 of 80 at the payments 2×2 and 5×5 and the key switch validity, and with it the rank bound. At the key switch validity the games with an unsalted first tree are in the library and are within 2⁻¹⁴⁹ (`KeySwitchValidity/PlainRom.lean`, `ProfileRom.lean`). No game at the two payments is in the library. The generic bound in the random-oracle model was instantiated at the opening of the payment 2×2 in a scratch file, with `TableFacts` and the sizes as hypotheses, and it does not cover temporary products ([`sixteen-lanes.md`](sixteen-lanes.md)) | room and rank PROVED, in the library; the games at the key switch validity PROVED, in the library; the instance at the payment 2×2 PROVED in a scratch file at `75c8186f` |
 | Temporary-product layers: the masked product sumcheck that the two payments run for their temporary products, one layer of 22 rounds each | No new kind of disclosure was found. Each message of a layer is the verifier's coin or a clear value plus a committed mask word that masks nothing else, in the kinds of the ordinary gate sumcheck. The words are data words of the opening, not pad words, and the opening is changed only through the number of committed words. In the model, hiding given the check holds for the step list with any number of layers, at any opening that holds the committed words, and at the measured openings of the two payments. It assumes the obligations of the honest prover on that list, which include the final claim, and the unit word of the query. Both are proved for no model of a prover, since no replay or prover model with layers exists; a degenerate model that sends zeros shows that they hold together. The identity that moves a claim through one level and through all levels, and the verifier's invariant through one level, are proved on their own ([`temporary-products.md`](temporary-products.md)) | the join and the algebra PROVED, in the library; the description of the layer READ at `a71b2fe4`; the counts printed by the key probe of [`sixteen-lanes.md`](sixteen-lanes.md#2-the-three-keys-measured), which is not one of the two harnesses that MEASURED names here; the claim along a run INFERRED; a payment proof is not covered |
 | Lane pads on every occupied block at the same three keys | With the present 7 home blocks there is no such placement. With 16, 26 and 31 home blocks (5,376, 7,936 and 9,216 pad words, `F` = 258, 413 and 487) `ExactCoverageRare` holds for every pattern of positions with `η = level₀Bound`, at the production queries, DEEP counts and tree sizes. At the payment 2×2 the 258 blocks are 66,048 words, more than its 2¹⁶ packed words | PROVED in the library at the payment 2×2, as a what-if member that is not the placement of any key (`whatIfPayment2_exactCoverageRare`, `Check/LanePadsFamily.lean`), and in a scratch file at the other two; that the domain is exceeded COMPUTED; the schedule at the new `F` not evaluated |
 | Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
@@ -212,7 +223,8 @@ study was made at the five keys of `KeyOpening.lean`; only the row that names KS
 
 What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)
 and 12 coefficients at level 0 (68 of 80). The tightest key with `CheckRoom` is KSO, with 73 of 88
-and 51 of 80 (`KeySwitchOrchard/Opening.lean`); SaplingRecovery has 72 of 88 and 50 of 80
+and 51 of 80 (`KeySwitchOrchard/Opening.lean`), and KSV has the same two numbers under
+`CheckRoomL` (`KeyOpeningWideRoom.lean`); SaplingRecovery has 72 of 88 and 50 of 80
 (`KeyOpeningRoom.lean`). The home slots bind the other way: KS copies 232 pads into the 1,680 home
 slots, JS5 990 and KSO 1,427.
 

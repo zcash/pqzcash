@@ -59,18 +59,29 @@ upper bound of 130,811,017 blocks at the full prefix budget.
 
 ### Keys without a capture
 
-The recorder produces captures of JS2 and KS authorization only. Four other modeled
-profiles have none: OrchardRecovery, SaplingRecovery, IronwoodJoinSplit 5×5 and the
-Orchard key switch (`KeySwitchOrchardKey`). Nothing in this directory is checked on an
+The recorder produces captures of JS2 and KS authorization only. Five other modeled
+profiles have none: OrchardRecovery, SaplingRecovery, IronwoodJoinSplit 5×5, the
+Orchard key switch (`KeySwitchOrchardKey`) and the key switch validity
+(`KeySwitchValidityKey`). Nothing in this directory is checked on an
 execution of these keys, and no premise of the ledger below is proved or checked for them.
-[ZK](Internal/ZK.lean) and [ZKKeySwitchOrchard](Internal/ZKKeySwitchOrchard.lean) evaluate
-the Lean policy at data words that a key probe of common `a71b2fe4` measured, and compare
-the result with the literals of the model. These are equalities between Lean definitions.
+[ZK](Internal/ZK.lean), [ZKKeySwitchOrchard](Internal/ZKKeySwitchOrchard.lean),
+[ZKWide](Internal/ZKWide.lean) and [ZKKeySwitchValidity](Internal/ZKKeySwitchValidity.lean)
+evaluate the Lean policy at data words that a key probe of common `a71b2fe4` measured, and
+compare the result with the literals of the model. These are equalities between Lean
+definitions.
 For the Orchard key switch a second probe printed the profile of the relation, with the key
 checked against its pinned digest by the Rust test that builds it, and the searches of one
 honest proof: 125,201 active words, 1,003 occupied blocks, 37 / 28 queries, 1,851 disclosed
 words, 395 compact and 44 circuit searches. The probe is a local patch that prints; no
 checker read its output, and it is not a capture.
+
+The key switch validity is the one modeled profile with four folds at level 1, so with
+blocks of 256 words. Key probes of the same kind printed its numbers: 115,377 active words, 463
+occupied blocks of 256, 37 / 28 queries, 1,543 disclosed words, 395 compact and 44 circuit
+searches and 20 searches of the opening. The policy record for it is `policyLanes` with
+four folds, which is `Spec.policy` at three folds by definition; that the Rust computes
+this record at four folds is a reading. The checker of this directory was not run at
+blocks of 256, and no capture of a key with four folds exists.
 
 ## Premise ledger
 

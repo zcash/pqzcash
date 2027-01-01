@@ -54,7 +54,8 @@ The first tree without salts. `LeafRoom` holds at the three openings, so every s
 `LeafRankMembers.lean` that takes `LeafRoom` applies: the rank of a closed column
 (`LeafRoom.leaf_rank_capstone`) and the bounds on a guess, a value and a pair
 (`LeafRoom.leaf_guess_prob_le`, `leaf_value_prob_le`, `leaf_pair_prob_le`). These are statements
-of linear algebra about the pads. No game without salts is stated at these openings here.
+of linear algebra about the pads. No game without salts is stated at these openings here; the
+key switch validity has one in `KeySwitchValidity/PlainRom.lean`, from `keySwitchValidity_leafRoom`.
 
 The pads against the disclosed values. All three placements have block-pad blocks. The pruned
 check of this development is a sufficient test of coverage, and the bounds here say how often it
@@ -70,11 +71,13 @@ rejects an attempt in which a fold challenge or a batching scalar is zero
 `2 ^ 128` at the three openings (`payment2_h0ExtraCount`, `payment5_h0ExtraCount`,
 `keySwitchValidity_h0ExtraCount`). No theorem of this file adds that term.
 
-**No game, no bound in the random-oracle model and no profile at these openings.** The
+**No game, no bound in the random-oracle model and no profile in this file.** The
 statements here are the room conditions and bounds over the model law of the coins
-(`coinLawPins`). The library has no reference game, no simulator, no step list and no
-`KeyProfile` for an opening with 16 lanes at level 1, so no theorem about a hashed prover or
-about hiding is about these keys. The Rust at common `a71b2fe4` does not run `goodCheckPruned`:
+(`coinLawPins`). For the two payments the library has no reference game, no simulator, no step
+list and no profile, so no theorem about a hashed prover or about hiding is about those keys.
+For the key switch validity the directory `KeySwitchValidity/` has the games, the bound in the
+random-oracle model, the retry bound, the profile and the comparison of one publication, built
+on the conditions of this file. The Rust at common `a71b2fe4` does not run `goodCheckPruned`:
 it publishes with the fixed placement and no check, so a bound on how often this test fails is a
 statement about the model's check, not about a prover of the Rust.
 
@@ -866,8 +869,8 @@ theorem payment5_leaf_guess_prob_le
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
 at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. The view
-here is the pins and the rows `LmapC`: no game without salts on the first tree is stated at this
-opening. -/
+here is the pins and the rows `LmapC`. The game without salts on the first tree at this opening
+is in `KeySwitchValidity/PlainRom.lean`, which uses `keySwitchValidity_leafRoom`. -/
 theorem keySwitchValidity_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.keySwitchValidity →ₗ[F128]
       (Fin Geometry.keySwitchValidity.pins → F128))

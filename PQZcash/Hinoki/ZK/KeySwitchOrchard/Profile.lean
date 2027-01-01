@@ -48,7 +48,9 @@ The circuit is that of OrchardRecovery with gates in place of its word additions
 (`crates/orchard/src/circuit/halo2/pq_shielded/key_switch/orchard/`), with the profile of the
 Recovery keys (`2 ^ 16` rows, three folds at level 1). It is not the key switch authorization
 (`Profile.keySwitchKey`, 3692 committed words, one product) and not the key switch validity,
-which has 16 lanes at level 1 and verifies a proof of this key (`KeyOpeningWide.lean`).
+which has 16 lanes at level 1 (`KeyOpeningWide.lean`, `KeySwitchValidity/Profile.lean`). The Rust
+function that verifies a key switch checks a proof of this key beside a proof of that one; the
+relation of neither key verifies a proof.
 
 ## What the model computes from the profile, against the measurement
 
