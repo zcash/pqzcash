@@ -385,6 +385,20 @@ exhaustion bounds in the table above are at these geometries.
   all success-only. The Pallas, key, Rust-decoder, profile, release and composed endpoints
   and the completeness bounds are not restated in that order, so this difference too still
   separates them from the Rust. [Note](notes/message-before-search.md)
+* **The round challenge of the Pallas gate.** The library has the reading of the Rust up to
+  the endpoint of the table model and the Pallas endpoint of the Recovery key, and no further.
+  The gate rounds have a coin code of their own. The decoder of every pinned endpoint reads it
+  from 64 bytes, as before; a second decoder (`RustDecoder.upperDecoder`) reads it from 16
+  bytes, the low 126 bits times `2⁻¹²⁸`, as the Rust does for a round of degree at most `256`,
+  which covers the seven profiles. At that decoder the library has the endpoint of the table
+  model in both orders of message and search
+  (`Recovery.recovery_model_rom_atFirst_work_upper_run_successOnly_finite_security`) and the
+  Pallas endpoint of the Recovery key, with the bound of the pinned statement at one block
+  fewer for each gate round. No hiding bound and no bound on the stops of the step list uses
+  the number of values of the challenge; the library has no soundness statement for the gate.
+  The endpoints of the other keys, the profiles, the layouts built from the sites of the
+  Rust, the release and the composed theorems are not restated.
+  [Note](notes/gate-round-challenge.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production

@@ -128,7 +128,10 @@ endpoint of the table model. The statement stays false for the model until that 
 the profiles and these other differences are removed too:
 
 * **Pallas round challenges.** The Rust derives a round challenge of the Pallas gate from a
-  sample of 16 bytes, and the model from one of 64 bytes.
+  sample of 16 bytes, and the model of the pinned endpoints from one of 64 bytes. A second
+  decoder has the reading of the Rust, and the endpoint of the table model is stated at it,
+  in both orders of message and search. Every endpoint above is stated with 64 bytes. The
+  [note on the round challenge](gate-round-challenge.md) has the details.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
   transcript into the ring-switch transcript, and the model absorbs nothing of that chain
   there.
@@ -144,4 +147,5 @@ the profiles and these other differences are removed too:
   values that the verifier computes in the middle of a chain. A framer can express them, and
   none is written.
 
-The differences are read from both sources at common `a71b2fe4`. None is a theorem.
+The differences are read from both sources at common `a71b2fe4`, and the round challenge of
+the Pallas gate at `2b8f971e4`. None is a theorem.

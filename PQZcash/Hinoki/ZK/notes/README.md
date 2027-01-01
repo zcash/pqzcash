@@ -52,6 +52,11 @@ parameters of the proofs of work, the framer and the due rounds, says which stat
 the order of the Rust and which endpoints are still stated in the model's order, and lists
 the other differences that keep `Matches` false.
 
+The [note on the round challenge of the Pallas gate](gate-round-challenge.md) describes the
+coin code of the gate rounds and the two decoders that read it, from 64 bytes in the pinned
+endpoints and from 16 bytes as the Rust does, says which endpoints are stated with the Rust's
+reading, and where the number of values of the challenge enters a bound.
+
 ## How to read the earlier work
 
 The [simulator tutorial](../simulator.typ) motivates the two calls to the opening
