@@ -14,6 +14,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperScript
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperSpare
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
@@ -246,6 +247,11 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperComplete
 public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperComplete
 public import PQZcash.Hinoki.ZK.ReleaseFirstUpper
+public import PQZcash.Hinoki.ZK.KeyPlainRomSpare
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpperSpare
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpperCompleteSpare
+public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperCompleteSpare
+public import PQZcash.Hinoki.ZK.ReleaseFirstUpperSpare
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -8812,3 +8818,78 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.length_keyChallenges_coded_of
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keyChallenges_grpAt_coded_of
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuessAt_chk_of
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_coded_plainEnc_rom_close_of_columnGuessAt_chk_of
+-- THE STATEMENTS WITH SPARE BLOCKS (`KeyPlainRomSpare.lean`, `KeyRomFirstUpperSpare.lean`,
+-- `KeyRomFirstUpperCompleteSpare.lean`, `Check/KeyRomFirstUpperCompleteSpare.lean`,
+-- `ReleaseFirstUpperSpare.lean`, `TraceRefinement/Internal/ComposedFirstUpperSpare.lean`).
+-- Each is the statement of the same name with `Enc` for `Spare`, for the first stage
+-- `stage₁Of G K₀ K₁ (singles k sp …)`: the games, the zero-knowledge statement, the bound on
+-- the retries, the release and the publication statements of the key switch authorization in
+-- the order of the Rust, for any entries of the first opening. The spare blocks `sp` are a
+-- parameter, and from the measured profile on the sites `T` of the step list are one too,
+-- with `hT : T.Sized (roundBlocks 128 sp 603) keySwitchKeyCompactBits 34` and
+-- `hn : R₀.nh + roundBlocks 128 sp 603 ≤ 2 ^ 16`. The publication statements take both in a
+-- record `KeySwitchSpare` (`sp`, `sites`, `sized`, `le`); `KeySwitchSpare.none` is the record
+-- with no spare block, at which the first stage is `stage₁` (`stage₁Of_singles_zero`).
+-- THE BOUNDS ARE THOSE OF THE STATEMENTS WITH `Enc`: `1 / 2 ^ 152` for zero knowledge,
+-- `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` and `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152`
+-- for one publication. A spare block is a uniform block of the game that no coin of the
+-- designed prover reads; it enters a bound through the number of blocks of an attempt alone,
+-- which `hn` bounds at `2 ^ 16` blocks of streams as before.
+-- The statements with `Enc` are NOT proved from these: both towers stand, and no lemma says
+-- that a statement with `Spare` at `KeySwitchSpare.none` is the statement with `Enc`. The
+-- text of the declarations was generated from that of the `Enc` declarations and is
+-- maintained by hand from here on.
+-- WHAT THESE DO NOT SAY: that the prover of the Rust is the prover of these games, or which
+-- block of its transcript is a spare block. `Matches` stays a hypothesis and is proved for
+-- no byte prover. Only the key switch authorization has statements with spare blocks.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSpareRealGameAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSpareSimGameAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyPlainSpareLeafLawAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyPlainSpareColumnGuessAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainBoundAtSpare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainSpare_rom_close_of_columnGuessAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainSpareLeafLawAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainSpareColumnGuessAt_holds_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_spare_rom_successOnlyAt_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_blocks_le_of_sized_spare
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperSpareRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperSpareSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpperSpare_rom_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperSpareRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperSpareSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperSparePallasRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperSparePallasSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_pallas_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperSpareProfileRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperSpareProfileSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeySwitchSpare
+assert_computable PQZcash.Hinoki.ZK.Recovery.KeySwitchSpare.none +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_pallas_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperSpare_profile_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_spareSimAt_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_spare_rom_exhaustionAt_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpperSpare_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_rom_exhaustion_prob_le_of_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_rom_exhaustion_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpperSpare_pallas_rom_exhaustion_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperSpare_profile_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperSpare_release_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperSpare_release_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperSpare_release_rare_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpperSpare_release_exact_lanePads_finite_security
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperSpareAttemptSpec
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperSpareAttempt
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperSpareAttempt_game
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKeyFirstUpperSpareAttempt_agrees
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_finite_security
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_facts
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_finite_security_of_relation
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_relation
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpeningSpare_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpeningSpare_publication_exact_lanePads_finite_security_of_satisfies
