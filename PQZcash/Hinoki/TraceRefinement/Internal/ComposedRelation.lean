@@ -27,14 +27,22 @@ query budgets and `Matches`:
 * `joinSplit2_rust_publication_finite_security_of_relation`: the bound of
   `joinSplit2_rust_publication_finite_security_of_facts`.
 
+For the key switch authorization the two facts follow from one statement about the record,
+`RelationModel.Holds` on the bits of every satisfying witness, when the record has no bit
+product and no selection:
+
+* `keySwitchKey_publication_finite_security_of_holds`,
+  `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`: the two bounds above with
+  the gate `RelationModel.gate` and the hypothesis `Holds` in place of the two facts.
+
 ## What is not shown
 
 `hR` is an equation between Lean terms. It is not proved for the sections of any key: the
 sections of the pinned keys are megabytes of bytes that no theorem evaluates, and the checker
 evaluates `checkRelation` on a capture outside the kernel. Nothing here relates `R` to
 `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`, so nothing here says that `R` is the
-relation whose key digest is pinned. The two remaining facts are proved for no relation, and
-`Matches` for no byte prover. These are statements about the model.
+relation whose key digest is pinned. The two remaining facts, and `Holds`, are proved for no
+relation, and `Matches` for no byte prover. These are statements about the model.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal.Fixed
@@ -112,8 +120,8 @@ theorem keySwitchKey_publication_finite_security_of_relation
         (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr) (capHdrO hdrO₁)
         (capHdrO hdrO₂) (capFrame frame) x 1 pre (encodedPost grp post))
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) :=
-  keySwitchKey_publication_finite_security_of_facts slackBits fq2 _ _ _ _ g data _ _ gate _
-    gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
+  keySwitchKey_publication_finite_security_of_facts slackBits fq2 _ _ _ _ g data _ _ _ _ gateWeight
+    bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
     (keySwitchKeyCircuitFacts_of_relation (Spec.checkRelation_eq_ok.mp hR).2 facts) hw hpre hpost
     hQ₁ hQ₃ grp prover hmatch
 
@@ -180,7 +188,7 @@ theorem keySwitchKey_publication_exact_lanePads_finite_security_of_relation
         1 pre (encodedPost grp post))
       (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) :=
   keySwitchKey_publication_exact_lanePads_finite_security_of_facts slackBits fq2 _ _ _ _ g data _ _
-    gate _ gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
+    _ _ gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
     (keySwitchKeyCircuitFacts_of_relation (Spec.checkRelation_eq_ok.mp hR).2 facts) hw hpre hpost
     hQ₁ hQ₃ grp prover hmatch
 
@@ -243,10 +251,149 @@ theorem joinSplit2_rust_publication_finite_security_of_relation
         (capAll stmt) (capAll head) (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) x
         1 pre (encodedPost grp post))
       (101 / 10 ^ 6 + 1 / 2 ^ 149 + 1 / 2 ^ 149) :=
-  joinSplit2_rust_publication_finite_security_of_facts slackBits fq2 _ _ _ _ g data _ _ gate _
+  joinSplit2_rust_publication_finite_security_of_facts slackBits fq2 _ _ _ _ g data _ _ _ _
     gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
     (joinSplit2CircuitFacts_of_relation (Spec.checkRelation_eq_ok.mp hR).2 facts) hw hpre hpost hQ₁
     hQ₃ grp prover hmatch
+
+/-- **One key switch authorization publication by a byte prover, for a relation that holds on
+the witness.** It is `keySwitchKey_publication_finite_security_of_relation` with the gate
+`RelationModel.gate` of the relation and the two facts proved from `RelationModel.Holds`
+(`keySwitchKeyRelationFacts_of_holds`). No hypothesis of the circuit record is left as such.
+The hypotheses are: `hR`, that `Spec.checkRelation` returned `R` for the sections; `hplain`,
+that `R` has no bit product and no selection; `hholds`, that the equations, gates and bindings
+of `R` hold on the bits `data x w` of every satisfying pair, with the public cells `pub x`;
+`Satisfies x w`; the observer's query budgets; and `Matches`.
+
+`hR` is proved for the sections of no key, `hholds` for no relation and no `Satisfies`, and
+`Matches` for no byte prover. The first term `2601 / 10 ^ 4` of the bound makes it weak. This
+is a statement about the model; it says nothing about the Rust prover. -/
+theorem keySwitchKey_publication_finite_security_of_holds
+    (pub : Stmt → ℕ → PallasBaseField)
+    (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List F128 → ℕ → F128)
+    (bindWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List (Event (Profile.keySwitchKey slackBits) PallasBaseField Fp64.Fq2) → ℕ → F128)
+    (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ 13 + 2 ^ 13)) → List Digest)
+    (ser serO : RoundMsg (Fin Geometry.keySwitch.pins → F128)
+      (Chunk (sorts PallasBaseField Fp64.Fq2)) F128 → List UInt8)
+    (stmt head : List (List UInt8))
+    (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
+    (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
+    (frame : List UInt8 → List (List UInt8))
+    {Satisfies : Stmt → Wit → Prop} {s : Spec.Sections} {e : Spec.Expansion}
+    {R : Spec.Relation}
+    (hR : Spec.checkRelation .ks s e = .ok R)
+    (hplain : R.plain = true)
+    (hholds : ∀ x w, Satisfies x w → RelationModel.Holds R (pub x) (data x w))
+    {x : Stmt} {w : Wit} (hw : Satisfies x w)
+    {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option ByteArray → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64)
+    (grp : Grouping)
+    (prover : (keySwitchKeyAttempt slackBits (unitReading Stmt Geometry.keySwitch) fq2 Unit
+      RustBasis.coord RustBasis.basis RustBasis.dual RustBasis.rho g data R.slots.size
+      (fun _ => limbs R) (fun cx e => RelationModel.gate R (pub cx.stmt) e)
+      (fun _ => circuit F128 R) gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO)
+      (capAll stmt) (capAll head) (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame)
+      Satisfies x w).Ω →
+      Digest → Blake2sComp (Option ByteArray))
+    (hmatch : (keySwitchKeyAttempt slackBits (unitReading Stmt Geometry.keySwitch) fq2 Unit
+      RustBasis.coord RustBasis.basis RustBasis.dual RustBasis.rho g data R.slots.size
+      (fun _ => limbs R) (fun cx e => RelationModel.gate R (pub cx.stmt) e)
+      (fun _ => circuit F128 R) gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO)
+      (capAll stmt) (capAll head) (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame)
+      Satisfies x w).Matches prover grp) :
+    EventClose
+      ((keySwitchKeyAttempt slackBits (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord
+        RustBasis.basis RustBasis.dual RustBasis.rho g data R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (pub cx.stmt) e) (fun _ => circuit F128 R) gateWeight
+        bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr)
+        (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) Satisfies x w).bytesLaw pre prover post)
+      (keySwitchKeyProfileSimGame slackBits (unitReading Stmt Geometry.keySwitch) fq2 Unit
+        RustBasis.coord RustBasis.basis RustBasis.dual RustBasis.rho g data R.slots.size
+        (fun _ => limbs R) (fun cx e => RelationModel.gate R (pub cx.stmt) e)
+        (fun _ => circuit F128 R) gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO)
+        (capAll stmt) (capAll head) (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) x
+        1 pre (encodedPost grp post))
+      (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) :=
+  keySwitchKey_publication_finite_security_of_relation slackBits fq2 g data _ gateWeight bindWeight
+    paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame hR
+    (keySwitchKeyRelationFacts_of_holds pub hplain (Spec.checkRelation_eq_ok.mp hR).2 hholds) hw
+    hpre hpost hQ₁ hQ₃ grp prover hmatch
+
+/-- **One key switch authorization publication by a byte prover against the exact check, for a
+relation that holds on the witness.** It is
+`keySwitchKey_publication_exact_lanePads_finite_security_of_relation` with the gate
+`RelationModel.gate` of the relation and the two facts proved from `RelationModel.Holds`. The
+hypotheses are `hR`, `hplain`, `hholds`, `Satisfies x w`, the observer's query budgets and
+`Matches` for the attempt of the exact check, as in
+`keySwitchKey_publication_finite_security_of_holds`.
+
+`hR` is proved for the sections of no key, `hholds` for no relation and no `Satisfies`, and
+`Matches` for no byte prover. The exact check is a classical decision, so the simulator is a
+law, not a program. This is a statement about the model; it says nothing about the Rust
+prover. -/
+theorem keySwitchKey_publication_exact_lanePads_finite_security_of_holds
+    (pub : Stmt → ℕ → PallasBaseField)
+    (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List F128 → ℕ → F128)
+    (bindWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List (Event (Profile.keySwitchKey slackBits) PallasBaseField Fp64.Fq2) → ℕ → F128)
+    (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ 13 + 2 ^ 13)) → List Digest)
+    (ser serO : RoundMsg (Fin Geometry.keySwitch.pins → F128)
+      (Chunk (sorts PallasBaseField Fp64.Fq2)) F128 → List UInt8)
+    (stmt head : List (List UInt8))
+    (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
+    (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
+    (frame : List UInt8 → List (List UInt8))
+    {Satisfies : Stmt → Wit → Prop} {s : Spec.Sections} {e : Spec.Expansion}
+    {R : Spec.Relation}
+    (hR : Spec.checkRelation .ks s e = .ok R)
+    (hplain : R.plain = true)
+    (hholds : ∀ x w, Satisfies x w → RelationModel.Holds R (pub x) (data x w))
+    {x : Stmt} {w : Wit} (hw : Satisfies x w)
+    {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option ByteArray → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64)
+    (grp : Grouping)
+    (prover : (keySwitchKeyAttemptChk (chk := PublicCheck.exact keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g data R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (pub cx.stmt) e) (fun _ => circuit F128 R) gateWeight
+      bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr)
+      (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) Satisfies x w).Ω →
+      Digest → Blake2sComp (Option ByteArray))
+    (hmatch : (keySwitchKeyAttemptChk (chk := PublicCheck.exact keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g data R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (pub cx.stmt) e) (fun _ => circuit F128 R) gateWeight
+      bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr)
+      (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) Satisfies x w).Matches prover grp) :
+    EventClose
+      ((keySwitchKeyAttemptChk (chk := PublicCheck.exact keySwitchS) slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g data R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (pub cx.stmt) e) (fun _ => circuit F128 R) gateWeight
+        bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr)
+        (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) Satisfies x w).bytesLaw pre prover post)
+      (keySwitchKeyProfileSimGameChk (chk := PublicCheck.exact keySwitchS) slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g data R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (pub cx.stmt) e) (fun _ => circuit F128 R) gateWeight
+        bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head) (capHdr hdr)
+        (capHdrO hdrO₁) (capHdrO hdrO₂) (capFrame frame) x 1 pre (encodedPost grp post))
+      (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) :=
+  keySwitchKey_publication_exact_lanePads_finite_security_of_relation slackBits fq2 g data _
+    gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame hR
+    (keySwitchKeyRelationFacts_of_holds pub hplain (Spec.checkRelation_eq_ok.mp hR).2 hholds) hw
+    hpre hpost hQ₁ hQ₃ grp prover hmatch
 
 end Fixed
 

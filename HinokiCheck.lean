@@ -61,7 +61,8 @@ def main (args : List String) : IO UInt32 := do
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)
-    | _ => throw (IO.userError "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR | relation --key DIR")
+    | _ => throw (IO.userError
+        "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR | relation --key DIR")
   let t ← loadKey key
   let result ← match run with
     | some path => do pure (checkCapture t (← loadRun path))

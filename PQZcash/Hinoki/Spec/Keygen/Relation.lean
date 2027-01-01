@@ -592,14 +592,18 @@ def limbCount (R : Relation) : Nat :=
 def productCount (R : Relation) : Nat :=
   R.gates.toList.countP fun g => g.product.isSome
 
+/-- The products in runs of one degree, in the order of the section. Each run is one group of
+the field sumcheck (`PallasRun.readGates`). -/
+def runs (R : Relation) : List (List Product) :=
+  R.products.toList.splitBy fun a b => a.factors.size == b.factors.size
+
 /-- The degree and the number of rows of each group of the field sumcheck, as
 `PallasRun.readGates` and `PallasRun.readExtra` form them: one group for each run of products
 of one degree, the bit products as further rows of the first group, one row for each run of
 bit products with one right operand, and one group of degree 3 with 64 rows per selection row
 for each selection. -/
 def groupRows (R : Relation) : List (Nat × Nat) :=
-  let runs := (R.products.toList.map (·.factors.size)).splitBy (· == ·)
-  let groups := runs.map fun run => (run.headD 0, run.length)
+  let groups := R.runs.map fun run => ((run.head?.map (·.factors.size)).getD 0, run.length)
   let extra := ((R.bitProducts.toList.map (·.right)).splitBy (· == ·)).length
   let groups := match groups with
     | [] => []

@@ -2,7 +2,8 @@ module
 
 public import PQZcash.Hinoki.ZK.ReleaseInstances
 public import PQZcash.Hinoki.ZK.RustBasis
-public import PQZcash.Hinoki.ZK.RelationModel
+public import PQZcash.Hinoki.ZK.RelationGate
+public import PQZcash.Hinoki.ZK.RelationBinary
 
 @[expose] public section
 
@@ -21,12 +22,45 @@ profile of the key, and for the basis of the Rust (`RustBasis.dualBasis`).
 * `keySwitchKeyCircuitFacts_of_relation`, `joinSplit2CircuitFacts_of_relation`: the full record
   from the test and the two facts.
 
+* `RelationModel.Holds R pub b`: the equations, the gates and the bindings of `R` hold on the
+  Boolean bits `b` with the public cells `pub`.
+* `keySwitchKeyRelationFacts_of_holds`: for a relation with no bit product and no selection,
+  the two facts from `Holds` on the bits of every satisfying witness, for the gate
+  `RelationModel.gate` (`gateSum_gateOf`, `circuit_holds`).
+* `RelationModel.gateWeight`, `RelationModel.gridBits`: the gate weights and the bits of a
+  packed grid, the other parameters of the profile bounds that this development fixes.
+
 ## What is not shown
 
-`hcirc` and `hrel` are proved for no relation here, so the full records are still proved for no
-circuit of Hinoki. The gate `gate` stays a parameter with the hypothesis `hrel`. The test is a
-hypothesis on a record `R`; that `R` is the relation of a key is not part of these statements.
+`Holds` is proved for no relation and no witness, so the full records are still proved for no
+circuit of Hinoki. For the JS2 key, whose relation has bit products and selections, the gate
+stays a parameter with the hypothesis `hrel`. The test is a hypothesis on a record `R`; that `R`
+is the relation of a key is not part of these statements. The weights of the cell bindings
+(`bindWeight`) stay a parameter: the Rust expands them from a seed of the transcript, and the
+model takes them as a function of the log.
 -/
+
+namespace PQZcash.Hinoki.ZK.RelationModel
+
+open PQZcash.Fields CompElliptic.Fields.Pasta Recovery Checks
+open PQZcash.Hinoki.Spec (Relation)
+
+/-- The relation holds on the Boolean bits `b` with the public cells `pub`: every Pallas
+equation has value zero on the integers that the model reads for the slots (`slotVal` of the
+limbs of `R`), and every gate and binding holds. The bit products and the selections of the
+optional section and the word additions are not part of it. -/
+def Holds (R : Relation) (pub : ℕ → PallasBaseField) (b : ℕ → Bool) : Prop :=
+  PallasHolds R pub (fun s => (slotVal 20 b (limbs R) s : PallasBaseField)) ∧ BinaryHolds R b
+
+/-- The weight of gate `g` at the gate point: the equality weight of the index `g`, first
+coordinate on the lowest bit (`BinarySumcheck.equality`). The index of a gate of a relation is
+its `index`, which is how `circuit` numbers the gates. -/
+def gateWeight (point : List F128) (g : ℕ) : F128 := Checks.eqAt point g
+
+/-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8` (`SeparatedBindings.bitAt`). -/
+def gridBits (grid : ByteArray) (a : ℕ) : Bool := Spec.SeparatedBindings.bitAt grid a == 1
+
+end PQZcash.Hinoki.ZK.RelationModel
 
 namespace PQZcash.Hinoki.ZK.Release
 open PQZcash.Oracle
@@ -81,6 +115,21 @@ theorem keySwitchKeyCircuitFacts_of_relation {Stmt Wit Hd : Type}
   hread _ := circuit_below_mono (circuit_below hwf) (by decide)
   hcirc x w hw _ _ := F.hcirc x w hw
   hrel := F.hrel
+
+/-- **The two facts of the key switch authorization record from the relation.** Let `R` have
+no bit product and no selection and pass the test at the key switch profile. If the equations,
+the gates and the bindings of `R` hold on the bits of every satisfying witness, with the public
+cells `pub` of its statement, then the two facts hold for the gate `RelationModel.gate` at
+those public cells. The hypothesis is proved for no relation. -/
+theorem keySwitchKeyRelationFacts_of_holds {Stmt Wit Hd : Type}
+    {Satisfies : Stmt → Wit → Prop} {data : Stmt → Wit → ℕ → Bool} {R : Relation}
+    (pub : Stmt → ℕ → PallasBaseField) (hplain : R.plain = true)
+    (hwf : R.WF (Spec.profile .ks) (Spec.expectedDimensions .ks))
+    (h : ∀ x w, Satisfies x w → RelationModel.Holds R (pub x) (data x w)) :
+    KeySwitchKeyRelationFacts (Hd := Hd) Satisfies data R
+      (fun cx e => RelationModel.gate R (pub cx.stmt) e) where
+  hcirc x w hw := circuit_holds hwf (show 357139 < 2 ^ 20 by norm_num) (h x w hw).2
+  hrel cx w hw e := gateSum_gateOf hplain hwf (h cx.stmt w hw).1 (eqWeight e)
 
 /-- What the JS2 record still assumes of a relation record `R` once the dimension facts are
 proved, as `KeySwitchKeyRelationFacts` with the JS2 numerals. Proved for no relation. -/

@@ -604,18 +604,23 @@ assert_axioms
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_level₀_finite_security_of_facts
 -- The compiled relation as data (`Spec/Keygen/Relation.lean`, `ZK/RelationModel.lean`,
--- `ZK/RelationFacts.lean`, `Internal/ComposedRelation.lean`). `Spec.parse` reads the sections of
--- a key into a record, and `Relation.wf` is an executable test of its bounds and dimensions.
--- Both are TRUSTED EXECUTABLE SPECIFICATION, read by the checker (`hinoki-check relation`): no
--- theorem relates `parse` to `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`.
--- `checkRelation_eq_ok` only unfolds the check. `toy_wf` evaluates the test on a hand-made
--- relation, by `decide +kernel`. The `RelationModel` entries define the limbs and the binary
--- circuit of a record and prove the seven dimension hypotheses of the circuit records from the
--- test; `…CircuitFacts_of_relation` fill the records at the basis of the Rust, leaving `hcirc`
--- and `hrel` (`…RelationFacts`), which are PROVED FOR NO RELATION. The `_of_relation` bounds
--- take `Spec.checkRelation c s e = .ok R` as a hypothesis; it is proved for the sections of no
--- key.
+-- `ZK/RelationGate.lean`, `ZK/RelationBinary.lean`, `ZK/RelationFacts.lean`,
+-- `Internal/ComposedRelation.lean`). `Spec.parse` reads the sections of a key into a record, and
+-- `Relation.wf` is an executable test of its bounds and dimensions. Both are TRUSTED EXECUTABLE
+-- SPECIFICATION, read by the checker (`hinoki-check relation`): no theorem relates `parse` to
+-- `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`. `checkRelation_eq_ok` only unfolds
+-- the check. `toy_wf` evaluates the test on a hand-made relation, by `decide +kernel`.
+-- The `RelationModel` entries are proof-side: they define the limbs, the binary circuit and the
+-- batched Pallas gate of a record, and prove the seven dimension hypotheses of the circuit
+-- records from the test. `gateSum_gateOf` and `circuit_holds` prove `hrel` and `hcirc` from
+-- `PallasHolds` and `BinaryHolds`, statements about the record on given bits;
+-- `keySwitchKeyRelationFacts_of_holds` combines them for a record with no optional section.
+-- `RelationModel.Holds` is PROVED FOR NO RELATION AND NO WITNESS: nothing derives it from
+-- `Spec.Satisfies`. `…CircuitFacts_of_relation` fill the records at the basis of the Rust. The
+-- `_of_relation` and `_of_holds` bounds take `Spec.checkRelation c s e = .ok R` as a
+-- hypothesis; it is proved for the sections of no key.
 assert_computable PQZcash.Hinoki.Spec.parse
+assert_computable PQZcash.Hinoki.Spec.Relation.runs
 assert_computable PQZcash.Hinoki.Spec.Relation.dimensions
 assert_computable PQZcash.Hinoki.Spec.Relation.wf
 assert_computable PQZcash.Hinoki.Spec.Relation.plain
@@ -632,8 +637,22 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_address
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_length
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_below
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_wellFormed
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.equationVal
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.PallasHolds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.eqWeight
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gate
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateSum_gateOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.GateHolds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.BindingHolds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.BinaryHolds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_holds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.Holds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateWeight
+assert_computable PQZcash.Hinoki.ZK.RelationModel.gridBits
 assert_axioms PQZcash.Hinoki.ZK.Release.KeySwitchKeyRelationFacts
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKeyCircuitFacts_of_relation
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKeyRelationFacts_of_holds
 assert_axioms PQZcash.Hinoki.ZK.Release.JoinSplit2RelationFacts
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2CircuitFacts_of_relation
 assert_axioms
@@ -642,6 +661,10 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_relation
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security_of_relation
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_holds
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_holds
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position
