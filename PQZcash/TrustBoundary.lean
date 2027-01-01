@@ -7632,7 +7632,9 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
 -- `+choice`: `openingUnit` has it from `openingEntries` and `plainOpeningEntries`, and passes
 -- it to `chains`, `render` and `shape`. The seven in `Layout` are functions of text: the core
 -- `String.splitOn`, `String.toNat?`, `String.toList` and `String.fromUTF8?` depend on
--- `Classical.choice` in this toolchain.
+-- `Classical.choice` in this toolchain. The domain labels are compared as strings
+-- (`Layout.labelDifferences`), and `label_witnessBinding`, `label_fp64Reduction` say that two
+-- labels of `Context.label` are the constants of the trace specification.
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Tok
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Mode
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Item
@@ -7665,6 +7667,8 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.chainItems
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastItems
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.chainItems_tok
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.lastItems_tok
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.label_witnessBinding
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.label_fp64Reduction
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelOf
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.chains
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelName
@@ -7729,3 +7733,4 @@ assert_computable PQZcash.Hinoki.TraceRefinement.Layout.tagged
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameEvents
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameBytes
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.report +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.labelDifferences +choice

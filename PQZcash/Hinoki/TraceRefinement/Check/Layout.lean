@@ -19,7 +19,8 @@ theorem says that `align` finds the least weight.
 The comparison is of kinds and lengths in order, with two exceptions that read bytes. A token
 for the first root is matched only to an absorbed string with the bytes of the root, and a
 token for the context of a chain only to one with the bytes of that context (`tagged`). No
-other byte is read, so agreement is not equality of transcripts. A place accepts every list
+other byte of an event is read, so agreement is not equality of transcripts. The domain
+labels are strings, and `labelDifferences` compares them exactly. A place accepts every list
 of absorbed strings: what falls in a place is not compared at all, neither its lengths nor its
 order, and the model may have no way to compute it.
 
@@ -655,6 +656,30 @@ def report (text : String) (input : ByteArray) : Except String (Array String) :=
     stretches={total.stretches} labels_differ={labels} first_difference={firstText} \
     optional={total.optional.1}/{total.optional.2} replay={replay} \
     replay_bytes={replayBytes} verifier={verifier} verifier_bytes={verifierBytes}"
+  return out
+
+/-- **The domain labels of a run that are not those of a shape.** The label of each chain of
+the shape is compared with the start-domain event of the transcript of the prover in the same
+place, the label of the first chain with that of the replay inside the last, and the labels of
+the chains after the first with those of the verifier. Each line names one pair that differs;
+the list is empty when every label of the run is the label that the model has for that chain.
+A label is compared as a string, so this is an equality and not a comparison of lengths. -/
+def labelDifferences (text : String) (input : ByteArray) : Except String (Array String) := do
+  let shape ← parseShape text
+  let run ← runChains input
+  let c := shape.chains.size
+  if run.size < c then throw s!"the run has {run.size} transcripts and the shape {c}"
+  let mut out : Array String := #[]
+  for k in [:run.size] do
+    -- Transcript `k` of the run is chain `k` of the prover, the replay of chain 1, or chain
+    -- `k - c` of the verifier, which has no witness binding of its own before the opening.
+    let j := if k < c then k else if k == c then 0 else k - c
+    if j < c then
+      let mc := shape.chains[j]!
+      let rc := run[k]!
+      if mc.label != rc.label then
+        out := out.push s!"transcript {k + 1} at event {rc.start}: model \"{mc.label}\", \
+          run \"{rc.label}\""
   return out
 
 end Layout

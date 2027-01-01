@@ -4,6 +4,7 @@ public import PQZcash.Hinoki.ZK.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
+public import PQZcash.Hinoki.Spec.Prover.TranscriptReplay
 
 @[expose] public section
 
@@ -362,6 +363,22 @@ theorem lastItems_tok (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ 
   simp only [lastItems, WorkChainLayout.tail₃E, List.map_append, List.map_cons, List.map_map,
     Function.comp_def, headerItems_tok, items_tok, trace₁_entries, trace₂_entries,
     trace₃_entries, List.append_assoc, List.cons_append]
+
+/-- **The label of the witness binding is the domain with which the trace checker replays a
+capture** (`Spec.TranscriptReplay.bindingDomain`). The checker accepts a bundle only if the
+start-domain event of the binding has that string, so this ties the label of the model to the
+captures that the checker accepts. -/
+theorem label_witnessBinding :
+    Context.witnessBinding.label = some PQZcash.Hinoki.Spec.TranscriptReplay.bindingDomain := rfl
+
+/-- **The label of the reduction chain is the domain with which the trace checker replays a
+capture** (`Spec.TranscriptReplay.bitzReductionDomain`). The specification has no named
+constant for the circuit chain, the ring switch and the opening; `hinoki-check layout`
+compares all five labels with the start-domain events of a run
+(`TraceRefinement.Layout.labelDifferences`). -/
+theorem label_fp64Reduction :
+    Context.fp64Reduction.label =
+      some PQZcash.Hinoki.Spec.TranscriptReplay.bitzReductionDomain := rfl
 
 /-- The label of a context as text, and a marker for a context without a label. -/
 def labelOf (k : Context) : String := k.label.getD "(no label)"

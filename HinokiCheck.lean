@@ -46,8 +46,10 @@ private def loadRun (dir : System.FilePath) : IO Run := do
 
 /-- Compares the events of a run with a shape file of the zero-knowledge model
 (`Layout.report`) and prints the report. The key only names the circuit, which must be that of
-the shape. It fails on a file that it cannot read, never on a difference: the model is known
-to differ from the Rust transcript, and this mode is not a check of the capture. -/
+the shape. It fails on a file that it cannot read and on a domain label of the run that is
+not the label of the model for that chain (`Layout.labelDifferences`), never on a difference
+of kinds and lengths: the model is known to differ from the Rust transcript there, and this
+mode is not a check of the capture. -/
 private def layout (keyDir runDir shape : System.FilePath) : IO UInt32 := do
   let domain ← IO.FS.readBinFile (keyDir / "key" / "domain")
   let name := if domain == (profile .ks).domain.toUTF8 then "ks"
@@ -62,7 +64,14 @@ private def layout (keyDir runDir shape : System.FilePath) : IO UInt32 := do
     return 1
   | .ok lines =>
     lines.forM IO.println
-    return 0
+    match Layout.labelDifferences text (← IO.FS.readBinFile (runDir / "run" / "events")) with
+    | .error msg =>
+      IO.eprintln s!"layout: {msg}"
+      return 1
+    | .ok #[] => return 0
+    | .ok bad =>
+      bad.forM fun line => IO.eprintln s!"layout: label differs, {line}"
+      return 1
 
 /-- Checks that a key bundle is the preprocessed pinned key: `checkKey`, which is
 `Preprocesses` for its sections and expansion (`Internal.key_iff`) and so compares the digest
