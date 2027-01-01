@@ -123,7 +123,7 @@ theorem keySwitchKeyCircuitFacts_of_relation {Stmt Wit Hd : Type}
   hlen _ := limbs_length hwf
   hlimb _ := limbs_address hwf
   hshape _ := circuit_wellFormed hwf
-  hread _ := circuit_below_mono (circuit_below hwf) (by decide)
+  hread _ := circuit_below_mono (circuit_below hwf) (show 357139 ≤ 357248 by norm_num)
   hcirc x w hw _ _ := F.hcirc x w hw
   hrel := F.hrel
 
@@ -180,7 +180,7 @@ theorem joinSplit2CircuitFacts_of_relation {Stmt Wit Hd : Type}
   hlen _ := limbs_length hwf
   hlimb _ := limbs_address hwf
   hshape _ := circuit_wellFormed hwf
-  hread _ := circuit_below_mono (circuit_below hwf) (by decide)
+  hread _ := circuit_below_mono (circuit_below hwf) (show 3792238 ≤ 3792256 by norm_num)
   hcirc x w hw _ _ := F.hcirc x w hw
   hrel := F.hrel
 
