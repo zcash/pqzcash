@@ -696,6 +696,7 @@ def wf (p : Profile) (d : Dimensions) (R : Relation) : Bool :=
 nothing of what the relation means, and nothing of the sections it was read from. -/
 def WF (p : Profile) (d : Dimensions) (R : Relation) : Prop := R.wf p d = true
 
+/-- `WF` is decided by running the test. -/
 instance (p : Profile) (d : Dimensions) (R : Relation) : Decidable (R.WF p d) :=
   inferInstanceAs (Decidable (_ = true))
 
