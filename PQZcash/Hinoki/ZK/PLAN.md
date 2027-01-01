@@ -12,8 +12,11 @@ open. The section [What is not proved](#what-is-not-proved) lists every gap in o
 
 [PR #100](https://github.com/zcash/pqzcash/pull/100) (`fv-hinoki-zk`) builds on
 [the checker in #140](https://github.com/zcash/pqzcash/pull/140) (`hinoki-refinement`).
-The [Rust recorder](https://github.com/zakura-core/common/pull/1483) at `808eeca8`
-builds on common `2b8f971e` and uses [fixed pad placement](https://github.com/zakura-core/common/pull/1431) at `a71b2fe4`.
+The [Rust recorder](https://github.com/zakura-core/common/pull/1483) is merged and pinned at
+common `2aba31a01`; it uses [fixed pad placement](https://github.com/zakura-core/common/pull/1431).
+The citations of Rust lines in this library are at `2b8f971e4` unless they name another
+revision. At `2aba31a01` the recorder writes the same bytes as the adapter `808eeca8` that the
+measurements in the notes used (a replay, not a theorem).
 
 ## Start with one publication
 

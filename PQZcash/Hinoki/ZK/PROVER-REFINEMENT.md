@@ -24,9 +24,10 @@ for a concrete capture and the Lean commands for inspecting the general theorem.
 
 ## Pinned implementation and model geometry
 
-The recorder is pinned to `808eeca874878f5a15bbb1251e87ca630f46d8e0` on
-[common #1483](https://github.com/zakura-core/common/pull/1483), based on
-common `2b8f971e48f7c82174385730eaa97d90dfd28b1a`, which includes [common #1431](https://github.com/zakura-core/common/pull/1431).
+The recorder is pinned to common `2aba31a0152b9aeb9e721b1a022e8d96809de8d1`, which includes
+the recorder of [common #1483](https://github.com/zakura-core/common/pull/1483) and
+[common #1431](https://github.com/zakura-core/common/pull/1431). The pin is the constant
+`COMMON_REV` of `scripts/check_hinoki_traces.py`.
 Both profiles use fixed placement. A change to the pin requires checking the
 transcript labels, wire format, key identity and measured geometry again.
 

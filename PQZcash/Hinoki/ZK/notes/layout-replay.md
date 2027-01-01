@@ -158,7 +158,7 @@ does not call it.
 ## Results
 
 The captures are proofs of the synthetic case 1 on tape 1, recorded at adapter `808eeca87`
-of the Rust repository. The prover's part of the recording has 1972 events for KS and 2300
+of the Rust repository; the recorder at the later pin `2aba31a01` writes the same bytes. The prover's part of the recording has 1972 events for KS and 2300
 for JS2. Event numbers count every frame of `run/events` from zero.
 
 | Chain | KS `pinned` | KS `first-upper` | JS2 `pinned` | JS2 `first-upper` |
