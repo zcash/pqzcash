@@ -372,6 +372,16 @@ exhaustion bounds in the table above are at these geometries.
   transcript has to be reworked first. Satisfiability of `Matches` is not shown either: no
   theorem exhibits a byte prover and grouping for which it holds, alone or jointly with the
   circuit record and `Satisfies x w`.
+* **The order of message and nonce search.** The library has removed this one difference,
+  below the profiles only. The proofs of work are proved for any rounds at which the prover
+  sends its message (`due`) and any strings that the transcript absorbs at the first round of
+  a step (a framer). Every endpoint above is the instance at the gates, where the message
+  follows the search. In the order of the Rust (`firstAt`, `L.atFirst`) the library has the
+  interactive statement with searches, its Fiat–Shamir bound and the endpoint of the table
+  model (`Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security`), all
+  success-only. The Pallas, key, Rust-decoder, profile, release and composed endpoints and
+  the completeness bounds are not restated in that order, so `Matches` stays false for them
+  on this count too. [Note](notes/message-before-search.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production

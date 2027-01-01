@@ -47,6 +47,11 @@ The [relation note](relation-ast.md) describes the compiled relation of a key as
 record, which hypotheses of the circuit records are proved from it for JS2 and KS, and the
 statements that are still to be proved before a circuit record holds for a key.
 
+The [note on the message before the search](message-before-search.md) describes the two
+parameters of the proofs of work, the framer and the due rounds, says which statements hold in
+the order of the Rust and which endpoints are still stated in the model's order, and lists
+the other differences that keep `Matches` false.
+
 ## How to read the earlier work
 
 The [simulator tutorial](../simulator.typ) motivates the two calls to the opening
