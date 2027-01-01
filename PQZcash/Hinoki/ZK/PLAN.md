@@ -190,8 +190,9 @@ witness to bytes are parameters that nothing ties to the Rust prover. And `Match
 So the KS statement still applies to no Hinoki key. What changed is that its circuit
 hypotheses are now statements about named data of the key, not about parameters. At JS2 the
 dimension facts are proved the same way, `hcirc` follows from `BinaryHolds`
-(`joinSplit2_hcirc_of_binaryHolds`, not yet combined into a bound), and `hrel` stays a
-hypothesis
+(`joinSplit2_hcirc_of_binaryHolds`), and `hrel` follows from the equations with the bit
+products and the selection, for the gate `gateExtra` that has their rows
+(`joinSplit2RelationFacts_of_holdsExtra`). Neither is combined into a bound yet
 ([the relation note](notes/relation-ast.md)).
 
 [ReleaseInstances](ReleaseInstances.lean) discharges the hypotheses on the header and the
@@ -386,10 +387,13 @@ exhaustion bounds in the table above are at these geometries.
   (`holds_of_satisfies`; the gates and bindings for every record, so also at JS2,
   `binaryHolds_of_satisfies`). These stay hypotheses: that `Spec.checkRelation` returns the
   record for the sections of the key, which the compiled checker evaluates on a capture and
-  no theorem proves; `R.plain = true` at KS, evaluated by the same run; and at JS2 the fact
-  `hrel`, whose gate is not defined for a relation with bit products and selections (the
-  equations with those terms, `PallasHoldsExtra`, do follow from `Spec.Satisfies` for every
-  record, `pallasHoldsExtra_of_parse`; no gate and no bound uses them). The
+  no theorem proves; `R.plain = true` at KS, evaluated by the same run. At JS2 both facts
+  now follow too, for the gate `gateExtra`, which has the rows of the bit products and of
+  the selection: the equations with those terms (`PallasHoldsExtra`) follow from
+  `Spec.Satisfies` for every record (`pallasHoldsExtra_of_parse`), the gate sum `hrel`
+  follows from them and the test of the record (`gateSum_gateExtra`), and
+  `joinSplit2RelationFacts_of_holdsExtra` gives the record. No JS2 bound is stated with this
+  gate yet, so in the JS2 bounds the record is still a hypothesis. The
   maps `inst`, `inputs`, `grid`, `values` from a statement and a witness to bytes are
   parameters: that the grid and the instance which the Rust prover builds satisfy
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
@@ -400,8 +404,10 @@ exhaustion bounds in the table above are at these geometries.
   `slot` of each product, by which the circuit of the model is numbered; `stop`, the header
   and the region bounds; the word additions and the binary inputs. It also does not say that
   the slots of the optional section are 0 or 1, or that the entries of a selection row are
-  the subset monomials of its index bits, which the tables of the prover assume
-  ([the relation note](notes/relation-ast.md), §6).
+  the subset monomials of its index bits. The gate sum needs neither; the tables that the
+  Rust prover builds for those rows assume both, and that they are the tables of `gateExtra`
+  is an open proposition (`ExtraTablesFromSpec`), with three executable tests of the record
+  as its evidence on the pinned key ([the relation note](notes/relation-ast.md), §6).
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

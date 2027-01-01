@@ -122,9 +122,25 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   check: both accept one KS run. At JS2 the binary half accepts one run, and so does
   `Relation.evalFieldExtra`, the evaluator of the equations with the bit products and the
   selection. It decides `PallasHoldsExtra`, which follows from `Spec.Satisfies`
-  (`pallasHoldsExtra_of_parse`); the gate of the model has no row for those terms, so `hrel`
-  at JS2 is still a hypothesis
+  (`pallasHoldsExtra_of_parse`). The gate `gateExtra` of the model has the rows of those
+  terms, and `hrel` at JS2 follows for it (`gateSum_gateExtra`,
+  `joinSplit2RelationFacts_of_holdsExtra`); no JS2 bound is stated with that gate yet
   ([the relation note](notes/relation-ast.md), §6, "The optional section").
+* **The tables of the optional rows (JS2), open.** The prover of the model computes its
+  round polynomials from `Gate.table` of `gateExtra`, whose rows for the bit products and
+  the selection are the linear forms of the terminal claim: every entry of a side of a
+  selection row enters. The Rust prover builds its tables for these rows from fewer slots
+  (`weighted_bit_sum`, and entry 0 and the single-bit entries of a side in
+  `lookup_selection.rs`), and so does the specification (`PallasRun.readExtra`,
+  `subsetBits`). That the two tables are equal on an honest witness is not needed for the
+  zero-knowledge bound of the model. It is part of byte equality with the Rust prover
+  (`Matches`). It is stated as the proposition `RelationModel.ExtraTablesFromSpec`, not
+  proved and used by nothing. It needs `PallasHoldsExtra` and three conditions on the
+  record, each an executable test that `hinoki-check relation` evaluates to `true` on the
+  pinned JS2 key: `Relation.extraBits` (the slots are single bits), `Relation.subsetsOk`
+  (each multi-bit entry is defined by a bit product of two smaller entries) and
+  `Relation.unitOk` (entry 0 is fixed to one). Only the first has a theorem
+  (`extraBits_le_one`).
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
   remain open. The pinned production recipes run a single attempt. They reject

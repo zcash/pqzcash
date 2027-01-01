@@ -89,7 +89,12 @@ run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/examples/hin
 with Python 3.11 or newer. Add `--fresh` to randomize the alternate case and tape.
 `.lake/build/bin/hinoki-check relation --key "$d/js2"` reads the relation of a key into the
 record of [Relation.lean](../Spec/Keygen/Relation.lean) and tests its bounds and dimensions
-(`Spec.checkRelation`). The script runs it on the key bundle of each circuit, in its pinned
+(`Spec.checkRelation`). It then lists the groups of rows of the gate of the model
+([RelationGateRows](../Spec/Keygen/RelationGateRows.lean)) and rejects if their degrees,
+numbers of rows and rounds are not those of the record and of the profile, or if there are
+bit products and no first group of degree 2 (`bitRowsOk`). It also prints three tests of the
+slots of the optional section (`extraBits`, `subsetsOk`, `unitOk`) and does not reject on
+them; no theorem uses them yet. The script runs it on the key bundle of each circuit, in its pinned
 run and not again with `--fresh`, and fails if it rejects. It is a separate check by a trusted
 reader: `hinoki-check bundle` does not call it, so acceptance of a bundle by the checker does
 not depend on it, and no theorem ties its result to `Preprocesses` or to the key digest.
@@ -99,8 +104,10 @@ the satisfaction check of the specification on the same run, and accepts when bo
 The evaluator is proved to decide `RelationModel.Holds`, which leaves out the bit products
 and the selection of JS2. For JS2 the equations are evaluated with those terms by
 `Relation.evalFieldExtra`, which is proved to decide `RelationModel.PallasHoldsExtra` and to
-accept what the field check of the specification accepts; the gate of the model has no row
-for those terms, so no bound uses it. The script calls the mode on the pinned run of each
+accept what the field check of the specification accepts; the gate `gateExtra` of the model
+has the rows of those terms and its gate sum follows from `PallasHoldsExtra`
+([RelationGateExtra](../ZK/RelationGateExtra.lean)), but no bound is stated with that gate
+yet. The script calls the mode on the pinned run of each
 circuit, and not again with `--fresh`. The modes `relation` and `holds` first check that the
 bundle is the pinned key (`checkKey`), and `holds` that the run names its digest;
 `--unpinned` skips both, for runs on altered sections, and then the last line of the output
