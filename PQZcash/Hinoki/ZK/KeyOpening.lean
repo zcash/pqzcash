@@ -73,6 +73,10 @@ blocks are lane-pad blocks.
 `KeyOpening.recovery15` is the designed `recoveryS` with `recoveryData`, unchanged; every word
 of its message is occupied.
 
+A sixth production key with 8 lanes at level 1, the Orchard key switch, has its opening in
+`KeySwitchOrchard/Opening.lean`, with the same member `10, 14, 88` of the family; the files of
+`KeySwitchOrchard/` state at it what the files after this one state at the openings above.
+
 **The keys in "How Hinoki Works".** IronwoodJoinSplit with two and with five inputs are the signed
 Recovery 2×2 and 5×5 keys of the key table of "How Hinoki Works" (`crates/hinoki/docs/writeup.typ`
 of zakura-core/common, at `133038b9`): 30916 and 69332 data words, 266 and 566 final words, and

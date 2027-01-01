@@ -18,6 +18,9 @@ This includes publishing instead of rejecting. The cost is at most the mass of
 those paths, paid once. The proof neither retries nor conditions on success.
 Applying it to Rust still requires the joint law on successful paths,
 including the oracle effects. A checked capture alone cannot supply that law.
+
+The comparison is stated here at IronwoodJoinSplit with two inputs and at the key switch
+authorization. `KeySwitchOrchard/Release.lean` states it at the Orchard key switch.
 -/
 
 namespace PQZcash.Hinoki.ZK.Release

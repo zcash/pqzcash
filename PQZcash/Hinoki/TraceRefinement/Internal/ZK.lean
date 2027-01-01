@@ -15,6 +15,7 @@ occupied-prefix geometry used by `KeyOpening`. Both measured schedules use the v
 families and work widths as the conditional security proofs. For the three Recovery keys with no
 trace capture, `orchard_geometry`, `sapling_geometry` and `js5_geometry` evaluate the same policy
 at the data words of the key probe and obtain the geometries of `KeyOpening`.
+`ZKKeySwitchOrchard.lean` does the same for the Orchard key switch, which has no capture either.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal

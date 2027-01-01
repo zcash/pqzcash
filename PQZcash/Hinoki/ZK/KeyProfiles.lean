@@ -34,7 +34,8 @@ So `pallas_tableFacts_of_data` and the endpoints with `pallas_` in their names a
 of all five keys; `KeyProfilesRom.lean` states them at each profile.
 
 The five profiles, their pad addresses and their facts are written out in full, one per key, and
-maintained by hand.
+maintained by hand. The profile of a sixth key, the Orchard key switch, measured at common
+`a71b2fe4`, is in `KeySwitchOrchard/Profile.lean` with the same facts.
 
 "How Hinoki Works" (`crates/hinoki/docs/writeup.typ` of zakura-core/common#1420, at `133038b9`)
 calls IronwoodJoinSplit with two and with five inputs the signed Recovery 2×2 and 5×5 keys, and its

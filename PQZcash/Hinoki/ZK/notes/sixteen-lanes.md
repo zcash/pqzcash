@@ -1,7 +1,7 @@
 # The keys with 16 lanes at level 1
 
 Three production keys fold four variables at the second BEEP level, so both levels have 16 lanes:
-the Bonsai payment 2×2, the Bonsai payment 5×5 and the key switch validity. The five modeled
+the Bonsai payment 2×2, the Bonsai payment 5×5 and the key switch validity. The six modeled
 profiles have 8 lanes at level 1. This note answers two questions about the three keys. Do the pads
 hide the closed columns of the first Merkle tree when its leaves have no salts? Is joint hiding of
 all disclosed values proved with the fixed placement and no runtime check?
@@ -74,10 +74,14 @@ level 1 is salted.
 
 Two side findings:
 
-* `KeySwitchOrchardKey` is a production key **outside the five modeled profiles**. It has 8 lanes at
-  level 1, 125,201 data words, 1,003 occupied blocks of 128, 37 / 28 queries, DEEP counts 3,3,3,3 /
-  3,3,3, 2,819 pads, 1,851 disclosed values, 915 block-pad blocks and no temporary products
-  [MEASURED].
+* `KeySwitchOrchardKey` is a production key that was **outside the five profiles modeled when this
+  probe ran**. It has 8 lanes at level 1, 125,201 data words, 1,003 occupied blocks of 128, 37 / 28
+  queries, DEEP counts 3,3,3,3 / 3,3,3, 2,819 pads, 1,851 disclosed values, 915 block-pad blocks and
+  no temporary products [MEASURED]. It is now the sixth profile: `KeySwitchOrchard/` has its
+  opening, its profile and the chain of theorems of the Recovery keys, up to the bound in the
+  random-oracle model and the comparison of one publication [LIBRARY]. A second probe measured the
+  profile of its relation and the searches of one honest proof [MEASURED]. No condition fails at
+  it. There is no trace capture of this key.
 * The test `pinned_keys_place_every_pad_and_preserve_the_opening` in `fixed_mask.rs` uses 61,776 and
   100,352 words for the two payments, with 1,382 and 1,532 copied pads [READ]. The production keys at
   the same commit have 60,579 and 97,561 data words and 1,377 and 1,522 copied pads [MEASURED]. The

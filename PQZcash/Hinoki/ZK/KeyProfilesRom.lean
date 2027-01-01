@@ -34,6 +34,9 @@ Three statements are kept apart for the proof system. This file has the second a
 | SaplingRecovery | `1 / 2 ^ 149` | `(160 / 10 ^ 6) ^ c + 1 / 2 ^ 149` |
 | Key switch authorization | `1 / 2 ^ 152` | `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152` |
 
+A sixth key, the Orchard key switch, has the same two statements at its measured profile in
+`KeySwitchOrchard/ProfileRom.lean`: `1 / 2 ^ 149` and `(44 / 10 ^ 6) ^ c + 1 / 2 ^ 149`.
+
 The five keys are stated at their own openings of the zero-suffix layout with the fixed
 placement (`Geometry.joinSplit2` and its siblings, `KeyOpening.lean`), through the statements
 at these openings in `KeyOpeningRomPallas.lean` and `KeyOpeningInstance.lean`. Their hypothesis

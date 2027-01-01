@@ -4,7 +4,7 @@ The Lean model proves that an observer sees nearly the same distribution when
 the modeled prover uses a satisfying witness as when a simulator uses only the
 public input. The comparison covers one publication, including exhaustion of
 the prover's attempts, in a programmable classical random-oracle model (ROM).
-The theorems apply to five fixed profiles under explicit circuit and encoding
+The theorems apply to six fixed profiles under explicit circuit and encoding
 hypotheses. Transferring them to an execution of the pinned Rust prover remains
 open. The section [What is not proved](#what-is-not-proved) lists every gap in one place.
 [Profile theorems](KeyProfilesRom.lean) · [Trace premises](../TraceRefinement/STATUS.md) ·
@@ -39,6 +39,11 @@ terms 101 / 10⁶ and 2601 / 10⁴ bound how often the model's conservative test
 do not measure a leak. At KS the comparison against the game that checks exact coverage has
 the bound 2 / 10³⁰ + 2⁻¹⁵¹ instead, see [below](#the-public-check-is-a-parameter).
 
+A third instance is at the Orchard key switch, the production key `KeySwitchOrchardKey`:
+`keySwitchOrchard_release_finite_security` has the bound 44 / 10⁶ + 2⁻¹⁴⁸
+([release](KeySwitchOrchard/Release.lean)). It is stated for the pruned check only, with the
+same premises, and no capture of that key exists.
+
 JS2 has the same bound with the Pallas pads in the Rust's order,
 `joinSplit2_rust_release_finite_security` ([Rust order](ReleaseRustOrder.lean)). At KS the
 Rust order is the order of the draws (`keySwitchKey_rustOrder`). That these Lean orders are
@@ -72,7 +77,7 @@ In the third row the exact check does not improve the numerals, because the boun
 its failure is inherited from the pruned test. The last row assumes
 [ExactCoverageRare](Check/GoodProbAssembled.lean): for position patterns outside a set of
 probability at most pₛ, coverage fails or one of nine coins (`H0'`) is zero with probability
-at most η. **This statement is proved at KS and open, with small pₛ + η, at the other four
+at most η. **This statement is proved at KS and open, with small pₛ + η, at the other five
 profiles.**
 
 **KS without a charge for the positions.** The fixed placement at KS has no block-pad block:
@@ -97,8 +102,8 @@ still rejects on a zero among the coins of `H0` other than the four fold challen
 premise proved for no release. These are statements about the model, not about an execution
 of the Rust prover.
 
-JS2, JS5, OrchardRecovery and SaplingRecovery have block-pad blocks from block 88 on, and
-the argument does not apply. *Measured*: on the real prover at common `a71b2fe4`, exact
+JS2, JS5, OrchardRecovery, SaplingRecovery and the Orchard key switch have block-pad blocks
+from block 88 on, and the argument does not apply. *Measured*: on the real prover at common `a71b2fe4`, exact
 coverage was never observed to fail at JS2 or KS, and the known failing patterns of the
 conservative test are redundancies among sent values, not leaks. *Paper, not Lean*: at JS2
 coverage reduces to a conjecture on the first 88 final words. [Note](notes/exact-coverage.md)
@@ -162,7 +167,7 @@ without that hypothesis. Their other hypotheses remain.
    Merkle tree hashes columns without salts. Each attempt draws one seed for
    the second tree's salts. The fixed placement leaves enough randomness in
    closed first-tree columns to prove the leaf hypotheses used by
-   `joinSplit2_plain_rom_close` and its four siblings. The real game takes
+   `joinSplit2_plain_rom_close` and its five siblings. The real game takes
    the witness and the simulator has no witness argument.
    [Games](KeyPlainRom.lean) · [Per-key proofs](PlainColumnKeys.lean) · [ROM bound](KeyOpeningRomPlain.lean)
 
@@ -181,11 +186,18 @@ publishes no proof. Both results retain the hypotheses on the model inputs.
 | IronwoodJoinSplit 5×5 | 2⁻¹⁴⁹ | (30 / 10⁶)ᶜ + ε |
 | OrchardRecovery | 2⁻¹⁴⁹ | (115 / 10⁶)ᶜ + ε |
 | SaplingRecovery | 2⁻¹⁴⁹ | (160 / 10⁶)ᶜ + ε |
+| Orchard key switch (`KeySwitchOrchardKey`) | 2⁻¹⁴⁹ | (44 / 10⁶)ᶜ + ε |
 | Key switch authorization, 53 blocks | 2⁻¹⁵² | (2601 / 10⁴)ᶜ + ε |
 
 The exhaustion column is about the pruned check. For JS2 and KS the ε column also holds for
 any `PublicCheck` (`joinSplit2_profile_rom_chk_finite_security`,
 `keySwitchKey_profile_rom_chk_finite_security`).
+
+The row of the Orchard key switch is in its own directory, with the same chain of files as
+the other rows: [opening](KeySwitchOrchard/Opening.lean) ·
+[profile](KeySwitchOrchard/Profile.lean) · [profile statements](KeySwitchOrchard/ProfileRom.lean).
+Its variants for the Pallas pad order, for wider search caps and for another `PublicCheck`
+are not stated.
 
 For one key, read `joinSplit2_profile_rom_finite_security` alongside
 `joinSplit2_profile_exhaustion_prob_le`. The latter accounts for the public
@@ -197,7 +209,7 @@ wider search caps. [Recovery retry](KeyOpeningRomComplete.lean) ·
 
 ### Openings with 16 lanes at level 1
 
-Three production keys fold four variables at the second level and are **not** among the five
+Three production keys fold four variables at the second level and are **not** among the six
 profiles: the Bonsai payments 2×2 and 5×5 and the key switch validity. For them the library has
 the placement family for any number of lanes at level 1 ([FamilyL](LayoutSFamilyLanes.lean)), the
 room conditions, a lower bound on the rank of a closed first-tree column modulo the view, and a
@@ -246,16 +258,20 @@ IronwoodJoinSplit 5×5 also use the DKT26 schedule. A key probe at common
 active words in 294, 430 and 566 blocks, 33 / 26, 36 / 28 and 33 / 26 queries,
 DEEP counts 3,3,3,3 / 3,3,3 and 1,064, 1,262 and 1,336 disclosed words. Their
 18 work widths cap an attempt at 111,543,463, 111,871,159 and 113,575,113
-blocks. The ε and exhaustion bounds in the table above are at these
+blocks. The Orchard key switch was measured the same way: 125,201 active words
+in 1,003 blocks, 37 / 28 queries, the same DEEP counts, 1,851 disclosed words
+and a cap of 114,427,094 blocks
+([policy](../TraceRefinement/Internal/ZKKeySwitchOrchard.lean)). The ε and exhaustion bounds in the table above are at these
 geometries. [Key probe](notes/fixed-placement.md) ·
 [Grouped proof](KeyOpeningSwitch.lean) · [Accepted policy](../TraceRefinement/Internal/ZK.lean)
 
 ## What is not proved
 
 * **A small rejection term outside KS.** `ExactCoverageRare` with small pₛ + η is proved at
-  KS and open at JS2, JS5, OrchardRecovery and SaplingRecovery. So is `CoinFreeIndepPruned`,
+  KS and open at JS2, JS5, OrchardRecovery, SaplingRecovery and the Orchard key switch. So is
+  `CoinFreeIndepPruned`,
   which the sharper retry estimates assume.
-* **Circuit facts.** The circuit records, and the same hypotheses of the other three
+* **Circuit facts.** The circuit records, and the same hypotheses of the other four
   profiles, are proved for no Hinoki circuit. Table facts for all satisfying assignments and
   the correspondence between the compiler and the intended circuit are open.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
@@ -275,10 +291,13 @@ geometries. [Key probe](notes/fixed-placement.md) ·
   one reference attempt publishes nothing. At KS, against the exact check or the test of
   level 0, that is at most 2 / 10³⁰. At JS2 the proved bound is 101 / 10⁶; only a proof of
   `ExactCoverageRare` with small pₛ + η would make it small. Agreement remains a premise.
-* **Three profiles without a capture.** OrchardRecovery, SaplingRecovery and
-  IronwoodJoinSplit 5×5 rest on the key probe, and have no release or composed theorem of
-  their own.
-* **Keys outside the five profiles.** The Bonsai payments 2×2 and 5×5 and the key switch validity
+* **Four profiles without a capture.** OrchardRecovery, SaplingRecovery, IronwoodJoinSplit
+  5×5 and the Orchard key switch rest on the key probe. The first three have no release or
+  composed theorem of their own. The Orchard key switch has the release theorem of the model
+  games, with agreement as a premise, and no composed theorem. Its profile was measured on
+  one build and its searches on one honest proof; the order of its step sites was compared
+  with that proof for the searches only, by a script.
+* **Keys outside the six profiles.** The Bonsai payments 2×2 and 5×5 and the key switch validity
   have [conditions and bounds only](#openings-with-16-lanes-at-level-1): no game, ROM bound,
   release theorem, profile or capture. For the temporary products of the two payments the
   library has a [step list with layers](TemporaryProducts.lean), hiding given the check for it
@@ -286,8 +305,8 @@ geometries. [Key probe](notes/fixed-placement.md) ·
   [algebra of one level](TemporaryTable.lean). It has no replay, no claim chain and no prover
   model with layers, so the obligations, which include the final claim, are proved only for a
   degenerate model that sends zeros. That the list is the Rust's order is a reading of
-  `a71b2fe4` ([note](notes/temporary-products.md)). The production key `KeySwitchOrchardKey` is
-  not modeled at all.
+  `a71b2fe4` ([note](notes/temporary-products.md)). The six profiles are the keys that compile
+  with three folds at level 1 (8 lanes), by a reading of the key types at common `a71b2fe4`.
 * **Rust execution.** It is reached only through the trace checker, on captures of JS2 and
   KS, with a trusted recorder. In the opening the Rust rejects a zero only at the four
   first-level folds.
@@ -305,7 +324,7 @@ geometries. [Key probe](notes/fixed-placement.md) ·
 
 The original tutorial developed the ideal-prefix and two-call opening
 argument on an earlier Recovery geometry. The 2¹⁵-word, two-salted-tree
-theorem preserves that stage. The five profile statements use a fixed
+theorem preserves that stage. The six profile statements use a fixed
 placement without a public seed, a 3,072-word pad region, a zero suffix and
 an unsalted first tree. The tutorial and design notes explain how the
 construction evolved. [Tutorial](simulator.typ) · [Earlier Recovery theorem](RecoveryFinal.lean) · [Design notes](notes/README.md)

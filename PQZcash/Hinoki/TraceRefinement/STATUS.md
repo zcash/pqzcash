@@ -57,6 +57,21 @@ The real and simulated games use 1,009 disclosures, including the two pins.
 The three stages use 35, 66 and 119 squeezes. The 18 work widths give an
 upper bound of 130,811,017 blocks at the full prefix budget.
 
+### Keys without a capture
+
+The recorder produces captures of JS2 and KS authorization only. Four other modeled
+profiles have none: OrchardRecovery, SaplingRecovery, IronwoodJoinSplit 5×5 and the
+Orchard key switch (`KeySwitchOrchardKey`). Nothing in this directory is checked on an
+execution of these keys, and no premise of the ledger below is proved or checked for them.
+[ZK](Internal/ZK.lean) and [ZKKeySwitchOrchard](Internal/ZKKeySwitchOrchard.lean) evaluate
+the Lean policy at data words that a key probe of common `a71b2fe4` measured, and compare
+the result with the literals of the model. These are equalities between Lean definitions.
+For the Orchard key switch a second probe printed the profile of the relation, with the key
+checked against its pinned digest by the Rust test that builds it, and the searches of one
+honest proof: 125,201 active words, 1,003 occupied blocks, 37 / 28 queries, 1,851 disclosed
+words, 395 compact and 44 circuit searches. The probe is a local patch that prints; no
+checker read its output, and it is not a capture.
+
 ## Premise ledger
 
 “Proved” means a general Lean statement. “Checked” means a concrete equation

@@ -64,6 +64,7 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
 | SaplingRecovery | 51,932 | 55,040 | 430 | 10, 14, 88 | 36 / 28 | 3,3,3,3 / 3,3,3 | 2,246 | 1,260 | `KeyOpening.saplingRecovery` |
 | IronwoodJoinSplit, N=5 | 69,332 | 72,448 | 566 | 10, 14, 88 | 33 / 26 | 3,3,3,3 / 3,3,3 | 2,382 | 1,334 | `KeyOpening.joinSplit5` |
 | key switch authorization | 3,692 | 6,784 | 53 | 10, 14, 53 | 54 / 32 | 3,3,3,3 / 2,2,2 | 1,624 | 1,193 | `KeyOpening.keySwitch` |
+| Orchard key switch (`KeySwitchOrchardKey`) | 125,201 | 128,384 | 1,003 | 10, 14, 88 | 37 / 28 | 3,3,3,3 / 3,3,3 | 2,819 | 1,849 | `KeyOpening.keySwitchOrchard` |
 
 * At the four Recovery keys `E` is upstream's `message_end` with 3,072 pads. The final words,
   queries, DEEP counts and disclosed values (`2 +` later disclosures) are those of common
@@ -74,6 +75,11 @@ section 3.0 measured OrchardRecovery, SaplingRecovery and JS5 again at common `a
 * All five profiles use the DKT26 schedules proved in `RecoveryPolicyBits.lean`
   (`policyBits_*`) and `Spec/Keygen/BeepPolicy.lean` (`policy_js2`, `policy_orchard_recovery`,
   `policy_sapling_recovery`, `policy_js5`, `policy_ks_auth`).
+* The row of the Orchard key switch was added later. A key probe of common `a71b2fe4` measured
+  it, as section 3.0 describes for the three keys there [read: measured]; its schedule is
+  `policy_key_switch_orchard` and `policyBits_keySwitchOrchard`, its opening
+  `KeySwitchOrchard/Opening.lean`, and it serves the data lengths 125,185–125,312
+  (`keySwitchOrchard_occupied`).
 * The occupancy theorems (`joinSplit2_occupied` and its siblings) give the data lengths each opening
   serves: 30,849–30,976, 34,433–34,560, 51,841–51,968, 69,249–69,376, and at the key switch every
   `3,585 ≤ a ≤ 3,712` (`keySwitch_occupied`).
