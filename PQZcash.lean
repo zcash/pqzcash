@@ -125,10 +125,12 @@ public import PQZcash.Hinoki.ZK.ReleaseRustOrder
 public import PQZcash.Hinoki.ZK.ReleaseInstances
 public import PQZcash.Hinoki.ZK.ReleaseRustBasis
 public import PQZcash.Hinoki.Spec.Keygen.Relation
+public import PQZcash.Hinoki.Spec.Keygen.RelationEval
 public import PQZcash.Hinoki.ZK.RelationModel
 public import PQZcash.Hinoki.ZK.RelationGate
 public import PQZcash.Hinoki.ZK.RelationBinary
 public import PQZcash.Hinoki.ZK.RelationFacts
+public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.GoodProbAssembled
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomComplete

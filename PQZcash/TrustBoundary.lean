@@ -9,6 +9,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Composed
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
+public import PQZcash.Hinoki.ZK.RelationEval
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -624,7 +625,8 @@ assert_axioms
 -- proof-side: the seven dimension hypotheses of the circuit records from the test,
 -- `gateSum_gateOf` and `circuit_holds` (`hrel` and `hcirc` from `PallasHolds` and
 -- `BinaryHolds`), `keySwitchKeyRelationFacts_of_holds` for a record with no optional section,
--- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` and `gridBits` are used by no theorem.
+-- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` is used by no theorem, and `gridBits`
+-- only by the evaluator theorems further down.
 -- `RelationModel.Holds` is PROVED FOR THE RELATION OF NO KEY AND FOR NO WITNESS OF THE
 -- SPECIFICATION: nothing derives it from `Spec.Satisfies`. `toy_holds` proves it for the
 -- hand-made relation on bits that are not all zero, so it is satisfiable together with `WF`
@@ -690,6 +692,32 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_holds
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_holds
+-- The evaluator of a relation record (`Spec/Keygen/RelationEval.lean`, `ZK/RelationEval.lean`).
+-- `Relation.eval R pub grid` evaluates the equations, the gates and the bindings of a record
+-- on a packed grid with public cells `pub`. `eval_iff` proves that it returns `true` exactly
+-- when `RelationModel.Holds` holds on the bits of the grid, for every record, so the evaluator
+-- is not trusted for what `Holds` means. `hinoki-check holds` runs it, compiled, on the grid
+-- and the instance of a captured run, next to the satisfaction check of the specification; a
+-- run is an evaluation on one capture and is proved in the kernel for none.
+-- NO THEOREM RELATES THE EVALUATOR TO `Spec.Satisfies`. For a record with bit products or
+-- selections, `evalField` and `PallasHolds` leave those terms out, so only `evalBinary_iff`
+-- says something about the key there. `Relation.publicCells` is a statement-level definition:
+-- the public cells of an instance, read by `FieldRelation.readShape` and indexed as
+-- `FieldRelation.readFields` indexes them (`publicCells_of_readShape`). The checker passes it
+-- to the evaluator; no theorem uses it yet.
+assert_computable PQZcash.Hinoki.Spec.Relation.gridBit
+assert_computable PQZcash.Hinoki.Spec.Relation.publicCells
+assert_computable PQZcash.Hinoki.Spec.Relation.evalField
+assert_computable PQZcash.Hinoki.Spec.Relation.evalBinary
+assert_computable PQZcash.Hinoki.Spec.Relation.eval
+assert_axioms PQZcash.Hinoki.Spec.Relation.publicCells_of_readShape
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gridBits_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.bitsNat_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.modulus_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalField_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalBinary_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.eval_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position

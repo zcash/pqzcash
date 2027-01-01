@@ -95,6 +95,10 @@ def check(root, checker, fresh, jobs):
         require(a["run/seeds"] == b["run/seeds"] != other["run/seeds"], f"{c} entropy variation")
         require(len({r["run/result"]["blake2s"] for r in runs}) == 3, f"{c} proof variation")
         print(f"{c} transport and independent variations checked", flush=True)
+        # The record holds on the pinned run: `Relation.eval`, proved equivalent to
+        # `RelationModel.Holds`, next to the satisfaction check of the specification.
+        if fresh == 2:
+            subprocess.run([checker, "holds", "--key", key, "--run", root / f"{c}-a"], check=True)
 
     def replay(task):
         key, run = task

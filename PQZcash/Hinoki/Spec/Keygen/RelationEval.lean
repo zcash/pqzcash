@@ -1,0 +1,151 @@
+module
+public import PQZcash.Hinoki.Spec.Keygen.Relation
+
+@[expose] public section
+
+/-!
+# Evaluating a relation record on a grid
+
+`Relation.lean` reads the compiled sections of a key into a record and evaluates nothing. This
+file evaluates the record on a packed witness grid and the public cells of an instance.
+
+* `Relation.gridBit grid a`: bit `a` of a packed grid (`SeparatedBindings.bitAt`).
+* `Relation.publicCells R shape x`: the public cells of the instance `x`, by address. It calls
+  `FieldRelation.readShape`, the reader that `FieldRelation.readFields` calls, and indexes its
+  result as `readFields` does.
+* `Relation.evalField R pub grid`: every Pallas equation of the record is zero modulo the Pallas
+  base field, on the integers of the slot bits and the public cells `pub`. The bit products
+  and the selections of the optional section are left out.
+* `Relation.evalBinary R grid`: every gate and every binding of the record holds on the grid.
+* `Relation.eval R pub grid`: both.
+
+## What is and is not claimed
+
+`ZK/RelationEval.lean` proves that `evalField` and `evalBinary` return `true` exactly when
+`RelationModel.PallasHolds` and `RelationModel.BinaryHolds` hold, for every record. Nothing in
+this file or that one relates the evaluator to `Spec.Satisfies`: that a grid accepted by
+`FieldRelation.check` and `Binary.evaluate` is accepted by `eval` on the record that `parse`
+returns is not proved. The checker runs both on captures (`hinoki-check holds`); a run is an
+evaluation on one capture.
+
+For a record with bit products or selections (`R.plain = false`), `evalField` evaluates
+equations that lack those terms, so it is not the field relation of the key. `evalBinary`
+leaves out what `BinaryHolds` leaves out: the word additions and the comparison of the binary
+input wires with the supplied inputs.
+-/
+
+namespace PQZcash.Hinoki.Spec
+
+namespace Relation
+
+/-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8`. -/
+def gridBit (grid : ByteArray) (a : Nat) : Bool := SeparatedBindings.bitAt grid a == 1
+
+/-- The integer of the `w` bits of the grid from bit `a`, lowest bit first. -/
+def bitsNat (grid : ByteArray) : Nat → Nat → Nat
+  | _, 0 => 0
+  | a, w + 1 => (if gridBit grid a then 1 else 0) + 2 * bitsNat grid (a + 1) w
+
+/-- The integer of each slot on the grid. It is not reduced modulo the field. -/
+def slotValues (R : Relation) (grid : ByteArray) : Array Nat :=
+  R.slots.map fun s => bitsNat grid s.bit s.width
+
+/-- The public cells of the instance `x` with the instance shape `shape`, by the address that
+the public cells of the record use: cell `c` is row `(c - R.advice) % R.rows` of instance
+column `(c - R.advice) / R.rows`, and zero past the declared prefix of its column. The columns
+are those that `FieldRelation.readShape` returns for `R.columns` columns of at most `R.rows`
+rows, which is the call that `FieldRelation.readFields` makes. If `readShape` rejects the
+instance, every cell is zero; `FieldRelation.check` rejects such an instance. -/
+def publicCells (R : Relation) (shape x : ByteArray) : Nat → Nat :=
+  match FieldRelation.readShape shape x R.columns R.rows with
+  | .ok cols => fun c => (cols[(c - R.advice) / R.rows]!).getD ((c - R.advice) % R.rows) 0
+  | .error _ => fun _ => 0
+
+/-- How the public cells are read from the instance: when `FieldRelation.readShape` accepts
+the instance and returns the columns `cols`, cell `c` is the entry of `cols` that
+`FieldRelation.readFields` subtracts for a public cell with address `c`. -/
+theorem publicCells_of_readShape {R : Relation} {shape x : ByteArray} {cols : Array (Array Nat)}
+    (h : FieldRelation.readShape shape x R.columns R.rows = .ok cols) (c : Nat) :
+    R.publicCells shape x c =
+      (cols[(c - R.advice) / R.rows]!).getD ((c - R.advice) % R.rows) 0 := by
+  unfold publicCells
+  rw [h]
+
+/-- The value of a linear form over the slots, as an integer: the sum of each coefficient times
+its slot value. An index outside a table reads zero. -/
+def termsNat (coeffs vals : Array Nat) (ts : Array Term) : Nat :=
+  ts.foldl (fun acc t => acc + coeffs.getD t.coeff 0 * vals.getD t.slot 0) 0
+
+/-- The value of a product, as an integer: its coefficient times the product of its factors. -/
+def productNat (coeffs vals : Array Nat) (P : Product) : Nat :=
+  coeffs.getD P.coeff 0 * P.factors.foldl (fun acc f => acc * termsNat coeffs vals f) 1
+
+/-- Add `x` to entry `i` of an array of sums. An index outside the array changes nothing. -/
+def addAt (acc : Array Nat) (i x : Nat) : Array Nat := acc.modify i (· + x)
+
+/-- For each equation, the sum of its constant, its linear part and its products, as an
+integer. -/
+def fieldSums (R : Relation) (vals : Array Nat) : Array Nat :=
+  R.products.foldl (fun acc P => addAt acc P.eq (productNat R.coeffs vals P))
+    (R.equations.map fun e => R.coeffs.getD e.constant 0 + termsNat R.coeffs vals e.linear)
+
+/-- For each equation, the sum of its public cells, as an integer. -/
+def publicSums (R : Relation) (pub : Nat → Nat) : Array Nat :=
+  R.publics.foldl (fun acc c => addAt acc c.eq (pub c.cell)) (Array.replicate R.equations.size 0)
+
+/-- Every Pallas equation of the record holds on the grid, with the public cells `pub`: for
+each equation, the sum of the constant, the linear part and the products equals the sum of the
+public cells modulo the Pallas base field. The bit products and the selections of the optional
+section are left out. -/
+def evalField (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
+  let pos := R.fieldSums (R.slotValues grid)
+  let neg := R.publicSums pub
+  (List.range R.equations.size).all fun i =>
+    pos.getD i 0 % FieldRelation.modulus == neg.getD i 0 % FieldRelation.modulus
+
+/-- The value of a wire on the grid: the grid bit of a logical wire, or the value `aux[j]` of
+derived wire `j`. -/
+def wireBit (R : Relation) (grid : ByteArray) (aux : Array Bool) : Wire → Bool
+  | .grid i => gridBit grid (R.address.getD i 0)
+  | .derived j => aux.getD j false
+
+/-- The value of a binary form on the grid: the exclusive or of its constant and its wires. -/
+def formBit (R : Relation) (grid : ByteArray) (aux : Array Bool) (f : Form) : Bool :=
+  f.wires.foldl (fun acc w => acc ^^ wireBit R grid aux w) f.const
+
+/-- The values of the derived wires on the grid, each from the earlier ones. -/
+def derivedBits (R : Relation) (grid : ByteArray) : Array Bool :=
+  R.derived.foldl (fun aux f => aux.push (formBit R grid aux f)) #[]
+
+/-- The gate holds on the grid: its output wire is its affine part, exclusive or the
+conjunction of the two operands of its product if it has one. -/
+def gateOk (R : Relation) (grid : ByteArray) (aux : Array Bool) (g : Gate) : Bool :=
+  gridBit grid (R.address.getD g.output 0) ==
+    (formBit R grid aux g.linear ^^
+      match g.product with
+      | none => false
+      | some f => formBit R grid aux f.left && formBit R grid aux f.right)
+
+/-- The binding holds on the grid: wire `j` of the binding is bit `j` of the cell, or zero
+beyond the width of the cell, or bit `j` of the constant. -/
+def bindingOk (R : Relation) (grid : ByteArray) (B : Binding) : Bool :=
+  (List.range B.width).all fun j =>
+    gridBit grid (R.address.getD (B.start + j) 0) ==
+      match B.source with
+      | .cell bit width => decide (j < width) && gridBit grid (bit + j)
+      | .constant v => v.testBit j
+
+/-- Every gate and every binding of the record holds on the grid. The word additions and the
+binary inputs are not read. -/
+def evalBinary (R : Relation) (grid : ByteArray) : Bool :=
+  let aux := R.derivedBits grid
+  R.gates.all (gateOk R grid aux) && R.bindings.all (bindingOk R grid)
+
+/-- The equations, the gates and the bindings of the record hold on the grid, with the public
+cells `pub`. -/
+def eval (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
+  R.evalField pub grid && R.evalBinary grid
+
+end Relation
+
+end PQZcash.Hinoki.Spec

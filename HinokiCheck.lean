@@ -1,12 +1,14 @@
 import PQZcash.Hinoki.TraceRefinement.Release
-import PQZcash.Hinoki.Spec.Keygen.Relation
+import PQZcash.Hinoki.Spec.Keygen.RelationEval
 
 /-! # Checking a capture from disk
 
 The command reads the stock capture directory into the Lean trace records.
 It selects the circuit profile from the key domain. Key mode checks
 preprocessing, while bundle mode also reads the prover run and checks it
-against that key.
+against that key. Relation mode reads the relation of a key as a record. Holds
+mode evaluates that record on the grid and the instance of a run, next to the
+satisfaction check of the specification.
 -/
 
 open PQZcash.Hinoki.Spec PQZcash.Hinoki.TraceRefinement
@@ -55,14 +57,60 @@ private def relation (dir : System.FilePath) : IO UInt32 := do
     IO.println "The record is read by trusted code. Agreement with preprocessing is not proved."
     return 0
 
-/-- Dispatches key, bundle and relation checks and reports the first rejection. -/
+/-- Evaluates the relation record of a key on the grid and the instance of a run
+(`Relation.evalField`, `Relation.evalBinary`), and the satisfaction check of the
+specification on the same run. It accepts when the specification accepts the run, the gates
+and the bindings of the record hold, and, for a record without bit products and selections,
+its equations hold. -/
+private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
+  let t ← loadKey keyDir
+  let r ← loadRun runDir
+  let s := t.sections
+  let p := profile t.circuit
+  match checkRelation t.circuit s t.expansion with
+  | .error msg =>
+    IO.eprintln s!"rejected {repr t.circuit}: {msg}"
+    return 1
+  | .ok rel =>
+    let spec : Except String Unit := do
+      checkField s.fields s.optional p.shapeBytes r.x r.grid r.values
+      let offset ← expansionOffset t.circuit s t.expansion
+      Binary.evaluate p s t.expansion r.grid r.inputs offset
+    let specOk ← match spec with
+      | .ok () => pure true
+      | .error msg => do
+        IO.eprintln s!"the specification rejects the run: {msg}"
+        pure false
+    let binary := rel.evalBinary r.grid
+    IO.println s!"relation {repr t.circuit}: specification accepts the run: {specOk}"
+    IO.println s!"  {rel.gates.size} gates and {rel.bindings.size} bindings hold on the grid: \
+      {binary}"
+    let field ← if rel.plain then do
+        let field := rel.evalField (rel.publicCells p.shapeBytes r.x) r.grid
+        IO.println s!"  {rel.equations.size} equations hold on the grid, with \
+          {rel.publics.size} public cells: {field}"
+        pure field
+      else do
+        IO.println s!"  equations not evaluated: the record has {rel.bitProducts.size} bit \
+          products and {rel.selections.size} selections, which the evaluator leaves out"
+        pure true
+    if specOk && binary && field then
+      IO.println "The evaluator is proved equivalent to RelationModel.Holds. That the \
+        specification's check implies it is not proved; this is one run."
+      return 0
+    IO.eprintln s!"rejected {repr t.circuit}: the record does not hold on a run"
+    return 1
+
+/-- Dispatches key, bundle, relation and holds checks and reports the first rejection. -/
 def main (args : List String) : IO UInt32 := do
   if let ["relation","--key",k] := args then return ← relation k
+  if let ["holds","--key",k,"--run",r] := args then return ← holds k r
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)
     | _ => throw (IO.userError
-        "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR | relation --key DIR")
+        "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR | relation --key DIR \
+          | holds --key DIR --run DIR")
   let t ← loadKey key
   let result ← match run with
     | some path => do pure (checkCapture t (← loadRun path))

@@ -33,8 +33,8 @@ profile of the key, and for the basis of the Rust (`RustBasis.dualBasis`).
 * `toy_holds`: `Holds` for the hand-made relation `Relation.toy` on bits that are not all zero,
   so `Holds` is satisfiable for a record that passes `WF` (at the toy profile).
 * `RelationModel.gateWeight`, `RelationModel.gridBits`: the gate weights at a gate point and the
-  bits of a packed grid. No theorem uses them yet: the bounds keep `gateWeight` and `data` as
-  parameters. They are written down for the step that fixes those two.
+  bits of a packed grid. No bound uses them yet: the bounds keep `gateWeight` and `data` as
+  parameters. `RelationEval.lean` states on `gridBits` what the evaluator of a record decides.
 
 ## What is not shown
 
@@ -81,7 +81,8 @@ bounds keep the gate weights as a parameter. -/
 def gateWeight (point : List F128) (g : ℕ) : F128 := Checks.eqAt point g
 
 /-- Bit `a` of a packed grid: bit `a % 8` of byte `a / 8` (`SeparatedBindings.bitAt`). No
-theorem uses this definition yet: the bounds keep `data` as a parameter. -/
+bound uses this definition yet: the bounds keep `data` as a parameter. The evaluator theorems
+of `RelationEval.lean` are stated on it. -/
 def gridBits (grid : ByteArray) (a : ℕ) : Bool := Spec.SeparatedBindings.bitAt grid a == 1
 
 /-! ## `Holds` for the hand-made relation -/
