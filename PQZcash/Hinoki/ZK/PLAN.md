@@ -206,8 +206,12 @@ coin terms, for one header and without the zero-coin rule
 ([rooms and bounds](KeyOpeningWideRoom.lean)). It has **no game, no ROM bound, no release theorem
 and no profile** for them. The [geometries](KeyOpeningWide.lean) are literals copied from a key
 probe at common `a71b2fe4`; the Lean policy written for four folds gives the same numbers at the
-measured data words ([policy](../TraceRefinement/Internal/ZKWide.lean)). The two payments use a
-layer of temporary products that the model does not have. All three placements have block-pad
+measured data words ([policy](../TraceRefinement/Internal/ZKWide.lean)). The two payments run a
+layer of temporary products before the opening. The library has the
+[step list with such layers](TemporaryProducts.lean) and its join with the opening, as a case of
+the [join for any step list](StepListOpening.lean). It assumes the obligations of the honest
+prover on that list, which no model discharges: there is no replay and no prover model with
+layers ([note](notes/temporary-products.md)). All three placements have block-pad
 blocks, so exact coverage is open there as at JS2. The coverage theorem for placements without
 block pads has one member with 16 lanes in the library, a
 [what-if with 16 home blocks](Check/LanePadsFamily.lean) that is not the placement of any key.
@@ -276,8 +280,14 @@ geometries. [Key probe](notes/fixed-placement.md) ·
   their own.
 * **Keys outside the five profiles.** The Bonsai payments 2×2 and 5×5 and the key switch validity
   have [conditions and bounds only](#openings-with-16-lanes-at-level-1): no game, ROM bound,
-  release theorem, profile or capture. The temporary products of the two payments are in no step
-  list of the model. The production key `KeySwitchOrchardKey` is not modeled at all.
+  release theorem, profile or capture. For the temporary products of the two payments the
+  library has a [step list with layers](TemporaryProducts.lean), hiding given the check for it
+  under `Temporary.Obligations` and a unit word of the query, and the
+  [algebra of one level](TemporaryTable.lean). It has no replay, no claim chain and no prover
+  model with layers, so the obligations, which include the final claim, are proved for nothing.
+  That the list is the Rust's order is a reading of `a71b2fe4`
+  ([note](notes/temporary-products.md)). The production key `KeySwitchOrchardKey` is not
+  modeled at all.
 * **Rust execution.** It is reached only through the trace checker, on captures of JS2 and
   KS, with a trusted recorder. In the opening the Rust rejects a zero only at the four
   first-level folds.
