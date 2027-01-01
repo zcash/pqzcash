@@ -133,6 +133,9 @@ public import PQZcash.Hinoki.ZK.RelationFacts
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.ReadPair
 public import PQZcash.Hinoki.ZK.RelationSatisfiesField
+public import PQZcash.Hinoki.ZK.RelationSatisfiesGates
+public import PQZcash.Hinoki.ZK.RelationSatisfiesGrid
+public import PQZcash.Hinoki.ZK.RelationSatisfiesBinary
 public import PQZcash.Hinoki.ZK.RelationSatisfies
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.GoodProbAssembled

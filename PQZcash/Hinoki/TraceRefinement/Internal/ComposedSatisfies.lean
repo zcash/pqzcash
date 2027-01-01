@@ -18,19 +18,26 @@ instantiates the three at key switch authorization:
 * `pub` is the public cells that `FieldRelation.readShape` reads from the instance
   (`ksPublic`).
 
-`hholds` is then derived (`RelationModel.holds_of_satisfies`). Its field half is proved. Its
-binary half is the hypothesis `hbin : RelationModel.BinaryFromSpec .ks s e R`, which is NOT
-PROVED for any sections.
+`hholds` is then derived (`RelationModel.holds_of_satisfies`): the field half from the field
+check of the specification, the binary half from its binary check
+(`RelationModel.binaryFromSpec_of_parse`). Neither half is a hypothesis.
 
 ## Hypotheses that remain
 
 `hR : Spec.checkRelation .ks s e = .ok R` (proved for the sections of no key; the checker
 evaluates it on a capture outside the kernel), `hplain` (an evaluation on the same record),
-`hbin` (not proved), `Spec.Satisfies` for the pair, the observer's query budgets, and
-`Matches` (proved for no byte prover). These are statements about the model; they say nothing
-about the Rust prover. Nothing here relates the statement type `Stmt` and the witness type
-`Wit` to the bytes the Rust prover is given: `inst`, `inputs`, `grid` and `values` are
-parameters.
+`Spec.Satisfies` for the pair, the observer's query budgets, and `Matches` (proved for no
+byte prover). These are statements about the model; they say nothing about the Rust prover.
+
+## What separates this from a statement about the pinned key
+
+* `hR` is about sections `s` and an expansion `e` that are parameters. Nothing here says that
+  they are the sections of the pinned key: `Spec.checkRelation` is not tied to
+  `Spec.Preprocesses` or to the digest of the key.
+* `inst`, `inputs`, `grid` and `values` are parameters. Nothing here relates the statement
+  type `Stmt` and the witness type `Wit` to the bytes the Rust prover is given, or the packed
+  grid to the one the Rust prover builds.
+* `Matches`: that the byte prover is the modelled attempt. It is proved for no byte prover.
 
 No statement is given for join-split: `Holds` leaves out its bit products and selections.
 -/
@@ -73,16 +80,16 @@ variable (slackBits : ℕ) (fq2 : Block → Fp64.Fq2) (g : F128ˣ)
 predicate of the specification.** It is `keySwitchKey_publication_finite_security_of_holds`
 with `Spec.Satisfies .ks s e` on the bytes of the pair for `Satisfies`, the bits of the packed
 grid for `data`, and the public cells of the instance for `pub`. `Holds` is derived by
-`RelationModel.holds_of_satisfies`; its binary half is the hypothesis `hbin`.
+`RelationModel.holds_of_satisfies`, both halves from the checks of the specification.
 
 The hypotheses are: `hR`, that `Spec.checkRelation` returned `R` for the sections; `hplain`,
-that `R` has no bit product and no selection; `hbin`, that the binary check of the
-specification accepts a grid only if the gates and bindings of `R` hold on it; `hw`, that the
-pair satisfies the specification; the observer's query budgets; and `Matches`.
+that `R` has no bit product and no selection; `hw`, that the pair satisfies the
+specification; the observer's query budgets; and `Matches`.
 
-`hR` is proved for the sections of no key, `hbin` for no sections, and `Matches` for no byte
-prover. The first term `2601 / 10 ^ 4` of the bound makes it weak. This is a statement about
-the model; it says nothing about the Rust prover. -/
+`hR` is proved for the sections of no key, and `Matches` for no byte prover. The sections are
+parameters: nothing says they are those of the pinned key. The first term `2601 / 10 ^ 4` of
+the bound makes it weak. This is a statement about the model; it says nothing about the Rust
+prover. -/
 theorem keySwitchKey_publication_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -101,7 +108,6 @@ theorem keySwitchKey_publication_finite_security_of_satisfies
     {s : Spec.Sections} {e : Spec.Expansion} {R : Spec.Relation}
     (hR : Spec.checkRelation .ks s e = .ok R)
     (hplain : R.plain = true)
-    (hbin : BinaryFromSpec .ks s e R)
     {x : Stmt} {w : Wit} (hw : ksSatisfies s e inst inputs grid values x w)
     {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option ByteArray → Aux → Blake2sComp γ}
@@ -138,19 +144,19 @@ theorem keySwitchKey_publication_finite_security_of_satisfies
   keySwitchKey_publication_finite_security_of_holds slackBits fq2 g (gridData grid)
     (ksPublic R inst) gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
     (Satisfies := ksSatisfies s e inst inputs grid values) hR hplain
-    (fun _ _ h => holds_of_satisfies (Spec.checkRelation_eq_ok.mp hR).1 hplain hbin h) hw hpre
+    (fun _ _ h => holds_of_satisfies (Spec.checkRelation_eq_ok.mp hR).1 hplain h) hw hpre
     hpost hQ₁ hQ₃ grp prover hmatch
 
 /-- **One key switch authorization publication by a byte prover against the exact check, from
 the satisfaction predicate of the specification.** It is
 `keySwitchKey_publication_exact_lanePads_finite_security_of_holds` with the same three
 instances as `keySwitchKey_publication_finite_security_of_satisfies`, and the same hypotheses:
-`hR`, `hplain`, `hbin`, `hw`, the observer's query budgets and `Matches` for the attempt of
-the exact check.
+`hR`, `hplain`, `hw`, the observer's query budgets and `Matches` for the attempt of the exact
+check.
 
-`hR` is proved for the sections of no key, `hbin` for no sections, and `Matches` for no byte
-prover. The exact check is a classical decision, so the simulator is a law, not a program.
-This is a statement about the model; it says nothing about the Rust prover. -/
+`hR` is proved for the sections of no key, and `Matches` for no byte prover. The exact check
+is a classical decision, so the simulator is a law, not a program. This is a statement about
+the model; it says nothing about the Rust prover. -/
 theorem keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -169,7 +175,6 @@ theorem keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies
     {s : Spec.Sections} {e : Spec.Expansion} {R : Spec.Relation}
     (hR : Spec.checkRelation .ks s e = .ok R)
     (hplain : R.plain = true)
-    (hbin : BinaryFromSpec .ks s e R)
     {x : Stmt} {w : Wit} (hw : ksSatisfies s e inst inputs grid values x w)
     {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
     {post : Option ByteArray → Aux → Blake2sComp γ}
@@ -206,7 +211,7 @@ theorem keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies
   keySwitchKey_publication_exact_lanePads_finite_security_of_holds slackBits fq2 g (gridData grid)
     (ksPublic R inst) gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ frame
     (Satisfies := ksSatisfies s e inst inputs grid values) hR hplain
-    (fun _ _ h => holds_of_satisfies (Spec.checkRelation_eq_ok.mp hR).1 hplain hbin h) hw hpre
+    (fun _ _ h => holds_of_satisfies (Spec.checkRelation_eq_ok.mp hR).1 hplain h) hw hpre
     hpost hQ₁ hQ₃ grp prover hmatch
 
 end Satisfies

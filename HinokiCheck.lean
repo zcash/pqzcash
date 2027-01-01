@@ -98,13 +98,15 @@ private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
     if specOk && binary && field then
       if rel.plain then
         IO.println "Both halves were evaluated; together they are proved equivalent to \
-          RelationModel.Holds. That the specification's binary check implies the binary half \
-          is not proved; this is one run."
+          RelationModel.Holds. That the specification's checks imply both halves is proved \
+          for the record of the sections (RelationModel.holds_of_satisfies); this run is one \
+          evaluation, and it is not a proof about the key."
       else
         IO.println "Only the binary half was evaluated; it is proved equivalent to \
           RelationModel.BinaryHolds. The equations were not evaluated, so this run says \
           nothing about RelationModel.Holds. That the specification's binary check implies \
-          the binary half is not proved; this is one run."
+          the binary half is proved (RelationModel.binaryHolds_of_satisfies); this run is one \
+          evaluation, and it is not a proof about the key."
       return 0
     if binary && field then
       IO.eprintln s!"rejected {repr t.circuit}: the specification rejects a run on which the \

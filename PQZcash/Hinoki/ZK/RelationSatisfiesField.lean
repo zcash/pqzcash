@@ -42,7 +42,7 @@ end, to replace the slot values reduced modulo the field by the slot values them
 
 * Nothing for a record with bit products or selections (join-split): `evalField` leaves those
   out, and the optional section of the specification does not.
-* Nothing about the binary half (`Binary.evaluate`).
+* Nothing about the binary half (`Binary.evaluate`): that is `RelationSatisfiesBinary.lean`.
 * No converse: an accepting evaluator does not give an accepting `checkField` (the
   specification also checks the recorded slot values, the padding of the grid and ranges).
 * No test of the record (`Relation.wf`) is assumed or proved.

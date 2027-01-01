@@ -615,10 +615,11 @@ assert_axioms
 -- `Internal/ComposedRelation.lean`). `Spec.parse` reads the sections of a key into a record, and
 -- `Relation.wf` is an executable test of its bounds and dimensions. Both are TRUSTED EXECUTABLE
 -- SPECIFICATION, read by the checker (`hinoki-check relation`): no theorem relates `parse` to
--- `Spec.measure` or `Spec.Preprocesses`, and only its field section is related to
--- `Spec.Satisfies` (`evalField_of_checkField`, further down). `checkRelation_eq_ok` only unfolds
--- the check. `toy_wf` unfolds the test on a hand-made relation by `simp`, at a toy profile;
--- no record passes `WF` at the profile of a key in the library.
+-- `Spec.measure` or `Spec.Preprocesses`, and it is related to `Spec.Satisfies` in one
+-- direction only, for what it stores of the field, placement, derived and gate sections
+-- (`evalField_of_checkField`, `evalBinary_of_evaluate`, further down). `checkRelation_eq_ok`
+-- only unfolds the check. `toy_wf` unfolds the test on a hand-made relation by `simp`, at a
+-- toy profile; no record passes `WF` at the profile of a key in the library.
 -- STATEMENT-LEVEL DEFINITIONS, which a reader must inspect because the headline statements
 -- are written in them: `RelationModel.limbs`, `circuit`, `gate` / `gateOf` (with `eqWeight`),
 -- `equationVal` / `PallasHolds`, `GateHolds` / `BindingHolds` / `BinaryHolds`, and `Holds`. If
@@ -631,9 +632,10 @@ assert_axioms
 -- `BinaryHolds`), `keySwitchKeyRelationFacts_of_holds` for a record with no optional section,
 -- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` is used by no theorem, and `gridBits`
 -- only by the evaluator theorems further down.
--- `RelationModel.Holds` is PROVED FOR THE RELATION OF NO KEY AND FOR NO WITNESS OF THE
--- SPECIFICATION: only its field half is derived from `Spec.Satisfies`, further down, and its
--- binary half is not. `toy_holds` proves it for the
+-- `RelationModel.Holds` is PROVED FOR THE RELATION OF NO KEY. Further down it is derived
+-- from `Spec.Satisfies` for the record that `Spec.parse` returns, when that record has no bit
+-- product and no selection (`holds_of_satisfies`); that a record is the relation of a key is
+-- still only the hypothesis `hR`. `toy_holds` proves it for the
 -- hand-made relation on bits that are not all zero, so it is satisfiable together with `WF`
 -- at the toy profile. `…CircuitFacts_of_relation` fill the records at the basis of the Rust.
 -- EVERY `_of_relation` AND `_of_holds` THEOREM BELOW HAS THE HYPOTHESIS
@@ -707,7 +709,7 @@ assert_axioms
 -- join-split the field half is not evaluated and a run says nothing about `Holds`. A run is
 -- an evaluation on one capture and is proved in the kernel for none.
 -- The evaluator is related to `Spec.Satisfies` only by the theorems of the next block (the
--- field half, and the binary half as a hypothesis). For a record with bit products or
+-- field half and the binary half). For a record with bit products or
 -- selections, `evalField` and `PallasHolds` leave those terms out, so only `evalBinary_iff`
 -- says something about the key there. `Relation.publicCells` is a statement-level definition:
 -- the public cells of an instance, read by `FieldRelation.readShape` and indexed as
@@ -729,26 +731,42 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalBinary_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.eval_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
--- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfies.lean`,
--- `Internal/ComposedSatisfies.lean`). THE FIELD HALF IS PROVED, for a record with no bit
--- product and no selection: `evalField_of_checkField` runs the evaluating reader of the
--- specification and the storing reader of `Spec.parse` from one cursor and gives
--- `Relation.evalField` from `Spec.checkField`; `pallasHolds_of_satisfies` is the same on the
--- model. Nothing is proved there for join-split.
--- THE BINARY HALF IS NOT PROVED. It is the one proposition `RelationModel.BinaryFromSpec`:
--- `Spec.Binary.evaluate` accepts a grid only if `Relation.evalBinary` does. It is the
--- hypothesis `hbin` of `holds_of_satisfies`, `binaryHolds_of_satisfies` and the two
--- `_of_satisfies` bounds, and is proved for the sections of no key. `hinoki-check holds`
--- evaluates both of its sides on the grid of one capture.
+-- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
+-- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
+-- `ZK/RelationSatisfies.lean`, `Internal/ComposedSatisfies.lean`). Each half runs the
+-- evaluating readers of the specification and the storing readers of `Spec.parse` from one
+-- cursor.
+-- THE FIELD HALF, for a record with no bit product and no selection:
+-- `evalField_of_checkField` gives `Relation.evalField` from `Spec.checkField`;
+-- `pallasHolds_of_satisfies` is the same on the model. Nothing is proved there for join-split.
+-- THE BINARY HALF, for any record that `Spec.parse` returns: `read_readPlacement` (the
+-- logical grid of `SeparatedBindings.read` is the packed grid at the stored addresses, and the
+-- stored bindings were checked), `derivations_readDerived`, `readGates_run` and `gates_run`
+-- give `evalBinary_of_evaluate`: `Spec.Binary.evaluate` accepts a grid only if
+-- `Relation.evalBinary` does. `binaryFromSpec_of_parse` is that as the proposition
+-- `RelationModel.BinaryFromSpec`, and `binaryHolds_of_satisfies` is the same on the model; it
+-- is the only statement for join-split, whose bit products and selections are in none. The
+-- word additions and the binary inputs are checked by the specification and are not in
+-- `evalBinary` or `BinaryHolds`. No converse is proved for either half.
+-- `read_readPlacement` needs `size_chunked`, the length of the digests of the address blocks,
+-- which the storing reader skips by a formula; that needs `chunk_personal_size`, the byte
+-- length of the literal `"HinokiKC"`, proved from `Char.utf8Size` of its eight characters.
 -- The two `_of_satisfies` bounds are the `_of_holds` bounds at key switch authorization with
 -- `Spec.Satisfies` on the bytes of the pair (`ksSatisfies`), the bits of the packed grid
 -- (`gridData`) and the public cells of the instance (`ksPublic`). Their hypotheses are `hR`,
--- `hplain`, `hbin`, `Spec.Satisfies`, the budgets and `Matches`. `hR` is proved for the
--- sections of no key and `Matches` for no byte prover. The maps from a statement and a witness
--- to bytes (`inst`, `inputs`, `grid`, `values`) are parameters that nothing ties to the Rust.
--- Unlike the `_of_relation` and `_of_holds` proofs, these use both halves of `hR`: the field
--- half is a theorem about what `parse` stores, so a wrong reading of the field section would
--- make it unprovable. For the binary half `parse` stays trusted, through `hbin`.
+-- `hplain`, `Spec.Satisfies`, the budgets and `Matches`. `hR` is proved for the sections of
+-- no key and `Matches` for no byte prover. What separates them from a statement about the
+-- pinned key: `hR` is about sections that are parameters (`Spec.checkRelation` is not tied to
+-- `Spec.Preprocesses` or to the key digest); the maps from a statement and a witness to bytes
+-- (`inst`, `inputs`, `grid`, `values`) are parameters that nothing ties to the Rust; and
+-- `Matches`.
+-- Unlike the `_of_relation` and `_of_holds` proofs, these use both halves of `hR`, and both
+-- are theorems about what `parse` stores: every grid that the specification accepts satisfies
+-- the equations, the gates and the bindings that `parse` stores, at the addresses it stores.
+-- A reading by `parse` that changes one of them would make this unprovable. A reading that
+-- drops some would not be caught: there is no converse. `parse` is trusted for what these
+-- theorems do not cover: the bit products and the selections of the optional section, the
+-- word additions and the binary inputs.
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.bind_ok
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.det
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_ok
@@ -756,6 +774,13 @@ assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_pair
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_inv
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_count
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.except_forIn_all
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.modify_ok
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_pair_list
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_pair_range
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_all
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Run
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.run_snoc
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_run
 assert_computable PQZcash.Hinoki.ZK.RelationModel.fieldSumsOf
 assert_computable PQZcash.Hinoki.ZK.RelationModel.publicSumsOf
 assert_computable PQZcash.Hinoki.ZK.RelationModel.cellOf
@@ -768,7 +793,29 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.slotWord_eq
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.readShape_le
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.parse_fields
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalField_of_checkField
+assert_computable PQZcash.Hinoki.ZK.RelationModel.byteOf
+assert_computable PQZcash.Hinoki.ZK.RelationModel.derivedOf
+assert_computable PQZcash.Hinoki.ZK.RelationModel.readGate
+assert_computable PQZcash.Hinoki.ZK.RelationModel.gateCore
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.Bytes
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.GridBytes
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.GateChecked
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.form_readForm
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.derivations_readDerived
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readGates_run
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.gates_run
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.bitAt_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.chunk_personal_size
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_chunked
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.Contig
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.segments_contig
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.SrcInv
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.BindingChecked
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.read_readPlacement
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.parse_binary
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalBinary_of_evaluate
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.BinaryFromSpec
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.binaryFromSpec_of_parse
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.readShape_of_satisfies
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHolds_of_satisfies
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.binaryHolds_of_satisfies

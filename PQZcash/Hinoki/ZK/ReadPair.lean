@@ -21,6 +21,12 @@ states of two loops is carried through their iterations.
 * `forIn_pair`: two loops over the same list, run from the same cursor, end at the same cursor
   with related states, if each pair of steps keeps the cursors equal and the relation.
 * `forIn_inv`, `forIn_count`: an invariant of one loop, and one that counts its iterations.
+* `forIn_pair_range`: two loops over a range, with the index in the relation.
+* `forIn_pair_list`: two loops over a list, with the rest of the list in the relation.
+* `modify_ok`: when a change of the cursor returns.
+* `forIn_all`: a loop of checks without a state.
+* `Run`, `run_snoc`, `forIn_run`: a sequence of runs of one reader, and a loop compared with
+  it. This is for two loops of different shapes over the same bytes.
 * `except_forIn_all`: a loop of `Except` that returns has passed every step.
 
 Nothing here is specific to a section of a key.
@@ -154,6 +160,29 @@ theorem forIn_pair (Inv : σ → τ → Cursor → Prop)
     obtain ⟨s'', t'', rfl, rfl, rfl, hI'⟩ := step i s t c s' t' cf cg hI hf1 hg1
     exact forIn_pair Inv f g step l s'' t'' cf sf tf c₁ c₂ hI' hf2 hg2
 
+/-- **Two loops, with the rest of the list in the relation.** As `forIn_pair`, with a relation
+that may depend on the entries still to come: it holds for the whole list before the loops
+and for the empty list after them. -/
+theorem forIn_pair_list (Inv : List ι → σ → τ → Cursor → Prop)
+    (f : ι → σ → Read (ForInStep σ)) (g : ι → τ → Read (ForInStep τ))
+    (step : ∀ i rest s t c s' t' c₁ c₂, Inv (i :: rest) s t c → f i s c = .ok s' c₁ →
+      g i t c = .ok t' c₂ →
+      ∃ s'' t'', s' = .yield s'' ∧ t' = .yield t'' ∧ c₁ = c₂ ∧ Inv rest s'' t'' c₁) :
+    ∀ (l : List ι) (s : σ) (t : τ) (c : Cursor) (sf : σ) (tf : τ) (c₁ c₂ : Cursor),
+      Inv l s t c → forIn l s f c = .ok sf c₁ → forIn l t g c = .ok tf c₂ →
+      c₁ = c₂ ∧ Inv [] sf tf c₁
+  | [], s, t, c, sf, tf, c₁, c₂, hI, hf, hg => by
+    rw [List.forIn_nil] at hf hg
+    obtain ⟨rfl, rfl⟩ := pure_ok.mp hf
+    obtain ⟨rfl, rfl⟩ := pure_ok.mp hg
+    exact ⟨rfl, hI⟩
+  | i :: l, s, t, c, sf, tf, c₁, c₂, hI, hf, hg => by
+    rw [List.forIn_cons] at hf hg
+    obtain ⟨s', cf, hf1, hf2⟩ := bind_ok.mp hf
+    obtain ⟨t', cg, hg1, hg2⟩ := bind_ok.mp hg
+    obtain ⟨s'', t'', rfl, rfl, rfl, hI'⟩ := step i l s t c s' t' cf cg hI hf1 hg1
+    exact forIn_pair_list Inv f g step l s'' t'' cf sf tf c₁ c₂ hI' hf2 hg2
+
 /-- **An invariant of one loop.** If every step that returns continues and keeps `Inv`, a run
 that returns ends in a state with `Inv`. -/
 theorem forIn_inv (Inv : σ → Cursor → Prop) (f : ι → σ → Read (ForInStep σ))
@@ -191,6 +220,114 @@ theorem forIn_count (Inv : ℕ → σ → Cursor → Prop) (f : ι → σ → Re
       omega
     rw [e]
     exact forIn_count Inv f step l (k + 1) s'' cf sf c₁ hI' hf2
+
+/-- The range `[a:b]` has `b - a` indices. -/
+theorem range_size' (a b : ℕ) : [a:b].size = b - a := by
+  simp [Std.Legacy.Range.size]
+
+/-- `modify f` returns the cursor `f c`. -/
+theorem modify_ok {f : Cursor → Cursor} {c c' : Cursor} {u : PUnit} :
+    (modify f : Read PUnit) c = .ok u c' ↔ f c = c' := by
+  show EStateM.Result.ok PUnit.unit (f c) = _ ↔ _
+  constructor
+  · intro h
+    cases h
+    rfl
+  · rintro rfl
+    rfl
+
+/-- **Two loops over a range of indices.** As `forIn_pair`, for two loops over the indices
+`a, a + 1, …, a + n - 1`, with the index as a parameter of the relation: the relation holds at
+`a` before the loops and at `a + n` after them. -/
+theorem forIn_pair_range (Inv : ℕ → σ → τ → Cursor → Prop)
+    (f : ℕ → σ → Read (ForInStep σ)) (g : ℕ → τ → Read (ForInStep τ))
+    (step : ∀ k s t c s' t' c₁ c₂, Inv k s t c → f k s c = .ok s' c₁ → g k t c = .ok t' c₂ →
+      ∃ s'' t'', s' = .yield s'' ∧ t' = .yield t'' ∧ c₁ = c₂ ∧ Inv (k + 1) s'' t'' c₁) :
+    ∀ (n a : ℕ) (s : σ) (t : τ) (c : Cursor) (sf : σ) (tf : τ) (c₁ c₂ : Cursor),
+      Inv a s t c → forIn (List.range' a n) s f c = .ok sf c₁ →
+      forIn (List.range' a n) t g c = .ok tf c₂ → c₁ = c₂ ∧ Inv (a + n) sf tf c₁
+  | 0, a, s, t, c, sf, tf, c₁, c₂, hI, hf, hg => by
+    rw [List.range'_zero, List.forIn_nil] at hf hg
+    obtain ⟨rfl, rfl⟩ := pure_ok.mp hf
+    obtain ⟨rfl, rfl⟩ := pure_ok.mp hg
+    exact ⟨rfl, hI⟩
+  | n + 1, a, s, t, c, sf, tf, c₁, c₂, hI, hf, hg => by
+    rw [List.range'_succ, List.forIn_cons] at hf hg
+    obtain ⟨s', cf, hf1, hf2⟩ := bind_ok.mp hf
+    obtain ⟨t', cg, hg1, hg2⟩ := bind_ok.mp hg
+    obtain ⟨s'', t'', rfl, rfl, rfl, hI'⟩ := step a s t c s' t' cf cg hI hf1 hg1
+    have e : a + (n + 1) = a + 1 + n := by omega
+    rw [e]
+    exact forIn_pair_range Inv f g step n (a + 1) s'' t'' cf sf tf c₁ c₂ hI' hf2 hg2
+
+/-- **A loop of checks.** A loop without a state whose steps, when they return, have checked
+`P` at their index and left the cursor, has checked `P` at every index and left the cursor. -/
+theorem forIn_all (P : ι → Prop) (f : ι → PUnit → Read (ForInStep PUnit))
+    (step : ∀ i u c r c₁, f i u c = .ok r c₁ → P i ∧ (∃ u', r = .yield u') ∧ c₁ = c) :
+    ∀ (l : List ι) (u : PUnit) (c : Cursor) (r : PUnit) (c₁ : Cursor),
+      forIn l u f c = .ok r c₁ → (∀ i ∈ l, P i) ∧ c₁ = c
+  | [], u, c, r, c₁, hf => by
+    rw [List.forIn_nil] at hf
+    exact ⟨fun i hi => absurd hi List.not_mem_nil, (pure_ok.mp hf).2.symm⟩
+  | i :: l, u, c, r, c₁, hf => by
+    rw [List.forIn_cons] at hf
+    obtain ⟨s', cf, hf1, hf2⟩ := bind_ok.mp hf
+    obtain ⟨hP, ⟨u', rfl⟩, rfl⟩ := step i u c s' cf hf1
+    obtain ⟨hall, rfl⟩ := forIn_all P f step l u' cf r c₁ hf2
+    refine ⟨fun j hj => ?_, rfl⟩
+    rcases List.mem_cons.mp hj with rfl | hj
+    · exact hP
+    · exact hall j hj
+
+/-! ## A sequence of reads -/
+
+/-- `Run step l c c'`: running the reader `step` once for each entry of `l`, from the cursor
+`c`, returns the entries of `l` in order and ends at `c'`. A storing loop of any shape that
+pushes one value per run of `step` is described by it, and an evaluating loop can then be
+compared with the list, whatever the shape of the storing loop. -/
+def Run (step : Read α) : List α → Cursor → Cursor → Prop
+  | [], c, c' => c = c'
+  | a :: l, c, c' => ∃ c₁, step c = .ok a c₁ ∧ Run step l c₁ c'
+
+/-- One more run of the reader at the end. -/
+theorem run_snoc {step : Read α} : ∀ {l : List α} {c c₁ c₂ : Cursor} {a : α},
+    Run step l c c₁ → step c₁ = .ok a c₂ → Run step (l ++ [a]) c c₂
+  | [], c, c₁, c₂, a, h, hs => by
+    cases h
+    exact ⟨c₂, hs, rfl⟩
+  | b :: l, c, c₁, c₂, a, ⟨c', hb, h⟩, hs => ⟨c', hb, run_snoc h hs⟩
+
+/-- **A loop against a sequence of reads.** The reader `step`, run once per entry, returns the
+list `l` from the cursor `c`. A loop with as many iterations starts from `c`, and each of its
+steps, run from the cursor where `step` returns `a`, ends where `step` ends and extends the
+invariant by `a`. Then the loop ends where the sequence ends, with the invariant on all of
+`l`. -/
+theorem forIn_run {step : Read α} (Inv : σ → List α → Prop) (f : ι → σ → Read (ForInStep σ))
+    (hstep : ∀ i s pre c s' c₁ a c₂, Inv s pre → f i s c = .ok s' c₁ → step c = .ok a c₂ →
+      ∃ s'', s' = .yield s'' ∧ c₁ = c₂ ∧ Inv s'' (pre ++ [a])) :
+    ∀ (is : List ι) (l pre : List α) (s : σ) (c : Cursor) (sf : σ) (c₁ c₂ : Cursor),
+      is.length = l.length → Inv s pre → forIn is s f c = .ok sf c₁ → Run step l c c₂ →
+      c₁ = c₂ ∧ Inv sf (pre ++ l)
+  | [], [], pre, s, c, sf, c₁, c₂, _, hI, hf, hr => by
+    rw [List.forIn_nil] at hf
+    obtain ⟨rfl, rfl⟩ := pure_ok.mp hf
+    cases hr
+    rw [List.append_nil]
+    exact ⟨rfl, hI⟩
+  | [], _ :: _, _, _, _, _, _, _, hlen, _, _, _ => by
+    rw [List.length_nil, List.length_cons] at hlen
+    omega
+  | _ :: _, [], _, _, _, _, _, _, hlen, _, _, _ => by
+    rw [List.length_nil, List.length_cons] at hlen
+    omega
+  | i :: is, a :: l, pre, s, c, sf, c₁, c₂, hlen, hI, hf, ⟨c', ha, hr⟩ => by
+    rw [List.forIn_cons] at hf
+    obtain ⟨s', cf, hf1, hf2⟩ := bind_ok.mp hf
+    obtain ⟨s'', rfl, rfl, hI'⟩ := hstep i s pre c s' cf a c' hI hf1 ha
+    rw [List.length_cons, List.length_cons] at hlen
+    have := forIn_run Inv f hstep is l (pre ++ [a]) s'' cf sf c₁ c₂ (by omega) hI' hf2 hr
+    rw [List.append_assoc, List.singleton_append] at this
+    exact this
 
 /-- A bind of `Except` returns when its first part returns and the rest returns. -/
 theorem except_bind_ok {x : Except ε α} {f : α → Except ε β} {b : β} :
