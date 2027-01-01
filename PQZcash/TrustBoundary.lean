@@ -232,6 +232,7 @@ public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperComplete
+public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperComplete
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -7934,6 +7935,25 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_exhaustion_pro
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_exhaustion_degree_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le
+-- The same for the check of a `PublicCheck`, from a bound on its test
+-- (`Check/KeyRomFirstUpperComplete.lean`). Under `hrare`, which is `CheckFailsRare` with `pS`
+-- plus the terms of the field coins, the hashed prover of those games with `c ≤ 2 ^ 10`
+-- attempts gives the observer no proof with probability at most
+-- `(pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152`:
+-- `keySwitchKey_firstUpper_profile_exhaustion_chk_prob_le`. The six statements are those of
+-- `Check/KeyOpeningRomComplete.lean`, `Check/KeyOpeningSwitchRom.lean`,
+-- `Check/KeyOpeningSwitchDegree.lean` and `Check/KeyProfilesSwitchDegree.lean` at the second
+-- decoder and in the order of the Rust, with the same bounds: the stops of the step list and
+-- the close of the decoder do not read the check.
+-- `hrare` IS A HYPOTHESIS HERE. It is proved for the pruned check with `pS = 13 / 50` and for
+-- the exact check with `pS = 0` (`keySwitch_exact_checkFailsRare_lanePads`).
+-- NOT SHOWN: what the block above does not show. It is completeness, not hiding.
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_stepStop_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_key_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_upper_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_pallas_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpper_profile_exhaustion_chk_prob_le
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
