@@ -165,6 +165,21 @@ compiled relation, and the statements assume instead:
   input, not the implication;
 * as before, `Satisfies x w`, the query budgets, and `Matches`, **proved for no prover**.
 
+**Half of `Holds` is now derived from the satisfaction predicate of the specification.**
+[ComposedSatisfies](../TraceRefinement/Internal/ComposedSatisfies.lean) states the two KS
+bounds once more (`keySwitchKey_publication_finite_security_of_satisfies` and the exact-check
+variant) with `Spec.Satisfies .ks s e` on the bytes of the pair in place of the abstract
+`Satisfies`, the bits of the packed grid for `data`, and the public cells of the instance for
+`pub`. The hypothesis `Holds` is gone from them. Its equations are a theorem: what
+`Spec.checkField` accepts satisfies the equations that `Spec.parse` stores, for a record with
+no optional section (`evalField_of_checkField`, `pallasHolds_of_satisfies`). Its gates and
+bindings are **not proved**: they are the one hypothesis `RelationModel.BinaryFromSpec`, that
+the binary check of the specification accepts a grid only if the gates and the bindings of the
+record hold on it. The checker evaluates both sides of it on a capture. So these two bounds
+assume `Spec.checkRelation .ks s e = .ok R`, `R.plain = true`, `BinaryFromSpec .ks s e R`,
+`Spec.Satisfies` for the pair, the query budgets and `Matches`; the first and the third are
+proved for the sections of no key, and `Matches` for no prover.
+
 So the KS statement still applies to no Hinoki key. What changed is that its circuit
 hypotheses are now statements about named data of the key, not about parameters. At JS2 the
 dimension facts are proved the same way, `hcirc` follows from `BinaryHolds`
@@ -361,11 +376,12 @@ exhaustion bounds in the table above are at these geometries.
   (`keySwitchKeyRelationFacts_of_holds`,
   `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`). Three things stay
   hypotheses: that `Spec.checkRelation` returns the record for the sections of the key, which
-  the compiled checker evaluates on a capture and no theorem proves; `Holds`, which is proved
-  for the relation of no key and not derived from `Spec.Satisfies`; and at JS2 the fact
-  `hrel`, whose gate is not defined for a relation with bit products and selections. `parse`
-  is trusted executable specification: no theorem relates it to `measure`, `Preprocesses` or
-  `Satisfies`.
+  the compiled checker evaluates on a capture and no theorem proves; the binary half of
+  `Holds`, stated as `RelationModel.BinaryFromSpec` and proved for no sections (the field
+  half is derived from `Spec.Satisfies` at KS, `pallasHolds_of_satisfies`); and at JS2 the
+  fact `hrel`, whose gate is not defined for a relation with bit products and selections.
+  `parse` is trusted executable specification: no theorem relates it to `measure` or
+  `Preprocesses`, and only its field section is related to `Satisfies`.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

@@ -23,10 +23,11 @@ file evaluates the record on a packed witness grid and the public cells of an in
 
 `ZK/RelationEval.lean` proves that `evalField` and `evalBinary` return `true` exactly when
 `RelationModel.PallasHolds` and `RelationModel.BinaryHolds` hold, for every record. Nothing in
-this file or that one relates the evaluator to `Spec.Satisfies`: that a grid accepted by
-`FieldRelation.check` and `Binary.evaluate` is accepted by `eval` on the record that `parse`
-returns is not proved. The checker runs both on captures (`hinoki-check holds`); a run is an
-evaluation on one capture.
+this file or that one relates the evaluator to `Spec.Satisfies`. That a grid accepted by
+`FieldRelation.check` is accepted by `evalField` on the record that `parse` returns is proved
+in `ZK/RelationSatisfiesField.lean`, for a record with no bit product and no selection; that
+a grid accepted by `Binary.evaluate` is accepted by `evalBinary` is not proved. The checker
+runs both on captures (`hinoki-check holds`); a run is an evaluation on one capture.
 
 For a record with bit products or selections (`R.plain = false`), `evalField` evaluates
 equations that lack those terms, so it is not the field relation of the key. `evalBinary`

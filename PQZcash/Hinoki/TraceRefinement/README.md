@@ -99,7 +99,9 @@ the satisfaction check of the specification on the same run, and accepts when bo
 The evaluator is proved to decide `RelationModel.Holds`; for JS2 only its binary half is
 evaluated. The script calls it on the pinned run of each circuit, and not again with
 `--fresh`. It does not compare the run's key digest with the key (`hinoki-check bundle`
-does). That a run accepted by the specification is accepted by the evaluator is not proved.
+does). That a run accepted by the specification is accepted by the evaluator is proved for
+the equations at KS ([RelationSatisfies](../ZK/RelationSatisfies.lean)) and not for the gates
+and the bindings.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
 

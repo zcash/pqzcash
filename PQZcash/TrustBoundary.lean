@@ -615,7 +615,8 @@ assert_axioms
 -- `Internal/ComposedRelation.lean`). `Spec.parse` reads the sections of a key into a record, and
 -- `Relation.wf` is an executable test of its bounds and dimensions. Both are TRUSTED EXECUTABLE
 -- SPECIFICATION, read by the checker (`hinoki-check relation`): no theorem relates `parse` to
--- `Spec.measure`, `Spec.Preprocesses` or `Spec.Satisfies`. `checkRelation_eq_ok` only unfolds
+-- `Spec.measure` or `Spec.Preprocesses`, and only its field section is related to
+-- `Spec.Satisfies` (`evalField_of_checkField`, further down). `checkRelation_eq_ok` only unfolds
 -- the check. `toy_wf` unfolds the test on a hand-made relation by `simp`, at a toy profile;
 -- no record passes `WF` at the profile of a key in the library.
 -- STATEMENT-LEVEL DEFINITIONS, which a reader must inspect because the headline statements
@@ -631,7 +632,8 @@ assert_axioms
 -- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` is used by no theorem, and `gridBits`
 -- only by the evaluator theorems further down.
 -- `RelationModel.Holds` is PROVED FOR THE RELATION OF NO KEY AND FOR NO WITNESS OF THE
--- SPECIFICATION: nothing derives it from `Spec.Satisfies`. `toy_holds` proves it for the
+-- SPECIFICATION: only its field half is derived from `Spec.Satisfies`, further down, and its
+-- binary half is not. `toy_holds` proves it for the
 -- hand-made relation on bits that are not all zero, so it is satisfiable together with `WF`
 -- at the toy profile. `…CircuitFacts_of_relation` fill the records at the basis of the Rust.
 -- EVERY `_of_relation` AND `_of_holds` THEOREM BELOW HAS THE HYPOTHESIS
@@ -744,6 +746,9 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- `hplain`, `hbin`, `Spec.Satisfies`, the budgets and `Matches`. `hR` is proved for the
 -- sections of no key and `Matches` for no byte prover. The maps from a statement and a witness
 -- to bytes (`inst`, `inputs`, `grid`, `values`) are parameters that nothing ties to the Rust.
+-- Unlike the `_of_relation` and `_of_holds` proofs, these use both halves of `hR`: the field
+-- half is a theorem about what `parse` stores, so a wrong reading of the field section would
+-- make it unprovable. For the binary half `parse` stays trusted, through `hbin`.
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.bind_ok
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.det
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_ok

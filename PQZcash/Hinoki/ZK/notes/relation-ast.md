@@ -1,7 +1,7 @@
 # The compiled relation as data, and the circuit records
 
 **Status (2027-01-01): Lean definitions and theorems in the build, runs of the compiled
-checker on two key captures and two prover captures, and a plan. Each statement below is
+checker on two key captures and three run captures, and a plan. Each statement below is
 marked LIBRARY (in the build and pinned in `TrustBoundary.lean`), MEASURED (a run of
 `hinoki-check`, not a theorem) or PLANNED (a statement written here, not in Lean). The
 circuit records are still proved for no Hinoki circuit. Not reviewed.**
@@ -23,18 +23,22 @@ that now names them, what is proved from it, and what is left.
 | `hcirc` | LIBRARY from `BinaryHolds` (`circuit_holds`) | LIBRARY from `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`) |
 | `hrel` | LIBRARY from `PallasHolds` (`gateSum_gateOf`) | hypothesis; gate not defined |
 | `Relation.WF` for the key | MEASURED on one capture | MEASURED on one capture |
-| `Holds` (JS2: `BinaryHolds`) for satisfying witnesses | MEASURED on one run; theorem PLANNED (§6) | same, `BinaryHolds` only |
+| `PallasHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`pallasHolds_of_satisfies`, §6) | not stated: bit products and selections |
+| `BinaryHolds` for satisfying witnesses | hypothesis `BinaryFromSpec` (§6); MEASURED on one run | same |
 | the record is the relation of the key | PLANNED (§7) | PLANNED (§7) |
 
 At KS the record is reduced to three hypotheses about the compiled relation: the equation
 `Spec.checkRelation .ks s e = .ok R`, the test `R.plain`, and `RelationModel.Holds` on the
-bits of every satisfying witness. None of the three is proved for the sections of a key. At
+bits of every satisfying witness. None of the three is proved for the sections of a key. Of
+the third, the equations are now derived from `Spec.Satisfies`, and the gates and bindings
+are the hypothesis `BinaryFromSpec` (§6). At
 JS2 `hcirc` follows from `BinaryHolds` in the same way, and no JS2 bound is yet stated with
 `BinaryHolds` in place of `hcirc`: the `_of_relation` theorem takes the record
 `JoinSplit2RelationFacts`, whose fields are `hcirc` and `hrel`.
 
-**The hypothesis every theorem here shares.** Each `_of_relation` and `_of_holds` theorem
-(§4, §5) assumes `Spec.checkRelation c s e = .ok R`. Read it with two limits in mind.
+**The hypothesis every theorem here shares.** Each `_of_relation`, `_of_holds` and
+`_of_satisfies` theorem (§4, §5, §6) assumes `Spec.checkRelation c s e = .ok R`. Read it with
+two limits in mind.
 
 * (a) It is an executable check by a trusted reader, not a theorem. `hinoki-check relation`
   evaluates it, compiled, on one key bundle per circuit (§2).
@@ -42,14 +46,17 @@ JS2 `hcirc` follows from `BinaryHolds` in the same way, and no JS2 bound is yet 
   when the recorder job runs; the runs reported in §2 were made by hand. The kernel proves
   the equation for no key.
 * (b) It is not tied to `Preprocesses` or to the key digest. No theorem says that the record
-  `R` is the relation whose digest is pinned, or the one that `measure` and `Satisfies` read.
-  That is W10 (§7), and it is not done.
+  `R` is the relation whose digest is pinned, or the one that `measure` reads. That is W10
+  (§7), and it is not done. Of what `Satisfies` reads, only the field section is related to
+  the record (§6).
 
-Every one of these proofs uses only the second half of the hypothesis, the test `R.WF`
+The proofs of §4 and §5 use only the second half of the hypothesis, the test `R.WF`
 (`checkRelation_eq_ok`). The reader `parse` is in the statements to name where `R` comes
 from. So a wrong `parse` cannot make a theorem false; it can only make false the reading that
 `R` is the relation of the key. The same holds for `wf`, `dimensions`, `runs` and `plain`: a
-wrong test would break the proofs or the claim that a capture passes, not the theorems.
+wrong test would break the proofs or the claim that a capture passes, not the theorems. The
+field half of §6 also uses the first half, `parse s e = .ok R`: it is a theorem about what
+`parse` stores.
 
 ## 1. The record and its reader
 
@@ -318,55 +325,103 @@ by `evalBinary`. All the runs above were made by hand, on `prove` captures.
 `bundle` capture), which it skips with `--fresh`; no run of the script is reported here. The
 mode does not compare the run's key digest with the key; `hinoki-check bundle` does.
 
-So on these two runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
-returns, up to the correctness of the compiled evaluation. This is evidence for the
-implication below on two inputs. It is not a proof of it.
+The KS run was repeated on a `bundle` capture of the same case and tape (the kind of capture
+the script passes to the mode), with the key bundle of §2: the specification accepts, 132,733
+gates and 560 bindings hold, 1,220 equations hold. Its grid is byte-identical to the grid of
+the `prove` capture.
 
-### PLANNED: the implication
+So on these runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
+returns, up to the correctness of the compiled evaluation. For the equations at KS this is now
+also a theorem (below). For the gates and bindings it is evidence for the implication below on
+these inputs. It is not a proof of it.
+
+### The implication: the field half is LIBRARY, the binary half is a hypothesis
 
 What is left of `hrel` and `hcirc` is one implication, from the executable satisfaction of the
-specification to the statement about the record:
+specification to the statement about the record. Its field half is proved and its binary half
+is not ([RelationSatisfies](../RelationSatisfies.lean),
+[RelationSatisfiesField](../RelationSatisfiesField.lean), [ReadPair](../ReadPair.lean)).
 
 ```lean
-theorem holds_of_satisfies (hR : parse s e = .ok R) (hplain : R.plain = true)
+-- LIBRARY, no hypothesis about the binary half, no test of the record:
+theorem evalField_of_checkField (hR : parse s e = .ok R) (hplain : R.plain = true)
+    (h : checkField s.fields s.optional shape x grid values = .ok ()) :
+    (∃ cols, readShape shape x R.columns R.rows = .ok cols) ∧
+      R.evalField (R.publicCells shape x) grid = true
+theorem pallasHolds_of_satisfies (hR : parse s e = .ok R) (hplain : R.plain = true)
     (h : Spec.Satisfies c s e x inputs grid values) :
-    RelationModel.Holds R (fun a => (R.publicCells (profile c).shapeBytes x a : Fp))
-      (gridBits grid)
+    PallasHolds R (fun a => (R.publicCells (profile c).shapeBytes x a : Fp))
+      (fun i => (integer of the bits of slot i : Fp))
 
-theorem binaryHolds_of_satisfies (hR : parse s e = .ok R)
+-- The binary half, a definition and NOT a theorem:
+def BinaryFromSpec c s e R : Prop :=
+  ∀ inputs grid offset, expansionOffset c s e = .ok offset →
+    Binary.evaluate (profile c) s e grid inputs offset = .ok () → R.evalBinary grid = true
+
+-- LIBRARY, with the binary half as the hypothesis `hbin`:
+theorem binaryHolds_of_satisfies (hbin : BinaryFromSpec c s e R)
     (h : Spec.Satisfies c s e x inputs grid values) : BinaryHolds R (gridBits grid)
+theorem holds_of_satisfies (hR : parse s e = .ok R) (hplain : R.plain = true)
+    (hbin : BinaryFromSpec c s e R) (h : Spec.Satisfies c s e x inputs grid values) :
+    Holds R (fun a => (R.publicCells (profile c).shapeBytes x a : Fp)) (gridBits grid)
 ```
 
 `hplain` is needed: the specification checks the equations with the bit products and the
 selections, `Holds` leaves them out, and `Relation.WF` does not imply `plain`, so without it
-the first statement is false in general. The second, with no condition on the optional
-section, is the statement for JS2.
+`holds_of_satisfies` is false in general. `binaryHolds_of_satisfies` has no condition on the
+optional section and is the statement for JS2. `readShape_of_satisfies` states the first
+conjunct of `evalField_of_checkField` for a satisfied instance, so `publicCells` is not the
+zero function of a rejected shape there.
 
-By `eval_iff` it is the same as `R.eval (R.publicCells …) grid = true`. The theorem splits in
-two. The slot values need no further work: `holds_iff` (LIBRARY) states `Holds` on the integers
-of the slot bits.
+**W8, equations: done for a `plain` record.** `FieldRelation.readFields` accumulates the value
+of each equation while it reads; `Relation.readFields` stores the terms. The proof runs both
+from one cursor. `ReadPair.lean` has the rules: when a reader returns (`bind_ok` and the rules
+of the primitives), that a reader returns one value from one cursor (`det`), and `forIn_pair`,
+which carries a relation between the states of two loops through their iterations.
+`readFields_pair` applies it to the five loops of the section: the slot values of the
+specification are the slot words of the stored slots, reduced modulo the field; the
+coefficient tables are equal; and each equation value, plus the public cells of the equation,
+is congruent modulo the field to the constant plus the linear part plus the products of the
+stored equation. Three further facts close it: `slotWord_eq`, that the bytes of a slot,
+shifted and masked as `readSlots` does, are the integer of its grid bits; `readShape_le`,
+that a public cell is at most the modulus, so that adding `modulus - cell` subtracts it;
+and `readExtra_plain`, that a record with no bit product and no selection comes from an
+optional section that changes no equation value (the specification rejects an empty block).
+The proof does not use `Relation.WF`.
 
-* **W8, equations.** `FieldRelation.check fields optional shape x grid values = .ok ()` with
-  `parse` returning `R` gives `PallasHolds R (publicCells …) (slot integers)` for a `plain`
-  relation. Both sides fold over the same sections, so this is a simulation between two cursor
-  programs: `readFields` accumulates the value of each equation, `Relation.readFields` stores
-  its terms. The loop invariants of `RustBasisSpec` (`forIn_eq_of_step`, `foldl_range'_inv`)
-  are the pattern.
-* **W9, gates and bindings.** `Binary.evaluate … = .ok ()` gives `BinaryHolds R (gridBits
-  grid)`: the gate loop of `Binary.gates` compares `grid[output]` with the value that
-  `GateHolds` states, and `SeparatedBindings.read` compares the wires of each binding. This
-  also needs that the binary grid of `binaryGrid` at wire `i` is bit `address[i]` of the packed
-  grid, which is how `Relation.readPlacement` computes `address`.
+**W9, gates and bindings: not proved.** It is the proposition `BinaryFromSpec`, expected to be
+a theorem for the record that `parse s e` returns. What is missing is the same kind of
+simulation for `Binary.evaluate`: the forms, the derived wires and the gate loop of
+`Binary.gates` against `Relation.readForm`, `readDerived` and `readGates`; the bindings of
+`SeparatedBindings.read` against `Relation.readPlacement`; and that the binary grid of
+`binaryGrid` at wire `i` is bit `address[i]` of the packed grid, where the specification
+unpacks by sequential consumption and `readPlacement` computes an address. For a fixed grid,
+`BinaryFromSpec` is an implication between two evaluations, and `hinoki-check holds` runs
+both: on the accepted runs above both accept, and on the run with bit 357,000 flipped both
+reject. It is stated for all grids and binary inputs, so it is stronger than any number of
+runs.
 
-For JS2 two more pieces are needed before W8: `equationVal` with the bit products and the
-selections (`readExtra`, `readSelection`), and `gateOf` with the rows that
+The publication bounds restated with `Spec.Satisfies`
+([ComposedSatisfies](../../TraceRefinement/Internal/ComposedSatisfies.lean)), LIBRARY:
+`keySwitchKey_publication_finite_security_of_satisfies` and
+`keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies` are the `_of_holds`
+bounds with `Satisfies x w := Spec.Satisfies .ks s e (inst x) (inputs w) (grid w) (values w)`
+(`ksSatisfies`), `data := gridBits (grid w)` (`gridData`) and `pub` the public cells of
+`inst x` (`ksPublic`). Their hypotheses are `hR : Spec.checkRelation .ks s e = .ok R`,
+`hplain`, `hbin : BinaryFromSpec .ks s e R`, `Spec.Satisfies` for the pair, the observer's
+query budgets and `Matches`. The maps `inst`, `inputs`, `grid`, `values` from a statement and
+a witness to bytes are parameters; nothing ties them to the Rust prover.
+
+For JS2 two more pieces are needed before the field half: `equationVal` with the bit products
+and the selections (`readExtra`, `readSelection`), and `gateOf` with the rows that
 `PallasRun.readExtra` adds to the first group and the group of degree 3 for each selection.
 `circuit_holds` needs no change.
 
-**Trusted after W8 and W9:** `Spec.Satisfies` as the meaning of a satisfying witness, and
-`parse` only as far as `hR` relates it to the sections, since `holds_of_satisfies` would prove
-that what `parse` returns is what the evaluators enforce. A wrong `parse` would then make
-`holds_of_satisfies` false, not silently accepted.
+**Trusted now, at KS:** `Spec.Satisfies` as the meaning of a satisfying witness. For the field
+half `parse` is trusted only as far as `hR` relates it to the sections: `evalField_of_checkField`
+proves that the equations `parse` stores are the ones `checkField` enforces, so a wrong reading
+of the field section would make the theorem unprovable, not silently accepted. For the binary
+half `parse` is still trusted through `hbin`.
 
 ## 7. PLANNED: the record is the relation of the key (W10)
 
@@ -402,11 +457,16 @@ and `wf` would no longer be trusted: they would be derived objects.
   checker on one key bundle per circuit; proved in the kernel for none, and tied to the key
   digest by no theorem (§0).
 * `R.plain = true` at KS: true of the capture by the same run.
-* `RelationModel.Holds R (pub x) (data x w)` for every satisfying pair: proved for the
-  relation of no key (`toy_holds` is about a hand-made relation and one choice of bits). The
-  evaluator found it true on one captured run of KS (§6); that is one input. At JS2,
-  `BinaryHolds` in place of `hcirc`, true on one captured run, and `hrel` itself.
-* That `data` is the grid of the prover and `pub` its public cells: `data` and `pub` are
-  parameters of the bounds, and `Matches` is where a byte prover meets them.
+* `RelationModel.BinaryFromSpec c s e R`: the binary check of the specification accepts a
+  grid only if the gates and the bindings of `R` hold on it. Proved for no sections. The
+  checker found both sides true on one captured run per circuit, and both false on one
+  mutated KS run (§6); those are three inputs. With it, `hR` and `R.plain`, `Holds` follows
+  from `Spec.Satisfies` at KS; the equations need only `parse s e = .ok R` and `R.plain`.
+  Without it, `Holds R (pub x) (data x w)` for every satisfying pair stays the hypothesis of
+  the `_of_holds` bounds, proved for the relation of no key (`toy_holds` is about a hand-made
+  relation and one choice of bits). At JS2, `hrel` itself.
+* That `data` is the grid of the prover and `pub` its public cells: in the `_of_satisfies`
+  bounds they are the bits of `grid w` and the public cells of `inst x`, but `inst`, `inputs`,
+  `grid` and `values` are parameters, and `Matches` is where a byte prover meets them.
 * `bindWeight`, and everything listed under "What is not proved" in the
   [model and theorem guide](../PLAN.md).
