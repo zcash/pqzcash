@@ -202,11 +202,16 @@ profiles: the Bonsai payments 2×2 and 5×5 and the key switch validity. For the
 the placement family for any number of lanes at level 1 ([FamilyL](LayoutSFamilyLanes.lean)), the
 room conditions, a lower bound on the rank of a closed first-tree column modulo the view, and a
 bound on how often the pruned check fails: 727, 149 and 182 per million for the positions, plus
-coin terms, for one header ([rooms and bounds](KeyOpeningWideRoom.lean)). It has **no game, no ROM
-bound, no release theorem and no profile** for them. The [geometries](KeyOpeningWide.lean) are
-literals copied from a key probe at common `a71b2fe4`. The two payments use a layer of temporary
-products that the model does not have. All three placements have block-pad blocks, so exact
-coverage is open there as at JS2. [Note](notes/sixteen-lanes.md)
+coin terms, for one header and without the zero-coin rule
+([rooms and bounds](KeyOpeningWideRoom.lean)). It has **no game, no ROM bound, no release theorem
+and no profile** for them. The [geometries](KeyOpeningWide.lean) are literals copied from a key
+probe at common `a71b2fe4`; the Lean policy written for four folds gives the same numbers at the
+measured data words ([policy](../TraceRefinement/Internal/ZKWide.lean)). The two payments use a
+layer of temporary products that the model does not have. All three placements have block-pad
+blocks, so exact coverage is open there as at JS2. The coverage theorem for placements without
+block pads has one member with 16 lanes in the library, a
+[what-if with 16 home blocks](Check/LanePadsFamily.lean) that is not the placement of any key.
+[Note](notes/sixteen-lanes.md)
 
 ## What connects to the Rust prover
 

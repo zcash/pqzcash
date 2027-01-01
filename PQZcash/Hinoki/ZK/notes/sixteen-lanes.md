@@ -82,9 +82,19 @@ Two side findings:
   the same commit have 60,579 and 97,561 data words and 1,377 and 1,522 copied pads [MEASURED]. The
   sizes in the test are not those of the pinned keys.
 
-The Lean policy functions (`Spec.KeyPolicy.level` with four folds, `Spec.messageEnd`, `Spec.pads`,
-`Spec.copiedPads` with blocks of 256) return the measured schedule at the three data lengths
-[SCRATCH]. No library theorem says so: `Spec.policy` fixes three folds and blocks of 128 at level 1.
+The Lean policy returns the measured schedule at the three data lengths [LIBRARY].
+`Spec.policy` fixes three folds and blocks of 128 at level 1, so
+[`../TraceRefinement/Internal/ZKWide.lean`](../../TraceRefinement/Internal/ZKWide.lean) writes it
+with the number of folds of level 1 as an argument: `policyLanes`, which is `Spec.policy` at three
+folds by definition (`policyLanes_three`). `policy_payment2`, `policy_payment5` and
+`policy_key_switch_validity` evaluate it at the measured data words with four folds, and
+`payment2_geometry`, `payment5_geometry` and `keySwitchValidity_geometry` say that the record gives
+the geometry literals of section 4: occupied words, final words, queries, binding samples,
+disclosed values and DEEP counts. `payment2_pad_count` and its two siblings do the same for the
+pads. The records also have the positions and the fold and batch work of the table above. Two
+things stay outside the theorems: the data words are measured, and that the Rust computes this
+record at four folds is a reading of `view_count` in `pcs/beep/mod.rs` [READ]. The copied pads
+(`Spec.copiedPads` with blocks of 256) are compared in a scratch file only [SCRATCH].
 
 ## 3. What was already generic in the number of lanes
 
@@ -96,42 +106,54 @@ The Lean policy functions (`Spec.KeyPolicy.level` with four folds, `Spec.message
 | Already generic | `Geometry`, `Placement`, `DataLayout`, `KeyOpening`; `LeafRoom` and its rank and guess bounds | used at the three keys [LIBRARY] |
 | Already generic | Hiding given the pruned check, `opening_successOnly_checked_hvzk_capstone` | takes any `KeyOpening`; instantiated at payment 2×2 [SCRATCH] |
 | Already generic | Coverage without block pads: `exactCoverageRare_lanePads`, `checkFailsRare_level₀`, `checkFailsRare_exact_lanePads` | the first and last restated for `FamilyL` [LIBRARY] |
-| Already generic | The bounds below the room structure: `level₁CheckPruned_fail_prob_le`, `goodCheckPruned_fail_pins_prob_le`, `rankCheckPruned_fail_posOf_pins_prob_le`, `coinFreeBad_prob_le`, `coinFreeBadPruned_tier2_prob_le` | used in `KeyOpeningRoomLanes.lean` [LIBRARY] |
+| Already generic | The bounds below the room structure: `level₁CheckPruned_fail_prob_le`, `goodCheckPruned_fail_pins_prob_le`, `rankCheckPruned_fail_posOf_pins_prob_le`, `coinFreeBad_prob_le`, `coinFreeBadPruned_tier2_prob_le` | used by the `checkRoomL_…` bounds of `KeyOpeningComplete.lean` [LIBRARY] |
 | Already generic | The degree count, `coinFreeBadPruned_degree_prob_le` | at payment 2×2 [SCRATCH], weaker there than the two tiers |
 | Already generic | The bound in the random-oracle model, `opening_rom_successOnly_finite_security` | at payment 2×2 [SCRATCH], hypotheses in section 6 |
 | Already generic | `key_rom_exhaustion_prob_le`, `Release.simulation` | signatures only [READ] |
-| Mechanical, done | `Family` to `FamilyL`, `CheckRoom` to `CheckRoomL`, 28 to 120 pairs of positions in a block | [LIBRARY] |
-| New fact, done | A value of level 0 equal to a column of level 1 on the reached vectors is equal to it everywhere. It rests on an inequality of `F128`, checked by the kernel at four twists | `coincideNe_four` [LIBRARY] |
+| Mechanical, done | `Family` to `FamilyL`, `CheckRoom` to `CheckRoomL`, 28 to 120 pairs of positions in a block. Each proof is written once, without the number of lanes, and the statement for 8 lanes is its case | [LIBRARY] |
+| New fact, done | A value of level 0 equal to a column of level 1 on the reached vectors is equal to it everywhere. It rests on an inequality of `F128`, checked by the kernel at four twists | `coincide_ne_beta128_four` [LIBRARY] |
 | Not done, not needed here | `CheckRoomHalf` for 16 lanes; which singles `Prune.prune` drops (`beta128_mem_prune_iff`) | `RoomL` holds at the three keys [LIBRARY] |
 | **Open** | Exact coverage with block-pad blocks | as at JS2 |
 | **Not modeled** | The layer of temporary products of the payments; the fold raise as a parameter | the raise leaves the queries unchanged and is bound in the transcript [READ] |
 
 ## 4. What the library now has
 
-Existing statements are unchanged.
+Existing statements are unchanged. Where a statement for 8 lanes had a proof that did not need the
+number of lanes, the proof now lives in the statement for any number of lanes and the old statement
+is its case.
 
 * [`LayoutSFamilyLanes.lean`](../LayoutSFamilyLanes.lean): `FamilyL`, the placement family for 16
   lanes at level 0 and any `lanes₁`, with `FamilyL.placement`, `.data`, `.cube_first`,
   `.lowFinal_of_low`, `.blockBlocks_eq_zero_iff`, `.card_padIdx_eq` and `.card_padIdx_le_region`.
-  `Family.toFamilyL` keeps the numbers. That the two placements are equal is not proved.
+  `Family.toFamilyL` keeps the numbers, and `Family.toFamilyL_placement` says that at 8 lanes the
+  placement is that of `LayoutSFamily.lean`. `Family` itself is not rebuilt on `FamilyL`.
 * [`KeyOpeningWide.lean`](../KeyOpeningWide.lean): `Geometry.payment2`, `.payment5` and
   `.keySwitchValidity`, literals copied from the probe; their `FamilyL` members `(5, 7, 88)`; the
   placements `payment2S`, `payment5S`, `keySwitchValidityS`; and the openings
   `KeyOpening.payment2`, `.payment5`, `.keySwitchValidity`. Theorems per key: `…_laterCount`,
   `…S_blockBlocks`, `…_words`, `…_occupied`, `…_card_padIdx`.
-* [`PruneStructLanes.lean`](../PruneStructLanes.lean): `CoincideNe`, `coincideNe_three`,
-  `coincideNe_four`, `Prune.beta128_value_eq_row_full_of_ne` and
-  `Prune.beta128_value_eq_row_full_four`.
-* [`KeyOpeningRoomLanes.lean`](../KeyOpeningRoomLanes.lean): `CheckRoomL`, `CheckRoom.toL`,
-  `CheckRoomL.level₀`, and `Prune.checkRoomL_…` for the bounds on the pruned check. The case of 16
-  lanes is `Prune.checkRoomL_coinFreeBadPruned_tier2_four_prob_le`.
+* [`CoinFreeCoincide.lean`](../CoinFreeCoincide.lean) and
+  [`PruneStructAny.lean`](../PruneStructAny.lean): `CoincideNe`, the inequality of `F128` for `L`
+  twists; `coincide_ne_beta128` (three) and `coincide_ne_beta128_four`; the lemmas
+  `row_eq_value_beta128_of_ne`, `typeVal_eq_of_shatVal_beta128_of_lt`, `beta128_row_eq_value_of_ne`
+  and `Prune.beta128_value_eq_row_full_of_ne` for any `L` with `CoincideNe L`, and
+  `Prune.beta128_value_eq_row_full_four`. The statements for three twists are proved from them.
+* [`KeyOpeningRoom.lean`](../KeyOpeningRoom.lean): `CheckRoomL`, the conditions of `CheckRoom`
+  without `lanes₁ = 3`, and `CheckRoom.toL`. [`KeyOpeningComplete.lean`](../KeyOpeningComplete.lean):
+  `Prune.checkRoomL_…` for the bounds on the pruned check; the `Prune.checkRoom_…` bounds are
+  proved from them. The case of 16 lanes is
+  `Prune.checkRoomL_coinFreeBadPruned_tier2_four_prob_le`. `CheckRoomL.level₀` is in
+  [`Check/LanePads.lean`](../Check/LanePads.lean).
 * [`KeyOpeningWideRoom.lean`](../KeyOpeningWideRoom.lean), per key: `…_checkRoomL`,
   `…_checkRoom₀`, `…_level₀Bound`, `Prune.…_coinFreeBadPruned_tier2_prob_le`,
   `Prune.…_goodCheckPruned_fail_pins_tier2_prob_le`, `LeafRank.…_leafRoom`,
   `LeafRank.…_leaf_rank_capstone`, `LeafRank.…_leaf_guess_prob_le`.
-* [`Check/LanePadsLanes.lean`](../Check/LanePadsLanes.lean): `FamilyL.checkRoom₀`,
+* [`Check/LanePadsFamily.lean`](../Check/LanePadsFamily.lean): `FamilyL.checkRoom₀`,
   `FamilyL.exactCoverageRare_lanePads`, `FamilyL.checkFailsRare_exact_lanePads`, all for a member
   given by its numbers. The last two assume `laneEnd = finalWords`, which no key here satisfies.
+  The file also has one member with 16 lanes that does satisfy it, the what-if of section 5.
+* [`../TraceRefinement/Internal/ZKWide.lean`](../../TraceRefinement/Internal/ZKWide.lean): the
+  policy with four folds at the three keys (section 2).
 
 ### Numerals [LIBRARY]
 
@@ -156,11 +178,20 @@ Pr[goodCheckPruned = false] ≤ 727 / 10^6 + (57 / 2^128 + (30 · 63744 / 2^128 
 
 The other two have `149`, `100864`, `428918` and `182`, `118528`, `503998` in the same places.
 
-## 5. What if there were no block pads? [SCRATCH]
+These bounds are for the pruned check without the zero-coin rule. The designed prover also rejects
+an attempt in which a fold challenge or a batching scalar is zero; that adds `h0ExtraCount / 2^128`,
+which is 72, 72 and 74 over `2^128` at the three keys (`GoodProb.payment2_h0ExtraCount` and its
+siblings). No theorem at these keys adds that term.
+
+## 5. What if there were no block pads?
 
 With lane pads on every block after the home blocks, `FamilyL.exactCoverageRare_lanePads` applies.
 Every such block needs 16 home slots, so the home region grows with the data. The reserve stays at 5
-blocks.
+blocks. None of these members is the placement of a key of the Rust. The member of the payment 2×2
+is in the library, as a witness that the theorem applies to a member with 16 lanes
+(`FamilyL.whatIfPayment2` on `Geometry.whatIfPayment2`, with `whatIfPayment2_checkRoom₀`,
+`whatIfPayment2_level₀Bound` and `whatIfPayment2_exactCoverageRare`) [LIBRARY]. The other two are
+in a scratch file [SCRATCH].
 
 | | payment 2×2 | payment 5×5 | key switch validity |
 | --- | --- | --- | --- |
@@ -171,7 +202,8 @@ blocks.
 | Occupied words | 66,048 | 105,728 | 124,672 |
 
 At these members `ExactCoverageRare` holds with no excepted pattern of positions and
-`η = level₀Bound`. At the payment 2×2 that is `57 / 2^128 + 30 · 66048 / 2^128`. Two limits:
+`η = level₀Bound`. At the payment 2×2 that is `57 / 2^128 + 30 · 66048 / 2^128`
+(`whatIfPayment2_exactCoverageRare`). Two limits:
 
 * **The payment 2×2 no longer fits its domain.** Its 258 blocks are 66,048 words, more than the
   `2^16 = 65,536` packed words of the production key.
@@ -189,7 +221,7 @@ The sizes below are estimates [INFERRED] from the text per key of the existing p
 
 | Item | Pattern to follow | Size |
 | --- | --- | --- |
-| Policy for blocks of 256 and four folds, bits of the 20 searches | `../Spec/Keygen/BeepPolicy.lean`, `RecoveryPolicyBits.lean` | ~100 lines |
+| Bits of the 20 searches. The policy record for blocks of 256 and four folds is done (`ZKWide.lean`) | `RecoveryPolicyBits.lean` | ~50 lines |
 | Squeezes, `OpenSized`, loop caps | `KeyOpeningRust.lean`, `KeyOpeningSites.lean` | ~60 lines per key |
 | Profile literal and `KeyNumbers`, after a probe of the circuit numbers | `KeyProfiles.lean` | ~140 lines per key |
 | Games and the bound in the random-oracle model | `KeyOpeningRomPlain.lean`, `KeyOpeningRomPallas.lean`, `KeyProfilesRom.lean` | ~1,500 lines per key, mechanical |
