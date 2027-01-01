@@ -737,24 +737,27 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalBinary_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.eval_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- The optional section of a record: bit products and selections (`Spec/Keygen/RelationEval.lean`,
--- `ZK/RelationExtra.lean`, `ZK/RelationSatisfiesExtra.lean`). The join-split record has them;
--- `evalField`, `PallasHolds` and `Holds` leave them out. `Relation.evalFieldExtra` evaluates
--- the equations with them and `RelationModel.PallasHoldsExtra` states them. BOTH WERE WRITTEN
--- BY READING `FieldRelation.readExtra`, `readSelection` AND `indicators`, AND NO THEOREM
--- RELATES EITHER TO THE SPECIFICATION, OR ONE TO THE OTHER, for a record that has an optional
--- section. The two missing statements are named as propositions, NOT PROVED there:
--- `FieldExtraFromSpec` (what `checkField` accepts, `evalFieldExtra` accepts) and
--- `ExtraDecides` (`evalFieldExtra` decides `PallasHoldsExtra`). For a record with no bit
--- product and no selection both are theorems and the new definitions are the old ones
--- (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`, `fieldExtraFromSpec_of_plain`,
--- `extraDecides_of_plain`), so no statement about key switch changes.
--- `pallasHoldsExtra_of_satisfies` has both propositions as hypotheses. `PallasHoldsExtra`
--- (with `extraVal`, `selVal`, `indicator`, `indStep`, `sideVal`) is STATEMENT-LEVEL for it and
--- for nothing else: no bound mentions it, and no gate is defined for the optional section, so
--- `hrel` of the join-split circuit record does not follow from it. The evidence for the
--- semantics is a measurement: `hinoki-check holds` on one join-split capture and on four
--- altered inputs, where the first equation that the specification rejects and the first that
--- the evaluator finds false agree. `extraFailure` is that diagnostic; no theorem is about it.
+-- `ZK/RelationExtra.lean`, `ZK/RelationExtraEval.lean`, `ZK/RelationSatisfiesOptional.lean`,
+-- `ZK/RelationSatisfiesExtra.lean`). The join-split record has them; `evalField`,
+-- `PallasHolds` and `Holds` leave them out. `Relation.evalFieldExtra` evaluates the equations
+-- with them and `RelationModel.PallasHoldsExtra` states them. Both were written by reading
+-- `FieldRelation.readExtra`, `readSelection` and `indicators`, and two theorems now relate
+-- them, for every record: `evalFieldExtra_iff` (the evaluator returns `true` exactly when
+-- `PallasHoldsExtra` holds) and `evalFieldExtra_of_checkField` (what `checkField` accepts on
+-- the sections of the record, the evaluator accepts). The two propositions that named these
+-- statements, `ExtraDecides` and `FieldExtraFromSpec`, are therefore theorems (`extraDecides`,
+-- `fieldExtraFromSpec_of_parse`), and `pallasHoldsExtra_of_parse` gives `PallasHoldsExtra`
+-- from `Spec.Satisfies` and `Spec.parse s e = .ok R` alone. The implication goes one way, as
+-- for the field section: a record that stored something the specification does not enforce
+-- would make it unprovable; one that dropped or weakened a bit product or a selection row
+-- would not be caught. For a record with no bit product and no selection the new definitions
+-- are the old ones (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`), so no
+-- statement about key switch changes. `PallasHoldsExtra` (with `extraVal`, `selVal`,
+-- `indicator`, `indStep`, `sideVal`) is STATEMENT-LEVEL for `pallasHoldsExtra_of_parse` and
+-- for nothing else: no bound mentions it, and NO GATE IS DEFINED for the optional section, so
+-- `hrel` of the join-split circuit record does not follow from it. `hinoki-check holds` also
+-- runs the evaluator next to the specification on a join-split capture and on four altered
+-- inputs. `extraFailure` is the diagnostic of those runs; no theorem is about it.
 assert_computable PQZcash.Hinoki.Spec.Relation.sideNat
 assert_computable PQZcash.Hinoki.Spec.Relation.selectionSum
 assert_computable PQZcash.Hinoki.Spec.Relation.addRow
@@ -777,6 +780,57 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.ExtraDecides
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.fieldExtraFromSpec_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraDecides_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_satisfies
+assert_computable PQZcash.Hinoki.ZK.RelationModel.indPass
+assert_computable PQZcash.Hinoki.ZK.RelationModel.rowNat
+assert_computable PQZcash.Hinoki.ZK.RelationModel.doubleSum
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.modulus_pos
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.cast_modulus
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.cast_mod
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.cast_add_sub
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.getD_of_size_le
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_range_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.indicators_eq_foldl
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_indPass
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.and_two_pow_beq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.pass_getD
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideNat_lt
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.getD_foldl_step
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_addRow
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.getD_addRow
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rows_getD
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_extraSums
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraSums_getD
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_fieldSums
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.getD_map_modulus
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.pass_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.passes_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.indicators_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideNat_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.selectionSum_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowNat_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraSums_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.natCast_eq_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalFieldExtra_iff
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.CongMod
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.congMod_refl
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.congMod_addEquation
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideNat_push_none
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideNat_push_some
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readSide_pair
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.forIn_range_inv
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.doubleSum_zero
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.doubleSum_succ
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.foldl_add_zero
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.selectionSum_zero
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.selectionSum_sixteen
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.selection_loop
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readExtra_pair
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraDecides
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.extra_arith
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.slotWords_eq_map
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalFieldExtra_of_checkField
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.fieldExtraFromSpec_of_parse
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
@@ -824,8 +878,9 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_satisfies
 -- was dropped or weakened; the `index` of each gate and the `slot` of each product, which
 -- `readGates` computes from the alignment blocks, which the proof discards (`gateCore`) and
 -- by which `RelationModel.circuit` of the headline is numbered; `stop`, the header and the
--- region bounds; the bit products and the selections of the optional section; the word
--- additions and the binary inputs.
+-- region bounds; the word additions and the binary inputs. The bit products and the
+-- selections of the optional section are constrained in the same one-way sense by
+-- `evalFieldExtra_of_checkField` (block above).
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.bind_ok
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.det
 assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_ok

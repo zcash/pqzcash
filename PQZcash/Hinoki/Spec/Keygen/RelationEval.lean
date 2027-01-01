@@ -36,11 +36,13 @@ one capture.
 
 For a record with bit products or selections (`R.plain = false`), `evalField` evaluates
 equations that lack those terms, so it is not the field relation of the key; `evalFieldExtra`
-has them. `evalFieldExtra` is related to `Spec.Satisfies` and to a statement of the model by
-NO THEOREM: what a bit product and a selection add to an equation was read from
-`FieldRelation.readExtra` and `FieldRelation.readSelection`, and the checker runs it next to
-the specification on captures. `evalBinary` leaves out what `BinaryHolds` leaves out: the
-word additions and the comparison of the binary input wires with the supplied inputs.
+has them. What a bit product and a selection add to an equation was read from
+`FieldRelation.readExtra` and `FieldRelation.readSelection`. `evalFieldExtra` decides
+`RelationModel.PallasHoldsExtra` (`evalFieldExtra_iff`) and accepts what the field check of
+the specification accepts on the sections of the record (`evalFieldExtra_of_checkField`);
+the checker also runs it next to the specification on captures. `evalBinary` leaves out what
+`BinaryHolds` leaves out: the word additions and the comparison of the binary input wires
+with the supplied inputs.
 -/
 
 namespace PQZcash.Hinoki.Spec

@@ -102,7 +102,8 @@ private def relation (dir : System.FilePath) (pinned : Bool) : IO UInt32 := do
 satisfaction check of the specification on the same run. It accepts when the specification
 accepts the run, the gates and the bindings of the record hold, and its equations hold. For a
 record with bit products or selections (join-split) the equations are evaluated with those
-terms, by `evalFieldExtra`, which no theorem relates to the specification or to the model.
+terms, by `evalFieldExtra`, which decides `RelationModel.PallasHoldsExtra` and accepts what
+the field check of the specification accepts; no gate of the model has those terms.
 Before that it checks that the bundle is the pinned key (`pinnedKey`) and that the run names
 the digest of that key; with `pinned = false` it checks neither. -/
 private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 := do
@@ -156,9 +157,11 @@ private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 
         IO.println "The binary half is proved equivalent to RelationModel.BinaryHolds, and \
           implied by the specification's binary check \
           (RelationModel.binaryHolds_of_satisfies). The equations were evaluated with the \
-          bit products and the selections (Relation.evalFieldExtra): no theorem relates that \
-          evaluator to the specification or to the model, and RelationModel.Holds leaves \
-          those terms out. This run is one evaluation, and it is not a proof about the key."
+          bit products and the selections (Relation.evalFieldExtra), which is proved to \
+          decide RelationModel.PallasHoldsExtra and to accept what the specification's field \
+          check accepts (RelationModel.pallasHoldsExtra_of_parse). RelationModel.Holds and \
+          the gate of the model leave those terms out, so this is not the circuit fact \
+          hrel. This run is one evaluation, and it is not a proof about the key."
       return 0
     if binary && field then
       IO.eprintln s!"rejected {repr t.circuit}: the specification rejects a run on which the \
@@ -171,13 +174,23 @@ private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 
         record does not hold on it"
     return 1
 
+/-- Runs a mode that was called with `--unpinned` and ends its output with a line saying that
+the key bundle was not compared with the pin, whatever the mode returned, so that the result
+cannot be read as one about the pinned key. -/
+private def unpinned (mode : IO UInt32) : IO UInt32 := do
+  let code ← mode
+  IO.println "NOT A RESULT ABOUT THE PINNED KEY: the key bundle was not compared with the \
+    pinned digest (--unpinned)."
+  return code
+
 /-- Dispatches key, bundle, relation and holds checks and reports the first rejection. -/
 def main (args : List String) : IO UInt32 := do
   if let ["layout","--key",k,"--run",r,"--shape",s] := args then return ← layout k r s
   if let ["relation","--key",k] := args then return ← relation k true
-  if let ["relation","--key",k,"--unpinned"] := args then return ← relation k false
+  if let ["relation","--key",k,"--unpinned"] := args then return ← unpinned (relation k false)
   if let ["holds","--key",k,"--run",r] := args then return ← holds k r true
-  if let ["holds","--key",k,"--run",r,"--unpinned"] := args then return ← holds k r false
+  if let ["holds","--key",k,"--run",r,"--unpinned"] := args then
+    return ← unpinned (holds k r false)
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)

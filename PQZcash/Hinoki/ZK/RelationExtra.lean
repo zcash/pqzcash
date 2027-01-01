@@ -21,14 +21,14 @@ join-split relation has bit products and one point selection, and `Relation.eval
 * `pallasHoldsExtra_iff_of_plain`: for a record with no bit product and no selection,
   `PallasHoldsExtra` is `PallasHolds`.
 
-## What is not shown
+## What is shown elsewhere, and what is not
 
-`PallasHoldsExtra` is a STATEMENT-LEVEL definition that NO THEOREM relates to the
-specification or to the evaluator when the record has an optional section. It was written by
-reading `FieldRelation.readExtra`, `FieldRelation.readSelection` and
-`FieldRelation.indicators`. The evaluator `Relation.evalFieldExtra` was written from the same
-readers, and the checker runs it next to the specification on captures; that is the only
-test of either so far. `RelationSatisfiesExtra.lean` names the two missing statements.
+`PallasHoldsExtra` was written by reading `FieldRelation.readExtra`,
+`FieldRelation.readSelection` and `FieldRelation.indicators`, and so was the evaluator
+`Relation.evalFieldExtra`. `RelationExtraEval.lean` proves that the evaluator decides
+`PallasHoldsExtra`, and `RelationSatisfiesExtra.lean` that `PallasHoldsExtra` holds on every
+witness that `Spec.Satisfies` accepts, for the record of the sections. `PallasHoldsExtra` is
+STATEMENT-LEVEL for those theorems and for nothing else.
 
 No gate is defined for the optional section: `gateOf` leaves it out, so `hrel` of the
 join-split circuit record does not follow from `PallasHoldsExtra` by anything here.
