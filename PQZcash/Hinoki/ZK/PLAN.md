@@ -165,7 +165,7 @@ compiled relation, and the statements assume instead:
   input, not the implication;
 * as before, `Satisfies x w`, the query budgets, and `Matches`, **proved for no prover**.
 
-**Half of `Holds` is now derived from the satisfaction predicate of the specification.**
+**`Holds` is now derived from the satisfaction predicate of the specification, at KS.**
 [ComposedSatisfies](../TraceRefinement/Internal/ComposedSatisfies.lean) states the two KS
 bounds once more (`keySwitchKey_publication_finite_security_of_satisfies` and the exact-check
 variant) with `Spec.Satisfies .ks s e` on the bytes of the pair in place of the abstract
@@ -173,12 +173,18 @@ variant) with `Spec.Satisfies .ks s e` on the bytes of the pair in place of the 
 `pub`. The hypothesis `Holds` is gone from them. Its equations are a theorem: what
 `Spec.checkField` accepts satisfies the equations that `Spec.parse` stores, for a record with
 no optional section (`evalField_of_checkField`, `pallasHolds_of_satisfies`). Its gates and
-bindings are **not proved**: they are the one hypothesis `RelationModel.BinaryFromSpec`, that
-the binary check of the specification accepts a grid only if the gates and the bindings of the
-record hold on it. The checker evaluates both sides of it on a capture. So these two bounds
-assume `Spec.checkRelation .ks s e = .ok R`, `R.plain = true`, `BinaryFromSpec .ks s e R`,
-`Spec.Satisfies` for the pair, the query budgets and `Matches`; the first and the third are
-proved for the sections of no key, and `Matches` for no prover.
+bindings are a theorem too: what `Spec.Binary.evaluate` accepts satisfies the gates and the
+bindings that `Spec.parse` stores, at the addresses it stores, for every record
+(`evalBinary_of_evaluate`, `binaryFromSpec_of_parse`, `binaryHolds_of_satisfies`). Both go in
+one direction only: no converse is proved. So these two bounds assume
+`Spec.checkRelation .ks s e = .ok R`, `R.plain = true`, `Spec.Satisfies` for the pair, the
+query budgets and `Matches`; the first is proved for the sections of no key, and `Matches`
+for no prover.
+
+Three things separate them from a statement about the pinned key. The sections `s` and the
+expansion `e` are parameters: `Spec.checkRelation` is tied to `Preprocesses` and to the key
+digest by no theorem. The maps `inst`, `inputs`, `grid`, `values` from a statement and a
+witness to bytes are parameters that nothing ties to the Rust prover. And `Matches`.
 
 So the KS statement still applies to no Hinoki key. What changed is that its circuit
 hypotheses are now statements about named data of the key, not about parameters. At JS2 the
@@ -374,14 +380,16 @@ exhaustion bounds in the table above are at these geometries.
   other two follow from `RelationModel.Holds`, a statement that the equations, gates and
   bindings of the record hold on the bits of a satisfying witness
   (`keySwitchKeyRelationFacts_of_holds`,
-  `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`). Three things stay
-  hypotheses: that `Spec.checkRelation` returns the record for the sections of the key, which
-  the compiled checker evaluates on a capture and no theorem proves; the binary half of
-  `Holds`, stated as `RelationModel.BinaryFromSpec` and proved for no sections (the field
-  half is derived from `Spec.Satisfies` at KS, `pallasHolds_of_satisfies`); and at JS2 the
-  fact `hrel`, whose gate is not defined for a relation with bit products and selections.
-  `parse` is trusted executable specification: no theorem relates it to `measure` or
-  `Preprocesses`, and only its field section is related to `Satisfies`.
+  `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`). `Holds` is derived
+  from `Spec.Satisfies` at KS (`holds_of_satisfies`; the gates and bindings also at JS2,
+  `binaryHolds_of_satisfies`). Two things stay hypotheses: that `Spec.checkRelation` returns
+  the record for the sections of the key, which the compiled checker evaluates on a capture
+  and no theorem proves; and at JS2 the fact `hrel`, whose gate is not defined for a relation
+  with bit products and selections. `parse` is trusted executable specification: no theorem
+  relates it to `measure` or `Preprocesses`. It is related to `Satisfies` in one direction
+  (what the specification accepts satisfies what `parse` stores of the equations, the gates,
+  the addresses and the bindings), and not for the bit products, the selections, the word
+  additions or the binary inputs.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

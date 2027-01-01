@@ -90,7 +90,7 @@ hypothesis of the release theorems.
 | Header reading and encoding lengths | Discharged, for an empty header and strings cut below 2⁶⁴ bytes | [ReleaseInstances](ReleaseInstances.lean) |
 | Trace-dual basis | Proved at the Rust's basis, `RustBasis.dualBasis`. The Lean specification of the Rust function returns it, `traceBasis_eq`. That the specification is the Rust is a reading | [RustBasis](RustBasis.lean), [RustBasisSpec](RustBasisSpec.lean) |
 | Limbs, gate and circuit | Bundled in `JoinSplit2CircuitFacts` and `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit | [ReleaseInstances](ReleaseInstances.lean) |
-| The same, from the relation as data | Reduced. For a record `R` with `Spec.checkRelation c s e = .ok R`, the dimension hypotheses are theorems; at KS the other two follow from `RelationModel.Holds`. `checkRelation … = .ok R` is evaluated by `hinoki-check relation` on a capture and proved for no key; of `Holds`, the equations follow from `Spec.Satisfies` (`pallasHolds_of_satisfies`) and the gates and bindings are the unproved `BinaryFromSpec`; `parse` is trusted | [RelationFacts](RelationFacts.lean), [RelationSatisfies](RelationSatisfies.lean), [ComposedRelation](../TraceRefinement/Internal/ComposedRelation.lean), [ComposedSatisfies](../TraceRefinement/Internal/ComposedSatisfies.lean), [note](notes/relation-ast.md) |
+| The same, from the relation as data | Reduced. For a record `R` with `Spec.checkRelation c s e = .ok R`, the dimension hypotheses are theorems; at KS the other two follow from `RelationModel.Holds`. `checkRelation … = .ok R` is evaluated by `hinoki-check relation` on a capture and proved for no key; `Holds` follows from `Spec.Satisfies` at KS (`holds_of_satisfies`: the equations by `pallasHolds_of_satisfies`, the gates and bindings by `binaryHolds_of_satisfies`, which also holds at JS2); `parse` is trusted for the sections of a key | [RelationFacts](RelationFacts.lean), [RelationSatisfies](RelationSatisfies.lean), [ComposedRelation](../TraceRefinement/Internal/ComposedRelation.lean), [ComposedSatisfies](../TraceRefinement/Internal/ComposedSatisfies.lean), [note](notes/relation-ast.md) |
 | Agreement on checked successes | Reduced to `Matches`. Proved for no prover | [Composed](../TraceRefinement/Internal/Composed.lean) |
 | Satisfying witness and observer budgets | Kept: `Satisfies x w` and the query budgets of the two observer phases remain hypotheses | [Composed](../TraceRefinement/Internal/Composed.lean) |
 
@@ -109,9 +109,11 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   records for JS2 and KS, and none is proved in full: the record passes the test whenever
   `measure` succeeds; `Spec.Satisfies` gives `RelationModel.Holds`; and, for JS2, the gate
   with bit products and selections. [The relation note](notes/relation-ast.md) states them.
-  Of the second, the field half is proved at KS (`pallasHolds_of_satisfies`: what
-  `Spec.checkField` accepts satisfies the equations that `parse` stores), and the binary half
-  is the unproved proposition `RelationModel.BinaryFromSpec`. `Relation.eval` decides `Holds`
+  The second is proved at KS (`holds_of_satisfies`): what `Spec.checkField` accepts
+  satisfies the equations that `parse` stores (`pallasHolds_of_satisfies`), and what
+  `Spec.Binary.evaluate` accepts satisfies the gates and the bindings that `parse` stores
+  (`binaryHolds_of_satisfies`, for every record, so also at JS2). No converse is proved, and
+  the first and the third statements are open. `Relation.eval` decides `Holds`
   (`eval_iff`), and `hinoki-check holds` runs it on a captured run next to the satisfaction
   check: both accept one KS run, and at JS2 the binary half accepts one run.
 * **Control flow.** The checker covers one successful attempt. Failed witness

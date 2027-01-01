@@ -24,16 +24,18 @@ that now names them, what is proved from it, and what is left.
 | `hrel` | LIBRARY from `PallasHolds` (`gateSum_gateOf`) | hypothesis; gate not defined |
 | `Relation.WF` for the key | MEASURED on one capture | MEASURED on one capture |
 | `PallasHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`pallasHolds_of_satisfies`, §6) | not stated: bit products and selections |
-| `BinaryHolds` for satisfying witnesses | hypothesis `BinaryFromSpec` (§6); MEASURED on one run | same |
+| `BinaryHolds` for satisfying witnesses | LIBRARY from `Spec.Satisfies` (`binaryHolds_of_satisfies`, §6) | same |
 | the record is the relation of the key | PLANNED (§7) | PLANNED (§7) |
 
 At KS the record is reduced to three hypotheses about the compiled relation: the equation
 `Spec.checkRelation .ks s e = .ok R`, the test `R.plain`, and `RelationModel.Holds` on the
-bits of every satisfying witness. None of the three is proved for the sections of a key. Of
-the third, the equations are now derived from `Spec.Satisfies`, and the gates and bindings
-are the hypothesis `BinaryFromSpec` (§6). At
-JS2 `hcirc` follows from `BinaryHolds` in the same way, and no JS2 bound is yet stated with
-`BinaryHolds` in place of `hcirc`: the `_of_relation` theorem takes the record
+bits of every satisfying witness. The first two are proved for the sections of no key. The
+third is now derived from the first, the second and `Spec.Satisfies`
+(`holds_of_satisfies`, §6): the equations from the field check of the specification, the
+gates and the bindings from its binary check. At
+JS2 `hcirc` follows from `BinaryHolds` in the same way, and `BinaryHolds` from
+`Spec.Satisfies` by the same theorem as at KS; no JS2 bound is yet stated with
+`BinaryHolds` or `Spec.Satisfies` in place of `hcirc`: the `_of_relation` theorem takes the record
 `JoinSplit2RelationFacts`, whose fields are `hcirc` and `hrel`.
 
 **The hypothesis every theorem here shares.** Each `_of_relation`, `_of_holds` and
@@ -331,16 +333,20 @@ gates and 560 bindings hold, 1,220 equations hold. Its grid is byte-identical to
 the `prove` capture.
 
 So on these runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
-returns, up to the correctness of the compiled evaluation. For the equations at KS this is now
-also a theorem (below). For the gates and bindings it is evidence for the implication below on
-these inputs. It is not a proof of it.
+returns, up to the correctness of the compiled evaluation. That the record holds on every
+grid the specification accepts is now a theorem (below): for the equations at KS, and for
+the gates and bindings at both circuits. The runs remain what they were, evaluations on
+these inputs; they are the only thing here that touches the sections of a real key.
 
-### The implication: the field half is LIBRARY, the binary half is a hypothesis
+### The implication: both halves are LIBRARY
 
-What is left of `hrel` and `hcirc` is one implication, from the executable satisfaction of the
-specification to the statement about the record. Its field half is proved and its binary half
-is not ([RelationSatisfies](../RelationSatisfies.lean),
-[RelationSatisfiesField](../RelationSatisfiesField.lean), [ReadPair](../ReadPair.lean)).
+What was left of `hrel` and `hcirc` was one implication, from the executable satisfaction of
+the specification to the statement about the record. Both halves are proved
+([RelationSatisfies](../RelationSatisfies.lean),
+[RelationSatisfiesField](../RelationSatisfiesField.lean),
+[RelationSatisfiesGates](../RelationSatisfiesGates.lean),
+[RelationSatisfiesGrid](../RelationSatisfiesGrid.lean),
+[RelationSatisfiesBinary](../RelationSatisfiesBinary.lean), [ReadPair](../ReadPair.lean)).
 
 ```lean
 -- LIBRARY, no hypothesis about the binary half, no test of the record:
@@ -353,16 +359,19 @@ theorem pallasHolds_of_satisfies (hR : parse s e = .ok R) (hplain : R.plain = tr
     PallasHolds R (fun a => (R.publicCells (profile c).shapeBytes x a : Fp))
       (fun i => (integer of the bits of slot i : Fp))
 
--- The binary half, a definition and NOT a theorem:
+-- The binary half. LIBRARY, no test of the record, any profile, offset and inputs:
+theorem evalBinary_of_evaluate (hR : parse s e = .ok R)
+    (h : Binary.evaluate p s e grid inputs offset = .ok ()) : R.evalBinary grid = true
 def BinaryFromSpec c s e R : Prop :=
   ∀ inputs grid offset, expansionOffset c s e = .ok offset →
     Binary.evaluate (profile c) s e grid inputs offset = .ok () → R.evalBinary grid = true
-
--- LIBRARY, with the binary half as the hypothesis `hbin`:
-theorem binaryHolds_of_satisfies (hbin : BinaryFromSpec c s e R)
+theorem binaryFromSpec_of_parse (hR : parse s e = .ok R) : BinaryFromSpec c s e R
+theorem binaryHolds_of_satisfies (hR : parse s e = .ok R)
     (h : Spec.Satisfies c s e x inputs grid values) : BinaryHolds R (gridBits grid)
+
+-- Both. LIBRARY:
 theorem holds_of_satisfies (hR : parse s e = .ok R) (hplain : R.plain = true)
-    (hbin : BinaryFromSpec c s e R) (h : Spec.Satisfies c s e x inputs grid values) :
+    (h : Spec.Satisfies c s e x inputs grid values) :
     Holds R (fun a => (R.publicCells (profile c).shapeBytes x a : Fp)) (gridBits grid)
 ```
 
@@ -389,17 +398,43 @@ and `readExtra_plain`, that a record with no bit product and no selection comes 
 optional section that changes no equation value (the specification rejects an empty block).
 The proof does not use `Relation.WF`.
 
-**W9, gates and bindings: not proved.** It is the proposition `BinaryFromSpec`, expected to be
-a theorem for the record that `parse s e` returns. What is missing is the same kind of
-simulation for `Binary.evaluate`: the forms, the derived wires and the gate loop of
-`Binary.gates` against `Relation.readForm`, `readDerived` and `readGates`; the bindings of
-`SeparatedBindings.read` against `Relation.readPlacement`; and that the binary grid of
-`binaryGrid` at wire `i` is bit `address[i]` of the packed grid, where the specification
-unpacks by sequential consumption and `readPlacement` computes an address. For a fixed grid,
-`BinaryFromSpec` is an implication between two evaluations, and `hinoki-check holds` runs
-both: on the accepted runs above both accept, and on the run with bit 357,000 flipped both
-reject. It is stated for all grids and binary inputs, so it is stronger than any number of
-runs.
+**W9, gates and bindings: done for every record.** `binaryFromSpec_of_parse` proves the
+proposition `BinaryFromSpec` for the record that `parse s e` returns, for all grids and
+binary inputs. It needs no test of the record and no `plain`. The proof is the same kind of
+simulation as for the equations, in three parts.
+
+* *The addresses* (`read_readPlacement`, `RelationSatisfiesGrid.lean`). The specification
+  never computes an address: `SeparatedBindings.read` walks the address blocks, takes the
+  next bit of the word-addition region or of the binary-only region of the packed grid for
+  each wire in packed order, reorders the resulting bytes by the segments, and checks the
+  bindings on them. `Relation.readPlacement` stores, for each logical wire, the position of
+  its bit. Run from one cursor, the two end at the same cursor, byte `i` of the logical grid
+  of the specification is the packed grid bit at `address[i]`, and every stored binding was
+  checked. Three facts carry it: the two loops over the blocks keep the same two counters;
+  the segments that the section reader accepts are consecutive and cover the wires
+  (`segments_contig`); and the specification marks each entry it takes and rejects a marked
+  one, so an unmarked entry is still the packed one (`SrcInv`).
+* *The digests of the address blocks* (`size_chunked`). Between the segments and the blocks
+  the specification compares the bytes at the cursor with `chunked blocks` and skips their
+  length; the storing reader skips `33 * ⌈blocks.size / 65536⌉ + 9` bytes. The two lengths
+  are proved equal. That needs the byte length of the personalization `"HinokiKC"`
+  (`chunk_personal_size`).
+* *The forms, the derived wires and the gates* (`form_readForm`, `derivations_readDerived`,
+  `readGates_run`, `gates_run`, `RelationSatisfiesGates.lean`). On the logical grid above,
+  the byte that `Binary.form` computes is `Relation.formBit` of the stored form. The two gate
+  loops have different shapes (the storing one follows the alignment blocks to give each gate
+  its index), so each is compared with a sequence of runs of one gate reader.
+
+What it does not say: the word additions, the metadata of the binary section and the binary
+inputs are checked by the specification and are in neither `evalBinary` nor `BinaryHolds`; no
+converse is proved; and only the specification compares the digests of the address blocks, so
+the statement is about any blocks on which both readers succeed.
+
+`hinoki-check holds` still evaluates both sides on a capture, on a run that the field check
+accepts. On the two accepted runs above (KS and JS2) both accept; those were the two inputs
+that tested the implication before it was proved. The run with bit 357,000 flipped is
+rejected by the specification, so it is a trivial case of the implication and tests only the
+converse, which is not proved.
 
 The publication bounds restated with `Spec.Satisfies`
 ([ComposedSatisfies](../../TraceRefinement/Internal/ComposedSatisfies.lean)), LIBRARY:
@@ -408,20 +443,32 @@ The publication bounds restated with `Spec.Satisfies`
 bounds with `Satisfies x w := Spec.Satisfies .ks s e (inst x) (inputs w) (grid w) (values w)`
 (`ksSatisfies`), `data := gridBits (grid w)` (`gridData`) and `pub` the public cells of
 `inst x` (`ksPublic`). Their hypotheses are `hR : Spec.checkRelation .ks s e = .ok R`,
-`hplain`, `hbin : BinaryFromSpec .ks s e R`, `Spec.Satisfies` for the pair, the observer's
-query budgets and `Matches`. The maps `inst`, `inputs`, `grid`, `values` from a statement and
-a witness to bytes are parameters; nothing ties them to the Rust prover.
+`hplain`, `Spec.Satisfies` for the pair, the observer's query budgets and `Matches`. No
+hypothesis about the equations, the gates or the bindings is left.
+
+Three things separate these bounds from a statement about the pinned key:
+
+1. `hR` is about sections `s` and an expansion `e` that are parameters. No theorem says that
+   they are the sections of the pinned key: `Spec.checkRelation` is not tied to
+   `Spec.Preprocesses` or to the key digest (§7, W10). The checker evaluates `checkRelation`
+   on a key bundle, outside the kernel.
+2. The maps `inst`, `inputs`, `grid`, `values` from a statement and a witness to bytes are
+   parameters. Nothing ties them to the instance bytes and the packed grid that the Rust
+   prover builds.
+3. `Matches`: that the byte prover is the modelled attempt. Proved for no byte prover.
 
 For JS2 two more pieces are needed before the field half: `equationVal` with the bit products
 and the selections (`readExtra`, `readSelection`), and `gateOf` with the rows that
 `PallasRun.readExtra` adds to the first group and the group of degree 3 for each selection.
 `circuit_holds` needs no change.
 
-**Trusted now, at KS:** `Spec.Satisfies` as the meaning of a satisfying witness. For the field
-half `parse` is trusted only as far as `hR` relates it to the sections: `evalField_of_checkField`
-proves that the equations `parse` stores are the ones `checkField` enforces, so a wrong reading
-of the field section would make the theorem unprovable, not silently accepted. For the binary
-half `parse` is still trusted through `hbin`.
+**Trusted now, at KS:** `Spec.Satisfies` as the meaning of a satisfying witness. `parse` is
+trusted less than before, in one direction: every grid that the specification accepts
+satisfies the equations, the gates and the bindings that `parse` stores, at the addresses it
+stores (`evalField_of_checkField`, `evalBinary_of_evaluate`). A reading by `parse` that
+changes one of them would make this unprovable. A reading that drops some would not be
+caught: there is no converse. What `parse` stores of the word additions and the binary
+inputs is in no theorem here.
 
 ## 7. PLANNED: the record is the relation of the key (W10)
 
@@ -457,14 +504,13 @@ and `wf` would no longer be trusted: they would be derived objects.
   checker on one key bundle per circuit; proved in the kernel for none, and tied to the key
   digest by no theorem (§0).
 * `R.plain = true` at KS: true of the capture by the same run.
-* `RelationModel.BinaryFromSpec c s e R`: the binary check of the specification accepts a
-  grid only if the gates and the bindings of `R` hold on it. Proved for no sections. The
-  checker found both sides true on one captured run per circuit, and both false on one
-  mutated KS run (§6); those are three inputs. With it, `hR` and `R.plain`, `Holds` follows
-  from `Spec.Satisfies` at KS; the equations need only `parse s e = .ok R` and `R.plain`.
-  Without it, `Holds R (pub x) (data x w)` for every satisfying pair stays the hypothesis of
-  the `_of_holds` bounds, proved for the relation of no key (`toy_holds` is about a hand-made
-  relation and one choice of bits). At JS2, `hrel` itself.
+* `Holds` is no longer one of them at KS: with `hR` and `R.plain` it follows from
+  `Spec.Satisfies` (`holds_of_satisfies`, §6). In the `_of_holds` bounds it is still the
+  hypothesis `hholds`, for an abstract `Satisfies`, proved for the relation of no key
+  (`toy_holds` is about a hand-made relation and one choice of bits); the `_of_satisfies`
+  bounds are the ones without it. At JS2, `hrel` itself stays a hypothesis (the gate with bit
+  products and selections is not defined); `BinaryHolds` follows from `Spec.Satisfies`, but
+  no JS2 bound is stated from it.
 * That `data` is the grid of the prover and `pub` its public cells: in the `_of_satisfies`
   bounds they are the bits of `grid w` and the public cells of `inst x`, but `inst`, `inputs`,
   `grid` and `values` are parameters, and `Matches` is where a byte prover meets them.
