@@ -41,8 +41,10 @@ the bound 2 / 10³⁰ + 2⁻¹⁵¹ instead, see [below](#the-public-check-is-a-
 
 A third instance is at the Orchard key switch, the production key `KeySwitchOrchardKey`:
 `keySwitchOrchard_release_finite_security` has the bound 44 / 10⁶ + 2⁻¹⁴⁸
-([release](KeySwitchOrchard/Release.lean)). It is stated for the pruned check only, with the
-same premises, and no capture of that key exists.
+([release](KeySwitchOrchard/Release.lean)), also at the Rust's pad order and at the Rust's
+basis ([order](KeySwitchOrchard/ReleaseOrder.lean) ·
+[basis](KeySwitchOrchard/ReleaseRustBasis.lean)). It is stated for the pruned check only,
+with the same premises, and no capture of that key exists.
 
 JS2 has the same bound with the Pallas pads in the Rust's order,
 `joinSplit2_rust_release_finite_security` ([Rust order](ReleaseRustOrder.lean)). At KS the
@@ -196,8 +198,9 @@ any `PublicCheck` (`joinSplit2_profile_rom_chk_finite_security`,
 The row of the Orchard key switch is in its own directory, with the same chain of files as
 the other rows: [opening](KeySwitchOrchard/Opening.lean) ·
 [profile](KeySwitchOrchard/Profile.lean) · [profile statements](KeySwitchOrchard/ProfileRom.lean).
-Its variants for the Pallas pad order, for wider search caps and for another `PublicCheck`
-are not stated.
+Its statements at the Rust's pad order are in
+[ProfileOrder](KeySwitchOrchard/ProfileOrder.lean). Its variants for wider search caps and
+for another `PublicCheck` are not stated.
 
 For one key, read `joinSplit2_profile_rom_finite_security` alongside
 `joinSplit2_profile_exhaustion_prob_le`. The latter accounts for the public

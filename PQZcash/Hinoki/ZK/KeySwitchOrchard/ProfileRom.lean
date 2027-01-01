@@ -79,8 +79,8 @@ assume of a profile:
 * That the geometry of the opening is the one of the Rust: it is a literal copied from a key
   probe, and there is no trace capture of this key.
 * The order of the pad words of the Pallas reduction is that of the draws here, which is not
-  the order of the Rust at a key with batched products. `KeyProfilesOrder.lean` has the
-  statements at the order of the Rust for three keys; they are not stated at this key.
+  the order of the Rust at a key with batched products. `KeySwitchOrchard/ProfileOrder.lean`
+  has the statements of this file for every order and at the order of the Rust.
 * Everything that `KeyProfilesRom.lean` lists as idealized: the hash is modelled by random
   oracles, the caps of the searches and of the loops are of the model, the prover is the
   designed one and not the Rust.

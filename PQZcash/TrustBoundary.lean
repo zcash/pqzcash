@@ -163,6 +163,10 @@ public import PQZcash.Hinoki.ZK.KeySwitchOrchard.SimView
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Profile
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ProfileRom
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Release
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.RomOrder
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ProfileOrder
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseOrder
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseRustBasis
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchOrchard
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
@@ -845,14 +849,14 @@ assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.obligations
 assert_axioms PQZcash.Hinoki.ZK.Temporary.Degenerate.query_unit
 -- The Orchard key switch (`ZK/KeySwitchOrchard/`): the production key `KeySwitchOrchardKey`, the
 -- sixth key with 8 lanes at level 1, with the statements that `KeyOpening.lean` and the files
--- after it make at IronwoodJoinSplit with five inputs, and the statement of one publication that
--- `Release.lean` makes at IronwoodJoinSplit with two inputs. Each pin is at the tier of its twin
--- there. The numbers of the opening and of the profile are measured by a key probe of common
--- `a71b2fe4` and copied, a modeling choice; no trace capture of this key exists, and no statement
--- of `TraceRefinement` about a capture is made at it. The facts on the compiled circuit and the
--- premise `Agrees` of the release theorem stay hypotheses. Not stated at this key: the order of
--- the Rust for the pad words of the Pallas reduction, the basis of the Rust, and the variants of
--- `Check/`.
+-- after it make at IronwoodJoinSplit with five inputs, and the statements of one publication
+-- that `Release.lean`, `ReleaseRustOrder.lean` and `ReleaseRustBasis.lean` make at
+-- IronwoodJoinSplit with two inputs. Each pin is at the tier of its twin there. The numbers of
+-- the opening and of the profile are measured by a key probe of common `a71b2fe4` and copied, a
+-- modeling choice; no trace capture of this key exists, and no statement of `TraceRefinement`
+-- about a capture is made at it. The facts on the compiled circuit and the premise `Agrees` of
+-- the release theorems stay hypotheses. Not stated at this key: the variants of `Check/` (another
+-- `PublicCheck`, exact coverage) and those for wider search caps.
 -- KeySwitchOrchard/Opening.lean
 assert_computable PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchOrchard
 assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchOrchard_laterCount
@@ -976,6 +980,34 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_instance_exhaustion_pr
 assert_axioms PQZcash.Hinoki.ZK.Recovery.exists_keySwitchOrchard_profile_instance
 -- KeySwitchOrchard/Release.lean
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchOrchard_release_finite_security
+-- KeySwitchOrchard/RomOrder.lean
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardPallasOrderRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardPallasOrderSimGame
+assert_axioms
+  PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_order_rom_numeric_successOnly_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_order_rom_exhaustion_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardPallasOrderRealGame_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardPallasOrderSimGame_draws
+-- KeySwitchOrchard/ProfileOrder.lean
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardRustOrder +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rustOrder_slot
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rustOrder_ne_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rustSlots
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_batchRounds
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rustLayoutWords
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardOrderRealGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardOrderSimGame
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_order_rom_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_order_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_order_sim_view_exists
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rust_rom_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchard_rust_exhaustion_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardOrderRealGame_draws
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchOrchardOrderSimGame_draws
+-- KeySwitchOrchard/ReleaseOrder.lean
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchOrchard_rust_release_finite_security
+-- KeySwitchOrchard/ReleaseRustBasis.lean
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchOrchard_release_finite_security_at_rustBasis
 -- TraceRefinement/Internal/ZKKeySwitchOrchard.lean
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_geometry
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchOrchard_pad_count

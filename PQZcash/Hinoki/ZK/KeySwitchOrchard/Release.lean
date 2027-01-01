@@ -29,9 +29,11 @@ agrees with the marked real game of the model on the paths that publish a proof 
 * The check is that of the designed prover, the pruned check and the reject of a zero coin.
   The variants of `Check/Release.lean` (an abstract public check, the exact coverage check)
   are not stated at this key.
-* The basis of the trace packing is a parameter with `D` as a hypothesis; the statement is
-  not restated at the basis of the Rust (`ReleaseRustBasis.lean`) or at the order of the Rust
-  for the pad words of the Pallas reduction (`ReleaseRustOrder.lean`).
+* The basis of the trace packing is a parameter here, with `D` as a hypothesis, and the pad
+  words of the Pallas reduction are in the order of the draws.
+  `KeySwitchOrchard/ReleaseRustBasis.lean` has the statement at the basis of the Rust and
+  `KeySwitchOrchard/ReleaseOrder.lean` at the Rust's order of the pad words. No statement has
+  both at once, as at the other keys.
 -/
 
 namespace PQZcash.Hinoki.ZK.Release

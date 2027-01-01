@@ -162,6 +162,10 @@ public import PQZcash.Hinoki.ZK.KeySwitchOrchard.SimView
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Profile
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ProfileRom
 public import PQZcash.Hinoki.ZK.KeySwitchOrchard.Release
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.RomOrder
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ProfileOrder
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseOrder
+public import PQZcash.Hinoki.ZK.KeySwitchOrchard.ReleaseRustBasis
 public import PQZcash.Hinoki.TraceRefinement.Internal.ZKKeySwitchOrchard
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
