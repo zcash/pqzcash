@@ -501,7 +501,13 @@ exhaustion bounds in the table above are at these geometries.
   and reads the challenges from the record, with the concrete BLAKE2s. The decision taken
   is that the byte prover is written in this library, as an oracle computation with no
   BLAKE2s inside, from the arithmetic and the serialization of the specification, and that
-  `Matches` is proved for it at the key switch authorization first. Nothing of it is built.
+  `Matches` is proved for it at the key switch authorization first. The byte prover is not
+  written. What exists is the programs over a transcript state that both halves are to be
+  compared with ([TranscriptScript](TranscriptScript.lean)) and, for a sample of at most 64
+  bytes and a search of the circuit proof, that a step of the chain machine of the model is
+  one operation of the transcript on every table
+  ([TranscriptScriptChain](TranscriptScriptChain.lean)), given that the blocks of the
+  rounds of the chain are the answers of the table to its queries.
   It is to have a transcript of its own: a program in the order of the Rust on the
   transcript operations of [Blake2sTranscript](Blake2sTranscript.lean), which does not
   mention the layout of the model. So `Matches` has two halves, and both are theorems to
@@ -514,7 +520,10 @@ exhaustion bounds in the table above are at these geometries.
   (about 20,000 to 22,500 lines, a guess), and the three things that stay outside every
   theorem: the hash, the randomness and the execution of the Rust. The equality of the
   queries as a statement, and what the games must deliver for it, is in
-  [a contract note](notes/byte-prover-contract.md).
+  [a contract note](notes/byte-prover-contract.md). The caps of the searches and of the
+  loops of rejection are arguments of the byte prover and a difference of their own from
+  the production prover, which has none; the same note has what is by reading and what is
+  bounded.
   The content is a list of equalities between the values of the model and those of the
   specification. Three messages of the first stage are proved, for a record with no bit
   product and no selection (the checker finds the record of the pinned key switch key to be

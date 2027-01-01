@@ -190,8 +190,24 @@ specification, with a transcript of its own in the order of the Rust, and with
 `Matches` to be proved for it at the key switch authorization. That the chains
 of the model hash what its transcript hashes is then half of that theorem, not
 a convention ([contract](../ZK/notes/byte-prover-contract.md)). `Matches` is
-proved for no byte prover. When the theorem exists, three things stay outside
-it, and each is an assumption or a reading:
+proved for no byte prover.
+
+What exists of it: the programs over a transcript state that both halves are
+to be compared with, and their run on a table
+([TranscriptScript](../ZK/TranscriptScript.lean)); and, for two kinds of step
+of the chain machine of the model, that a step is one operation of the
+transcript on every table: a sample of at most 64 bytes and a search of the
+circuit proof ([TranscriptScriptChain](../ZK/TranscriptScriptChain.lean),
+`WStage.sample_of_coin`, `WStage.sample_of_coin_two`,
+`WStage.circuitGrind_of_work`, `WStage.round_of_work_coin`). These take as a
+hypothesis that the blocks of the rounds of one chain are the answers of the
+table to the queries of that chain (a stage has several chains, each with its
+context, gate and header). That file does not derive the hypothesis from a run
+of the model and composes nothing along a schedule. No lemma covers a search
+that reached its cap, and no byte prover uses any of this.
+
+When the theorem exists, three things stay outside it, and each is an
+assumption or a reading:
 
 1. **The hash.** The theorem is for an oracle: equal bytes on every table. That
    BLAKE2s, in the domains and the transcript construction of the Rust, may
@@ -212,9 +228,39 @@ it, and each is an assumption or a reading:
    specification derives every seed and pad, so the comparison can cover every
    byte of the proof on the pinned captures. It covers the driver's tape only:
    the output of the production generator is compared by nothing. It says
-   nothing on another table, and nothing of a run in which a search or a
-   rejection loop of the Rust goes past a cap of the model, where the byte
-   prover stops.
+   nothing on another table.
+
+The caps are a difference of their own, next to the five of the transcript
+(prime sampling, the context sample, the digest handed to the ring switch, Fp64
+sampling, the absorbs that are not messages):
+
+* The production prover has no cap where the byte prover has one: the search of
+  the circuit proof (`proof/reductions/sumcheck.rs:91`), the search of the
+  transcript over the `2 ^ 64` nonces of a `u64` (`transcript/mod.rs:167`), the
+  loop of an Fp64 sample (`fp64_field.rs:137`) and the loop of a prime
+  (`pcs/bitz/prime_fingerprints.rs:17`), read at `2aba31a01`. The searches of
+  the challenges of an `Exchange` of a compact proof do have a cap in the Rust:
+  the nonce is written in 2 bytes and the prover returns nothing if it does not
+  fit (`pcs/mod.rs:671-674`). That is every such search of a compact proof, 300
+  at the key switch; the model has the cap `2 ^ 16` there.
+* The caps of the byte prover are its arguments, and every theorem about it is
+  for every cap.
+* The byte prover with caps is the production prover on every run in which no
+  search and no loop needs more tries than its cap. This is by reading. On
+  another run the production prover publishes and the byte prover does not, and
+  no statement is about what is published.
+* What is proved of the probability of a cap is about the model, not about a
+  run of a byte prover on a random table. `weave_dead_prob_le`: for one stage
+  and any blocks of its `coin` rounds, over a uniform tape for its searches,
+  the stage ends at a cap with probability at most the sum over its searches of
+  the probability that `cap` uniform answers are all refused (`overflowBound`).
+  `search_overflow_prob_le`: the sum of these over the three stages is at most
+  `cb.length / 2 ^ 184 + (nb + nc) / 2 ^ m`, the first term for the searches of
+  a compact proof at the cap `2 ^ 16` and the second for the caps of the model
+  on the others. For the two loops nothing is bounded by a theorem, and the
+  games have no such loop yet; the redraw step planned for the games will give
+  the terms (below `2 ^ (-57)` for each Fp64 draw, a density of at least
+  `1 / 49` for the primes).
 
 ## Exact limits
 

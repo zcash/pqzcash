@@ -6,8 +6,11 @@ oracle table on which the model attempt succeeds. On a table that is not BLAKE2s
 programs that hash different strings get different challenges. So `Matches` can hold only if
 the games of the model and the byte prover ask the transcript oracle at the same points.
 This note says what that equality is, as a statement, and what each half of the work owes
-it. Nothing in it is proved, nothing in it is built, and `Matches` is proved for no byte
-prover. The names of declarations that do not exist yet are proposals.
+it. `Matches` is proved for no byte prover, and no byte prover is written. What exists is
+the script and its run ([TranscriptScript](../TranscriptScript.lean)) and the first cases
+of the statement (G) below, for two kinds of step on a segment of one chain
+([TranscriptScriptChain](../TranscriptScriptChain.lean)). The names of declarations that do
+not exist yet are proposals, and are marked so.
 
 ## The rule
 
@@ -33,10 +36,13 @@ The transcript states and the operations are those of
 | `with_domain` | `Transcript.new` | exists |
 | `absorb_slice`; `absorb_field_vector` is one frame of the concatenation | `Transcript.absorb` | exists |
 | `fill_sampling_bytes` | `Transcript.sample` | exists |
-| `digest` | a query at `Transcript.digestQuery` | the query exists; the operation is to write |
-| `grind`, the search of the reduction, the ring switch and the opening | the first nonce below a cap that passes the test of `Transcript.checkWork` | the test exists; the search is to write |
-| `grind` of `proof/reductions/sumcheck.rs`, the search of the circuit proof | one sample of 32 bytes, then the first nonce below a cap that passes the test of `Transcript.checkCircuitWork` | the test exists; the search is to write |
-| `Fq2::sample`, `prime_fingerprints::sample` | loops over `Transcript.sample` | to write |
+| `digest` | `Transcript.digest`, a query at `Transcript.digestQuery` | exists |
+| `grind`, the search of the reduction, the ring switch and the opening | `Transcript.grind`: the first nonce below a cap that passes the test of `Transcript.checkWork` | exists |
+| `grind` of `proof/reductions/sumcheck.rs`, the search of the circuit proof | `Transcript.circuitGrind`: one sample of 32 bytes, then the first nonce below a cap that passes the test of `Transcript.checkCircuitWork` | exists |
+| `Fq2::sample`, `prime_fingerprints::sample` | loops over `Transcript.sample`, with a cap | to write |
+
+The cap of a search or of a loop is an argument, and the Rust has none; see
+[the caps](#the-caps-a-sixth-difference) below.
 
 The transcript of the specification cannot be used for this
 (`Spec.TranscriptReplay.State`, READ): its `update` and `digest` call the BLAKE2s
@@ -53,30 +59,68 @@ not judged enough; see the plan.
 
 ## The equality, as a statement
 
-A **script** is the neutral object at which the two halves meet (proposal:
-`ZK/TranscriptScript.lean`, which imports `Blake2sTranscript` and nothing of the games or
-of the specification). An item is an absorbed string, a sample of `n` bytes, a digest, or a
-search of one of the two formats with its cap. A script gives the next item from the
-answers so far (the sampled bytes, the digests, the nonces), or ends. So a loop whose
-length depends on the samples is a script like any other. `Script.run O` runs a script on
-a transcript state at a table `O` with the operations above and returns the answers and
-the state.
+A **script** is the neutral object at which the two halves meet
+([TranscriptScript](../TranscriptScript.lean), which imports `Blake2sTranscript` and
+nothing of the games or of the specification). `Script α` is a program over one transcript
+state: it returns a value, or does one operation and goes on as a function of its answer.
+The operations are an absorbed string, a sample of `n` bytes, a digest, and a search of one
+of the two formats with its cap. So a loop whose length depends on the samples is a script
+like any other. `Script.runAt O` runs a script on a transcript state at a table `O` with
+the operations above and returns the value and the state, or nothing if a search found no
+nonce below its cap. `Script.runAt_bind` is the run of two scripts in sequence.
 
-The equality of the queries is three statements about one family of scripts
-`rustScript k`, one for each of the five chains `k`, at a statement, a witness and coins:
+The equality of the queries is three statements. `rustScript k` is a proposal: the script
+of chain `k` of the byte prover, one for each of the five chains, at a statement, a witness
+and coins.
 
 * **(P), of the byte prover.** On every table `O`, the transcript of chain `k` of the byte
-  prover is `Script.run O (rustScript k)`. Proved by unfolding the program, stage by stage.
-* **(G), of the games.** On every table `O` and every successful script of the model
-  (`Fixed.Steps`), the strings that chain `k` of the layout hashes are the history of
-  `Script.run O (L.script k)`, and the blocks of the game are its answers, where
-  `L.script k` is read off the schedule, the sites, the headers, the framers and the
-  messages of the model prover. This is a statement about the chain machine alone.
-* **(E), of the values.** At the concrete framers, headers and serializers,
-  `L.script k` and `rustScript k` give the same item after the same answers: the values of
-  the model are the casts of the values of the specification
-  (`clearOf_readGates_of_plain` is the first), and the serializer of the model at such a
-  value gives the bytes of the Rust.
+  prover is the state of `Script.runAt O (rustScript k)`. To be proved by unfolding the
+  program, stage by stage. Not started.
+* **(G), of the games.** On every table `O`, each step of the schedule of a chain of the
+  model is one operation of the transcript: the blocks that the step reads are the answers
+  that the operation gets at `O`, and the entries that the step adds to the chain are
+  those that the operation adds to the transcript. The state of the chain before the step
+  is the state of the transcript before the operation, after the messages of the framer at
+  the first round of the step, which are absorbed strings. Along a schedule these compose
+  by `Script.runAt_bind` into: the chain after the blocks of a stage is the transcript
+  after the script made of the operations of its steps, with the framer's messages
+  between them. This is a statement about the chain machine alone. The cases that exist
+  are below; the composition along a schedule, the headers and the gates of the chains are
+  not started.
+* **(E), of the values.** At the concrete framers, headers and serializers, the script of
+  the steps of the model and `rustScript k` are the same script: the strings of the framer
+  are the strings that the Rust absorbs, and the values of the model are the casts of the
+  values of the specification (`clearOf_readGates_of_plain` is the first), so the
+  serializer of the model at such a value gives the bytes of the Rust. Not started.
+
+An earlier form of this note stated (G) through one script `L.script k` read off the whole
+layout. The form above is the one that the first cases have: one lemma for each kind of
+step, at a state of the chain, with the framer as a function of the round.
+
+**The cases of (G) that are proved** (`TranscriptScriptChain.lean`), for a list of blocks
+in which each block of a round of ONE chain is the answer of the table to the query of that
+chain (`WStage.Answered`, a hypothesis), and a chain that is at the start of a step of its
+own after `r` blocks, inside its gate. A stage has several chains one after the other, each
+with its context, its gate and its header, so the hypothesis names the rounds of the chain
+(a predicate `inC` on the number of steps left) and says nothing of the other blocks:
+
+| Step of the model | Operation | Theorem |
+| --- | --- | --- |
+| `coin 2`, a sample of at most 32 bytes | `Transcript.sample n` | `WStage.sample_of_coin` |
+| `coin 2` and then `coin 0` with block 1 of the same stream, 33 to 64 bytes | `Transcript.sample n` | `WStage.sample_of_coin_two` |
+| `work 2 ok cap` of the circuit format, `ok` the test of the circuit proof | `Transcript.circuitGrind` with the cap `cap` | `WStage.circuitGrind_of_work` |
+| a search of the circuit format and then a sample of at most 32 bytes | the script `absorbAll; circuitWork cap; absorbAll; sample n` | `WStage.round_of_work_coin` |
+
+The last row is the shape of one round of the Pallas gate sumcheck. It is not a round of
+the bit sumcheck of the circuit proof over the extension of Fp64: there the Rust takes the
+challenge with `Fq2::sample`, a rejection loop, which is not an operation of the script.
+The hypotheses that the blocks of a step were read, and that an answer of a search passed
+below the cap, follow when the schedule after all the blocks is not dead and has fewer
+steps left (`wrun_coin_blocks`, `wrun_work_blocks`). That file does not derive
+`WStage.Answered` from a run of the model. No case exists for a search of the format of
+`grind`, a sample of more than 64 bytes, or a step outside its gate, and no lemma covers a
+search that reached its cap: the schedule of the model is then dead and
+`Transcript.circuitGrind` returns `none`, and nothing relates the two.
 
 From the three, both programs ask the oracle at the same points on every table, so they
 get the same answers, and the bytes agree. (G) is where the two halves of the work meet.
@@ -94,24 +138,82 @@ byte prover needs; the lines of the Rust are those of the revision of the record
 
 | Difference | What the Rust does (READ) | What the byte prover needs of the games |
 | --- | --- | --- |
-| prime sampling | `prime_fingerprints::sample`: for each of three primes, sample 8 bytes, set the top and the low bit, and if the number is not one of the primes so far and passes the test, absorb it in 8 bytes and go on to the next prime; otherwise sample again | a step that repeats a sample of `n` bytes: `draw (lead n : ℕ) (acc : List Block → Block → Option (List (List UInt8))) (need cap : ℕ)`. Each round of it is a whole sample and adds the sampled bytes to the chain. `acc` reads the accepted blocks so far and the new block; at `some xs` the block is accepted and the chain absorbs `xs`. The step ends after `need` accepted blocks, and the stage is dead after `cap` samples. Here `n = 8`, `need = 3`, `xs` the prime in 8 bytes |
-| Fp64 sampling | `Fq2::sample`: sample 16 bytes; if either half is not below the modulus, sample 16 bytes again | the same step with `need = 1` and `xs = []`, and the decoder as a partial function of the sampled bytes, `fq2 : List UInt8 → Option Fp64.Fq2`, in place of `fq2 : Block → Fp64.Fq2`. A statement restricted to tables with no rejection is not the end state: it would say nothing on a set of tables of positive measure on which the Rust prover runs. If a checkpoint uses the restriction, every document says so |
-| the digest handed to the ring switch | `pcs/mod.rs:406`, `:422`: the digest of the reduction transcript, after every message and nonce of that chain, absorbed by the ring-switch transcript as one string of 32 bytes after its header strings | a step `digest`: one round whose query is `Transcript.digestQuery` of its chain after every entry so far, which adds no entry. Its block must be among the blocks that the header of a later chain reads; then `hdr : Context → List (List UInt8) → List Block → List (List UInt8)` keeps its type |
-| the context sample | `pcs/mod.rs:719`: a sample of 32 bytes as the last operation on the ring-switch transcript, absorbed by the opening transcript in its header | a sample of 32 bytes as the last step of the ring-switch chain, read by the header of the opening chain, in place of the last block of an earlier step (`linkContext`) |
+| prime sampling | `prime_fingerprints::sample` (`pcs/bitz/prime_fingerprints.rs:14-28`): for each of three primes, sample 8 bytes, set the top and the low bit, and if the number is not one of the primes so far and passes the test, absorb it in 8 bytes and go on to the next prime; otherwise sample again | three steps in a row of a kind to come, `draw (lead : ℕ) (acc : List Block → Block → Bool) (cap : ℕ)`: each round of it is a whole sample and adds the sampled bytes to the chain; the step ends at the first sample that `acc` accepts, and the stage is dead after `cap` refused ones. The test of a later step reads the blocks before it, for "not one of the primes so far". The absorb of the accepted prime is the framer's: the framer at the first round of the next step gives the prime in 8 bytes |
+| Fp64 sampling | `Fq2::sample` (`fp64_field.rs:136-143`): sample 16 bytes; if either half is not below the modulus, sample 16 bytes again | one `draw` step, whose test is "both halves below the modulus" (`fq2Ok`, to come). The games keep the total decoder `fq2 : Block → Fp64.Fq2`; the byte prover has the partial decoder of the Rust on the 16 bytes, and one lemma of (E) says that it is `fq2` where the test holds. A statement restricted to tables with no rejection is not the end state: it would say nothing on a set of tables of positive measure on which the Rust prover runs. If a checkpoint uses the restriction, every document says so |
+| the digest handed to the ring switch | `pcs/mod.rs:406`, `:422`: the digest of the reduction transcript, after every message and nonce of that chain, absorbed by the ring-switch transcript as one string of 32 bytes after its header strings | a step `coin 0` with a tag to come: one round whose query is `Transcript.digestQuery` of its chain after every entry so far, and which adds no entry of its own. Its block is a block of the game that no coin reads, and the header `hdr .ringSwitch` reads it as the last block before its chain; `hdr : Context → List (List UInt8) → List Block → List (List UInt8)` keeps its type |
+| the context sample | `pcs/mod.rs:719`: a sample of 32 bytes as the last operation on the ring-switch transcript, absorbed by the opening transcript in its header | a `coin 2` step of 32 bytes as the last step of the ring-switch chain, whose block no coin reads; `linkContext` reads the last block before the opening chain, which is then this sample. No new kind of step, and `WStage.sample_of_coin` is its case of (G) |
 | absorbs that are not messages | labels, lengths, and values that the verifier computes | framers as they are for the Pallas stage, where every absorbed string is a message or a nonce. For a later stage in which an absorbed value depends on a message of an earlier round, a framer that reads the messages so far: `ℕ → List (List UInt8) → List Block → List (List UInt8)`. Whether one is needed is not known before the stage is read |
+
+The forms of the first four rows are those that the games side proposed in answer to an
+earlier version of this table, which had `draw` with a count `need` of accepted samples and
+with the strings to absorb as the value of `acc`. They are adopted here, because the script
+of the Rust does not change with them:
+
+* The Rust absorbs an accepted prime inside its loop, and the games absorb it as the first
+  string of the framer at the next step. An absorb asks the oracle nothing: the next query
+  hashes the whole history. So the entries of the chain are in the same order, sample after
+  sample and then the prime, and the queries are the same. This needs a next step in the
+  same chain after each of the three; in the Rust the transcript of the opening goes on
+  after the primes (`pcs/bitz/mod.rs:415`, the masked quotients).
+* Three steps or one step with a count give the same script: a loop of samples for each
+  prime. Each loop has its own cap, so the byte prover takes a cap for each.
+* Two things the games must keep for the cases of (G) of these steps to have the form of
+  the cases above, and which their design does not state. A `draw` step absorbs the
+  messages of the framer at its first sample only, not at each sample. A digest round
+  absorbs the messages of the framer at its round, if there are any, before the digest,
+  as every first round does, and adds them to the chain.
 
 With each kind of step, the games owe its case of (G): the entries that the step adds and
 the blocks of its rounds at a table are those of the operation of the Rust it stands for (a
-`coin` step and `Transcript.sample`; a search of either format and the search above; a
-`draw` step and the loop; a `digest` step and the digest). (G) for a chain is then a
-composition of these cases along the schedule, with the headers and the gates of the
-chains. Who proves the cases for the steps that exist today is not decided; the plan has
-the Pallas stage as the test of the form.
+`draw` step and the loop of samples; the digest round and `Transcript.digest`). The cases
+of the steps that exist today and are not in the table above (a search of the format of
+`grind`, a `coin` step with another number of lead blocks, a sample of more than 64 bytes)
+are not assigned.
 
-The caps stay a difference: a search and a `draw` step of the model stop at a cap, and the
-loops of the Rust do not. The byte prover stops at the cap of the model and publishes
-nothing there. On such a table the model attempt fails too, so `Matches` asks nothing; that
-the Rust goes on is outside the theorem and belongs to the execution item of the boundary.
+## The caps: a sixth difference
+
+The caps are a difference of their own, next to the five. They are not a difference of the
+transcript: on a run that reaches no cap the strings are the same.
+
+* **The production prover has no cap** where the byte prover has one (READ, at `2aba31a01`).
+  The search of the circuit proof runs over all nonces (`proof/reductions/sumcheck.rs:91`,
+  `(0..).find`). The search of the transcript, for the reduction, the ring switch and the
+  opening, runs over the `2 ^ 64` nonces of a `u64` and panics after them
+  (`transcript/mod.rs:167`, `:198`). The loop of an Fp64 sample (`fp64_field.rs:137`) and
+  the loop of a prime (`pcs/bitz/prime_fingerprints.rs:17`) are bare loops. The searches
+  of the challenges of an `Exchange` of a compact proof have a cap in the Rust too: the
+  search itself is the one of the transcript, but the nonce is written in 2 bytes and the
+  prover returns nothing if it does not fit (`pcs/mod.rs:671-674`). That is every such
+  search of a compact proof, 300 at the key switch, not one. There the cap `2 ^ 16` is
+  the Rust's, the model has it, and it is not a difference.
+* **The byte prover takes its caps as arguments**, one for each search and each loop, and
+  returns nothing when one is reached (`Transcript.grind`, `Transcript.circuitGrind`,
+  `Transcript.firstNonce`; the loops are to write). Every theorem about it is for every
+  cap. `Matches` asks nothing on a table on which the model attempt fails, so the caps of
+  the byte prover in that theorem are the caps of the model.
+* **The byte prover with caps is the production prover on every run in which no search and
+  no loop needs more tries than its cap.** This is by reading; no theorem is about the
+  Rust. On the other runs the production prover goes on and publishes, and the byte prover
+  publishes nothing: on these runs no statement here is about what is published.
+* **What is proved of the probability of a cap.** None of it is a statement about a run
+  of a byte prover on a random table; the games use it inside their bounds.
+  - a search: `weave_dead_prob_le` is about ONE stage. For any blocks of its `coin` rounds,
+    over a uniform tape for its searches, the stage ends with a search at its cap with
+    probability at most `overflowBound` of its schedule: the sum over its searches of the
+    probability that `cap` uniform answers are all refused. It holds for any caps.
+  - `search_overflow_prob_le` bounds the sum of the `overflowBound`s of the three stages
+    of a proof by `cb.length / 2 ^ 184 + (nb + nc) / 2 ^ m`. The first term is for the
+    `cb.length` searches of a compact proof at their cap `2 ^ 16`, with tests of at most 9
+    bits. The second is for the `nb` searches of the opening and the `nc` of the circuit
+    proof at the caps of the model, `D * m` at a test that a uniform answer passes with
+    probability `1 / D`, where each term is at most `2 ^ (-m)` (`workReject_pow_mul_le`;
+    `circuit_work_modelCap_prob_le` and `blake2s_work_modelCap_prob_le` are the two
+    formats).
+  - the loop of an Fp64 sample and the loop of a prime: not bounded by a theorem. The
+    games have no such step yet. This changes when the `draw` step of the games side
+    exists (the adopted form in the table above): its refusal becomes a term of the
+    bounds, below `2 ^ (-57)` for each Fp64 draw, and from a density of at least `1 / 49`
+    for the primes. Neither number is proved here today.
 
 The measure of the list today is the instance `rust` of the layout measurement
 ([layout replay](layout-replay.md)): at the key switch 24 events of the run have no token
@@ -122,7 +224,7 @@ framer or a header of the games at its concrete value.
 
 ## What the byte prover delivers
 
-* The program, its scripts `rustScript k`, and (P).
+* The program, its scripts `rustScript k` (a proposal), and (P).
 * The concrete values of the parameters of the games, as Lean definitions, stage by stage:
   the serializers of the messages (32 bytes for a Pallas word, 8 and 8 for a pair of Fp64,
   16 for a binary word), the labels and the headers, the framers, the entries of the first

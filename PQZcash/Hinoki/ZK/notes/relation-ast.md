@@ -1484,9 +1484,11 @@ of the Rust, written as the specification's stages are, with three kinds of ingr
 * transcript states, and the operations of the Rust on them, which ask the oracle where
   the Rust calls BLAKE2s. They exist, in [Blake2sTranscript](../Blake2sTranscript.lean)
   (`Transcript.new`, `absorb`, `sample`, the tests `checkWork` and `checkCircuitWork`),
-  written from `transcript/mod.rs`; the two searches with a cap, the digest as an
-  operation, and the two loops of rejection are to be added next to them
-  ([the contract note](byte-prover-contract.md) has the table);
+  written from `transcript/mod.rs`; the two searches with a cap and the digest as an
+  operation are next to them ([TranscriptScript](../TranscriptScript.lean):
+  `Transcript.grind`, `Transcript.circuitGrind`, `Transcript.digest`), and the two loops
+  of rejection are to be added ([the contract note](byte-prover-contract.md) has the
+  table);
 * the arithmetic of the specification for every value, called as it is;
 * the coins from `Ω`.
 
@@ -1624,14 +1626,21 @@ listed with the theorem ([STATUS](../../TraceRefinement/STATUS.md), and a commen
    the result. So the comparison can cover every byte of the proof, on the pinned
    captures. What it cannot cover: the output of the production generator, which nothing
    compares (the driver derives the seeds as `hash ("hinoki-trace/v1" ++ tape ++ i)`; the
-   production prover does not); a table other than BLAKE2s; and a run in which a search or
-   a loop of the Rust goes past a cap of the model, where the byte prover stops. Nothing
-   in a recorder would add to this, short of recording runs of the production generator.
+   production prover does not); and a table other than BLAKE2s. Nothing in a recorder
+   would add to this, short of recording runs of the production generator.
    (GUESS: that the byte prover evaluates at `blake2sTable` in acceptable time at KS. A
    query of the model hashes the whole history of its chain, so the cost is quadratic in
    the length of a chain; the first stage measures it. If it is too slow the mode needs a
    runner that keeps a BLAKE2s state for each chain, and a test that it answers as the
    table does.)
+
+*The caps* are a difference of their own and not part of the three: the byte prover takes
+a cap for each search and each loop of rejection as an argument, every theorem is for
+every cap, and the production prover has none. [The contract note](byte-prover-contract.md)
+has the lines of the Rust, what is by reading (the byte prover is the production prover on
+a run that reaches no cap), and what is proved of the probability of reaching one: a
+bound for the searches of one stage of the model on a uniform tape, and nothing for the
+two loops.
 
 **The free parameters of the key switch statement**, and the value the byte prover forces
 for each. `gate` is fixed by the statement; the others are free today. Where the source is
@@ -1647,7 +1656,7 @@ a name of the specification that was not read in full, the row is a GUESS.
 | `f₁`, `f₂`, `f₃` | the framers that give, at each step, the strings of the Rust: the labels, the lengths, and the values that the verifier computes. Their type reads the message of the round and the coins; a stage in which an absorbed value depends on an earlier message needs a framer that reads the messages so far (not the Pallas stage) |
 | the entries of the first opening | `rustOpeningEntries` |
 | `paths₁`, `paths₂` | the siblings of the two multiproofs in the order of the wire |
-| `fq2` | `Fq2::from_bytes` of the Rust on the 16 sampled bytes: two words of 8 bytes, each below the modulus, and no value otherwise. It is a partial function, and the Rust samples again where it has no value; so the type `Block → Fp64.Fq2` has to change and the games need a step with a redraw ([the contract note](byte-prover-contract.md)) |
+| `fq2` | `Fq2::from_bytes` of the Rust on the 16 sampled bytes: two words of 8 bytes, each below the modulus, and no value otherwise. It is a partial function, and the Rust samples again where it has no value. The games keep the total type `Block → Fp64.Fq2` and need a step with a redraw whose test is "both words below the modulus"; the forced value is any total function that is the Rust's where the test holds ([the contract note](byte-prover-contract.md)) |
 | `g` | the generator of the powers in `BitZ.powers` (GUESS) |
 | the grouping `grp` | the seven length-delimited parts of the wire (`decodeWire`) |
 | the coins | the data words of `dataWords` and the mask of `masked`, as functions of typed pads |
@@ -1657,15 +1666,21 @@ degree 2, 11 rounds, not batched. All sizes are GUESSES.
 
 1. The Pallas stage in the new form (2,800 to 3,700 lines; it was 500 to 700 when the
    transcript came from the layout):
-   * the script, its run and the lemmas of the operations (300), the two searches (150);
+   * the script, its run and the lemmas of the operations (300), the two searches (150):
+     DONE, [TranscriptScript](../TranscriptScript.lean);
    * the stage as a program in the order of `PallasRun.rounds` (200): the linear message,
      the rounds, the factors, the operands and the sacrifice, `eta` and the last challenge.
      Of its values, three messages are proved equal to the model's (the table above); the
      operands and the sacrifice are not;
    * (P) for the stage (300 to 400);
    * (G) for `coin` steps and searches of the circuit format on a segment of one chain
-     (800 to 1,200; the least known part, because it is about the chain machine as it is
-     today, with a sample of 64 bytes read as two blocks);
+     (guessed at 800 to 1,200 as the least known part; THREE CASES exist,
+     [TranscriptScriptChain](../TranscriptScriptChain.lean), with the script in
+     [TranscriptScript](../TranscriptScript.lean): a sample of at most 32 bytes, a sample
+     of 64 bytes read as two blocks, a search of the circuit format, and a search with a
+     sample as the run of a script, the shape of a round of the Pallas gate sumcheck. (G)
+     is not done: the other kinds of step, the headers, and the hypothesis that the blocks
+     of the rounds of a chain are the answers of the table are not in that file);
    * (E) for the stage (700 to 900): the masks as sums with the pads, the operands and
      the sacrifice, the serializer, the round challenge from 16 bytes against the decoder
      of the model;
