@@ -284,6 +284,10 @@ geometries. [Key probe](notes/fixed-placement.md) ·
   The model rejects every zero fold challenge and batching scalar and caps its searches.
 * **Concrete hashes.** The ROM theorems bound games with ideal oracles. A claim about
   concrete BLAKE2s or end-to-end Orchard privacy needs further results.
+* **An unsalted second tree.** Every theorem here hashes the second Merkle tree with salts. A
+  [study of removing them](notes/second-tree-salt.md), not machine-checked, argues on paper
+  that KS needs no salts there, and at JS2 and the other block-pad keys only measures enough
+  entropy in the closed leaves.
 
 [Premise ledger](../TraceRefinement/STATUS.md) · [Prover handoff](PROVER-REFINEMENT.md)
 

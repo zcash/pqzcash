@@ -101,7 +101,7 @@ of level 1 is the tightest there.
 | 16 lanes at level 1 | the generic theorems listed in [`sixteen-lanes.md`](sixteen-lanes.md#3-what-was-already-generic-in-the-number-of-lanes): hiding given the check, `LeafRoom` and its bounds, coverage without block pads, the generic bound in the random-oracle model | `FamilyL` and `CheckRoomL` in place of `Family` and `CheckRoom`, which fix `lanes₁ = 3`. The second tier counts 120 pairs of positions in a block, not 28 | every per-key game and profile, exact coverage with block-pad blocks, and the temporary products of the payments, which the model does not have |
 | Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
 | Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
-| No salts on the second tree | layers 1 and 2 | none yet | the whole of layer 3: a new leaf argument is needed |
+| No salts on the second tree | layers 1 and 2 | none yet | the whole of layer 3: a new leaf argument is needed ([`second-tree-salt.md`](second-tree-salt.md)) |
 | Public check | the generic bound of layer 3, for any `PublicCheck`. Layer 1 is stated for checks that imply `Prune.GoodSPruned` | the rejection term | a bound `CheckFailsRare` for the new check. For `.exact` a small one is `ExactCoverageRare`, proved for placements with no block-pad block (KS) and open otherwise |
 | Trace-packing basis | all theorems, they take any `DualBasis` | none | `DualBasis` for the new basis |
 | Code basis | layer 1 | the positions bounds | the position facts of `beta128`, and layer 3, which is stated at `beta128`. `CoinFreeCantor.lean` studies a basis equal to its own twist |
@@ -165,7 +165,8 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
 * **COMPUTED**: integer arithmetic outside Lean. **EVAL**: the value of a Lean definition by `#eval`.
 * **READ**: read in the Rust at common `a71b2fe4`. **INFERRED**: an argument, not machine-checked.
 * **MEASURED**: counted in runs of the exact-coverage harness on the Rust at common `a71b2fe4`
-  ([`exact-coverage.md`](exact-coverage.md)); not a proof.
+  ([`exact-coverage.md`](exact-coverage.md)), or of the second-tree salt harness built on it
+  ([`second-tree-salt.md`](second-tree-salt.md)); not a proof.
 
 "Holds" means that the conditions of layers 2 and 3 above hold at that member and schedule.
 
@@ -188,6 +189,7 @@ The study (2027-01-01) used scratch Lean files that are **not in the library**. 
 | First tree without salts at the three keys with 16 lanes at level 1 | The room for a closed column holds, 43, 41 and 43 of 80 at the payments 2×2 and 5×5 and the key switch validity, and with it the rank bound. No game at these keys is in the library. The generic bound in the random-oracle model was instantiated at the opening of the payment 2×2 only, with `TableFacts` and the sizes as hypotheses, and it does not cover temporary products ([`sixteen-lanes.md`](sixteen-lanes.md)) | room and rank PROVED, in the library; the instance PROVED in a scratch file at `75c8186f` |
 | Lane pads on every occupied block at the same three keys | With the present 7 home blocks there is no such placement. With 16, 26 and 31 home blocks (5,376, 7,936 and 9,216 pad words, `F` = 258, 413 and 487) `ExactCoverageRare` holds for every pattern of positions with `η = level₀Bound`, at the production queries, DEEP counts and tree sizes. At the payment 2×2 the 258 blocks are 66,048 words, more than its 2¹⁶ packed words | PROVED in the library at the payment 2×2, as a what-if member that is not the placement of any key (`whatIfPayment2_exactCoverageRare`, `Check/LanePadsFamily.lean`), and in a scratch file at the other two; that the domain is exceeded COMPUTED; the schedule at the new `F` not evaluated |
 | Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
+| Drop the second-tree salt | KS: for every pattern of opened positions, the sent values together with the folded message, and so every leaf of the second tree, have a law that does not depend on the witness, for field draws in general position. No Lean was written. Lean would need a folded-coverage lemma extending `LanePads.coversS_lanePads_of_forced` (`LanePadsCover.lean`) with the folded message in the view, then hiding for that view and a game without salts on the second tree. Block-pad keys (JS2 and the other three): every closed leaf measured keeps `t₁ = 7` field elements of entropy, except on a structural family of positions of probability 2⁻⁷²·⁸ at JS2. That nothing else lowers a leaf rests on a conjecture about two curves, with no proof ([`second-tree-salt.md`](second-tree-salt.md)) | KS INFERRED, and MEASURED in 214 openings; block-pad keys MEASURED at JS2 only, the family's probability COMPUTED from a measured law |
 
 What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)
 and 12 coefficients at level 0 (68 of 80). The tightest Recovery key is SaplingRecovery, with 72 of

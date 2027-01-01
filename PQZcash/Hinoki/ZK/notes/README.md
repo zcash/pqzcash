@@ -27,6 +27,13 @@ explain the earlier choices that led to this layout. The [profile measurements](
 give the source revisions and distinguish measured values from calculations.
 For the two pinned capture recipes, use the [checked geometry](../../TraceRefinement/STATUS.md#identities-and-geometry).
 
+Two studies measure the Rust prover at common `a71b2fe4` on local research branches that are
+not published. The [exact-coverage study](exact-coverage.md) asks how often the pads fail to
+cover the data at JS2 and KS; its KS case was later proved in Lean. The
+[second-tree salt study](second-tree-salt.md) asks what hides a closed leaf of the second
+Merkle tree if its salts are removed; nothing in it is machine-checked. Each says which of its
+statements are measured, argued on paper or conjectured.
+
 ## How to read the earlier work
 
 The [simulator tutorial](../simulator.typ) motivates the two calls to the opening
