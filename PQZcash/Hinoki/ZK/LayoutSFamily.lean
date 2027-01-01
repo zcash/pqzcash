@@ -55,8 +55,9 @@ block `σ / 120`. This is the table of `notes/coverage-general.md`, section 1.2,
   `120 C + 7 m₁ + finalWords` pads, and they fit in the region of `128 (C + H)` words before
   the data.
 
-Only geometries with 16 and 8 lanes are covered: every production key has them, and with these
-numbers fixed each side condition is linear arithmetic.
+Only geometries with 16 and 8 lanes are covered: every key of `KeyOpening.lean` has them, and
+with these numbers fixed each side condition is linear arithmetic. The keys with 16 lanes at
+level 1 are in `LayoutSFamilyLanes.lean`.
 -/
 
 namespace PQZcash.Hinoki.ZK.LayoutS

@@ -94,6 +94,21 @@ theorem CheckRoomHalf.level₀ {G : Geometry} {S : Placement G} {N₀ N₁ : ℕ
   queries₀_le := R.queries₀_le
   size₀ := R.size₀
 
+/-- `CheckRoomL` gives `CheckRoom₀`: it has every condition of level 0. `CheckRoomL` does not fix
+the number of lanes at level 1, so this is the form for the openings with 16 lanes there
+(`KeyOpeningWideRoom.lean`). -/
+theorem CheckRoomL.level₀ {G : Geometry} {S : Placement G} {N₀ N₁ d : ℕ}
+    (R : CheckRoomL G S N₀ N₁ d) : CheckRoom₀ G S N₀ where
+  lanes₀ := R.lanes₀
+  final_pos := by have := R.finalWords_pos; omega
+  words := R.words
+  cube_first := R.cube_first
+  room₀ := R.room₀
+  queries_pins := R.queries_pins
+  deep_first := R.deep_first
+  queries₀_le := R.queries₀_le
+  size₀ := R.size₀
+
 /-- Level 0 has at most `128` rounds, the side condition of `h2Check_fail_pins_prob_le`. As
 `CheckRoomHalf.lanes₀_le`. -/
 theorem CheckRoom₀.lanes₀_le {G : Geometry} {S : Placement G} {N₀ : ℕ}

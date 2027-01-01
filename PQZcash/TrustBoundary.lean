@@ -144,7 +144,8 @@ public import PQZcash.Hinoki.ZK.LanePadsCover
 public import PQZcash.Hinoki.ZK.Check.LanePads
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
-public import PQZcash.Hinoki.ZK.Check.LanePadsLanes
+public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
+public import PQZcash.Hinoki.TraceRefinement.Internal.ZKWide
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitchDegree
 public import PQZcash.Hinoki.ZK.DegreeCount
 public import PQZcash.Hinoki.ZK.CoinFreeDegreeStep
@@ -536,6 +537,7 @@ assert_axioms PQZcash.Hinoki.ZK.LanePads.level₀Check_of_goodCheckPruned
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.blockBlocks_eq_zero_iff
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom₀
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomHalf.level₀
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.level₀
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom₀.lanes₀_le
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.level₀Bound
 assert_axioms PQZcash.Hinoki.ZK.LanePads.level₀Check_fail_posOf_pins_prob_le
@@ -558,88 +560,87 @@ assert_axioms
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_level₀_finite_security_of_facts
 -- The openings with 16 lanes at level 1 (`LayoutSFamilyLanes.lean`, `KeyOpeningWide.lean`,
--- `PruneStructLanes.lean`, `KeyOpeningRoomLanes.lean`, `KeyOpeningWideRoom.lean`,
--- `Check/LanePadsLanes.lean`): the family of placements for any number of lanes at level 1, the
--- geometries of the payment of 2 notes, the payment of 5 notes and the key switch validity (the
--- numbers are measured by a key probe of common `a71b2fe4` and copied, a modeling choice), the
--- room conditions without `lanes₁ = 3` (`CheckRoomL`), and at the three openings the conditions,
--- the bounds on the failure of the pruned check and the room and rank of a closed column of the
--- first tree. All three have block-pad blocks, so exact coverage is proved at none of them:
--- `FamilyL.exactCoverageRare_lanePads` has `laneEnd = finalWords` as a hypothesis. No game, no
--- bound in the random-oracle model and no statement about a prover in rounds is stated at them.
+-- `KeyOpeningWideRoom.lean`, `Check/LanePadsFamily.lean`, `TraceRefinement/Internal/ZKWide.lean`):
+-- the family of placements for any number of lanes at level 1 (equal to the family of
+-- `LayoutSFamily.lean` at 8 lanes, `Family.toFamilyL_placement`), the geometries of the payment
+-- of 2 notes, the payment of 5 notes and the key switch validity (the numbers are measured by a
+-- key probe of common `a71b2fe4` and copied, a modeling choice; the Lean policy written for four
+-- folds gives the same numbers at the measured data words, `payment2_geometry` and its siblings),
+-- and at the three openings the room conditions `CheckRoomL`, the bounds on the failure of the
+-- pruned check (without the zero-coin rule) and the room and rank of a closed column of the first
+-- tree. All three have block-pad blocks, so exact coverage is proved at none of them:
+-- `FamilyL.exactCoverageRare_lanePads` has `laneEnd = finalWords` as a hypothesis, and the one
+-- member with 16 lanes that has it, `FamilyL.whatIfPayment2`, is a what-if with 16 home blocks
+-- that is not the placement of any key. No game, no bound in the random-oracle model and no
+-- statement about a prover in rounds is stated at them. The lemmas generic in the number of lanes
+-- that these files use are pinned with their files below (`CoincideNe`, `CheckRoomL`,
+-- `checkRoomL_…`).
+-- LayoutSFamilyLanes.lean
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.eq_of_mod_div_mod
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.laneIdx₁
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.lane₀
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.blk
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.padNum
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.lane₀ +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.lane₁ +choice
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.lane₀_top
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.blk
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.blk_home
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.blk_lane
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.blk_block
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.padNum +choice
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.padNum_lane_lt
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.padNum_lt
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.padNum_injective
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.homeSlot
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.homeSlot +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.homeSlot_injective
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.homeSlot_ne
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.placement
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.placement +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.cube_first
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.lowFinal_of_low
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.blockBlocks_eq_zero_iff
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.words
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.region
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.data
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.pad_lane
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.pad_block
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.words
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.region
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.block_ge
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.pos +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.copy +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.data +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.card_padIdx
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.card_padIdx_eq
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.card_padIdx_le_region
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.toFamilyL
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.opening
-assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.payment2
+assert_computable PQZcash.Hinoki.ZK.LayoutS.Family.toFamilyL
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.toFamilyL_lane₁
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.toFamilyL_padNum
+assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.toFamilyL_placement
+-- KeyOpeningWide.lean
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.opening +choice
+assert_computable PQZcash.Hinoki.ZK.Disclosures.Geometry.payment2
 assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.payment2_laterCount
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.payment2
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.payment2S
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.payment2
+assert_computable PQZcash.Hinoki.ZK.LayoutS.payment2S +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.payment2S_blockBlocks
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment2
+assert_computable PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment2 +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment2_words
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment2_occupied
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment2_card_padIdx
-assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.payment5
+assert_computable PQZcash.Hinoki.ZK.Disclosures.Geometry.payment5
 assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.payment5_laterCount
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.payment5
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.payment5S
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.payment5
+assert_computable PQZcash.Hinoki.ZK.LayoutS.payment5S +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.payment5S_blockBlocks
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment5
+assert_computable PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment5 +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment5_words
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment5_occupied
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.payment5_card_padIdx
-assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchValidity
+assert_computable PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchValidity
 assert_axioms PQZcash.Hinoki.ZK.Disclosures.Geometry.keySwitchValidity_laterCount
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.keySwitchValidity
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.keySwitchValidityS
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.keySwitchValidity
+assert_computable PQZcash.Hinoki.ZK.LayoutS.keySwitchValidityS +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.keySwitchValidityS_blockBlocks
-assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchValidity
+assert_computable PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchValidity +choice
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchValidity_words
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchValidity_occupied
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.KeyOpening.keySwitchValidity_card_padIdx
-assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.CoincideNe
-assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.coincideNe_three
-assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.coincideNe_four
-assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.row_eq_value_beta128_of_ne
-assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.typeVal_eq_of_shatVal_beta128_lanes
-assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.beta128_row_eq_value_of_ne
-assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_value_eq_row_full_of_ne
-assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_value_eq_row_full_four
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom.toL
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.low_pos
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.finalWords_pos
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.lanes_le
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.lanes₀_le
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.lanes₁_lt
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.words₁
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.low_le_pow
-assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.level₀
-assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_level₁CheckPruned_fail_prob_le
-assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_goodCheckPruned_fail_pins_struct_prob_le
-assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_coinFreeBadPruned_prob_le
-assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_coinFreeBadPruned_tier2_prob_le
-assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_coinFreeBadPruned_tier2_four_prob_le
+-- KeyOpeningWideRoom.lean
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.payment2_h2Count_zero
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.payment2_room_pins
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.payment2S_cube_first
@@ -700,9 +701,28 @@ assert_axioms PQZcash.Hinoki.ZK.Prune.keySwitchValidity_goodCheckPruned_fail_pin
 assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitchValidity_leafRoom
 assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitchValidity_leaf_rank_capstone
 assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitchValidity_leaf_guess_prob_le
+-- Check/LanePadsFamily.lean
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.checkRoom₀
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.exactCoverageRare_lanePads
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.checkFailsRare_exact_lanePads
+assert_computable PQZcash.Hinoki.ZK.Disclosures.Geometry.whatIfPayment2
+assert_computable PQZcash.Hinoki.ZK.LayoutS.FamilyL.whatIfPayment2
+assert_axioms PQZcash.Hinoki.ZK.whatIfPayment2_checkRoom₀
+assert_axioms PQZcash.Hinoki.ZK.whatIfPayment2_level₀Bound
+assert_axioms PQZcash.Hinoki.ZK.whatIfPayment2_exactCoverageRare
+-- TraceRefinement/Internal/ZKWide.lean
+assert_computable PQZcash.Hinoki.TraceRefinement.Internal.policyLanes
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.policyLanes_three
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.policy_payment2
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.policy_payment5
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.policy_key_switch_validity
+assert_computable PQZcash.Hinoki.TraceRefinement.Internal.traceGeometryWide
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment2_geometry
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment5_geometry
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_geometry
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment2_pad_count
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.payment5_pad_count
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.keySwitchValidity_pad_count
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 
@@ -4100,6 +4120,10 @@ assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.coincide_ne_beta128
 assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.sVal_beta128_ne_zero
 assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.row_eq_value_beta128
 assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.typeVal_eq_of_shatVal_beta128
+assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.CoincideNe
+assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.coincide_ne_beta128_four
+assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.row_eq_value_beta128_of_ne
+assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.typeVal_eq_of_shatVal_beta128_of_lt
 assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.recovery_row_eq_value
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recoveryAttemptBoundOf
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_attempt_fail_struct_prob_le
@@ -4578,6 +4602,15 @@ assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom.finalWords_pos
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom.lanes₀_le
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom.words₁
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom.low_le_pow
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoom.toL
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.low_pos
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.finalWords_pos
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.lanes_le
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.lanes₀_le
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.lanes₁_lt
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.words₁
+assert_axioms PQZcash.Hinoki.ZK.GoodProb.CheckRoomL.low_le_pow
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.recovery15_roomL
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.recovery15_checkRoom
 assert_axioms PQZcash.Hinoki.ZK.GoodProb.joinSplit2_h2Count_zero
@@ -4636,6 +4669,9 @@ assert_axioms PQZcash.Hinoki.ZK.GoodProb.keySwitch_not_checkRoom
 assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.beta128_row_eq_value
 assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.beta128_low_of_value_eq_row
 assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_value_eq_row_full
+assert_axioms PQZcash.Hinoki.ZK.CoinFreeBound.beta128_row_eq_value_of_ne
+assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_value_eq_row_full_of_ne
+assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_value_eq_row_full_four
 assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_value_eq_row_iff
 assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_mem_prune_iff
 assert_axioms PQZcash.Hinoki.ZK.Prune.beta128_exists_pruned_iff
@@ -4647,6 +4683,11 @@ assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoom_coinFreeBadPruned_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoom_coinFreeBadPruned_tier2_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoom_exists_pruned_iff
 assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoom_structLow_exists_pruned
+assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_level₁CheckPruned_fail_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_goodCheckPruned_fail_pins_struct_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_coinFreeBadPruned_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_coinFreeBadPruned_tier2_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Prune.checkRoomL_coinFreeBadPruned_tier2_four_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Prune.joinSplit2_goodCheckPruned_fail_pins_struct_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Prune.joinSplit2_coinFreeBadPruned_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Prune.joinSplit2_coinFreeBadPruned_tier2_split_prob_le

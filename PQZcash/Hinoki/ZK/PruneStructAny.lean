@@ -19,15 +19,22 @@ geometry with three rounds at level 1 and every placement whose reached final ve
 those supported on the first `d` coordinates, for `3 ≤ d`. The proofs use the unit vectors `1`
 and `2` only. The positions are any indices below `2 ^ 128`.
 
-Three rounds at level 1 are needed: the one inequality of `F128` behind these facts,
-`coincide_ne_beta128`, is for the basis twisted three times.
+The number of rounds of level 1 enters through one inequality of `F128`,
+`CoinFreeBound.CoincideNe`, which the kernel checks for the basis twisted three times
+(`coincide_ne_beta128`) and four times (`coincide_ne_beta128_four`). The first two statements
+below are proved once for any number `L` of rounds with `CoincideNe L`; their forms for three
+rounds are the case `L = 3`, and `beta128_value_eq_row_full_four` is the case of 16 lanes at
+level 1. The statements that say which singles `Prune.prune` drops are for three rounds only.
 
 ## Results
 
-* `CoinFreeBound.beta128_row_eq_value`, `CoinFreeBound.beta128_low_of_value_eq_row`.
-* `beta128_value_eq_row_full`, `beta128_value_eq_row_iff`: the hypothesis `hfull` of
-  `coinFreeBadPruned_tier2_prob_le`.
-* `beta128_mem_prune_iff`, `beta128_exists_pruned_iff`, `beta128_structLow_exists_pruned`.
+* `CoinFreeBound.beta128_row_eq_value_of_ne` and its case `CoinFreeBound.beta128_row_eq_value`;
+  `CoinFreeBound.beta128_low_of_value_eq_row`.
+* `beta128_value_eq_row_full_of_ne` and its cases `beta128_value_eq_row_full` (three rounds) and
+  `beta128_value_eq_row_full_four` (four rounds); `beta128_value_eq_row_iff`: the hypothesis
+  `hfull` of `coinFreeBadPruned_tier2_prob_le`.
+* `beta128_mem_prune_iff`, `beta128_exists_pruned_iff`, `beta128_structLow_exists_pruned`, for
+  three rounds.
 
 The hypotheses on the placement are those of `CoinFreeBound.coinFreeBad_prob_le`: `hdm` and
 `hN`. Nothing here is a probability.
@@ -44,6 +51,37 @@ attribute [local instance] zmodModule128
 
 variable {G : Geometry} (S : Placement G) {d : ℕ}
 
+/-- **A column of level 1 at `x` and a value functional of type `L` at `y` that agree on the
+final vectors that the pads reach are equal on every final vector, and `x` is `0` or `1`**, for
+`L` rounds at level 1 with `CoincideNe L` and any number of final words. `hN`: the reached
+vectors contain those supported on the first `d ≥ 3` coordinates. The proof uses the unit vectors
+`1` and `2` only. -/
+theorem beta128_row_eq_value_of_ne {L : ℕ} (hL : L + 1 < 128) (hne : CoincideNe L) (hd : 3 ≤ d)
+    (hdm : d ≤ G.finalWords)
+    (hN : ∀ u : Final F128 G, (∀ i : Fin G.finalWords, d ≤ (i : ℕ) → u i = 0) → u ∈ lowFinal S)
+    {x y : F128}
+    (h : (typeVal beta128 0 G.finalWords x).domRestrict (lowFinal S) =
+      (typeVal beta128 L G.finalWords y).domRestrict (lowFinal S)) :
+    (x = 0 ∨ x = 1) ∧ typeVal beta128 L G.finalWords y = typeVal beta128 0 G.finalWords x := by
+  have hmem : ∀ i : Fin G.finalWords, (i : ℕ) < d →
+      (Pi.single i 1 : Final F128 G) ∈ lowFinal S := fun i hi =>
+    hN _ fun j hj => Pi.single_eq_of_ne (fun e => by
+      rw [e] at hj
+      omega) _
+  have hval : ∀ i : Fin G.finalWords, (i : ℕ) < d →
+      xVal beta128 (2 ^ 0 * (i : ℕ)) x = xVal beta128 (2 ^ L * (i : ℕ)) y := fun i hi => by
+    have h1 := LinearMap.congr_fun h ⟨_, hmem i hi⟩
+    rw [LinearMap.domRestrict_apply, LinearMap.domRestrict_apply] at h1
+    rwa [typeVal_single, typeVal_single] at h1
+  have h1 := hval ⟨1, by omega⟩ (show 1 < d by omega)
+  have h2 := hval ⟨2, by omega⟩ (show 2 < d by omega)
+  change xVal beta128 (2 ^ 0 * 1) x = xVal beta128 (2 ^ L * 1) y at h1
+  change xVal beta128 (2 ^ 0 * 2) x = xVal beta128 (2 ^ L * 2) y at h2
+  rw [pow_zero, one_mul, mul_one] at h1
+  rw [pow_zero, one_mul, ← pow_succ] at h2
+  have h := row_eq_value_beta128_of_ne hL hne h1 h2
+  exact ⟨h.1, typeVal_eq_of_shatVal_beta128_of_lt L _ (by omega) h.1 h.2⟩
+
 /-- **A column of level 1 at `x` and a value functional of level 0 at `y` that agree on the final
 vectors that the pads reach are equal on every final vector, and `x` is `0` or `1`**, for any
 number of final words. `hN`: the reached vectors contain those supported on the first `d ≥ 3`
@@ -53,21 +91,8 @@ theorem beta128_row_eq_value (hd : 3 ≤ d) (hdm : d ≤ G.finalWords)
     {x y : F128}
     (h : (typeVal beta128 0 G.finalWords x).domRestrict (lowFinal S) =
       (typeVal beta128 3 G.finalWords y).domRestrict (lowFinal S)) :
-    (x = 0 ∨ x = 1) ∧ typeVal beta128 3 G.finalWords y = typeVal beta128 0 G.finalWords x := by
-  have hmem : ∀ i : Fin G.finalWords, (i : ℕ) < d →
-      (Pi.single i 1 : Final F128 G) ∈ lowFinal S := fun i hi =>
-    hN _ fun j hj => Pi.single_eq_of_ne (fun e => by
-      rw [e] at hj
-      omega) _
-  have hval : ∀ i : Fin G.finalWords, (i : ℕ) < d →
-      xVal beta128 (2 ^ 0 * (i : ℕ)) x = xVal beta128 (2 ^ 3 * (i : ℕ)) y := fun i hi => by
-    have h1 := LinearMap.congr_fun h ⟨_, hmem i hi⟩
-    rw [LinearMap.domRestrict_apply, LinearMap.domRestrict_apply] at h1
-    rwa [typeVal_single, typeVal_single] at h1
-  have h1 := hval ⟨1, by omega⟩ (show 1 < d by omega)
-  have h2 := hval ⟨2, by omega⟩ (show 2 < d by omega)
-  have h := row_eq_value_beta128 (x := x) (y := y) h1 h2
-  exact ⟨h.1, typeVal_eq_of_shatVal_beta128 _ h.1 h.2⟩
+    (x = 0 ∨ x = 1) ∧ typeVal beta128 3 G.finalWords y = typeVal beta128 0 G.finalWords x :=
+  beta128_row_eq_value_of_ne S (by norm_num) coincide_ne_beta128 hd hdm hN h
 
 /-- **If the column at a position `j` of level 1 and the value at a position `i` of level 0 agree
 on the final vectors that the pads reach, then `j ≤ 1` and `i` is in the block `j` of eight
@@ -126,6 +151,27 @@ attribute [local instance] zmodModule128
 
 variable {G : Geometry} (S : Placement G) {d N₀ N₁ : ℕ}
 
+/-- **A value of level 0 equal to a column of level 1 on the reached vectors is equal to it on
+all final vectors**, for a geometry whose number of rounds at level 1 has `CoincideNe` and any
+number of final words. This is the hypothesis `hfull` of `coinFreeBadPruned_tier2_prob_le`. -/
+theorem beta128_value_eq_row_full_of_ne (hL : G.lanes₁ + 1 < 128) (hne : CoincideNe G.lanes₁)
+    (hd : 3 ≤ d) (hdm : d ≤ G.finalWords)
+    (hN : ∀ u : Final F128 G, (∀ i : Fin G.finalWords, d ≤ (i : ℕ) → u i = 0) → u ∈ lowFinal S)
+    (x y : F128)
+    (h : (typeVal beta128 G.lanes₁ G.finalWords y).domRestrict (lowFinal S) =
+      (typeVal beta128 0 G.finalWords x).domRestrict (lowFinal S)) :
+    typeVal beta128 G.lanes₁ G.finalWords y = typeVal beta128 0 G.finalWords x :=
+  (beta128_row_eq_value_of_ne S hL hne hd hdm hN h.symm).2
+
+/-- The same for a geometry with four rounds at level 1, 16 lanes. -/
+theorem beta128_value_eq_row_full_four (hl : G.lanes₁ = 4) (hd : 3 ≤ d) (hdm : d ≤ G.finalWords)
+    (hN : ∀ u : Final F128 G, (∀ i : Fin G.finalWords, d ≤ (i : ℕ) → u i = 0) → u ∈ lowFinal S)
+    (x y : F128)
+    (h : (typeVal beta128 G.lanes₁ G.finalWords y).domRestrict (lowFinal S) =
+      (typeVal beta128 0 G.finalWords x).domRestrict (lowFinal S)) :
+    typeVal beta128 G.lanes₁ G.finalWords y = typeVal beta128 0 G.finalWords x :=
+  beta128_value_eq_row_full_of_ne S (by omega) (hl ▸ coincide_ne_beta128_four) hd hdm hN x y h
+
 /-- A value of level 0 equal to a column of level 1 on the reached vectors is equal to it on all
 final vectors, for a geometry with three rounds at level 1 and any number of final words. -/
 theorem beta128_value_eq_row_full (hl : G.lanes₁ = 3) (hd : 3 ≤ d) (hdm : d ≤ G.finalWords)
@@ -133,9 +179,9 @@ theorem beta128_value_eq_row_full (hl : G.lanes₁ = 3) (hd : 3 ≤ d) (hdm : d 
     (x y : F128)
     (h : (typeVal beta128 G.lanes₁ G.finalWords y).domRestrict (lowFinal S) =
       (typeVal beta128 0 G.finalWords x).domRestrict (lowFinal S)) :
-    typeVal beta128 G.lanes₁ G.finalWords y = typeVal beta128 0 G.finalWords x := by
-  rw [hl] at h ⊢
-  exact (beta128_row_eq_value S hd hdm hN h.symm).2
+    typeVal beta128 G.lanes₁ G.finalWords y = typeVal beta128 0 G.finalWords x :=
+  beta128_value_eq_row_full_of_ne S (by omega) (hl ▸ (coincide_ne_beta128 : CoincideNe 3)) hd hdm hN
+    x y h
 
 /-- **A value functional of level 0 is a column of level 1 on all the coordinates if and only if
 it is on the coordinates that the pads reach**, for a geometry with three rounds at level 1 and

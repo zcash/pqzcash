@@ -18,6 +18,12 @@ reach contain the first `d` coordinates. This file collects them in one statemen
 `CheckRoom G S N₀ N₁ d`, and proves it at the four Recovery keys of `KeyOpening.lean`, with the
 fixed placement and `d = 88`. It has no probability.
 
+`CheckRoom` has the field `G.lanes₁ = 3`, 8 lanes at level 1. `CheckRoomL` is the same statement
+without that field, and `CheckRoom.toL` gives it. The consequences of the conditions that the
+bounds read (`low_pos`, `finalWords_pos`, `lanes₀_le`, `words₁`, `low_le_pow`) do not need the
+number three: they are proved for `CheckRoomL`, and those of `CheckRoom` are their cases.
+`KeyOpeningWideRoom.lean` proves `CheckRoomL` at the openings with 16 lanes at level 1.
+
 ## Results
 
 | Opening | Trees | `h2Count deep₀ 0` | `scalarCount` | Level 1 | `h0Count`, extra | Last round |
@@ -96,50 +102,147 @@ structure CheckRoom (G : Geometry) (S : Placement G) (N₀ N₁ d : ℕ) : Prop 
   size₀ : N₀ ≤ 2 ^ 128
   size₁ : N₁ ≤ 2 ^ 128
 
-namespace CheckRoom
+/-- **The conditions on sizes under which the bounds of completeness hold, for any number of
+lanes at level 1.** The fields of `CheckRoom` without `G.lanes₁ = 3`. The bounds of
+`KeyOpeningComplete.lean` are proved from this statement; `CheckRoom` is kept for the keys with
+8 lanes at level 1, where it also gives the statements that say which singles `Prune.prune`
+drops. -/
+structure CheckRoomL (G : Geometry) (S : Placement G) (N₀ N₁ d : ℕ) : Prop where
+  /-- Level 0 has at least three rounds. -/
+  lanes₀ : 3 ≤ G.lanes₀
+  /-- The positions of the words of the model, the occupied prefix of the message, have field
+  elements of the basis. -/
+  words : 2 ^ (G.lanes₀ + G.lanes₁) * G.finalWords ≤ 2 ^ 128
+  /-- The cube blocks are the first blocks of the final index. -/
+  cube_first : ∀ s, S.cubeBlocks ≤ (S.blk (.inr s) : ℕ)
+  /-- Level 0: the cube holds the opened lanes, the binding points and the DEEP points of
+  every round. -/
+  room₀ : Room G.queries₀ (2 ^ G.lanes₁ * S.cubeBlocks) G.deep₀ G.pins 0
+  queries_pins : G.queries₀ + G.pins ≤ 2 ^ G.lanes₁ * S.cubeBlocks
+  /-- The first round of level 0 has a DEEP point. -/
+  deep_first : ∀ k : Fin G.lanes₀, (k : ℕ) = 0 → 0 < G.deep₀ k
+  /-- The round of level 0 before the last has two DEEP points. -/
+  deep_fold : ∀ k : Fin G.lanes₀, (k : ℕ) + 2 = G.lanes₀ → 2 ≤ G.deep₀ k
+  /-- Level 1: the blocks before the block pads hold the opened lanes, the singles of level 0
+  and the points of every round. -/
+  room₁ : ∀ k : Fin G.lanes₀, (k : ℕ) + 1 = G.lanes₀ →
+    RoomL G.queries₁ (S.cubeBlocks + S.homeBlocks + S.laneBlocks) G.queries₀ G.deep₁
+      (G.switchPins + G.deep₀ k)
+  /-- The pads reach the final vectors supported on the first `d` coordinates. -/
+  low : ∀ u : Final F128 G, (∀ i : Fin G.finalWords, d ≤ (i : ℕ) → u i = 0) → u ∈ lowFinal S
+  low_le : d ≤ G.finalWords
+  queries_low : G.queries₀ + G.queries₁ ≤ d
+  queries₀ : 2 ≤ G.queries₀
+  queries₁ : 2 ≤ G.queries₁
+  queries₀_le : G.queries₀ ≤ N₀
+  queries₁_le : G.queries₁ ≤ N₁
+  size₀ : N₀ ≤ 2 ^ 128
+  size₁ : N₁ ≤ 2 ^ 128
+
+/-- `CheckRoom` gives `CheckRoomL`: it has every field of it. The lemmas of `CheckRoom` below
+and the bounds `Prune.checkRoom_…` of `KeyOpeningComplete.lean` are proved through it. -/
+theorem CheckRoom.toL {G : Geometry} {S : Placement G} {N₀ N₁ d : ℕ}
+    (R : CheckRoom G S N₀ N₁ d) : CheckRoomL G S N₀ N₁ d where
+  lanes₀ := R.lanes₀
+  words := R.words
+  cube_first := R.cube_first
+  room₀ := R.room₀
+  queries_pins := R.queries_pins
+  deep_first := R.deep_first
+  deep_fold := R.deep_fold
+  room₁ := R.room₁
+  low := R.low
+  low_le := R.low_le
+  queries_low := R.queries_low
+  queries₀ := R.queries₀
+  queries₁ := R.queries₁
+  queries₀_le := R.queries₀_le
+  queries₁_le := R.queries₁_le
+  size₀ := R.size₀
+  size₁ := R.size₁
+
+namespace CheckRoomL
 
 variable {G : Geometry} {S : Placement G} {N₀ N₁ d : ℕ}
 
 /-- At least four low coordinates: two opened positions at each level fit in them
 (`queries_low`). `KeyOpeningComplete` needs `3 ≤ d` to apply the facts on `beta128`. -/
-theorem low_pos (R : CheckRoom G S N₀ N₁ d) : 4 ≤ d := by
+theorem low_pos (R : CheckRoomL G S N₀ N₁ d) : 4 ≤ d := by
   have := R.queries_low
   have := R.queries₀
   have := R.queries₁
   omega
 
 /-- At least four final words, since the low coordinates are among them. Gives the positive
-`finalWords` that `lanes₀_le` and the bounds of `KeyOpeningComplete` need. -/
-theorem finalWords_pos (R : CheckRoom G S N₀ N₁ d) : 4 ≤ G.finalWords :=
+`finalWords` that `lanes_le` and the bounds of `KeyOpeningComplete` need. -/
+theorem finalWords_pos (R : CheckRoomL G S N₀ N₁ d) : 4 ≤ G.finalWords :=
   R.low_pos.trans R.low_le
 
-/-- Level 0 has at most `128` rounds: its positions are field elements of the basis
-(`words`). This is the side condition on the number of rounds of
-`rankCheckPruned_fail_posOf_pins_prob_le` in `KeyOpeningComplete`. -/
-theorem lanes₀_le (R : CheckRoom G S N₀ N₁ d) : G.lanes₀ ≤ 128 := by
-  have h : 2 ^ G.lanes₀ ≤ 2 ^ 128 :=
-    calc 2 ^ G.lanes₀ ≤ 2 ^ (G.lanes₀ + G.lanes₁) * G.finalWords :=
-          (Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _)).trans
-            (Nat.le_mul_of_pos_right _ (by have := R.finalWords_pos; omega))
-      _ ≤ 2 ^ 128 := R.words
+/-- The two levels have at most `128` rounds together: the positions of the words are field
+elements of the basis (`words`). -/
+theorem lanes_le (R : CheckRoomL G S N₀ N₁ d) : G.lanes₀ + G.lanes₁ ≤ 128 := by
+  have h : 2 ^ (G.lanes₀ + G.lanes₁) ≤ 2 ^ 128 :=
+    (Nat.le_mul_of_pos_right _ (by have := R.finalWords_pos; omega)).trans R.words
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 
+/-- Level 0 has at most `128` rounds. This is the side condition on the number of rounds of
+`rankCheckPruned_fail_posOf_pins_prob_le` in `KeyOpeningComplete`. -/
+theorem lanes₀_le (R : CheckRoomL G S N₀ N₁ d) : G.lanes₀ ≤ 128 :=
+  (Nat.le_add_right _ _).trans R.lanes_le
+
+/-- Level 1 has fewer than `128` rounds. The bounds of `KeyOpeningComplete` read the number of
+rounds of level 1 through this, except the bound with two tiers. -/
+theorem lanes₁_lt (R : CheckRoomL G S N₀ N₁ d) : G.lanes₁ < 128 := by
+  have := R.lanes_le
+  have := R.lanes₀
+  omega
+
 /-- The words of level 1 have field elements of the basis. -/
-theorem words₁ (R : CheckRoom G S N₀ N₁ d) : 2 ^ (G.lanes₁ + 1) * G.finalWords ≤ 2 ^ 128 :=
+theorem words₁ (R : CheckRoomL G S N₀ N₁ d) : 2 ^ (G.lanes₁ + 1) * G.finalWords ≤ 2 ^ 128 :=
   (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right two_pos (by have := R.lanes₀; omega))).trans
     R.words
 
 /-- The low coordinates have field elements of the basis twisted `lanes₁` times. -/
-theorem low_le_pow (R : CheckRoom G S N₀ N₁ d) : d ≤ 2 ^ (128 - G.lanes₁) := by
-  have h3 := R.lanes₁
-  have hw := R.words₁
-  have hd := R.low_le
-  rw [h3] at hw ⊢
-  have e : (2 : ℕ) ^ 128 = 2 ^ (3 + 1) * 2 ^ 124 := by norm_num
-  have e' : (2 : ℕ) ^ (128 - 3) = 2 * 2 ^ 124 := by norm_num
-  rw [e] at hw
-  have := Nat.le_of_mul_le_mul_left hw (by norm_num)
-  omega
+theorem low_le_pow (R : CheckRoomL G S N₀ N₁ d) : d ≤ 2 ^ (128 - G.lanes₁) := by
+  have hl := R.lanes₁_lt
+  have e : (2 : ℕ) ^ 128 = 2 ^ G.lanes₁ * 2 ^ (128 - G.lanes₁) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  have h1 : 2 ^ G.lanes₁ * d ≤ 2 ^ G.lanes₁ * 2 ^ (128 - G.lanes₁) := by
+    rw [← e]
+    exact (Nat.mul_le_mul (Nat.pow_le_pow_right two_pos (Nat.le_succ _)) R.low_le).trans R.words₁
+  exact Nat.le_of_mul_le_mul_left h1 (Nat.two_pow_pos _)
+
+end CheckRoomL
+
+namespace CheckRoom
+
+variable {G : Geometry} {S : Placement G} {N₀ N₁ d : ℕ}
+
+/-- At least four low coordinates: two opened positions at each level fit in them
+(`queries_low`). `KeyOpeningComplete` needs `3 ≤ d` to apply the facts on `beta128`. -/
+theorem low_pos (R : CheckRoom G S N₀ N₁ d) : 4 ≤ d :=
+  R.toL.low_pos
+
+/-- At least four final words, since the low coordinates are among them. Gives the positive
+`finalWords` that `lanes₀_le` and the bounds of `KeyOpeningComplete` need. -/
+theorem finalWords_pos (R : CheckRoom G S N₀ N₁ d) : 4 ≤ G.finalWords :=
+  R.toL.finalWords_pos
+
+/-- Level 0 has at most `128` rounds: its positions are field elements of the basis
+(`words`). This is the side condition on the number of rounds of
+`rankCheckPruned_fail_posOf_pins_prob_le` in `KeyOpeningComplete`. -/
+theorem lanes₀_le (R : CheckRoom G S N₀ N₁ d) : G.lanes₀ ≤ 128 :=
+  R.toL.lanes₀_le
+
+/-- The words of level 1 have field elements of the basis. -/
+theorem words₁ (R : CheckRoom G S N₀ N₁ d) : 2 ^ (G.lanes₁ + 1) * G.finalWords ≤ 2 ^ 128 :=
+  R.toL.words₁
+
+/-- The low coordinates have field elements of the basis twisted `lanes₁` times. -/
+theorem low_le_pow (R : CheckRoom G S N₀ N₁ d) : d ≤ 2 ^ (128 - G.lanes₁) :=
+  R.toL.low_le_pow
 
 end CheckRoom
 

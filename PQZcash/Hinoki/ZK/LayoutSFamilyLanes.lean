@@ -45,12 +45,18 @@ condition `slots` and the number of pads, `15 W C + (W - 1) m₁ + finalWords`.
   of pads, and that they fit in the region of `16 W (C + H)` words before the data.
 * `FamilyL.blockBlocks_eq_zero_iff`: there is no block-pad block exactly when `m₁` is the number
   of final words.
-* `Family.toFamilyL`: a member of the family of `LayoutSFamily.lean` gives a member here with
-  the same numbers.
+* `Family.toFamilyL`, `Family.toFamilyL_placement`: a member of the family of
+  `LayoutSFamily.lean` gives a member here with the same numbers, and the two placements are
+  equal. So at 8 lanes this file defines the placement of `LayoutSFamily.lean` again, and a
+  statement about `A.toFamilyL.placement` is one about `A.placement`.
 
 This file is definitions and counting. It says nothing about hiding. That the layout of a key in
 the Rust is a member with given numbers is a reading of `pcs/beep/fixed_mask.rs`, not a theorem.
-`Family.toFamilyL` keeps the numbers; that the two placements are equal is not proved.
+
+`LayoutSFamily.lean` is not rebuilt on this file. Its definitions are trusted ones with the
+numerals `8` and `120` in their statements (`Family.lane₁ : Lane₁ G ≃ Fin 8`, `Family.slots`,
+`Family.words`), and the theorems at the keys with 8 lanes unfold them. `Family.toFamilyL_placement`
+is the proved link between the two.
 -/
 
 namespace PQZcash.Hinoki.ZK.LayoutS
@@ -58,17 +64,12 @@ namespace PQZcash.Hinoki.ZK.LayoutS
 open Module Disclosures
 
 /-- A number is determined by its remainder modulo `a`, the remainder of its quotient modulo `W`
-and its quotient by `a W`. Used for the home slot of a copied pad (`a = 15`) and for the position
-of a word (`a = 16`). -/
+and its quotient by `a W`: Mathlib's `Nat.ext_div_mod`, twice. Used for the home slot of a copied
+pad (`a = 15`) and for the position of a word (`a = 16`). -/
 theorem eq_of_mod_div_mod {a W x y : ℕ} (h1 : x % a = y % a) (h2 : x / a % W = y / a % W)
-    (h3 : x / (a * W) = y / (a * W)) : x = y := by
-  have e : x / a = y / a := by
-    rw [← Nat.mod_add_div (x / a) W, ← Nat.mod_add_div (y / a) W, Nat.div_div_eq_div_mul,
-      Nat.div_div_eq_div_mul, h2, h3]
-  rw [← Nat.mod_add_div x a, ← Nat.mod_add_div y a, h1, e]
-
-/-- The lanes of level 1, numbered by their bits, lowest first. -/
-def laneIdx₁ (G : Geometry) : Lane₁ G ≃ Fin (2 ^ G.lanes₁) := finFunctionFinEquiv
+    (h3 : x / (a * W) = y / (a * W)) : x = y :=
+  Nat.ext_div_mod
+    (Nat.ext_div_mod (by rwa [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul]) h2) h1
 
 /-- A member of the family of placements S on a geometry with 16 lanes at level 0 and
 `2 ^ lanes₁` lanes at level 1: the numbers of cube and home blocks, the first block-pad block,
@@ -95,6 +96,10 @@ variable {G : Geometry} (A : FamilyL G)
 /-- The lanes of level 0, numbered by their bits, lowest first. -/
 def lane₀ : Lane₀ G ≃ Fin 16 :=
   ((finCongr A.lanes₀).arrowCongr (Equiv.refl (Fin 2))).trans finFunctionFinEquiv
+
+/-- The lanes of level 1, numbered by their bits, lowest first. The member is not read: it is an
+argument so that the name is the one of `Family.lane₁`. -/
+def lane₁ (_ : FamilyL G) : Lane₁ G ≃ Fin (2 ^ G.lanes₁) := finFunctionFinEquiv
 
 /-- The top lane of level 0, all bits set, is lane `15`. `homeSlot_ne` uses it: a home slot sits at
 lane `σ mod 15 < 15`, never at the top lane, which holds fresh pads. -/
@@ -133,14 +138,14 @@ theorem blk_block (i : Fin (G.finalWords - A.laneEnd)) :
 /-- The number `σ` of a copied pad: `j' + W (B - C - H)` for the pad of lane `j'` of lane-pad
 block `B`, and `W (m₁ - C - H) + (B - m₁)` for the pad of block-pad block `B`. -/
 def padNum : (Lane₁ G × Fin (A.laneEnd - (A.cube + A.home))) ⊕ Fin (G.finalWords - A.laneEnd) → ℕ
-  | .inl n => laneIdx₁ G n.1 + 2 ^ G.lanes₁ * n.2
+  | .inl n => A.lane₁ n.1 + 2 ^ G.lanes₁ * n.2
   | .inr i => 2 ^ G.lanes₁ * (A.laneEnd - (A.cube + A.home)) + i
 
 /-- A lane-pad number is below the first block-pad number. -/
 theorem padNum_lane_lt (j' : Lane₁ G) (i : Fin (A.laneEnd - (A.cube + A.home))) :
-    (laneIdx₁ G j' : ℕ) + 2 ^ G.lanes₁ * i <
+    (A.lane₁ j' : ℕ) + 2 ^ G.lanes₁ * i <
       2 ^ G.lanes₁ * (A.laneEnd - (A.cube + A.home)) := by
-  have h1 := (laneIdx₁ G j').isLt
+  have h1 := (A.lane₁ j').isLt
   have h2 : 2 ^ G.lanes₁ * ((i : ℕ) + 1) ≤ 2 ^ G.lanes₁ * (A.laneEnd - (A.cube + A.home)) :=
     Nat.mul_le_mul_left _ i.isLt
   rw [Nat.mul_succ] at h2
@@ -166,14 +171,14 @@ theorem padNum_lt
 theorem padNum_injective : Function.Injective A.padNum := by
   have hW : 0 < 2 ^ G.lanes₁ := Nat.two_pow_pos _
   rintro (⟨j', i⟩ | i) (⟨k', l⟩ | l) h <;> simp only [padNum] at h
-  · have h1 := (laneIdx₁ G j').isLt
-    have h2 := (laneIdx₁ G k').isLt
+  · have h1 := (A.lane₁ j').isLt
+    have h2 := (A.lane₁ k').isLt
     have hm := congrArg (fun t => t % 2 ^ G.lanes₁) h
     simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hm
     have hd := congrArg (fun t => t / 2 ^ G.lanes₁) h
     simp only [Nat.add_mul_div_left _ _ hW, Nat.div_eq_of_lt h1, Nat.div_eq_of_lt h2,
       zero_add] at hd
-    rw [(laneIdx₁ G).injective (Fin.ext hm), Fin.ext hd]
+    rw [A.lane₁.injective (Fin.ext hm), Fin.ext hd]
   · have h1 := A.padNum_lane_lt j' i
     omega
   · have h1 := A.padNum_lane_lt k' l
@@ -187,7 +192,7 @@ def homeSlot
     (σ : (Lane₁ G × Fin (A.laneEnd - (A.cube + A.home))) ⊕ Fin (G.finalWords - A.laneEnd)) :
     Lane₀ G × Lane₁ G × Fin A.home :=
   (A.lane₀.symm ⟨A.padNum σ % 15, by omega⟩,
-    (laneIdx₁ G).symm ⟨A.padNum σ / 15 % 2 ^ G.lanes₁, Nat.mod_lt _ (Nat.two_pow_pos _)⟩,
+    A.lane₁.symm ⟨A.padNum σ / 15 % 2 ^ G.lanes₁, Nat.mod_lt _ (Nat.two_pow_pos _)⟩,
     ⟨A.padNum σ / (15 * 2 ^ G.lanes₁), Nat.div_lt_of_lt_mul (A.padNum_lt σ)⟩)
 
 /-- Distinct copied pads have distinct home slots, since `σ` is recovered from `σ mod 15`,
@@ -289,14 +294,14 @@ theorem block_ge {n : ℕ} (h : 16 * 2 ^ G.lanes₁ * (A.cube + A.home) ≤ n) :
 /-- The position of the word with flat index `n = j + 16 j' + 16 W B`. -/
 def pos (n : ℕ) (hn : n < 16 * 2 ^ G.lanes₁ * G.finalWords) : Pos G :=
   (A.lane₀.symm ⟨n % 16, Nat.mod_lt _ (by decide)⟩,
-    (laneIdx₁ G).symm ⟨n / 16 % 2 ^ G.lanes₁, Nat.mod_lt _ (Nat.two_pow_pos _)⟩,
+    A.lane₁.symm ⟨n / 16 % 2 ^ G.lanes₁, Nat.mod_lt _ (Nat.two_pow_pos _)⟩,
     (⟨n / (16 * 2 ^ G.lanes₁), Nat.div_lt_of_lt_mul hn⟩ : Fin G.finalWords))
 
 /-- The copied pad at the word with flat index `n` at or after the region. -/
 def copy (n : ℕ) (hn : n < 16 * 2 ^ G.lanes₁ * G.finalWords)
     (h : 16 * 2 ^ G.lanes₁ * (A.cube + A.home) ≤ n) : A.placement.HPad :=
   if hm : n / (16 * 2 ^ G.lanes₁) < A.laneEnd then
-    .inl ((laneIdx₁ G).symm ⟨n / 16 % 2 ^ G.lanes₁, Nat.mod_lt _ (Nat.two_pow_pos _)⟩,
+    .inl (A.lane₁.symm ⟨n / 16 % 2 ^ G.lanes₁, Nat.mod_lt _ (Nat.two_pow_pos _)⟩,
       (⟨n / (16 * 2 ^ G.lanes₁) - (A.cube + A.home), by have := A.block_ge h; omega⟩ :
         Fin (A.laneEnd - (A.cube + A.home))))
   else .inr (⟨n / (16 * 2 ^ G.lanes₁) - A.laneEnd, by
@@ -310,7 +315,7 @@ def data (start : ℕ) (hs : A.region ≤ start) (hs' : start ≤ A.words) :
   pos_injective := by
     intro d e h
     have h1 := congrArg (fun n : Pos G => (A.lane₀ n.1 : ℕ)) h
-    have h2 := congrArg (fun n : Pos G => (laneIdx₁ G n.2.1 : ℕ)) h
+    have h2 := congrArg (fun n : Pos G => (A.lane₁ n.2.1 : ℕ)) h
     have h3 := congrArg (fun n : Pos G => (n.2.2 : ℕ)) h
     simp only [pos, Equiv.apply_symm_apply] at h1 h2 h3
     have e := eq_of_mod_div_mod h1 h2 h3
@@ -344,7 +349,7 @@ theorem card_padIdx :
   have h₀ : Fintype.card (Lane₀ G) = 16 := by
     rw [Fintype.card_congr A.lane₀, Fintype.card_fin]
   have h₁ : Fintype.card (Lane₁ G) = 2 ^ G.lanes₁ := by
-    rw [Fintype.card_congr (laneIdx₁ G), Fintype.card_fin]
+    rw [Fintype.card_congr A.lane₁, Fintype.card_fin]
   change Fintype.card ((Lane₀ G × Lane₁ G × Fin A.cube) ⊕ (Lane₁ G × Fin A.home) ⊕
     ((Lane₁ G × Fin (A.laneEnd - (A.cube + A.home))) ⊕ Fin (G.finalWords - A.laneEnd))) = _
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, h₀, h₁]
@@ -379,7 +384,8 @@ end FamilyL
 
 /-- A member of the family with 8 lanes at level 1 is a member of the family for any number of
 lanes, with the same three numbers: `8 = 2 ^ 3` copied pads for a lane-pad block and
-`120 = 15 * 2 ^ 3` home slots for a home block. -/
+`120 = 15 * 2 ^ 3` home slots for a home block. `Family.toFamilyL_placement`: it has the same
+placement. -/
 def Family.toFamilyL {G : Geometry} (A : Family G) : FamilyL G where
   lanes₀ := A.lanes₀
   cube := A.cube
@@ -391,5 +397,49 @@ def Family.toFamilyL {G : Geometry} (A : Family G) : FamilyL G where
     have h := A.slots
     rw [A.lanes₁]
     omega
+
+namespace Family
+
+variable {G : Geometry} (A : Family G)
+
+/-- The two numberings of the lanes of level 1 agree: both read the bits, lowest first. -/
+theorem toFamilyL_lane₁ (j : Lane₁ G) : (A.toFamilyL.lane₁ j : ℕ) = (A.lane₁ j : ℕ) := by
+  simp only [FamilyL.lane₁, lane₁, Equiv.trans_apply, finFunctionFinEquiv_apply]
+  exact Fintype.sum_equiv (finCongr A.lanes₁) (fun i => (j i : ℕ) * 2 ^ (i : ℕ))
+    (fun i => (j ((finCongr A.lanes₁).symm i) : ℕ) * 2 ^ (i : ℕ)) fun i => rfl
+
+/-- The copied pads have the same numbers in the two families. -/
+theorem toFamilyL_padNum
+    (σ : (Lane₁ G × Fin (A.laneEnd - (A.cube + A.home))) ⊕ Fin (G.finalWords - A.laneEnd)) :
+    A.toFamilyL.padNum σ = A.padNum σ := by
+  have e : 2 ^ G.lanes₁ = 8 := by rw [A.lanes₁]; rfl
+  rcases σ with ⟨j', i⟩ | i
+  · change (A.toFamilyL.lane₁ j' : ℕ) + 2 ^ G.lanes₁ * i = (A.lane₁ j' : ℕ) + 8 * i
+    rw [A.toFamilyL_lane₁, e]
+  · change 2 ^ G.lanes₁ * (A.laneEnd - (A.cube + A.home)) + i =
+      8 * (A.laneEnd - (A.cube + A.home)) + i
+    rw [e]
+
+/-- **For a member with 8 lanes at level 1, the placement of this file is the placement of
+`LayoutSFamily.lean`**: the same blocks, and each copied pad at the same home slot. So every
+statement about `A.toFamilyL.placement` is a statement about `A.placement`. -/
+theorem toFamilyL_placement : A.toFamilyL.placement = A.placement := by
+  have e : 2 ^ G.lanes₁ = 8 := by rw [A.lanes₁]; rfl
+  have h : A.toFamilyL.homeSlot = A.homeSlot := funext fun σ => by
+    have hp := A.toFamilyL_padNum σ
+    refine Prod.ext (congrArg A.lane₀.symm (Fin.ext ?_)) (Prod.ext ?_ (Fin.ext ?_))
+    · change A.toFamilyL.padNum σ % 15 = A.padNum σ % 15
+      rw [hp]
+    · refine (Equiv.symm_apply_eq _).mpr (Fin.ext ?_)
+      refine Eq.trans ?_ (A.toFamilyL_lane₁ _).symm
+      change A.toFamilyL.padNum σ / 15 % 2 ^ G.lanes₁ =
+        ((A.lane₁ (A.lane₁.symm ⟨A.padNum σ / 15 % 8, by omega⟩) : Fin 8) : ℕ)
+      rw [Equiv.apply_symm_apply, e, hp]
+    · change A.toFamilyL.padNum σ / (15 * 2 ^ G.lanes₁) = A.padNum σ / 120
+      rw [e, hp]
+  unfold FamilyL.placement Family.placement
+  congr 1
+
+end Family
 
 end PQZcash.Hinoki.ZK.LayoutS

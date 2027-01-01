@@ -26,6 +26,14 @@ fold challenge or a batching scalar is zero (`CompactS.zeroBad`); that adds
 
 ## For every geometry and placement with `CheckRoom`
 
+Each bound is proved once, from the conditions `GoodProb.CheckRoomL` that do not fix the number
+of lanes at level 1 (`checkRoomL_…`), and the statement for `CheckRoom` is its case through
+`CheckRoom.toL`. The bound with two tiers reads the number of lanes in two places, the number
+`w` of pairs of lanes of level 1 and the fact `hfull` of `PruneStructAny.lean`; they are
+hypotheses of `checkRoomL_coinFreeBadPruned_tier2_prob_le`, discharged for 8 lanes (`w = 28`,
+below) and for 16 lanes (`w = 120`, `checkRoomL_coinFreeBadPruned_tier2_four_prob_le`). The
+statements on what `Prune.prune` drops are for `CheckRoom` only.
+
 For binding points `z` outside `HeaderBad`, under `coinLawPins`:
 
 * `checkRoom_goodCheckPruned_fail_pins_struct_prob_le`: the check fails with probability at
@@ -88,9 +96,9 @@ variable {G : Geometry} {S : Placement G} {N₀ N₁ d : ℕ}
 
 /-- **The pruned test of level 1 fails with probability at most `(4 + goodCount …) / 2 ^ 128`
 over the field coins, given its part without a coin** (`hcf`, for the pruned singles), for the
-basis `beta128` and every geometry and placement with `CheckRoom`. `k` is the last round of
+basis `beta128` and every geometry and placement with `CheckRoomL`. `k` is the last round of
 level 0. This is completeness. -/
-theorem checkRoom_level₁CheckPruned_fail_prob_le (R : CheckRoom G S N₀ N₁ d)
+theorem checkRoomL_level₁CheckPruned_fail_prob_le (R : CheckRoomL G S N₀ N₁ d)
     (k : Fin G.lanes₀) (hk : (k : ℕ) + 1 = G.lanes₀) (ℓ' : Dual F128 (Words F128 G))
     (z : Fin G.pins → F128) (p₀ : Fin G.queries₀ → F128) (p₁ : Fin G.queries₁ → F128)
     (hcf : CoinFree (lowFinal S) (rows₁ beta128 G p₁)
@@ -106,10 +114,60 @@ theorem checkRoom_level₁CheckPruned_fail_prob_le (R : CheckRoom G S N₀ N₁ 
     omega
   have hdeep := R.deep_fold _ hk₂
   have h := level₁CheckPruned_fail_prob_le beta128 linearIndependent_beta128
-    (by rw [R.lanes₁]; norm_num) R.words₁ S ℓ' z p₀ p₁ ⟨G.lanes₀ - 2, by omega⟩ k hk₂ hk
+    R.lanes₁_lt R.words₁ S ℓ' z p₀ p₁ ⟨G.lanes₀ - 2, by omega⟩ k hk₂ hk
     (by change G.lanes₀ - 2 ≠ 0; omega) (fun i => ⟨i, by omega⟩)
     (fun i j hij => Fin.ext (Fin.mk.inj hij)) hcf (R.room₁ k hk)
   rwa [mul_inv_card_F128] at h
+
+/-- **The pruned test of level 1 fails with probability at most `(4 + goodCount …) / 2 ^ 128`
+over the field coins, given its part without a coin** (`hcf`, for the pruned singles), for the
+basis `beta128` and every geometry and placement with `CheckRoom`. `k` is the last round of
+level 0. This is completeness. -/
+theorem checkRoom_level₁CheckPruned_fail_prob_le (R : CheckRoom G S N₀ N₁ d)
+    (k : Fin G.lanes₀) (hk : (k : ℕ) + 1 = G.lanes₀) (ℓ' : Dual F128 (Words F128 G))
+    (z : Fin G.pins → F128) (p₀ : Fin G.queries₀ → F128) (p₁ : Fin G.queries₁ → F128)
+    (hcf : CoinFree (lowFinal S) (rows₁ beta128 G p₁)
+      (prune (rows₁ beta128 G p₁) (fixedSingles beta128 G p₀))) :
+    (uniform (FieldIdx G → F128)).toOuterMeasure
+        {f | level₁CheckPruned S (novelCoins beta128 (rawOf (withPins z f) p₀ p₁)) ℓ' =
+          false} ≤
+      ((4 + goodCount (2 ^ (G.lanes₁ + 1) * G.finalWords) (2 ^ G.lanes₁) G.queries₀ G.deep₁
+        (G.switchPins + G.deep₀ k) : ℕ) : ℝ≥0∞) / 2 ^ 128 :=
+  checkRoomL_level₁CheckPruned_fail_prob_le R.toL k hk ℓ' z p₀ p₁ hcf
+
+/-- **Completeness of the pruned check for one header, for every geometry and placement with
+`CheckRoomL`.** For binding points `z` outside `HeaderBad` and a set `Struct` of positions that
+contains `coinFreeBadPruned`, under `coinLawPins` the pruned check fails with probability at
+most `Pr[Struct]` plus three coin terms over `2 ^ 128`: `scalarCount G`, `h2Count G.deep₀ 0`
+times the number of words of the model, and the count of level 1.
+
+Named assumptions: `R`, the conditions on sizes. `hk`, `k` is the last round of level 0.
+`hi`, the two binding points of `HeaderBad` are different ones. `hz`. `hcf`. -/
+theorem checkRoomL_goodCheckPruned_fail_pins_struct_prob_le (R : CheckRoomL G S N₀ N₁ d)
+    (k : Fin G.lanes₀) (hk : (k : ℕ) + 1 = G.lanes₀) (i₀ i₁ : Fin G.pins) (hi : i₀ ≠ i₁)
+    (ℓ' : Dual F128 (Words F128 G)) (z : Fin G.pins → F128)
+    (hz : ¬ HeaderBad beta128 N₀ G.lanes₀ i₀ i₁ z)
+    (Struct : Set (PosSet N₀ G.queries₀ × PosSet N₁ G.queries₁))
+    (hcf : coinFreeBadPruned beta128 S N₀ N₁ ⊆ Struct) :
+    (coinLawPins beta128 N₀ N₁ R.queries₀_le R.queries₁_le z).toOuterMeasure
+        {raw | goodCheckPruned S (novelCoins beta128 raw) ℓ' = false} ≤
+      (patternLaw N₀ N₁ R.queries₀_le R.queries₁_le).toOuterMeasure Struct +
+        ((scalarCount G : ℝ≥0∞) / 2 ^ 128 +
+          (((h2Count G.deep₀ 0 * (2 ^ G.lanes₀ * (2 ^ G.lanes₁ * G.finalWords)) : ℕ) : ℝ≥0∞) /
+              2 ^ 128 +
+            ((4 + goodCount (2 ^ (G.lanes₁ + 1) * G.finalWords) (2 ^ G.lanes₁) G.queries₀
+              G.deep₁ (G.switchPins + G.deep₀ k) : ℕ) : ℝ≥0∞) / 2 ^ 128)) := by
+  have h3 := R.lanes₀
+  have hinj := injective_of_not_headerBad hz
+  have h := goodCheckPruned_fail_pins_prob_le beta128 N₀ N₁ R.queries₀_le R.queries₁_le S ℓ'
+    (G.lanes₀ - 3) (by omega) i₀ i₁ ⟨0, R.deep_first _ rfl⟩ z (hinj.ne hi)
+    (mul_ne_one_of_not_headerBad hz) Struct fun s hs =>
+      rankCheckPruned_fail_posOf_pins_prob_le beta128 S linearIndependent_beta128 R.lanes₀_le
+        R.words R.cube_first R.room₀ R.queries_pins R.size₀ ℓ' z hinj
+        (pow_ne_bitsPoint_of_not_headerBad hz) s
+        (checkRoomL_level₁CheckPruned_fail_prob_le R k hk ℓ' z _ _
+          (not_not.mp fun hbad => hs (hcf hbad)))
+  rwa [mul_inv_card_F128, mul_inv_card_F128] at h
 
 /-- **Completeness of the pruned check for one header, for every geometry and placement with
 `CheckRoom`.** For binding points `z` outside `HeaderBad` and a set `Struct` of positions that
@@ -133,18 +191,21 @@ theorem checkRoom_goodCheckPruned_fail_pins_struct_prob_le (R : CheckRoom G S N�
           (((h2Count G.deep₀ 0 * (2 ^ G.lanes₀ * (2 ^ G.lanes₁ * G.finalWords)) : ℕ) : ℝ≥0∞) /
               2 ^ 128 +
             ((4 + goodCount (2 ^ (G.lanes₁ + 1) * G.finalWords) (2 ^ G.lanes₁) G.queries₀
-              G.deep₁ (G.switchPins + G.deep₀ k) : ℕ) : ℝ≥0∞) / 2 ^ 128)) := by
-  have h3 := R.lanes₀
-  have hinj := injective_of_not_headerBad hz
-  have h := goodCheckPruned_fail_pins_prob_le beta128 N₀ N₁ R.queries₀_le R.queries₁_le S ℓ'
-    (G.lanes₀ - 3) (by omega) i₀ i₁ ⟨0, R.deep_first _ rfl⟩ z (hinj.ne hi)
-    (mul_ne_one_of_not_headerBad hz) Struct fun s hs =>
-      rankCheckPruned_fail_posOf_pins_prob_le beta128 S linearIndependent_beta128 R.lanes₀_le
-        R.words R.cube_first R.room₀ R.queries_pins R.size₀ ℓ' z hinj
-        (pow_ne_bitsPoint_of_not_headerBad hz) s
-        (checkRoom_level₁CheckPruned_fail_prob_le R k hk ℓ' z _ _
-          (not_not.mp fun hbad => hs (hcf hbad)))
-  rwa [mul_inv_card_F128, mul_inv_card_F128] at h
+              G.deep₁ (G.switchPins + G.deep₀ k) : ℕ) : ℝ≥0∞) / 2 ^ 128)) :=
+  checkRoomL_goodCheckPruned_fail_pins_struct_prob_le R.toL k hk i₀ i₁ hi ℓ' z hz Struct hcf
+
+/-- **The part of `Level.Good` at level 1 without a coin fails for the pruned singles with
+probability at most `queries₀ · queries₁ / (N₁ + 1 - queries₁)`** over the opened positions,
+for every geometry and placement with `CheckRoomL`. No hypothesis on the positions. -/
+theorem checkRoomL_coinFreeBadPruned_prob_le (R : CheckRoomL G S N₀ N₁ d) :
+    (patternLaw N₀ N₁ R.queries₀_le R.queries₁_le).toOuterMeasure
+        (coinFreeBadPruned beta128 S N₀ N₁) ≤
+      ((G.queries₀ * G.queries₁ : ℕ) : ℝ≥0∞) / ((N₁ + 1 - G.queries₁ : ℕ) : ℝ≥0∞) :=
+  (prob_mono _ (coinFreeBadPruned_subset beta128 S _ _)).trans
+    (coinFreeBad_prob_le beta128 S linearIndependent_beta128 (d := d)
+      R.lanes₁_lt R.low_le_pow R.low_le
+      (by have := R.finalWords_pos; omega) R.low N₀ N₁ R.queries₀_le R.queries₁_le R.size₁
+      (by have := R.queries₁; omega) R.queries_low)
 
 /-- **The part of `Level.Good` at level 1 without a coin fails for the pruned singles with
 probability at most `queries₀ · queries₁ / (N₁ + 1 - queries₁)`** over the opened positions,
@@ -154,11 +215,54 @@ theorem checkRoom_coinFreeBadPruned_prob_le (R : CheckRoom G S N₀ N₁ d) :
     (patternLaw N₀ N₁ R.queries₀_le R.queries₁_le).toOuterMeasure
         (coinFreeBadPruned beta128 S N₀ N₁) ≤
       ((G.queries₀ * G.queries₁ : ℕ) : ℝ≥0∞) / ((N₁ + 1 - G.queries₁ : ℕ) : ℝ≥0∞) :=
-  (prob_mono _ (coinFreeBadPruned_subset beta128 S _ _)).trans
-    (coinFreeBad_prob_le beta128 S linearIndependent_beta128 (d := d)
-      (by rw [R.lanes₁]; norm_num) R.low_le_pow R.low_le
-      (by have := R.finalWords_pos; omega) R.low N₀ N₁ R.queries₀_le R.queries₁_le R.size₁
-      (by have := R.queries₁; omega) R.queries_low)
+  checkRoomL_coinFreeBadPruned_prob_le R.toL
+
+/-- **The bound with two tiers on the part of `Level.Good` at level 1 without a coin, for every
+geometry and placement with `CheckRoomL`**: the bound of `pairBad` plus the product of the
+probability of two positions of level 0 in one block of `2 ^ lanes₁` and the bound of
+`checkRoomL_coinFreeBadPruned_prob_le`. `hnb`: `nb` such blocks contain the positions of level
+0. `hw`: a block has at most `w` pairs. `hfull`: a value of level 0 equal to a column of level 1
+on the reached vectors is equal to it everywhere. No hypothesis on the positions. -/
+theorem checkRoomL_coinFreeBadPruned_tier2_prob_le (R : CheckRoomL G S N₀ N₁ d)
+    (hL2 : 2 ≤ G.lanes₁) {nb w : ℕ} (hnb : N₀ ≤ 2 ^ G.lanes₁ * nb)
+    (hw : ((Finset.range (2 ^ G.lanes₁) ×ˢ Finset.range (2 ^ G.lanes₁)).filter
+      fun y => y.1 < y.2).card ≤ w)
+    (hfull : ∀ x y : F128,
+      (typeVal beta128 G.lanes₁ G.finalWords y).domRestrict (lowFinal S) =
+          (typeVal beta128 0 G.finalWords x).domRestrict (lowFinal S) →
+        typeVal beta128 G.lanes₁ G.finalWords y = typeVal beta128 0 G.finalWords x) :
+    (patternLaw N₀ N₁ R.queries₀_le R.queries₁_le).toOuterMeasure
+        (coinFreeBadPruned beta128 S N₀ N₁) ≤
+      (((G.queries₀.choose 2 * (G.queries₁ * (G.queries₁ - 1)) : ℕ) : ℝ≥0∞) /
+            (((N₁ + 1 - G.queries₁) * (N₁ + 2 - G.queries₁) : ℕ) : ℝ≥0∞) +
+          (G.queries₀ : ℝ≥0∞) * (((1 * (G.queries₁ * (G.queries₁ - 1)) : ℕ) : ℝ≥0∞) /
+            (((N₁ + 1 - G.queries₁) * (N₁ + 2 - G.queries₁) : ℕ) : ℝ≥0∞))) +
+        ((nb * w * (G.queries₀ * (G.queries₀ - 1)) : ℕ) : ℝ≥0∞) /
+            (((N₀ + 1 - G.queries₀) * (N₀ + 2 - G.queries₀) : ℕ) : ℝ≥0∞) *
+          (((G.queries₀ * G.queries₁ : ℕ) : ℝ≥0∞) / ((N₁ + 1 - G.queries₁ : ℕ) : ℝ≥0∞)) :=
+  coinFreeBadPruned_tier2_prob_le beta128 S linearIndependent_beta128 (d := d)
+    hL2 R.lanes₁_lt R.low_le_pow R.low_le
+    (by have := R.finalWords_pos; omega) R.low N₀ N₁ R.queries₀_le R.queries₁_le R.size₀ R.size₁
+    R.queries₀ R.queries₁ R.queries_low (nb := nb) (w := w) hnb hw hfull
+
+/-- **The bound with two tiers for 16 lanes at level 1.** `hnb`: `nb` blocks of sixteen contain
+the positions of level 0. A block has `120` pairs. The fact `hfull` is
+`beta128_value_eq_row_full_four`. No hypothesis on the positions. -/
+theorem checkRoomL_coinFreeBadPruned_tier2_four_prob_le (R : CheckRoomL G S N₀ N₁ d)
+    (hl : G.lanes₁ = 4) {nb : ℕ} (hnb : N₀ ≤ 2 ^ G.lanes₁ * nb) :
+    (patternLaw N₀ N₁ R.queries₀_le R.queries₁_le).toOuterMeasure
+        (coinFreeBadPruned beta128 S N₀ N₁) ≤
+      (((G.queries₀.choose 2 * (G.queries₁ * (G.queries₁ - 1)) : ℕ) : ℝ≥0∞) /
+            (((N₁ + 1 - G.queries₁) * (N₁ + 2 - G.queries₁) : ℕ) : ℝ≥0∞) +
+          (G.queries₀ : ℝ≥0∞) * (((1 * (G.queries₁ * (G.queries₁ - 1)) : ℕ) : ℝ≥0∞) /
+            (((N₁ + 1 - G.queries₁) * (N₁ + 2 - G.queries₁) : ℕ) : ℝ≥0∞))) +
+        ((nb * 120 * (G.queries₀ * (G.queries₀ - 1)) : ℕ) : ℝ≥0∞) /
+            (((N₀ + 1 - G.queries₀) * (N₀ + 2 - G.queries₀) : ℕ) : ℝ≥0∞) *
+          (((G.queries₀ * G.queries₁ : ℕ) : ℝ≥0∞) / ((N₁ + 1 - G.queries₁ : ℕ) : ℝ≥0∞)) :=
+  -- The 120 pairs are counted by the kernel: evaluating the filter over the 256 pairs in the
+  -- elaborator passes the default recursion limit.
+  checkRoomL_coinFreeBadPruned_tier2_prob_le R (by omega) hnb (by rw [hl]; decide +kernel)
+    (beta128_value_eq_row_full_four S hl (by have := R.low_pos; omega) R.low_le R.low)
 
 /-- **The part of `Level.Good` at level 1 without a coin fails for the pruned singles with
 probability at most the bound of `pairBad` plus the product of the probability of two positions
@@ -176,10 +280,7 @@ theorem checkRoom_coinFreeBadPruned_tier2_prob_le (R : CheckRoom G S N₀ N₁ d
         ((nb * 28 * (G.queries₀ * (G.queries₀ - 1)) : ℕ) : ℝ≥0∞) /
             (((N₀ + 1 - G.queries₀) * (N₀ + 2 - G.queries₀) : ℕ) : ℝ≥0∞) *
           (((G.queries₀ * G.queries₁ : ℕ) : ℝ≥0∞) / ((N₁ + 1 - G.queries₁ : ℕ) : ℝ≥0∞)) :=
-  coinFreeBadPruned_tier2_prob_le beta128 S linearIndependent_beta128 (d := d)
-    (by rw [R.lanes₁]; norm_num) (by rw [R.lanes₁]; norm_num) R.low_le_pow R.low_le
-    (by have := R.finalWords_pos; omega) R.low N₀ N₁ R.queries₀_le R.queries₁_le R.size₀ R.size₁
-    R.queries₀ R.queries₁ R.queries_low (nb := nb) (w := 28) hnb
+  checkRoomL_coinFreeBadPruned_tier2_prob_le R.toL (by rw [R.lanes₁]; norm_num) hnb
     (by rw [R.lanes₁]; decide)
     (beta128_value_eq_row_full S R.lanes₁ (by have := R.low_pos; omega) R.low_le R.low)
 

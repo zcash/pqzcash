@@ -24,13 +24,22 @@ It uses one inequality of `F128`, checked by the kernel (`coincide_ne_beta128`):
 normalizer of the basis twisted three times is not the second normalizer of the basis. For a
 basis equal to its own twist the statement is false.
 
+The number of twists is the number of rounds of level 1. The proofs read it in that inequality
+only, so they are written once for `L` twists under the hypothesis `CoincideNe L`, and the
+statements at three twists are their case `L = 3`. The kernel also checks the inequality at four
+twists (`coincide_ne_beta128_four`), for the geometries with 16 lanes at level 1.
+
 ## Results
 
-* `row_eq_value_beta128`: agreement on the coordinates `1` and `2` gives `x ∈ {0, 1}` and
-  `Shat 3 y = x`.
-* `typeVal_eq_of_shatVal_beta128`: for such `x` and `y` the two functionals are equal.
+* `CoincideNe`, `coincide_ne_beta128` (three twists), `coincide_ne_beta128_four`.
+* `row_eq_value_beta128_of_ne`, and its case `row_eq_value_beta128`: agreement on the coordinates
+  `1` and `2` gives `x ∈ {0, 1}` and `Shat L y = x`.
+* `typeVal_eq_of_shatVal_beta128_of_lt`, and its case `typeVal_eq_of_shatVal_beta128`: for such
+  `x` and `y` the two functionals are equal.
 * `recovery_row_eq_value`: at Recovery, agreement on `lowFinal recoveryS` gives `x ∈ {0, 1}`
   and equality on every final vector.
+
+`CoincideNe L` is checked at `3` and `4` only.
 -/
 
 namespace PQZcash.Hinoki.ZK.CoinFreeBound
@@ -68,11 +77,66 @@ theorem coincide_ne_beta128 :
         (sVal beta128 3 (beta128 3) * sVal beta128 3 (beta128 3)) := by
   decide +kernel
 
+/-- The inequality of `F128` behind the coincidence of a value and a column, for the basis
+twisted `L` times: `S_(L+1)(β_(L+1)) ≠ S_1(β_1) · S_L(β_L)²`. At `L = 3` it is
+`coincide_ne_beta128`, which has this type up to unfolding. -/
+def CoincideNe (L : ℕ) : Prop :=
+  sVal beta128 (L + 1) (beta128 (L + 1)) ≠
+    beta128 1 * (beta128 1 + 1) * (sVal beta128 L (beta128 L) * sVal beta128 L (beta128 L))
+
+/-- The inequality at four twists, for 16 lanes at level 1: `S_5(β_5) ≠ S_1(β_1) · S_4(β_4)²`.
+The kernel checks it by evaluation, as it does `coincide_ne_beta128`. -/
+theorem coincide_ne_beta128_four : CoincideNe 4 := by
+  unfold CoincideNe
+  decide +kernel
+
 /-- The normalizer `S_b(β_b)` of `Novel.beta128` is nonzero for `b < 128`, so the division in
 `shatVal` is a true quotient. `row_eq_value_beta128` divides by the normalizers at `1`, `3`, `4`. -/
 theorem sVal_beta128_ne_zero {b : ℕ} (hb : b < 128) : sVal beta128 b (beta128 b) ≠ 0 := by
   rw [sVal_eq]
   exact normalizer_beta128_ne_zero hb
+
+/-- **A column of level 1 at `x` and a value of level 0 at `y` that agree on the coordinates `1`
+and `2` have `x = 0` or `x = 1`, and `Shat L y = x`**, for `L` rounds at level 1 with
+`CoincideNe L`. Coordinate `1` gives `x = Shat L y`. Coordinate `2` then compares `x (x + 1)` over
+the second normalizer of the basis with the same over the second normalizer of the basis twisted
+`L` times, and the two normalizers differ (`hne`). -/
+theorem row_eq_value_beta128_of_ne {L : ℕ} (hL : L + 1 < 128) (hne : CoincideNe L) {x y : F128}
+    (h1 : xVal beta128 1 x = xVal beta128 (2 ^ L) y)
+    (h2 : xVal beta128 2 x = xVal beta128 (2 ^ (L + 1)) y) :
+    (x = 0 ∨ x = 1) ∧ shatVal beta128 L y = x := by
+  have e1 : xVal beta128 1 x = x := by
+    rw [show (1 : ℕ) = 2 ^ 0 from rfl, xVal_two_pow, shatVal]
+    simp [sVal, beta128_zero]
+  have e2 : xVal beta128 2 x = x * (x + 1) * (beta128 1 * (beta128 1 + 1))⁻¹ := by
+    rw [show (2 : ℕ) = 2 ^ 1 from rfl, xVal_two_pow, shatVal]
+    simp [sVal, beta128_zero]
+  have eL : xVal beta128 (2 ^ L) y = shatVal beta128 L y := xVal_two_pow beta128 L y
+  have eL1 : xVal beta128 (2 ^ (L + 1)) y = shatVal beta128 (L + 1) y :=
+    xVal_two_pow beta128 (L + 1) y
+  have hτ : shatVal beta128 L y = x := by rw [← eL, ← h1, e1]
+  refine ⟨?_, hτ⟩
+  have hnL : sVal beta128 L (beta128 L) ≠ 0 := sVal_beta128_ne_zero (by omega)
+  have hN : sVal beta128 (L + 1) (beta128 (L + 1)) ≠ 0 := sVal_beta128_ne_zero hL
+  have hn1 : beta128 1 * (beta128 1 + 1) ≠ 0 := by
+    have h := sVal_beta128_ne_zero (b := 1) (by norm_num)
+    simpa [sVal, beta128_zero] using h
+  have hsL : sVal beta128 L y = x * sVal beta128 L (beta128 L) := by
+    rw [← hτ, shatVal, mul_assoc, inv_mul_cancel₀ hnL, mul_one]
+  have h4 : shatVal beta128 (L + 1) y =
+      x * (x + 1) * (sVal beta128 L (beta128 L) * sVal beta128 L (beta128 L) *
+        (sVal beta128 (L + 1) (beta128 (L + 1)))⁻¹) := by
+    rw [shatVal, sVal_succ beta128 L y, hsL]
+    ring
+  rw [e2, eL1, h4] at h2
+  by_contra hx
+  push Not at hx
+  have hx1 : x + 1 ≠ 0 := fun h => hx.2 (by rwa [CharTwo.add_eq_zero] at h)
+  have h3 := mul_left_cancel₀ (mul_ne_zero hx.1 hx1) h2
+  refine hne ?_
+  have e := mul_inv_cancel_left₀ hn1 (sVal beta128 (L + 1) (beta128 (L + 1)))
+  rw [h3, inv_mul_cancel_right₀ hN] at e
+  exact e.symm
 
 /-- **A column of level 1 at `x` and a value of level 0 at `y` that agree on the coordinates `1`
 and `2` have `x = 0` or `x = 1`, and `Shat 3 y = x`.** Coordinate `1` gives `x = Shat 3 y`.
@@ -81,64 +145,39 @@ over the second normalizer of the basis twisted three times, and the two normali
 (`coincide_ne_beta128`). -/
 theorem row_eq_value_beta128 {x y : F128} (h1 : xVal beta128 1 x = xVal beta128 8 y)
     (h2 : xVal beta128 2 x = xVal beta128 16 y) :
-    (x = 0 ∨ x = 1) ∧ shatVal beta128 3 y = x := by
-  have e1 : xVal beta128 1 x = x := by
-    rw [show (1 : ℕ) = 2 ^ 0 from rfl, xVal_two_pow, shatVal]
-    simp [sVal, beta128_zero]
-  have e8 : xVal beta128 8 y = shatVal beta128 3 y := by
-    rw [show (8 : ℕ) = 2 ^ 3 from rfl, xVal_two_pow]
-  have e2 : xVal beta128 2 x = x * (x + 1) * (beta128 1 * (beta128 1 + 1))⁻¹ := by
-    rw [show (2 : ℕ) = 2 ^ 1 from rfl, xVal_two_pow, shatVal]
-    simp [sVal, beta128_zero]
-  have e16 : xVal beta128 16 y = shatVal beta128 4 y := by
-    rw [show (16 : ℕ) = 2 ^ 4 from rfl, xVal_two_pow]
-  have hτ : shatVal beta128 3 y = x := by rw [← e8, ← h1, e1]
-  refine ⟨?_, hτ⟩
-  have hn3 : sVal beta128 3 (beta128 3) ≠ 0 := sVal_beta128_ne_zero (by norm_num)
-  have hN4 : sVal beta128 4 (beta128 4) ≠ 0 := sVal_beta128_ne_zero (by norm_num)
-  have hn1 : beta128 1 * (beta128 1 + 1) ≠ 0 := by
-    have h := sVal_beta128_ne_zero (b := 1) (by norm_num)
-    simpa [sVal, beta128_zero] using h
-  have hs3 : sVal beta128 3 y = x * sVal beta128 3 (beta128 3) := by
-    rw [← hτ, shatVal, mul_assoc, inv_mul_cancel₀ hn3, mul_one]
-  have h4 : shatVal beta128 4 y =
-      x * (x + 1) * (sVal beta128 3 (beta128 3) * sVal beta128 3 (beta128 3) *
-        (sVal beta128 4 (beta128 4))⁻¹) := by
-    rw [shatVal, sVal_succ, hs3]
-    ring
-  rw [e2, e16, h4] at h2
-  by_contra hx
-  push Not at hx
-  have hx1 : x + 1 ≠ 0 := fun h => hx.2 (by rwa [CharTwo.add_eq_zero] at h)
-  have h3 := mul_left_cancel₀ (mul_ne_zero hx.1 hx1) h2
-  refine coincide_ne_beta128 ?_
-  have e := mul_inv_cancel_left₀ hn1 (sVal beta128 4 (beta128 4))
-  rw [h3, inv_mul_cancel_right₀ hN4] at e
-  exact e.symm
+    (x = 0 ∨ x = 1) ∧ shatVal beta128 3 y = x :=
+  row_eq_value_beta128_of_ne (by norm_num) coincide_ne_beta128 h1 h2
+
+/-- **For `x ∈ {0, 1}` and `Shat L y = x`, the value functional of type `L` at `y` is the column
+at `x`**, on every final vector: all the basis polynomials but the first, or the first two,
+vanish at both points. -/
+theorem typeVal_eq_of_shatVal_beta128_of_lt (L m : ℕ) (hL : L < 128) {x y : F128}
+    (hx : x = 0 ∨ x = 1) (hτ : shatVal beta128 L y = x) :
+    typeVal beta128 L m y = typeVal beta128 0 m x := by
+  have hβ := linearIndependent_beta128
+  have hγ := linearIndependent_twistBasis beta128 hβ (k := L) (r := 128 - L) hL (by omega)
+  have h0 : twistBasis beta128 L 0 = 1 := by
+    change (Shat beta128 L).eval (beta128 (L + 0)) = 1
+    rw [Nat.add_zero, eval_Shat]
+    exact mul_inv_cancel₀ (normalizer_beta128_ne_zero hL)
+  refine LinearMap.ext fun u => ?_
+  simp only [typeVal, LinearMap.coe_mk, AddHom.coe_mk]
+  refine Finset.sum_congr rfl fun i _ => congrArg (fun z => u i * z) ?_
+  rw [xVal_two_pow_mul beta128 hβ hL, ← shatVal_eq, hτ, ← xVal_eq, pow_zero, one_mul]
+  rcases hx with rfl | rfl
+  · rw [NovelCheckMini.xVal_zero, NovelCheckMini.xVal_zero]
+  · have e1 := NovelCheckMini.xVal_beta_zero (twistBasis beta128 L) hγ (by omega) i
+    have e2 := NovelCheckMini.xVal_beta_zero beta128 hβ (by norm_num) i
+    rw [h0] at e1
+    rw [beta128_zero] at e2
+    rw [e1, e2]
 
 /-- **For `x ∈ {0, 1}` and `Shat 3 y = x`, the value functional at `y` is the column at `x`**, on
 every final vector: all the basis polynomials but the first, or the first two, vanish at both
 points. -/
 theorem typeVal_eq_of_shatVal_beta128 (m : ℕ) {x y : F128} (hx : x = 0 ∨ x = 1)
-    (hτ : shatVal beta128 3 y = x) : typeVal beta128 3 m y = typeVal beta128 0 m x := by
-  have hβ := linearIndependent_beta128
-  have hγ := linearIndependent_twistBasis beta128 hβ (k := 3) (r := 125) (by norm_num)
-    (by norm_num)
-  have h0 : twistBasis beta128 3 0 = 1 := by
-    change (Shat beta128 3).eval (beta128 3) = 1
-    rw [eval_Shat]
-    exact mul_inv_cancel₀ (normalizer_beta128_ne_zero (by norm_num))
-  refine LinearMap.ext fun u => ?_
-  simp only [typeVal, LinearMap.coe_mk, AddHom.coe_mk]
-  refine Finset.sum_congr rfl fun i _ => congrArg (fun z => u i * z) ?_
-  rw [xVal_two_pow_mul beta128 hβ (by norm_num), ← shatVal_eq, hτ, ← xVal_eq, pow_zero, one_mul]
-  rcases hx with rfl | rfl
-  · rw [NovelCheckMini.xVal_zero, NovelCheckMini.xVal_zero]
-  · have e1 := NovelCheckMini.xVal_beta_zero (twistBasis beta128 3) hγ (by norm_num) i
-    have e2 := NovelCheckMini.xVal_beta_zero beta128 hβ (by norm_num) i
-    rw [h0] at e1
-    rw [beta128_zero] at e2
-    rw [e1, e2]
+    (hτ : shatVal beta128 3 y = x) : typeVal beta128 3 m y = typeVal beta128 0 m x :=
+  typeVal_eq_of_shatVal_beta128_of_lt 3 m (by norm_num) hx hτ
 
 /-- **At Recovery, a column of level 1 at `x` and a value functional of level 0 at `y` that
 agree on the final vectors that the pads reach are equal on every final vector, and `x` is

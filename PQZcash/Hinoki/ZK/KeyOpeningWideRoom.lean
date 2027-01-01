@@ -1,6 +1,7 @@
 module
 
-public import PQZcash.Hinoki.ZK.KeyOpeningRoomLanes
+public import PQZcash.Hinoki.ZK.Check.LanePads
+public import PQZcash.Hinoki.ZK.KeyOpeningComplete
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.LeafRankMembers
 
@@ -37,8 +38,9 @@ of `Prune.checkRoomL_coinFreeBadPruned_tier2_four_prob_le`.
 
 Per opening:
 
-* `…_checkRoomL`: `GoodProb.CheckRoomL`, with `d = 88`. `…_checkRoom₀`: the conditions of the
-  test of level 0. `…_level₀Bound`: the bound of that test.
+* `…_checkRoomL`: `GoodProb.CheckRoomL` (`KeyOpeningRoom.lean`), with `d = 88`.
+  `…_checkRoom₀`: the conditions of the test of level 0. `…_level₀Bound`: the bound of that
+  test.
 * `Prune.…_goodCheckPruned_fail_pins_struct_prob_le`, `…_coinFreeBadPruned_prob_le`,
   `…_coinFreeBadPruned_tier2_prob_le`, `…_goodCheckPruned_fail_pins_tier2_prob_le`:
   completeness of the pruned check for one header.
@@ -59,6 +61,22 @@ check of this development is a sufficient test of coverage, and the bounds here 
 fails. They do not say that the pads cover the data whenever the Rust publishes: exact coverage
 for every pattern of positions is proved for placements without block pads only
 (`Check/LanePads.lean`), and is open here as at the four Recovery keys.
+
+**The check here is the pruned check without the zero-coin rule.** Every event of the bounds of
+completeness in this file is `{raw | goodCheckPruned … = false}`. The designed prover also
+rejects an attempt in which a fold challenge or a batching scalar is zero
+(`CompactS.zeroBad`); that adds `h0ExtraCount G / 2 ^ 128`
+(`Prune.goodCheckPruned_h0_fail_pins_prob_le`, `GoodProbRom.lean`): `72`, `72` and `74` over
+`2 ^ 128` at the three openings (`payment2_h0ExtraCount`, `payment5_h0ExtraCount`,
+`keySwitchValidity_h0ExtraCount`). No theorem of this file adds that term.
+
+**No game, no bound in the random-oracle model and no profile at these openings.** The
+statements here are the room conditions and bounds over the model law of the coins
+(`coinLawPins`). The library has no reference game, no simulator, no step list and no
+`KeyProfile` for an opening with 16 lanes at level 1, so no theorem about a hashed prover or
+about hiding is about these keys. The Rust at common `a71b2fe4` does not run `goodCheckPruned`:
+it publishes with the fixed placement and no check, so a bound on how often this test fails is a
+statement about the model's check, not about a prover of the Rust.
 
 The geometries are the measured ones of `KeyOpeningWide.lean`, a modeling choice. The trees have
 the measured numbers of positions. Nothing here is about a prover in rounds, a hash or the
@@ -113,10 +131,13 @@ theorem payment2_goodCount :
       (Geometry.payment2.switchPins + Geometry.payment2.deep₀ ⟨3, by decide⟩) = 247261 := by
   decide
 
-/-- `H0` tests `81` coins at the payment of 2 notes. -/
+/-- `H0` tests `81` coins at the payment of 2 notes. It is the number of the table of the module
+docstring; no theorem of this file uses it. -/
 theorem payment2_h0Count : h0Count Geometry.payment2 = 81 := by decide
 
-/-- `72` of the `81` coins of `H0` at the payment of 2 notes are not tested by `H0'`. -/
+/-- `72` of the `81` coins of `H0` at the payment of 2 notes are not tested by `H0'`. This is the
+count of the zero-coin rule: the check of the designed prover adds `72 / 2 ^ 128` to the bounds of
+completeness of this file, which are stated without that rule. No theorem here adds it. -/
 theorem payment2_h0ExtraCount : h0ExtraCount Geometry.payment2 = 72 := by decide
 
 /-- **The conditions of completeness hold at the payment of 2 notes**, for trees of `2 ^ 18` and
@@ -145,13 +166,16 @@ theorem payment2_checkRoomL :
   size₁ := by decide
 
 /-- **The conditions of the test of level 0 hold at the payment of 2 notes**, for a tree of `2 ^ 18`
-positions at level 0. -/
+positions at level 0. They are the conditions that `LanePads.level₀Check_fail_posOf_pins_prob_le`
+takes. No theorem of this file uses them: the test of level 0 gives coverage only for a placement
+without block pads (`Check/LanePads.lean`), and this one has `161`. -/
 theorem payment2_checkRoom₀ : CheckRoom₀ Geometry.payment2 payment2S (2 ^ 18) :=
   payment2_checkRoomL.level₀
 
 /-- At the payment of 2 notes the bound of the test of level 0 is
 `57 / 2 ^ 128 + 30 * 63744 / 2 ^ 128`: `57` scalar conditions, and `30` functionals with a coin at
-each of the `63744` words of the occupied prefix. -/
+each of the `63744` words of the occupied prefix. It is the bound of the test of level 0 at this
+opening, stated with `payment2_checkRoom₀`; no theorem of this file uses it. -/
 theorem payment2_level₀Bound :
     level₀Bound Geometry.payment2 = 57 / 2 ^ 128 + 30 * 63744 / 2 ^ 128 := by
   have e : h2Count Geometry.payment2.deep₀ 0 *
@@ -206,10 +230,13 @@ theorem payment5_goodCount :
       (Geometry.payment5.switchPins + Geometry.payment5.deep₀ ⟨3, by decide⟩) = 428918 := by
   decide
 
-/-- `H0` tests `81` coins at the payment of 5 notes. -/
+/-- `H0` tests `81` coins at the payment of 5 notes. It is the number of the table of the module
+docstring; no theorem of this file uses it. -/
 theorem payment5_h0Count : h0Count Geometry.payment5 = 81 := by decide
 
-/-- `72` of the `81` coins of `H0` at the payment of 5 notes are not tested by `H0'`. -/
+/-- `72` of the `81` coins of `H0` at the payment of 5 notes are not tested by `H0'`. This is the
+count of the zero-coin rule: the check of the designed prover adds `72 / 2 ^ 128` to the bounds of
+completeness of this file, which are stated without that rule. No theorem here adds it. -/
 theorem payment5_h0ExtraCount : h0ExtraCount Geometry.payment5 = 72 := by decide
 
 /-- **The conditions of completeness hold at the payment of 5 notes**, for trees of `2 ^ 19` and
@@ -238,13 +265,16 @@ theorem payment5_checkRoomL :
   size₁ := by decide
 
 /-- **The conditions of the test of level 0 hold at the payment of 5 notes**, for a tree of `2 ^ 19`
-positions at level 0. -/
+positions at level 0. They are the conditions that `LanePads.level₀Check_fail_posOf_pins_prob_le`
+takes. No theorem of this file uses them: the test of level 0 gives coverage only for a placement
+without block pads (`Check/LanePads.lean`), and this one has `306`. -/
 theorem payment5_checkRoom₀ : CheckRoom₀ Geometry.payment5 payment5S (2 ^ 19) :=
   payment5_checkRoomL.level₀
 
 /-- At the payment of 5 notes the bound of the test of level 0 is
 `57 / 2 ^ 128 + 30 * 100864 / 2 ^ 128`: `57` scalar conditions, and `30` functionals with a coin at
-each of the `100864` words of the occupied prefix. -/
+each of the `100864` words of the occupied prefix. It is the bound of the test of level 0 at this
+opening, stated with `payment5_checkRoom₀`; no theorem of this file uses it. -/
 theorem payment5_level₀Bound :
     level₀Bound Geometry.payment5 = 57 / 2 ^ 128 + 30 * 100864 / 2 ^ 128 := by
   have e : h2Count Geometry.payment5.deep₀ 0 *
@@ -305,10 +335,13 @@ theorem keySwitchValidity_goodCount :
         503998 := by
   decide
 
-/-- `H0` tests `83` coins at the key switch validity. -/
+/-- `H0` tests `83` coins at the key switch validity. It is the number of the table of the module
+docstring; no theorem of this file uses it. -/
 theorem keySwitchValidity_h0Count : h0Count Geometry.keySwitchValidity = 83 := by decide
 
-/-- `74` of the `83` coins of `H0` at the key switch validity are not tested by `H0'`. -/
+/-- `74` of the `83` coins of `H0` at the key switch validity are not tested by `H0'`. This is the
+count of the zero-coin rule: the check of the designed prover adds `74 / 2 ^ 128` to the bounds of
+completeness of this file, which are stated without that rule. No theorem here adds it. -/
 theorem keySwitchValidity_h0ExtraCount : h0ExtraCount Geometry.keySwitchValidity = 74 := by decide
 
 /-- **The conditions of completeness hold at the key switch validity**, for trees of `2 ^ 19` and
@@ -337,14 +370,18 @@ theorem keySwitchValidity_checkRoomL :
   size₁ := by decide
 
 /-- **The conditions of the test of level 0 hold at the key switch validity**, for a tree of
-`2 ^ 19` positions at level 0. -/
+`2 ^ 19` positions at level 0. They are the conditions that
+`LanePads.level₀Check_fail_posOf_pins_prob_le` takes. No theorem of this file uses them: the test of
+level 0 gives coverage only for a placement without block pads (`Check/LanePads.lean`), and this one
+has `375`. -/
 theorem keySwitchValidity_checkRoom₀ :
     CheckRoom₀ Geometry.keySwitchValidity keySwitchValidityS (2 ^ 19) :=
   keySwitchValidity_checkRoomL.level₀
 
 /-- At the key switch validity the bound of the test of level 0 is
 `57 / 2 ^ 128 + 30 * 118528 / 2 ^ 128`: `57` scalar conditions, and `30` functionals with a coin at
-each of the `118528` words of the occupied prefix. -/
+each of the `118528` words of the occupied prefix. It is the bound of the test of level 0 at this
+opening, stated with `keySwitchValidity_checkRoom₀`; no theorem of this file uses it. -/
 theorem keySwitchValidity_level₀Bound :
     level₀Bound Geometry.keySwitchValidity = 57 / 2 ^ 128 + 30 * 118528 / 2 ^ 128 := by
   have e : h2Count Geometry.keySwitchValidity.deep₀ 0 *
@@ -372,7 +409,9 @@ attribute [local instance] zmodModule128
 points `z` outside `HeaderBad` and a set `Struct` of positions that contains `coinFreeBadPruned`,
 under `coinLawPins` the pruned check fails with probability at most
 `Pr[Struct] + 57 / 2 ^ 128 + 30 · 63744 / 2 ^ 128 + 247261 / 2 ^ 128`. The trees have `2 ^ 18` and
-`2 ^ 16` positions, and `63744` is the number of words of the model. -/
+`2 ^ 16` positions, and `63744` is the number of words of the model. The check is the pruned check
+without the zero-coin rule; that rule adds `72 / 2 ^ 128` (`payment2_h0ExtraCount`), which is not in
+this bound. -/
 theorem payment2_goodCheckPruned_fail_pins_struct_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.payment2))
     (z : Fin Geometry.payment2.pins → F128)
@@ -456,9 +495,9 @@ theorem payment2_coinFreeBadPruned_tier2_prob_le :
 
 /-- **The pruned check at the payment of 2 notes fails with probability at most
 `727 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 63744 / 2 ^ 128 + 247261 / 2 ^ 128` for one header**, for
-binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
-a proved upper bound on the failure of a sufficient test, not the rate of the check and not a bound
-on a failure of coverage. -/
+binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. It
+bounds the failure of a sufficient test, without the zero-coin rule. It does not measure how often
+coverage fails, and it is not a hiding statement. -/
 theorem payment2_goodCheckPruned_fail_pins_tier2_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.payment2))
     (z : Fin Geometry.payment2.pins → F128)
@@ -476,7 +515,9 @@ theorem payment2_goodCheckPruned_fail_pins_tier2_prob_le
 points `z` outside `HeaderBad` and a set `Struct` of positions that contains `coinFreeBadPruned`,
 under `coinLawPins` the pruned check fails with probability at most
 `Pr[Struct] + 57 / 2 ^ 128 + 30 · 100864 / 2 ^ 128 + 428918 / 2 ^ 128`. The trees have `2 ^ 19` and
-`2 ^ 17` positions, and `100864` is the number of words of the model. -/
+`2 ^ 17` positions, and `100864` is the number of words of the model. The check is the pruned check
+without the zero-coin rule; that rule adds `72 / 2 ^ 128` (`payment5_h0ExtraCount`), which is not in
+this bound. -/
 theorem payment5_goodCheckPruned_fail_pins_struct_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.payment5))
     (z : Fin Geometry.payment5.pins → F128)
@@ -560,9 +601,9 @@ theorem payment5_coinFreeBadPruned_tier2_prob_le :
 
 /-- **The pruned check at the payment of 5 notes fails with probability at most
 `149 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 100864 / 2 ^ 128 + 428918 / 2 ^ 128` for one header**, for
-binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
-a proved upper bound on the failure of a sufficient test, not the rate of the check and not a bound
-on a failure of coverage. -/
+binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. It
+bounds the failure of a sufficient test, without the zero-coin rule. It does not measure how often
+coverage fails, and it is not a hiding statement. -/
 theorem payment5_goodCheckPruned_fail_pins_tier2_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.payment5))
     (z : Fin Geometry.payment5.pins → F128)
@@ -580,7 +621,9 @@ theorem payment5_goodCheckPruned_fail_pins_tier2_prob_le
 points `z` outside `HeaderBad` and a set `Struct` of positions that contains `coinFreeBadPruned`,
 under `coinLawPins` the pruned check fails with probability at most
 `Pr[Struct] + 57 / 2 ^ 128 + 30 · 118528 / 2 ^ 128 + 503998 / 2 ^ 128`. The trees have `2 ^ 19` and
-`2 ^ 17` positions, and `118528` is the number of words of the model. -/
+`2 ^ 17` positions, and `118528` is the number of words of the model. The check is the pruned check
+without the zero-coin rule; that rule adds `74 / 2 ^ 128` (`keySwitchValidity_h0ExtraCount`), which
+is not in this bound. -/
 theorem keySwitchValidity_goodCheckPruned_fail_pins_struct_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.keySwitchValidity))
     (z : Fin Geometry.keySwitchValidity.pins → F128)
@@ -665,9 +708,9 @@ theorem keySwitchValidity_coinFreeBadPruned_tier2_prob_le :
 
 /-- **The pruned check at the key switch validity fails with probability at most
 `182 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 118528 / 2 ^ 128 + 503998 / 2 ^ 128` for one header**, for
-binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is
-a proved upper bound on the failure of a sufficient test, not the rate of the check and not a bound
-on a failure of coverage. -/
+binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. It
+bounds the failure of a sufficient test, without the zero-coin rule. It does not measure how often
+coverage fails, and it is not a hiding statement. -/
 theorem keySwitchValidity_goodCheckPruned_fail_pins_tier2_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.keySwitchValidity))
     (z : Fin Geometry.keySwitchValidity.pins → F128)
@@ -703,7 +746,8 @@ theorem payment2_leafRoom : LeafRoom Geometry.payment2 payment2S where
 
 /-- **At the payment of 2 notes, a closed column of level 0 has rank at least `8 - coinHits` modulo
 the view.** `LeafRoom.leaf_rank_capstone` at this opening, with the view itself for `A`. For all
-coins, with no public check. -/
+coins, with no public check. Here `pins + deep₀ 0 = 2 + 3 = 5` is the most `coinHits` can be, so at
+least three dimensions remain even when all five points coincide with the position. -/
 theorem payment2_leaf_rank_capstone (raw : Raw F128 Geometry.payment2)
     (ℓ' : Dual F128 (Words F128 Geometry.payment2))
     (hℓ' : ∀ v ∈ cubeWords payment2S, ℓ' v = 0) (x : F128) (hx : ∀ a, raw.pos₀ a ≠ x) :
@@ -724,7 +768,8 @@ theorem payment5_leafRoom : LeafRoom Geometry.payment5 payment5S where
 
 /-- **At the payment of 5 notes, a closed column of level 0 has rank at least `8 - coinHits` modulo
 the view.** `LeafRoom.leaf_rank_capstone` at this opening, with the view itself for `A`. For all
-coins, with no public check. -/
+coins, with no public check. Here `pins + deep₀ 0 = 2 + 3 = 5` is the most `coinHits` can be, so at
+least three dimensions remain even when all five points coincide with the position. -/
 theorem payment5_leaf_rank_capstone (raw : Raw F128 Geometry.payment5)
     (ℓ' : Dual F128 (Words F128 Geometry.payment5))
     (hℓ' : ∀ v ∈ cubeWords payment5S, ℓ' v = 0) (x : F128) (hx : ∀ a, raw.pos₀ a ≠ x) :
@@ -745,7 +790,8 @@ theorem keySwitchValidity_leafRoom : LeafRoom Geometry.keySwitchValidity keySwit
 
 /-- **At the key switch validity, a closed column of level 0 has rank at least `8 - coinHits` modulo
 the view.** `LeafRoom.leaf_rank_capstone` at this opening, with the view itself for `A`. For all
-coins, with no public check. -/
+coins, with no public check. Here `pins + deep₀ 0 = 2 + 3 = 5` is the most `coinHits` can be, so at
+least three dimensions remain even when all five points coincide with the position. -/
 theorem keySwitchValidity_leaf_rank_capstone (raw : Raw F128 Geometry.keySwitchValidity)
     (ℓ' : Dual F128 (Words F128 Geometry.keySwitchValidity))
     (hℓ' : ∀ v ∈ cubeWords keySwitchValidityS, ℓ' v = 0) (x : F128) (hx : ∀ a, raw.pos₀ a ≠ x) :
@@ -757,7 +803,8 @@ theorem keySwitchValidity_leaf_rank_capstone (raw : Raw F128 Geometry.keySwitchV
 /-- **At the payment of 2 notes, a guess of a closed column of level 0 from the view of the compact
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
-at this opening. -/
+at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. It mentions no
+game: no game without salts on the first tree is stated at this opening. -/
 theorem payment2_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.payment2 →ₗ[F128] (Fin Geometry.payment2.pins → F128))
     (raw : (Fin Geometry.payment2.pins → F128) → Raw F128 Geometry.payment2)
@@ -786,7 +833,8 @@ theorem payment2_leaf_guess_prob_le
 /-- **At the payment of 5 notes, a guess of a closed column of level 0 from the view of the compact
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
-at this opening. -/
+at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. It mentions no
+game: no game without salts on the first tree is stated at this opening. -/
 theorem payment5_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.payment5 →ₗ[F128] (Fin Geometry.payment5.pins → F128))
     (raw : (Fin Geometry.payment5.pins → F128) → Raw F128 Geometry.payment5)
@@ -815,7 +863,8 @@ theorem payment5_leaf_guess_prob_le
 /-- **At the key switch validity, a guess of a closed column of level 0 from the view of the compact
 game is right with probability at most `|F128| ^ -(8 - j)`**, relative to an event `E` of the view
 on which `x` is closed and at most `j` field coins fall on `x`. It is `LeafRoom.leaf_guess_prob_le`
-at this opening. -/
+at this opening. With `j = 5`, the most at this opening, the bound is `|F128| ^ -3`. It mentions no
+game: no game without salts on the first tree is stated at this opening. -/
 theorem keySwitchValidity_leaf_guess_prob_le
     (J₀ : Words F128 Geometry.keySwitchValidity →ₗ[F128]
       (Fin Geometry.keySwitchValidity.pins → F128))

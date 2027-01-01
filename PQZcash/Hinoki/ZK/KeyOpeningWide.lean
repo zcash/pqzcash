@@ -34,7 +34,7 @@ is a block-pad block. So the member is `(C, H, m₁) = (5, 7, 88)`. A lane of le
 
 All three have more than 88 occupied blocks, so all three have block-pad blocks
 (`payment2S_blockBlocks`, `payment5S_blockBlocks`, `keySwitchValidityS_blockBlocks`). The
-coverage theorem for placements without block pads (`LanePadsCover.lean`) applies to none of
+coverage theorem for placements without block pads (`Check/LanePads.lean`) applies to none of
 them.
 
 ## Where the numbers come from
@@ -44,9 +44,17 @@ Measured, with no trace capture: a key probe of common `a71b2fe4` (print stateme
 `key_matches_the_pinned_digest` of the key switch validity key) built each production key,
 checked its pinned digest and printed the policy and the layout: the data words, `message_end`,
 the final words, the queries, the DEEP points of each fold, the pads and `view_count` 1325, 1427
-and 1543. The literals below copy those numbers. That is a modeling choice. No theorem here
-derives them from the Rust or from the Lean policy: `Spec.policy` fixes three folds and blocks
-of 128 words at the second level.
+and 1543. The literals below copy those numbers. That is a modeling choice. No theorem derives
+them from the Rust.
+
+The Lean policy gives the same numbers. `Spec.policy` fixes three folds and blocks of 128 words
+at the second level; `TraceRefinement/Internal/ZKWide.lean` writes it with the number of folds
+as an argument (`policyLanes`, equal to `Spec.policy` at three folds by definition) and
+evaluates it at the measured data words: `payment2_geometry`, `payment5_geometry` and
+`keySwitchValidity_geometry` give the occupied words, the final words, the queries, the binding
+samples, the views and the DEEP counts of the three geometries, and `payment2_pad_count` and its
+siblings the pads. The data words stay measured, and that the Rust computes that policy at four
+folds is a reading of `pcs/beep/mod.rs`.
 
 Proved: the counts of this file follow from the literals. `payment2_laterCount` and its two
 siblings give `view_count` less the two binding evaluations, the `card_padIdx` theorems give the
@@ -62,7 +70,11 @@ and the raise is not a parameter here. The two payments use one layer of tempora
 the binary circuit. The step list of this development has no such layer, so no statement about a
 prover in rounds here is about a payment proof.
 
-This file says nothing about hiding or about how often the public check passes.
+This file says nothing about hiding or about how often the public check passes. The library
+has no reference game, no simulator, no bound in the random-oracle model and no `KeyProfile` for
+an opening with 16 lanes at level 1. What it has at these openings is in
+`KeyOpeningWideRoom.lean`: room conditions, bounds on a sufficient test that the Rust does not
+run, and the rank of a closed column of the first tree.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -74,7 +86,8 @@ namespace Disclosures.Geometry
 /-- The geometry of the payment of 2 notes, `2 ^ 16` words: 16 lanes at both levels, 249 final
 words (the occupied blocks of 256 words), DEEP counts `3, 3, 3, 3` and `3, 3, 2, 2`, 37 and 28
 queries. Measured by the key probe of common `a71b2fe4` at 60579 data words; a modeling choice
-here. -/
+here. The Lean policy with four folds at that number of data words gives the same numbers
+(`TraceRefinement.Internal.payment2_geometry`). -/
 def payment2 : Geometry where
   lanes₀ := 4
   lanes₁ := 4
@@ -89,7 +102,8 @@ def payment2 : Geometry where
 /-- The geometry of the payment of 5 notes, `2 ^ 17` words: 16 lanes at both levels, 394 final
 words (the occupied blocks of 256 words), DEEP counts `3, 3, 3, 3` at both levels, 35 and 27
 queries. Measured by the key probe of common `a71b2fe4` at 97561 data words, with the fold raise
-of 64; a modeling choice here. -/
+of 64; a modeling choice here. The Lean policy with four folds at that number of data words,
+which has no raise, gives the same numbers (`TraceRefinement.Internal.payment5_geometry`). -/
 def payment5 : Geometry where
   lanes₀ := 4
   lanes₁ := 4
@@ -104,7 +118,8 @@ def payment5 : Geometry where
 /-- The geometry of the key switch validity, `2 ^ 17` words: 16 lanes at both levels, 463 final
 words (the occupied blocks of 256 words), DEEP counts `3, 3, 3, 3` at both levels, 37 and 28
 queries. Measured by the key probe of common `a71b2fe4` at 115377 data words; a modeling choice
-here. -/
+here. The Lean policy with four folds at that number of data words gives the same numbers
+(`TraceRefinement.Internal.keySwitchValidity_geometry`). -/
 def keySwitchValidity : Geometry where
   lanes₀ := 4
   lanes₁ := 4
