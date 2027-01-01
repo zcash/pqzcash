@@ -19,8 +19,8 @@ permissions:
   contents: read
 
 env:
-  ADAPTER_REV: bd7955017a85abb9cc8d06a4b59f7f342cb43128
-  UPSTREAM_REV: a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6
+  ADAPTER_REV: 808eeca874878f5a15bbb1251e87ca630f46d8e0
+  UPSTREAM_REV: 2b8f971e48f7c82174385730eaa97d90dfd28b1a
 
 jobs:
   pinned:
@@ -59,13 +59,13 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$ADAPTER_REV"
           test "$(git rev-parse HEAD~7)" = "$UPSTREAM_REV"
-          cargo build --locked --release -p hinoki-trace --features capture
+          cargo build --locked --release -p zakura-orchard --example hinoki-trace --no-default-features --features hinoki-trace
       - name: Check both pinned recipes and mutations
         if: env.RUN_RECORDER == 'true'
-        run: python3 scripts/check_hinoki_traces.py common/target/release/hinoki-trace --jobs 2
+        run: python3 scripts/check_hinoki_traces.py common/target/release/examples/hinoki-trace --jobs 2
       - name: Check fresh cases
         if: env.RUN_RECORDER == 'true'
-        run: python3 scripts/check_hinoki_traces.py common/target/release/hinoki-trace --jobs 2 --fresh
+        run: python3 scripts/check_hinoki_traces.py common/target/release/examples/hinoki-trace --jobs 2 --fresh
       - name: Compare the pinned prover with common/main
         if: github.event_name != 'pull_request'
         id: drift
@@ -75,13 +75,13 @@ jobs:
           main=$(git rev-parse FETCH_HEAD)
           echo "Comparing common/main at $main"
           base=$ADAPTER_REV
-          if ! git cat-file -e "$main:tools/hinoki-trace/Cargo.toml" 2>/dev/null; then
+          if ! git cat-file -e "$main:crates/orchard/examples/hinoki-trace/main.rs" 2>/dev/null; then
             # Before the recorder lands, compare the two uninstrumented trees.
             base=$UPSTREAM_REV
             head=$(git ls-remote --exit-code origin refs/pull/1483/head | cut -f1)
             test "$head" = "$ADAPTER_REV"
           fi
-          paths=(crates/hinoki crates/orchard tools/hinoki-trace Cargo.toml Cargo.lock)
+          paths=(crates/hinoki crates/orchard Cargo.toml Cargo.lock)
           git diff --name-only "$base" "$main" -- "${paths[@]}" > "$RUNNER_TEMP/changes"
           if test -s "$RUNNER_TEMP/changes"; then
             cat "$RUNNER_TEMP/changes"
@@ -97,11 +97,11 @@ jobs:
         run: |
           # The pinned checks above have finished. Only switch this disposable CI checkout.
           git -C common switch --detach "$REVISION"
-          (cd common && cargo build --locked --release -p hinoki-trace --features capture)
+          (cd common && cargo build --locked --release -p zakura-orchard --example hinoki-trace --no-default-features --features hinoki-trace)
           d=$(mktemp -d)
           trap 'rm -rf "$d"' EXIT
           for circuit in js2 ks-auth; do
-            common/target/release/hinoki-trace bundle --circuit "$circuit" \
+            common/target/release/examples/hinoki-trace bundle --circuit "$circuit" \
               --case synthetic-01 --tape 1 --compare-sink --out "$d/$circuit"
             .lake/build/bin/hinoki-check bundle --key "$d/$circuit" --run "$d/$circuit"
           done

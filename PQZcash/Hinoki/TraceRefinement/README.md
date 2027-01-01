@@ -32,7 +32,7 @@ The reductions explain how to check both kinds of equations with one opening.
 [commits to the masked message](../Spec/Prover/BeepCommitment.lean).
 Both pinned circuits use
 [fixed placement](../Spec/Keygen/FixedMask.lean) with an eight-lane second fold,
-as implemented in [Rust](https://github.com/zakura-core/common/blob/bd7955017a85abb9cc8d06a4b59f7f342cb43128/crates/hinoki/src/pcs/beep/fixed_mask.rs).
+as implemented in [Rust](https://github.com/zakura-core/common/blob/808eeca874878f5a15bbb1251e87ca630f46d8e0/crates/hinoki/src/pcs/beep/fixed_mask.rs).
 
 **Steps 2–4** start with the [Pallas sumcheck](../Spec/Prover/PallasSumcheck.lean).
 Its output is linear in slots. The [limb bridge](../Spec/Prover/LimbBridge.lean)
@@ -57,22 +57,34 @@ After the last query, the recorder supplies full rows, siblings and salts for
 Merkle verification. Those three records are outside the transcript. The wire
 omits one recoverable lane from each terminal row.
 
+The schema 2 recorder exports only distinct advice reads from the witness program,
+in physical cell order, even with debug copy checks enabled. The checker replays
+the nested BEEP binding independently and requires an empty tag 4 to resume the
+opening. This marker is outside the hash and the serialized proof.
+
+For JS2 the [block checker](../Spec/Keygen/BinaryBlocks.lean) expands each committed
+shape at its recorded placement and matches the gate and derived-cell lists
+byte for byte. For KS the [binary reader](../Spec/Keygen/BinaryRelation.lean)
+checks the lists against their own chunk digests. Both checks run at keygen.
+
 ## Reproduce
 
-In a checkout of [the recorder](https://github.com/zakura-core/common/pull/1483) at `bd7955017a85abb9cc8d06a4b59f7f342cb43128`,
-run `cargo build --locked --release -p hinoki-trace --features capture`. From the pqzcash root,
+In a checkout of [the recorder](https://github.com/zakura-core/common/pull/1483) at `808eeca874878f5a15bbb1251e87ca630f46d8e0`,
+build the serial Orchard example with the command below. From the pqzcash root,
 set `COMMON` to that checkout and run the following.
 
 ```sh
+(cd "$COMMON" && cargo build --locked --release -p zakura-orchard \
+  --example hinoki-trace --no-default-features --features hinoki-trace)
 lake build PQZcash.Hinoki.TraceRefinement.Release hinoki-check
 d=$(mktemp -d)
-"$COMMON/target/release/hinoki-trace" bundle --circuit js2 --case synthetic-01 --tape 1 --compare-sink --out "$d/js2"
+"$COMMON/target/release/examples/hinoki-trace" bundle --circuit js2 --case synthetic-01 --tape 1 --compare-sink --out "$d/js2"
 .lake/build/bin/hinoki-check bundle --key "$d/js2" --run "$d/js2"
 ```
 
 An accepted partial capture reports 34,048 occupied words and 2,082 live pads.
 Keep the synthetic secrets private. For both keys, pinned variations and mutations,
-run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/hinoki-trace"`
+run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/examples/hinoki-trace"`
 with Python 3.11 or newer. Add `--fresh` to randomize the alternate case and tape.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
