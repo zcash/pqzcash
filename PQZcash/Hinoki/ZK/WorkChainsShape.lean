@@ -634,6 +634,42 @@ theorem openShape (hL : L.Valid) (S : OpenRules Ω Block)
       (hstop₂ ω b₁ _ (hr₂ i hi)).1 hsi (hstop₃ ω b₁ b₂ _ (hr₃ j hj)).2.1
       (hstop₃ ω b₁ b₂ _ (hr₃ j hj)).2.2 (short_msgsFrom_snoc (hmsg₃ ω b₁ b₂) _) hsj
 
+/-- **The prover with searches that sends at any rounds has the shape `OpenShape` in a layout
+with several chains.** `openShape_weave` for the prover `weaveProverAt₃` and the stop rules
+`weaveRulesAt`, with any rounds `due₁`, `due₂`, `due₃`: the shape asks of the messages of the
+prover only that they are short, whatever the round at which they are sent, and of the stop
+rules what `stopWithAt` gives for any rounds. No law of the rounds is asked. -/
+theorem openShape_weaveAt (due₁ due₂ due₃ : List Block → Bool) (hL : L.Valid)
+    (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
+    (hN₁ : S.N₁ + K₁ ≤ UInt64.size) (hN₂ : S.N₂ + K₂ ≤ UInt64.size)
+    (hN₃ : S.N₃ + K₃ ≤ UInt64.size) (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
+    (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
+    (hmsg₃ : ∀ ω b₁ b₂ bs, (msg₃ ω b₁ b₂ bs).length < 2 ^ 64) :
+    OpenShape
+      (weaveProverAt₃ due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps L.rules paths₁ paths₂
+        rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened)
+      (weaveRulesAt due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) L.rootOf
+      blockSeed seedQuery SeedKVal (fun _ bs => L.seed₁ bs) (fun _ _ bs => L.seed₂ bs)
+      (fun _ _ _ bs => L.seed₃ bs) := by
+  refine openShape paths₁ paths₂ rows₁ (fun ω b₁ => rows₂ ω (coinsOf L.st₁.steps b₁))
+    (fun ω => workMsgAt due₁ L.st₁.steps (msg₁ ω))
+    (fun ω b₁ => workMsgAt due₂ L.st₂.steps (msg₂ ω (coinsOf L.st₁.steps b₁)))
+    (fun ω b₁ b₂ =>
+      workMsgAt due₃ L.st₃.steps (msg₃ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂)))
+    (fun ω b₁ b₂ => opened₁ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂))
+    (fun ω b₁ b₂ b₃ =>
+      opened ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂) (coinsOf L.st₃.steps b₃))
+    hL _ (fun ω => length_workMsgAt_lt (hmsg₁ ω)) (fun ω b₁ => length_workMsgAt_lt (hmsg₂ ω _))
+    (fun ω b₁ b₂ => length_workMsgAt_lt (hmsg₃ ω _ _)) (fun ω bs h => ?_)
+    (fun ω b₁ bs h => ?_) fun ω b₁ b₂ bs h => ?_
+  · have := stopWithAt_running h
+    exact ⟨this.1, by omega⟩
+  · have := stopWithAt_running h
+    exact ⟨this.1, by omega⟩
+  · simp only [weaveRulesAt, Bool.or_eq_false_iff] at h
+    have := stopWithAt_running h.2
+    exact ⟨⟨this.1, by omega⟩, h.1.1, by simpa using h.1.2⟩
+
 /-- **The prover with searches in a layout with several chains has the shape `OpenShape`,
 with no hypothesis on the stop rules.** For a valid layout, the prover `weaveProver₃` with the
 schedules of the layout and the stop rules `weaveRules` over any stop rules `S`, on tapes of
@@ -651,24 +687,10 @@ theorem openShape_weave (hL : L.Valid) (S : OpenRules Ω Block) (K₁ K₂ K₃ 
       (weaveRules L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) L.rootOf blockSeed seedQuery
       SeedKVal (fun _ bs => L.seed₁ bs) (fun _ _ bs => L.seed₂ bs)
       (fun _ _ _ bs => L.seed₃ bs) := by
-  refine openShape paths₁ paths₂ rows₁ (fun ω b₁ => rows₂ ω (coinsOf L.st₁.steps b₁))
-    (fun ω => workMsg L.st₁.steps (msg₁ ω))
-    (fun ω b₁ => workMsg L.st₂.steps (msg₂ ω (coinsOf L.st₁.steps b₁)))
-    (fun ω b₁ b₂ =>
-      workMsg L.st₃.steps (msg₃ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂)))
-    (fun ω b₁ b₂ => opened₁ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂))
-    (fun ω b₁ b₂ b₃ =>
-      opened ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂) (coinsOf L.st₃.steps b₃))
-    hL _ (fun ω => length_workMsg_lt (hmsg₁ ω)) (fun ω b₁ => length_workMsg_lt (hmsg₂ ω _))
-    (fun ω b₁ b₂ => length_workMsg_lt (hmsg₃ ω _ _)) (fun ω bs h => ?_) (fun ω b₁ bs h => ?_)
-    fun ω b₁ b₂ bs h => ?_
-  · have := stopWith_running h
-    exact ⟨this.1, by omega⟩
-  · have := stopWith_running h
-    exact ⟨this.1, by omega⟩
-  · simp only [weaveRules, Bool.or_eq_false_iff] at h
-    have := stopWith_running h.2
-    exact ⟨⟨this.1, by omega⟩, h.1.1, by simpa using h.1.2⟩
+  have key := openShape_weaveAt paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened
+    (gateAt L.st₁.steps) (gateAt L.st₂.steps) (gateAt L.st₃.steps) hL S K₁ K₂ K₃ hN₁ hN₂ hN₃ hmsg₁
+    hmsg₂ hmsg₃
+  rwa [weaveProverAt₃_gateAt, weaveRulesAt_gateAt] at key
 
 end Shape
 

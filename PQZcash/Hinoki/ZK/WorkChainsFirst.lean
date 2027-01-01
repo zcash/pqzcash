@@ -1,7 +1,7 @@
 module
 
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
-public import PQZcash.Hinoki.ZK.OpenWorkChainsDue
+public import PQZcash.Hinoki.ZK.SearchTapeDue
 
 @[expose] public section
 
@@ -12,13 +12,14 @@ Wherever a search precedes a challenge, the Rust absorbs the message of the prov
 searches, then samples (`proof/reductions/sumcheck.rs`, `prove_round`; `pcs/beep/mod.rs`). The
 layout `rustWorkChains` absorbs the message at the `coin` step, after the search. This file has
 the layout and the prover of the order of the Rust, and the theorems of `WorkChainsShape.lean`,
-`WorkChainsPlain.lean` and `OpenWorkChains.lean` for them.
+`WorkChainsPlain.lean` and `OpenWorkChains.lean` for them. The shape for any rounds is
+`WorkChainLayout.openShape_weaveAt` and `openShape_plain_weaveAt` in those files.
 
 ## The two parts of the order
 
 * The prover sends its message, and the stage reads the stop rule of the game, at the rounds
   `firstAt` (`SearchTapeDue.lean`): the first round of a stage and the round after every block
-  of the game. This is `weaveProverAt₃` and `weaveRulesAt` (`OpenWorkRoundsDue.lean`).
+  of the game. This is `weaveProverAt₃` and `weaveRulesAt` (`OpenWorkRounds.lean`).
 * The transcript absorbs at these rounds, and at no other first round of a step: the framer
   `Framer.atFirst steps f` is `f` at the first step of a stage and at the step after a `coin`
   step, and absorbs nothing at the other steps. `frameAt_atFirst` says that along a run these
@@ -26,9 +27,6 @@ the layout and the prover of the order of the Rust, and the theorems of `WorkCha
 
 ## Results
 
-* `WorkChainLayout.openShape_weaveAt`, `openShape_plain_weaveAt`: the shape `OpenShape` of the
-  prover `weaveProverAt₃` in a valid layout, for any rounds `due₁`, `due₂`, `due₃` and any
-  short framers, with no hypothesis on the stop rules.
 * `WorkChainLayout.atFirst`, `Valid.atFirst`: a valid layout with the framers `Framer.atFirst`
   of any short framers is valid.
 * `WorkChainLayout.blake2s_first_weave_seeded_open_run_forget_error_bound` and
@@ -187,85 +185,6 @@ theorem Valid.atFirst (hL : L.Valid) {f₁ f₂ f₃ : Framer} (h₁ : f₁.Shor
 
 variable {L}
 
-section Shape
-
-variable {h₁ h₂ : ℕ} {Ω : Type} (due₁ due₂ due₃ : List Block → Bool)
-  (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ h₁ + 2 ^ h₂)) → List Digest)
-  (rows₁ : Ω → Fin (2 ^ h₁) → List F128) (rows₂ : Ω → List Block → Fin (2 ^ h₂) → List F128)
-  (msg₁ : Ω → List Block → List UInt8) (msg₂ : Ω → List Block → List Block → List UInt8)
-  (msg₃ : Ω → List Block → List Block → List Block → List UInt8)
-  (opened₁ : Ω → List Block → List Block → Finset (Fin (2 ^ h₁ + 2 ^ h₂)))
-  (opened : Ω → List Block → List Block → List Block → Finset (Fin (2 ^ h₁ + 2 ^ h₂)))
-
-/-- **The prover with searches that sends at any rounds has the shape `OpenShape` in a layout
-with several chains.** `openShape_weave` for the prover `weaveProverAt₃` and the stop rules
-`weaveRulesAt`, with any rounds `due₁`, `due₂`, `due₃`: the shape asks of the messages of the
-prover only that they are short, whatever the round at which they are sent, and of the stop
-rules what `stopWithAt` gives for any rounds. No law of the rounds is asked. -/
-theorem openShape_weaveAt (hL : L.Valid) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
-    (hN₁ : S.N₁ + K₁ ≤ UInt64.size) (hN₂ : S.N₂ + K₂ ≤ UInt64.size)
-    (hN₃ : S.N₃ + K₃ ≤ UInt64.size) (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
-    (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
-    (hmsg₃ : ∀ ω b₁ b₂ bs, (msg₃ ω b₁ b₂ bs).length < 2 ^ 64) :
-    OpenShape
-      (weaveProverAt₃ due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps L.rules paths₁ paths₂
-        rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened)
-      (weaveRulesAt due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) L.rootOf
-      blockSeed seedQuery SeedKVal (fun _ bs => L.seed₁ bs) (fun _ _ bs => L.seed₂ bs)
-      (fun _ _ _ bs => L.seed₃ bs) := by
-  refine openShape paths₁ paths₂ rows₁ (fun ω b₁ => rows₂ ω (coinsOf L.st₁.steps b₁))
-    (fun ω => workMsgAt due₁ L.st₁.steps (msg₁ ω))
-    (fun ω b₁ => workMsgAt due₂ L.st₂.steps (msg₂ ω (coinsOf L.st₁.steps b₁)))
-    (fun ω b₁ b₂ =>
-      workMsgAt due₃ L.st₃.steps (msg₃ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂)))
-    (fun ω b₁ b₂ => opened₁ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂))
-    (fun ω b₁ b₂ b₃ =>
-      opened ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂) (coinsOf L.st₃.steps b₃))
-    hL _ (fun ω => length_workMsgAt_lt (hmsg₁ ω)) (fun ω b₁ => length_workMsgAt_lt (hmsg₂ ω _))
-    (fun ω b₁ b₂ => length_workMsgAt_lt (hmsg₃ ω _ _)) (fun ω bs h => ?_)
-    (fun ω b₁ bs h => ?_) fun ω b₁ b₂ bs h => ?_
-  · have := stopWithAt_running h
-    exact ⟨this.1, by omega⟩
-  · have := stopWithAt_running h
-    exact ⟨this.1, by omega⟩
-  · simp only [weaveRulesAt, Bool.or_eq_false_iff] at h
-    have := stopWithAt_running h.2
-    exact ⟨⟨this.1, by omega⟩, h.1.1, by simpa using h.1.2⟩
-
-/-- **The same in the rules without salts in the first opening**: `openShape_plain_weave` for
-the prover `weaveProverAt₃` and the stop rules `weaveRulesAt`, with any rounds. -/
-theorem openShape_plain_weaveAt (hL : L.Valid) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
-    (hN₁ : S.N₁ + K₁ ≤ UInt64.size) (hN₂ : S.N₂ + K₂ ≤ UInt64.size)
-    (hN₃ : S.N₃ + K₃ ≤ UInt64.size) (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
-    (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
-    (hmsg₃ : ∀ ω b₁ b₂ bs, (msg₃ ω b₁ b₂ bs).length < 2 ^ 64) :
-    OpenShape
-      (weaveProverAt₃ due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps L.plainRules paths₁
-        paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened)
-      (weaveRulesAt due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) L.rootOf
-      blockSeed seedQuery SeedKVal (fun _ bs => L.seed₁ bs) (fun _ _ bs => L.seed₂ bs)
-      (fun _ _ _ bs => L.seed₃ bs) := by
-  refine openShape_plain paths₁ paths₂ rows₁ (fun ω b₁ => rows₂ ω (coinsOf L.st₁.steps b₁))
-    (fun ω => workMsgAt due₁ L.st₁.steps (msg₁ ω))
-    (fun ω b₁ => workMsgAt due₂ L.st₂.steps (msg₂ ω (coinsOf L.st₁.steps b₁)))
-    (fun ω b₁ b₂ =>
-      workMsgAt due₃ L.st₃.steps (msg₃ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂)))
-    (fun ω b₁ b₂ => opened₁ ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂))
-    (fun ω b₁ b₂ b₃ =>
-      opened ω (coinsOf L.st₁.steps b₁) (coinsOf L.st₂.steps b₂) (coinsOf L.st₃.steps b₃))
-    hL _ (fun ω => length_workMsgAt_lt (hmsg₁ ω)) (fun ω b₁ => length_workMsgAt_lt (hmsg₂ ω _))
-    (fun ω b₁ b₂ => length_workMsgAt_lt (hmsg₃ ω _ _)) (fun ω bs h => ?_)
-    (fun ω b₁ bs h => ?_) fun ω b₁ b₂ bs h => ?_
-  · have := stopWithAt_running h
-    exact ⟨this.1, by omega⟩
-  · have := stopWithAt_running h
-    exact ⟨this.1, by omega⟩
-  · simp only [weaveRulesAt, Bool.or_eq_false_iff] at h
-    have := stopWithAt_running h.2
-    exact ⟨⟨this.1, by omega⟩, h.1.1, by simpa using h.1.2⟩
-
-end Shape
-
 /-! ## Fiat–Shamir in the order of the Rust -/
 
 section FiatShamir
@@ -345,7 +264,7 @@ theorem blake2s_first_weave_seeded_open_run_forget_error_bound (L : WorkChainLay
   blake2s_shape_weaveAt_seeded_open_run_forget_error_bound _ _ _ _ _ _ _ R₀ paths₁ paths₂ rows₁
     rows₂ msg₁ msg₂ msg₃ opened₁ opened (firstAt_laws _) (firstAt_laws _) (firstAt_laws _) S K₁
     K₂ K₃
-    (openShape_weaveAt _ _ _ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened hL S K₁ K₂
+    (openShape_weaveAt paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened _ _ _ hL S K₁ K₂
       K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
     c μ sim good₀ g hg hgood₀ hint hpre hpost
 
@@ -394,7 +313,7 @@ theorem blake2s_first_plain_weave_seeded_open_run_forget_error_bound (L : WorkCh
   blake2s_shape_weaveAt_seeded_open_run_forget_error_bound _ _ _ _ _ _ _ R₀ paths₁ paths₂ rows₁
     rows₂ msg₁ msg₂ msg₃ opened₁ opened (firstAt_laws _) (firstAt_laws _) (firstAt_laws _) S K₁
     K₂ K₃
-    (openShape_plain_weaveAt _ _ _ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened hL S
+    (openShape_plain_weaveAt paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened _ _ _ hL S
       K₁ K₂ K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
     c μ sim good₀ g hg hgood₀ hint hpre hpost
 

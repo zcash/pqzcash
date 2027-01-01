@@ -72,10 +72,8 @@ public import PQZcash.Hinoki.ZK.SearchTape
 public import PQZcash.Hinoki.ZK.SearchTapeDue
 public import PQZcash.Hinoki.ZK.SearchTapeOverflow
 public import PQZcash.Hinoki.ZK.OpenWorkRounds
-public import PQZcash.Hinoki.ZK.OpenWorkRoundsDue
 public import PQZcash.Hinoki.ZK.RecoveryRomWork
 public import PQZcash.Hinoki.ZK.OpenWorkChains
-public import PQZcash.Hinoki.ZK.OpenWorkChainsDue
 public import PQZcash.Hinoki.ZK.SearchTapeComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomWorkComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomFullPallasMini

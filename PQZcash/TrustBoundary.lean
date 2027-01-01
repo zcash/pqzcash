@@ -88,10 +88,8 @@ public import PQZcash.Hinoki.ZK.SearchTape
 public import PQZcash.Hinoki.ZK.SearchTapeDue
 public import PQZcash.Hinoki.ZK.SearchTapeOverflow
 public import PQZcash.Hinoki.ZK.OpenWorkRounds
-public import PQZcash.Hinoki.ZK.OpenWorkRoundsDue
 public import PQZcash.Hinoki.ZK.RecoveryRomWork
 public import PQZcash.Hinoki.ZK.OpenWorkChains
-public import PQZcash.Hinoki.ZK.OpenWorkChainsDue
 public import PQZcash.Hinoki.ZK.SearchTapeComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomWorkComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomFullPallasMini
@@ -4342,15 +4340,17 @@ assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_head_nil
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_valid
 assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.withFrames
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
--- The weave machine for any rounds at which the prover sends (`SearchTapeDue.lean`,
--- `OpenWorkRoundsDue.lean`, `OpenWorkChainsDue.lean`, `WorkChainsFirst.lean`). The statements
--- above read the prover's message and the stop rule of the prover without searches at the gate
--- of a `coin` step. These files have the same split of the tape, the same interactive statement
--- and the same Fiat–Shamir bound for any rounds `due` that obey `DueLaws`: a due round is a round
--- of a schedule that has not stopped, and every block of the game is read at a due round or
--- after one. The stage reads the stop rule where the prover sends, and its public test rejects
--- a stage that ended with a message sent and its block of the game not read (`pendOf`). The
--- gates are the instance `gateAt` (`weaveRulesAt_gateAt`, `workGoodAt_gateAt`). The order of the
+-- The weave machine for any rounds at which the prover sends (`SearchTape.lean`,
+-- `OpenWorkRounds.lean`, `OpenWorkChains.lean`, `WorkChainsShape.lean`, `WorkChainsPlain.lean`;
+-- instances in `SearchTapeDue.lean`, `WorkChainsFirst.lean`). The statements above read the
+-- prover's message and the stop rule of the prover without searches at the gate of a `coin`
+-- step. They are now the case `gateAt` of statements with one proof each: the split of the tape,
+-- the interactive statement and the Fiat–Shamir bound for any rounds `due` that obey `DueLaws`:
+-- a due round is a round of a schedule that has not stopped, and every block of the game is
+-- read at a due round or after one. The stage reads the stop rule where the prover sends, and
+-- its public test rejects a stage that ended with a message sent and its block of the game not
+-- read (`pendOf`). The gates are the instance `gateAt` (`weaveRulesAt_gateAt`,
+-- `workGoodAt_gateAt`). The order of the
 -- Rust, a message before the search that precedes its block of the game, is the instance
 -- `firstAt`, with the framer `Framer.atFirst` (`frameAt_atFirst`). The two
 -- `blake2s_first_*_error_bound` statements are for that prover in any valid layout, conditional
@@ -4425,6 +4425,7 @@ assert_axioms PQZcash.Hinoki.ZK.weaveRulesAt_gateAt
 assert_axioms PQZcash.Hinoki.ZK.weaveOfAt_gateAt
 assert_axioms PQZcash.Hinoki.ZK.weaveViewAt_gateAt
 assert_axioms PQZcash.Hinoki.ZK.workGoodAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.weaveSimAt_gateAt
 assert_axioms PQZcash.Hinoki.ZK.workGoodAt_go
 assert_axioms PQZcash.Hinoki.ZK.blake2s_shape_weaveAt_seeded_open_run_forget_error_bound
 assert_computable PQZcash.Hinoki.ZK.groupStart
