@@ -25,7 +25,8 @@ the game, is the instance `firstAt` (`SearchTapeDue.lean`).
 
 The shape is a hypothesis; `WorkChainsFirst.lean` proves it for a layout with several chains.
 The Recovery endpoints (`RecoveryRomFullWork.lean` and the files above it) are stated for
-`weaveProver₃` and are not restated here.
+`weaveProver₃`; `RecoveryRomFirstWork.lean` states the endpoint of the table model for
+`weaveProverAt₃` at the rounds `firstAt`.
 -/
 
 namespace PQZcash.Hinoki.ZK

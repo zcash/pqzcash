@@ -33,8 +33,9 @@ the layout and the prover of the order of the Rust, and the theorems of `WorkCha
   of any short framers is valid.
 * `WorkChainLayout.blake2s_first_weave_seeded_open_run_forget_error_bound` and
   `blake2s_first_plain_weave_seeded_open_run_forget_error_bound`: Fiat–Shamir with retries, an
-  early opening, derived salts and proofs of work, for the prover and the layout of the order
-  of the Rust, from the interactive statement of the prover without searches. The bound is
+  early opening, derived salts and proofs of work, for the prover that sends at the rounds
+  `firstAt` in any valid layout, from the interactive statement of the prover without
+  searches. The order of the Rust is the case of a layout `L.atFirst f₁ f₂ f₃`. The bound is
   that of the order of `rustWorkChains`.
 
 ## What this closes, and what it does not
@@ -52,8 +53,8 @@ Not proved here:
   closed as well.
 * The Recovery endpoints, the profile theorems and the composed theorems are stated for
   `rustWorkChains`, `weaveProver₃`, `weaveRules` and `workGood`: the order with the message at
-  the `coin` step. They are not restated at this instance, since that changes their
-  statements.
+  the `coin` step. Restating them at this instance changes their statements. Only the endpoint
+  of the table model is stated in this order, as a new theorem (`RecoveryRomFirstWork.lean`).
 * The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) are
   proved for the gates only.
 * The prover without searches has one message for each block of the game, so a search after
@@ -271,19 +272,23 @@ variable {h₁ h₂ : ℕ} {Ω Aux β : Type}
   (opened₁ : Ω → List Block → List Block → Finset (Fin (2 ^ h₁ + 2 ^ h₂)))
   (opened : Ω → List Block → List Block → List Block → Finset (Fin (2 ^ h₁ + 2 ^ h₂)))
 
-/-- **Fiat–Shamir with retries, an early opening, derived salts and proofs of work, in the
-order of the Rust: the message is absorbed before the search.** For a valid layout `L` and
-short framers `f₁`, `f₂`, `f₃`: the prover `weaveProverAt₃` sends its messages at the rounds
-`firstAt` of the schedules of `L`, in the format of the rules of the layout `L.atFirst f₁ f₂ f₃`,
-whose transcript absorbs what the framers give at these rounds (`frameAt_atFirst`). Its game
-`fsOpenSeededGame` with the stop rules `weaveRulesAt` over the stop rules `S` of the prover
-without searches is within
+/-- **Fiat–Shamir with retries, an early opening, derived salts and proofs of work, for the
+prover that sends before the search.** For a valid layout `L`: the prover `weaveProverAt₃` sends
+its messages at the rounds `firstAt` of the schedules of `L`, in the format of the rules of
+`L`. Its game `fsOpenSeededGame` with the stop rules `weaveRulesAt` over the stop rules `S` of
+the prover without searches is within
 `blake2sSaltSeedBound h₁ h₂ c q₁ q₃ +
   blake2sOpenWorkBound h₁ h₂ (S.N₁ + K₁) (S.N₂ + K₂) (S.N₃ + K₃) c q₁ q₃ εint`
 of the simulated game `fsOpenRunGame` on `weaveSimAt`. The bound is that of the order with the
 message at the `coin` step (`blake2s_shape_weave_seeded_open_run_forget_error_bound`).
 
-Conditional on `hL`, the laws of the layout; on `hf₁`, `hf₂`, `hf₃`, the framers are short; on
+The order of the Rust is the case of a layout `L₀.atFirst f₁ f₂ f₃`, valid by `Valid.atFirst`:
+its transcript absorbs what the framers give of a message at the round at which the message is
+sent, and nothing at the other first rounds of a step (`frameAt_atFirst`). The statement holds
+for the framers of any valid layout; with framers that do not absorb at the rounds `firstAt`
+the transcript does not hold the messages.
+
+Conditional on `hL`, the laws of the layout, which ask of its framers that they are short; on
 `hN₁`, `hN₂`, `hN₃`, a stage has at most `2 ^ 64` blocks; on `hmsg₁`, `hmsg₂`, `hmsg₃`, the
 messages are shorter than `2 ^ 64` bytes; on `hg`, `hgood₀` and `hint`, the interactive
 statement of the prover without searches in the format of any rules `R₀`; and on the budgets.
@@ -293,8 +298,8 @@ Not claimed: that the prover of the Rust is this prover (`MatchesPublication` is
 and is false for the model until M1, M2, M3, M5, M6 and M12 are closed); and anything about the
 probability that an attempt passes `workGoodAt`. -/
 theorem blake2s_first_weave_seeded_open_run_forget_error_bound (L : WorkChainLayout)
-    (hL : L.Valid) {f₁ f₂ f₃ : Framer} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
-    (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ) (hN₁ : S.N₁ + K₁ ≤ UInt64.size)
+    (hL : L.Valid) (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
+    (hN₁ : S.N₁ + K₁ ≤ UInt64.size)
     (hN₂ : S.N₂ + K₂ ≤ UInt64.size) (hN₃ : S.N₃ + K₃ ≤ UInt64.size)
     (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
     (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
@@ -319,14 +324,13 @@ theorem blake2s_first_weave_seeded_open_run_forget_error_bound (L : WorkChainLay
       (fsOpenSeededGame (κ := Blake2sOracle.rowSalts) (Sd := Digest × Digest)
         (twoSeedInput (saltBlocks h₁)) (saltBlocks h₁ + saltBlocks h₂) (blake2sSaltExpand h₁ h₂)
         (weaveProverAt₃ (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
-          L.st₁.steps L.st₂.steps L.st₃.steps (L.atFirst f₁ f₂ f₃).rules paths₁ paths₂ rows₁
-          rows₂ msg₁ msg₂ msg₃ opened₁ opened)
+          L.st₁.steps L.st₂.steps L.st₃.steps L.rules paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃
+          opened₁ opened)
         (weaveRulesAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
           L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) c μ
         (workGoodAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
           L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ K₁ K₂ K₃ g) pre post)
-      (fsOpenRunGame
-        (blake2sLayoutFormat₃ ((L.atFirst f₁ f₂ f₃).rules.layout h₁ h₂) paths₁ paths₂) c
+      (fsOpenRunGame (blake2sLayoutFormat₃ (L.rules.layout h₁ h₂) paths₁ paths₂) c
         (weaveSimAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
           L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ (K₁ := K₁) (K₂ := K₂) (K₃ := K₃)
           sim) pre post)
@@ -335,16 +339,16 @@ theorem blake2s_first_weave_seeded_open_run_forget_error_bound (L : WorkChainLay
   blake2s_shape_weaveAt_seeded_open_run_forget_error_bound _ _ _ _ _ _ _ R₀ paths₁ paths₂ rows₁
     rows₂ msg₁ msg₂ msg₃ opened₁ opened (firstAt_laws _) (firstAt_laws _) (firstAt_laws _) S K₁
     K₂ K₃
-    (openShape_weaveAt (L := L.atFirst f₁ f₂ f₃) _ _ _ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃
-      opened₁ opened (hL.atFirst hf₁ hf₂ hf₃) S K₁ K₂ K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
+    (openShape_weaveAt _ _ _ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened hL S K₁ K₂
+      K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
     c μ sim good₀ g hg hgood₀ hint hpre hpost
 
 /-- **The same in the rules without salts in the first opening**, the rules of Hinoki:
 `blake2s_first_weave_seeded_open_run_forget_error_bound` with `plainRules` for `rules`. The
 hypotheses, the bound and what is not claimed are the same. -/
 theorem blake2s_first_plain_weave_seeded_open_run_forget_error_bound (L : WorkChainLayout)
-    (hL : L.Valid) {f₁ f₂ f₃ : Framer} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
-    (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ) (hN₁ : S.N₁ + K₁ ≤ UInt64.size)
+    (hL : L.Valid) (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
+    (hN₁ : S.N₁ + K₁ ≤ UInt64.size)
     (hN₂ : S.N₂ + K₂ ≤ UInt64.size) (hN₃ : S.N₃ + K₃ ≤ UInt64.size)
     (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
     (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
@@ -369,14 +373,13 @@ theorem blake2s_first_plain_weave_seeded_open_run_forget_error_bound (L : WorkCh
       (fsOpenSeededGame (κ := Blake2sOracle.rowSalts) (Sd := Digest × Digest)
         (twoSeedInput (saltBlocks h₁)) (saltBlocks h₁ + saltBlocks h₂) (blake2sSaltExpand h₁ h₂)
         (weaveProverAt₃ (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
-          L.st₁.steps L.st₂.steps L.st₃.steps (L.atFirst f₁ f₂ f₃).plainRules paths₁ paths₂ rows₁
-          rows₂ msg₁ msg₂ msg₃ opened₁ opened)
+          L.st₁.steps L.st₂.steps L.st₃.steps L.plainRules paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃
+          opened₁ opened)
         (weaveRulesAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
           L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) c μ
         (workGoodAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
           L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ K₁ K₂ K₃ g) pre post)
-      (fsOpenRunGame
-        (blake2sLayoutFormat₃ ((L.atFirst f₁ f₂ f₃).plainRules.layout h₁ h₂) paths₁ paths₂) c
+      (fsOpenRunGame (blake2sLayoutFormat₃ (L.plainRules.layout h₁ h₂) paths₁ paths₂) c
         (weaveSimAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
           L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ (K₁ := K₁) (K₂ := K₂) (K₃ := K₃)
           sim) pre post)
@@ -385,8 +388,8 @@ theorem blake2s_first_plain_weave_seeded_open_run_forget_error_bound (L : WorkCh
   blake2s_shape_weaveAt_seeded_open_run_forget_error_bound _ _ _ _ _ _ _ R₀ paths₁ paths₂ rows₁
     rows₂ msg₁ msg₂ msg₃ opened₁ opened (firstAt_laws _) (firstAt_laws _) (firstAt_laws _) S K₁
     K₂ K₃
-    (openShape_plain_weaveAt (L := L.atFirst f₁ f₂ f₃) _ _ _ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂
-      msg₃ opened₁ opened (hL.atFirst hf₁ hf₂ hf₃) S K₁ K₂ K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
+    (openShape_plain_weaveAt _ _ _ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened hL S
+      K₁ K₂ K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
     c μ sim good₀ g hg hgood₀ hint hpre hpost
 
 end FiatShamir

@@ -218,6 +218,7 @@ public import PQZcash.Hinoki.ZK.FiatShamirPlainRoot
 public import PQZcash.Hinoki.ZK.Blake2sPlainOpen
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
+public import PQZcash.Hinoki.ZK.RecoveryRomFirstWork
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -4354,9 +4355,8 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
 -- `firstAt`, with the framer `Framer.atFirst` (`frameAt_atFirst`). The two
 -- `blake2s_first_*_error_bound` statements are for that prover in any valid layout, conditional
 -- on the interactive statement of the prover without searches. They are statements about the
--- model: that the Rust's prover is this prover is not proved, the Recovery endpoints below are
--- not restated in this order, and the probability that a stage ends in order is bounded for the
--- gates only.
+-- model: that the Rust's prover is this prover is not proved, and the probability that a stage
+-- ends in order is bounded for the gates only.
 assert_computable PQZcash.Hinoki.ZK.pendOf
 assert_axioms PQZcash.Hinoki.ZK.DueLaws
 assert_axioms PQZcash.Hinoki.ZK.pendOf_nil
@@ -4436,6 +4436,14 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_weaveAt
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plain_weaveAt
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_weave_seeded_open_run_forget_error_bound
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_plain_weave_seeded_open_run_forget_error_bound
+-- The endpoint of the table model in the order of the Rust (`RecoveryRomFirstWork.lean`):
+-- `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at the
+-- rounds `firstAt`, in any valid layout (the order of the Rust in a layout `L.atFirst f₁ f₂ f₃`),
+-- with the same bound and the same hypotheses. The corollaries for the Pallas side, the decoder
+-- of the Rust, the profiles and the composed statements are not restated in this order.
+assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_first_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_rust_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_pallas_rom_full_work_run_successOnly_finite_security
