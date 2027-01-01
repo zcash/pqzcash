@@ -103,7 +103,7 @@ discharged by collecting more successful traces.
 | Limbs, gates and circuit | Named as one record, `JoinSplit2CircuitFacts`. Proved for no Hinoki circuit. [Reduced](../ZK/notes/relation-ast.md) to `checkRelation .js2 s e = .ok R`, `hcirc` and `hrel`; the first accepted by `hinoki-check relation` on one capture, and `BinaryHolds`, which gives `hcirc`, derived from `Spec.Satisfies` (`binaryHolds_of_satisfies`) and evaluated true by `hinoki-check holds` on one run; the field side (`hrel`) is derived for the gate `gateExtra`, which has the rows of the bit products and the selection (`gateSum_gateExtra`, `joinSplit2RelationFacts_of_holdsExtra`), from the equations with those terms (`PallasHoldsExtra`), which are derived from `Spec.Satisfies` (`pallasHoldsExtra_of_parse`) and were evaluated true on one run by `Relation.evalFieldExtra`. The two JS2 `_of_satisfies` bounds are stated with that gate ([ComposedSatisfiesJs2](Internal/ComposedSatisfiesJs2.lean)): they assume `checkRelation .js2 s e = .ok R`, `Spec.Satisfies`, the query budgets and `Matches`, and nothing about the optional section. Their model prover computes with the tables of `gateExtra`. That the tables of the prover of the specification for those rows are the tables of `gateExtra` is open (`ExtraTablesFromSpec`, about the readers of the specification); `hinoki-check tables` finds no difference between these two sets of tables on one run, at weights fixed by the checker, and does not look at the tables of the Rust prover. That the Rust prover builds the tables of the specification is by reading. The order of the rows of the gate is by reading, and the counts of the bound are those of the transcript of the model (716 samples in its step list), not of the Rust prover. The record is related to the specification one way only: what `parse` dropped or weakened is not caught, and the `index` of each gate and the `slot` of each product, by which the circuit of the bound is numbered, are by reading. `Matches` is false for a byte prover that follows the Rust transcript (last row). The sections are tied to the key digest by no theorem (`Spec.RelationOfKey`, open, would do it; `hinoki-check tie` tests on bundles the stronger statement with `Admissible` and `measure` in place of `Preprocesses`), and the maps from a statement and a witness to bytes are parameters ([note](../ZK/notes/relation-ast.md), §6, "The JS2 bounds from `Spec.Satisfies`") | Named as `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit. [Reduced](../ZK/notes/relation-ast.md) to `checkRelation .ks s e = .ok R`, `R.plain` and `RelationModel.Holds`; the first two accepted by `hinoki-check relation` on one capture, the third evaluated true by `hinoki-check holds` on one run. The third is derived from the first two and `Spec.Satisfies` (`holds_of_satisfies`), so the `_of_satisfies` bounds do not assume it. `R.plain` follows from `s.optional.size = 0`, a test of the sections (`plain_of_optional_empty`). In those bounds the sections are tied to the key digest by no theorem (the statement that would, `Spec.RelationOfKey`, is open; `hinoki-check tie` tests on bundles the stronger statement with `Admissible` and `measure` in place of `Preprocesses`), the maps from a statement and a witness to the bytes of `Spec.Satisfies` are parameters, and `Matches` is false for a byte prover that follows the Rust transcript (last row) ([note](../ZK/notes/relation-ast.md), §6, "Three things") |
 | Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model. One-attempt bound proved at `joinSplit2RustOrder`. That this is the Rust's pad order is a reading | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model. The Lean `rustOrder` is the order of the draws (`keySwitchKey_rustOrder`); that it is the Rust's order is a reading |
 | Header and serializers | Length and header hypotheses of the model discharged for an empty header and strings cut below 2⁶⁴ bytes, [ReleaseInstances](../ZK/ReleaseInstances.lean). Concrete initialization and wire checked. [Normalized observation](Internal/Public.lean) proved. Model message grouping open | Same, with full-width reduction nonces |
-| Byte equality, `Matches` | Open for every prover. False, by reading, for a prover that follows the Rust transcript, until the model transcript is reworked. The content of the messages is compared with the specification for no message; the specification has no prover function to state `Matches` for ([note](../ZK/notes/relation-ast.md), §9) | Same, except that one piece of the content is proved: for a record with no bit product and no selection, the tables that the prover of the specification reads are the tables of the gate of the record (`table_readGates_of_plain`, [RelationTablesPlain](../ZK/RelationTablesPlain.lean)). The other messages are listed and sized in the note, §9, and stated in Lean nowhere |
+| Byte equality, `Matches` | Open for every prover. False, by reading, for a prover that follows the Rust transcript, until the model transcript is reworked. The content of the messages is compared with the specification for no message; the specification has no prover function to state `Matches` for, and a byte prover is planned in this library and not built ([note](../ZK/notes/relation-ast.md), §9) | Same, except that three messages of the first stage are proved, for a record with no bit product and no selection: the tables that the prover of the specification reads are the tables of the gate of the record (`table_readGates_of_plain`, [RelationTablesPlain](../ZK/RelationTablesPlain.lean)), and the linear message, the coefficients of a round and the factors at the end of the Pallas gate sumcheck are, in the model, the casts of what the specification computes on the same grid, weights and challenges (`clearOf_readGates_of_plain`, [RelationMessagesPlain](../ZK/RelationMessagesPlain.lean)). That the program `PallasRun.rounds` passes these values on is by reading. The theorem is at the integers of the slots on the grid (`slotInts R grid`); the model prover of a bound computes with `slotVal 20 (data x w) (limbs R)`, and no lemma joins the two. The product operands and the sacrifice of that stage and every other message are sized in the note, §9, and stated in Lean nowhere |
 | Oracle and randomness | Concrete BLAKE2s, seed expansion and successful searches checked. Uniform raw-tape restriction proved. Joint laws open | Same restriction proved at 53 blocks. Joint laws open |
 | Good events and caps | Room and model retry bounds proved. Exact check: same one-attempt bound proved; retry bound only from a `CheckFailsRare` bound; `ExactCoverageRare` open (JS2 has block-pad blocks). Production control flow and search caps differ | Grouped room and degree bounds proved at 53 blocks. Exact check: `ExactCoverageRare` proved for every pattern of positions (`keySwitch_exactCoverageRare`), one-attempt bound 2 / 10³⁰ + 2 ROM (`keySwitchKey_release_exact_lanePads_finite_security`). Production has no public rank check or retry loop |
 | Rust execution | Trusted recorder, native input and verifier report. Rust refinement open | Same |
@@ -181,6 +181,40 @@ are matched by length on four captures and still differ as a premise.
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle
 tables. The universal byte equality and the correspondence between Rust
 randomness and the model draws remain open.
+
+## The implementation boundary of the byte prover
+
+A byte prover is planned in this library and not built ([note](../ZK/notes/relation-ast.md),
+§9): an oracle computation from the arithmetic and the serialization of the
+specification, with a transcript of its own in the order of the Rust, and with
+`Matches` to be proved for it at the key switch authorization. That the chains
+of the model hash what its transcript hashes is then half of that theorem, not
+a convention ([contract](../ZK/notes/byte-prover-contract.md)). `Matches` is
+proved for no byte prover. When the theorem exists, three things stay outside
+it, and each is an assumption or a reading:
+
+1. **The hash.** The theorem is for an oracle: equal bytes on every table. That
+   BLAKE2s, in the domains and the transcript construction of the Rust, may
+   stand for the oracle is an assumption. No statement relates a table to
+   BLAKE2s.
+2. **The randomness.** The coins are the typed coins of the model, with exact
+   uniform laws. The Rust draws bytes from a generator and derives the pads from
+   a seed: an expansion by a hash, 64 bytes reduced modulo the Pallas base field
+   for a Pallas word, rejection for a pair of Fp64, 16 bytes for a binary word,
+   a product pad from two others. That this gives the laws of the model is an
+   assumption. For 64 bytes modulo the field it is false as an equality of
+   laws, and no bound has a term for the distance. The order and the number of
+   draws when a sample is redrawn belong here.
+3. **The execution.** That the Rust prover computes the byte prover is by
+   reading. The evidence planned is a mode of `hinoki-check` that runs the byte
+   prover at BLAKE2s on the coins of a capture and compares with the captured
+   proof bytes. A capture records the tape of the capture driver, from which the
+   specification derives every seed and pad, so the comparison can cover every
+   byte of the proof on the pinned captures. It covers the driver's tape only:
+   the output of the production generator is compared by nothing. It says
+   nothing on another table, and nothing of a run in which a search or a
+   rejection loop of the Rust goes past a cap of the model, where the byte
+   prover stops.
 
 ## Exact limits
 

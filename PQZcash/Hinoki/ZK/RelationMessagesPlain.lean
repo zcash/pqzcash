@@ -372,8 +372,8 @@ theorem weights_of_point {p : Spec.Profile} {d : Spec.Dimensions} (hwf : R.WF p 
 
 variable {Fq2 : Type} [Field Fq2] [DecidableEq Fq2] {p : Profile}
 
-/-- **Every message of the gate sumcheck that the run of the specification recomputes is the
-message of the model prover, for a plain record.**
+/-- **The three clear messages of the gate sumcheck that depend on the gate are, in the model,
+the casts of what the arithmetic of the specification computes, for a plain record.**
 
 Let `R` be the record that `Spec.checkRelation` returns for the sections at a circuit, with
 no bit product and no selection, and `bat'` the batch that `PallasRun.readGates` and then
@@ -382,23 +382,25 @@ replay of the model whose equation point gives the weights (`hw`: the cast of we
 `eqWeight st.eq i`, for the equations of the record) and whose point is the cast of the
 challenges `point` read so far (`hpoint`), at a profile with the groups and the rounds of the
 circuit. Then the clear messages of the model prover (`Recovery.clearOf`) for the gate
-`RelationModel.gate R pub`, on the slot integers of the grid, are the casts of what
-`PallasRun.rounds` passes to `masked`:
+`RelationModel.gate R pub`, on the slot integers of the grid, are the casts of values
+computed with `PallasRun.coeffs` and with `PallasSpec.foldAll`, our copy of the loop of
+`PallasRun.rounds`:
 
 * the linear message is `bat'.lin`;
-* before the last round, the coefficients of a round are the entries of
-  `PallasRun.coeffs` of the groups folded at the challenges so far (`PallasSpec.foldAll`), at
-  the degree of the profile;
+* at every round (`point.length < p.gateRounds`: fewer challenges so far than rounds), the
+  coefficients of the round are the entries of `PallasRun.coeffs` of the groups folded at the
+  challenges so far (`PallasSpec.foldAll`), at the degree of the profile;
 * factor `j` of group `g` at the end is entry `j` of the first row of group `g` of the
   folded groups.
 
 The weights `hw` hold for the weights of `pallasProjection` by `PallasSpec.weights_eqWeight`.
 The public cells `pub` are free: no message depends on the constant of the gate.
 
-Not claimed: that `PallasRun.rounds` passes these values (`PallasSpec.foldAll` is a copy, by
-reading, of the loop variable of `rounds`); anything about the masks, the product operands
-and the batch rounds, which are functions of the pad words; anything about bytes or about the
-Rust prover; and nothing for a record with bit products or selections. -/
+Not claimed: that `PallasRun.rounds` passes these values to `masked` (`PallasSpec.foldAll` is
+a copy, by reading, of the loop variable of `rounds`); anything about the masks, the product
+operands, the sacrifice and the batch rounds, which are functions of the pad words; anything
+about bytes or about the Rust prover; and nothing for a record with bit products or
+selections. -/
 theorem clearOf_readGates_of_plain (hR : Spec.checkRelation c s e = .ok R)
     (hplain : R.plain = true)
     (hG : Spec.FieldRelation.exact "Pallas gate tables" s.fields

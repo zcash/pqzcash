@@ -498,17 +498,38 @@ exhaustion bounds in the table above are at these geometries.
   with the circuit record and `Satisfies x w`.
   Besides the transcript, `Matches` needs the content of every message. The specification
   has no prover function to state it for: it checks a recorded run against a recomputation
-  and reads the challenges from the record, with the concrete BLAKE2s. So `Matches` can be
-  proved for a byte prover written in this library from the pure functions of the
-  specification, or the specification has to provide a prover; either way the content is a
-  list of equalities between the values of the model and those of the specification. One is
-  proved: at key switch authorization, for a record with no bit product and no selection,
-  the tables that the prover of the specification reads (`PallasRun.readGates`,
-  `PallasRun.readExtra`) are `Gate.table` of the gate of the record
-  (`RelationModel.table_readGates_of_plain`). The others are listed and sized, message by
-  message, in [the relation note](notes/relation-ast.md), §9 (about 15,000 lines by
-  reading, of which about 1,500 for the rest of the Pallas stage); none of them is stated
-  in Lean.
+  and reads the challenges from the record, with the concrete BLAKE2s. The decision taken
+  is that the byte prover is written in this library, as an oracle computation with no
+  BLAKE2s inside, from the arithmetic and the serialization of the specification, and that
+  `Matches` is proved for it at the key switch authorization first. Nothing of it is built.
+  It is to have a transcript of its own: a program in the order of the Rust on the
+  transcript operations of [Blake2sTranscript](Blake2sTranscript.lean), which does not
+  mention the layout of the model. So `Matches` has two halves, and both are theorems to
+  prove: on every table the byte prover asks the oracle where the chains of the model do,
+  and its values are the model's. The transcript of the specification cannot serve: it is
+  a BLAKE2s state driven by the frames of a recorded run, and the hash is not a parameter.
+  The plan is in [the relation note](notes/relation-ast.md), §9: its type and coins, what
+  of the specification is reused stage by stage, the target theorem, the value that the
+  byte prover forces for each free parameter of the statement, the order and the sizes
+  (about 20,000 to 22,500 lines, a guess), and the three things that stay outside every
+  theorem: the hash, the randomness and the execution of the Rust. The equality of the
+  queries as a statement, and what the games must deliver for it, is in
+  [a contract note](notes/byte-prover-contract.md).
+  The content is a list of equalities between the values of the model and those of the
+  specification. Three messages of the first stage are proved, for a record with no bit
+  product and no selection (the checker finds the record of the pinned key switch key to be
+  one): the tables that the prover of the specification reads are `Gate.table` of the gate of the
+  record (`RelationModel.table_readGates_of_plain`), and the three messages of the Pallas
+  gate sumcheck that depend on the gate (the linear message, the coefficients of a round,
+  the factors at the end) are, in the model, the casts of what the specification computes
+  on the same grid, weights and challenges (`RelationModel.clearOf_readGates_of_plain`,
+  with `PallasSpec.coeffs_sentRound`, `PallasSpec.entry_foldAll` and
+  `PallasSpec.weights_eqWeight`). That the program `PallasRun.rounds` of the specification
+  passes these values on is by reading: the groups after the challenges are a function
+  written here as a copy of its loop variable. The theorem is at the integers of the slots
+  on the grid (`slotInts R grid`); the model prover of a bound computes with
+  `slotVal 20 (data x w) (limbs R)`, and no lemma joins the two. The product operands, the
+  sacrifice, the masks, and every later stage are stated in Lean nowhere.
 * **The order of message and nonce search.** The library has the order of the Rust up to the key
   layer, and at the seven measured profiles as success-only zero knowledge: the key games and
   the closed form of their distance are proved for any due rounds and any valid layout

@@ -47,9 +47,10 @@ relation with bit products or selections (the JS2 key) is not defined here: for 
 `gateOf` leaves them out, and `gateSum_gateOf` does not apply. It is `gateOfExtra` in
 `RelationGateExtra.lean`, with its gate sum. That the factor tables of `gateOf` are those
 which `PallasRun.readGates` builds is a theorem for such a record
-(`table_readGates_of_plain`, `RelationTablesPlain.lean`). That its linear part and its
-constant are those of `readGates`, and that the Rust prover forms the batch of `readGates`,
-are by reading, not by a theorem.
+(`table_readGates_of_plain`, `RelationTablesPlain.lean`), and so are its linear part and its
+constant (`lin_readGates_of_plain`, `constant_readGates_of_plain`,
+`RelationMessagesPlain.lean`). That the Rust prover forms the batch of `readGates` is by
+reading, not by a theorem.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel

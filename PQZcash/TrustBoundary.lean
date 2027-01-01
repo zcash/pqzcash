@@ -1177,11 +1177,12 @@ assert_axioms PQZcash.Hinoki.ZK.PallasSpec.weights_eqWeight
 -- that `Spec.checkRelation c s e` returns, with no bit product and no selection, and the
 -- batch that `PallasRun.readGates` and `PallasRun.readExtra` return on the sections at
 -- weights `ws`, the clear values of the model prover (`Recovery.clearOf`) for the gate
--- `RelationModel.gate R pub` on the slot integers of the grid are the casts of the
--- specification's: the linear message is `Batch.lin`; before the last round the
--- coefficients of a round are `PallasRun.coeffs` of the groups folded at the challenges so
--- far (`PallasSpec.foldAll`); factor `j` of group `g` at the end is entry `j` of row 0 of
--- the folded group `g`.
+-- `RelationModel.gate R pub` on the slot integers of the grid are the casts of values
+-- computed with the arithmetic of the specification, for the three clear messages that
+-- depend on the gate: the linear message is `Batch.lin`; at every round the coefficients of
+-- the round are `PallasRun.coeffs` of the groups folded at the challenges so far
+-- (`PallasSpec.foldAll`, our copy of the loop of `PallasRun.rounds`); factor `j` of group
+-- `g` at the end is entry `j` of row 0 of the folded group `g`.
 -- HYPOTHESES: `R.plain = true` (a run of the checker for the pinned key switch key, proved
 -- for the sections of no key); the two readers return; the profile of the model has the
 -- groups and the rounds of `Spec.expectedDimensions c`; the state of the model has the
@@ -1195,7 +1196,10 @@ assert_axioms PQZcash.Hinoki.ZK.PallasSpec.weights_eqWeight
 -- (`cellNat`).
 -- NOT COVERED: that `PallasRun.rounds` passes these values to `masked` (`foldAll` is a copy
 -- by reading of its loop variable; no theorem is about the program `rounds`); the masks,
--- the product operands and the batch rounds, which are functions of the pad words; the
+-- the product operands, the sacrifice and the batch rounds, which are functions of the pad
+-- words; that the degree of the profile of the model is the degree of the specification's,
+-- and that the number at which `pallasProjection` cuts the weights is the number of
+-- equations of the record (both hypotheses); the
 -- challenges as bytes, the frames, the bytes of a message; that the slot integers of the
 -- grid are the slot values of the model prover of a bound; a record with bit products or
 -- selections; the Rust prover. `Matches` is still proved for no byte prover.
@@ -1215,6 +1219,26 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.lin_readGates_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.constant_readGates_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.weights_of_point
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.clearOf_readGates_of_plain
+-- THE IMPLEMENTATION BOUNDARY OF THE BYTE PROVER (a plan, `Hinoki/ZK/notes/relation-ast.md`
+-- §9; nothing below is a declaration, and `Matches` is proved for no byte prover). A byte
+-- prover is to be written in this library as an oracle computation, from the arithmetic and
+-- the serialization of the specification, with a transcript of its own (the operations of
+-- `ZK/Blake2sTranscript.lean` in the order of the Rust, and no layout of the model), and
+-- `Matches` proved for it at the key switch authorization. Three things will then stay
+-- outside every theorem, and are to be listed with it:
+-- (1) THE HASH. The theorem is for an oracle: equal bytes on every table. That BLAKE2s, in
+--     the domains and the transcript construction of the Rust, may stand for the oracle is
+--     an assumption. No statement relates a table to BLAKE2s.
+-- (2) THE RANDOMNESS. The coins are the typed coins of the model with their exact uniform
+--     laws. That the generator of the Rust, and its derivation of the pads from a seed
+--     (64 bytes reduced modulo the Pallas base field, rejection for a pair of Fp64, 16 bytes
+--     for a binary word), gives these laws is an assumption; for 64 bytes modulo the field
+--     it is false as an equality of laws and no bound has a term for it.
+-- (3) THE EXECUTION. That the Rust prover computes the byte prover is by reading, and to be
+--     tested by running the byte prover at BLAKE2s on the coins of a capture against the
+--     captured proof bytes. The coins of a capture are the tape of the capture driver; the
+--     output of the production generator is compared by nothing. No theorem is about the
+--     Rust.
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
