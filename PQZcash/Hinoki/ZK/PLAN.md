@@ -142,7 +142,8 @@ The hypotheses are:
 * `Satisfies x w`, and at most 2⁶⁴ queries per oracle in each observer phase;
 * `Matches`, the universal byte equality above, **proved for no prover**.
 
-**At the key switch the circuit record is no longer a hypothesis as such.**
+**At the key switch the circuit record is reduced to three hypotheses about the compiled
+relation.**
 [ComposedRelation](../TraceRefinement/Internal/ComposedRelation.lean) restates the KS
 statements (`keySwitchKey_publication_finite_security_of_holds` and the exact-check variant).
 Before, they assumed the record: ten facts about limbs, a gate and a circuit that were free
@@ -155,13 +156,17 @@ compiled relation, and the statements assume instead:
   `Preprocesses` or to the key digest;
 * `R.plain = true`, that the record has no optional section, checked by the same run;
 * `RelationModel.Holds`: the equations, gates and bindings of `R` hold on the bits
-  `data x w` of every satisfying pair. **Proved for no relation**, and not derived from
-  `Spec.Satisfies`;
+  `data x w` of every satisfying pair. **Proved for the relation of no key**, and not
+  derived from `Spec.Satisfies`. The only instance in the library is a hand-made relation at
+  a toy profile (`toy_wf`, `toy_holds`), which shows that the test and `Holds` can be met
+  together and nothing about a key;
 * as before, `Satisfies x w`, the query budgets, and `Matches`, **proved for no prover**.
 
 So the KS statement still applies to no Hinoki key. What changed is that its circuit
 hypotheses are now statements about named data of the key, not about parameters. At JS2 the
-dimension facts are proved the same way, and `hcirc` and `hrel` stay hypotheses
+dimension facts are proved the same way, `hcirc` follows from `BinaryHolds`
+(`joinSplit2_hcirc_of_binaryHolds`, not yet combined into a bound), and `hrel` stays a
+hypothesis
 ([the relation note](notes/relation-ast.md)).
 
 [ReleaseInstances](ReleaseInstances.lean) discharges the hypotheses on the header and the
@@ -354,9 +359,10 @@ exhaustion bounds in the table above are at these geometries.
   `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`). Three things stay
   hypotheses: that `Spec.checkRelation` returns the record for the sections of the key, which
   the compiled checker evaluates on a capture and no theorem proves; `Holds`, which is proved
-  for no relation and not derived from `Spec.Satisfies`; and at JS2 the fact `hrel`, whose
-  gate is not defined for a relation with bit products and selections. `parse` is trusted
-  executable specification: no theorem relates it to `measure`, `Preprocesses` or `Satisfies`.
+  for the relation of no key and not derived from `Spec.Satisfies`; and at JS2 the fact
+  `hrel`, whose gate is not defined for a relation with bit products and selections. `parse`
+  is trusted executable specification: no theorem relates it to `measure`, `Preprocesses` or
+  `Satisfies`.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

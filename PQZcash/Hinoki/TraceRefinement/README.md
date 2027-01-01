@@ -89,9 +89,10 @@ run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/examples/hin
 with Python 3.11 or newer. Add `--fresh` to randomize the alternate case and tape.
 `.lake/build/bin/hinoki-check relation --key "$d/js2"` reads the relation of a key into the
 record of [Relation.lean](../Spec/Keygen/Relation.lean) and tests its bounds and dimensions
-(`Spec.checkRelation`). The script runs it on the key bundle of each circuit. It is a
-separate check by a trusted reader: acceptance of a bundle does not depend on it, and no
-theorem ties its result to `Preprocesses` or to the key digest.
+(`Spec.checkRelation`). The script runs it on the key bundle of each circuit, in its pinned
+run and not again with `--fresh`, and fails if it rejects. It is a separate check by a trusted
+reader: `hinoki-check bundle` does not call it, so acceptance of a bundle by the checker does
+not depend on it, and no theorem ties its result to `Preprocesses` or to the key digest.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
 

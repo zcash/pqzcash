@@ -76,7 +76,9 @@ def check(root, checker, fresh, jobs):
         common = transport(key, c, "keygen", 1, 1, False)
         subprocess.run([checker, "key", "--key", key], check=True)
         # The relation as data: `Spec.checkRelation` on the same key bundle. Trusted reader.
-        subprocess.run([checker, "relation", "--key", key], check=True)
+        # The key does not depend on the alternate case, so the pinned step is enough.
+        if fresh == 2:
+            subprocess.run([checker, "relation", "--key", key], check=True)
         runs = []
         for label, command, case, tape in (
             ("a", "bundle", 1, 1), ("b", "prove", fresh, 1), ("c", "prove", 1, fresh),

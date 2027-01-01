@@ -20,15 +20,18 @@ that now names them, what is proved from it, and what is left.
 | `D` (trace-dual basis) | LIBRARY, `RustBasis.dualBasis` | same |
 | `hslot hpos hwidth hlen hlimb` | LIBRARY from `Relation.WF` | same |
 | `hshape hread` | LIBRARY from `Relation.WF` | same |
-| `hcirc` | LIBRARY from `BinaryHolds` (`circuit_holds`) | same theorem applies |
+| `hcirc` | LIBRARY from `BinaryHolds` (`circuit_holds`) | LIBRARY from `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`) |
 | `hrel` | LIBRARY from `PallasHolds` (`gateSum_gateOf`) | hypothesis; gate not defined |
 | `Relation.WF` for the key | MEASURED on one capture | MEASURED on one capture |
-| `Holds` for satisfying witnesses | PLANNED (§6) | PLANNED (§6) |
+| `Holds` (JS2: `BinaryHolds`) for satisfying witnesses | PLANNED (§6) | PLANNED (§6) |
 | the record is the relation of the key | PLANNED (§7) | PLANNED (§7) |
 
-At KS the record has shrunk to one hypothesis about the relation and the witness,
-`RelationModel.Holds`, plus the equation `Spec.checkRelation .ks s e = .ok R` and the test
-`R.plain`. Neither is proved for the sections of a key.
+At KS the record is reduced to three hypotheses about the compiled relation: the equation
+`Spec.checkRelation .ks s e = .ok R`, the test `R.plain`, and `RelationModel.Holds` on the
+bits of every satisfying witness. None of the three is proved for the sections of a key. At
+JS2 `hcirc` follows from `BinaryHolds` in the same way, and no JS2 bound is yet stated with
+`BinaryHolds` in place of `hcirc`: the `_of_relation` theorem takes the record
+`JoinSplit2RelationFacts`, whose fields are `hcirc` and `hrel`.
 
 **The hypothesis every theorem here shares.** Each `_of_relation` and `_of_holds` theorem
 (§4, §5) assumes `Spec.checkRelation c s e = .ok R`. Read it with two limits in mind.
@@ -41,6 +44,12 @@ At KS the record has shrunk to one hypothesis about the relation and the witness
 * (b) It is not tied to `Preprocesses` or to the key digest. No theorem says that the record
   `R` is the relation whose digest is pinned, or the one that `measure` and `Satisfies` read.
   That is W10 (§7), and it is not done.
+
+Every one of these proofs uses only the second half of the hypothesis, the test `R.WF`
+(`checkRelation_eq_ok`). The reader `parse` is in the statements to name where `R` comes
+from. So a wrong `parse` cannot make a theorem false; it can only make false the reading that
+`R` is the relation of the key. The same holds for `wf`, `dimensions`, `runs` and `plain`: a
+wrong test would break the proofs or the claim that a capture passes, not the theorems.
 
 ## 1. The record and its reader
 
@@ -77,9 +86,16 @@ does.
 
 `Relation.WF p d R` is the proposition `R.wf p d = true`. It is decidable and parametric, so a
 theorem takes it as a hypothesis and no theorem evaluates megabytes of sections in the kernel.
-`toy_wf` proves it for a hand-made relation by `decide +kernel`, so the hypothesis is not
-vacuous. `checkRelation c s e` runs `parse` and the test at `profile c` and
-`expectedDimensions c`; `checkRelation_eq_ok` unfolds it:
+`toy_wf` proves it for a hand-made relation at a toy profile, by unfolding the test with
+`simp`, and `toy_holds` proves `Holds` (§5) for the same relation on bits that are not all
+zero. So the test and `Holds` are jointly satisfiable, at the toy profile. That is all the
+two lemmas show. `WF` at the profile of KS or JS2 excludes the toy relation (the grid has
+357,139 or 3,792,238 bits there). No record in the library passes `WF` at a real profile, and
+none satisfies `parse s e = .ok R` for any sections. At the real profiles the only evidence
+is the two recorded runs of `hinoki-check relation` (§2).
+
+`checkRelation c s e` runs `parse` and the test at `profile c` and `expectedDimensions c`;
+`checkRelation_eq_ok` unfolds it:
 
 ```lean
 theorem checkRelation_eq_ok :
@@ -89,17 +105,22 @@ theorem checkRelation_eq_ok :
 **Trusted.** `parse`, `Relation.wf`, `Relation.dimensions`, `Relation.runs`, `Relation.plain`
 and `checkRelation` are executable specification, read by the checker. Nothing proves that
 `parse` returns what `measure`, `Preprocesses` and `Satisfies` read, or what the Rust compiles.
-Everything in §3 to §5 is proof-side: it is checked by the kernel and adds nothing to the trust
-base beyond the statements themselves.
+
+**Statement-level definitions.** The headline statements of §5 are written in `limbs`,
+`circuit`, `gate` / `gateOf` (with `eqWeight`), `PallasHolds`, `BinaryHolds` and `Holds`. They
+are not executable trust, but a reader has to inspect them: if `limbs`, `circuit` or `gate`
+is not what the Rust computes, the bound is about another model, and `Matches` is what then
+fails; if `Holds` is too strong, the `_of_holds` theorems say nothing. They were written by
+reading `PallasRelation`, `PallasTables`, `BinaryRelation` and `BinaryBindings`; no theorem
+compares them with those readers (§6). The rest of §3 to §5 is proof-side: lemmas and
+theorems that the kernel checks and that no statement is phrased in.
 
 ## 2. The two key captures
 
 MEASURED. `hinoki-check relation --key DIR` runs `checkRelation` compiled on a key bundle. The
 table is from key bundles of the pinned recorder: the Orchard example `hinoki-trace keygen` at
 adapter `808eeca874878f5a15bbb1251e87ca630f46d8e0` on common `2b8f971e`, case `synthetic-01`,
-tape 1, checked with this branch on 2027-01-01. The same runs at the earlier pin (adapter
-`bd7955017` on common `a71b2fe4`) gave the same numbers; the compiled sections and key files
-of the two pairs of bundles are byte-identical.
+tape 1, checked with this branch on 2027-01-01.
 
 | | KS | JS2 |
 | --- | --- | --- |
@@ -127,11 +148,15 @@ LIBRARY, in [RelationModel](../RelationModel.lean), [RelationGate](../RelationGa
 | `limbs` | `limbs R`: 20-bit limbs of each slot, the last with the rest | the record |
 | `circuit` | `circuit K R`: gate `g` and product `i` are those with `index = g`, `slot = i`; derived wires are substituted | the record |
 | `gate` | `gate R pub e = gateOf R pub (eqWeight e)` | the record, the public cells `pub`, the equation point |
-| `gateWeight` | `gateWeight point g = eqAt point g` | the gate point |
-| `data` | `gridBits grid`: the bits of the packed grid | the witness |
+| `gateWeight` | stays a parameter | the gate point |
+| `data` | stays a parameter | the witness |
 | `bindWeight` | stays a parameter | the binding seed in the log |
 
-Three findings correct the scoping note that preceded this work.
+`RelationModel.gateWeight` (`eqAt point g`) and `RelationModel.gridBits` (the bits of a packed
+grid) are the intended values of `gateWeight` and `data`. They are defined and used by no
+theorem: every bound is stated for all `gateWeight` and all `data`.
+
+Three facts about these parameters, read from the Rust and the model:
 
 * The model circuit does not depend on the context (statement, header, pins). Only the binding
   weights and the constant of the Pallas gate do, the latter through the public cells.
@@ -190,6 +215,15 @@ LIBRARY.
   is what `FieldRelation.readSlots` reads before it reduces modulo the field; `holds_iff`
   states `Holds` in that form, without the limbs.
 
+`Holds` does not constrain everything that the specification checks. It leaves out the bit
+products and the selections (empty at KS by `R.plain`), the word additions (§3), the binary
+input wires `R.inputs`, which `Binary.metadata` compares with the supplied inputs, and the
+canonicity and instance-shape checks of `readShape` and the recorded slot values. It does not
+read the header and the region bounds of `R`, nor `stop`, `index` and `slot` of the gates:
+`wf` tests those, and `circuit` reads `index` and `slot`. The model circuit reads none of
+the omitted parts either. `toy_holds` proves `Holds` for the hand-made relation at
+`x = y = z = 1` and all three wires set.
+
 ```lean
 theorem gateSum_gateOf (hplain : R.plain = true) (hwf : R.WF p d)
     (hv : PallasHolds R pub v) (w : ℕ → K) :
@@ -209,6 +243,7 @@ theorem keySwitchKeyRelationFacts_of_holds (pub : Stmt → ℕ → Fp) (hplain :
 weights. `circuit_holds` uses the numbering tested by `binaryOk`: without distinct indices and
 slots the sum over the products of a gate would not be its one product. Both also show that
 the definitions of `gateOf` and `circuit` can satisfy `hrel` and `hcirc`.
+`joinSplit2_hcirc_of_binaryHolds` is `circuit_holds` at the JS2 profile and `2 ^ 22` entries.
 
 The publication bounds restated
 ([ComposedRelation](../../TraceRefinement/Internal/ComposedRelation.lean)):
@@ -299,8 +334,9 @@ and `wf` would no longer be trusted: they would be derived objects.
   checker on one key bundle per circuit; proved in the kernel for none, and tied to the key
   digest by no theorem (§0).
 * `R.plain = true` at KS: true of the capture by the same run.
-* `RelationModel.Holds R (pub x) (data x w)` for every satisfying pair: proved for no relation.
-  At JS2, `hrel` itself.
+* `RelationModel.Holds R (pub x) (data x w)` for every satisfying pair: proved for the
+  relation of no key (`toy_holds` is about a hand-made relation and one choice of bits). At
+  JS2, `BinaryHolds` in place of `hcirc`, and `hrel` itself.
 * That `data` is the grid of the prover and `pub` its public cells: `data` and `pub` are
   parameters of the bounds, and `Matches` is where a byte prover meets them.
 * `bindWeight`, and everything listed under "What is not proved" in the
