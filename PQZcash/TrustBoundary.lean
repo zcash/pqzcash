@@ -21,6 +21,7 @@ public import PQZcash.Hinoki.ZK.RelationTablesPlain
 public import PQZcash.Hinoki.ZK.PallasSpecRounds
 public import PQZcash.Hinoki.ZK.PallasSpecCoeffs
 public import PQZcash.Hinoki.ZK.PallasSpecWeights
+public import PQZcash.Hinoki.ZK.RelationMessagesPlain
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
@@ -1055,12 +1056,11 @@ assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_named
 -- (a public cell in the columns of the instance) and `constOf` (the constant less the
 -- weighted cells). `readExtra_batch_plain`: the optional section of a plain record leaves
 -- the batch as it is.
--- NOT COVERED: that the linear part and the constant of the batch are those of the gate of
--- the model (`Gate.linear`, `Gate.constant`); the weights (`PallasRun.equality` against
--- `eqWeight`) and the round polynomials and the folding of the prover of the specification
--- (`PallasRun.coeffs`, `PallasRun.fold`), which the block below relates to the model for
--- groups in general and no theorem yet for the batch of a record; and the Rust prover,
--- whose tables are those of the specification by reading. So this is
+-- NOT COVERED HERE, and covered by the two blocks below: that the linear part and the
+-- constant of the batch are those of the gate of the model; the weights
+-- (`PallasRun.equality` against `eqWeight`); the round polynomials and the folding of the
+-- prover of the specification (`PallasRun.coeffs`, `PallasRun.fold`). NOT COVERED: the Rust
+-- prover, whose tables are those of the specification by reading. So this is
 -- one piece of the content of the messages in `Matches` at key switch, and `Matches` is
 -- still proved for no byte prover. The specification has no prover function (its
 -- `PallasRun.rounds` compares a recorded run with a recomputation and reads the challenges
@@ -1172,6 +1172,49 @@ assert_axioms PQZcash.Hinoki.ZK.PallasSpec.getD_push
 assert_axioms PQZcash.Hinoki.ZK.PallasSpec.eqStep_spec
 assert_axioms PQZcash.Hinoki.ZK.PallasSpec.equality_cast
 assert_axioms PQZcash.Hinoki.ZK.PallasSpec.weights_eqWeight
+-- The messages of the gate sumcheck, in the specification and in the model, for a plain
+-- record (`ZK/RelationMessagesPlain.lean`). `clearOf_readGates_of_plain`: for the record `R`
+-- that `Spec.checkRelation c s e` returns, with no bit product and no selection, and the
+-- batch that `PallasRun.readGates` and `PallasRun.readExtra` return on the sections at
+-- weights `ws`, the clear values of the model prover (`Recovery.clearOf`) for the gate
+-- `RelationModel.gate R pub` on the slot integers of the grid are the casts of the
+-- specification's: the linear message is `Batch.lin`; before the last round the
+-- coefficients of a round are `PallasRun.coeffs` of the groups folded at the challenges so
+-- far (`PallasSpec.foldAll`); factor `j` of group `g` at the end is entry `j` of row 0 of
+-- the folded group `g`.
+-- HYPOTHESES: `R.plain = true` (a run of the checker for the pinned key switch key, proved
+-- for the sections of no key); the two readers return; the profile of the model has the
+-- groups and the rounds of `Spec.expectedDimensions c`; the state of the model has the
+-- equation point of the weights (`hw`, which `weights_of_point` proves for the weights that
+-- `pallasProjection` derives from a point of `eqLog` challenges) and the point of the
+-- challenges so far.
+-- STATEMENT-LEVEL: `slotInts` (the integers of the slots on the grid, cast; the same
+-- function as in `table_readGates_of_plain`), `PallasSpec.foldAll`, `PallasSpec.entry`.
+-- `constant_readGates_of_plain`: the constant of the batch, which is in no message, is the
+-- constant of `gateOf R` at the public cells read in the columns of the instance
+-- (`cellNat`).
+-- NOT COVERED: that `PallasRun.rounds` passes these values to `masked` (`foldAll` is a copy
+-- by reading of its loop variable; no theorem is about the program `rounds`); the masks,
+-- the product operands and the batch rounds, which are functions of the pad words; the
+-- challenges as bytes, the frames, the bytes of a message; that the slot integers of the
+-- grid are the slot values of the model prover of a bound; a record with bit products or
+-- selections; the Rust prover. `Matches` is still proved for no byte prover.
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.row_mem
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.table_gateOf_congr
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.linear_gateOf_congr
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.constant_gateOf_congr
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowOf_size
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowOf_lt
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.groupOf_row
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.groupOk_groupOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.groups_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.batch_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.constOf_cast
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.slotInts
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.lin_readGates_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.constant_readGates_of_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.weights_of_point
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.clearOf_readGates_of_plain
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
