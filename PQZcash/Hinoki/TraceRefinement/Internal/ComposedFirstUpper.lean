@@ -49,6 +49,15 @@ So the statement compares two games of the model. Without ingredient 2 it cannot
 into a bound for a byte prover that agrees with the model only when the model attempt
 succeeds, which is what `Matches` gives.
 
+## Only key switch authorization
+
+At IronwoodJoinSplit with two inputs the circuit side is taken from the specification too, for
+the games of the pinned endpoints (`ComposedSatisfiesJs2.lean`, with the gate `gateExtra`).
+The statement of that profile in the order of the Rust
+(`joinSplit2_firstUpper_profile_rom_chk_finite_security`, `KeyRomFirstUpperProfiles.lean`) is
+not stated with that circuit side, here or elsewhere: its facts on the compiled circuit are
+hypotheses.
+
 ## Hypotheses that remain
 
 `hR`, `hplain` and `hw` as in `ComposedSatisfies.lean`: `hR` is proved for the sections of no

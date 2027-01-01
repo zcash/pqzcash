@@ -456,12 +456,14 @@ exhaustion bounds in the table above are at these geometries.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).
-  They differ in the Pallas round challenges, the digest handed to the ring switch, a
-  context sample, the order of message and nonce search, the sampling of primes and Fp64
-  elements, labels inside the chains and the framing of the first opening. The model
-  transcript has to be reworked first. Satisfiability of `Matches` is not shown either: no
-  theorem exhibits a byte prover and grouping for which it holds, alone or jointly with the
-  circuit record and `Satisfies x w`.
+  They differ in the Pallas round challenges, the digest handed to the ring switch, a context
+  sample, the order of message and nonce search, the sampling of primes and Fp64 elements, the
+  strings that the chains absorb besides the messages (labels of items, headers, values that the
+  verifier computes) and the framing of the first opening. The domain labels of the five chains
+  are not among them: the model has those of the Rust, and `hinoki-check layout` compares them.
+  The model transcript has to be reworked first. Satisfiability of `Matches` is not shown
+  either: no theorem exhibits a byte prover and grouping for which it holds, alone or jointly
+  with the circuit record and `Satisfies x w`.
 * **The order of message and nonce search.** The library has the order of the Rust up to the key
   layer, and at the seven measured profiles as success-only zero knowledge: the key games and
   the closed form of their distance are proved for any due rounds and any valid layout
