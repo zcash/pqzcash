@@ -8113,12 +8113,15 @@ of the first opening (`Hinoki/ZK/WorkChainsPlain.lean` up to
 -- without `Enc` is the case `plainOpeningEntries` and is now proved from the general one; its
 -- statement did not change. `rustOpeningEntries` is the framing of the Rust, with
 -- `short_rustOpeningEntries` for the hypothesis.
+-- The two publication statements are also stated AT `rustOpeningEntries`, by name:
+-- `keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the exact
+-- check (one line each from the general ones, with `short_rustOpeningEntries`).
 -- WHAT THESE DO NOT SAY: that the prover of the Rust absorbs `rustOpeningEntries`, or any
 -- entries; no lemma relates `rustOpeningEntries` to `plainOpeningEntries`. The other
 -- differences from the Rust remain (prime sampling, the context sample, the digest handed to
--- the ring switch, Fp64 sampling, the strings that are no message), so `Matches` at
--- `rustOpeningEntries` is still false for a byte prover that follows the Rust. Only the key
--- switch authorization is stated for any entries.
+-- the ring switch, Fp64 sampling, the strings that are no message), and the search caps are
+-- the model's, so `Matches` at `rustOpeningEntries` is still false for a byte prover that
+-- follows the Rust. Only the key switch authorization is stated for any entries.
 assert_computable PQZcash.Hinoki.ZK.rustOpeningEntries +choice
 assert_axioms PQZcash.Hinoki.ZK.rustOpeningEntries_valid
 assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.plainRulesEnc
@@ -8173,6 +8176,8 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUp
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_relation
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_satisfies
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
@@ -8269,9 +8274,15 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.shape +choice
 -- The instance `rust`: `first-upper` with the first opening in the framing of the Rust
 -- (`rustOpeningEntries`), written with a line for one string of several elements
 -- (`stringLine`, the mode `*` of the checker). `lastItems_eq_head_tail` and
--- `chains_eq_firstChains` say that the shape differs from that of `first-upper` at the lines
--- of the first opening only. It is the shape of the statements for any entries at
--- `rustOpeningEntries`, at the key switch authorization alone.
+-- `chains_eq_firstChains` are about the lists of items: the items of `first-upper` are those
+-- of `firstChains`, `lastHead`, the entries of the opening and `lastTail`. That `renderRust`
+-- writes the lines outside the first opening as `render` does is by reading the two folds,
+-- and by the shape files, which differ in those lines alone; no lemma says it.
+-- By reading too, it is the shape of the statements at `rustOpeningEntries`
+-- (`keySwitchKey_rustOpening_publication_finite_security_of_satisfies`), at the key switch
+-- authorization alone: NO LEMMA ties `rustShape` to a game. Its layout is that of
+-- `ksFirstUpper_layout`, and the lines of its first opening are written from
+-- `rustOpeningEntries` by the replay.
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.stringLine
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastHead
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastTail

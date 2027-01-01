@@ -551,9 +551,12 @@ exhaustion bounds in the table above are at these geometries.
   the exact check), with the same constants; the statements above are the case
   `plainOpeningEntries` and are proved from them. `rustOpeningEntries`
   ([Blake2sPlainOpen](Blake2sPlainOpen.lean)) is the framing of the Rust, the opened rows as
-  one string and the siblings as one. At it five differences remain (prime sampling, the
-  context sample, the digest handed to the ring switch, Fp64 sampling, the absorbs that are not
-  messages), so `Matches` stays false there for a byte prover that follows the Rust. Nothing
+  one string and the siblings as one, and the two publication statements are stated at it by
+  name (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form
+  at the exact check). At it five differences remain (prime sampling, the context sample, the
+  digest handed to the ring switch, Fp64 sampling, the absorbs that are not messages), and the
+  search caps are the model's, so `Matches` stays false there for a byte prover that follows
+  the Rust. Nothing
   says that the prover of the Rust absorbs `rustOpeningEntries`; the layout measurement at the
   instance `rust` matches its two strings by kind and by a multiple of the length of an element
   on four captures ([note](notes/layout-replay.md)).

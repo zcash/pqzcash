@@ -53,11 +53,16 @@ first opening without salts, as the key games have it.
 Rust** (`LayoutReplay.rustShape`): the entries of the first opening are `rustOpeningEntries`
 ([Blake2sPlainOpen](../Blake2sPlainOpen.lean)), the opened rows as one string and then the
 siblings as one, where the other four have `plainOpeningEntries`, one string for each field
-element and each sibling. Two lemmas say that its shape is that of `first-upper` outside the
-lines of the first opening (`chains_eq_firstChains`, `lastItems_eq_head_tail`). For KS it is the
-shape of the statements of the key switch authorization for any entries of the first opening,
-at `rustOpeningEntries` (`keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security` and those
-built on it; section "The instance `rust`" below). No statement for any entries is proved for
+element and each sibling. Its shape is that of `first-upper` outside the lines of the first
+opening: two lemmas say that the items of `first-upper` are those of `firstChains`, `lastHead`,
+the entries of the opening and `lastTail` (`chains_eq_firstChains`, `lastItems_eq_head_tail`),
+and that `renderRust` writes the rest as `render` does is by reading, and by the two shape
+files, which differ in those lines alone. For KS it is the shape of the statements of the key
+switch authorization at `rustOpeningEntries`
+(`keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the exact
+check; section "The instance `rust`" below). This too is by reading: no lemma ties `rustShape`
+to a game. Its layout is that of `ksFirstUpper_layout`, and the lines of its first opening are
+written from `rustOpeningEntries` by the replay. No statement for any entries is proved for
 JS2. This instance is meant to move: each listed difference that the library removes changes
 its shape, and a line measured with it is that of one revision.
 
@@ -341,7 +346,10 @@ The statements whose shape this is say nothing about the Rust either. They are t
 of the key switch authorization in the order of the Rust for ANY entries `enc` of the first
 opening with short strings (`WorkChainLayout.plainRulesEnc`; the names have `Enc`), from the
 games up to the publication statements
-([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)), with the same
+([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)), and the two
+publication statements at `rustOpeningEntries` by name
+(`keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the exact
+check), with the same
 bounds as at `plainOpeningEntries`: the entries enter the proofs through one hypothesis alone,
 that their strings are short (`henc`), so no count and no bound depends on them. The
 statements without `Enc` are the case `plainOpeningEntries` and are proved from the general
@@ -400,8 +408,9 @@ hypothesis `Matches` is not supported by this measurement, for the reasons of th
 it is still false for a byte prover that follows the Rust, by the differences that remain at
 this shape: the three of the table above (prime sampling, the context sample, the framing of the
 first opening) and those that the comparison cannot see (the digest handed to the ring switch,
-the absorbs that are not messages, Fp64 sampling). The forms of these statements for any
-entries of the first opening, at `rustOpeningEntries`, have the shape `rust` of KS, and there
-the framing of the first opening is no longer a difference; the other five remain, so
-`Matches` is still false for a byte prover that follows the Rust there too. JS2 has no
+the absorbs that are not messages, Fp64 sampling). The statements at `rustOpeningEntries`,
+`keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the exact
+check, have the shape `rust` of KS, by reading and by no lemma. There the framing of the first
+opening is no longer a difference; the other five remain, and the search caps are the model's,
+so `Matches` is still false for a byte prover that follows the Rust there too. JS2 has no
 publication statement at its shape `first-upper` or `rust`.

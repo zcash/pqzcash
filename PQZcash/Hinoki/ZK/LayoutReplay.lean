@@ -55,10 +55,16 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   it is `first-upper` with `rustOpeningEntries` in place of `plainOpeningEntries`, one string
   for the opened rows and one for the siblings, each written as a line for a string of a
   multiple of the length of one element (`stringLine`). Outside these lines its shape is that
-  of `first-upper` (`chains_eq_firstChains`, `lastItems_eq_head_tail`). For the key switch it
-  is the shape of the statements for any entries of the first opening, at
-  `rustOpeningEntries`; IronwoodJoinSplit has no such statement. It is not an `Instance`: the
-  entries of an `Instance` are fixed by its flag `plain`.
+  of `first-upper`: `chains_eq_firstChains` and `lastItems_eq_head_tail` say that the items of
+  `first-upper` are those of `firstChains`, `lastHead`, the entries of the opening and
+  `lastTail`, and that `renderRust` writes these as `render` does is by reading the two folds;
+  no lemma says it. For the key switch it is the shape of the statements at
+  `rustOpeningEntries`
+  (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies`), by reading: no
+  lemma ties `rustShape` to a game. Its layout is that of `ksFirstUpper_layout`, and the lines
+  of its first opening are written from `rustOpeningEntries` by this file. IronwoodJoinSplit
+  has no such statement. It is not an `Instance`: the entries of an `Instance` are fixed by
+  its flag `plain`.
 
 ## The tape and the parameters
 
@@ -774,10 +780,13 @@ def shape (circuit name : String) : Except String String := do
 order of the Rust, the table `labelSitesUpper`) with the first opening in the framing of the
 Rust, `Instance.renderRust`. The circuit is `ks` or `js2`. The layout is that of `first-upper`
 (`ksFirstUpper_layout`, `js2FirstUpper_layout`), and the entries of the first opening are
-`rustOpeningEntries`: for the key switch authorization this is the shape of the statements for
-any entries of the first opening at `rustOpeningEntries`
-(`Recovery.keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security` and those built on it).
-No statement for any entries is proved at the other profile. The instance is meant to move:
+`rustOpeningEntries`: for the key switch authorization this is the shape of the statements at
+`rustOpeningEntries`
+(`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the
+exact check). **No lemma ties this shape to those statements**: the layout is the term of
+`ksFirstUpper_layout`, and the two lines of the first opening are written here from
+`rustOpeningEntries`, by hand and not from a game. No statement for any entries is proved at
+the other profile. The instance is meant to move:
 each difference from the Rust that the library removes changes this shape, so a measured line
 is that of one revision. It fails on another circuit name, and if a schedule is not complete
 on its tape. -/

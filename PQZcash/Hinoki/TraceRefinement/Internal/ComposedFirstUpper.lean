@@ -1268,7 +1268,11 @@ model attempt fails, and `Matches` asks nothing there.
 
 **What the layout measurement supports, and what it does not.** The shape of these games is measured
 at two entries: at `plainOpeningEntries` it is the instance `first-upper` of the layout replay, and
-at `rustOpeningEntries` the instance `rust` (`LayoutReplay.rustShape`). On the KS capture of the
+at `rustOpeningEntries`, where this statement is
+`keySwitchKey_rustOpening_publication_finite_security_of_satisfies`, the instance `rust`
+(`LayoutReplay.rustShape`). That `rustShape` is the shape of the games at `rustOpeningEntries` is by
+reading: its layout is that of `first-upper`, and the lines of its first opening are written from
+`rustOpeningEntries` by the replay; no lemma relates the shape to a game. On the KS capture of the
 note (a second capture of KS gives the same rows), every fixed token of either shape outside the
 first opening has an event of the run of the same kind and length, in order: 1185 tokens, 8 of them
 matched by their bytes. 24 events of the run have no token, 23 samples of prime sampling and the
@@ -1554,22 +1558,26 @@ model attempt fails, and `Matches` asks nothing there.
 
 **What the layout measurement supports, and what it does not.** The shape of these games is measured
 at two entries: at `plainOpeningEntries` it is the instance `first-upper` of the layout replay, and
-at `rustOpeningEntries` the instance `rust` (`LayoutReplay.rustShape`). On the KS capture of the
-note (a second capture of KS gives the same rows), every fixed token of either shape outside the
-first opening has an event of the run of the same kind and length, in order: 1185 tokens, 8 of them
-matched by their bytes. 24 events of the run have no token, 23 samples of prime sampling and the
-context sample. At `first-upper` 2 tokens of the first opening have no event. At `rust` the first
-opening is matched too, as one string of a multiple of 16 bytes and one of a multiple of 32; the
-numbers of rows and of siblings in them are not compared. So on that run the strings absorbed before
-a search fall where this model sends its message, a round challenge of the gate is a sample of 16
-bytes, and outside the listed differences a comparison of kinds and lengths finds no other. The
-measurement does not support `Matches`. It is a run of a compiled function on captures, and no
-theorem. It compares kinds and lengths, and bytes for the first root and for the string in the role
-of the context alone. 763 of the 1972 events of the prover at `first-upper` and 761 at `rust` (39 %)
-fall in places that the model leaves free and are not compared at all: the digest and the absorbs
-that are not messages are among them, and the list of differences is not known to be complete. It
-says nothing of the law of a sample, of a table other than that of the run, or of the bytes of the
-proof.
+at `rustOpeningEntries`, where this statement is
+`keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_satisfies`, the instance
+`rust` (`LayoutReplay.rustShape`). That `rustShape` is the shape of the games at
+`rustOpeningEntries` is by reading: its layout is that of `first-upper`, and the lines of its first
+opening are written from `rustOpeningEntries` by the replay; no lemma relates the shape to a game.
+On the KS capture of the note (a second capture of KS gives the same rows), every fixed token of
+either shape outside the first opening has an event of the run of the same kind and length, in
+order: 1185 tokens, 8 of them matched by their bytes. 24 events of the run have no token, 23 samples
+of prime sampling and the context sample. At `first-upper` 2 tokens of the first opening have no
+event. At `rust` the first opening is matched too, as one string of a multiple of 16 bytes and one
+of a multiple of 32; the numbers of rows and of siblings in them are not compared. So on that run
+the strings absorbed before a search fall where this model sends its message, a round challenge of
+the gate is a sample of 16 bytes, and outside the listed differences a comparison of kinds and
+lengths finds no other. The measurement does not support `Matches`. It is a run of a compiled
+function on captures, and no theorem. It compares kinds and lengths, and bytes for the first root
+and for the string in the role of the context alone. 763 of the 1972 events of the prover at
+`first-upper` and 761 at `rust` (39 %) fall in places that the model leaves free and are not
+compared at all: the digest and the absorbs that are not messages are among them, and the list of
+differences is not known to be complete. It says nothing of the law of a sample, of a table other
+than that of the run, or of the bytes of the proof.
 
 `Matches` is for the attempt of the exact check. That check passes on every view on which the
 pruned test passes and possibly on more (`PublicCheck.chk_le_exact`), so `Matches` asks for
@@ -1787,6 +1795,180 @@ theorem keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_sa
   apply keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
     plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
     assumption
+
+/-- **One publication at key switch authorization with the first opening framed as the Rust frames
+it**, at the pruned check: `keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies` at
+the entries `rustOpeningEntries`, the opened rows as one string and then the siblings as one
+(`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`). The games, the hypotheses and the bound
+are those of that statement at these entries, and its hypothesis `henc` is
+`WorkChainLayout.short_rustOpeningEntries`. The docstring of that statement has the hypotheses and
+what the layout measurement supports.
+
+**`Matches` is still false for a byte prover that follows the Rust**, by reading both sources and
+not by a theorem. At these entries five of the listed differences remain: prime sampling, the
+context sample, the digest of the reduction transcript handed to the ring switch, Fp64 sampling, and
+the absorbs that are not messages of the prover (the framers and the headers are parameters here,
+and none that gives the strings of the Rust is written). The caps of the searches are of the model
+alone.
+
+A reader may conclude: a byte prover that publishes the proof of the designed prover of these games,
+with the pruned check, on every table on which that prover publishes, is within this bound of a
+simulator that reads the statement alone, for a relation record that the checker of the
+specification accepts and a pair that satisfies the specification, when the first opening adds
+`rustOpeningEntries` to the transcript. Nothing else. The first term `2601 / 10 ^ 4` is the model's
+bound on an attempt that publishes nothing and makes the bound weak;
+`keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_satisfies` has `2 / 10 ^ 30`
+in its place. That the prover of the Rust absorbs these entries is read from its source and is no
+theorem; `rustOpeningEntries` cuts a string at `2 ^ 64 - 1` bytes, and the Rust has no such cut.
+This is a statement about the model; it says nothing about the Rust prover. Nothing on soundness. -/
+theorem keySwitchKey_rustOpening_publication_finite_security_of_satisfies
+    (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
+    (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List F128 → ℕ → F128)
+    (bindWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List (Event (Profile.keySwitchKey slackBits) PallasBaseField Fp64.Fq2) → ℕ → F128)
+    (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ 13 + 2 ^ 13)) → List Digest)
+    (ser serO : RoundMsg (Fin Geometry.keySwitch.pins → F128)
+      (Chunk (sorts PallasBaseField Fp64.Fq2)) F128 → List UInt8)
+    (stmt head : List (List UInt8))
+    (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
+    (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
+    (f₁ f₂ f₃ : Framer) (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    {s : Spec.Sections} {e : Spec.Expansion} {R : Spec.Relation}
+    (hR : Spec.checkRelation .ks s e = .ok R)
+    (hplain : R.plain = true)
+    {x : Stmt} {w : Wit} (hw : ksSatisfies s e inst inputs grid values x w)
+    {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option ByteArray → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64)
+    (grp : Grouping)
+    (prover : (keySwitchKeyFirstUpperEncAttempt rustOpeningEntries
+      (chk := PublicCheck.pruned keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃
+      (ksSatisfies s e inst inputs grid values) x w).Ω →
+      Digest → Blake2sComp (Option ByteArray))
+    (hmatch : (keySwitchKeyFirstUpperEncAttempt rustOpeningEntries
+      (chk := PublicCheck.pruned keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃
+      (ksSatisfies s e inst inputs grid values) x w).Matches prover grp) :
+    EventClose
+      ((keySwitchKeyFirstUpperEncAttempt rustOpeningEntries
+        (chk := PublicCheck.pruned keySwitchS) slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃
+        (ksSatisfies s e inst inputs grid values) x w).bytesLaw pre prover post)
+      (keySwitchKeyFirstUpperEncProfileSimGameChk rustOpeningEntries
+        (chk := PublicCheck.pruned keySwitchS)
+          slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre (encodedPost grp post))
+      (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
+  apply keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies
+    rustOpeningEntries WorkChainLayout.short_rustOpeningEntries <;> assumption
+
+/-- **One publication at key switch authorization with the first opening framed as the Rust frames
+it**, at the exact check:
+`keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies` at the entries
+`rustOpeningEntries`, the opened rows as one string and then the siblings as one
+(`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`). The games, the hypotheses and the bound
+are those of that statement at these entries, and its hypothesis `henc` is
+`WorkChainLayout.short_rustOpeningEntries`. The docstring of that statement has the hypotheses and
+what the layout measurement supports.
+
+**`Matches` is still false for a byte prover that follows the Rust**, by reading both sources and
+not by a theorem. At these entries five of the listed differences remain: prime sampling, the
+context sample, the digest of the reduction transcript handed to the ring switch, Fp64 sampling, and
+the absorbs that are not messages of the prover (the framers and the headers are parameters here,
+and none that gives the strings of the Rust is written). The caps of the searches are of the model
+alone.
+
+A reader may conclude: a byte prover that publishes the proof of the designed prover of these games,
+with the exact check, on every table on which that prover publishes, is within this bound of a
+simulator that reads the statement alone, for a relation record that the checker of the
+specification accepts and a pair that satisfies the specification, when the first opening adds
+`rustOpeningEntries` to the transcript. Nothing else. The first term `2 / 10 ^ 30` is the model's
+bound on an attempt that publishes nothing, at the exact check. That the prover of the Rust absorbs
+these entries is read from its source and is no theorem; `rustOpeningEntries` cuts a string at
+`2 ^ 64 - 1` bytes, and the Rust has no such cut. This is a statement about the model; it says
+nothing about the Rust prover. Nothing on soundness. -/
+theorem keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_satisfies
+    (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
+    (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List F128 → ℕ → F128)
+    (bindWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List (Event (Profile.keySwitchKey slackBits) PallasBaseField Fp64.Fq2) → ℕ → F128)
+    (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ 13 + 2 ^ 13)) → List Digest)
+    (ser serO : RoundMsg (Fin Geometry.keySwitch.pins → F128)
+      (Chunk (sorts PallasBaseField Fp64.Fq2)) F128 → List UInt8)
+    (stmt head : List (List UInt8))
+    (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
+    (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
+    (f₁ f₂ f₃ : Framer) (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    {s : Spec.Sections} {e : Spec.Expansion} {R : Spec.Relation}
+    (hR : Spec.checkRelation .ks s e = .ok R)
+    (hplain : R.plain = true)
+    {x : Stmt} {w : Wit} (hw : ksSatisfies s e inst inputs grid values x w)
+    {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option ByteArray → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64)
+    (grp : Grouping)
+    (prover : (keySwitchKeyFirstUpperEncAttempt rustOpeningEntries
+      (chk := PublicCheck.exact keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃
+      (ksSatisfies s e inst inputs grid values) x w).Ω →
+      Digest → Blake2sComp (Option ByteArray))
+    (hmatch : (keySwitchKeyFirstUpperEncAttempt rustOpeningEntries
+      (chk := PublicCheck.exact keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃
+      (ksSatisfies s e inst inputs grid values) x w).Matches prover grp) :
+    EventClose
+      ((keySwitchKeyFirstUpperEncAttempt rustOpeningEntries
+        (chk := PublicCheck.exact keySwitchS) slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃
+        (ksSatisfies s e inst inputs grid values) x w).bytesLaw pre prover post)
+      (keySwitchKeyFirstUpperEncProfileSimGameChk rustOpeningEntries
+        (chk := PublicCheck.exact keySwitchS)
+          slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre (encodedPost grp post))
+      (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
+  apply keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
+    rustOpeningEntries WorkChainLayout.short_rustOpeningEntries <;> assumption
 
 end SatisfiesFirstUpper
 
