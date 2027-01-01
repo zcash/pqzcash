@@ -35,8 +35,8 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
 * The steps of a stage are the second component of `trace`, which is `crunH` (`trace_fst`): the
   fold of `cstepH`, with the number of the step of the schedule kept for each entry. So the
   entries of the first two stages are `WorkChainLayout.steps₁` and `steps₂`
-  (`trace₁_entries`, `trace₂_entries`), and those of the third are `steps₃`, the run that
-  `WStage.queryC` hashes in `q₃E`.
+  (`trace₁_entries`, `trace₂_entries`), and those of the third are `steps₃`, a definition of
+  this file written as the two of the library are.
 * The first opening adds `plainOpeningEntries` of an opening of one column, one field element
   and one sibling, as in `WorkChainLayout.plainRules`, or `openingEntries` of one with a salt,
   as in `WorkChainLayout.rules`. Each of its entries has the mode `many`: the model has one
@@ -64,9 +64,14 @@ opening.
 ## What is the library's and what is this file's
 
 The layout, the sites, the schedules and the steps of each stage are terms of the library.
-The header of a chain and the order of the parts of the last chain are written here, and
-`chainItems_tok`, `lastItems_tok` say that their tokens are those of what the queries `q₁` and
-`q₃E` hash. Three things are this file's own and have no lemma: the list of the five chains
+The header of a chain (`headerEntries`), the steps of the third stage (`steps₃`) and the order
+of the parts of the last chain are written here. `headerItems_tok`, `chainItems_tok` and
+`lastItems_tok` say that the tokens of a chain are those of `headerEntries` followed by
+`WorkChainLayout.steps₁`, or by `WorkChainLayout.tail₃E` and `steps₃`. No lemma mentions a
+query: that these are the header and the steps from which `WorkChainLayout.q₁` and `q₃E` are
+built is by reading the two definitions. A query also hashes the strings of the framer for
+its own round (`chashed`), and the last sample of a chain is in no query of that chain.
+Three more things are this file's own and have no lemma: the list of the five chains
 and their order (`chains`), the blocks of the tape that each chain of the first stage is given
 (`cut` of the next chain), and the numbers of the step from which a loop is optional.
 
@@ -80,8 +85,11 @@ and their order (`chains`), the blocks of the tape that each chain of the first 
   (`RustDecoder.stop₂`, `stop₃`), and no statement here says at which step.
 * Agreement of a shape with the events of a capture is agreement of kinds and lengths in
   order. Of the bytes it says something for the tokens with a value source alone, the first
-  root and the contexts, and it is not `MatchesPublication`. What a capture absorbs at a `wild`
-  token is not compared at all, and need not be a function of what the parameter may read.
+  root and the contexts, and it is not `MatchesPublication`. For the opening the checker takes
+  the context from a sample of the run that this model does not have, so a match there finds
+  the place of the context and not the value that the model hashes. What a capture absorbs at
+  a `wild` token is not compared at all, and need not be a function of what the parameter may
+  read.
 * The notes of a token (the step of the step list, its coin codes and the numbers of blocks
   that the decoder reads for them) are text for a reader. They are computed from `kind` and
   from the count of the decoder, and no statement is about them.
@@ -198,8 +206,8 @@ theorem foldl_traceStep_fst (n : ℕ) (fr : ℕ → List (List UInt8)) (bs : Lis
   | nil => rfl
   | cons b bs ih => exact ih _
 
-/-- **The entries of a traced run are those of `crunH`**, the run of the chain that the
-queries of a layout hash. -/
+/-- **The entries of a traced run are those of `crunH`**, the run of the chain machine from
+which the queries of a layout are built. -/
 theorem trace_fst (steps : List (WStep Block)) (fr : ℕ → List (List UInt8))
     (bs : List Block) :
     (trace len blk circ gate steps fr bs).1 = crunH len blk circ gate steps fr bs :=
@@ -237,8 +245,10 @@ section Layout
 
 variable (L : WorkChainLayout)
 
-/-- The steps that the rounds of the third stage added to the last chain: the run `crunH` that
-`WStage.queryC` hashes in the queries `q₃` and `q₃E` of the third stage. -/
+/-- The steps that the rounds of the third stage added to the last chain: the run `crunH` on
+the schedule and the framer of the third stage. This is a definition of this file, written
+as `WorkChainLayout.steps₁` and `steps₂` are for the first two stages. By reading, it is the
+run from which `WStage.queryC` builds the queries `q₃` and `q₃E`; no lemma says so. -/
 def steps₃ (ms : List (List UInt8)) (bs : List Block) : List Transcript.Entry :=
   (crunH L.st₃.len L.st₃.blk L.circL (fun _ => true) L.st₃.steps
     (frameAt L.frame₃ L.st₃.steps ms bs) bs).2
@@ -258,8 +268,8 @@ def trace₃ (bs : List Block) : (WState Block × List Transcript.Entry) × List
   trace L.st₃.len L.st₃.blk L.circL (fun _ => true) L.st₃.steps
     (frameAt L.frame₃ L.st₃.steps [] bs) bs
 
-/-- **The entries of the traced first stage are `WorkChainLayout.steps₁`**, the steps that the
-queries `q₁` of the layout hash in the chain `k`. -/
+/-- **The entries of the traced first stage are `WorkChainLayout.steps₁`**, the steps of the
+rounds of the first stage in the chain `k`. -/
 theorem trace₁_entries (k : Context) (bs : List Block) :
     (trace₁ L k bs).1.2 = L.steps₁ k [] bs :=
   congrArg Prod.snd (trace_fst _ _ _ _ _ _ _)
@@ -277,8 +287,10 @@ theorem trace₃_entries (bs : List Block) : (trace₃ L bs).1.2 = steps₃ L []
 place is a context. -/
 def headerSrc (e : Transcript.Entry) : String := if tokOf e = .wild then "-" else "context"
 
-/-- The entries that a chain hashes before its rounds, as the queries `q₁` and `q₃E` have
-them: `pre`, the first root and `post`, read off the blocks `bs`. The root is 32 zero bytes. -/
+/-- The entries of a chain before its rounds: `pre`, the first root and `post`, read off the
+blocks `bs`. The root is 32 zero bytes. This is a definition of this file. By reading, it is
+the list that `WorkChainLayout.q₁` and `q₃E` put before the steps of a chain, at the chain
+`k`, empty messages and a root of zeros; no lemma relates it to a query. -/
 def headerEntries (k : Context) (bs : List Block) : List Transcript.Entry :=
   absorbs (L.pre₁ k [] bs) ++
     .absorbed (zero : Digest).toList :: absorbs (L.post₁ k [] bs)
@@ -324,19 +336,24 @@ def lastItems (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
         E.map (fun e => ⟨tokOf e, .many, "-", "first opening, one or more strings"⟩) ++
           items notes₃ opt₃ (trace₃ L bs₃))
 
-/-- **The tokens of a chain of the first stage are those of what `q₁` hashes**: the header
-`headerEntries`, which is the prefix in `WorkChainLayout.q₁`, and then the steps
-`WorkChainLayout.steps₁` of its rounds, on the blocks before the next chain. Which blocks
-those are (`cut` of the next chain) is the choice of this file, and no lemma is about it. -/
+/-- **The tokens of a chain of the first stage are those of its header and its steps**:
+`headerEntries`, and then the steps `WorkChainLayout.steps₁` of its rounds, on the blocks
+before the next chain. These are the header and the steps that `WorkChainLayout.q₁` is built
+from, by reading its definition; the statement does not mention `q₁`. A query also hashes the
+strings of the framer for its own round, and the last sample of a chain is in no query of
+that chain. Which blocks a chain is given (`cut` of the next chain) is the choice of this
+file, and no lemma is about it. -/
 theorem chainItems_tok (notes : List String) (k next : Context) (bs : List Block) :
     (chainItems L notes k next bs).map Item.tok =
       (headerEntries L k (bs.take (L.cut next bs)) ++
         L.steps₁ k [] (bs.take (L.cut next bs))).map tokOf := by
   rw [chainItems, List.map_append, List.map_append, headerItems_tok, items_tok, trace₁_entries]
 
-/-- **The tokens of the last chain are those of what `q₃E` hashes**: the header, then
-`WorkChainLayout.tail₃E` with the second root and the entries `E` of the first opening, then
-the steps `steps₃` of the third stage. -/
+/-- **The tokens of the last chain are those of its header and its steps**: `headerEntries`,
+then `WorkChainLayout.tail₃E` with the second root and the entries `E` of the first opening,
+then the steps `steps₃` of the third stage. These are the header and the steps that
+`WorkChainLayout.q₃E` is built from, by reading its definition; the statement does not
+mention `q₃E`, and `headerEntries` and `steps₃` are definitions of this file. -/
 theorem lastItems_tok (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
     (E : List Transcript.Entry) (bs₁ bs₂ bs₃ : List Block) :
     (lastItems L notes₁ notes₂ notes₃ opt₂ opt₃ E bs₁ bs₂ bs₃).map Item.tok =

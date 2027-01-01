@@ -61,7 +61,10 @@ The [note on the layout replay](layout-replay.md) measures the differences betwe
 transcript of the model and that of the Rust: the layout that the endpoints name is evaluated
 to a list of kinds and lengths and aligned with the events of captured proofs of KS and JS2.
 It says which of the listed differences the captures show, which one was not on the list, and
-what a comparison of lengths cannot see.
+what a comparison of lengths cannot see. The first root and the context are the only strings
+matched by their bytes. Of the four layouts that are evaluated only one is the layout of a key
+endpoint; the other three, among them the one in the order of the Rust, are named by no key
+endpoint yet.
 
 ## How to read the earlier work
 

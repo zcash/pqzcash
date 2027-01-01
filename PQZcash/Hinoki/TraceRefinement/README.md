@@ -107,7 +107,10 @@ returns for any sections; the run is what evaluates it on the sections of a key.
 `.lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape FILE` aligns the
 events of a run with a transcript shape of the zero-knowledge model, written by
 `lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper`, and prints where the
-kinds and lengths agree and differ ([Check/Layout](Check/Layout.lean)). It is a report: it
+kinds and lengths agree and differ ([Check/Layout](Check/Layout.lean)). It compares
+bytes only for the first root and for the context that a chain absorbs. Of the four shapes
+that the script writes, only `pinned` is the layout of a key endpoint of the model; `first`,
+`upper` and `first-upper` are layouts that no key endpoint names yet. It is a report: it
 exits with `0` on any difference, no other mode calls it, and the script does not run it. The
 [note on the layout replay](../ZK/notes/layout-replay.md) has the results.
 To inspect the general theorem independently of any

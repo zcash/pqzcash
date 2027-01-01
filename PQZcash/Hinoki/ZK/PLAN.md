@@ -431,19 +431,22 @@ exhaustion bounds in the table above are at these geometries.
   The endpoints of the other keys, the profiles, the layouts built from the sites of the
   Rust, the release and the composed theorems are not restated.
   [Note](notes/gate-round-challenge.md)
-* **The differences from the Rust transcript are measured, not only read.** The layout of
-  the key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of
-  captured proofs of KS and JS2 (`hinoki-check layout`, a report that accepts and rejects
-  nothing). The comparison is of kinds and lengths, and of bytes for the first root and the
-  context. In the order of the Rust and with the second decoder, a layout that no key endpoint
-  names yet, every fixed string and sample of the model outside the first opening is matched
-  in order by an event of the run of the same kind and length: 1185 events for KS and 1290
-  for JS2. The other 763 and 984 events are strings in headers and framings that the theorems
-  leave free, and are not compared. The run has in addition the loop of prime sampling and
-  the context sample, and frames the first opening otherwise. The labels of four of the five
-  domains differ, which no list had. The digest handed to the ring switch and the absorbs
-  that are not messages are among the strings that are not compared. Agreement on four
-  captures is not `MatchesPublication`. [Note](notes/layout-replay.md)
+* **The differences from the Rust transcript are measured, not only read.** The layout of the
+  key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of captured
+  proofs of KS and JS2 (`hinoki-check layout`, a report that accepts and rejects nothing). The
+  comparison is of kinds and lengths, and of bytes for the first root and the context. In the
+  order of the Rust and with the second decoder, a layout that no key endpoint names yet,
+  every fixed string and sample of the model outside the first opening is matched in order by
+  an event of the run of the same kind and length: 1185 events for KS and 1290 for JS2. A
+  further 763 and 984 events are strings in places that the theorems leave free (headers and
+  framings; the two strings with which the run frames the first opening fall there too), and
+  are not compared. The remaining 24 and 26 events of the run are samples of the loop of prime
+  sampling beyond the three of the model, and the context sample, which the model does not
+  have. The string in the role of the context of the opening is found by the bytes of that
+  sample, so there only its place agrees. The labels of four of the five domains differ, which
+  no list had. The digest handed to the ring switch and the absorbs that are not messages are
+  among the strings that are not compared. Agreement on four captures is not
+  `MatchesPublication`. [Note](notes/layout-replay.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production

@@ -561,7 +561,10 @@ def lastSample (input : ByteArray) (rc : RunChain) : Option ByteArray :=
 the chains counted from `0` in the order of the prover. The Rust samples a context of 32 bytes
 at the end of the circuit transcript and hands it to the reduction and to the ring switch, and
 it samples a second one at the end of the ring switch for the opening (`pcs/mod.rs:330`,
-`:646-649` at common `2b8f971e4`). -/
+`:646-649` at common `2b8f971e4`). The model has the first of these samples and not the
+second: its context of the opening is the block of the last sample of its ring-switch chain.
+So for the opening a match by this source finds the string in the role of the context, and
+is not agreement with the value that the model hashes. -/
 def contextOf (k : Nat) : Option Nat :=
   if k == 2 || k == 3 then some 1 else if k == 4 then some 3 else none
 

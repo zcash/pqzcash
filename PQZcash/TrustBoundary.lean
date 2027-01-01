@@ -7343,7 +7343,9 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
 -- agree and differ; `hinoki-check layout` prints it.
 -- THE REPORT IS A MEASUREMENT OF KINDS AND LENGTHS ON THE CAPTURES IT IS RUN ON. It reads the
 -- bytes of an absorbed string for the first root and for the context of a chain alone, it is
--- proved for no capture, and agreement is not `MatchesPublication`. A string that falls in a
+-- proved for no capture, and agreement is not `MatchesPublication`. For the opening the
+-- context is taken from a sample of the run that the model does not have: that match is of
+-- the place of the context, not of the value that the model hashes. A string that falls in a
 -- place of the shape is not compared at all. No statement says that the alignment has the
 -- least weight, and no mode of the checker that accepts or rejects a capture calls it.
 -- `+choice`: `openingUnit` has it from `openingEntries` and `plainOpeningEntries`, and passes
