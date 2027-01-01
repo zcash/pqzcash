@@ -117,17 +117,26 @@ challenge is drawn, so this is the count for one round, not a bound for the hash
 
 ## What does not hold there
 
-* Every other endpoint is stated at `rustDecoder` only: the Pallas endpoints of the other
-  keys, the key endpoints, the seven profiles, the release theorems and the composed theorems.
-  Their statements name the decoder, the numbers of samples and the layouts of chains, and
-  each would change.
+* The key games, their two inputs and the closed form of their distance are proved for any
+  codes of the decoder (`RustDecoder.codedDecoder`; `upperDecoder` is the case `upperCnt`,
+  `upperDec`), so the zero-knowledge statement at a key does not depend on the decoder
+  ([KeyOpeningRomPlain](../KeyOpeningRomPlain.lean),
+  `key_rom_successOnlyAt_chk_finite_security`). One profile is stated at `upperDecoder`: the
+  key switch authorization, with the message before the search
+  (`keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
+  [KeyRomFirstUpper](../KeyRomFirstUpper.lean)), within `1 / 2 ^ 152`, the number of the
+  pinned statement, for a step list of `603` samples where the pinned one has `614`.
+* Every other endpoint is stated at `rustDecoder` only: the other six profiles, the release
+  theorems and the composed theorems. Their statements name the decoder, the numbers of
+  samples and the layouts of chains, and each would change.
 * The layouts of chains built from the sites of the Rust (`rustWorkChains`,
   `recoveryWorkChains`) have a sample of 64 bytes at a round of the gate.
   `Recovery.labelSitesUpper` is the table of sites with one sample of 16 bytes there, and
-  `labelSitesUpper_samples` counts its blocks. No layout is built from it, and no statement
-  about the sites (their sizes, their searches, the blocks of their streams) is restated.
-* The endpoint with the Pallas side modelled is stated with the message at the `coin` step.
-  The order with the message before the search is proved for the table model only.
+  `StepSites.ofProfileUpper` the sites of a profile by it. The layout of the key switch is
+  built from it (`keySwitchKeyUpperSites`, with its sizes `keySwitchKeyUpperSites_sized`); no
+  statement about the sites of another profile is restated.
+* The endpoint of the Recovery key with the Pallas side modelled is stated with the message at
+  the `coin` step.
 * In the two endpoints of the table model, `TableFacts` is a hypothesis at the laws of
   `upperDecoder`. No lemma derives it from `TableFacts` at the laws of `rustDecoder`.
 * Completeness. Of the statements on the probability that an attempt fails, only the bound on

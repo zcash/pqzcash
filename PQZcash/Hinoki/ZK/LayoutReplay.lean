@@ -4,6 +4,7 @@ public import PQZcash.Hinoki.ZK.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.Spec.Prover.TranscriptReplay
 
 @[expose] public section
@@ -26,22 +27,28 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   and the sites of a profile: the layout that the endpoints of the keys name. `Instance.layout`
   is that term (`ksPinned_layout`, `js2Pinned_layout`). With `first` it is
   `WorkChainLayout.atFirst` of it, the layout of the order of the Rust (`WorkChainsFirst.lean`).
-  No key endpoint is stated at that layout: the endpoints in the order of the Rust are those
-  of the table model, so the instances `first` and `first-upper` are layouts that no pinned
-  theorem about a key names.
 * The sites are `Recovery.labelSites`, so that `Instance.stepSites` is `StepSites.ofProfile`
   (`stepSites_labelSites`), or `Recovery.labelSitesUpper`, the table with the round challenge
-  of the Pallas gate read from 16 bytes (`RustDecoderUpper.lean`). No theorem is stated for a
-  layout of the second table; the shape is that of `keyWorkChains` at it.
+  of the Pallas gate read from 16 bytes (`RustDecoderUpper.lean`).
+* **Two instances are layouts of endpoints at a key.** `pinned` is the layout of the pinned
+  endpoints of the two keys. `first-upper` of the key switch is `Recovery.keyFirstChains` at
+  the sites `keySwitchKeyUpperSites` (`ksFirstUpper_layout`), the layout of
+  `keySwitchKey_firstUpper_profile_rom_chk_finite_security` (`KeyRomFirstUpper.lean`) at the
+  framers `oneString`, which are short (`oneString_short`). No endpoint at a profile is stated
+  at the other instances: `first` and `upper` of either key, and `first-upper` of
+  IronwoodJoinSplit with two inputs. The statements of `KeyOpeningRomPlain.lean` for any codes,
+  any valid layout and any due rounds cover their layouts, but no theorem fixes their sites and
+  sizes.
 * The steps of a stage are the second component of `trace`, which is `crunH` (`trace_fst`): the
   fold of `cstepH`, with the number of the step of the schedule kept for each entry. So the
   entries of the first two stages are `WorkChainLayout.steps₁` and `steps₂`
   (`trace₁_entries`, `trace₂_entries`), and those of the third are `steps₃`, a definition of
   this file written as the two of the library are.
 * The first opening adds `plainOpeningEntries` of an opening of one column, one field element
-  and one sibling, as in `WorkChainLayout.plainRules`, or `openingEntries` of one with a salt,
-  as in `WorkChainLayout.rules`. Each of its entries has the mode `many`: the model has one
-  for every element of the opening.
+  and one sibling, as in `WorkChainLayout.plainRules`, the rules of the key games. An instance
+  with `plain := false` has `openingEntries` of one with a salt, as in `WorkChainLayout.rules`;
+  `ks` and `js2` do not use it. Each of its entries has the mode `many`: the model has one for
+  every element of the opening.
 
 ## The tape and the parameters
 
@@ -481,6 +488,13 @@ def plainNotes (what : String) (sites : List Site) : List String :=
 `WorkChainLayout.atFirst` at which the shape of the order of the Rust is evaluated. -/
 def oneString : Framer := fun _ a _ => [a]
 
+/-- The framer `oneString` is short: it absorbs the message, which is short. -/
+theorem oneString_short : oneString.Short := by
+  intro left a coins ha x hx
+  have hx' : x ∈ [a] := hx
+  rw [List.mem_singleton.mp hx']
+  exact ha
+
 /-- A layout to evaluate: a geometry, the caps of the loops of the positions, a profile, a
 table of sites with the count of its decoder, the bits of the searches of the opening, whether
 the framers are those of the order of the Rust, and whether the first opening has no salts. -/
@@ -572,7 +586,8 @@ theorem stepSites_labelSites (G : Geometry) (K₀ K₁ : ℕ) (p : Profile) (cnt
 /-- The key switch authorization, at the layout of its pinned endpoints: the geometry
 `Geometry.keySwitch`, the caps `128`, the profile `Profile.keySwitchKey`, the table
 `labelSites` and the bits `keySwitchBits`. `first` and `upper` choose the order of the Rust and
-the table `labelSitesUpper`. -/
+the table `labelSitesUpper`. The first opening has no salts at every choice, as in the key
+games (`WorkChainLayout.plainRules`). -/
 def ks (first upper : Bool) : Instance where
   G := Geometry.keySwitch
   K₀ := 128
@@ -582,7 +597,7 @@ def ks (first upper : Bool) : Instance where
   cnt := if upper then upperCnt else rustCnt
   bb := keySwitchBits
   first := first
-  plain := !first
+  plain := true
 
 /-- IronwoodJoinSplit with two inputs, at the layout of its pinned endpoints: the geometry
 `Geometry.joinSplit2`, the caps `64`, the profile `Profile.joinSplit2`, the table `labelSites`
@@ -596,7 +611,7 @@ def js2 (first upper : Bool) : Instance where
   cnt := if upper then upperCnt else rustCnt
   bb := joinSplit2Bits
   first := first
-  plain := !first
+  plain := true
 
 /-- **The pinned instance of the key switch is the layout of its endpoints**:
 `keyWorkChains` at `Geometry.keySwitch`, the caps `128`, the sites `keySwitchKeySites` and the
@@ -618,13 +633,26 @@ theorem js2Pinned_layout :
   simp only [Instance.layout, Instance.base, Instance.stepSites, js2, joinSplit2Sites,
     StepSites.ofProfile, chainSites, Bool.false_eq_true, ↓reduceIte]
 
+/-- **The instance `first-upper` of the key switch is the layout of its endpoint in the order
+of the Rust**: `Recovery.keyFirstChains` at `Geometry.keySwitch`, the caps `128`, the sites
+`keySwitchKeyUpperSites` and the bits `keySwitchBits`, at the parameters of the module
+docstring and the framers `oneString`. This is the layout of the games of
+`keySwitchKey_firstUpper_profile_rom_chk_finite_security` at these headers and framers, with
+no header sample. It says nothing of a capture. -/
+theorem ksFirstUpper_layout :
+    (ks true true).layout =
+      keyFirstChains Geometry.keySwitch 128 128 keySwitchKeyUpperSites 128 keySwitchBits 0 [[]]
+        [[]] (fun _ _ _ => [[]]) (fun _ _ => [[]]) (fun _ _ => [[]]) oneString oneString
+        oneString := by
+  simp only [Instance.layout, Instance.base, Instance.stepSites, ks, keySwitchKeyUpperSites,
+    StepSites.ofProfileUpper, keyFirstChains, ↓reduceIte]
+
 /-- **The shape file of a circuit at an instance of the model.** The circuit is `ks` or `js2`.
 The instance is `pinned` (the layout of the pinned endpoints: the message absorbed at the
-`coin` step, the table `labelSites`, the first opening without salts), `first` (the order of
-the Rust), `upper` (the table `labelSitesUpper`) or `first-upper` (both). The instances in the
-order of the Rust have the first opening with its salts, as `WorkChainLayout.rules` of the
-endpoints of that order. It fails on another name, and if a schedule is not complete on its
-tape. -/
+`coin` step, the table `labelSites`), `first` (the order of the Rust), `upper` (the table
+`labelSitesUpper`) or `first-upper` (both). Every instance has the first opening without
+salts, as the key games have it. It fails on another name, and if a schedule is not complete
+on its tape. -/
 def shape (circuit name : String) : Except String String := do
   let (first, upper) ← match name with
     | "pinned" => pure (false, false)

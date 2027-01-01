@@ -62,9 +62,10 @@ transcript of the model and that of the Rust: the layout that the endpoints name
 to a list of kinds and lengths and aligned with the events of captured proofs of KS and JS2.
 It says which of the listed differences the captures show, which one was not on the list and
 is now removed, and what a comparison of lengths cannot see. The first root and the context
-are the only strings matched by their bytes. Of the four layouts that are evaluated only one
-is the layout of a key endpoint; the other three, among them the one in the order of the Rust,
-are named by no key endpoint yet.
+are the only strings matched by their bytes. Of the four layouts that are evaluated two are
+layouts of an endpoint at a key: the pinned one, and for the key switch the one in the order
+of the Rust with the short round challenge. The others are named by no endpoint at a profile
+yet.
 
 ## How to read the earlier work
 

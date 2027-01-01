@@ -227,6 +227,7 @@ public import PQZcash.Hinoki.ZK.RustDecoderUpper
 public import PQZcash.Hinoki.ZK.LayoutReplay
 public import PQZcash.Hinoki.TraceRefinement.Check.Layout
 public import PQZcash.Hinoki.ZK.RecoveryRomUpper
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -4891,8 +4892,9 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seed
 -- `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at the
 -- rounds `firstAt`, in any valid layout (the order of the Rust in a layout `L.atFirst f₁ f₂ f₃`),
 -- with the same bound and the same hypotheses; `…_atFirst_work_run_…` is the statement at that
--- layout. The corollaries for the Pallas side, the decoder of the Rust, the profiles and the
--- composed statements are not restated in this order.
+-- layout. Above it, the key layer and the profile of the key switch are in this order (the
+-- block "The key layer for any codes, layout and due rounds", below); the other profiles, the
+-- release and the composed statements are not restated in it.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
 assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
@@ -7608,6 +7610,114 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.Agrees.positionedOutputs
 assert_axioms PQZcash.Ledger.IronwoodBalance.balanceSubsetOrBreak
 assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
 
+/-! ## The key layer for any codes, layout and due rounds, and the key switch in the order of
+the Rust (`Hinoki/ZK/KeyOpeningRomPlain.lean`, `Hinoki/ZK/KeyRomFirstUpper.lean`) -/
+
+-- The decoder for any codes (`RustDecoder.lean`, `RustDecoderUpper.lean`, `ShadowUnread.lean`,
+-- `ShadowFreeRust.lean`, `RecoveryRomRust.lean`). `codedDecoder cnt dec` is `rustDecoder` with
+-- the numbers of samples and the reading of a coin as parameters; `rustDecoder` and
+-- `upperDecoder` are its cases BY DEFINITION (`rustDecoder_eq_coded`, `upperDecoder_eq_coded`).
+-- The lemmas below are those of `rustDecoder` proved for any codes; the pinned ones are now
+-- proved as their cases, with their statements unchanged.
+assert_computable PQZcash.Hinoki.ZK.RustDecoder.codedDecoder +choice
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustDecoder_eq_coded
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_eq_coded
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedFrame_coins
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedCode_reads
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedCode_squeezePos
+assert_axioms PQZcash.Hinoki.ZK.Recovery.codedDecoder_hall
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedDecoder_decH_congr
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedDecoder_dec_congr
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.codedFrame_coins_eq_of
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.zeroBad_congr_coded
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.sameRead_of_relFrom_coded
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.sameReads_of_relFrom_coded
+assert_axioms PQZcash.Hinoki.ZK.Recovery.sq_loopParts_coded_chk
+-- The shadow-free and plain-column lemmas for any rounds at which the prover sends
+-- (`ShadowFreeWork.lean`, `PlainColumnWork.lean`): the `At` forms of the pinned lemmas, which
+-- are their cases at the gates.
+assert_axioms PQZcash.Hinoki.ZK.unstopped_coinsOfAt
+assert_axioms PQZcash.Hinoki.ZK.end_coinsOfAt
+assert_axioms PQZcash.Hinoki.ZK.weaveRulesAt_reach₁
+assert_axioms PQZcash.Hinoki.ZK.weaveRulesAt_reach₂
+assert_axioms PQZcash.Hinoki.ZK.weaveRulesAt_stop₃
+assert_axioms PQZcash.Hinoki.ZK.weaveRulesAt_end₃
+assert_axioms PQZcash.Hinoki.ZK.sameRuns_weaveProverAt₃
+assert_axioms PQZcash.Hinoki.ZK.workGoodAt_stageOk₃
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverAt₃_sameRuns_coded_chk
+assert_axioms PQZcash.Hinoki.ZK.openViewOf_weaveRulesAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_forget_view
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverAt₃_forget_rounds_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverAt₃_forget_view_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverAt₃_opened₁_chk
+-- The plain random-oracle theorem of Recovery and the key games for any codes, any valid
+-- layout and any due rounds (`RecoveryRomFirstWork.lean`, `RecoveryPlainRom.lean`,
+-- `PlainColumnKey.lean`, `KeyPlainRom.lean`, `PlainColumnKeys.lean`, `KeyOpeningRom.lean`,
+-- `KeyOpeningRomPlain.lean`). The games `keyPlainRealGameAtChk` / `keyPlainSimGameAtChk` are
+-- TRUSTED DEFINITIONS; the pinned games are their cases at `rustCnt`, `rustDec`,
+-- `keyWorkChains` and the gates (the five `…_eq_at` lemmas).
+-- `key_rom_successOnlyAt_chk_finite_security`: the closed form of the pinned key endpoint, with
+-- a bound `Tt` on the blocks of the stages of the layout as a hypothesis. NOT SHOWN: that the
+-- prover of the Rust is this prover at any codes, layout and rounds; completeness; soundness.
+assert_computable PQZcash.Hinoki.ZK.Recovery.workSimViewChkAt₃ +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workSimViewChkAt₃_gateAt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_coded_plain_rom_close_of_columnGuessAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyRawCoded
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyRaw_eq_coded
+assert_axioms PQZcash.Hinoki.ZK.Recovery.length_keyChallenges_coded
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyChallenges_grpAt_coded
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuessAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainRealGameAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSimGameAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyPlainLeafLawAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.KeyPlainColumnGuessAtChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainBoundAt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plain_rom_close_of_columnGuessAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainRealGameChk_eq_at
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainSimGameChk_eq_at
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainLeafLawChk_eq_at
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainColumnGuessChk_eq_at
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyPlainBound_eq_at
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainLeafLawAt_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainColumnGuessAt_holds_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_blocks_le_of_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_security
+-- The key switch with the message before the search and the round challenge of the Pallas gate
+-- read from 16 bytes (`KeyRomFirstUpper.lean`): the instances at `upperCnt`, `upperDec`, the
+-- layout `keyFirstChains` (`keyWorkChains` under `atFirst`) and the rounds `firstAt`.
+-- `keySwitchKey_firstUpper_profile_rom_chk_finite_security`: at the measured profile of the key
+-- switch authorization the two games are within `1 / 2 ^ 152`, the number of
+-- `keySwitchKey_profile_rom_chk_finite_security`, for a step list of `603` samples
+-- (`R₀.nh + 603 ≤ 2 ^ 16`) and any short framers. The games are TRUSTED DEFINITIONS; the sites
+-- `keySwitchKeyUpperSites` are a table of the model, compared with captures by kinds and
+-- lengths only (`LayoutReplay.ksFirstUpper_layout`, `notes/layout-replay.md`).
+-- NOT SHOWN: that the prover of the Rust is this prover (the other listed differences of the
+-- transcript stay, and the headers and framers are parameters); `MatchesPublication`;
+-- completeness in this order (the stage-end bounds are for the gates); soundness; the other six
+-- profiles, the release and the composed statements in this order. The facts on the compiled
+-- circuit are hypotheses, as in the pinned statement.
+assert_computable PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper
+assert_axioms PQZcash.Hinoki.ZK.Recovery.flatMap_labelSitesUpper_samples
+assert_axioms PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper_samples
+assert_computable PQZcash.Hinoki.ZK.Recovery.keyFirstChains
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstChains_valid
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyFirstUpperSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpper_rom_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperPallasRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchFirstUpperPallasSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyUpperSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyUpperSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperProfileRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyFirstUpperProfileSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.oneString_short
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksFirstUpper_layout
+
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
 
@@ -7619,7 +7729,9 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
 -- `trace₂_entries`, `trace₃_entries`), and the tokens of a chain are those of what `q₁` and
 -- `q₃E` hash (`chainItems_tok`, `lastItems_tok`). The list of the five chains, the blocks that
 -- each is given and the steps from which a loop is optional are the file's own, with no lemma.
--- NO KEY ENDPOINT IS STATED AT THE LAYOUT IN THE ORDER OF THE RUST OR AT `labelSitesUpper`.
+-- ONE ENDPOINT AT A PROFILE IS STATED AT THE LAYOUT IN THE ORDER OF THE RUST AND AT
+-- `labelSitesUpper`: the key switch authorization (`ksFirstUpper_layout`,
+-- `keySwitchKey_firstUpper_profile_rom_chk_finite_security`). None is at the other shapes.
 -- `Layout.report` aligns such a shape with the events of a captured run and counts where they
 -- agree and differ; `hinoki-check layout` prints it.
 -- THE REPORT IS A MEASUREMENT OF KINDS AND LENGTHS ON THE CAPTURES IT IS RUN ON. It reads the

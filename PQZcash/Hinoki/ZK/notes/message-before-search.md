@@ -72,7 +72,15 @@ forms named `…_first_…` are stated for any valid layout `L` in place of `L.a
 They have exactly the hypotheses of the instance at the gates, but their transcript need not
 absorb the message where it is sent, so they are not statements in the order of the Rust.
 
-The order is moved up to that endpoint of the table model and no further.
+Above the table model, the key layer is proved for any due rounds and any valid layout: the
+plain random-oracle theorem of Recovery, the key games with their two inputs, and the closed
+form of their distance (`Recovery.key_rom_successOnlyAt_chk_finite_security`,
+[KeyOpeningRomPlain](../KeyOpeningRomPlain.lean)). One profile is stated in the order of the
+Rust: the key switch authorization, at `firstAt` and the layout `keyFirstChains`, with the
+short round challenge of the Pallas gate
+(`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
+[KeyRomFirstUpper](../KeyRomFirstUpper.lean)). Its number is that of the pinned statement,
+`1 / 2 ^ 152`. The order is moved no further.
 
 At `firstAt` the stage reads the stop rule of the game before the search, not at the gate of
 the `coin` step after it. The next section says why the model must do so. No statement says
@@ -84,12 +92,12 @@ endpoint uses it.
 
 ## What does not hold there
 
-* Every endpoint above the endpoint of the table model is stated at the gates only: the
-  Pallas endpoints, the key endpoints, the endpoints through the Rust decoder, the seven
-  profiles, the release theorems and the composed theorems. Moving one is a change of its
-  statement (the prover, the stop rules, the public test, the simulator and the layout each
-  take the `At` form) and a replay of its proof with the general lemma. It is done for none
-  of them.
+* Apart from the profile of the key switch authorization, every endpoint above the key layer
+  is stated at the gates only: the other six profiles, the Pallas endpoints of their keys, the
+  release theorems and the composed theorems. Moving one is a new statement at the `At` forms
+  of the key games, with its own sites and sizes, proved from the general theorem. The salted
+  games of `KeyOpeningRom.lean` and the endpoints of the Recovery key of `2 ^ 15` words are at
+  the gates too.
 * Completeness. The bounds on the probability that a stage with searches ends in order
   ([SearchTapeComplete](../SearchTapeComplete.lean)) are proved at the gates only. The
   theorems in the order of the Rust are success-only. One lemma shows that the public test of
@@ -123,16 +131,16 @@ such as `stepAt`, where a stage can be inside a step with its message sent.
 ## `Matches` is still unproved, and still false
 
 `MatchesPublication` is proved for no prover. The order of message and search is one
-difference between the model and the Rust transcript, and it is removed only up to the
-endpoint of the table model. The statement stays false for the model until that order reaches
-the profiles and these other differences are removed too:
+difference between the model and the Rust transcript, and it is removed at the profile of the
+key switch authorization alone. The statement stays false for the model, at that profile too,
+until these other differences are removed:
 
 * **Pallas round challenges.** The Rust derives a round challenge of the Pallas gate from a
   sample of 16 bytes, and the model of the pinned endpoints from one of 64 bytes. A second
-  decoder has the reading of the Rust. Three endpoints are stated at it: the table model in
-  both orders of message and search, and the Recovery key with the Pallas side modelled. The
-  Pallas endpoints of the other keys, the key endpoints, the seven profiles, the release
-  theorems and the composed theorems are stated with 64 bytes. The
+  decoder has the reading of the Rust. Four endpoints are stated at it: the table model in
+  both orders of message and search, the Recovery key with the Pallas side modelled, and the
+  profile of the key switch authorization in the order of the Rust. The other six profiles,
+  the release theorems and the composed theorems are stated with 64 bytes. The
   [note on the round challenge](gate-round-challenge.md) has the details. Measured on two
   captures: 11 samples for KS and 15 for JS2.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction

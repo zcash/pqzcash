@@ -9,9 +9,10 @@ leaves free and are not compared: 39 % for KS and 43 % for JS2 at `first-upper`,
 
 The [note on the message before the search](message-before-search.md) lists the differences
 between the transcript of the model and that of the Rust. That list was made by reading the
-two sources. This note measures it: the layout of the key endpoints, and three
-variants of it that no key endpoint names yet, are evaluated, and the result is aligned with
-the events that the recorder of the Rust writes for a proof.
+two sources. This note measures it: the layout of the pinned key endpoints, and three
+variants of it, are evaluated, and the result is aligned with the events that the recorder of
+the Rust writes for a proof. One of the variants, `first-upper` of the key switch, is the
+layout of an endpoint at that key.
 
 ## What is compared
 
@@ -30,14 +31,20 @@ place. Its contents come from these definitions of the library:
   layout (`trace_fst`, `trace₁_entries`, `trace₂_entries`, `trace₃_entries`), so the order of
   framer, search and sample within a step is the one of `cstepH`;
 * the headers `pre` and `post` of the layout, and the entries of the first opening
-  (`plainOpeningEntries` or `openingEntries`, as in the rules of the layout).
+  (`plainOpeningEntries`, without salts, as in `WorkChainLayout.plainRules` of the key games).
 
 The four instances are `pinned` (the framers `Framer.atCoin` and the sites `labelSites`),
 `first` (the layout under `WorkChainLayout.atFirst`, the order of the Rust), `upper` (the
 sites `labelSitesUpper`, with the round challenge of the Pallas gate read from 16 bytes) and
-`first-upper` (both). **Only `pinned` is the layout of a theorem about a key.** No key
-endpoint is stated at `first`, at `upper` or at `first-upper`: the endpoints in the order of
-the Rust and at the second decoder are those of the table model and one of the Recovery key.
+`first-upper` (both). **Two of them are layouts of endpoints at a key: `pinned`, for both
+circuits, and `first-upper` of KS.** The second is `Recovery.keyFirstChains` at the sites
+`keySwitchKeyUpperSites` (`ksFirstUpper_layout`), the layout of
+`keySwitchKey_firstUpper_profile_rom_chk_finite_security`
+([KeyRomFirstUpper](../KeyRomFirstUpper.lean)): zero knowledge at the profile of the key
+switch with the message before the search and the short round challenge, within
+`1 / 2 ^ 152`. No endpoint at a profile is stated at `first` or `upper` of either circuit, or
+at `first-upper` of JS2. Every instance has the first opening without salts, as the key games
+have it.
 
 Three parts of a shape are the replay's own and not terms of the library: the list of the
 five chains and their order, the blocks of the tape that each chain of the first stage is
@@ -132,8 +139,8 @@ for JS2. Event numbers count every frame of `run/events` from zero.
 | Circuit proof (254 and 389) | 66 run only, 11 lengths; first at event 41 | no difference | 164 run only, 15 lengths; first at 46 | no difference |
 | Reduction (1133 and 1348) | 533 run only; first at 276 | 23 run only, all at 276 to 299 | 637 run only; first at 412 | 25 run only, all at 412 to 437 |
 | Ring switch (329 and 357) | 82 run only; first at 1425 | 1 run only: the last event, 1725 | 94 run only; first at 1779 | 1 run only: the last event, 2103 |
-| Opening (250 and 200) | 18 run only, 2 tokens of the model alone; first at 1756 | 3 tokens of the model alone, at 1861 | 18 run only, 2 of the model alone; first at 2134 | 3 of the model alone, at 2216 |
-| All five | 699 run only, 11 lengths, 2 model only, in 342 stretches | 24 run only, 3 model only, in 4 stretches | 913 run only, 15 lengths, 2 model only, in 405 stretches | 26 run only, 3 model only, in 4 stretches |
+| Opening (250 and 200) | 18 run only, 2 tokens of the model alone; first at 1756 | 2 tokens of the model alone, at 1861 | 18 run only, 2 of the model alone; first at 2134 | 2 of the model alone, at 2216 |
+| All five | 699 run only, 11 lengths, 2 model only, in 342 stretches | 24 run only, 2 model only, in 4 stretches | 913 run only, 15 lengths, 2 model only, in 405 stretches | 26 run only, 2 model only, in 4 stretches |
 
 "Run only" is an event that no token of the model is matched to; "lengths" is a sample
 matched to a sample of another length.
@@ -195,14 +202,15 @@ What the matched tokens show:
 | Pallas round challenges | `pinned`, `first` | 11 samples: model 64 bytes, run 16; events 47 to 97 | 15 samples; events 55 to 167 |
 | Prime sampling | all four | the run has 26 samples of 8 bytes at events 272 to 299, and an absorbed string of 8 bytes after three of them; the model has 3 samples | 28 samples at events 408 to 437 |
 | Context sample | all four | a sample of 32 bytes ends the ring-switch chain, event 1725; the model has none | event 2103 |
-| Framing of the first opening | all four | the run absorbs two strings, of 13824 and 11424 bytes, events 1861 and 1862; the model has a string of 16 bytes and one or two of 32 for each element | 8192 and 12416 bytes, events 2216 and 2217 |
+| Framing of the first opening | all four | the run absorbs two strings, of 13824 and 11424 bytes, events 1861 and 1862; the model has a string of 16 bytes and one of 32 for each element | 8192 and 12416 bytes, events 2216 and 2217 |
 
 The five are on the list of the note. The counts of the first row are the events of
 the run alone at `pinned`, less those of prime sampling, the context sample and the two
-strings of the first opening. The instance `upper` removes the second row and nothing else.
-The instance `first` removes the first row; it also has the first opening with salts, as the
-table-model endpoints in that order have it, so its shape has three repeated tokens there
-where `pinned` has two, and the tokens of the model alone go from 2 to 3.
+strings of the first opening. The instance `upper` removes the second row and nothing else, and the instance `first`
+removes the first row and nothing else. In an earlier measurement the instances in the order
+of the Rust had the first opening with salts, as the table-model endpoints in that order have
+it, and a third token of the model alone there; the key endpoint in that order is on the game
+without salts at level 0, and the shapes now have the two tokens of `pinned`.
 
 **The labels were a difference that was not on the list, and it is removed.** At the first
 measurement the model's `Context.label` ([Blake2s](../Blake2s.lean)) had
@@ -285,7 +293,7 @@ should.
   the capture because of its two strings, and is not reported for a run that frames the
   opening as the model does.
 * *The root removed.* The root of the circuit chain, event 23, is deleted. At `first-upper`
-  the report then has a fourth token of the model alone, the first root by value, in the
+  the report then has a third token of the model alone, the first root by value, in the
   circuit chain. Before tokens were matched by value this test gave no difference.
 
 ### A second pair of captures

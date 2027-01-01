@@ -463,14 +463,19 @@ exhaustion bounds in the table above are at these geometries.
   theorem exhibits a byte prover and grouping for which it holds, alone or jointly with the
   circuit record and `Satisfies x w`.
 * **The order of message and nonce search.** The library has the order of the Rust up to the
-  endpoint of the table model, and no further. The proofs of work are proved for any rounds
+  key layer, and at one profile: the key games and the closed form of their distance are
+  proved for any due rounds and any valid layout
+  (`Recovery.key_rom_successOnlyAt_chk_finite_security`), and the profile of the key switch
+  authorization is stated in that order with the short round challenge
+  (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`, `1 / 2 ^ 152`, the
+  number of the pinned statement). The proofs of work are proved for any rounds
   at which the prover sends its message (`due`) and any strings that the transcript absorbs
-  at the first round of a step (a framer). Every endpoint above is the instance at the gates,
-  where the message follows the search. In the order of the Rust (`firstAt`, `L.atFirst`) the
+  at the first round of a step (a framer). Every other endpoint above is the instance at the
+  gates, where the message follows the search. In the order of the Rust (`firstAt`, `L.atFirst`) the
   library has the interactive statement with searches, its Fiat–Shamir bound and the endpoint
   of the table model (`Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security`),
-  all success-only. The Pallas, key, Rust-decoder, profile, release and composed endpoints
-  and the completeness bounds are not restated in that order, so this difference too still
+  all success-only. The other six profiles, the release and composed endpoints and the
+  completeness bounds are not restated in that order, so this difference too still
   separates them from the Rust. [Note](notes/message-before-search.md)
 * **The round challenge of the Pallas gate.** The library has the reading of the Rust up to
   the endpoint of the table model and the Pallas endpoint of the Recovery key, and no further.
@@ -483,14 +488,17 @@ exhaustion bounds in the table above are at these geometries.
   Pallas endpoint of the Recovery key, with the bound of the pinned statement at one block
   fewer for each gate round. No hiding bound and no bound on the stops of the step list uses
   the number of values of the challenge; the library has no soundness statement for the gate.
-  The endpoints of the other keys, the profiles, the layouts built from the sites of the
-  Rust, the release and the composed theorems are not restated.
+  The key layer is proved for any codes of the decoder, and the profile of the key switch
+  authorization is stated at the second decoder, with `603` samples of the step list for
+  `614`. The other six profiles, the layouts built from the sites of the Rust, the release
+  and the composed theorems are not restated.
   [Note](notes/gate-round-challenge.md)
 * **The differences from the Rust transcript are measured, not only read.** The layout of the
   key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of captured
   proofs of KS and JS2 (`hinoki-check layout`, a report that accepts and rejects nothing). The
   comparison is of kinds and lengths, and of bytes for the first root and the context. In the
-  order of the Rust and with the second decoder, a layout that no key endpoint names yet,
+  order of the Rust and with the second decoder, which for KS is the layout of its endpoint
+  in that order (`ksFirstUpper_layout`) and for JS2 a layout that no endpoint names yet,
   every fixed string and sample of the model outside the first opening is matched in order by
   an event of the run of the same kind and length: 1185 events for KS and 1290 for JS2. A
   further 763 and 984 events are strings in places that the theorems leave free (headers and

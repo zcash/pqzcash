@@ -44,7 +44,8 @@ The first two are endpoints of the table model, where `TableFacts` is a hypothes
 laws of this decoder; the third has the Pallas side modelled at the Recovery key, in the order
 with the message at the `coin` step. The corollaries for the other keys, the profiles, the
 layouts of chains built from the sites of the Rust and the composed statements are stated for
-`rustDecoder` and are not restated here. The prover is the designed one with
+`rustDecoder` and are not restated here; `KeyRomFirstUpper.lean` states the profile of the
+key switch at this decoder. The prover is the designed one with
 the placement S, not the prover of the Rust: `MatchesPublication` is not proved, and is false
 for the model until the other differences that `notes/message-before-search.md` lists are
 removed. The view is success-only, and nothing is said about soundness.
