@@ -9,7 +9,8 @@ public import PQZcash.Hinoki.ZK.NovelCoins
 # The zero suffix: coverage on the message extended by zeros
 
 Under the zero-suffix layout the Rust's message has `2 ^ n` words, of which the first
-`128 * finalWords` are occupied and the rest are zero (`KeyOpening.lean`). The openings of
+`16 * 2 ^ lanes₁ * finalWords` are occupied and the rest are zero (`KeyOpening.lean`): blocks of
+128 words at 8 lanes of level 1 and of 256 at 16 lanes. The openings of
 `KeyOpening.lean` model the occupied prefix only. This file relates the words of the model to
 the words of the message through the extension by zeros `extendWords`, and shows what the prefix
 model needs from the zero suffix (`notes/s-trailing-zero.md`, section 2.5).
@@ -108,8 +109,9 @@ def extendFinal {m f : ℕ} : (Fin m → B) →ₗ[B] (Fin f → B) where
     split_ifs <;> simp
 
 /-- The words of the message of a key whose model is `G`: the tables of `G` on the lane bits of
-both levels, of final vectors of `f` entries. With `f = 2 ^ (n - 7)` these are the `2 ^ n` words
-of the Rust's message, of which the words of `G` are the prefix. -/
+both levels, of final vectors of `f` entries. With `f = 2 ^ (n - 4 - lanes₁)`, which is
+`2 ^ (n - 7)` at 8 lanes of level 1 and `2 ^ (n - 8)` at 16, these are the `2 ^ n` words of the
+Rust's message, of which the words of `G` are the prefix. -/
 abbrev MsgWords (B : Type*) (G : Geometry) (f : ℕ) := Tab G.lanes₀ (Tab G.lanes₁ (Fin f → B))
 
 /-- The extension by zeros from the words of `G` to those of the message with `f` final words:

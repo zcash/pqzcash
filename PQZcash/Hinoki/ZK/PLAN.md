@@ -114,10 +114,10 @@ premise proved for no release. These are statements about the model, not about a
 of the Rust prover.
 
 JS2, JS5, OrchardRecovery, SaplingRecovery, the Orchard key switch and the key switch validity
-have block-pad blocks from block 88 on, and the argument does not apply. *Measured*: on the real prover at common
-`a71b2fe4`, exact coverage was never observed to fail at JS2 or KS, and the known failing
-patterns of the conservative test are redundancies among sent values, not leaks. *Paper, not
-Lean*: at JS2 coverage reduces to a conjecture on the first 88 final words.
+have block-pad blocks from block 88 on, and the argument does not apply. *Measured*: on the
+real prover at common `a71b2fe4`, exact coverage was never observed to fail at JS2 or KS, and
+the known failing patterns of the conservative test are redundancies among sent values, not
+leaks. *Paper, not Lean*: at JS2 coverage reduces to a conjecture on the first 88 final words.
 [Note](notes/exact-coverage.md)
 
 ### From the model proof to published bytes
@@ -223,9 +223,9 @@ The row of the key switch validity has the same chain in its own directory:
 [opening](KeySwitchValidity/Opening.lean) · [profile](KeySwitchValidity/Profile.lean) ·
 [profile statements](KeySwitchValidity/ProfileRom.lean) ·
 [ProfileOrder](KeySwitchValidity/ProfileOrder.lean). Its geometry, placement and room
-conditions are with those of the other keys with 16 lanes, [below](#openings-with-16-lanes-at-level-1).
-The same variants are not stated, and neither are the sharper retry estimates under
-`CoinFreeIndepPruned`.
+conditions are with those of the other keys with 16 lanes,
+[below](#openings-with-16-lanes-at-level-1). The same variants are not stated, and neither are
+the sharper retry estimates under `CoinFreeIndepPruned`.
 
 For one key, read `joinSplit2_profile_rom_finite_security` alongside
 `joinSplit2_profile_exhaustion_prob_le`. The latter accounts for the public
@@ -340,8 +340,9 @@ exhaustion bounds in the table above are at these geometries.
   `ExactCoverageRare` with small pₛ + η would make it small. Agreement remains a premise.
 * **Five profiles without a capture.** OrchardRecovery, SaplingRecovery, IronwoodJoinSplit
   5×5, the Orchard key switch and the key switch validity rest on the key probe. The first
-  three have no release or composed theorem of their own. The two key switch keys have the
-  release theorem of the model games, with agreement as a premise, and no composed theorem.
+  three have no release or composed theorem of their own. The Orchard key switch and the key
+  switch validity have the release theorem of the model games, with agreement as a premise,
+  and no composed theorem.
   The profile of each was measured on one build and its searches on one honest proof; the
   order of its step sites was compared with that proof for the searches only, by a script.
   The trace checker was never run at blocks of 256 words.

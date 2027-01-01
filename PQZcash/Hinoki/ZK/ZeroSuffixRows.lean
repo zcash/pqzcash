@@ -12,11 +12,13 @@ public import PQZcash.Hinoki.ZK.ZeroSuffix
 # The disclosures of the message, read on the words extended by zeros
 
 Under the zero-suffix layout the Rust's message has `2 ^ n` words: the occupied prefix of
-`128 * finalWords` words, then zeros (`KeyOpening.lean`). The geometry of the whole message,
-`G.withFinal f` with `f = 2 ^ (n - 7)`, has the lanes, DEEP counts and queries of the prefix model
-`G` and `f` final words. This file shows that what an opening of the whole message discloses,
-read on the words of the model extended by zeros (`extendMsg`, which is `extendWords`), is what
-the model discloses, with `f - finalWords` final rows more that are zero.
+`16 * 2 ^ lanes₁ * finalWords` words, then zeros (`KeyOpening.lean`). The geometry of the whole
+message, `G.withFinal f` with `f = 2 ^ (n - 4 - lanes₁)`, has the lanes, DEEP counts and queries
+of the prefix model `G` and `f` final words. At 8 lanes of level 1 the blocks have 128 words and
+`f = 2 ^ (n - 7)`; at 16 lanes they have 256 and `f = 2 ^ (n - 8)`. This file shows that what
+an opening of the whole message discloses, read on the words of the model extended by zeros
+(`extendMsg`, which is `extendWords`), is what the model discloses, with `f - finalWords` final
+rows more that are zero.
 
 ## The coins
 
@@ -58,8 +60,8 @@ namespace Disclosures
 open Level
 
 /-- The geometry of the whole message of `G` with `f` final words: the lanes, DEEP counts,
-queries and binding points of `G`, and `f` final words. With `f = 2 ^ (n - 7)` its words are the
-`2 ^ n` words of the Rust's message, `MsgWords B G f`. Reducible, so that the words of
+queries and binding points of `G`, and `f` final words. With `f = 2 ^ (n - 4 - lanes₁)` its
+words are the `2 ^ n` words of the Rust's message, `MsgWords B G f`. Reducible, so that the words of
 `G.withFinal f` are `MsgWords B G f` for rewriting. -/
 abbrev Geometry.withFinal (G : Geometry) (f : ℕ) : Geometry :=
   { G with finalWords := f }

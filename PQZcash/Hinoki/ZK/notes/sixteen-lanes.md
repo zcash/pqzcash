@@ -22,7 +22,7 @@ Lean paths are relative to `PQZcash/Hinoki/ZK/`. The Rust is `zakura-core/common
 | --- | --- | --- |
 | payment 2×2 | The room holds, 43 of 80, and a closed column has rank at least `8 − coinHits` modulo the view [LIBRARY]. No game in the library | **Not proved.** A sufficient test fails with probability at most `727 / 10^6` plus coin terms [LIBRARY] |
 | payment 5×5 | The same, 41 of 80 [LIBRARY] | **Not proved.** The same with `149 / 10^6` [LIBRARY] |
-| key switch validity | The same, 43 of 80 [LIBRARY]. The games with an unsalted first tree are within `1 / 2^149` in the random-oracle model, under the hypotheses of section 7 [LIBRARY] | **Not proved.** The same with `182 / 10^6` [LIBRARY]. One publication is within `183 / 10^6 + 2^-148` of the simulated game, a bound that pays for every run on which that test fails [LIBRARY] |
+| key switch validity | The same, 43 of 80 [LIBRARY]. The games with an unsalted first tree are within `1 / 2^149` in the random-oracle model, under the hypotheses of section 7 [LIBRARY] | **Not proved.** The same with `182 / 10^6` [LIBRARY]. In the model, with agreement on checked successes as a premise and under the hypotheses of section 7, one publication is within `183 / 10^6 + 2^-148` of the simulated game, a bound that pays for every run on which that test fails [LIBRARY] |
 
 **Strongest caveat.** Nothing here says that a production proof with 16 lanes at level 1 hides its
 witness without a check. The numbers 727, 149 and 182 per million bound how often a sufficient test
@@ -233,7 +233,8 @@ At these members `ExactCoverageRare` holds with no excepted pattern of positions
 
 **The key switch validity has it** (section 7), at the sizes the table below estimated. Every row
 but the last four was done there by following the pattern named in the row, with no new general
-theorem. What follows is what the two payments still lack.
+theorem. In the row of the one-attempt release that is the release only: the variants of
+`Check/` and the wider caps were not done. What follows is what the two payments still lack.
 
 At the payment 2×2 the generic bound in the random-oracle model elaborates with the inputs about the
 opening discharged [SCRATCH]. Its remaining hypotheses are `TableFacts`, reachable headers, the
@@ -263,7 +264,9 @@ raise. It is done (section 7).
 ## 7. The key switch validity, the seventh profile
 
 [`KeySwitchValidity/`](../KeySwitchValidity/Opening.lean) has one file for each file of
-`KeySwitchOrchard/`, the template of a profile with 8 lanes. **No step of the chain failed at 16
+`KeySwitchOrchard/`, the template of a profile with 8 lanes, except `Complete` and `LeafRank`:
+what those two state was already in `KeyOpeningWideRoom.lean` for this key (see `Opening.lean`).
+That is 15 files against 17. **No step of the chain failed at 16
 lanes, and none needed a new idea.** Every general theorem it uses takes any geometry, and the
 number of lanes enters only through the geometry literal, the room conditions of section 4 and the
 count of the searches.

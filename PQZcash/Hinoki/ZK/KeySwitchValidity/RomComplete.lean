@@ -25,7 +25,7 @@ that does not depend on the field coins
 upper bound, not the rate of the check, and the rate at this key was not measured. It is about
 four times the `43 / 10 ^ 6` of the Orchard key switch, which has the same queries: the tree of
 level 1 has half as many columns here, and a block of level 0 holds 16 positions, so 120 pairs
-of them in place of 28.
+of them in place of 28, in half as many blocks.
 
 These statements are completeness of the retry policy of the designed prover with the caps of
 the model. They are not hiding statements.

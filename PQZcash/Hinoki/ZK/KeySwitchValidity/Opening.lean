@@ -11,7 +11,8 @@ The key switch validity, the production key `KeySwitchValidityKey` of zakura-cor
 (`crates/orchard/src/circuit/halo2/pq_shielded/key_switch/validity.rs`), folds four variables at
 the second level, so both levels of its opening have 16 lanes and its blocks have 256 words. It
 is the first key of this kind with the chain of theorems of the keys with 8 lanes at level 1;
-this directory has that chain, one file for each file of `KeySwitchOrchard/`.
+this directory has that chain, one file for each file of `KeySwitchOrchard/` except `Complete`
+and `LeafRank`, whose statements for this key are in `KeyOpeningWideRoom.lean` (next paragraph).
 
 The statements that `KeySwitchOrchard/Opening.lean`, `Complete.lean` and `LeafRank.lean` have at
 the Orchard key switch were stated at this key, and at the two payments, before this directory
@@ -46,9 +47,10 @@ pruned check.
 | `2 ^ 19`, `2 ^ 17` | 30 | 57 | 503998 | 83, 74 | 51 of 80 | 73 of 88 |
 
 The tree of level 1 has `2 ^ 17` columns, half of the `2 ^ 18` of the Orchard key switch at the
-same `2 ^ 17` packed words, because a column of level 1 has 16 words here. That accounts for most
-of the difference between the bounds on the positions, `182 / 10 ^ 6` here and `43 / 10 ^ 6`
-there.
+same `2 ^ 17` packed words, because a column of level 1 has 16 words here. The bound on the
+positions is `182 / 10 ^ 6` here and `43 / 10 ^ 6` there, which has the same queries, for two
+reasons: the tree of level 1 has half as many columns, and a block of level 0 holds 16
+positions, so 120 pairs of them in place of 28, in half as many blocks.
 
 ## Where the numbers come from
 
