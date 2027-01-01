@@ -154,10 +154,13 @@ bounds again, 2601 / 10⁴ + 2⁻¹⁵¹ for the pruned check and 2 / 10³⁰ + 
 for the exact check, for the model games with the message absorbed before the
 nonce search and the round challenge of the Pallas gate read from 16 bytes.
 Their layout is the shape `first-upper` that the layout replay compares with
-captures. `Matches` is still a premise, and still false for a prover that
-follows the Rust transcript: prime sampling, the context sample, the framing
-of the first opening, the digest handed to the ring switch, Fp64 sampling and
-the absorbs that are not messages differ.
+captures. The replay compares kinds and lengths only, on four captures, and is
+no evidence for `Matches`. `Matches` is still a premise, and still false for a
+prover that follows the Rust transcript: prime sampling, the context sample,
+the framing of the first opening, the digest handed to the ring switch, Fp64
+sampling and the absorbs that are not messages differ. The framers and the
+headers of the model are parameters of these statements, and none that gives
+the strings of the Rust is written. The caps of the searches are the model's.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

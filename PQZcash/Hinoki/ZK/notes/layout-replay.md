@@ -259,12 +259,13 @@ table of its own with the earlier labels and is not compared with the Rust.
   is not compared. Nothing follows the second loop: a string after it is reported as an event
   of the run alone. An altered copy of the KS capture with a string of 5 bytes after the last
   sample has 25 events of the run alone at `first-upper`, where the capture has 24.
-* **Digest handed to the ring switch.** The run absorbs a string of 32 bytes in the head of
-  the ring-switch chain (event 1404 for KS, 1755 for JS2), after the strings that the
-  reduction chain also starts with. It falls in the place of the header `post`. A header of
-  the model is a function of the messages and the blocks of the game, and the digest of the
-  reduction chain is a value of the hash, so no header of the model is that string; the
-  comparison does not show this.
+* **Digest handed to the ring switch.** The run absorbs a string of 32 bytes in the head of the
+  ring-switch chain (event 1404 for KS, 1755 for JS2), after the strings that the reduction
+  chain also starts with. It falls in the place of the header after the root (`post₁` of the
+  layout, which the key games fill with their parameter `hdr`; it is not the `post` of the
+  observer). A header of the model is a function of the chain, the messages and the blocks of
+  the game, and the digest of the reduction chain is a value of the hash, so no header of the
+  model is that string; the comparison does not show this.
 * **Absorbs that are not messages of the prover.** They fall in places too. The report lists
   what each place took. For KS: 15 strings before the root of the circuit chain and 4
   between it and the first search; a string of 45 bytes and three of 32 before the search of

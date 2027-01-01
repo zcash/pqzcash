@@ -77,6 +77,11 @@ messages; the caps of the searches are of the model alone; `ZK/notes/message-bef
 The docstring of `keySwitchKey_firstUpper_publication_finite_security_of_satisfies` says what
 the measurement supports and what it does not. No pruned wrapper of the zero-knowledge term, no
 instance theorem that the hypotheses are jointly satisfiable and no uncapped form are stated.
+The other publication forms of the pinned chain are not restated in this order either: the forms
+for any `PublicCheck`, from a bound on its test, at the exact check with `2601 / 10 ^ 4` and
+with the coverage hypothesis (`…_chk_…`, `…_rare_chk_…`, `…_exact_…`, `…_exact_coverage_…` of
+`ComposedCheck.lean`), the form at the test of level 0 (`…_level₀_…` of `ComposedFree.lean`),
+and the release at the basis of the Rust (`ReleaseRustBasis.lean`).
 
 ## Only key switch authorization
 
@@ -694,8 +699,10 @@ and the challenge of 16 bytes are removed in these games. Six stay:
   context of the opening, the model reuses a block of trace packing;
 * the framing of the first opening: the Rust absorbs the opened rows as one string and the
   siblings as another, the model one string for each element;
-* the digest of the reduction transcript: the Rust absorbs it into the transcript of the ring
-  switch, and no header of the model is that string;
+* the digest of the reduction transcript: the Rust absorbs it at the head of the transcript of
+  the ring switch. In the model that place is the header after the root of the chain, the
+  parameter `hdr` (here `capHdr hdr`), a function of the chain, the messages and the blocks;
+  the digest is a value of the hash, so no header of the model is that string;
 * Fp64 sampling: the Rust samples by rejection, the model decodes one sample, and the two differ
   on a table with a rejection alone;
 * the absorbs that are not messages of the prover (labels, headers, values that the verifier
@@ -829,8 +836,10 @@ and the challenge of 16 bytes are removed in these games. Six stay:
   context of the opening, the model reuses a block of trace packing;
 * the framing of the first opening: the Rust absorbs the opened rows as one string and the
   siblings as another, the model one string for each element;
-* the digest of the reduction transcript: the Rust absorbs it into the transcript of the ring
-  switch, and no header of the model is that string;
+* the digest of the reduction transcript: the Rust absorbs it at the head of the transcript of
+  the ring switch. In the model that place is the header after the root of the chain, the
+  parameter `hdr` (here `capHdr hdr`), a function of the chain, the messages and the blocks;
+  the digest is a value of the hash, so no header of the model is that string;
 * Fp64 sampling: the Rust samples by rejection, the model decodes one sample, and the two differ
   on a table with a rejection alone;
 * the absorbs that are not messages of the prover (labels, headers, values that the verifier

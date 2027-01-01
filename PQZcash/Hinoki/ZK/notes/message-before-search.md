@@ -179,10 +179,12 @@ differences are removed:
   completeness, the release theorems and the composed theorems of the other profiles are stated
   with 64 bytes. The [note on the round challenge](gate-round-challenge.md) has the details.
   Measured on two captures: 11 samples for KS and 15 for JS2.
-* **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
-  transcript into the ring-switch transcript, and the model absorbs nothing of that chain
-  there. Not measured: the string falls in a header that the model leaves free, so a
-  comparison of lengths does not show it.
+* **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction transcript
+  into the ring-switch transcript, and the model absorbs nothing of that chain there. In the
+  model the place is the header after the root of the ring-switch chain, the parameter `hdr` of
+  the key games, which is a function of the chain, the messages and the blocks and cannot be a
+  value of the hash. Not measured: the string falls in that header, which the model leaves free,
+  so a comparison of lengths does not show it.
 * **Context sample.** The Rust takes a fresh sample after trace packing for the context of
   the opening, and the model reuses a block of trace packing. Measured on two captures: the
   sample of 32 bytes is the last event of the ring-switch chain.
