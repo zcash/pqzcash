@@ -614,6 +614,34 @@ exhaustion bounds in the table above are at these geometries.
   message of a step is the strings of the Rust. So this difference is narrowed and not
   removed, and four others stand (prime sampling, the context sample, the digest handed to
   the ring switch, Fp64 sampling).
+  **The context sample of the ring switch is in the games at that key.** The Rust ends the
+  ring switch with a sample of 32 bytes, the context that the opening absorbs
+  (`pcs/mod.rs:719-723`, called at `:445`, at common `2aba31a01`). The statements above are
+  restated for a first stage with *spare blocks*, blocks of the game that no coin of the
+  designed prover reads (the names have `Spare`, from
+  [KeyPlainRomSpare](KeyPlainRomSpare.lean) up to
+  [ComposedFirstUpperSpare](../TraceRefinement/Internal/ComposedFirstUpperSpare.lean)), with
+  the spare blocks and the sites of the step list as parameters, and the same constants. At
+  the record `Recovery.keySwitchContext` ([KeySwitchContext](KeySwitchContext.lean)), one
+  spare block after the last round of the step list and sites with a sample of 32 bytes at
+  the end of the ring-switch chain, the opening chain absorbs the bytes of that sample as its
+  context. The numbers at that record, next to those without the sample: `604` blocks of
+  streams of the step list for `603`; the hypothesis `R₀.nh + 604 ≤ 2 ^ 16` for
+  `R₀.nh + 603 ≤ 2 ^ 16`
+  (`Recovery.keySwitchKey_firstUpperContext_profile_rom_chk_finite_security`); three more
+  blocks of the transcript oracle in an attempt, under the same bound on the blocks; and the
+  same bounds, `1 / 2 ^ 152` for zero knowledge and, for one publication
+  (`Fixed.keySwitchKey_rustContext_publication_finite_security_of_satisfies` and the form at
+  the exact check,
+  [ComposedRustContext](../TraceRefinement/Internal/ComposedRustContext.lean)),
+  `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` and `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152`.
+  On four captures the instance `rust-context` of the layout measurement matches the sample,
+  and the events of the run alone are those of prime sampling. What this does not give: that
+  the spare block is the block of the new site is by the order of two lists and by no lemma;
+  the statements with `Enc` are kept and are not proved from those with `Spare`; three
+  differences stand (prime sampling, the digest handed to the ring switch, Fp64 sampling),
+  with the absorbs that are not messages narrowed as above, and the search caps are the
+  model's, so `Matches` stays false there for a byte prover that follows the Rust.
   **Open: IronwoodJoinSplit with two inputs in that order.** Its pinned publication statements
   with the circuit side from the specification (`Fixed.joinSplit2_rust_publication_…`,
   [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean)) are at the
@@ -670,7 +698,11 @@ exhaustion bounds in the table above are at these geometries.
   the model's. The digest handed to the ring switch and the absorbs that are not messages are
   among the strings that are not compared. Agreement on four captures is not
   `MatchesPublication`. The publication statements of KS in the order of the Rust are at the
-  measured shape (`ksFirstUpper_layout`); JS2 has none in that order.
+  measured shape (`ksFirstUpper_layout`); JS2 has none in that order. Two later instances of
+  the measurement narrow this: at `rust` no event falls in a place (the strings have lengths
+  read from captures), and at `rust-context` the model has the context sample, so that the
+  events of the run alone are those of prime sampling, 23 and 22 for KS and 25 and 80 for
+  JS2 on the four captures.
   [Note](notes/layout-replay.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands

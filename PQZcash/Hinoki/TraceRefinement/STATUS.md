@@ -176,6 +176,16 @@ captures of the Rust prover have at that step. The lengths are read from
 captures and not from the Rust source, the headers stay parameters, and
 nothing gives the strings themselves, so the absorbs that are not messages
 are matched by length on four captures and still differ as a premise.
+[ComposedRustContext](Internal/ComposedRustContext.lean) states both bounds
+at those framers for games whose ring-switch chain ends with a sample of 32
+bytes, which the opening chain absorbs as its context, as the Rust transcript
+has it. The block of that sample is a block of the game that no coin of the
+designed prover reads; the bounds do not move. With it the context sample is
+not a difference, by reading both sources and by a comparison of kinds and
+lengths on four captures. `Matches` is still a premise and still false for a
+prover that follows the Rust transcript: prime sampling, the digest handed to
+the ring switch and Fp64 sampling differ, and the absorbs that are not
+messages are matched by length only.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

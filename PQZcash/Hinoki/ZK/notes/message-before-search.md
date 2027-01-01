@@ -186,8 +186,20 @@ differences are removed:
   value of the hash. Not measured: the string falls in that header, which the model leaves free,
   so a comparison of lengths does not show it.
 * **Context sample.** The Rust takes a fresh sample after trace packing for the context of
-  the opening, and the model reuses a block of trace packing. Measured on two captures: the
-  sample of 32 bytes is the last event of the ring-switch chain.
+  the opening, and the model of the statements above reuses a block of trace packing. Measured
+  on two captures: the sample of 32 bytes is the last event of the ring-switch chain. At the
+  key switch authorization in the order of the Rust the games have that sample now: the
+  statements are restated for a first stage with spare blocks, blocks of the game that no coin
+  of the designed prover reads (the names with `Spare`), with the same bounds, and at the
+  record `Recovery.keySwitchContext` ([KeySwitchContext](../KeySwitchContext.lean)) the
+  ring-switch chain ends with a sample of 32 bytes whose bytes the opening chain absorbs as
+  its context (`keySwitchKey_rustContext_publication_finite_security_of_satisfies`,
+  [ComposedRustContext](../../TraceRefinement/Internal/ComposedRustContext.lean)). The sample
+  is read from `pcs/mod.rs:719-723`, called at `:445`, at common `2aba31a01`; the instance
+  `rust-context` of the layout measurement matches it on four captures. No theorem says that
+  the prover of the Rust samples there, and that the spare block is the block of the new
+  site is by the order of two lists. The statements with `Enc` are kept as they are. At the
+  other profiles, and for IronwoodJoinSplit, no statement has this form.
 * **Prime sampling.** The Rust samples primes in a loop that tests each candidate and absorbs
   the accepted ones, and the model takes three samples without a test. Measured on two
   captures: 26 samples for KS and 28 for JS2, and 25 and 83 on a second pair.

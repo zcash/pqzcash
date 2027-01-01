@@ -290,3 +290,96 @@ and the two messages of the sacrifice. Its samples and searches are:
 
 It needs none of the five differences: (G) for it is about `coin` steps, of 16 and of 64
 bytes, and searches of the circuit format, which exist.
+
+## From the side of the games: the forms of the new steps
+
+This section is written by the side of the games. It says what the games have today for the
+five differences of the table above, what form they will give the others, and where that
+form is not the signature of the table. Where the two differ, the text that is written later
+reconciles them.
+
+### The context sample: in the games
+
+No new kind of step. At the key switch authorization the sites of the step list get one more
+site, a sample of 32 bytes at the end of the ring-switch chain
+(`Recovery.keySwitchKeyContextSites`, [KeySwitchContext](../KeySwitchContext.lean)), which is
+a step `coin 2` of the chain machine. `linkContext` is not replaced: it reads the first 32
+bytes of the last block before the opening chain, and that block is now the block of this
+sample. In the game the block is a *spare block*: round 602 of the step list, the round of
+the scalar of trace packing, squeezes two blocks, the decoder reads the first, and no coin of
+the designed prover reads the second (`RustDecoder.singles`, `spareAt [602]`). The statements
+are those with `Spare` in the name, at the record `Recovery.keySwitchContext`, up to
+`Fixed.keySwitchKey_rustContext_publication_finite_security_of_satisfies`; the bounds are
+those without the sample. The framer is consulted at this step as at every step after a
+block of the game, with an empty message; the table of `ksContextCuts₁` has no string there.
+
+Its case of (G) is the case of a `coin` step at 32 bytes. That the spare block of the game
+is the block of this step is by the order of the sites and of the widths; no lemma says it
+today, and (G) for the ring-switch chain is where it has to be said.
+
+### The digest handed to the ring switch: planned, next
+
+A site `digest` at the end of the reduction sites. Its round asks
+`Transcript.digestQuery` of its chain after every entry so far and adds no sample to the
+chain. It is the first round of its step, so, as every first round, it first adds the
+strings that the framer gives for that round: the strings that the Rust absorbs after the
+last sample of the reduction chain are the framer's at this round. Its block is a second
+spare block of the game, after the last round of the reduction, and the header
+`hdr .ringSwitch` reads it as the last block before its chain, so `hdr` keeps its type. This
+is the step of the table. It changes the body of pinned definitions of the chain machine
+(`Site`, `chainAdd`, `WStage.queryC`), with a lemma for each that it is the old function on
+step lists without the new site.
+
+### The draws: planned, after the digest
+
+One kind of step for prime sampling and for Fp64 sampling:
+`draw (lead n : ℕ) (acc : List Block → Block → Bool) (cap : ℕ)`. Every candidate is a whole
+sample of `n` bytes and a block of the game. The step ends at the first candidate that `acc`
+accepts, and the stage is dead after `cap` candidates that it refuses. The framer's strings
+are absorbed at the first candidate of the step alone. Three points differ from the
+signature of the table:
+
+* `acc` returns a `Bool`, and the absorb of an accepted prime is the framer's at the next
+  step. A framer reads the blocks of the game so far, every candidate is one, and `acc` is
+  public, so the framer of the next step can give the accepted candidate with its two bits
+  set, in 8 bytes. This keeps byte strings out of the type of a step.
+* There is no `need`. Prime sampling is three `draw` steps in a row, and the test of a later
+  one reads the blocks of the earlier ones, as the Rust's `!primes[..i].contains` does.
+* For Fp64 the games keep the total `fq2 : Block → Fp64.Fq2` and take the test
+  `fq2Ok : Block → Bool`, both halves below the modulus, as `acc`. The partial function
+  `fq2 : List UInt8 → Option Fp64.Fq2` of the table and the lemma that links the two are the
+  byte prover's.
+
+The cap is an argument of every statement and of the byte prover, and it is the model's
+alone: the loops of the Rust have none (`prime_fingerprints.rs:17`, `fp64_field.rs:137` at
+common `2aba31a01`). It is a named difference, with the caps of the searches. The bound on an
+attempt that publishes nothing gets a term for a draw that reaches its cap, from the
+probability that a candidate is refused: below `2 ^ -57` for Fp64, and for a prime from a
+proved lower bound on the density of primes among the candidates. No statement will be
+restricted to tables without a rejection.
+
+### What a framer must become
+
+The framers of the statements at the strings of the Rust are `Framer.cuts`: a table of
+lengths for each step, by which the message of the step is cut. That is a statement about
+lengths. For (E) a framer has to give the strings of the Rust, and the form for that is a
+table of *pieces* for each step, where a piece is a constant string (a label, a value fixed
+at key generation) or the next `n` bytes of the message; a piece may also be a function of
+the blocks of the game so far, which a framer reads (an accepted prime is one). Shortness
+asks that the constants are short. Three things no framer can give, whatever its form:
+
+1. A string that is a function of an earlier message and is not sent again. The message of
+   the step has to hold it: the serialisation `ser` of the games has to be chosen so that
+   the message of a step is the concatenation of the strings of the Rust there that are not
+   constants, and the encoding of the observation under the grouping has to drop what the
+   proof does not carry. This is a condition on `ser` and the grouping, to be stated with
+   the list of the byte prover.
+2. The strings before the first sample of a chain. They are the headers `stmt`, `head`,
+   `hdr`, `hdrO₁`, `hdrO₂` of the statements, which read the earlier messages and blocks;
+   concrete values with the bytes of the Rust are needed for them.
+3. The digest of the reduction transcript at the head of the ring switch, which is a value
+   of the hash: the `digest` step above.
+
+The counts and the lengths of the tables depend on the key: `208`, `12016`, `320`, `848` and
+the strings of the statement at the key switch authorization, and others at
+IronwoodJoinSplit with two inputs. No formula in the geometry is given for them.

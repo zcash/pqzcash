@@ -6,8 +6,10 @@ is of kinds and lengths in order, and of bytes for the first root and for the st
 role of the context alone. About two fifths of the events fall in places that the model
 leaves free and are not compared: 39 % for KS and 43 % for JS2 at `first-upper`, and between
 12 % and 56 % of a chain. At the instance `rust` no event falls in a place, with lengths that
-are themselves read from captures and not derived from the source of the Rust. Agreement is
-not `MatchesPublication`. Not reviewed.**
+are themselves read from captures and not derived from the source of the Rust. At the instance
+`rust-context` the context sample of the ring switch is a sample of the model too, and the
+events of the run alone are those of prime sampling. Agreement is not `MatchesPublication`.
+Not reviewed.**
 
 The [note on the message before the search](message-before-search.md) lists the differences
 between the transcript of the model and that of the Rust. That list was made by reading the
@@ -76,9 +78,25 @@ the capture of case 1 on tape 1. The section "The instance `rust`" below says wh
 with this shape shows. For KS the framers are `ksCuts₁`, `ksCuts₂`, `ksCuts₃`, and the
 publication statements at them are
 `keySwitchKey_rustStrings_publication_finite_security_of_satisfies` and the form at the exact
-check ([ComposedRustStrings](../../TraceRefinement/Internal/ComposedRustStrings.lean)). This
-instance is meant to move: each listed difference that the library removes changes its shape,
-and a line measured with it is that of one revision.
+check ([ComposedRustStrings](../../TraceRefinement/Internal/ComposedRustStrings.lean)). A
+listed difference that the library removes gets an instance of its own, and this one stays,
+so that its lines can be measured again.
+
+**A seventh instance, `rust-context`, has the context sample of the ring switch**
+(`LayoutReplay.rustContextShape`, [LayoutReplayContext](../LayoutReplayContext.lean)). It is
+`rust` at sites with one more site, a sample of 32 bytes at the end of the ring-switch chain,
+and a table of the framer of the first stage with one more entry, with no string
+(`Instance.contextSites`, `contextCuts₁`, `contextLayout`). The Rust samples there the context
+that the opening absorbs (`pcs/mod.rs:719-723`, called at `:445`, and absorbed at
+`pcs/beep/mod.rs:1345`, at common `2aba31a01`). In the model the opening chain absorbs
+`linkContext`, the first 32 bytes of the last block before its first step, which at these
+sites is the block of that sample. For KS the sites are `Recovery.keySwitchKeyContextSites`
+(`ksContext_sites`), the layout is `Recovery.keyFirstChains` at them and at the framers
+`ksContextCuts₁`, `ksCuts₂`, `ksCuts₃` (`ksRustContext_layout`), and the publication
+statements at them are
+`keySwitchKey_rustContext_publication_finite_security_of_satisfies` and the form at the exact
+check ([ComposedRustContext](../../TraceRefinement/Internal/ComposedRustContext.lean)), by
+reading again. For JS2 the shape is evaluated in the same way and no statement is at it.
 
 Three parts of a shape are the replay's own and not terms of the library: the list of the
 five chains and their order, the blocks of the tape that each chain of the first stage is
@@ -154,12 +172,13 @@ The checker imports no Mathlib, and the model does. So the comparison has two st
 text file between them:
 
 ```sh
-lake build PQZcash.Hinoki.ZK.LayoutReplay hinoki-check
+lake build PQZcash.Hinoki.ZK.LayoutReplayContext hinoki-check
 lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper > ks.shape
 .lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape ks.shape
 ```
 
-The instance is `pinned`, `first`, `upper`, `first-upper`, `rust-opening` or `rust`.
+The instance is `pinned`, `first`, `upper`, `first-upper`, `rust-opening`, `rust` or
+`rust-context`.
 
 The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. In
 that line `fixed` counts the events matched to a fixed token, `by_value` those of them
@@ -447,6 +466,49 @@ function of earlier messages and not a part of the message of its step cannot co
 framer at all. The lengths of KS that no formula gives (`208`, `12016`, `320`, `848`, the
 strings of the statement and of the Pallas side) are those of this key.
 
+### The instance `rust-context`: the context sample of the ring switch
+
+The last lines of the reports at `rust` and at `rust-context`, on the same four captures.
+`in_places=0`, `elements=2`, `model_only=0`, `lengths=0`, `labels_differ=0`, `by_value=8` and
+`same` for the two replays and the verifier at both.
+
+| Capture | Instance | events | fixed | run_only | stretches | first_difference |
+|---|---|---|---|---|---|---|
+| KS, case 1 tape 1 | `rust` | 1972 | 1946 | 24 | 3 | 275 |
+| | `rust-context` | 1972 | 1947 | 23 | 2 | 275 |
+| KS, case 2 tape 7 | `rust` | 1970 | 1945 | 23 | 4 | 273 |
+| | `rust-context` | 1970 | 1946 | 22 | 3 | 273 |
+| JS2, case 1 tape 1 | `rust` | 2300 | 2272 | 26 | 3 | 411 |
+| | `rust-context` | 2300 | 2273 | 25 | 2 | 411 |
+| JS2, case 2 tape 7 | `rust` | 2355 | 2272 | 81 | 4 | 409 |
+| | `rust-context` | 2355 | 2273 | 80 | 3 | 409 |
+
+The shape file of `rust-context` is that of `rust` with one more line, `S 32`, at the end of
+the ring-switch chain, and the shape files of the six other instances are byte for byte those
+of the revision before. At `rust` the sample of 32 bytes that ends the ring switch (event 1725
+of KS on tape 1) was an event of the run alone. At `rust-context` it is matched to that line,
+and the ring-switch chain and the opening chain have no difference; the events of the run
+alone are all in the reduction chain, in the two stretches of prime sampling (for KS on tape
+1, 13 samples of 8 bytes from event 275 and 10 from event 290).
+
+What this shows is one event on each capture. The token of the context in the opening chain
+was matched by its bytes before as well (`by_value=8` at both instances): the checker takes
+the bytes of the context from the last sample of the ring-switch transcript of the run, and
+finds them in the header of the opening. Before, that sample was one that the model did not
+have, so the match found the place of the context and not a value that the model hashes. Now
+the model has a sample of that length at that place and its opening chain absorbs the first
+32 bytes of the block of that sample (`linkContext`). That the two are the same block is the
+model's definition; the comparison sees a sample of 32 bytes in one chain and a string with
+its bytes in the next, and it does not compare the bytes of a sample of the model, which are
+those of its own tape.
+
+The statements at this shape are those with *spare blocks*
+([KeySwitchContext](../KeySwitchContext.lean)). In the games the block of the new sample is a
+block of the first stage that no coin of the designed prover reads: round 602 of the step
+list, the round of the scalar of trace packing, squeezes two blocks, and the decoder reads the
+first. That the second is the block of the new site is by the order of the two lists, and no
+lemma says it.
+
 ### Two tests of the comparison
 
 Two altered copies of the KS capture were compared, to see that the report moves when it
@@ -481,8 +543,9 @@ Agreement says that, on these captures, the Rust takes the samples and the searc
 evaluated layout has, with the same lengths and in the same order, absorbs the first root where
 the layout has it, and absorbs a context where the layout has one. For the reduction and the
 ring switch that context is the sample that the model has. For the opening it is a sample of the
-run that the model does not have, so only its place agrees. About the strings in the places it
-says nothing. It is evidence that the site tables, the step lists and the schedule of the model
+run that the model does not have, so only its place agrees, at every instance but
+`rust-context`, where the model has that sample. About the strings in the places it says
+nothing. It is evidence that the site tables, the step lists and the schedule of the model
 describe the samples and the searches of the Rust outside the listed differences. It does not
 say that a framer and headers exist with which the model's transcript is that of the Rust, and
 it is not a step of a proof of `MatchesPublication`: that statement is about bytes, for every
@@ -507,5 +570,12 @@ The statements at the framers of the measured lengths,
 check, have the shape `rust` of KS at headers of the measured lengths, by reading again. There
 the absorbs that are not messages agree with four captures by kind and length, which narrows
 that difference and does not remove it (section "The instance `rust`"), and prime sampling,
-the context sample, the digest handed to the ring switch and Fp64 sampling remain. JS2 has no
-publication statement at its shape `first-upper`, `rust-opening` or `rust`.
+the context sample, the digest handed to the ring switch and Fp64 sampling remain. The
+statements at the record of the context sample,
+`keySwitchKey_rustContext_publication_finite_security_of_satisfies` and the form at the exact
+check ([ComposedRustContext](../../TraceRefinement/Internal/ComposedRustContext.lean)), have
+the shape `rust-context` of KS, by reading. There the model has the context sample, and prime
+sampling, the digest handed to the ring switch and Fp64 sampling remain, with the absorbs
+that are not messages narrowed as at `rust`; the search caps are the model's, so `Matches` is
+still false there for a byte prover that follows the Rust. JS2 has no publication statement
+at its shape `first-upper`, `rust-opening`, `rust` or `rust-context`.
