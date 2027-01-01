@@ -133,21 +133,37 @@ the profiles and these other differences are removed too:
   both orders of message and search, and the Recovery key with the Pallas side modelled. The
   Pallas endpoints of the other keys, the key endpoints, the seven profiles, the release
   theorems and the composed theorems are stated with 64 bytes. The
-  [note on the round challenge](gate-round-challenge.md) has the details.
+  [note on the round challenge](gate-round-challenge.md) has the details. Measured on two
+  captures: 11 samples for KS and 15 for JS2.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
   transcript into the ring-switch transcript, and the model absorbs nothing of that chain
-  there.
+  there. Not measured: the string falls in a header that the model leaves free, so a
+  comparison of lengths does not show it.
 * **Context sample.** The Rust takes a fresh sample after trace packing for the context of
-  the opening, and the model reuses a block of trace packing.
+  the opening, and the model reuses a block of trace packing. Measured on two captures: the
+  sample of 32 bytes is the last event of the ring-switch chain.
 * **Prime sampling.** The Rust samples primes in a loop that tests each candidate and absorbs
-  the accepted ones, and the model takes three samples without a test.
+  the accepted ones, and the model takes three samples without a test. Measured on two
+  captures: 26 samples for KS and 28 for JS2, and 25 and 83 on a second pair.
 * **Fp64 sampling.** The Rust samples an Fp64 element by rejection, and the model decodes one
-  sample.
+  sample. Not measured: no capture has a rejection, and none is expected to.
 * **Framing of the first opening.** The Rust absorbs the opened rows of the first opening as
   one string and the siblings as another, and the model absorbs one string per element.
+  Measured on two captures.
 * **Absorbs that are not messages of the prover.** The Rust absorbs labels, headers and
   values that the verifier computes in the middle of a chain. A framer can express them, and
-  none is written.
+  none is written. Not measured as a difference: the strings fall in places that the model
+  leaves free. The report of the measurement lists their lengths.
+* **Labels of the domains.** Four of the five chains have another label in the Rust than in
+  `Context.label`: the Rust has `v2` where the model has `v1`, and `Halo2 BitZ reduction v2`
+  where the model has `Halo2 BitZ Akita reduction v1`. The label of the circuit chain is the
+  same. This difference was found by the measurement and is on two captures.
 
 The differences are read from both sources at common `a71b2fe4`, and the round challenge of
-the Pallas gate at `2b8f971e4`. None is a theorem.
+the Pallas gate at `2b8f971e4`. The [note on the layout replay](layout-replay.md) has the
+measurement: the layout of the endpoints is evaluated and aligned with the events of captured
+proofs of KS and JS2, by kinds and lengths. Outside the differences above it found none: with
+the order of the Rust and the second decoder, every other fixed string and sample of the
+model has an event of the run of the same kind and length, in order. The order of message
+and search is measured too, as 673 and 885 strings before a search. None of this is a
+theorem.

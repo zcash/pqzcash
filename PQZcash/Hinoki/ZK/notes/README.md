@@ -57,6 +57,12 @@ coin code of the gate rounds and the two decoders that read it, from 64 bytes in
 endpoints and from 16 bytes as the Rust does, says which endpoints are stated with the Rust's
 reading, and where the number of values of the challenge enters a bound.
 
+The [note on the layout replay](layout-replay.md) measures the differences between the
+transcript of the model and that of the Rust: the layout that the endpoints name is evaluated
+to a list of kinds and lengths and aligned with the events of captured proofs of KS and JS2.
+It says which of the listed differences the captures show, which one was not on the list, and
+what a comparison of lengths cannot see.
+
 ## How to read the earlier work
 
 The [simulator tutorial](../simulator.typ) motivates the two calls to the opening

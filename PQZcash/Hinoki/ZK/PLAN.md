@@ -431,6 +431,17 @@ exhaustion bounds in the table above are at these geometries.
   The endpoints of the other keys, the profiles, the layouts built from the sites of the
   Rust, the release and the composed theorems are not restated.
   [Note](notes/gate-round-challenge.md)
+* **The differences from the Rust transcript are measured, not only read.** The layout of
+  the key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of
+  captured proofs of KS and JS2 by kinds and lengths (`hinoki-check layout`, a report that
+  accepts and rejects nothing). In the order of the Rust and with the second decoder, every
+  fixed string and sample of the model outside the first opening has an event of the run of
+  the same kind and length, in order; the run has in addition the loop of prime sampling and
+  the context sample, and frames the first opening otherwise. The labels of four of the five
+  domains differ, which no list had. The digest handed to the ring switch and the absorbs
+  that are not messages fall in headers and framings that the theorems leave free, so a
+  comparison of lengths does not show them. Agreement of lengths on four captures is not
+  `MatchesPublication`. [Note](notes/layout-replay.md)
 * **Two gaps that no proof here can close**, which a final statement must name.
   *Randomness*: the byte prover receives the model's uniform coins, while the Rust expands
   seeds with keyed BLAKE2 streams. *Relation*: the trace checker identifies the production
