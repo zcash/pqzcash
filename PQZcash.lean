@@ -235,6 +235,8 @@ public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.RecoveryRomFirstWork
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
+public import PQZcash.Hinoki.ZK.LayoutReplay
+public import PQZcash.Hinoki.TraceRefinement.Check.Layout
 public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound

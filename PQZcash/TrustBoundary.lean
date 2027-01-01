@@ -220,6 +220,8 @@ public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.RecoveryRomFirstWork
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
+public import PQZcash.Hinoki.ZK.LayoutReplay
+public import PQZcash.Hinoki.TraceRefinement.Check.Layout
 public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
@@ -7324,3 +7326,104 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.Agrees.nonZeroSpends
 assert_axioms PQZcash.Ledger.IronwoodBalance.Agrees.positionedOutputs
 assert_axioms PQZcash.Ledger.IronwoodBalance.balanceSubsetOrBreak
 assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
+
+/-! ## The shape of the transcript layout, for a comparison with a capture
+(`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
+
+-- `LayoutReplay.shape` evaluates the layout that the endpoints of the keys name
+-- (`Recovery.keyWorkChains`, `ksPinned_layout`, `js2Pinned_layout`), or that layout in the
+-- order of the Rust (`WorkChainLayout.atFirst`) and with the sites of the second decoder
+-- (`labelSitesUpper`), on a tape of zero blocks, and writes the kinds and lengths of what each
+-- chain hashes. The entries of a stage are those of `crunH` (`trace_fst`, `trace₁_entries`,
+-- `trace₂_entries`, `trace₃_entries`). `Layout.report` aligns such a shape with the events of
+-- a captured run and counts where they agree and differ; `hinoki-check layout` prints it.
+-- THE REPORT IS A MEASUREMENT OF KINDS AND LENGTHS ON ONE CAPTURE. It reads no byte of an
+-- absorbed string, it is proved for no capture, and agreement is not `MatchesPublication`.
+-- No statement says that the alignment has the least weight, and no mode of the checker that
+-- accepts or rejects a capture calls it.
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Tok
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Mode
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Item
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.tokOf
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Item.line
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.zero
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rounds
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.tape
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.complete
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.traceStep
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.trace
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.foldl_traceStep_fst
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace_fst
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.items
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.map_zipIdx_fst
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.items_tok
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.steps₃
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.trace₁
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.trace₂
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.trace₃
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace₁_entries
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace₂_entries
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.trace₃_entries
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.headerItems
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Chain
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.chainItems
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastItems
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelOf
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.chains
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelName
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.codeName
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.kindCodes
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.siteName
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelNotes
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.plainNotes
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.oneString
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Instance
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.stepSites
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.base
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.layout
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.notes₁
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.openingUnit +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.chains +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.complete
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.render +choice
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.stepSites_labelSites
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.ks
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.js2
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksPinned_layout
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2Pinned_layout
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.shape +choice
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Token
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.ModelChain
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Shape
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.parseToken +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.afterWord +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.parseShape +choice
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Event
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.RunChain
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.runChains +choice
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Op
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.runOnlyCost
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.runSampleCost
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.modelOnlyCost
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.resizeCost
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Event.cost
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.wild
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.takes
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.pair
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.moves
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.cell
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.costs
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.align
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Token.text
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Event.text
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.blur +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.squeeze
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Tally
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.Tally.add
+assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Group
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.addGroup
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.analyse +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.chainLines
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameEvents
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameBytes
+assert_computable PQZcash.Hinoki.TraceRefinement.Layout.report +choice

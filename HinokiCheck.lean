@@ -1,5 +1,6 @@
 import PQZcash.Hinoki.TraceRefinement.Release
 import PQZcash.Hinoki.Spec.Keygen.RelationEval
+import PQZcash.Hinoki.TraceRefinement.Check.Layout
 
 /-! # Checking a capture from disk
 
@@ -38,6 +39,26 @@ private def loadRun (dir : System.FilePath) : IO Run := do
   return ⟨e, ← read "key", ← read "instance", ← read "inputs", ← read "grid",
     ← read "values", ← read "advice",
     ← read "wire", ← read "result", ← read "status"⟩
+
+/-- Compares the events of a run with a shape file of the zero-knowledge model
+(`Layout.report`) and prints the report. The key only names the circuit, which must be that of
+the shape. It fails on a file that it cannot read, never on a difference: the model is known
+to differ from the Rust transcript, and this mode is not a check of the capture. -/
+private def layout (keyDir runDir shape : System.FilePath) : IO UInt32 := do
+  let domain ← IO.FS.readBinFile (keyDir / "key" / "domain")
+  let name := if domain == (profile .ks).domain.toUTF8 then "ks"
+    else if domain == (profile .js2).domain.toUTF8 then "js2" else "unsupported"
+  let text ← IO.FS.readFile shape
+  unless (text.splitOn "\n").contains s!"circuit {name}" do
+    IO.eprintln s!"layout: the key is {name} and the shape is for another circuit"
+    return 1
+  match Layout.report text (← IO.FS.readBinFile (runDir / "run" / "events")) with
+  | .error msg =>
+    IO.eprintln s!"layout: {msg}"
+    return 1
+  | .ok lines =>
+    lines.forM IO.println
+    return 0
 
 /-- Reads the relation of a key as data and tests its bounds and dimensions. -/
 private def relation (dir : System.FilePath) : IO UInt32 := do
@@ -121,6 +142,7 @@ private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
 
 /-- Dispatches key, bundle, relation and holds checks and reports the first rejection. -/
 def main (args : List String) : IO UInt32 := do
+  if let ["layout","--key",k,"--run",r,"--shape",s] := args then return ← layout k r s
   if let ["relation","--key",k] := args then return ← relation k
   if let ["holds","--key",k,"--run",r] := args then return ← holds k r
   let (key,run) ← match args with
