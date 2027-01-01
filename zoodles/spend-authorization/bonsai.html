@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-fc3d6233.js";
+            window.path_to_searchindex_js = "../../searchindex-bd7ce561.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-e915c5b1.js"></script>
+        <script src="../../toc-cea5fe97.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -329,195 +329,10 @@ and in Flock <!--guard:bonsai_variants_others:3a18ad-->the variant with BLAKE3 c
 Bonsai, and the other two cost more. In BitZ those two do not fit one step, and are two steps with
 proof-carrying data.<!--/guard--> A difference in Flock is in whole steps.</p>
 <h2 id="bonsai-lite"><a class="header" href="#bonsai-lite">Bonsai Lite</a></h2>
-<p>Bonsai Lite <a href="#ref-bonsailite">[BonsaiLite]</a> is a second profile of the scheme, with smaller
-parameters. It is the construction of ZIP 274 with other values. It has a FORS, one-time signatures
-with a fixed sum of digits, and a pruned hypertree, and each role keeps its hash.</p>
-<p>It is experimental. Its authors describe it as opt-in and pending independent review. They have not
-yet established its security level, or how many signatures a key may make. They say that Bonsai’s
-signing budgets and formal results do not carry over to it.</p>
-<p>The profile has changed since its first release. The table has it as released in version
-0.5.0-alpha.1 of the reference implementation, and as that repository’s main branch had it on 25
-December 2026. Keys and signatures of the first do not verify under the second.</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th></th><th>Bonsai</th><th>Bonsai Lite, as released</th><th>Bonsai Lite, later</th></tr>
-</thead>
-<tbody>
-<tr><td>Node</td><td>20 bytes</td><td>18 bytes</td><td>18 bytes</td></tr>
-<tr><td>Public key</td><td>40 bytes</td><td>36 bytes</td><td>36 bytes</td></tr>
-<tr><td>FORS</td><td>18 trees of height 10</td><td>18 trees of height 10</td><td>17 trees of height 10</td></tr>
-<tr><td>Hypertree layers, from the top</td><td>heights 16, 8, and 8</td><td>heights 11 and 9</td><td>heights 12 and 9</td></tr>
-<tr><td>Live heights of a regular key, from the top</td><td>9, 7, and 7</td><td>10 and 7</td><td>10 and 7</td></tr>
-<tr><td>One-time signature</td><td>53 chains of seven steps, with digits that sum to 232</td><td>144 chains of one step, with digits that sum to 91</td><td>the same</td></tr>
-<tr><td>Signature</td><td>7,812 bytes</td><td>9,134 bytes</td><td>8,954 bytes</td></tr>
-</tbody>
-</table>
-</div>
-<p>A verifier of Bonsai Lite does less chain work and more of the rest. Its digits are bits, and a
-chain is hashed once where its digit is zero. So a layer takes 53 chain steps where a layer of
-Bonsai takes <!--fig:bonsai_layer_steps-->139<!--/fig-->, and there are two layers where Bonsai has
-three. Against that, a one-time key has 144 chain ends to hash together where a key of Bonsai
-has 53.</p>
-<p>The two profiles are not separated by the personalizations of their hashes, which are Bonsai’s in
-both. A key or a signature does not carry a mark of its profile either. So an application has to
-choose the verifier from the protocol that it implements.</p>
-<p>A prototype of a statement for the interim protocol verifies a Bonsai Lite signature in its circuit
-<a href="#ref-payment">[Payment]</a>. There the prover does not show a spending key. An address commits to a
-hash of a Bonsai Lite public key, and one signature over the transaction’s digest verifies under
-that key, whatever the number of inputs. The key and the signature stay private. That prototype has
-the profile as released.</p>
-<p>The counts on the rest of this page are for Bonsai.</p>
-<p>A verification of Bonsai Lite is <!--fig:bonsai_lite_blake2s_compressions-->327<!--/fig-->
-compressions of BLAKE2s and <!--fig:bonsai_lite_blake2b_compressions-->48<!--/fig--> of BLAKE2b.
-Every short hash is one block, since a node is 18 bytes. The count is made as Bonsai’s is above: the
-verifier’s hashes, with each layer’s remaining chain steps, and the signature’s bytes as its input.
-Two things differ. The messages are the release’s own, which personalize BLAKE2 and hash a parent
-with BLAKE2s, where Bonsai’s count is of an earlier revision’s messages. And the message is a
-transaction’s digest under the prototype’s context
-of <!--fig:bonsai_lite_context_bytes-->23<!--/fig--> bytes.</p>
-<p>The verifier alone is <!--fig:app_bonsai_lite_kishu-->7.10 million<!--/fig--> digits in
-Kishu, <!--fig:app_bonsai_lite_bitz-->6.68 million<!--/fig--> bits in BitZ,
-and <!--fig:app_bonsai_lite_flock-->6.61 million<!--/fig--> AND gates in Flock. Each family is at
-its best configuration, at the 147-bit floor with zero knowledge, on one core:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Proof system</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
-</thead>
-<tbody>
-<tr><td>Kishu, in one proof</td><td>1</td><td><!--fig:tx_bonsai_lite_one_step_s-->0.555<!--/fig--> s</td><td><!--fig:tx_bonsai_lite_one_step_kb-->75 kbytes<!--/fig--></td></tr>
-<tr><td>BitZ</td><td><!--fig:tx_bonsai_lite_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_bonsai_lite_bitz_zk_s-->0.0732<!--/fig--> s</td><td><!--fig:tx_bonsai_lite_bitz_zk_kb-->315 kbytes<!--/fig--></td></tr>
-<tr><td>Flock</td><td><!--fig:tx_bonsai_lite_flock_zk_steps-->2<!--/fig--></td><td><!--fig:tx_bonsai_lite_flock_zk_s-->0.646<!--/fig--> s</td><td><!--fig:tx_bonsai_lite_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-</tbody>
-</table>
-</div>
-<h3 id="the-ironwoodjoinsplit-with-bonsai-lite-auth"><a class="header" href="#the-ironwoodjoinsplit-with-bonsai-lite-auth">The IronwoodJoinSplit with Bonsai Lite auth</a></h3>
-<p>The IronwoodJoinSplit with Bonsai Lite auth is one statement that either a spending key or a Bonsai
-Lite signature authorizes. An auxiliary input, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">derivation</span></span></span></span></span>, chooses between them. Its
-value is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord textsf">SK</span></span></span></span></span> or <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord text"><span class="mord textsf">BONSAI_LITE</span></span></span></span></span>, and the design below takes it as one bit, the
-choice’s bit. So a spend of either kind is the same statement, which improves privacy. The
-prototype’s statement differs: it has Bonsai Lite auth alone, and no spending key.</p>
-<p>The statement has not been built. What follows is a design to price it by, as a change to the
-<a href="../../interim-pq-protocol/shielded/ironwood-joinsplit.html">IronwoodJoinSplit</a>:</p>
-<ul>
-<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> are witnesses, each checked to be canonical.</li>
-<li>With the spending key, they have to equal the keys that are derived from it. That derivation is
-the IronwoodJoinSplit’s own, with its multiplication <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathsf">ask</span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathcal" style="margin-right:0.0593em;">G</span></span></span></span>.</li>
-<li>With the signature, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span> is a hash of the Bonsai Lite public key, and the external
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">rivk</span></span></span></span></span> is a hash of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> under <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span>. One signature
-verifies under the public key, whatever the number of inputs.</li>
-<li>The signature is over the transaction’s digest and a half-open range
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord"><span class="mord mathsf">index</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> of the transaction’s Ironwood input indices, each end <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> a 16-bit
-integer. The digest commits to the nullifiers in their
-positions, so the range stands for those inputs. The statement has its starting index as a
-public input and the range as a witness, and it checks that the range covers all of its inputs.
-So a signature authorizes the inputs in its range and no others, and several proofs can share
-it.</li>
-</ul>
-<p>Each of the spending key’s three hashes is one BLAKE2b compression. It shares that compression with
-a hash that only the signature needs, which is one compression too:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>With the spending key</th><th>With the signature</th><th>What the choice selects in the message</th></tr>
-</thead>
-<tbody>
-<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">ask</span></span></span></span></span></span></span></span></span></span></span></span></td><td>the hash of the public key to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span></td><td>four bytes: the domain byte, or the end of the public key</td></tr>
-<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">nk</span></span></span></span></span></span></span></span></span></span></span></span></td><td>the block of the padded seed, which starts Bonsai Lite’s wide hash</td><td>14 bytes: the spending key beyond the seed’s length, or zeros</td></tr>
-<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight" style="margin-right:0.01389em;">rivk_legacy</span></span></span></span></span></span></span></span></span></span></span></span></td><td>the hash of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> under <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span></td><td>the key, and then <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> or zeros</td></tr>
-</tbody>
-</table>
-</div>
-<p>The first two pairs’ messages start with the same bytes of the witness, which are the spending key
-or the start of the public key. The third pair’s output is reduced to the external <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">rivk</span></span></span></span></span>
-under either authorization, so its reduction is shared as well. A shared compression’s initial
-state, counter, and last-block flag are constants of each use, and a selection between two constants
-costs nothing.</p>
-<p>With the spending key, three of the verifier’s compressions hash other messages, and the signature
-cannot verify. So the verifier’s checks are gated by the choice: its root against the public key’s,
-the digest’s bits that have to be zero, and each layer’s digit sum.</p>
-<p>The statement then has <!--fig:ijs_auth_blake2b_compressions-->51<!--/fig--> compressions of BLAKE2b
-in its keys and its verifier, which is <!--fig:ijs_auth_shared_compressions-->three<!--/fig--> fewer
-than with nothing shared. The sharing saves those and a
-reduction: <!--fig:ijs_auth_shared_kishu-->116,251<!--/fig--> digits in Kishu,
-and <!--fig:ijs_auth_shared_ands-->109,531<!--/fig--> AND gates in BitZ or Flock. The selection is
-priced in each arithmetization by its own rules:</p>
-<ul>
-<li>In BitZ and Flock, bit logic is AND gates, and a selected or gated bit is one gate. That
-is <!--fig:ijs_auth_selection_ands-->1,586<!--/fig--> gates.</li>
-<li>In Kishu, a message word is an addend of one addition in each round. So a selected word is a
-product term in each, and it does not take a digit. A gated value is a term for each field element
-that it takes. That is <!--fig:ijs_auth_selection_kishu_terms-->400<!--/fig--> terms,
-and <!--fig:ijs_auth_selection_kishu_digits-->13<!--/fig--> digits for the choice’s bit and the
-end of the public key.</li>
-</ul>
-<p>The signed range is four 16-bit words of witness: its two ends, and the two differences that the
-comparisons range-check. That is <!--fig:ijs_auth_range_kishu_digits-->24<!--/fig--> digits in
-Kishu. Where bit logic is AND gates, the two additions that compare
-are <!--fig:ijs_auth_range_ands-->32<!--/fig--> gates. The range follows the transaction’s digest in
-the signature’s message. The first stage of the signature’s digest then
-hashes <!--fig:ijs_auth_first_stage_bytes-->123<!--/fig--> bytes, which is still one compression.</p>
-<p>One signature authorizes every input in its
-range. <!--guard:ijs_bonsai_lite_auth_adds_the_same_at_every_size:48d64d-->So Bonsai Lite auth adds
-the same to the statement at every
-size<!--/guard-->: <!--fig:ijs_auth_added_kishu-->7.07 million<!--/fig--> digits in Kishu.</p>
-<p>The tables have the IronwoodJoinSplit at three sizes, and with Bonsai Lite auth at the same
-three. <!--guard:ijs_largest_variant_is_largest_either_auth_in_17:b1ae17-->Seven notes in and seven
-out is the largest size at which a statement with either authorization fits the prototype’s layout
-of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words<!--/guard-->. The <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#in-the-zakura-repository">count of its
-sizes</a> shows that. Each family is at its best
-configuration, at the 147-bit floor with zero knowledge, on one core.</p>
-<p>In Kishu, in one proof:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Statement</th><th>Digits</th><th>Time</th><th>Proof</th></tr>
-</thead>
-<tbody>
-<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td><!--fig:app_ironwood_joinsplit_kishu-->2.25 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->74 kbytes<!--/fig--></td></tr>
-<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td><!--fig:app_ironwood_joinsplit_5x5_kishu-->5.25 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_one_step_s-->0.481<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_5x5_one_step_kb-->75 kbytes<!--/fig--></td></tr>
-<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td><!--fig:app_ironwood_joinsplit_7x7_kishu-->7.25 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_one_step_s-->0.580<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_7x7_one_step_kb-->75 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td><!--fig:app_ijs_with_bonsai_lite_kishu-->9.32 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_one_step_s-->0.656<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_one_step_kb-->76 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td><!--fig:app_ijs_with_bonsai_lite_5x5_kishu-->12.3 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_s-->0.797<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_kb-->76 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td><!--fig:app_ijs_with_bonsai_lite_7x7_kishu-->14.3 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_s-->0.890<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_kb-->76 kbytes<!--/fig--></td></tr>
-</tbody>
-</table>
-</div>
-<p>In BitZ:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Statement</th><th>Bits</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
-</thead>
-<tbody>
-<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td><!--fig:app_ironwood_joinsplit_bitz-->6.02 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.0732<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->315 kbytes<!--/fig--></td></tr>
-<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td><!--fig:app_ironwood_joinsplit_5x5_bitz-->14.2 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_kb-->342 kbytes<!--/fig--></td></tr>
-<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td><!--fig:app_ironwood_joinsplit_7x7_bitz-->19.6 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_steps-->2<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td><!--fig:app_ijs_with_bonsai_lite_bitz-->12.7 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_bitz_zk_kb-->342 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td><!--fig:app_ijs_with_bonsai_lite_5x5_bitz-->20.8 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_steps-->2<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td><!--fig:app_ijs_with_bonsai_lite_7x7_bitz-->26.3 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_steps-->2<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
-</tbody>
-</table>
-</div>
-<p>In Flock:</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Statement</th><th>AND gates</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
-</thead>
-<tbody>
-<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td><!--fig:app_ironwood_joinsplit_flock-->941 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_flock_zk_steps-->225<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_flock_zk_s-->72.4<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td><!--fig:app_ironwood_joinsplit_5x5_flock-->2,250 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_flock_zk_steps-->537<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_flock_zk_s-->173<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_5x5_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td><!--fig:app_ironwood_joinsplit_7x7_flock-->3,120 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_flock_zk_steps-->745<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_flock_zk_s-->240<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_7x7_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td><!--fig:app_ijs_with_bonsai_lite_flock-->947 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_flock_zk_steps-->226<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_flock_zk_s-->72.7<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td><!--fig:app_ijs_with_bonsai_lite_5x5_flock-->2,260 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_flock_zk_steps-->538<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_flock_zk_s-->173<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td><!--fig:app_ijs_with_bonsai_lite_7x7_flock-->3,130 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_flock_zk_steps-->746<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_flock_zk_s-->240<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
-</tbody>
-</table>
-</div>
-<p>The prototype’s own times are measured, for its statement with Bonsai Lite auth alone, and are in
-the same section of Hinoki’s measurements.</p>
+<p>Bonsai Lite is a second profile of the scheme, with smaller parameters. It is experimental. The
+interim protocol’s shielded part uses it to authorize an IronwoodJoinSplit. <a href="../../interim-pq-protocol/shielded/bonsai-lite.html">Its
+page</a> has its parameters beside Bonsai’s, what its verifier costs in a circuit,
+and that statement.</p>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
 <ul>
 <li><a id="ref-zip274"></a>[ZIP-274] Dev Ojha, Roman Akhtariev. ZIP 274: Bonsai: A Post-Quantum
@@ -530,14 +345,6 @@ specification, <code>docs/spec.md</code>, for the hash calls.</li>
 <li><a id="ref-khry22"></a>[KHRY22] Mikhail Kudinov, Andreas Hülsing, Eyal Ronen, Eylon Yogev.
 SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost. IEEE Symposium on Security and Privacy
 2023. <a href="https://eprint.iacr.org/2022/778">https://eprint.iacr.org/2022/778</a></li>
-<li><a id="ref-bonsailite"></a>[BonsaiLite] Valar Group. Bonsai Lite. 2026. The document
-<code>docs/lite.md</code> of the Bonsai repository, at its <a href="https://github.com/valargroup/bonsai/blob/zpq-blake2-160-v0.5.0-alpha.1/docs/lite.md">release
-0.5.0-alpha.1</a>
-and at a <a href="https://github.com/valargroup/bonsai/blob/744c75e05ab4e2ec718dd01c220d29603eae8389/docs/lite.md">later
-revision</a>.</li>
-<li><a id="ref-payment"></a>[Payment] The payment statement of the Hinoki prototype, in the repository
-zakura-core/common:
-<a href="https://github.com/zakura-core/common/blob/b3d85e74b4a894c9d340ff6a8ff3c2c35a1692c1/crates/orchard/src/circuit/halo2/recovery/ironwood_join_split/bonsai_payment.rs"><code>bonsai_payment.rs</code></a>.</li>
 </ul>
 <script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/recovery-security.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/wallet-compatibility.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
 

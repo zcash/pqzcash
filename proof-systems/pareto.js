@@ -5,7 +5,7 @@ const COLORS = { ragu_pedersen: 'var(--c-pedersen)', akita_fp128: 'var(--c-fp128
 const css = getComputedStyle(document.querySelector('#pareto .top'));  // the plot's theme, live; in the book the plot and controls keep the dark one
 const color = f => css.getPropertyValue(COLORS[f].slice(4, -1)).trim();
 let plotResizer = null;
-const OFF_BY_DEFAULT = ['ragu_pedersen', 'whir_pasta_arc', 'whir_gold_arc', 'whir_pasta_gold_arc', 'plonky3_gold_arc', 'whir_pasta_rec', 'whir_gold_rec', 'whir_pasta_gold_rec', 'plonky3_gold_rec'];
+const OFF_BY_DEFAULT = ['ragu_pedersen', 'whir_pasta_arc', 'whir_gold_arc', 'whir_pasta_gold_arc', 'plonky3_gold_arc', 'whir_pasta_rec', 'whir_gold_rec', 'whir_pasta_gold_rec', 'plonky3_gold_rec', 'tanuki'];
 // The family list's sections, each under its heading: the pre-quantum scheme; the lattice-based
 // schemes; the hash-based ones.
 const GROUPS = [  // heading, the section it links to, families
@@ -32,6 +32,7 @@ GROUPS.forEach(([heading, href, group], i) => {
     const swatches = shapes.map(s => `<span class="swatch ${s}" style="background:${COLORS[f]}"></span>`).join('');
     // The WHIR-type families and Plonky3 start unticked: Akita beats them on every measure,
     // and their many configurations crowd the picture; the families list turns them on.
+    // Tanuki starts unticked too, since its figures are stale.
     const on = OFF_BY_DEFAULT.includes(f) ? '' : 'checked';
     l.innerHTML = `<input type="checkbox" class="fam" value="${f}" id="fam-${f}" ${on}><span class="swatches">${swatches}</span><span>${DATA.labels[f]}</span>`;
     famBox.appendChild(l);
@@ -770,7 +771,7 @@ const stepsText = (p, side) => { const n = p[`steps_${side}`]; return n == null 
 // is 0.3 em of the text's size. The inner size brings the line back to 125%.
 const hoverTitle = s => `<span style="font-size:50%"><sup><span style="font-size:${(125 / 0.5 / 0.7).toFixed(1)}%">${s}</span></sup></span>`;
 function hover(p, pinned = false) {
-  const text = `${hoverTitle(famName(p.family))}<br>${powers(wrapLabel(labelOf(p)))}<br>bytes ${fmt(p.bytes)}<br>prover commitments ${fmtWork(val(p, 'prover'))} ${unitName()}${p.measured ? '' : `<br>accumulation prover ${fmtWork(val(p, 'accumulation_prover'))} ${unitName()}`}<br>decider ${fmtWork(val(p, 'verify'))} ${unitName()}${p.measured ? '' : `<br>accumulation atoms ${p.accumulation}<br>merge circuit ${fmt(p.gates)} ${DATA.merge_units[p.family]}<br>accumulator bytes ${fmt(p.memory)}`}<br>peak fuse bytes ${fmt(p.peak_memory)}${txSides().map(side => p[`transaction_${side}`] === null ? '' : `<br>transaction prover, ${side} measure (${txName(side)}):<br>\u00a0\u00a0${fmtWork(val(p, `transaction_${side}`))} ${unitName()} in ${stepsText(p, side)}`).join('')}<br>${CHANGE[p.change]}`;
+  const text = `${hoverTitle(famName(p.family))}<br>${powers(wrapLabel(labelOf(p)))}<br>bytes ${fmt(p.bytes)}<br>prover commitments ${fmtWork(val(p, 'prover'))} ${unitName()}${p.measured ? '' : `<br>accumulation prover ${fmtWork(val(p, 'accumulation_prover'))} ${unitName()}`}<br>decider ${fmtWork(val(p, 'verify'))} ${unitName()}${p.measured ? '' : `<br>accumulation atoms ${p.accumulation}<br>merge circuit ${fmt(p.gates)} ${DATA.merge_units[p.family]}<br>accumulator bytes ${fmt(p.memory)}`}${p.measures && !p.measures.includes('peak_memory') ? '' : `<br>peak fuse bytes ${fmt(p.peak_memory)}`}${p.synthesis === undefined ? '' : `<br>synthesis ${fmtWork(p.synthesis * unitFactor())} ${unitName()}, not in the prover's time`}${txSides().map(side => p[`transaction_${side}`] === null ? '' : `<br>transaction prover, ${side} measure (${txName(side)}):<br>\u00a0\u00a0${fmtWork(val(p, `transaction_${side}`))} ${unitName()} in ${stepsText(p, side)}`).join('')}<br>${CHANGE[p.change]}`;
   // Margins, which Plotly's boxes do not give. At each end of every line, two characters for
   // the hover box and one for the pinned box, which has some padding of its own. Below the
   // hover box's last line, a little space: an invisible space set large and lowered, as a

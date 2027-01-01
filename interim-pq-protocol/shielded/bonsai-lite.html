@@ -1,0 +1,570 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Bonsai Lite - Post-Quantum Zcash</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../custom-36fd9c38.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../../searchindex-bd7ce561.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-cea5fe97.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="bonsai-lite"><a class="header" href="#bonsai-lite">Bonsai Lite</a></h1>
+<p>Bonsai Lite <a href="#ref-bonsailite">[BonsaiLite]</a> is a stateless hash-based signature scheme. In the
+interim protocol’s shielded part it is one of the two ways to authorize an
+<a href="ironwood-joinsplit.html#the-bonsai-lite-option">IronwoodJoinSplit</a>. The signature is made
+outside the proof, over the transaction’s digest and a range of its inputs, and it is verified
+inside the transaction’s proof. So a device that cannot make the proof, such as a hardware wallet,
+can authorize a spend, and its key does not leave it.</p>
+<p>This page gives the scheme’s parameters and its verifier’s hash calls. Then it gives what the
+IronwoodJoinSplit costs with Bonsai Lite auth: first in Hinoki, where that is measured, and then by
+a design that prices it in the other families.</p>
+<h2 id="the-scheme"><a class="header" href="#the-scheme">The scheme</a></h2>
+<p>Bonsai Lite is a profile of <a href="../../zoodles/spend-authorization/bonsai.html">Bonsai</a> with smaller parameters. Bonsai
+<a href="#ref-bonsai">[Bonsai]</a> is the signature scheme that Zcash’s transparent outputs can be spent with
+since NU8 <a href="#ref-zip280">[ZIP-280]</a>. It is specified in ZIP 274 <a href="#ref-zip274">[ZIP-274]</a>, with
+BLAKE2s and BLAKE2b-512 as its hashes, and it has been audited by OtterSec and by Zellic.</p>
+<p>Bonsai Lite is the construction of ZIP 274 with other values. It has a FORS, one-time signatures
+with a fixed sum of digits, and a pruned hypertree. Each kind of hash call uses the hash function
+that Bonsai’s specification gives it.</p>
+<p>It is experimental. Its authors describe it as opt-in and pending independent review. They have not
+yet established its security level, or how many signatures a key may make. They say that Bonsai’s
+signing budgets and formal results do not carry over to it.</p>
+<p>The table has the profile as its own first release has it, which is version 0.1.0-alpha.1 of the
+package <code>zpq-blake2-144</code>. An earlier form was released in version 0.5.0-alpha.1 of Bonsai’s own
+package. It had 18 FORS trees, a top layer of height 11, six bits of the message digest that had to
+be zero, and signatures of 9,134 bytes. Keys and signatures of that form do not verify under the
+profile.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Bonsai</th><th>Bonsai Lite</th></tr>
+</thead>
+<tbody>
+<tr><td>Node</td><td>20 bytes</td><td><!--fig:bonsai_lite_node_bytes-->18<!--/fig--> bytes</td></tr>
+<tr><td>Public key</td><td>40 bytes</td><td><!--fig:bonsai_lite_key_bytes-->36<!--/fig--> bytes</td></tr>
+<tr><td>FORS</td><td>18 trees of height 10</td><td><!--fig:bonsai_lite_fors-->17 trees of height 10<!--/fig--></td></tr>
+<tr><td>Hypertree layers, from the top</td><td>heights 16, 8, and 8</td><td><!--fig:bonsai_lite_layers-->heights 12 and 9<!--/fig--></td></tr>
+<tr><td>Bits of the message digest that have to be zero</td><td>none</td><td><!--fig:bonsai_lite_zero_bits-->5<!--/fig--></td></tr>
+<tr><td>One-time signature</td><td>53 chains of seven steps, with digits that sum to 232</td><td><!--fig:bonsai_lite_chains-->144<!--/fig--> chains of one step, with digits that sum to <!--fig:bonsai_lite_digit_sum-->91<!--/fig--></td></tr>
+<tr><td>Signature</td><td><!--fig:bonsai_sig_bytes-->7,812<!--/fig--> bytes</td><td><!--fig:bonsai_lite_sig_bytes-->8,954<!--/fig--> bytes</td></tr>
+</tbody>
+</table>
+</div>
+<p>The table leaves out the heights to which a signer builds a key’s trees. Bonsai has two kinds of
+key: a regular key builds a part of each tree, and a custody key builds each whole. Verification
+does not need those heights. A signature has paths of full length for either kind of key, and
+the verifier is not told which kind it is.</p>
+<p>The two profiles are not separated by the personalizations of their hashes, which are Bonsai’s in
+both. A key or a signature does not carry a mark of its profile either. So an application has to
+choose the verifier from the protocol that it implements.</p>
+<h2 id="the-signature"><a class="header" href="#the-signature">The signature</a></h2>
+<p>A node of Bonsai Lite is <!--fig:bonsai_lite_node_bits-->144<!--/fig--> bits. Its hashes are BLAKE2s
+and BLAKE2b-512, each truncated to a node. A public key is a public seed and the root of a tree,
+each a node.</p>
+<p>A signature has three kinds of part:</p>
+<ul>
+<li><strong>A randomizer,</strong> which is a node. The message digest hashes it with the public key and the
+message.</li>
+<li><strong>A FORS</strong> of <!--fig:bonsai_lite_fors-->17 trees of height 10<!--/fig-->. The digest chooses one
+leaf of each tree. The signature has that leaf’s secret and its path, from which a verifier
+computes the tree’s root. The hash of the roots is the FORS key.</li>
+<li><strong>A hypertree of two layers,</strong> of <!--fig:bonsai_lite_layers-->heights 12 and 9<!--/fig--> from
+the top. The digest chooses a leaf of one tree in each layer, and each leaf is a one-time key. The
+key in the bottom layer signs the FORS key, and the key in the top layer signs the bottom tree’s
+root. For each layer the signature has the one-time signature, and the path from its key to the
+root of its tree. The top tree’s root is in the public key.</li>
+</ul>
+<p>The message digest is BLAKE2b-512 in two stages, each with a personalization. The first stage is
+over the randomizer, the public key, and the message with its signing context. The second is over
+the randomizer, the public seed, and the first stage’s output. The digest’s first bits choose the
+FORS leaves, and the next choose the leaves in the hypertree.
+The <!--fig:bonsai_lite_zero_bits-->5<!--/fig--> bits after those have to be zero, and the signer
+searches for a randomizer under which they are.</p>
+<p>The one-time signature is <!--fig:bonsai_lite_chains-->144<!--/fig--> chains of one step with a
+fixed sum of digits, the construction WOTS+C <a href="#ref-khry22">[KHRY22]</a>. The digits are bits of a
+hash of the signed node and a counter. The signer searches for a counter under which they sum
+to <!--fig:bonsai_lite_digit_sum-->91<!--/fig-->, and there are no checksum chains. A verifier
+hashes a chain’s value once where its digit is zero. So every signature takes the same work to
+verify: <!--fig:bonsai_lite_layer_steps-->53<!--/fig--> chain steps a layer.</p>
+<p>A signature is <!--fig:bonsai_lite_sig_bytes-->8,954<!--/fig--> bytes,
+against <!--fig:bonsai_sig_bytes-->7,812<!--/fig--> bytes for Bonsai.</p>
+<p>A verifier of Bonsai Lite does less chain work than one of Bonsai, and more of the rest. A layer
+takes <!--fig:bonsai_lite_layer_steps-->53<!--/fig--> chain steps where a layer of Bonsai
+takes <!--fig:bonsai_layer_steps-->139<!--/fig-->, and there are two layers where Bonsai has three.
+Against that, a one-time key has <!--fig:bonsai_lite_chains-->144<!--/fig--> chain ends to hash
+together where a key of Bonsai has 53.</p>
+<h2 id="the-verifier-in-the-circuit"><a class="header" href="#the-verifier-in-the-circuit">The verifier in the circuit</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Call</th><th>Hash</th><th style="text-align: right">Calls</th><th style="text-align: right">Compressions each</th></tr>
+</thead>
+<tbody>
+<tr><td>a chain step</td><td>BLAKE2s</td><td style="text-align: right"><!--fig:bonsai_lite_calls_chain_step-->106<!--/fig--></td><td style="text-align: right">1</td></tr>
+<tr><td>a FORS leaf</td><td>BLAKE2s</td><td style="text-align: right"><!--fig:bonsai_lite_calls_fors_leaf-->17<!--/fig--></td><td style="text-align: right">1</td></tr>
+<tr><td>a layer’s digit hash</td><td>BLAKE2s</td><td style="text-align: right"><!--fig:bonsai_lite_calls_digit_hash-->2<!--/fig--></td><td style="text-align: right">1</td></tr>
+<tr><td>a tree’s parent</td><td>BLAKE2s</td><td style="text-align: right"><!--fig:bonsai_lite_calls_parent-->191<!--/fig--></td><td style="text-align: right">1</td></tr>
+<tr><td>the hash of the FORS roots</td><td>BLAKE2b</td><td style="text-align: right">1</td><td style="text-align: right"><!--fig:bonsai_lite_each_fors_roots-->3<!--/fig--></td></tr>
+<tr><td>a one-time public key</td><td>BLAKE2b</td><td style="text-align: right"><!--fig:bonsai_lite_calls_one_time_key-->2<!--/fig--></td><td style="text-align: right"><!--fig:bonsai_lite_each_one_time_key-->21<!--/fig--></td></tr>
+<tr><td>the message digest’s two stages</td><td>BLAKE2b</td><td style="text-align: right">2</td><td style="text-align: right">1</td></tr>
+<tr><td>the public seed’s first block</td><td>each</td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every call but a digit hash and the digest’s stages begins with the public seed, padded to a whole
+block. That block’s compression is done once for each hash, and every such call after it starts from
+the result. In a circuit the seed is a private witness, so those two compressions are in the
+circuit. Every call of BLAKE2s is then one block, since a node
+is <!--fig:bonsai_lite_node_bytes-->18<!--/fig--> bytes. In all a verification
+is <!--fig:bonsai_lite_blake2s_compressions-->317<!--/fig--> compressions of BLAKE2s
+and <!--fig:bonsai_lite_blake2b_compressions-->48<!--/fig--> of BLAKE2b.</p>
+<p>The messages are those of the release’s specification. The counts on <a href="../../zoodles/spend-authorization/bonsai.html#the-verifier-in-the-circuit">Bonsai’s
+page</a> are of an earlier revision’s messages, in which a
+tree’s parent was hashed with BLAKE2b. So the two pages’ tables differ there by more than the
+parameters. The signed message is taken to be a transaction’s digest under a signing context
+of <!--fig:bonsai_lite_context_bytes-->23<!--/fig--> bytes, which is the prototype’s. The digest’s
+first stage is then one compression.</p>
+<p>This page gives the verification by reference to the scheme’s specification, and it counts the hash
+calls. A statement that verifies a signature needs the verification written out as conditions, which
+has not been done.</p>
+<h2 id="the-ironwoodjoinsplit-with-bonsai-lite-auth"><a class="header" href="#the-ironwoodjoinsplit-with-bonsai-lite-auth">The IronwoodJoinSplit with Bonsai Lite auth</a></h2>
+<p>The IronwoodJoinSplit with Bonsai Lite auth is one statement that either a spending key or a Bonsai
+Lite signature authorizes. An auxiliary input, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">derivation</span></span></span></span></span>, chooses between them. Its
+value is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord textsf">SK</span></span></span></span></span> or <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord text"><span class="mord textsf">BONSAI_LITE</span></span></span></span></span>, and the design below takes it as one bit, the
+choice’s bit. So a spend of either kind is the same statement, which improves privacy.</p>
+<p>Hinoki’s prototype has such a statement, which it calls its payment statement
+<a href="#ref-payment">[Payment]</a>. There an address commits to a hash of a Bonsai Lite public key. One
+signature over the transaction’s digest and a range of its inputs verifies under that key, whatever
+the number of inputs. The key and the signature stay private, and a private bit makes the choice.
+The prototype verifies the profile of this page.</p>
+<h3 id="in-hinoki"><a class="header" href="#in-hinoki">In Hinoki</a></h3>
+<p>Hinoki’s prototype builds both statements, so its costs are measured. It compiles them at 2 and at 5
+notes, and the study’s patches add other sizes. The table is with BLAKE2s and a tree of 32 levels,
+on one worker, and a time is synthesis and proof together. A word is 128 bits of the message that
+the proof opens, and a layout is the power of two of words that a statement lands in.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Statement</th><th style="text-align: right">Words</th><th>Layout</th><th style="text-align: right">Proof</th><th style="text-align: right">Verifying</th><th style="text-align: right">Proof size</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td style="text-align: right"><!--fig:zakura_plain_2_words-->30,916<!--/fig--></td><td><!--fig:zakura_plain_2_layout--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> words</td><td style="text-align: right"><!--fig:zakura_with_2_js_ms-->309<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_2_js_verify-->21.0<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_2_js_kb-->59.6<!--/fig--> kbytes</td></tr>
+<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td style="text-align: right"><!--fig:zakura_plain_5_words-->69,332<!--/fig--></td><td><!--fig:zakura_plain_5_layout--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> words</td><td style="text-align: right"><!--fig:zakura_with_5_js_ms-->612<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_5_js_verify-->41.5<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_5_js_kb-->69.8<!--/fig--> kbytes</td></tr>
+<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td style="text-align: right"><!--fig:zakura_plain_7_words-->94,880<!--/fig--></td><td><!--fig:zakura_plain_7_layout--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> words</td><td style="text-align: right"><!--fig:zakura_with_7_js_ms-->694<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_7_js_verify-->54.4<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_7_js_kb-->75.4<!--/fig--> kbytes</td></tr>
+<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td style="text-align: right"><!--fig:zakura_with_2_words-->61,776<!--/fig--></td><td><!--fig:zakura_with_2_layout--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> words</td><td style="text-align: right"><!--fig:zakura_with_2_ms-->406<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_2_verify-->36.0<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_2_kb-->68.2<!--/fig--> kbytes</td></tr>
+<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td style="text-align: right"><!--fig:zakura_with_5_words-->100,352<!--/fig--></td><td><!--fig:zakura_with_5_layout--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> words</td><td style="text-align: right"><!--fig:zakura_with_5_ms-->700<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_5_verify-->54.9<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_5_kb-->73.3<!--/fig--> kbytes</td></tr>
+<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td style="text-align: right"><!--fig:zakura_with_7_words-->125,697<!--/fig--></td><td><!--fig:zakura_with_7_layout--><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--> words</td><td style="text-align: right"><!--fig:zakura_with_7_ms-->791<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_7_verify-->72.6<!--/fig--> ms</td><td style="text-align: right"><!--fig:zakura_with_7_kb-->76.6<!--/fig--> kbytes</td></tr>
+</tbody>
+</table>
+</div>
+<p>Bonsai Lite auth adds <!--fig:zakura_auth_words-->30,860<!--/fig--> words at 2 notes. It adds
+between <!--fig:zakura_with_added_ms_least-->88<!--/fig--> ms
+and <!--fig:zakura_with_added_ms_most-->97<!--/fig--> ms to the proof’s time at each of the three
+sizes. <a href="../../proof-systems/hinoki/measurements.html">Hinoki’s measurements</a> have how these were
+taken, the other hashes and depths, and what a layout costs.</p>
+<h3 id="in-the-other-families"><a class="header" href="#in-the-other-families">In the other families</a></h3>
+<p>The statement has not been built in any other family. What follows is a design to price it by, which
+is not the prototype’s circuit. It is a change to the
+<a href="ironwood-joinsplit.html">IronwoodJoinSplit</a>:</p>
+<ul>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> are witnesses, each checked to be canonical.</li>
+<li>With the spending key, they have to equal the keys that are derived from it. That derivation is
+the IronwoodJoinSplit’s own, with its multiplication <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathsf">ask</span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathcal" style="margin-right:0.0593em;">G</span></span></span></span>.</li>
+<li>With the signature, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span> is a hash of the Bonsai Lite public key, and the external
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">rivk</span></span></span></span></span> is a hash of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> under <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span>. One signature
+verifies under the public key, whatever the number of inputs.</li>
+<li>The signature is over the transaction’s digest and a half-open range
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord"><span class="mord mathsf">index</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> of the transaction’s Ironwood input indices, each end <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> a 16-bit
+integer. The digest commits to the nullifiers in their
+positions, so the range stands for those inputs. The statement has its starting index as a
+public input and the range as a witness, and it checks that the range covers all of its inputs.
+So a signature authorizes the inputs in its range and no others, and several proofs can share
+it.</li>
+</ul>
+<p>Each of the spending key’s three hashes is one BLAKE2b compression. It shares that compression with
+a hash that only the signature needs, which is one compression too:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>With the spending key</th><th>With the signature</th><th>What the choice selects in the message</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">ask</span></span></span></span></span></span></span></span></span></span></span></span></td><td>the hash of the public key to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span></td><td>four bytes: the domain byte, or the end of the public key</td></tr>
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">nk</span></span></span></span></span></span></span></span></span></span></span></span></td><td>the block of the padded seed, which starts Bonsai Lite’s wide hash</td><td>14 bytes: the spending key beyond the seed’s length, or zeros</td></tr>
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathsf">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight" style="margin-right:0.01389em;">rivk_legacy</span></span></span></span></span></span></span></span></span></span></span></span></td><td>the hash of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> under <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">qk</span></span></span></span></span></td><td>the key, and then <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">ak</span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">nk</span></span></span></span></span> or zeros</td></tr>
+</tbody>
+</table>
+</div>
+<p>The first two pairs’ messages start with the same bytes of the witness, which are the spending key
+or the start of the public key. The third pair’s output is reduced to the external <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">rivk</span></span></span></span></span>
+under either authorization, so its reduction is shared as well. A shared compression’s initial
+state, counter, and last-block flag are constants of each use, and a selection between two constants
+costs nothing.</p>
+<p>With the spending key, three of the verifier’s compressions hash other messages, and the signature
+cannot verify. So the verifier’s checks are gated by the choice: its root against the public key’s,
+the digest’s bits that have to be zero, and each layer’s digit sum.</p>
+<p>The statement then has <!--fig:ijs_auth_blake2b_compressions-->51<!--/fig--> compressions of BLAKE2b
+in its keys and its verifier, which is <!--fig:ijs_auth_shared_compressions-->three<!--/fig--> fewer
+than with nothing shared. The sharing saves those and a
+reduction: <!--fig:ijs_auth_shared_kishu-->116,251<!--/fig--> digits in Kishu,
+and <!--fig:ijs_auth_shared_ands-->109,531<!--/fig--> AND gates in BitZ or Flock. The selection is
+priced in each arithmetization by its own rules:</p>
+<ul>
+<li>In BitZ and Flock, bit logic is AND gates, and a selected or gated bit is one gate. That
+is <!--fig:ijs_auth_selection_ands-->1,585<!--/fig--> gates.</li>
+<li>In Kishu, a message word is an addend of one addition in each round. So a selected word is a
+product term in each, and it does not take a digit. A gated value is a term for each field element
+that it takes. That is <!--fig:ijs_auth_selection_kishu_terms-->400<!--/fig--> terms,
+and <!--fig:ijs_auth_selection_kishu_digits-->13<!--/fig--> digits for the choice’s bit and the
+end of the public key.</li>
+</ul>
+<p>The signed range is four 16-bit words of witness: its two ends, and the two differences that the
+comparisons range-check. That is <!--fig:ijs_auth_range_kishu_digits-->24<!--/fig--> digits in
+Kishu. Where bit logic is AND gates, the two additions that compare
+are <!--fig:ijs_auth_range_ands-->32<!--/fig--> gates. The range follows the transaction’s digest in
+the signature’s message. The first stage of the signature’s digest then
+hashes <!--fig:ijs_auth_first_stage_bytes-->123<!--/fig--> bytes, which is still one compression.</p>
+<p>One signature authorizes every input in its
+range. <!--guard:ijs_bonsai_lite_auth_adds_the_same_at_every_size:48d64d-->So Bonsai Lite auth adds
+the same to the statement at every
+size<!--/guard-->: <!--fig:ijs_auth_added_kishu-->6.91 million<!--/fig--> digits in Kishu.</p>
+<p>The tables have the IronwoodJoinSplit at three sizes, and with Bonsai Lite auth at the same
+three. <!--guard:ijs_largest_variant_is_largest_either_auth_in_17:5bd5d3-->Seven notes in and seven
+out is the largest size at which a statement with either authorization fits the prototype’s layout
+of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words<!--/guard-->. The <a href="../../proof-systems/hinoki/measurements.html">count of its
+sizes</a> shows that. Each family is at its best
+configuration, at the 147-bit floor with zero knowledge, on one core.</p>
+<p>In Kishu, in one proof:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Statement</th><th>Digits</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td><!--fig:app_ironwood_joinsplit_kishu-->2.25 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_one_step_kb-->74 kbytes<!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td><!--fig:app_ironwood_joinsplit_5x5_kishu-->5.25 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_one_step_s-->0.481<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_5x5_one_step_kb-->75 kbytes<!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td><!--fig:app_ironwood_joinsplit_7x7_kishu-->7.25 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_one_step_s-->0.580<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_7x7_one_step_kb-->75 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td><!--fig:app_ijs_with_bonsai_lite_kishu-->9.16 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_one_step_s-->0.654<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td><!--fig:app_ijs_with_bonsai_lite_5x5_kishu-->12.2 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_s-->0.794<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td><!--fig:app_ijs_with_bonsai_lite_7x7_kishu-->14.2 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_s-->0.888<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_one_step_kb-->76 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>In BitZ:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Statement</th><th>Bits</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td><!--fig:app_ironwood_joinsplit_bitz-->6.02 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_s-->0.0732<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_bitz_zk_kb-->315 kbytes<!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td><!--fig:app_ironwood_joinsplit_5x5_bitz-->14.2 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_5x5_bitz_zk_kb-->342 kbytes<!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td><!--fig:app_ironwood_joinsplit_7x7_bitz-->19.6 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_steps-->2<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_7x7_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td><!--fig:app_ijs_with_bonsai_lite_bitz-->12.5 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_bitz_zk_s-->0.108<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_bitz_zk_kb-->342 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td><!--fig:app_ijs_with_bonsai_lite_5x5_bitz-->20.7 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_steps-->2<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td><!--fig:app_ijs_with_bonsai_lite_7x7_bitz-->26.1 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_steps-->2<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_s-->1.25<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_bitz_zk_kb-->572 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>In Flock:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Statement</th><th>AND gates</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit, 2 in and 2 out</td><td><!--fig:app_ironwood_joinsplit_flock-->941 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_flock_zk_steps-->225<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_flock_zk_s-->72.4<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 5 in and 5 out</td><td><!--fig:app_ironwood_joinsplit_5x5_flock-->2,250 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_flock_zk_steps-->537<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_5x5_flock_zk_s-->173<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_5x5_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 7 in and 7 out</td><td><!--fig:app_ironwood_joinsplit_7x7_flock-->3,120 million<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_flock_zk_steps-->745<!--/fig--></td><td><!--fig:tx_ironwood_joinsplit_7x7_flock_zk_s-->240<!--/fig--> s</td><td><!--fig:tx_ironwood_joinsplit_7x7_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 2 in and 2 out</td><td><!--fig:app_ijs_with_bonsai_lite_flock-->947 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_flock_zk_steps-->226<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_flock_zk_s-->72.7<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 5 in and 5 out</td><td><!--fig:app_ijs_with_bonsai_lite_5x5_flock-->2,260 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_flock_zk_steps-->538<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_flock_zk_s-->173<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_5x5_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth, 7 in and 7 out</td><td><!--fig:app_ijs_with_bonsai_lite_7x7_flock-->3,130 million<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_flock_zk_steps-->746<!--/fig--></td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_flock_zk_s-->240<!--/fig--> s</td><td><!--fig:tx_ijs_with_bonsai_lite_7x7_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-verifier-alone"><a class="header" href="#the-verifier-alone">The verifier alone</a></h2>
+<p>A signature may be verified in a proof of its own, beside the proof of the statement that it
+authorizes. The verifier is then a circuit by itself, and the frontier page’s transaction list has
+it. Hinoki’s prototype does not build it by itself. What Bonsai Lite auth adds to the prototype’s
+IronwoodJoinSplit is measured, and is <a href="#in-hinoki">above</a>.</p>
+<p>In the other families the verifier alone
+is <!--fig:app_bonsai_lite_kishu-->6.94 million<!--/fig--> digits in
+Kishu, <!--fig:app_bonsai_lite_bitz-->6.53 million<!--/fig--> bits in BitZ,
+and <!--fig:app_bonsai_lite_flock-->6.46 million<!--/fig--> AND gates in Flock. Each family is at
+its best configuration, at the 147-bit floor with zero knowledge, on one core:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Proof system</th><th>Steps</th><th>Time</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>Kishu, in one proof</td><td>1</td><td><!--fig:tx_bonsai_lite_one_step_s-->0.553<!--/fig--> s</td><td><!--fig:tx_bonsai_lite_one_step_kb-->75 kbytes<!--/fig--></td></tr>
+<tr><td>BitZ</td><td><!--fig:tx_bonsai_lite_bitz_zk_steps-->1<!--/fig--></td><td><!--fig:tx_bonsai_lite_bitz_zk_s-->0.0732<!--/fig--> s</td><td><!--fig:tx_bonsai_lite_bitz_zk_kb-->315 kbytes<!--/fig--></td></tr>
+<tr><td>Flock</td><td><!--fig:tx_bonsai_lite_flock_zk_steps-->2<!--/fig--></td><td><!--fig:tx_bonsai_lite_flock_zk_s-->0.646<!--/fig--> s</td><td><!--fig:tx_bonsai_lite_flock_zk_kb-->378 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>Three things set the cost in Kishu beyond the counts of compressions:</p>
+<ul>
+<li>A call’s digest is truncated to a node, so its last compression
+outputs <!--fig:bonsai_lite_narrow_words-->5<!--/fig--> of BLAKE2s’s eight words,
+or <!--fig:bonsai_lite_wide_words-->3<!--/fig--> of BLAKE2b’s, and the others are not computed.</li>
+<li>The signature’s bytes are committed as
+tribits, <!--fig:bonsai_lite_signature_tribits-->23,878<!--/fig--> of them, since BLAKE2 only adds
+its message words.</li>
+<li>Which chains a layer’s steps belong to depends on the digits. The cost of giving the steps to
+their chains is not counted.</li>
+</ul>
+<p><a href="../../proof-systems/kishu/circuits.html#conventional-hashes"><span class="title-ref">Conventional hashes</span></a> gives how a compression of each hash is
+costed. Neither count is taken from a circuit.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a id="ref-zip274"></a>[ZIP-274] Dev Ojha, Roman Akhtariev. ZIP 274: Bonsai: A Post-Quantum
+Transparent Signature Scheme. <a href="https://zips.z.cash/zip-0274">https://zips.z.cash/zip-0274</a></li>
+<li><a id="ref-zip280"></a>[ZIP-280] Jack Grigg. ZIP 280: Deployment of the NU8 Network Upgrade.
+<a href="https://zips.z.cash/zip-0280">https://zips.z.cash/zip-0280</a></li>
+<li><a id="ref-bonsai"></a>[Bonsai] Valar Group. Bonsai (ZPQ-SHA2-160): experimental hash-based
+signatures for Zcash transparent outputs. 2026. <a href="https://github.com/valargroup/bonsai">https://github.com/valargroup/bonsai</a>. Its
+specification, <code>docs/spec.md</code>, for the hash calls.</li>
+<li><a id="ref-khry22"></a>[KHRY22] Mikhail Kudinov, Andreas Hülsing, Eyal Ronen, Eylon Yogev.
+SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost. IEEE Symposium on Security and Privacy
+2023. <a href="https://eprint.iacr.org/2022/778">https://eprint.iacr.org/2022/778</a></li>
+<li><a id="ref-bonsailite"></a>[BonsaiLite] Valar Group. Bonsai Lite. 2026. The document
+<code>docs/lite.md</code> of the Bonsai repository, at the <a href="https://github.com/valargroup/bonsai/blob/zpq-blake2-144-v0.1.0-alpha.1/docs/lite.md">first release of
+<code>zpq-blake2-144</code></a>.
+The earlier form is the same document at <a href="https://github.com/valargroup/bonsai/blob/zpq-blake2-160-v0.5.0-alpha.1/docs/lite.md">release 0.5.0-alpha.1 of
+<code>zpq-blake2-160</code></a>.</li>
+<li><a id="ref-payment"></a>[Payment] The payment statement of the Hinoki prototype, in the repository
+zakura-core/common:
+<a href="https://github.com/zakura-core/common/blob/46bd38c7a3b3514ad378da983b10225801c3d321/crates/orchard/src/circuit/halo2/pq_shielded/ironwood_joinsplit/bonsai_payment.rs"><code>bonsai_payment.rs</code></a>.</li>
+</ul>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/recovery-security.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/wallet-compatibility.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../interim-pq-protocol/shielded/ironwood-joinsplit.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../interim-pq-protocol/shielded/orchard-recovery.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../interim-pq-protocol/shielded/ironwood-joinsplit.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../interim-pq-protocol/shielded/orchard-recovery.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../mermaid-eefea253.min.js"></script>
+        <script src="../../mermaid-init-b127a902.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

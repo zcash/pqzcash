@@ -9,7 +9,7 @@
   Flock/Binius-style binary-field family; and BitZ, each with ARC accumulation and with its own
   recursion. Hinoki and Tanuki both give a single proof without accumulation. The study measures
   Hinoki, a Halo 2 backend using BitZ with BEEP, and estimates Tanuki, a variant with Kishu's
-  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/cdf72259bf3d411254b7308fbd07bd482d4a95a5"><code>cdf7225</code></a> of the model.</p>
+  arithmetization. A further experimental draft is a hybrid of Flock over Boolean circuits with Akita commitments over its 128‑bit field. This is commit <a href="https://github.com/zcash/pqzcash/commit/6dbead1c79550914e57a9f01c485a97a7ae33b18"><code>6dbead1</code></a> of the model.</p>
   <div class="top">
   <div id="plot"></div>
   <div class="controls">
@@ -70,7 +70,7 @@
         <option value="bonsai_sha2">a Bonsai verifier with SHA-256 and SHA-512 in place of BLAKE2s and BLAKE2b</option>
         <option value="bonsai_blake3">a Bonsai verifier with BLAKE3 in place of BLAKE2s</option>
         <option value="bonsai_blake2b">a Bonsai verifier with BLAKE2b in place of BLAKE2s</option>
-        <option value="bonsai_lite">a Bonsai Lite verifier (<!--fig:bonsai_lite_blake2s_compressions-->327<!--/fig--> BLAKE2s and <!--fig:bonsai_lite_blake2b_compressions-->48<!--/fig--> BLAKE2b compressions)</option>
+        <option value="bonsai_lite">a Bonsai Lite verifier (<!--fig:bonsai_lite_blake2s_compressions-->317<!--/fig--> BLAKE2s and <!--fig:bonsai_lite_blake2b_compressions-->48<!--/fig--> BLAKE2b compressions)</option>
         <option value="zoodles_preimage">Zoodles: 2 inputs by BLAKE3 preimage, 2 outputs</option>
         <option value="zoodles_leansphincs_blake3">Zoodles: 2 inputs by leanSPHINCS (BLAKE3), 2 outputs</option>
         <option value="zoodles_leansphincs_blake2s">Zoodles: 2 inputs by leanSPHINCS (BLAKE2s), 2 outputs</option>
@@ -212,7 +212,8 @@
   circuits (conventional ones that match the floor, BLAKE3 at every floor, or Poseidon 1.1 too)
   are selectable. The WHIR-type and Plonky3
   families start unticked in the families list, since Akita beats them on every measure and their
-  many configurations crowd the picture.</p>
+  many configurations crowd the picture. Tanuki starts unticked as well, since its figures are
+  stale.</p>
   <p>Each class, pre-quantum (Pedersen-IPA) and post‑quantum (the rest), has its own frontier: the
   configurations of the class, among the selection above, that nothing else in the class dominates.
   A configuration dominates another when it is at least as good on seven axes and better on at least
@@ -276,7 +277,7 @@
   <p>How well the figures are founded is a separate requirement from the assumption. Its levels
   are the bases of <a href="#time-basis">Where the times come from</a>, in their order: measured,
   calibrated, modelled, and last estimated, which is a configuration priced from another's measured
-  rates and not from a run or a count of its own, as <a href="#hinoki">Hinoki's estimated
+  rates and not from a run or a count of its own, as <a href="#tanuki">Tanuki's
   configurations</a> are. A configuration is dominated only by one whose figures are at least as
   well founded. So a modelled configuration never removes a measured one from a frontier, however
   much cheaper it claims to be, and an estimate removes nothing but another estimate.</p>
@@ -285,9 +286,9 @@
   decider work for the second and the transaction prover for the third, with the IronwoodJoinSplit
   as the transaction. Those are measures that every configuration has.</p>
   <p>A configuration that proves
-  a transaction in one proof, with no accumulation, has only three of the eight: the transaction
-  prover, decider work, and peak fuse memory. It has no coordinate on any other, so the page shows
-  it only where both chosen measures are among those three. <a href="#hinoki">Hinoki's</a>
+  a transaction in one proof, with no accumulation, has only two of the eight: the transaction
+  prover and decider work. It has no coordinate on any other, so the page shows
+  it only where both chosen measures are among those two. <a href="#hinoki">Hinoki's</a>
   configurations are such, and choosing the accumulation prover, say, as a measure hides them.</p>
   <p>The transaction prover may be both measures, each with its
   own application, so that two applications can be compared. The frontier is taken on proof bytes
@@ -558,7 +559,8 @@
     measured opening of a binary source at one size, extrapolated, and taken as ten times
     slower on one thread than on the threads it ran on</td><td>Akita's implementation's</td></tr>
     <tr><td>Hinoki</td><td><!--fig:time_basis_hinoki-->measured<!--/fig--></td><td>the study's
-    IronwoodJoinSplit benchmark, on one thread of the machine that measured Ragu's fuse</td><td>portable
+    benchmarks of its statements in Zakura Common, on one worker of the machine that measured
+    Ragu's fuse</td><td>portable
     field arithmetic and the processor's carry-less multiplication</td></tr>
   </tbody></table></div>
   <p>So the lattice-based configurations at the Pasta and 128‑bit commitment moduli are the ones with no
@@ -1144,18 +1146,20 @@
   <p>Tal Derei's <a href="https://github.com/zakura-core/common/tree/main/crates/hinoki">Hinoki</a>
   uses BitZ with BEEP for Halo 2 circuits. It produces one proof without accumulation.
   <a href="hinoki/arithmetization.html">Hinoki's Arithmetization</a>
-  describes the compiled relation.</p>
-  <p>The study measured the IronwoodJoinSplit on one thread of an Apple M4 Max.
-  When zero knowledge is required, the frontier shows the masked profile
-  at <!--fig:hinoki_plotted_hybrid_rates-->3<!--/fig--> rates of its first code.
-  Otherwise it shows the <!--fig:hinoki_plotted_unmasked-->2<!--/fig--> unmasked baseline profiles.
-  It groups these configurations with those derived from BEEP at the 128-bit
-  <a href="#hash-based-soundness">hash-based soundness</a> target.</p>
-  <p>The study estimates other circuits from the unmasked baseline's rates and each circuit's
-  padded witness length. It plots these estimates only when zero knowledge is optional and
-  the axes show transaction proving or
-  verification time. Under the study's <a href="#requirements">rules</a>, estimates cannot
-  displace any other configuration from the frontier.</p>
+  describes the compiled relation. <a href="hinoki/measurements.html">Hinoki's Measurements and Estimates</a>
+  has the measurements that are plotted here.</p>
+  <p>The study measured <!--fig:hinoki_plotted_statements-->8<!--/fig--> statements in Zakura Common
+  on one worker of an Apple M4 Max, with BLAKE2s as the hash and a join-split's tree of 32 levels.
+  <!--guard:hinoki_plotted_statements:d3fae1-->They are the IronwoodJoinSplit and the one with Bonsai Lite
+  auth, each at 2, 5, and 7 notes, OrchardRecovery, and SaplingRecovery. Each is a configuration
+  for its own application alone.<!--/guard--> <!--guard:hinoki_plotted_either_way:3aadf0-->Hinoki's proofs
+  are masked and it has no other prover, so a configuration is shown whether zero knowledge is
+  required or not. It has a transaction's time, a proof's size, and a verifier's time, so it is
+  plotted against the transaction prover and the decider alone.<!--/guard--> Its time leaves
+  synthesis out, as every family's does, and its popup gives the synthesis. The frontier groups
+  these configurations with those derived from BEEP at the 128-bit
+  <a href="#hash-based-soundness">hash-based soundness</a> target. Hinoki has no configuration
+  for an application that it does not build.</p>
   <h3 id="tanuki"><a class="header" href="#tanuki">Tanuki, an estimated design</a></h3>
   <p><a href="tanuki.html">Tanuki</a> is Kishu's arithmetization
   over Hinoki's commitment and opening. Its configurations are estimated,
@@ -1168,7 +1172,9 @@
   remove no other configuration from a frontier. Hinoki's author has built his own version of it from an earlier description, compiled from a
   Halo 2 circuit, which took longer than his hybrid of the two; the
   <a href="tanuki.html#an-implementation">page on Tanuki</a>
-  reports it.</p>
+  reports it. Tanuki's figures here are stale. They are from an earlier build of Hinoki than the
+  one that <a href="#hinoki">Hinoki's configurations</a> are measured at, and that build
+  hashed with BLAKE3. So Tanuki starts unticked in the families list.</p>
   <h3 id="bitz"><a class="header" href="#bitz">BitZ</a></h3>
   <p>BitZ <a href="#ref-bgk26">[BGK+26]</a> is a hash-based commitment for multilinears over any
   finitely generated ring. So it does not pay the price that
@@ -1811,7 +1817,7 @@
   rest on its proof of concept's measured commitment and opening, with the PIOP's share taken from
   its paper's table for SHA-256 and multiplications modulo $2^{32}$, where these circuits are
   arithmetic in a field of 255 bits. For the IronwoodJoinSplit, the study's masked
-  <a href="#hinoki">Hinoki</a> run took <!--fig:hinoki_over_bitz_x-->3.7<!--/fig--> times the
+  <a href="#hinoki">Hinoki</a> run took <!--fig:hinoki_over_bitz_x-->4.2<!--/fig--> times the
   model's estimate for BitZ with zero knowledge on one thread of the same machine.</p>
   <p>An application that hands over a hardware wallet's leaf, or takes one in, has no configuration
   with the checkbox ticked. Taking in a leaf is a merge. Its circuit holds the verifier of a fold,

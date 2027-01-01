@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fc3d6233.js";
+            window.path_to_searchindex_js = "../searchindex-bd7ce561.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-e915c5b1.js"></script>
+        <script src="../toc-cea5fe97.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -493,12 +493,16 @@ in <code>work/plonky3-src</code>.</li>
 measurements, typed.</li>
 </ul>
 <h2 id="hinoki"><a class="header" href="#hinoki">Hinoki</a></h2>
-<p>These instructions reproduce the PCS study in <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md">Hinoki’s Measurements and
-Estimates</a>. The model records the Orchard and Halo 2
-revisions for the baseline (<code>HINOKI</code>), the masked profiles (<code>HINOKI_HYBRID_REVISIONS</code>), and two
-cross-checks (<code>HINOKI_EARLIER</code> and <code>HINOKI_REPLAY</code>). The <a href="hinoki/protocol/performance.html">Bonsai payment
-measurements</a> come from a separate run in Zakura Common.</p>
-<h3 id="the-revision-of-the-configurations"><a class="header" href="#the-revision-of-the-configurations">The revision of the configurations</a></h3>
+<p>These instructions reproduce the model’s figures of Hinoki. The configurations of the <a href="pcs-frontier.html#hinoki">PCS
+frontier</a> are measured in Zakura Common, by the section on the Zakura
+repository. Every other section is of earlier builds. The frontier does not plot those builds. The
+model still reads their tables, for Tanuki’s estimates and for the rate of a bit sum-check. It
+records their Orchard and Halo 2 revisions for the baseline (<code>HINOKI</code>), the masked profiles
+(<code>HINOKI_HYBRID_REVISIONS</code>), and two cross-checks (<code>HINOKI_EARLIER</code> and <code>HINOKI_REPLAY</code>). <a href="hinoki/measurements.html"><span class="title-ref">Hinoki’s
+Measurements and Estimates</span></a> has the study’s measurements
+in Zakura Common. The <a href="hinoki/protocol/performance.html">Bonsai payment measurements</a> come from a
+separate run there.</p>
+<h3 id="the-baselines-revision"><a class="header" href="#the-baselines-revision">The baseline’s revision</a></h3>
 <p>The patches for this revision are
 <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/orchard"><code>scripts/patches/orchard/0005-*</code></a>, which builds against
 a halo2 checkout beside the orchard one, lets the opening’s profile be set from the environment,
@@ -509,8 +513,8 @@ adds to the relation. None changes what is proved. Apply them to side-by-side <c
 clones at the revisions recorded in <code>HINOKI</code>.</p>
 <ul>
 <li>
-<p><strong>The profiles’ table</strong> (<code>HINOKI_VARIANTS</code>, from which <code>HINOKI</code> and the measured configurations
-are read) is <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-variants.tsv"><code>estimates/hinoki-variants.tsv</code></a>,
+<p><strong>The profiles’ table</strong> (<code>HINOKI_VARIANTS</code>, from which <code>HINOKI</code> and the measured profiles are
+read) is <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/hinoki-variants.tsv"><code>estimates/hinoki-variants.tsv</code></a>,
 written by <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-variants.sh"><code>scripts/hinoki-variants.sh</code></a> through
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-variants.py"><code>scripts/hinoki-variants.py</code></a> and
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/hinoki-stages.py"><code>scripts/hinoki-stages.py</code></a>. For each of twelve
@@ -619,61 +623,103 @@ scripts/hinoki-tree-hash.sh table DIRECTORY REPEAT_DIRECTORY &gt; estimates/hino
 <p>The first settings were run twice, and the table’s <code>repeat_ms</code> is the second run’s time.</p>
 <h3 id="the-statements-sizes-and-times-in-the-zakura-repository"><a class="header" href="#the-statements-sizes-and-times-in-the-zakura-repository">The statements’ sizes and times in the Zakura repository</a></h3>
 <p>This comparison uses a clone of <a href="https://github.com/zakura-core/common">Zakura Common</a> at
-<code>ZAKURA_REVISION</code> in the model, with the ten patches from
-<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/zakura"><code>scripts/patches/zakura/</code></a> applied in order. The patches
-add three compiler flags. One hashes the prover’s messages and the statements’ trees with BLAKE3,
-with vector code that mirrors the repository’s own for BLAKE2s. One gives the join-split’s tree 30
-levels. One compiles join-splits of other sizes, and prints what an opening occupies. With none of
-the flags set, the circuits and their keys are the repository’s own.</p>
+<code>ZAKURA_REVISION</code> in the model, with the thirteen patches of
+<a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/zakura"><code>scripts/patches/zakura/</code></a> applied in order. Its
+circuits include a statement that the repository calls its payment statement, which is an
+IronwoodJoinSplit with Bonsai Lite auth: either its spending key or a Bonsai Lite signature
+authorizes it. The patches add three compiler flags. One hashes the prover’s messages and the
+statements’ trees with BLAKE3, with vector code that mirrors the repository’s own for BLAKE2s. One
+gives the join-split’s tree 30 levels. One compiles join-splits of other sizes, prints what an
+opening occupies and a relation’s counts by kind, by region, and by hash call, and takes an opening
+profile and a least layout from the environment. With none of the flags set, the circuits and their
+keys are the repository’s own.</p>
 <ul>
 <li><strong>The sizes</strong> are <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-sizes.tsv"><code>estimates/zakura-sizes.tsv</code></a>,
 written by <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/zakura-sizes.sh"><code>scripts/zakura-sizes.sh</code></a> through
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/zakura-sizes.py"><code>scripts/zakura-sizes.py</code></a>. It compiles a key for a
 statement of each number of notes, for each of the two hashes and the two depths. It makes one
-proof with each key, which it verifies. Nothing is timed. The statements are the
-IronwoodJoinSplit, the repository’s payment statement, and the latter with the option to derive
-its keys from a spending key. As counted, the last has both sets of keys and not the selection
-between them, so it is what such a statement occupies before that selection.</li>
+proof with each key, which it verifies. Nothing is timed. The statements are the IronwoodJoinSplit
+and the one with Bonsai Lite auth, each under its own opening profile, and the second under two
+other profiles as well.</li>
 <li><strong>The map of the opening’s policy</strong> is
 <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-policy-map.tsv"><code>estimates/zakura-policy-map.tsv</code></a>, by the
 same script. A test prints the most occupied words that the prover’s constructor of a policy
 accepts, for each packed length and each of ten opening profiles.</li>
+<li><strong>A statement’s relation by kind</strong> is
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-relation-counts.tsv"><code>estimates/zakura-relation-counts.tsv</code></a>,
+by the same script. It has the eight statements that the benchmarks time with the repository’s own
+hash and depth, and it takes the binaries of the variant <code>blake2s-32</code>.</li>
+<li><strong>The census of those statements by region</strong> is
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-census.tsv"><code>estimates/zakura-census.tsv</code></a>, from the same
+runs. A row is what the regions of one name add to a statement’s relation, and a statement’s rows
+sum to its relation’s counts.</li>
+<li><strong>The hash calls of those statements</strong> are
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-hash-calls.tsv"><code>estimates/zakura-hash-calls.tsv</code></a>, from the
+same runs. A row is the calls of one kind on messages of one length, with the bits of the binary
+relation that they add, or each compression by itself.</li>
 </ul>
 <pre><code>scripts/zakura-sizes.sh build CLONE
 scripts/zakura-sizes.sh count CLONE DIRECTORY
 scripts/zakura-sizes.sh table DIRECTORY &gt; estimates/zakura-sizes.tsv
 scripts/zakura-sizes.sh map CLONE &gt; estimates/zakura-policy-map.tsv
+scripts/zakura-sizes.sh relation CLONE RELATION
+scripts/zakura-sizes.sh relation-table RELATION &gt; estimates/zakura-relation-counts.tsv
+scripts/zakura-sizes.sh census-table RELATION &gt; estimates/zakura-census.tsv
+scripts/zakura-sizes.sh hash-table RELATION &gt; estimates/zakura-hash-calls.tsv
 </code></pre>
 <p><code>build</code> and <code>count</code> take the variants to do after their other arguments, so that the four can run
 side by side.</p>
 <ul>
 <li><strong>The times with each hash and each depth</strong> are
-<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-bench.tsv"><code>estimates/zakura-bench.tsv</code></a>, and <strong>the times of
-the statement with Bonsai Lite auth alone</strong> beside the plain one of its size are
-<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-ijs-bonsai-lite-only-bench.tsv"><code>estimates/zakura-ijs-bonsai-lite-only-bench.tsv</code></a>.
-Both are written by <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/zakura-bench.sh"><code>scripts/zakura-bench.sh</code></a> through
-<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/zakura-bench.py"><code>scripts/zakura-bench.py</code></a>. Each table is four rounds
-of 50 measured proofs for each of its benchmarks, on one worker, with the rounds in alternating
-order. These builds do not set the flag for other sizes, so the repository’s own variant is
-checked against the key digests that the repository pins.</li>
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-bench.tsv"><code>estimates/zakura-bench.tsv</code></a>.</li>
+<li><strong>The times of the statement with Bonsai Lite auth</strong> beside the plain one of its size, at 2, 5,
+and 7 notes, are
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-ijs-with-bonsai-lite-bench.tsv"><code>estimates/zakura-ijs-with-bonsai-lite-bench.tsv</code></a>.</li>
+<li><strong>The times of a statement at larger layouts than its own</strong>, and under the other statement’s
+second fold, are
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-layout-bench.tsv"><code>estimates/zakura-layout-bench.tsv</code></a>.</li>
+<li><strong>Synthesis apart from proving</strong>, for each statement that the first two tables time with the
+repository’s own hash and depth, is
+<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-synthesis.tsv"><code>estimates/zakura-synthesis.tsv</code></a>.</li>
 </ul>
+<p>All four are written by <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/zakura-bench.sh"><code>scripts/zakura-bench.sh</code></a>
+through <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/scripts/zakura-bench.py"><code>scripts/zakura-bench.py</code></a>. A table is rounds of
+50 measured proofs for each of its benchmarks, on one worker, with the rounds in alternating order.
+The builds of the first two tables’ statements at 2 and 5 notes do not set the flag for other sizes.
+So the repository’s own variant is checked against the key digests that the repository pins. The
+statements at 7 notes and the larger layouts need that flag, and take the binaries of
+<code>scripts/zakura-sizes.sh build CLONE blake2s-32</code>. The table of synthesis is from runs of their own
+with the prover’s trace on. The trace has a line before a proof’s synthesis and one after it, each
+with the time of day, and the table has the time between the two.</p>
 <pre><code>scripts/zakura-bench.sh build CLONE
 scripts/zakura-bench.sh run CLONE HASHES 1 hashes forward 50
 scripts/zakura-bench.sh run CLONE HASHES 2 hashes reverse 50
 scripts/zakura-bench.sh run CLONE HASHES 3 hashes forward 50
 scripts/zakura-bench.sh run CLONE HASHES 4 hashes reverse 50
 scripts/zakura-bench.sh table HASHES &gt; estimates/zakura-bench.tsv
-scripts/zakura-bench.sh run CLONE AUTH 1 ijs_bonsai_lite_only forward 50
-scripts/zakura-bench.sh run CLONE AUTH 2 ijs_bonsai_lite_only reverse 50
-scripts/zakura-bench.sh run CLONE AUTH 3 ijs_bonsai_lite_only forward 50
-scripts/zakura-bench.sh run CLONE AUTH 4 ijs_bonsai_lite_only reverse 50
-scripts/zakura-bench.sh table AUTH &gt; estimates/zakura-ijs-bonsai-lite-only-bench.tsv
+scripts/zakura-bench.sh run CLONE AUTH 1 ijs-with-bonsai-lite forward 50
+scripts/zakura-bench.sh run CLONE AUTH 2 ijs-with-bonsai-lite reverse 50
+scripts/zakura-bench.sh run CLONE AUTH 3 ijs-with-bonsai-lite forward 50
+scripts/zakura-bench.sh run CLONE AUTH 4 ijs-with-bonsai-lite reverse 50
+scripts/zakura-bench.sh run CLONE AUTH 1 seven-notes forward 50
+scripts/zakura-bench.sh run CLONE AUTH 2 seven-notes reverse 50
+scripts/zakura-bench.sh run CLONE AUTH 3 seven-notes forward 50
+scripts/zakura-bench.sh run CLONE AUTH 4 seven-notes reverse 50
+scripts/zakura-bench.sh table AUTH &gt; estimates/zakura-ijs-with-bonsai-lite-bench.tsv
+scripts/zakura-bench.sh run CLONE LAYOUT 1 layout-up forward 50
+scripts/zakura-bench.sh run CLONE LAYOUT 2 layout-up reverse 50
+scripts/zakura-bench.sh run CLONE LAYOUT 3 layout-up forward 50
+scripts/zakura-bench.sh table LAYOUT &gt; estimates/zakura-layout-bench.tsv
+scripts/zakura-bench.sh run CLONE SYNTHESIS 1 synthesis forward 50
+scripts/zakura-bench.sh run CLONE SYNTHESIS 2 synthesis reverse 50
+scripts/zakura-bench.sh synthesis-table SYNTHESIS &gt; estimates/zakura-synthesis.tsv
 </code></pre>
-<p>The rounds of the two tables were run before the last patches were written: the hashes’ with <code>0001</code>
-to <code>0005</code> applied, and the other table’s with <code>0001</code> to <code>0006</code>. The later patches leave what these
-builds prove as it was, and with no flag set the keys still match the pinned digests. The rounds
-were taken by an earlier form of the script with the same settings, and each table is the script’s
-from their outputs.</p>
+<p>The rounds of the first two tables were run with the patches <code>0001</code> to <code>0009</code> applied, before the
+tenth was written. The tenth changes nothing unless its variable is set in the environment. The last
+three were written after every round of the first three tables. They only count and print. The
+rounds at 7 notes were run after the four rounds of the other two sizes, and not among them. The
+third table is of three rounds. A fourth began as the machine woke from sleep, ran up to 6% fast,
+and was left out. The table of synthesis is of two rounds. They were run with every patch applied.</p>
 <h3 id="the-earlier-measurement"><a class="header" href="#the-earlier-measurement">The earlier measurement</a></h3>
 <p><code>HINOKI_EARLIER</code> and <code>HINOKI_EARLIER_VERIFY_STAGE_MS</code> are typed from runs at the earlier revision,
 with the patches <a href="https://github.com/zcash/pqzcash/tree/main/ragu-pcs/scripts/patches/halo2"><code>scripts/patches/halo2/0001-*</code></a> to

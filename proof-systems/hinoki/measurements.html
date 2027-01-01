@@ -1,36 +1,546 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Redirecting...</title>
-    <meta http-equiv="refresh" content="0; URL=protocol/performance.html#bonsai-payments">
-    <link rel="canonical" href="protocol/performance.html#bonsai-payments">
-  </head>
-  <body>
-      <p>Redirecting to... <a href="protocol/performance.html#bonsai-payments">protocol/performance.html#bonsai-payments</a>.</p>
+<!DOCTYPE HTML>
+<html lang="en" class="rust sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Hinoki&#x27;s Measurements and Estimates - Post-Quantum Zcash</title>
 
-<script>
-    // This handles redirects that involve fragments.
-    document.addEventListener('DOMContentLoaded', function() {
-        const fragmentMap =
-            {}
-        ;
-        const fragment = window.location.hash;
-        if (fragment) {
-            let redirectUrl = "protocol/performance.html#bonsai-payments";
-            const target = fragmentMap[fragment];
-            if (target) {
-                let url = new URL(target, window.location.href);
-                redirectUrl = url.href;
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Design work towards post-quantum security for Zcash.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../custom-36fd9c38.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "rust";
+            const default_dark_theme = "rust";
+            window.path_to_searchindex_js = "../../searchindex-bd7ce561.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-cea5fe97.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
             } else {
-                let url = new URL(redirectUrl, window.location.href);
-                url.hash = window.location.hash;
-                redirectUrl = url.href;
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
             }
-            window.location.replace(redirectUrl);
-        }
-        // else redirect handled by http-equiv
-    });
-</script>
-  </body>
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Post-Quantum Zcash</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+<h1 id="hinokis-measurements-and-estimates"><a class="header" href="#hinokis-measurements-and-estimates">Hinoki’s Measurements and Estimates</a></h1>
+<p>This page has the study’s own measurements of Hinoki, on the application statements in Zakura
+Common. It has what each statement occupies, its time on one worker, and an estimate of a proof’s
+time from its relation.</p>
+<p>The measurements use a patched build of Zakura Common, at the revision that the model records. Its
+baseline uses BLAKE2s-256 for the join-split’s tree and for the prover’s own hashes. The study’s
+patches add BLAKE3 for both as an alternative, a tree of 30 levels, join-splits of other sizes, and
+a least size for the opening’s layout. <a href="../regenerating.html#the-statements-sizes-and-times-in-the-zakura-repository">Regenerating the Study’s
+Numbers</a>
+describes them, and has the recipe for every figure here.</p>
+<p>The repository has two statements of the join-split. One is the IronwoodJoinSplit, which its
+spending key authorizes. The other it calls its payment statement. That one allows either
+authorization, as this study’s <a href="../../interim-pq-protocol/shielded/bonsai-lite.html#the-ironwoodjoinsplit-with-bonsai-lite-auth">IronwoodJoinSplit with Bonsai Lite
+auth</a> does. The authorization is
+the spending key or a Bonsai Lite signature, chosen by a private bit, and both derivations are
+computed whichever is chosen. This page calls it the statement with Bonsai Lite auth. The
+protocol’s page on <a href="protocol/performance.html">application circuits</a>
+has the gadgets that these statements use, and the benchmark of the payment statement that Hinoki’s
+own document reports. That benchmark’s machine and number of workers are not this page’s, so its
+times are not to be set beside these.</p>
+<h2 id="what-a-statement-occupies"><a class="header" href="#what-a-statement-occupies">What a statement occupies</a></h2>
+<p>The opening’s layout is the <a href="protocol/sizes.html">commitment domain</a>
+of the protocol’s pages: a power of two of packed words, of 128 bits each. The masked message
+is <!--fig:zakura_pad_words-->3,072<!--/fig--> pad words and then the statement’s words, and a
+layout holds a statement if both fit. The table has the largest IronwoodJoinSplit that each layout
+holds, with the words that it occupies and its proof’s size. A proof’s size varies by about half a
+kbyte from run to run. The protocol’s page also has the parameters of the keys that Hinoki’s own
+document lists. Its figures are of that document’s revision, and this page’s are of the model’s.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span> words</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> words</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words</th></tr>
+</thead>
+<tbody>
+<tr><td>BLAKE2s, 32 levels</td><td><!--fig:zakura_plain_blake2s_32_15-->none<!--/fig--></td><td><!--fig:zakura_plain_blake2s_32_16-->4×4, 56,512 words, 68.9 kbytes<!--/fig--></td><td><!--fig:zakura_plain_blake2s_32_17-->9×9, 120,425 words, 80.8 kbytes<!--/fig--></td></tr>
+<tr><td>BLAKE2s, 30 levels</td><td><!--fig:zakura_plain_blake2s_30_15-->none<!--/fig--></td><td><!--fig:zakura_plain_blake2s_30_16-->4×4, 55,531 words, 68.1 kbytes<!--/fig--></td><td><!--fig:zakura_plain_blake2s_30_17-->9×9, 118,218 words, 80.6 kbytes<!--/fig--></td></tr>
+<tr><td>BLAKE3, 32 levels</td><td><!--fig:zakura_plain_blake3_32_15-->2×2, 28,616 words, 61.9 kbytes<!--/fig--></td><td><!--fig:zakura_plain_blake3_32_16-->4×4, 51,915 words, 67.7 kbytes<!--/fig--></td><td><!--fig:zakura_plain_blake3_32_17-->10×10, 121,717 words, 81.6 kbytes<!--/fig--></td></tr>
+<tr><td>BLAKE3, 30 levels</td><td><!--fig:zakura_plain_blake3_30_15-->2×2, 28,265 words, 61.2 kbytes<!--/fig--></td><td><!--fig:zakura_plain_blake3_30_16-->4×4, 51,211 words, 66.6 kbytes<!--/fig--></td><td><!--fig:zakura_plain_blake3_30_17-->10×10, 119,961 words, 80.7 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>The 2×2 with BLAKE2s is <!--fig:zakura_plain_blake2s_over-->1,220<!--/fig--> words over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span> at
+32 levels and <!--fig:zakura_plain_blake2s_30_over-->730<!--/fig--> words at 30. At 30 levels it
+would fit with at most <!--fig:zakura_plain_blake2s_30_pads_to_fit-->2,342<!--/fig--> pad words. The
+5×5 with BLAKE3 is <!--fig:zakura_plain_blake3_over-->1,085<!--/fig--> words over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> at 32
+levels and <!--fig:zakura_plain_blake3_30_over-->207<!--/fig--> words at 30. A level of one path
+is <!--fig:zakura_level_words_blake2s-->122.5<!--/fig--> words with BLAKE2s
+and <!--fig:zakura_level_words_blake3-->87.8<!--/fig--> words with BLAKE3.</p>
+<p>The statement with Bonsai Lite auth occupies <!--fig:zakura_auth_words-->30,860<!--/fig--> words
+more than the IronwoodJoinSplit at 2 notes, with BLAKE2s and 32 levels. The next table has the
+largest that each layout holds, under that statement’s own opening profile.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> words</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words</th></tr>
+</thead>
+<tbody>
+<tr><td>BLAKE2s, 32 levels</td><td><!--fig:zakura_with_blake2s_32_16-->2×2, 61,776 words, 68.2 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake2s_32_17-->7×7, 125,697 words, 77.3 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake2s_32_18-->17×17, 253,988 words, 90.5 kbytes<!--/fig--></td></tr>
+<tr><td>BLAKE2s, 30 levels</td><td><!--fig:zakura_with_blake2s_30_16-->2×2, 61,285 words, 68.0 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake2s_30_17-->7×7, 123,980 words, 76.6 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake2s_30_18-->17×17, 249,819 words, 89.5 kbytes<!--/fig--></td></tr>
+<tr><td>BLAKE3, 32 levels</td><td><!--fig:zakura_with_blake3_32_16-->2×2, 59,478 words, 68.0 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake3_32_17-->7×7, 117,654 words, 76.0 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake3_32_18-->19×19, 257,711 words, 91.7 kbytes<!--/fig--></td></tr>
+<tr><td>BLAKE3, 30 levels</td><td><!--fig:zakura_with_blake3_30_16-->2×2, 59,124 words, 68.0 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake3_30_17-->8×8, 127,872 words, 77.9 kbytes<!--/fig--></td><td><!--fig:zakura_with_blake3_30_18-->19×19, 254,374 words, 91.0 kbytes<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>The two smaller layouts hold nearly the same sizes
+throughout. <!--guard:zakura_with_two_in_16:f854b4-->For every hash and depth, the largest in
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> words is 2×2.<!--/guard--> <!--guard:zakura_with_seven_or_eight_in_17:215588-->In <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span>
+words it is 7×7, except with BLAKE3 and 30 levels, where it is 8×8.<!--/guard--> With BLAKE2s and 32
+levels the 2×2 has <!--fig:zakura_with_spare-->688<!--/fig--> words to spare, and the 7×7
+has <!--fig:zakura_with_7_spare-->2,303<!--/fig--> words.</p>
+<h2 id="the-openings-profiles"><a class="header" href="#the-openings-profiles">The opening’s profiles</a></h2>
+<p>The opening’s policy refuses parameters under which it would disclose more values than the
+<a href="protocol/zero-knowledge.html">mask</a> has pad words, less a row that
+it keeps in reserve. Both statements’ own profiles fold by 16
+first. <!--guard:zakura_own_profiles_differ_in_second_fold:c60caf-->The second fold is 8 for the
+IronwoodJoinSplit and 16 for the statement with Bonsai Lite auth, and the two profiles are otherwise
+the same.<!--/guard--> <!--guard:zakura_other_profiles:2ec5aa-->Two other profiles were tried for
+the latter: one with a first rate of 1/128 in place of 1/64, and one with 24 bits of query grinding
+in place of 18 as well.<!--/guard--> <!--guard:zakura_mask_whole_domain:f7cb88-->Each of the four
+accepts the whole domain of every layout up to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words.<!--/guard--> A full domain of
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words discloses <!--fig:zakura_views_18_plain-->2,952<!--/fig--> values under the
+IronwoodJoinSplit’s profile and <!--fig:zakura_views_18_with-->2,164<!--/fig--> values under that of
+the statement with Bonsai Lite auth. Of the sizes that were tried, the policy did refuse
+some. <!--guard:zakura_policy_refusals_too_large:238870-->Each of those is over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words with
+its pad words, and no size was accepted into a larger layout.<!--/guard--></p>
+<p>So the profile does not decide what a layout
+holds. <!--guard:zakura_profiles_hold_the_same:2427bc-->At <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words the largest statement with
+Bonsai Lite auth is the same under each of its three profiles, for every hash and
+depth.<!--/guard--> It does change the proof’s size. With BLAKE2s and 32 levels that statement’s
+proof is <!--fig:zakura_with_18_profile0_kb-->90.5<!--/fig--> kbytes under its own
+profile, <!--fig:zakura_with_18_profile1_kb-->87.9<!--/fig--> kbytes with the first rate of 1/128,
+and <!--fig:zakura_with_18_profile2_kb-->86.6<!--/fig--> kbytes with the query grinding as well.</p>
+<h2 id="the-times"><a class="header" href="#the-times">The times</a></h2>
+<p>These are on one worker of an Apple M4 Max. A figure is the mean
+of <!--fig:zakura_samples-->200<!--/fig--> proofs, taken in <!--fig:zakura_rounds-->4<!--/fig-->
+rounds that interleave the variants, and a time is synthesis and proof together. A cell has the
+layout that the statement lands in.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>BLAKE2s, 32 levels</th><th>BLAKE2s, 30 levels</th><th>BLAKE3, 32 levels</th><th>BLAKE3, 30 levels</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit, 2×2</td><td><!--fig:zakura_ms_join_split_2_blake2s_32-->302 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_ms_join_split_2_blake2s_30-->304 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_ms_join_split_2_blake3_32-->184 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_ms_join_split_2_blake3_30-->186 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td>IronwoodJoinSplit, 5×5</td><td><!--fig:zakura_ms_join_split_5_blake2s_32-->606 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_ms_join_split_5_blake2s_30-->605 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_ms_join_split_5_blake3_32-->496 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_ms_join_split_5_blake3_30-->493 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td>OrchardRecovery</td><td><!--fig:zakura_ms_orchard_recovery_2_blake2s_32-->351 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td></td><td><!--fig:zakura_ms_orchard_recovery_2_blake3_32-->272 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td></td></tr>
+<tr><td>SaplingRecovery</td><td><!--fig:zakura_ms_sapling_recovery_2_blake2s_32-->480 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td></td><td><!--fig:zakura_ms_sapling_recovery_2_blake3_32-->418 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>The hash matters, and the depth does not. <!--guard:zakura_blake2s_slower:742df6-->BLAKE2s takes
+longer than BLAKE3 for every statement.<!--/guard--> <!--guard:zakura_shared_layouts:8ccba4-->With
+32 levels the 5×5 and the two recovery statements are in one layout with either hash, and the 2×2 is
+in a larger layout with BLAKE2s.<!--/guard--> Where the layout is shared, BLAKE2s
+takes <!--fig:zakura_pct_js5_32-->22<!--/fig-->% longer for the
+5×5, <!--fig:zakura_pct_orchard-->29<!--/fig-->% for OrchardRecovery,
+and <!--fig:zakura_pct_sapling-->15<!--/fig-->% for SaplingRecovery. For the 2×2 it
+takes <!--fig:zakura_pct_js2_32-->64<!--/fig-->%
+longer. <!--guard:zakura_depth_same_layout:d66220-->A tree of 30 levels leaves each statement in the
+layout that it has with 32 levels.<!--/guard--> <!--guard:zakura_depth_no_difference:5d0bbd-->Its
+time then changes by under 1%.<!--/guard--></p>
+<p>The statement with Bonsai Lite auth was timed beside the IronwoodJoinSplit of its size, with BLAKE2s
+and 32 levels, in rounds of their own.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>IronwoodJoinSplit</th><th>With Bonsai Lite auth</th><th>Longer by</th><th>Verifying</th><th>Proof</th></tr>
+</thead>
+<tbody>
+<tr><td>2×2</td><td><!--fig:zakura_with_2_js_ms-->309<!--/fig--> ms</td><td><!--fig:zakura_with_2_ms-->406<!--/fig--> ms</td><td><!--fig:zakura_with_2_pct-->31<!--/fig-->%</td><td><!--fig:zakura_with_2_js_verify-->21.0<!--/fig--> ms, then <!--fig:zakura_with_2_verify-->36.0<!--/fig--> ms</td><td><!--fig:zakura_with_2_js_kb-->59.6<!--/fig--> kbytes, then <!--fig:zakura_with_2_kb-->68.2<!--/fig--> kbytes</td></tr>
+<tr><td>5×5</td><td><!--fig:zakura_with_5_js_ms-->612<!--/fig--> ms</td><td><!--fig:zakura_with_5_ms-->700<!--/fig--> ms</td><td><!--fig:zakura_with_5_pct-->14<!--/fig-->%</td><td><!--fig:zakura_with_5_js_verify-->41.5<!--/fig--> ms, then <!--fig:zakura_with_5_verify-->54.9<!--/fig--> ms</td><td><!--fig:zakura_with_5_js_kb-->69.8<!--/fig--> kbytes, then <!--fig:zakura_with_5_kb-->73.3<!--/fig--> kbytes</td></tr>
+<tr><td>7×7</td><td><!--fig:zakura_with_7_js_ms-->694<!--/fig--> ms</td><td><!--fig:zakura_with_7_ms-->791<!--/fig--> ms</td><td><!--fig:zakura_with_7_pct-->14<!--/fig-->%</td><td><!--fig:zakura_with_7_js_verify-->54.4<!--/fig--> ms, then <!--fig:zakura_with_7_verify-->72.6<!--/fig--> ms</td><td><!--fig:zakura_with_7_js_kb-->75.4<!--/fig--> kbytes, then <!--fig:zakura_with_7_kb-->76.6<!--/fig--> kbytes</td></tr>
+</tbody>
+</table>
+</div>
+<p>Bonsai Lite auth adds between <!--fig:zakura_with_added_ms_least-->88<!--/fig--> ms
+and <!--fig:zakura_with_added_ms_most-->97<!--/fig--> ms at each of the three
+sizes. <!--guard:zakura_with_layouts:5d9342-->The 5×5 and the 7×7 are in one layout, and the 2×2 is
+in the layout below it.<!--/guard--> So the 7×7
+takes <!--fig:zakura_with_7_over_5_pct-->13<!--/fig-->% longer than the 5×5, and the 5×5
+takes <!--fig:zakura_with_5_over_2_pct-->72<!--/fig-->% longer than the 2×2.</p>
+<p>Synthesis was timed apart, in runs of their own with the prover’s trace on. A figure is the mean
+of <!--fig:zakura_synthesis_samples-->100<!--/fig--> proofs,
+in <!--fig:zakura_synthesis_rounds-->2<!--/fig--> rounds.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>2×2</th><th>5×5</th><th>7×7</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit</td><td><!--fig:zakura_synthesis_ironwood_joinsplit-->4.69<!--/fig--> ms</td><td><!--fig:zakura_synthesis_ironwood_joinsplit_5x5-->10.5<!--/fig--> ms</td><td><!--fig:zakura_synthesis_ironwood_joinsplit_7x7-->13.9<!--/fig--> ms</td></tr>
+<tr><td>With Bonsai Lite auth</td><td><!--fig:zakura_synthesis_ijs_with_bonsai_lite-->4.92<!--/fig--> ms</td><td><!--fig:zakura_synthesis_ijs_with_bonsai_lite_5x5-->10.6<!--/fig--> ms</td><td><!--fig:zakura_synthesis_ijs_with_bonsai_lite_7x7-->15.5<!--/fig--> ms</td></tr>
+</tbody>
+</table>
+</div>
+<p>OrchardRecovery’s synthesis is <!--fig:zakura_synthesis_orchard_recovery-->3.79<!--/fig--> ms, and
+SaplingRecovery’s is <!--fig:zakura_synthesis_sapling_recovery-->89.9<!--/fig--> ms. That
+is <!--fig:zakura_synthesis_sapling_pct-->19<!--/fig-->% of SaplingRecovery’s
+time. <!--guard:zakura_synthesis_small:8bd475-->For every other statement it is under
+3%.<!--/guard--> <!--guard:zakura_trace_agrees:59db86-->A traced proof’s time, with its synthesis,
+is within 4% of the untraced one’s for each statement.<!--/guard--> The <a href="../pcs-frontier.html#hinoki">frontier
+page</a> plots each of these statements at its time without synthesis, as
+it does for every family, and its popup gives the synthesis.</p>
+<h2 id="what-a-layout-costs"><a class="header" href="#what-a-layout-costs">What a layout costs</a></h2>
+<p>A statement that is just over a layout takes the whole of the next one. To measure what that costs
+by itself, each statement of 2 notes was proved at its own layout of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> words, and at larger
+ones that the prover was made to take. These runs are with BLAKE2s and 32 levels. Each was also
+proved under the other statement’s opening profile, which differs in its second fold alone. A figure
+here is the mean of <!--fig:zakura_layout_samples-->150<!--/fig--> proofs,
+in <!--fig:zakura_layout_rounds-->3<!--/fig--> rounds.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Second fold</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> words</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words</th><th><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit</td><td>8</td><td><!--fig:zakura_layout_plain_fold8_16-->296<!--/fig--> ms</td><td><!--fig:zakura_layout_plain_fold8_17-->475<!--/fig--> ms</td><td><!--fig:zakura_layout_plain_fold8_18-->823<!--/fig--> ms</td></tr>
+<tr><td>IronwoodJoinSplit</td><td>16</td><td><!--fig:zakura_layout_plain_fold16_16-->292<!--/fig--> ms</td><td><!--fig:zakura_layout_plain_fold16_17-->455<!--/fig--> ms</td><td></td></tr>
+<tr><td>With Bonsai Lite auth</td><td>16</td><td><!--fig:zakura_layout_with_fold16_16-->414<!--/fig--> ms</td><td><!--fig:zakura_layout_with_fold16_17-->575<!--/fig--> ms</td><td><!--fig:zakura_layout_with_fold16_18-->900<!--/fig--> ms</td></tr>
+<tr><td>With Bonsai Lite auth</td><td>8</td><td><!--fig:zakura_layout_with_fold8_16-->423<!--/fig--> ms</td><td><!--fig:zakura_layout_with_fold8_17-->608<!--/fig--> ms</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>The step from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words follows the second fold, and not the statement. With a
+second fold of 8 it is <!--fig:zakura_layout_step_plain_fold8-->179<!--/fig--> ms for the
+IronwoodJoinSplit and <!--fig:zakura_layout_step_with_fold8-->186<!--/fig--> ms with Bonsai Lite
+auth. With a second fold of 16 it is <!--fig:zakura_layout_step_plain_fold16-->163<!--/fig--> ms
+and <!--fig:zakura_layout_step_with_fold16-->161<!--/fig--> ms. <!--guard:zakura_layout_follows_fold:79d436-->Each
+step with a second fold of 8 is larger than each with a second fold of 16.<!--/guard--></p>
+<p>The cost is for each word of the layout. <!--guard:zakura_layout_per_word:6a16c3-->For each
+statement under its own profile, the step from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span> words is within 5% of twice the
+step before it.<!--/guard--> That is about <!--fig:zakura_layout_us_fold8-->2.8<!--/fig--> µs for a
+word with a second fold of 8, and <!--fig:zakura_layout_us_fold16-->2.5<!--/fig--> µs with a second
+fold of 16.</p>
+<p>A larger layout also takes fewer queries, since the statement is a smaller part of it. From <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span>
+to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span> words, the IronwoodJoinSplit’s proof
+takes <!--fig:zakura_layout_verify_pct-->11<!--/fig-->% longer to verify and
+is <!--fig:zakura_layout_proof_pct-->3<!--/fig-->% smaller.</p>
+<h2 id="a-statements-time-from-its-relation"><a class="header" href="#a-statements-time-from-its-relation">A statement’s time from its relation</a></h2>
+<p>Hinoki compiles a statement to a <a href="arithmetization.html">relation</a>: a witness of bits, equations
+over Pallas that are sums of products, and a binary relation of gates on further bits. One of the
+patches prints a statement’s counts of these. The table has them for the statements that this
+page times with BLAKE2s and 32 levels.</p>
+<table>
+<thead>
+<tr><th>Statement</th><th>Words</th><th>Witness bits</th><th>Bits of the binary relation</th><th>Products over Pallas</th></tr>
+</thead>
+
+<tbody><!--fig:zakura_relation_rows-->
+<tr><td>IronwoodJoinSplit, 2×2</td><td style="text-align: right">30,916</td><td style="text-align: right">3,792,238</td><td style="text-align: right">1,578,798</td><td style="text-align: right">37,522</td></tr>
+
+<tr><td>IronwoodJoinSplit, 5×5</td><td style="text-align: right">69,332</td><td style="text-align: right">8,686,201</td><td style="text-align: right">3,720,249</td><td style="text-align: right">84,889</td></tr>
+
+<tr><td>IronwoodJoinSplit, 7×7</td><td style="text-align: right">94,880</td><td style="text-align: right">11,948,843</td><td style="text-align: right">5,147,883</td><td style="text-align: right">116,467</td></tr>
+
+<tr><td>With Bonsai Lite auth, 2×2</td><td style="text-align: right">61,776</td><td style="text-align: right">7,730,356</td><td style="text-align: right">5,517,997</td><td style="text-align: right">37,534</td></tr>
+
+<tr><td>With Bonsai Lite auth, 5×5</td><td style="text-align: right">100,352</td><td style="text-align: right">12,649,949</td><td style="text-align: right">7,659,988</td><td style="text-align: right">84,901</td></tr>
+
+<tr><td>With Bonsai Lite auth, 7×7</td><td style="text-align: right">125,697</td><td style="text-align: right">15,886,961</td><td style="text-align: right">9,087,082</td><td style="text-align: right">116,479</td></tr>
+
+<tr><td>OrchardRecovery</td><td style="text-align: right">34,525</td><td style="text-align: right">4,243,856</td><td style="text-align: right">2,144,430</td><td style="text-align: right">46,028</td></tr>
+
+<tr><td>SaplingRecovery</td><td style="text-align: right">51,932</td><td style="text-align: right">6,488,678</td><td style="text-align: right">1,803,018</td><td style="text-align: right">130,478</td></tr>
+<!--/fig--></tbody>
+
+</table>
+
+<p>A proof’s time follows the binary relation’s bits, the products over Pallas, and the layout’s words.
+A least-squares fit was made of this page’s <!--fig:zakura_fit_points-->20<!--/fig--> times with
+BLAKE2s and 32 levels. It
+is <!--fig:zakura_fit_constant_ms-->33<!--/fig--> ms, <!--fig:zakura_fit_binary_bit_ns-->28<!--/fig--> ns
+for each bit of the binary relation, <!--fig:zakura_fit_product_us-->1.6<!--/fig--> µs for each
+product over Pallas, and <!--fig:zakura_fit_layout_us_fold8-->2.6<!--/fig--> µs
+or <!--fig:zakura_fit_layout_us_fold16-->2.5<!--/fig--> µs for each word of the layout, with a
+second fold of 8 or of 16. <!--guard:zakura_time_fit_within_tolerance:a05313-->It returns each of
+those times within 5%.<!--/guard--> The worst is <!--fig:zakura_fit_worst_pct-->4.2<!--/fig-->% out.
+OrchardRecovery is <!--fig:zakura_fit_orchard_low_pct-->4.0<!--/fig-->% low by the fit, and
+SaplingRecovery is <!--fig:zakura_fit_sapling_low_pct-->4.2<!--/fig-->% low.</p>
+<p>The witness’s bits outside the binary relation have no term of their own. In these statements they
+move with the products. <!--guard:zakura_fit_other_bits_negative:42641d-->A term for them comes out
+with a negative rate.<!--/guard--></p>
+<p>So a statement’s words do not give its time. SaplingRecovery
+has <!--fig:zakura_sapling_products_x-->3.5<!--/fig--> times the products of the 2×2
+IronwoodJoinSplit. Bonsai Lite auth is the other case: at 2 notes it
+adds <!--fig:zakura_auth_binary_bits-->3.94 million<!--/fig--> bits to the binary relation
+and <!--fig:zakura_auth_products-->12<!--/fig--> products.</p>
+<p>A join-split’s counts grow evenly with its
+notes. <!--guard:zakura_join_split_counts_linear:d1b210-->For either kind, the products and the
+binary relation’s bits at 7 notes are within 0.1% of the line through those at 2 and at 5
+notes.<!--/guard--> So the fit prices the sizes between the ones that were timed, each at the layout
+that it lands in:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>3×3</th><th>4×4</th><th>6×6</th></tr>
+</thead>
+<tbody>
+<tr><td>IronwoodJoinSplit</td><td><!--fig:zakura_estimate_plain_3-->353 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_estimate_plain_4-->398 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_estimate_plain_6-->659 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+<tr><td>With Bonsai Lite auth</td><td><!--fig:zakura_estimate_with_3-->616 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_estimate_with_4-->661 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td><td><!--fig:zakura_estimate_with_6-->751 ms in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">17</span></span></span></span></span></span></span></span></span></span></span></span><!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>These are estimates, where the tables above are measurements. The fit is of one hash, one depth, one
+worker, and these two opening profiles. A statement that is not built has no counts, so it is not
+priced here. The frontier page’s <a href="../pcs-frontier.html#hinoki">estimates of other circuits</a> are from
+the rates of an earlier build, and are not to be set beside these.</p>
+<h2 id="what-a-gadget-adds-to-a-relation"><a class="header" href="#what-a-gadget-adds-to-a-relation">What a gadget adds to a relation</a></h2>
+<p>Another of the patches makes Hinoki’s compiler count what each region of a circuit adds to its
+relation. <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/estimates/zakura-census.tsv"><code>estimates/zakura-census.tsv</code></a> has that count for the same
+statements. A gate is counted in the region that it is in, and a statement’s rows sum to its
+relation’s counts. The binary relation’s bits are not divided by hash call.</p>
+<p>These are the gadgets of the Pallas side, from the regions of the 2×2 IronwoodJoinSplit:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Gadget</th><th style="text-align: right">Products over Pallas</th><th style="text-align: right">Witness bits</th></tr>
+</thead>
+<tbody>
+<tr><td>A fixed-base multiplication</td><td style="text-align: right"><!--fig:zakura_fixed_base_products-->1,755<!--/fig--></td><td style="text-align: right"><!--fig:zakura_fixed_base_bits-->65,029<!--/fig--></td></tr>
+<tr><td>A variable-base multiplication</td><td style="text-align: right"><!--fig:zakura_variable_base_products-->6,007<!--/fig--></td><td style="text-align: right"><!--fig:zakura_variable_base_bits-->226,132<!--/fig--></td></tr>
+<tr><td>A Sinsemilla chunk</td><td style="text-align: right"><!--fig:zakura_chunk_products-->8.6<!--/fig--></td><td style="text-align: right"><!--fig:zakura_chunk_bits-->1,677<!--/fig--></td></tr>
+<tr><td>A Poseidon permutation</td><td style="text-align: right"><!--fig:zakura_poseidon_products-->1,586<!--/fig--></td><td style="text-align: right"><!--fig:zakura_poseidon_bits-->34,552<!--/fig--></td></tr>
+</tbody>
+</table>
+</div>
+<p>A fixed-base multiplication is <!--fig:zakura_windows-->64<!--/fig--> windows of four bits. A
+window’s selection is <!--fig:zakura_window_products-->22<!--/fig--> products, an incomplete
+addition between two windows is <!--fig:zakura_incomplete_products-->4<!--/fig-->, and the complete
+addition of the last
+is <!--fig:zakura_complete_products-->102<!--/fig-->. <!--guard:zakura_fixed_base_under_a_third:d29995-->So
+a fixed-base multiplication takes under a third of a variable-base one’s products.<!--/guard--> The
+ratio is <!--fig:zakura_fixed_base_fewer_x-->3.4<!--/fig-->. By the fit’s rate for a product, a
+fixed-base multiplication is about <!--fig:zakura_fixed_base_ms-->2.7<!--/fig--> ms of a proof, and
+a variable-base one about <!--fig:zakura_variable_base_ms-->9.4<!--/fig--> ms. The fit prices every
+product alike, whatever its degree, so those times are less sure than the counts.</p>
+<p>These are the gadgets that the model counts. <!--guard:zakura_inventory_is_the_census:37d9c5-->The
+model’s inventory of an IronwoodJoinSplit has these gadgets as the census has their regions, at 2,
+5, and 7 notes, with Bonsai Lite auth and without.<!--/guard--> The four kinds
+are <!--fig:zakura_gadgets_share_pct-->94<!--/fig-->% of the 2×2’s products.</p>
+<p>SaplingRecovery is of another kind. It holds Jubjub’s field on limbs,
+and <!--fig:zakura_sapling_jubjub_share_pct-->99.8<!--/fig-->% of its products are in that
+arithmetic. They are <!--fig:zakura_sapling_congruences-->6,238<!--/fig--> congruences
+at <!--fig:zakura_sapling_congruence_products-->13.6<!--/fig--> products each,
+and <!--fig:zakura_sapling_selections-->582<!--/fig--> selections of a point
+at <!--fig:zakura_sapling_selection_products-->78<!--/fig--> products each.</p>
+<script class="todo-data" type="application/json">["interim-pq-protocol/shielded/commitment-tree-hash.html", "interim-pq-protocol/shielded/orchard-recovery.html", "interim-pq-protocol/shielded/recovery-security.html", "interim-pq-protocol/shielded/sapling-recovery.html", "interim-pq-protocol/shielded/sprout-recovery.html", "interim-pq-protocol/shielded/wallet-compatibility.html", "interim-pq-protocol/transparent.html", "proof-systems/kishu/kishu-soundness.html", "proof-systems/kishu/zk-fiat-shamir-with-aborts.html", "proof-systems/other-schemes/pasta-proof-size.html", "security-analysis/hash-based-soundness.html", "security-analysis/pasta-q64-soundness.html", "zoodles.html", "zoodles/epoch-set.html", "zoodles/messages.html", "zoodles/recursion-soundness.html", "zoodles/spend-authorization/recovery-tachyon.html"]</script>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../proof-systems/hinoki/arithmetization.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../proof-systems/hinoki/protocol.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../proof-systems/hinoki/arithmetization.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../proof-systems/hinoki/protocol.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../mermaid-eefea253.min.js"></script>
+        <script src="../../mermaid-init-b127a902.js"></script>
+        <script src="../../todo-550cf3bc.js"></script>
+
+
+
+    </div>
+    </body>
 </html>

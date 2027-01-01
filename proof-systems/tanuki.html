@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../searchindex-fc3d6233.js";
+            window.path_to_searchindex_js = "../searchindex-bd7ce561.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-e915c5b1.js"></script>
+        <script src="../toc-cea5fe97.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,6 +186,10 @@ commitment and opening and changes the checking field.</p>
 <p>Tanuki is priced here from parts that are measured or counted elsewhere, to see whether it is worth
 building. Like Hinoki it is one proof with no accumulation. The masked estimates use Hinoki’s
 zero-knowledge masking. The end-to-end zero-knowledge analysis for that masking remains open.</p>
+<p>The figures on this page are stale, for two reasons. They rest on measurements of an earlier build
+of Hinoki than <a href="hinoki/measurements.html"><span class="title-ref">Hinoki’s Measurements and Estimates</span></a> has. And that build
+hashed with BLAKE3, where Hinoki now hashes with BLAKE2s. Those measurements are not presented in
+this book, so the page gives its estimates without all of how they were made.</p>
 <p>Its comparison is mainly with Hinoki. Both are hash-based and rest on no lattice assumption, and
 they make different trades. Hinoki proves Pallas arithmetic natively and keeps a relation over the
 binary field for its hashes. Tanuki has one small checking field for everything, and pays to emulate
@@ -224,9 +228,8 @@ count the same bits.</li>
 <li>Building the witness is at the rate that <a href="#an-implementation">the experiment below</a> measures for
 it, <!--fig:tanuki_witness_ns-->3.2<!--/fig--> ns a bit. Synthesis, which is running the circuit,
 is not included in any family’s time here.</li>
-<li>The product trees are at the time that Hinoki’s
-<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#the-hybrid-prover">hybrid prover</a> measures for its own, which are of two
-digits, for each column of the grid that the witness fills. That measurement is of a masked
+<li>The product trees are at the time that Hinoki’s hybrid prover measures for its own, which are of
+two digits, for each column of the grid that the witness fills. That measurement is of a masked
 proof.</li>
 <li>The bit sum-check is at the rate that the hybrid prover measures for its own, which is over the
 same 64-bit field: <!--fig:tanuki_bit_sumcheck_ns-->7.0<!--/fig--> ns for each bit of the padded
@@ -264,9 +267,9 @@ estimates can probably be improved on.</p>
 
 <tr><td>An IronwoodJoinSplit: 7 Ironwood notes in under one key, 7 out</td><td>fingerprint</td><td style="text-align: right">12.7 million</td><td style="text-align: right">40 ms</td><td style="text-align: right">210 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">108 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">60 ms</td><td style="text-align: right">683 ms</td><td style="text-align: right">76 kbytes</td></tr>
 
-<tr><td>An IronwoodJoinSplit with Bonsai Lite auth: 2 Ironwood notes in under one key, 2 out</td><td>fingerprint</td><td style="text-align: right">11.1 million</td><td style="text-align: right">35 ms</td><td style="text-align: right">182 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">94 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">67 ms</td><td style="text-align: right">643 ms</td><td style="text-align: right">76 kbytes</td></tr>
+<tr><td>An IronwoodJoinSplit with Bonsai Lite auth: 2 Ironwood notes in under one key, 2 out</td><td>fingerprint</td><td style="text-align: right">10.9 million</td><td style="text-align: right">35 ms</td><td style="text-align: right">180 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">92 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">66 ms</td><td style="text-align: right">637 ms</td><td style="text-align: right">76 kbytes</td></tr>
 
-<tr><td>An IronwoodJoinSplit with Bonsai Lite auth: 5 Ironwood notes in under one key, 5 out</td><td>fingerprint</td><td style="text-align: right">16.3 million</td><td style="text-align: right">52 ms</td><td style="text-align: right">269 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">138 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">92 ms</td><td style="text-align: right">816 ms</td><td style="text-align: right">76 kbytes</td></tr>
+<tr><td>An IronwoodJoinSplit with Bonsai Lite auth: 5 Ironwood notes in under one key, 5 out</td><td>fingerprint</td><td style="text-align: right">16.2 million</td><td style="text-align: right">51 ms</td><td style="text-align: right">266 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">137 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">91 ms</td><td style="text-align: right">810 ms</td><td style="text-align: right">76 kbytes</td></tr>
 
 <tr><td>A recovery transaction of one input</td><td>limbs</td><td style="text-align: right">4.51 million</td><td style="text-align: right">14 ms</td><td style="text-align: right">74 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">38 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">10 ms</td><td style="text-align: right">277 ms</td><td style="text-align: right">71 kbytes</td></tr>
 
@@ -282,7 +285,7 @@ estimates can probably be improved on.</p>
 
 <tr><td>A Bonsai verifier with BLAKE3 for BLAKE2s</td><td>none in it</td><td style="text-align: right">14.4 million</td><td style="text-align: right">46 ms</td><td style="text-align: right">237 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">122 ms</td><td style="text-align: right">131 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">98 ms</td><td style="text-align: right">767 ms</td><td style="text-align: right">76 kbytes</td></tr>
 
-<tr><td>A Bonsai Lite verifier</td><td>none in it</td><td style="text-align: right">7.15 million</td><td style="text-align: right">23 ms</td><td style="text-align: right">118 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">60 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">49 ms</td><td style="text-align: right">390 ms</td><td style="text-align: right">71 kbytes</td></tr>
+<tr><td>A Bonsai Lite verifier</td><td>none in it</td><td style="text-align: right">6.99 million</td><td style="text-align: right">22 ms</td><td style="text-align: right">115 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">59 ms</td><td style="text-align: right">65 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">48 ms</td><td style="text-align: right">384 ms</td><td style="text-align: right">71 kbytes</td></tr>
 
 <tr><td>A leanSPHINCS verifier with BLAKE3</td><td>none in it</td><td style="text-align: right">3.41 million</td><td style="text-align: right">11 ms</td><td style="text-align: right">57 ms</td><td style="text-align: right">30 ms</td><td style="text-align: right">29 ms</td><td style="text-align: right">33 ms</td><td style="text-align: right">16 ms</td><td style="text-align: right">23 ms</td><td style="text-align: right">198 ms</td><td style="text-align: right">65 kbytes</td></tr>
 
@@ -323,8 +326,7 @@ so Tanuki does relatively better on a smaller circuit. Kishu has no bit sum-chec
 digits directly.</p>
 <h2 id="against-hinoki-part-by-part"><a class="header" href="#against-hinoki-part-by-part">Against Hinoki, part by part</a></h2>
 <p>The table sets Tanuki’s estimate for the IronwoodJoinSplit, with Hinoki’s masking, against the
-measured proof of Hinoki’s <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#the-hybrid-prover">hybrid prover</a>, which is
-masked.</p>
+measured proof of Hinoki’s hybrid prover, which is masked.</p>
 <table class="compact">
 <thead>
 <tr><th>Part</th><th>Hinoki's hybrid, measured</th><th>Tanuki, estimated</th><th>Saving</th></tr>
@@ -371,14 +373,6 @@ below</a> does not bear out.</p>
 has <!--fig:tanuki_bits_over_hinoki_x-->1.1<!--/fig--> times the bits of the hybrid’s, and pads to
 the same length.<!--/guard--> Hinoki’s curve arithmetic is native, a slot for each field element.
 Tanuki’s commits a result of 255 bits for each product, and one quotient for all of them.</p>
-<p>Hinoki’s <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#the-hybrid-prover">hybrid prover</a> keeps the binary relation’s bits
-out of the lift, in columns of their own, and
-measures <!--fig:hinoki_hybrid_separate_ms-->34<!--/fig--> ms for
-that. <!--guard:tanuki_binary_lift:711037-->The earlier prover’s stages had predicted a saving
-between <!--fig:hinoki_binary_lift_min_ms-->32<!--/fig-->
-and <!--fig:hinoki_binary_lift_max_ms-->65<!--/fig--> ms, the less if the bit sum-check and the rest
-of the opening follow the padded length.<!--/guard--> Tanuki does not use the change: its hashes are
-bits of the one witness and go through the lift.</p>
 <h2 id="with-zero-knowledge"><a class="header" href="#with-zero-knowledge">With zero knowledge</a></h2>
 <p>Tanuki’s commitment and opening are Hinoki’s, so its zero knowledge is taken to be Hinoki’s compact
 masking. Hinoki’s circuit is measured at one profile with that masking and without, and the two
@@ -405,14 +399,10 @@ Tanuki’s configurations has one with zero knowledge beside it.<!--/guard--></p
 It is one implementation, measured before any tuning, so its cost is probably an upper estimate. And
 a part of what is measured is over Pallas: Hinoki hides the products of its sum-check over Pallas
 with committed multiplication triples. Tanuki would need the same kind of mask for its constraints,
-with triples in the 64-bit field’s extension, and that is not what was measured. It is a small
-part. <!--guard:tanuki_zk_pallas_layers:5dbc26-->Hinoki’s masking was also measured <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#the-masking-by-layer">layer by
-layer</a>, and the two layers over Pallas
-add <!--fig:hinoki_layers_pallas_ms-->6.5<!--/fig--> ms of
-the <!--fig:hinoki_layers_total_ms-->102<!--/fig--> ms that full masking adds.<!--/guard--> Tanuki’s
-estimate has no separate figure for masking its own two sum-checks, since their rate is the masked
-hybrid’s. The rest of the masking is in the commitment and the opening, which Tanuki has as Hinoki
-has them.</p>
+with triples in the 64-bit field’s extension, and that is not what was measured. It is a small part.
+Tanuki’s estimate has no separate figure for masking its own two sum-checks, since their rate is the
+masked hybrid’s. The rest of the masking is in the commitment and the opening, which Tanuki has as
+Hinoki has them.</p>
 <h2 id="circuits-of-hashes-alone"><a class="header" href="#circuits-of-hashes-alone">Circuits of hashes alone</a></h2>
 <p>The table has the applications that are hashes alone, each from Kishu’s count of its digits, which
 for a hash are bits. <!--guard:tanuki_hash_apps:696ee7-->A Bonsai verifier is estimated
@@ -432,15 +422,14 @@ priced, so Tanuki has no estimate there.<!--/guard--> As for Hinoki, a circuit i
 its witness pads to a length from half the measured circuit’s to four times it, and the longer ones
 extrapolate the rates.</p>
 <h2 id="its-verifier"><a class="header" href="#its-verifier">Its verifier</a></h2>
-<p>Hinoki’s verifier was timed by stage for the IronwoodJoinSplit, and
-<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#the-verifiers-stages">most of it</a> is work that Tanuki does not have: the
-binary relation and the products over Pallas. What Tanuki keeps is the opening’s verification,
-which is taken from that measurement with the part that the lift’s digits set at two digits of
-three: <!--fig:tanuki_verify_opening_ms-->8.57<!--/fig--> ms. To that is added the evaluation of
-the constraints at a point, as one pass over Kishu’s coefficients for the circuit and a
-multiplication for each product term, <!--fig:tanuki_verify_constraints_ms-->12<!--/fig--> ms
-for the IronwoodJoinSplit. That is a verifier that evaluates the constraints itself, as Hinoki’s
-does, with no commitment to them.</p>
+<p>Hinoki’s verifier was timed by stage for the IronwoodJoinSplit, and most of it is work that Tanuki
+does not have: the binary relation and the products over Pallas. What Tanuki keeps is the opening’s
+verification, which is taken from that measurement with the part that the lift’s digits set at two
+digits of three: <!--fig:tanuki_verify_opening_ms-->8.57<!--/fig--> ms. To that is added the
+evaluation of the constraints at a point, as one pass over Kishu’s coefficients for the circuit and
+a multiplication for each product term, <!--fig:tanuki_verify_constraints_ms-->12<!--/fig--> ms for
+the IronwoodJoinSplit. That is a verifier that evaluates the constraints itself, as Hinoki’s does,
+with no commitment to them.</p>
 <p>So <!--guard:tanuki_verify:67cd72-->the estimate is <!--fig:tanuki_verify_ms-->21<!--/fig--> ms for
 the IronwoodJoinSplit, under a third of Hinoki’s
 measured <!--fig:hinoki_verify_ms-->85.3<!--/fig--> ms, and the evaluation of the constraints is the
@@ -485,12 +474,9 @@ The experiment has four variants, and the same build runs the hybrid.</p>
 
 </table>
 
-<p>The <!--guard:tanuki_experiment_control:93ad49-->hybrid in this build is of an earlier revision than
-<a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#the-hybrid-prover">its own table</a>, and
-takes <!--fig:tanuki_experiment_control_over_pct-->18<!--/fig-->%
-longer.<!--/guard--> <!--guard:tanuki_experiment_slower:34d2a0-->Every variant of the experiment is
-slower than it.<!--/guard--> <!--guard:tanuki_experiment_binary_fastest:cbda56-->The fastest keeps
-the hashes in Hinoki’s binary relation,
+<p>Every <!--guard:tanuki_experiment_slower:34d2a0-->variant of the experiment is slower than the
+hybrid from the same build.<!--/guard--> <!--guard:tanuki_experiment_binary_fastest:cbda56-->The
+fastest keeps the hashes in Hinoki’s binary relation,
 at <!--fig:tanuki_experiment_binary_over_pct-->38<!--/fig-->%
 more.<!--/guard--> <!--guard:tanuki_experiment_best:5c72cf-->Of the three with the hashes in the
 small field, which are the ones like Tanuki, the last is the fastest,

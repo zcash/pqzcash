@@ -36,10 +36,10 @@
             const path_to_root = "../../";
             const default_light_theme = "rust";
             const default_dark_theme = "rust";
-            window.path_to_searchindex_js = "../../searchindex-fc3d6233.js";
+            window.path_to_searchindex_js = "../../searchindex-bd7ce561.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../../toc-e915c5b1.js"></script>
+        <script src="../../toc-cea5fe97.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -610,14 +610,14 @@ merge, and its time includes the opening proof, which there is no aggregator to 
 probably optimistic. It rests on its proof of concept’s measured commitment and opening, with its
 PIOP’s share taken from its paper’s table for another workload.
 <a href="../../proof-systems/pcs-frontier.html#hinoki">Hinoki</a>, an implementation of BitZ with BEEP for a circuit of this
-statement with a BLAKE3 tree of <!--fig:hinoki_tree_levels-->32<!--/fig--> levels,
-takes <!--fig:hinoki_hybrid_prove_s-->0.272<!--/fig--> s on one thread of the same machine, with
-zero-knowledge masking, <!--guard:bitz_probably_optimistic:95780a-->which is
+statement with a BLAKE2s tree of <!--fig:zakura_tree_levels-->32<!--/fig--> levels,
+takes <!--fig:hinoki_plotted_ijs_s-->0.304<!--/fig--> s on one worker of the same machine, with
+zero-knowledge masking and without synthesis, <!--guard:bitz_probably_optimistic:95780a-->which is
 over three times the model’s figure for BitZ.<!--/guard--> Its proof
-is <!--fig:hinoki_hybrid_proof_kb-->63 kbytes<!--/fig-->. Most of the
-circuit is arithmetic on the Pallas curve, for Ironwood’s keys and commitments, and a Boolean
-circuit pays for that arithmetic gate by gate. The 170-bit floor is a lattice floor: BitZ and Flock
-are hash-based and have no level that matches it.</p>
+is <!--fig:zakura_with_2_js_kb-->59.6<!--/fig--> kbytes. Most of the circuit is arithmetic on the
+Pallas curve, for Ironwood’s keys and commitments, and a Boolean circuit pays for that arithmetic
+gate by gate. The 170-bit floor is a lattice floor: BitZ and Flock are hash-based and have no level
+that matches it.</p>
 <h3 id="in-one-step"><a class="header" href="#in-one-step">In one step</a></h3>
 <p>A deployment with no proof-carrying data proves the circuit in one step, with no merge, and makes
 the opening proof itself. The circuit is the same at each floor, and the proof system is not: its
@@ -653,7 +653,7 @@ aggregator.</p>
 <p>Proving the statement above needs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">sk</span></span></span></span></span> where the proof is made. So a hardware wallet would
 have to give its spending key to a host, or prove the statement itself.</p>
 <p>The IronwoodJoinSplit with Bonsai Lite auth is this statement with a second way to authorize a
-spend. A device signs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">SigHash</span></span></span></span></span> and a range of input indices with <a href="../../zoodles/spend-authorization/bonsai.html#bonsai-lite"><span class="title-ref">Bonsai
+spend. A device signs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathsf">SigHash</span></span></span></span></span> and a range of input indices with <a href="bonsai-lite.html"><span class="title-ref">Bonsai
 Lite</span></a>, and the host’s proof verifies the signature.</p>
 <p>It is one statement that allows either authorization. An auxiliary input <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">derivation</span></span></span></span></span>
 chooses between them, and it takes the place of ZIP 2005’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0444em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathsf">use_qsk</span></span></span></span></span>
@@ -682,8 +682,8 @@ indices. <span class="katex"><span class="katex-html" aria-hidden="true"><span c
 authorizes the inputs in its range and no others, and several proofs can share it.</li>
 </ul>
 <p>The public key and the signature are auxiliary inputs, so the statement does not reveal either.</p>
-<p>The option is priced, and it is not specified. The <a href="../../zoodles/spend-authorization/bonsai.html#the-ironwoodjoinsplit-with-bonsai-lite-auth">Bonsai
-page</a> has the design that the model
+<p>The option is priced, and it is not specified. The <a href="bonsai-lite.html#the-ironwoodjoinsplit-with-bonsai-lite-auth">page on Bonsai
+Lite</a> has the design that the model
 prices it by, in which the two authorizations share three compressions of BLAKE2b. It also has both
 statements at three sizes, in each family. At this page’s size, in Kishu at the 147-bit floor with
 zero knowledge:</p>
@@ -694,19 +694,20 @@ zero knowledge:</p>
 </thead>
 <tbody>
 <tr><td>The IronwoodJoinSplit</td><td><!--fig:app_ironwood_joinsplit_kishu-->2.25 million<!--/fig--> digits</td><td><!--fig:tx_ironwood_joinsplit_one_step_s-->0.320<!--/fig--> s</td></tr>
-<tr><td>With Bonsai Lite auth</td><td><!--fig:app_ijs_with_bonsai_lite_kishu-->9.32 million<!--/fig--> digits</td><td><!--fig:tx_ijs_with_bonsai_lite_one_step_s-->0.656<!--/fig--> s</td></tr>
+<tr><td>With Bonsai Lite auth</td><td><!--fig:app_ijs_with_bonsai_lite_kishu-->9.16 million<!--/fig--> digits</td><td><!--fig:tx_ijs_with_bonsai_lite_one_step_s-->0.654<!--/fig--> s</td></tr>
 </tbody>
 </table>
 </div>
-<p>Hinoki’s prototype has a statement with Bonsai Lite auth alone, and no spending key. Its <a href="https://github.com/zcash/pqzcash/blob/main/ragu-pcs/hinoki-measurements.md#in-the-zakura-repository">measured
-times</a> are of that statement.</p>
+<p>Hinoki’s prototype has a statement that allows either authorization, which it calls its payment
+statement. Its <a href="../../proof-systems/hinoki/measurements.html">sizes and times</a> are measured.</p>
 <h2 id="what-is-not-settled"><a class="header" href="#what-is-not-settled">What is not settled</a></h2>
 <ul>
 <li><strong>The Bonsai Lite option.</strong> <a href="#the-bonsai-lite-option">The option</a> is priced by a design that has
-not been built, and its conditions are not written out as a statement. The values of
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">derivation</span></span></span></span></span> do not have an encoding yet. The signed range is defined for Ironwood
-inputs alone, and its form for another pool is left for later. Bonsai Lite is an experimental
-profile, and it has changed since the release that the model prices.</li>
+not been built, and its conditions are not written out as a statement. The verification of a
+Bonsai Lite signature is given by reference to the scheme, and it has to be spelled out as
+conditions. The values of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathsf">derivation</span></span></span></span></span> do not have an encoding yet. The signed range is
+defined for Ironwood inputs alone, and its form for another pool is left for later. Bonsai Lite is
+an experimental profile, which its authors describe as pending independent review.</li>
 <li><strong>What an output’s memo and ciphertext need.</strong> The statement says nothing about note encryption.</li>
 </ul>
 <h2 id="references"><a class="header" href="#references">References</a></h2>
@@ -724,7 +725,7 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../../interim-pq-protocol/shielded/orchard-recovery.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../../interim-pq-protocol/shielded/bonsai-lite.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -738,7 +739,7 @@ Recoverability. <a href="https://zips.z.cash/zip-2005">https://zips.z.cash/zip-2
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../../interim-pq-protocol/shielded/orchard-recovery.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../../interim-pq-protocol/shielded/bonsai-lite.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
