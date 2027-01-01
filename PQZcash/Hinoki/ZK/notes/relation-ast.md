@@ -30,6 +30,18 @@ At KS the record has shrunk to one hypothesis about the relation and the witness
 `RelationModel.Holds`, plus the equation `Spec.checkRelation .ks s e = .ok R` and the test
 `R.plain`. Neither is proved for the sections of a key.
 
+**The hypothesis every theorem here shares.** Each `_of_relation` and `_of_holds` theorem
+(§4, §5) assumes `Spec.checkRelation c s e = .ok R`. Read it with two limits in mind.
+
+* (a) It is an executable check by a trusted reader, not a theorem. `hinoki-check relation`
+  evaluates it, compiled, on one key bundle per circuit (§2).
+  `scripts/check_hinoki_traces.py` calls it on the key bundle of each circuit, so CI runs it
+  when the recorder job runs; the runs reported in §2 were made by hand. The kernel proves
+  the equation for no key.
+* (b) It is not tied to `Preprocesses` or to the key digest. No theorem says that the record
+  `R` is the relation whose digest is pinned, or the one that `measure` and `Satisfies` read.
+  That is W10 (§7), and it is not done.
+
 ## 1. The record and its reader
 
 [Spec/Keygen/Relation.lean](../../Spec/Keygen/Relation.lean), LIBRARY.
@@ -82,9 +94,12 @@ base beyond the statements themselves.
 
 ## 2. The two key captures
 
-MEASURED. `hinoki-check relation --key DIR` runs `checkRelation` compiled on a key bundle. Both
-bundles were recorded with the pinned recorder (`hinoki-trace keygen`, adapter `bd7955017`,
-common `a71b2fe4`, case `synthetic-01`, tape 1).
+MEASURED. `hinoki-check relation --key DIR` runs `checkRelation` compiled on a key bundle. The
+table is from key bundles of the pinned recorder: the Orchard example `hinoki-trace keygen` at
+adapter `808eeca874878f5a15bbb1251e87ca630f46d8e0` on common `2b8f971e`, case `synthetic-01`,
+tape 1, checked with this branch on 2027-01-01. The same runs at the earlier pin (adapter
+`bd7955017` on common `a71b2fe4`) gave the same numbers; the compiled sections and key files
+of the two pairs of bundles are byte-identical.
 
 | | KS | JS2 |
 | --- | --- | --- |
@@ -97,9 +112,9 @@ common `a71b2fe4`, case `synthetic-01`, tape 1).
 | groups; rounds | `[2]`; 11 | `[2, 3, 4, 5, 3]`; 15 |
 | result | accepted, `plain` | accepted, not `plain` |
 
-The dimensions equal `expectedDimensions` at both. The runs take about 15 s and 41 s. A run is
+The dimensions equal `expectedDimensions` at both. The runs take about 16 s and 48 s. A run is
 an evaluation on one capture. It is not a theorem, and it does not show that the capture has
-the pinned key digest; `hinoki-check key` checks that separately.
+the pinned key digest; `hinoki-check key` checks that separately, and accepted both bundles.
 
 ## 3. The model objects as functions of the record
 
@@ -281,7 +296,8 @@ and `wf` would no longer be trusted: they would be derived objects.
 ## 8. What stays a hypothesis today
 
 * `Spec.checkRelation c s e = .ok R`, for the sections of each key. Evaluated by the compiled
-  checker on one capture per key; proved in the kernel for none.
+  checker on one key bundle per circuit; proved in the kernel for none, and tied to the key
+  digest by no theorem (§0).
 * `R.plain = true` at KS: true of the capture by the same run.
 * `RelationModel.Holds R (pub x) (data x w)` for every satisfying pair: proved for no relation.
   At JS2, `hrel` itself.

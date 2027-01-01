@@ -142,6 +142,28 @@ The hypotheses are:
 * `Satisfies x w`, and at most 2⁶⁴ queries per oracle in each observer phase;
 * `Matches`, the universal byte equality above, **proved for no prover**.
 
+**At the key switch the circuit record is no longer a hypothesis as such.**
+[ComposedRelation](../TraceRefinement/Internal/ComposedRelation.lean) restates the KS
+statements (`keySwitchKey_publication_finite_security_of_holds` and the exact-check variant).
+Before, they assumed the record: ten facts about limbs, a gate and a circuit that were free
+parameters. Now the limbs, the gate and the circuit are computed from a record `R` of the
+compiled relation, and the statements assume instead:
+
+* `Spec.checkRelation .ks s e = .ok R`: the trusted reader `parse` returns `R` for the
+  sections, and `R` passes an executable test. It is run on one key bundle per circuit, by
+  `hinoki-check relation`; it is proved in the kernel for no key, and no theorem ties it to
+  `Preprocesses` or to the key digest;
+* `R.plain = true`, that the record has no optional section, checked by the same run;
+* `RelationModel.Holds`: the equations, gates and bindings of `R` hold on the bits
+  `data x w` of every satisfying pair. **Proved for no relation**, and not derived from
+  `Spec.Satisfies`;
+* as before, `Satisfies x w`, the query budgets, and `Matches`, **proved for no prover**.
+
+So the KS statement still applies to no Hinoki key. What changed is that its circuit
+hypotheses are now statements about named data of the key, not about parameters. At JS2 the
+dimension facts are proved the same way, and `hcirc` and `hrel` stay hypotheses
+([the relation note](notes/relation-ast.md)).
+
 [ReleaseInstances](ReleaseInstances.lean) discharges the hypotheses on the header and the
 encodings, by fixing an empty header and cutting every serialized string below 2⁶⁴ bytes. It
 proves each circuit record satisfiable at an empty circuit with the relation `True`, a

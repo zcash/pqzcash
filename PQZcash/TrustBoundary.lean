@@ -616,9 +616,14 @@ assert_axioms
 -- `PallasHolds` and `BinaryHolds`, statements about the record on given bits;
 -- `keySwitchKeyRelationFacts_of_holds` combines them for a record with no optional section.
 -- `RelationModel.Holds` is PROVED FOR NO RELATION AND NO WITNESS: nothing derives it from
--- `Spec.Satisfies`. `…CircuitFacts_of_relation` fill the records at the basis of the Rust. The
--- `_of_relation` and `_of_holds` bounds take `Spec.checkRelation c s e = .ok R` as a
--- hypothesis; it is proved for the sections of no key.
+-- `Spec.Satisfies`. `…CircuitFacts_of_relation` fill the records at the basis of the Rust.
+-- EVERY `_of_relation` AND `_of_holds` THEOREM BELOW HAS THE HYPOTHESIS
+-- `Spec.checkRelation c s e = .ok R`. That hypothesis is
+-- (a) an executable check by the trusted reader, run compiled on one key bundle per circuit
+--     (`hinoki-check relation`, called by `scripts/check_hinoki_traces.py` when the recorder
+--     job runs); a run is an evaluation, and the equation is proved in the kernel for no key;
+-- (b) tied by no theorem to `Spec.Preprocesses` or to the key digest: nothing shows that the
+--     record is the relation of the pinned key (`notes/relation-ast.md`, section 7).
 assert_computable PQZcash.Hinoki.Spec.parse
 assert_computable PQZcash.Hinoki.Spec.Relation.runs
 assert_computable PQZcash.Hinoki.Spec.Relation.dimensions
