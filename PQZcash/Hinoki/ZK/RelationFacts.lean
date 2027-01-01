@@ -23,7 +23,8 @@ profile of the key, and for the basis of the Rust (`RustBasis.dualBasis`).
   from the test and the two facts.
 
 * `RelationModel.Holds R pub b`: the equations, the gates and the bindings of `R` hold on the
-  Boolean bits `b` with the public cells `pub`.
+  Boolean bits `b` with the public cells `pub`. `holds_iff` restates it with each slot value
+  as the integer of the bits of the slot.
 * `keySwitchKeyRelationFacts_of_holds`: for a relation with no bit product and no selection,
   the two facts from `Holds` on the bits of every satisfying witness, for the gate
   `RelationModel.gate` (`gateSum_gateOf`, `circuit_holds`).
@@ -51,6 +52,16 @@ limbs of `R`), and every gate and binding holds. The bit products and the select
 optional section and the word additions are not part of it. -/
 def Holds (R : Relation) (pub : ℕ → PallasBaseField) (b : ℕ → Bool) : Prop :=
   PallasHolds R pub (fun s => (slotVal 20 b (limbs R) s : PallasBaseField)) ∧ BinaryHolds R b
+
+/-- `Holds` with the slot values written as integers of grid bits: slot `s` has the value of
+its `width` bits from `bit`. The limbs do not appear. -/
+theorem holds_iff (R : Relation) (pub : ℕ → PallasBaseField) (b : ℕ → Bool) :
+    Holds R pub b ↔
+      PallasHolds R pub (fun s =>
+        ((((R.slots[s]?).map fun x => bitsVal b x.bit x.width).getD 0 : ℕ) : PallasBaseField)) ∧
+        BinaryHolds R b := by
+  unfold Holds
+  simp only [slotVal_limbs]
 
 /-- The weight of gate `g` at the gate point: the equality weight of the index `g`, first
 coordinate on the lowest bit (`BinarySumcheck.equality`). The index of a gate of a relation is

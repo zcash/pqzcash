@@ -170,7 +170,10 @@ LIBRARY.
   public cells `pub` (`equationVal`: constant, linear part, products, minus public cells).
 * `BinaryHolds R b`: each gate holds on the Boolean bits `b` (output wire = affine part,
   exclusive or the conjunction of the two operands), and each binding holds.
-* `Holds R pub b`: both, with `v s = slotVal 20 b (limbs R) s`.
+* `Holds R pub b`: both, with `v s = slotVal 20 b (limbs R) s`. By `slotVal_limbs` this is
+  the integer of the `width` bits of slot `s` from `bit`, lowest bit first (`bitsVal`), which
+  is what `FieldRelation.readSlots` reads before it reduces modulo the field; `holds_iff`
+  states `Holds` in that form, without the limbs.
 
 ```lean
 theorem gateSum_gateOf (hplain : R.plain = true) (hwf : R.WF p d)
@@ -222,13 +225,10 @@ theorem holds_of_satisfies (hR : parse s e = .ok R)
 
 `publicCells R shape x cell` is the canonical cell that `FieldRelation.readShape` returns at
 address `cell - R.advice`, zero past the declared prefix of its column. It is not yet defined.
-The theorem splits in three.
+The theorem splits in two. The slot values need no further work: `holds_iff` (LIBRARY) states
+`Holds` on the integers of the slot bits.
 
-* **W8a, slots.** `slotVal_limbs`: for `R.WF p d` and a slot `s` of `R`,
-  `slotVal 20 b (limbs R) s = ∑ j < width, 2 ^ j * b (bit + j)`. With it, `v s` in `Holds` is
-  the integer that `FieldRelation.readSlots` reads, before reduction modulo the field. An
-  arithmetic fact about `limbs`; no reader is involved.
-* **W8b, equations.** `FieldRelation.check fields optional shape x grid values = .ok ()` with
+* **W8, equations.** `FieldRelation.check fields optional shape x grid values = .ok ()` with
   `parse` returning `R` gives `PallasHolds R (publicCells …) (slot integers)` for a `plain`
   relation. Both sides fold over the same sections, so this is a simulation between two cursor
   programs: `readFields` accumulates the value of each equation, `Relation.readFields` stores
@@ -240,7 +240,7 @@ The theorem splits in three.
   also needs that the binary grid of `binaryGrid` at wire `i` is bit `address[i]` of the packed
   grid, which is how `Relation.readPlacement` computes `address`.
 
-For JS2 two more pieces are needed before W8b: `equationVal` with the bit products and the
+For JS2 two more pieces are needed before W8: `equationVal` with the bit products and the
 selections (`readExtra`, `readSelection`), and `gateOf` with the rows that
 `PallasRun.readExtra` adds to the first group and the group of degree 3 for each selection.
 `circuit_holds` needs no change.

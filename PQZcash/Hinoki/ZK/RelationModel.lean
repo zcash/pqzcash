@@ -18,7 +18,7 @@ hypotheses from the executable test `Relation.WF`.
 
 * `limbs R`: slot `i` with `w` bits from bit `a` has the limbs of 20 bits at `a`, `a + 20`, …,
   the last one with the bits that remain. `slotVal_limbs`: the integer that the model reads for
-  the slot is the integer of those `w` bits.
+  the slot is the integer of those `w` bits, `bitsVal b a w`.
 * `circuit R`: the gates, products and bindings of the record as affine forms in the bits of the
   grid. A logical wire is the bit at its address; a derived wire is replaced by its form; the
   gates and the products are numbered by the `index` and the `slot` of the record, which is the
@@ -38,8 +38,9 @@ For a relation with `R.WF p d`:
 ## What is not shown
 
 That `circuit R` holds on the bits of a satisfying grid (`hcirc`) and that the Pallas equations
-of `R` are the gate sum of the model (`hrel`) are not proved here. Nothing here says that `R`
-is the relation of a key: the statements are about any record that passes the test.
+of `R` are the gate sum of the model (`hrel`) are not proved here; `RelationBinary.lean` and
+`RelationGate.lean` reduce them to statements about the record. Nothing here says that `R` is
+the relation of a key: the statements are about any record that passes the test.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel
@@ -156,6 +157,105 @@ theorem limbs_length (h : R.WF p d) :
   exact Nat.lt_log2_self
 
 end LimbFacts
+
+/-! ## The integer of a slot -/
+
+section SlotValue
+
+variable (b : ℕ → Bool)
+
+/-- The integer of the `w` bits from bit `a`, lowest bit first. -/
+def bitsVal (a w : ℕ) : ℕ := termSum b (limbTerms w a 1)
+
+/-- The integer of `m + n` bits is the integer of the first `m` plus `2 ^ m` times the integer
+of the next `n`. -/
+theorem bitsVal_add (a m n : ℕ) :
+    bitsVal b a (m + n) = bitsVal b a m + 2 ^ m * bitsVal b (a + m) n := by
+  simp only [bitsVal, limbTerms, termSum, List.range_add, List.map_append, List.map_map,
+    List.sum_append, mul_one]
+  congr 1
+  rw [← List.sum_map_mul_left]
+  congr 1
+  refine List.map_congr_left fun j _ => ?_
+  simp only [Function.comp_apply, Nat.add_assoc, pow_add]
+  split <;> simp
+
+/-- The limbs of a slot of `w` bits from bit `a`, at their positions, sum to the integer of
+its bits. -/
+theorem sum_slotLimbs : ∀ (n a w : ℕ), w ≤ 20 * n →
+    ((List.range n).map fun k =>
+      2 ^ (20 * k) * bitsVal b (a + 20 * k) (min 20 (w - 20 * k))).sum = bitsVal b a w
+  | 0, a, w, h => by
+    have hw : w = 0 := by omega
+    simp [hw, bitsVal, limbTerms, termSum]
+  | n + 1, a, w, h => by
+    have ih := sum_slotLimbs n (a + 20) (w - 20) (by omega)
+    rw [List.range_succ_eq_map, List.map_cons, List.sum_cons, List.map_map]
+    have hstep : ((List.range n).map
+        ((fun k => 2 ^ (20 * k) * bitsVal b (a + 20 * k) (min 20 (w - 20 * k))) ∘ Nat.succ)).sum =
+        2 ^ 20 * ((List.range n).map fun k =>
+          2 ^ (20 * k) * bitsVal b (a + 20 + 20 * k) (min 20 (w - 20 - 20 * k))).sum := by
+      rw [← List.sum_map_mul_left]
+      congr 1
+      refine List.map_congr_left fun k _ => ?_
+      have e1 : a + 20 * (k + 1) = a + 20 + 20 * k := by omega
+      have e2 : w - 20 * (k + 1) = w - 20 - 20 * k := by omega
+      simp only [Function.comp_apply, Nat.succ_eq_add_one, e1, e2]
+      rw [show 20 * (k + 1) = 20 + 20 * k by omega, pow_add, mul_assoc]
+    rw [hstep, ih]
+    by_cases hw : w ≤ 20
+    · have h0 : w - 20 = 0 := by omega
+      simp [h0, Nat.min_eq_right hw, bitsVal, limbTerms, termSum]
+    · have hsplit := bitsVal_add b a 20 (w - 20)
+      rw [show 20 + (w - 20) = w by omega] at hsplit
+      simp [hsplit, Nat.min_eq_left (by omega : 20 ≤ w)]
+
+end SlotValue
+
+/-- **The integer that the model reads for a slot is the integer of its bits.** For a slot of
+the relation, the sum of its limbs at their positions (`slotVal` at 20 bits per position) is
+the integer of the `width` bits from `bit`; for an index that is no slot it is zero. No
+hypothesis on the relation is needed. -/
+theorem slotVal_limbs (R : Relation) (b : ℕ → Bool) (s₀ : ℕ) :
+    slotVal 20 b (limbs R) s₀ = ((R.slots[s₀]?).map fun s => bitsVal b s.bit s.width).getD 0 := by
+  have key : ∀ (l : List Relation.Slot) (n : ℕ),
+      ((((l.zipIdx n).flatMap fun x => slotLimbs x.2 x.1).filter fun l => l.slot = s₀).map
+        fun l => 2 ^ (20 * l.pos) * limbVal b l).sum =
+        if n ≤ s₀ then ((l[s₀ - n]?).map fun s => bitsVal b s.bit s.width).getD 0 else 0 := by
+    intro l
+    induction l with
+    | nil =>
+      intro n
+      simp
+    | cons s l ih =>
+      intro n
+      rw [List.zipIdx_cons, List.flatMap_cons, List.filter_append, List.map_append,
+        List.sum_append, ih (n + 1)]
+      by_cases hn : n = s₀
+      · subst hn
+        have hfilter : ((slotLimbs n s).filter fun l => l.slot = n) = slotLimbs n s :=
+          List.filter_eq_self.mpr fun l hl => by
+            simp only [slotLimbs, List.mem_map] at hl
+            obtain ⟨k, -, rfl⟩ := hl
+            simp
+        have hsum := sum_slotLimbs b ((s.width + 19) / 20) s.bit s.width (by omega)
+        rw [hfilter]
+        simp only [slotLimbs, List.map_map]
+        simpa [Function.comp_def, limbVal, bitsVal] using hsum
+      · have hfilter : ((slotLimbs n s).filter fun l => l.slot = s₀) = [] :=
+          List.filter_eq_nil_iff.mpr fun l hl => by
+            simp only [slotLimbs, List.mem_map] at hl
+            obtain ⟨k, -, rfl⟩ := hl
+            simpa using hn
+        rw [hfilter]
+        by_cases hlt : n < s₀
+        · have e : s₀ - n = (s₀ - (n + 1)) + 1 := by omega
+          simp [le_of_lt hlt, e, show n + 1 ≤ s₀ from hlt]
+        · have h1 : ¬ n ≤ s₀ := by omega
+          have h2 : ¬ n + 1 ≤ s₀ := by omega
+          simp [h1, h2]
+  have := key R.slots.toList 0
+  simpa [slotVal, limbs] using this
 
 /-! ## Forms -/
 

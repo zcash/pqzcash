@@ -635,6 +635,7 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_pos
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_width
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_address
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_length
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.slotVal_limbs
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_below
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_wellFormed
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.equationVal
@@ -648,6 +649,7 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.BindingHolds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.BinaryHolds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.circuit_holds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.Holds
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.gateWeight
 assert_computable PQZcash.Hinoki.ZK.RelationModel.gridBits
 assert_axioms PQZcash.Hinoki.ZK.Release.KeySwitchKeyRelationFacts
