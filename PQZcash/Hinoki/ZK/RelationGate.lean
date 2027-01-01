@@ -40,7 +40,9 @@ equations with the weights `w`.
 ## What is not shown
 
 That the equations hold on the slot values of a witness that satisfies the executable
-specification (`Spec.Satisfies`) is not proved; `PallasHolds` is the hypothesis. The gate of a
+specification (`Spec.Satisfies`) is not proved here; `PallasHolds` is the hypothesis. It is
+`pallasHolds_of_satisfies` in `RelationSatisfies.lean`, for the record that `Spec.parse`
+returns when it has no bit product and no selection. The gate of a
 relation with bit products or selections (the JS2 key) is not defined here: for such a record
 `gateOf` leaves them out, and `gateSum_gateOf` does not apply. That `gateOf` is the batch that
 the Rust prover forms is by reading `PallasRun.readGates`, not by a theorem.
@@ -347,7 +349,7 @@ slot values `v` and the public cells `pub`, then for every weights `w` the gate 
 linear part. This is `hrel` of the circuit records for the gate `gateOf`.
 
 The hypothesis `PallasHolds` is about the record `R`; that it holds for a witness of the
-executable specification is not proved. -/
+executable specification is `pallasHolds_of_satisfies`, for the record of the sections. -/
 theorem gateSum_gateOf (hplain : R.plain = true) (hwf : R.WF p d) {pub v : ℕ → K}
     (hv : PallasHolds R pub v) (w : ℕ → K) :
     gateSum d.groups d.rounds ((gateOf R pub w).table R.slots.size v) =

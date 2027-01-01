@@ -630,8 +630,9 @@ assert_axioms
 -- proof-side: the seven dimension hypotheses of the circuit records from the test,
 -- `gateSum_gateOf` and `circuit_holds` (`hrel` and `hcirc` from `PallasHolds` and
 -- `BinaryHolds`), `keySwitchKeyRelationFacts_of_holds` for a record with no optional section,
--- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` is used by no theorem, and `gridBits`
--- only by the evaluator theorems further down.
+-- and `joinSplit2_hcirc_of_binaryHolds`. `gateWeight` is used by no theorem. `gridBits` is
+-- used by the evaluator theorems further down and, through `gridData`, it is statement-level
+-- for the `_of_satisfies` bounds (see there).
 -- `RelationModel.Holds` is PROVED FOR THE RELATION OF NO KEY. Further down it is derived
 -- from `Spec.Satisfies` for the record that `Spec.parse` returns, when that record has no bit
 -- product and no selection (`holds_of_satisfies`); that a record is the relation of a key is
@@ -760,6 +761,13 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- `Spec.Preprocesses` or to the key digest); the maps from a statement and a witness to bytes
 -- (`inst`, `inputs`, `grid`, `values`) are parameters that nothing ties to the Rust; and
 -- `Matches`.
+-- STATEMENT-LEVEL DEFINITIONS of the `_of_satisfies` bounds, which a reader must inspect
+-- because the two headline statements are written in them: `ksSatisfies` (with
+-- `Spec.Satisfies`), `gridData` (with `RelationModel.gridBits`) and `ksPublic` (with
+-- `Relation.publicCells`). If `gridBits` does not read the packed grid as the Rust prover
+-- packs it, or `publicCells` the instance as the Rust reads it, the bounds are about another
+-- model, and no theorem compares them. `BinaryFromSpec` is statement-level for
+-- `binaryFromSpec_of_parse` only; the bounds do not mention it.
 -- Unlike the `_of_relation` and `_of_holds` proofs, these use both halves of `hR`, and both
 -- are theorems about what `parse` stores: every grid that the specification accepts satisfies
 -- the equations, the gates and the bindings that `parse` stores, at the addresses it stores.

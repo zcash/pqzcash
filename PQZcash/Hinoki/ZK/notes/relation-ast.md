@@ -164,7 +164,10 @@ LIBRARY, in [RelationModel](../RelationModel.lean), [RelationGate](../RelationGa
 `RelationModel.gateWeight` (`eqAt point g`) and `RelationModel.gridBits` (the bits of a packed
 grid) are the intended values of `gateWeight` and `data`. No bound of §5 uses them: each is
 stated for all `gateWeight` and all `data`. `gridBits` is used by the evaluator theorems of §6
-(`evalField_iff`, `evalBinary_iff`, `eval_iff`); `gateWeight` by no theorem.
+(`evalField_iff`, `evalBinary_iff`, `eval_iff`) and, through `gridData`, it is the `data` of
+the `_of_satisfies` bounds of §6: there `ksSatisfies` (with `Spec.Satisfies`), `gridData`
+(with `gridBits`) and `ksPublic` (with `Relation.publicCells`) are statement-level
+definitions, which a reader has to inspect. `gateWeight` is used by no theorem.
 
 Three facts about these parameters, read from the Rust and the model:
 
@@ -330,7 +333,8 @@ mode does not compare the run's key digest with the key; `hinoki-check bundle` d
 The KS run was repeated on a `bundle` capture of the same case and tape (the kind of capture
 the script passes to the mode), with the key bundle of §2: the specification accepts, 132,733
 gates and 560 bindings hold, 1,220 equations hold. Its grid is byte-identical to the grid of
-the `prove` capture.
+the `prove` capture (`cmp` of the two `run/grid` files, 44,648 bytes each), so the two
+captures are one input for the evaluator.
 
 So on these runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
 returns, up to the correctness of the compiled evaluation. That the record holds on every

@@ -34,8 +34,9 @@ commutative ring `K` of characteristic two. This is `hcirc` of the circuit recor
 ## What is not shown
 
 That the gates and the bindings hold on the grid of a witness that satisfies the executable
-specification (`Spec.Satisfies`) is not proved; `BinaryHolds` is the hypothesis. The converse
-of `circuit_holds` is not proved.
+specification (`Spec.Satisfies`) is not proved here; `BinaryHolds` is the hypothesis. It is
+`binaryHolds_of_satisfies` in `RelationSatisfies.lean`, for the record that `Spec.parse`
+returns. The converse of `circuit_holds` is not proved.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel
@@ -337,7 +338,7 @@ holds on the table of `b`, over any commutative ring of characteristic two. This
 the circuit records for the circuit `circuit K R`.
 
 The hypothesis `BinaryHolds` is about the record `R`; that it holds for a witness of the
-executable specification is not proved. -/
+executable specification is `binaryHolds_of_satisfies`, for the record of the sections. -/
 theorem circuit_holds (hwf : R.WF p d) {N : ℕ} (hN : p.fieldBits < N) {b : ℕ → Bool}
     (hb : BinaryHolds R b) : (circuit K R).Holds N (bitsOf b) := by
   have hbits := bits_eq (wf_iff.mp hwf).1

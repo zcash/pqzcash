@@ -156,10 +156,11 @@ compiled relation, and the statements assume instead:
   `Preprocesses` or to the key digest;
 * `R.plain = true`, that the record has no optional section, checked by the same run;
 * `RelationModel.Holds`: the equations, gates and bindings of `R` hold on the bits
-  `data x w` of every satisfying pair. **Proved for the relation of no key**, and not
-  derived from `Spec.Satisfies`. The only instance in the library is a hand-made relation at
-  a toy profile (`toy_wf`, `toy_holds`), which shows that the test and `Holds` can be met
-  together and nothing about a key. An executable evaluator, `Relation.eval`, is proved to
+  `data x w` of every satisfying pair. **Proved for the relation of no key**, and in these
+  bounds not derived from `Spec.Satisfies`: their `Satisfies` is abstract (the paragraph
+  after this list has the bounds where it is derived). The only instance in the library is
+  a hand-made relation at a toy profile (`toy_wf`, `toy_holds`), which shows that the test
+  and `Holds` can be met together and nothing about a key. An executable evaluator, `Relation.eval`, is proved to
   return `true` exactly when `Holds` holds (`eval_iff`), and `hinoki-check holds` found it
   true on one captured KS run that the specification accepts. That is an evaluation on one
   input, not the implication;
