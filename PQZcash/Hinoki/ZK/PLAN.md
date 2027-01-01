@@ -12,8 +12,8 @@ open. The section [What is not proved](#what-is-not-proved) lists every gap in o
 
 [PR #100](https://github.com/zcash/pqzcash/pull/100) (`fv-hinoki-zk`) builds on
 [the checker in #140](https://github.com/zcash/pqzcash/pull/140) (`hinoki-refinement`).
-The [Rust recorder](https://github.com/zakura-core/common/pull/1483) at `bd795501`
-uses [fixed pad placement](https://github.com/zakura-core/common/pull/1431) at `a71b2fe4`.
+The [Rust recorder](https://github.com/zakura-core/common/pull/1483) at `808eeca8`
+builds on common `2b8f971e` and uses [fixed pad placement](https://github.com/zakura-core/common/pull/1431) at `a71b2fe4`.
 
 ## Start with one publication
 

@@ -7,16 +7,13 @@ own provenance and synthetic inputs.
 
 ## Identities and geometry
 
-The merged common #1431 commit is `a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6`.
-The signed adapter ends at `bd7955017a85abb9cc8d06a4b59f7f342cb43128`.
-Common `main` at `4e2bb997` (2026-12-31, three commits after `a71b2fe4`) changes no
-Rust source under `crates/hinoki`. Measured by a local replay, not by CI: with the
-recorder rebuilt on `4e2bb997`, the captures of both circuits were byte-identical to
-those of the pinned recorder, and both key digests equal the Lean pins. The pin was
-not moved.
+The recorder builds on common `2b8f971e48f7c82174385730eaa97d90dfd28b1a`, which includes #1431.
+The signed adapter ends at `808eeca874878f5a15bbb1251e87ca630f46d8e0`.
+
 [PR #100](https://github.com/zcash/pqzcash/pull/100) adds the [model](../ZK/PLAN.md)
 and the results connecting it to [the checker in #140](https://github.com/zcash/pqzcash/pull/140).
 See the [prover handoff](../ZK/PROVER-REFINEMENT.md) for the outstanding assumptions.
+
 The earlier verifier reader at `7dc1a629` uses different hashing. The new
 [section derivation](../Spec/Keygen/Preprocess.lean) reconstructs the personalized
 64 KiB chunks, section order, placement, instance shape, relation digest,

@@ -20,7 +20,7 @@ U32 = struct.Struct("<I")
 FIELD_BYTES = 16
 DIGEST_BYTES = 32
 CHUNK_BYTES = 1 << 16
-ABSORB, SAMPLE, DOMAIN, CAPTURE = range(4)
+ABSORB, SAMPLE, DOMAIN, CAPTURE, RESUME = range(5)
 BINDING_DOMAIN = b"Halo2 BEEP witness binding v2"
 
 
@@ -70,7 +70,7 @@ def events(raw):
         tag, count = EVENT.unpack_from(raw, offset)
         payload = offset + EVENT.size
         end = payload + count
-        need(tag <= CAPTURE and end <= len(raw), f"fixture event payload at byte {offset}")
+        need(tag <= RESUME and end <= len(raw), f"fixture event payload at byte {offset}")
         yield Event(tag, offset, payload, end)
         offset = end
 
@@ -108,6 +108,14 @@ def placement_offsets(capture):
 
 
 def key_mutations(capture):
+    # Keep the relation bytes intact. JS2 must expand the committed shapes,
+    # whereas KS must compare the chunk digests for the two exported lists.
+    js2 = json.loads((capture / "manifest.json").read_text())["circuit"] == "js2"
+    for path in ("compile/gates", "compile/derived"):
+        expected = "trailing expanded gates or derived definitions" if js2 else "section bytes differ"
+        yield Mutation(f"trailing byte in {path}", "key", expected,
+                       {path: (capture / path).read_bytes() + b"\0"})
+
     fields = (capture / "compile/fields").read_bytes()
     label = b"Pallas relation in short numbers v1"
     header_size = 8 * U64.size
@@ -152,12 +160,13 @@ def publish(parts):
 
 
 def omitted_lane(capture, binding, body, frames):
-    # The nested binding is byte-identical to the initial one. Its end is
-    # also the start of the opening's wire-bearing transcript.
+    # An empty resume marker follows the replay of the initial binding.
     nested = next(frame for frame in frames if frame.tag == DOMAIN and frame.data(body) == BINDING_DOMAIN)
     nested_end = nested.offset + len(binding)
     need(body[nested.offset:nested_end] == binding, "fixture nested witness binding")
-    opening = [frame for frame in frames if frame.offset >= nested_end]
+    resume, = (frame for frame in frames if frame.tag == RESUME)
+    need(resume.offset == nested_end and resume.size == 0, "fixture opening resume")
+    opening = [frame for frame in frames if frame.offset >= resume.end]
     key_frame = (capture / "key/frame").read_bytes()
     fold_count = key_frame[4]
     width = 1 << fold_count
@@ -209,6 +218,8 @@ def omitted_lane(capture, binding, body, frames):
 
 
 def run_mutations(capture):
+    yield Mutation("surplus advice cell", "bundle", "unused selected advice",
+                   {"run/advice": (capture / "run/advice").read_bytes() + bytes(32)})
     reads = (capture / "run/reads").read_bytes()
     yield single("entropy read count 0", "bundle", "run/reads", reads, 0, "stream reads at byte 0")
     raw = (capture / "run/events").read_bytes()
@@ -234,6 +245,12 @@ def run_mutations(capture):
                + body[first.offset:first.end] + body[second.end:])
     yield mirrored(f"message order at event byte {len(binding) + first.offset}", swapped,
                    "transcript sample mismatch at byte")
+    resume = next(frame for frame in frames if frame.tag == RESUME)
+    yield mirrored("missing opening resume", body[:resume.offset] + body[resume.end:],
+                   "expected BEEP opening resume")
+    yield mirrored("nonempty opening resume",
+                   body[:resume.offset] + EVENT.pack(RESUME, 1) + b"\0" + body[resume.end:],
+                   "expected BEEP opening resume")
     yield omitted_lane(capture, binding, body, frames)
 
     rows, siblings, salts = frames[-3:]

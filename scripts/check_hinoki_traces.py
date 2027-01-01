@@ -12,8 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-UPSTREAM = "a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6"
-ADAPTER = "bd7955017a85abb9cc8d06a4b59f7f342cb43128"
+ADAPTER = "808eeca874878f5a15bbb1251e87ca630f46d8e0"
 CIRCUITS = ("js2", "ks-auth")
 # The serialized proof length depends on the Merkle paths drawn from this tape.
 CASE_1_TAPE_1_PROOF_BYTES = {"js2": 58_932, "ks-auth": 55_574}
@@ -27,13 +26,13 @@ def require(ok, msg):
 def transport(path, circuit, command, case, tape, compare):
     manifest = json.loads((path / "manifest.json").read_text())
     for key, value in {
-        "upstream": UPSTREAM, "schema": 1, "circuit": circuit, "command": command,
-        "features": ["capture", "hinoki-trace", "serial"], "oracle": "concrete",
+        "schema": 2, "advice_layout": "witness-reads-v1", "circuit": circuit, "command": command,
+        "features": ["hinoki-trace", "serial"], "oracle": "concrete",
         "case": case, "tape": tape, "sink_compared": compare,
     }.items():
         require(manifest[key] == value, f"{path.name} invalid {key}")
-    adapter = manifest["adapter"]
-    require(adapter == ADAPTER or adapter.endswith("-g" + ADAPTER), f"{path.name} wrong or dirty adapter")
+    require(manifest["adapter"] == ADAPTER, f"{path.name} wrong or dirty adapter")
+    require(isinstance(manifest["debug_assertions"], bool), "missing Hinoki assertion mode")
     require(manifest["toolchain"].startswith("rustc "), "missing compiler version")
     files = manifest["files"]
     paths = {p.relative_to(path).as_posix() for p in path.rglob("*") if p.is_file()}

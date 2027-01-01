@@ -23,6 +23,8 @@ def sampleTag : UInt8 := 1
 def domainTag : UInt8 := 2
 /-- Recorder-only disclosure of terminal opening bytes after the last query draw. -/
 def captureTag : UInt8 := 3
+/-- Empty recorder event after the nested binding, outside both transcript hashes. -/
+def resumeTag : UInt8 := 4
 def lengthBytes : Nat := 8
 def headerBytes : Nat := 1 + lengthBytes
 def fieldBytes : Nat := 16
@@ -48,7 +50,7 @@ def readFrame (input : @& ByteArray) (offset limit : Nat) : Except String Frame 
   if limit > input.size || payload > limit then
     throw s!"truncated event header at byte {offset}"
   let tag := input[offset]!
-  if tag > captureTag then
+  if tag > resumeTag then
     throw s!"unknown event tag {tag} at byte {offset}"
   let len := readLength input (offset + 1)
   if len > limit - payload then
@@ -402,7 +404,10 @@ def checkedOpening (events : ByteArray) : Except String (Array Frame × OpeningW
   let nestedEnd := nestedOffset + bindingEnd
   unless nestedEnd ≤ midpoint && events.extract nestedOffset nestedEnd == events.extract 0 bindingEnd do
     throw s!"nested witness binding differs at byte {nestedOffset}"
-  let suffix := (frames.extract nestedStart frames.size).filter (·.offset ≥ nestedEnd)
+  let resume ← readFrame events nestedEnd midpoint
+  unless resume.tag == resumeTag && resume.size == 0 do
+    throw s!"expected BEEP opening resume at byte {nestedEnd}"
+  let suffix := (frames.extract nestedStart frames.size).filter (·.offset ≥ resume.stop)
   let wire ← checkOpening events suffix profile bindingRoot
   let _ ← replay events openingState (suffix.extract 0 wire.finalQuery.rowsIndex)
   return (suffix, wire)

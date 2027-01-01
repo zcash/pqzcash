@@ -24,9 +24,9 @@ for a concrete capture and the Lean commands for inspecting the general theorem.
 
 ## Pinned implementation and model geometry
 
-The recorder is pinned to `bd7955017a85abb9cc8d06a4b59f7f342cb43128` on
+The recorder is pinned to `808eeca874878f5a15bbb1251e87ca630f46d8e0` on
 [common #1483](https://github.com/zakura-core/common/pull/1483), based on
-`a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6` on [common #1431](https://github.com/zakura-core/common/pull/1431).
+common `2b8f971e48f7c82174385730eaa97d90dfd28b1a`, which includes [common #1431](https://github.com/zakura-core/common/pull/1431).
 Both profiles use fixed placement. A change to the pin requires checking the
 transcript labels, wire format, key identity and measured geometry again.
 
