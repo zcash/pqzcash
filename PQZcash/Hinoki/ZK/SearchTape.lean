@@ -415,6 +415,27 @@ theorem wrun_snoc (steps : List (WStep B)) (bs : List B) (b : B) :
     wrun steps (bs ++ [b]) = (wrun steps bs).step b := by
   simp [wrun, List.foldl_append]
 
+/-- A block takes steps off the schedule and puts none on it. -/
+theorem WState.todo_step_suffix (s : WState B) (b : B) : (s.step b).todo <:+ s.todo := by
+  rcases s with ⟨todo, search, dead, len⟩
+  by_cases hst : (WState.mk todo search dead len).stopped = true
+  · simp [WState.step, hst]
+  · rw [Bool.not_eq_true] at hst
+    rcases todo with _ | ⟨st, rest⟩
+    · simp [WState.stopped] at hst
+    · rcases st with lead | ⟨lead, ok, cap⟩ <;> rcases search with _ | ⟨p, k⟩ <;>
+        simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte] <;> split_ifs <;>
+        first | exact List.suffix_refl _ | exact List.suffix_cons _ _
+
+/-- The steps left of a run are the last steps of its schedule. -/
+theorem wrun_todo_suffix (steps : List (WStep B)) (bs : List B) :
+    (wrun steps bs).todo <:+ steps := by
+  induction bs using List.reverseRecOn with
+  | nil => exact List.suffix_refl _
+  | append_singleton bs b ih =>
+    rw [wrun_snoc]
+    exact ((wrun steps bs).todo_step_suffix b).trans ih
+
 /-- **A `coin` step that was begun and not left has not given its block.** If the stage was at
 a gate after the blocks `bs` and no block of the game was read in the blocks `t` after them,
 then `t` is empty and the stage is at the gate, or the stage is inside the step. -/
@@ -544,20 +565,6 @@ theorem pendOf_snoc (due : List B → Bool) (steps : List (WStep B)) (bs : List 
       · exact ⟨i, by omega, by rwa [htake i hi.le], by rwa [htake i hi.le]⟩
       · exact ⟨bs.length, by omega, by rwa [htake _ le_rfl, List.take_length],
           by rw [htake _ le_rfl, List.take_length]⟩
-
-/-- **A message sent and not answered is pending.** If the round after the blocks `bs` was due
-and no block of the game is among the blocks `t` after them, a message is pending after `t`. -/
-theorem pendOf_of_due {due : List B → Bool} {steps : List (WStep B)} {bs : List B}
-    (hd : due bs = true) {t : List B} (ht : t ≠ [])
-    (hco : (coinsOf steps (bs ++ t)).length = (coinsOf steps bs).length) :
-    pendOf due steps (bs ++ t) = true := by
-  rw [pendOf, List.any_eq_true]
-  refine ⟨bs.length, List.mem_range.mpr ?_, ?_⟩
-  · rw [List.length_append]
-    have := List.length_pos_of_ne_nil ht
-    omega
-  · rw [List.take_left' rfl, hd, hco]
-    simp
 
 /-- With no message pending, every due round among the blocks was followed by a block of the
 game. -/

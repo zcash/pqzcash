@@ -41,10 +41,11 @@ the layout and the prover of the order of the Rust, and the theorems of `WorkCha
 ## What this closes, and what it does not
 
 In the model at this instance, the digest that a search hashes is the digest of a transcript
-that holds the message sent before the search. This is the mismatch M4 of the design of track
-B. The framer `f` reads the number of steps left and the blocks of the game so far, so an
-absorb that depends on the position in the chain or on earlier blocks (M7) is a framer; the
-table of the absorbs of the Rust is not in this file.
+that holds the message sent before the search. This is one of the differences between the model
+and the transcript of the Rust that `notes/message-before-search.md` lists: the order of
+message and search. The framer `f` reads the number of steps left and the blocks of the game so
+far, so an absorb that depends on the position in the chain or on earlier blocks, and is not a
+message of the prover, is a framer; the table of the absorbs of the Rust is not in this file.
 
 With `firstAt` a message is shown to the framer at one round. A framer that absorbs a message
 in parts, at several steps between two blocks of the game, needs the prover that sends at the
@@ -55,8 +56,8 @@ rounds `stepAt` (`SearchTapeDue.lean`), which shows the message at each of these
 Not proved here:
 
 * `MatchesPublication` (`TraceRefinement/Internal/Composed.lean`) is not proved for any byte
-  prover, and it is false for the model until the mismatches M1, M2, M3, M5, M6 and M12 are
-  closed as well.
+  prover, and it is false for the model until the other differences that
+  `notes/message-before-search.md` lists are removed as well.
 * The Recovery endpoints, the profile theorems and the composed theorems are stated for
   `rustWorkChains`, `weaveProver₃`, `weaveRules` and `workGood`: the order with the message at
   the `coin` step. Restating them at this instance changes their statements. Only the endpoint
@@ -222,8 +223,8 @@ statement of the prover without searches in the format of any rules `R₀`; and 
 No hypothesis is on the shape of the queries.
 
 Not claimed: that the prover of the Rust is this prover (`MatchesPublication` is not proved,
-and is false for the model until M1, M2, M3, M5, M6 and M12 are closed); and anything about the
-probability that an attempt passes `workGoodAt`. -/
+and is false for the model until the other differences that `notes/message-before-search.md`
+lists are removed); and anything about the probability that an attempt passes `workGoodAt`. -/
 theorem blake2s_first_weave_seeded_open_run_forget_error_bound (L : WorkChainLayout)
     (hL : L.Valid) (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
     (hN₁ : S.N₁ + K₁ ≤ UInt64.size)

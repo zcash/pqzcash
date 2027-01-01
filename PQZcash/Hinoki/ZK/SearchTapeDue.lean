@@ -17,6 +17,11 @@ file has two more.
   then searches, then samples. Such a round is the first round of a step (`search_of_firstAt`).
   At a search it is the round before the digest of the transcript is asked, so the message is
   sent and absorbed before the search.
+* `pendOf_firstAt`, `stageOkAt_firstAt`: in this order the public test of a stage never
+  rejects for a pending message: at a due round and after the last step none is pending. What
+  the order needs is that the stop rule is read at the due rounds.
+* `stageOkAt_firstAt_search_coin`: a stage of one search and one sample that sends before the
+  search and ends in order. The public test in this order is not empty.
 * `stepAt`, `stepAt_laws`: the first round of every step. Every step between two blocks of the
   game sees the message before the next block, so a framer can split the message over these
   steps; the view holds the message once for each of them.
@@ -24,7 +29,7 @@ file has two more.
 ## What is not covered
 
 The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) are proved
-for the gates only.
+for the gates only. The example above is one run, not a bound.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -70,18 +75,6 @@ theorem firstAt_snoc (steps : List (WStep B)) (bs : List B) (b : B) :
         (wrun steps (bs ++ [b])).todo.any WStep.isCoin) := by
   have h : (bs ++ [b]).isEmpty = false := by cases bs <;> rfl
   rw [firstAt, h, List.dropLast_concat, Bool.false_or]
-
-/-- A block takes steps off the schedule and puts none on it. -/
-theorem WState.todo_step_suffix (s : WState B) (b : B) : (s.step b).todo <:+ s.todo := by
-  rcases s with ⟨todo, search, dead, len⟩
-  by_cases hst : (WState.mk todo search dead len).stopped = true
-  · simp [WState.step, hst]
-  · rw [Bool.not_eq_true] at hst
-    rcases todo with _ | ⟨st, rest⟩
-    · simp [WState.stopped] at hst
-    · rcases st with lead | ⟨lead, ok, cap⟩ <;> rcases search with _ | ⟨p, k⟩ <;>
-        simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte] <;> split_ifs <;>
-        first | exact List.suffix_refl _ | exact List.suffix_cons _ _
 
 /-- A block of the game is due only at a `coin` step. -/
 theorem any_isCoin_of_coinDue {s : WState B} (h : coinDue s = true) :
@@ -200,6 +193,110 @@ theorem firstAt_laws (steps : List (WStep B)) : DueLaws steps (firstAt steps) wh
     exact h.1.1
   before_coin bs h := firstAt_or_pendOf steps bs (stopped_of_coinDue h) (any_isCoin_of_coinDue h)
 
+/-- A block that is not a block of the game leaves a `coin` step on the schedule. -/
+theorem any_isCoin_step {s : WState B} (hc : coinDue s = false)
+    (h : s.todo.any WStep.isCoin = true) (b : B) :
+    (s.step b).todo.any WStep.isCoin = true := by
+  rcases s with ⟨todo, search, dead, len⟩
+  by_cases hst : (WState.mk todo search dead len).stopped = true
+  · simpa [WState.step, hst] using h
+  · rw [Bool.not_eq_true] at hst
+    rcases todo with _ | ⟨st, rest⟩
+    · simp at h
+    · rcases st with lead | ⟨lead, ok, cap⟩ <;> rcases search with _ | ⟨p, k⟩
+      · have hl : lead ≠ 0 := by simpa [coinDue, hst] using hc
+        simpa [WState.step, hst, hl] using h
+      · have hk : k + 1 < lead := by
+          have : ¬lead ≤ k + 1 := by simpa [coinDue, hst] using hc
+          omega
+        simpa [WState.step, hst, hk] using h
+      · have h' : rest.any WStep.isCoin = true := by simpa [WStep.isCoin] using h
+        simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte]
+        split_ifs <;> simp [WStep.isCoin, h']
+      · have h' : rest.any WStep.isCoin = true := by simpa [WStep.isCoin] using h
+        simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte]
+        split_ifs <;> simp [WStep.isCoin, h']
+
+/-- While a message is pending in the order `firstAt`, a `coin` step is left: the step of the
+block of the game that the message was sent for. -/
+theorem any_isCoin_of_pendOf_firstAt (steps : List (WStep B)) : ∀ bs : List B,
+    pendOf (firstAt steps) steps bs = true → (wrun steps bs).todo.any WStep.isCoin = true := by
+  intro bs
+  induction bs using List.reverseRecOn with
+  | nil =>
+    intro h
+    simp [pendOf_nil] at h
+  | append_singleton bs b ih =>
+    intro h
+    rw [pendOf_snoc] at h
+    by_cases hc : coinDue (wrun steps bs) = true
+    · simp [hc] at h
+    · rw [Bool.not_eq_true] at hc
+      simp only [hc, Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true] at h
+      rw [wrun_snoc]
+      refine any_isCoin_step hc ?_ b
+      rcases h with h | h
+      · exact ih h
+      · simp only [firstAt, Bool.and_eq_true] at h
+        exact h.2
+
+/-- **In the order `firstAt` no message is pending where the public test looks.** At a due
+round the last block was a block of the game, or no block was read. After the last step of the
+schedule every `coin` step was read. So the conjunct `pendOf` of `stageOkAt` rejects nothing
+in this order (`stageOkAt_firstAt`): what the order needs is that the stage reads the stop
+rule at the due rounds (`stopWithAt`). -/
+theorem pendOf_firstAt {steps : List (WStep B)} {bs : List B}
+    (h : firstAt steps bs = true ∨ (wrun steps bs).todo.isEmpty = true) :
+    pendOf (firstAt steps) steps bs = false := by
+  rcases h with h | h
+  · induction bs using List.reverseRecOn with
+    | nil => rfl
+    | append_singleton bs b _ =>
+      rw [firstAt_snoc] at h
+      simp only [Bool.and_eq_true] at h
+      rw [pendOf_snoc, h.1.2]
+      simp only [↓reduceIte]
+  · by_contra hp
+    rw [Bool.not_eq_false] at hp
+    have hany := any_isCoin_of_pendOf_firstAt steps bs hp
+    rw [List.isEmpty_iff.mp h] at hany
+    simp at hany
+
+/-- **The public test of a stage in the order `firstAt`, without the pending message**: the
+stage is not dead, no step is open, and either the round is due and a block is left for it, or
+the schedule is complete and the stage read `n` blocks of the game. -/
+theorem stageOkAt_firstAt (steps : List (WStep B)) (n K : ℕ) (bs : List B) :
+    stageOkAt (firstAt steps) steps n K bs =
+      (!(wrun steps bs).dead && (wrun steps bs).search.isNone &&
+        ((firstAt steps bs &&
+            (coinDue (wrun steps bs) || decide (bs.length < K + (coinsOf steps bs).length))) ||
+          ((wrun steps bs).todo.isEmpty && decide ((coinsOf steps bs).length = n)))) := by
+  unfold stageOkAt
+  by_cases h : firstAt steps bs = true ∨ (wrun steps bs).todo.isEmpty = true
+  · rw [pendOf_firstAt h]
+    simp
+  · simp only [not_or, Bool.not_eq_true] at h
+    simp [h.1, h.2]
+
+/-- **A stage in the order `firstAt` can end in order.** The schedule is one search without
+lead blocks and with one try, then one sample. The first round is due, so the prover sends its
+message before the search. On the seed `y`, an answer `a` that the search accepts and a block
+`x`, the stage reads `x` as its block of the game and passes the public test, for any number
+`K` of other blocks.
+
+This is one run of one stage. It does not bound the probability that a stage ends in order;
+that bound is proved for the gates only (`SearchTapeComplete.lean`). -/
+theorem stageOkAt_firstAt_search_coin {ok : B → Bool} (y : B) {a : B} (ha : ok a = true) (x : B)
+    (K : ℕ) :
+    firstAt [.work 0 ok 1, .coin 0] ([] : List B) = true ∧
+      coinsOf [.work 0 ok 1, .coin 0] [y, a, x] = [x] ∧
+        stageOkAt (firstAt [.work 0 ok 1, .coin 0]) [.work 0 ok 1, .coin 0] 1 K [y, a, x] =
+          true := by
+  refine ⟨by simp [firstAt_nil, WStep.isCoin], ?_, ?_⟩
+  · simp [coinsOf, coinsFrom, coinDue, WState.step, WState.stopped, ha]
+  · rw [stageOkAt_firstAt]
+    simp [wrun, coinsOf, coinsFrom, coinDue, WState.step, WState.stopped, ha]
+
 end First
 
 /-! ## The first round of every step -/
@@ -218,7 +315,8 @@ def stepAt (steps : List (WStep B)) (bs : List B) : Bool :=
     (wrun steps bs).todo.any WStep.isCoin
 
 /-- A round after a block of the game is the first round of a step: the rounds `firstAt` are
-among the rounds `stepAt`. -/
+among the rounds `stepAt`. No proof uses this: it says how the two orders are related, for a
+reader who chooses between them. -/
 theorem stepAt_of_firstAt {steps : List (WStep B)} {bs : List B}
     (h : firstAt steps bs = true) : stepAt steps bs = true := by
   have hs := search_of_firstAt h

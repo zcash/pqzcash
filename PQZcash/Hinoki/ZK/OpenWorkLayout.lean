@@ -55,10 +55,11 @@ the absorbed nonce at an accepted answer; and nothing at the other rounds.
 `Framer.Short` is the only law of a framer that the layout theorems use. Two framers are defined
 in the library. `Framer.atCoin` absorbs the message of the prover at the first round of a `coin`
 step and nothing at a search: then a search hashes a transcript that does not hold the message
-that follows it (`workAdd_atCoin`). This is the layout of every theorem above these files
-(`rustWorkChains`). `Framer.atFirst` (`WorkChainsFirst.lean`) absorbs the message at the first
-step after a `coin` step, a search included: the order of the Rust, which absorbs a message, then
-searches, then samples.
+that follows it (`workAdd_atCoin`). This is the layout `rustWorkChains` of every endpoint above
+these files, except the statements of `WorkChainsFirst.lean` and `RecoveryRomFirstWork.lean`,
+which take any valid layout. `Framer.atFirst` (`WorkChainsFirst.lean`) absorbs the message at
+the first step after a `coin` step, a search included: the order of the Rust, which absorbs a
+message, then searches, then samples.
 
 What is not claimed: a framer is a table of what is absorbed where; no theorem says that a
 framer is the table of the Rust at a revision.

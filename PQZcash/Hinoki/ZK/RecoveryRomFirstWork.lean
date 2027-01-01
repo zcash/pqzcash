@@ -28,9 +28,9 @@ This is the endpoint of the table model with `TableFacts` only. The corollaries 
 the Pallas side, the decoder of the Rust, the profiles and the composed statements are stated
 for the order with the message at the `coin` step and are not restated here. The prover is the
 designed one with the placement S, not the prover of the Rust: `MatchesPublication` is not
-proved, and is false for the model until the mismatches M1, M2, M3, M5, M6 and M12 of the design
-of track B are closed. The view is success-only, and nothing is said about the probability that
-an attempt passes.
+proved, and is false for the model until the other differences that
+`notes/message-before-search.md` lists are removed. The view is success-only, and nothing is
+said about the probability that an attempt passes.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -52,7 +52,8 @@ variable {M Z Ω : Type} {h₁ h₂ : ℕ} (R : Rules₃)
 
 /-- `workLoopProver₃` for a prover that sends at the rounds `due₁`, `due₂`, `due₃`:
 `weaveProverAt₃` of the columns, messages and positions of `rulesLoopProver₃`, for the
-schedules `st₁`, `st₂`, `st₃`. At `gateAt` it is `workLoopProver₃`. -/
+schedules `st₁`, `st₂`, `st₃`. At `gateAt` it is `workLoopProver₃`
+(`workLoopProverAt₃_gateAt`). -/
 def workLoopProverAt₃ (due₁ due₂ due₃ : List Block → Bool) (st₁ st₂ st₃ : List (WStep Block)) :
     FSProver₃ (blake2sLayoutFormat₃ (R.layout h₁ h₂) paths₁ paths₂)
       (Ω × (Fin n₂ → Block) × (Fin n₃ → Block)) :=
@@ -66,6 +67,14 @@ def workLoopProverAt₃ (due₁ due₂ due₃ : List Block → Bool) (st₁ st�
       openedR (G.rounds ω.1 [] b₁) (G.rounds ω.1 b₁ (completeTape ω.2.1 b₂))
         (G.rounds ω.1 (b₁ ++ completeTape ω.2.1 b₂) (completeTape ω.2.2 b₃))
         (G.last ω.1 (b₁ ++ completeTape ω.2.1 b₂ ++ completeTape ω.2.2 b₃)))
+
+/-- At the gates, `workLoopProverAt₃` is `workLoopProver₃`. -/
+theorem workLoopProverAt₃_gateAt (st₁ st₂ st₃ : List (WStep Block)) :
+    workLoopProverAt₃ R paths₁ paths₂ ser serO opened₁R openedR G rows₁ rows₂ n₂ n₃ (gateAt st₁)
+        (gateAt st₂) (gateAt st₃) st₁ st₂ st₃ =
+      workLoopProver₃ R paths₁ paths₂ ser serO opened₁R openedR G rows₁ rows₂ n₂ n₃ st₁ st₂
+        st₃ := by
+  simp only [workLoopProverAt₃, workLoopProver₃, weaveProverAt₃_gateAt]
 
 end Loop
 
@@ -108,6 +117,16 @@ noncomputable def workProverChkAt₃ (due₁ due₂ due₃ : List Block → Bool
     (fun ω => wideRows₁ (header := header) Why D Src Cm M₀ Kc x w ω.1)
     (sqRows₂ E Why D Src Cm M₀ Kc ws₁ ws₂ ws₃ x w) ws₂.sum ws₃.sum due₁ due₂ due₃ st₁ st₂ st₃
 
+variable [chk : PublicCheck S] in
+/-- At the gates, `workProverChkAt₃` is `workProverChk₃`, the prover of the endpoints with the
+message at the `coin` step. -/
+theorem workProverChkAt₃_gateAt (x : Stmt) (w : Wit) :
+    workProverChkAt₃ E Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO Kc ws₁ ws₂ ws₃ st₁ st₂
+        st₃ (gateAt st₁) (gateAt st₂) (gateAt st₃) x w =
+      workProverChk₃ E Why D piv Src Cm M₀ Sat R paths₁ paths₂ ser serO Kc ws₁ ws₂ ws₃ st₁ st₂
+        st₃ x w := by
+  simp only [workProverChkAt₃, workProverChk₃, workLoopProverAt₃_gateAt]
+
 end Model
 
 section Endpoint
@@ -138,8 +157,9 @@ the game at the first round of the stage or at the round after the block of the 
 transcript absorbs there what the framer of the stage gives of it (`frameAt_atFirst`), so the
 digest that a search between the two blocks hashes is the digest of a transcript that holds the
 message: the order of the Rust. The statement holds for the framers of any valid layout. The
-stage reads the stop of the prover without searches at these rounds, and an attempt fails also
-if a stage ends with a message sent and its block of the game not read (`workGoodAt`).
+stage reads the stop of the prover without searches at these rounds. The public test
+`workGoodAt` also rejects a stage that ends with a message sent and its block of the game not
+read; at `firstAt` that rejects nothing more (`stageOkAt_firstAt`).
 
 The simulated game is `sqSimView₃` and the simulator of the searches `weaveViewAt` on three
 tapes. It reads neither the witness nor the model.
@@ -148,9 +168,9 @@ Conditional on the hypotheses of `recovery_model_rom_full_work_run_successOnly_f
 and on no other.
 
 Scope. The prover is the designed one with the placement S, not the prover of the Rust at the
-pinned revision; this order closes one of the mismatches between the two (M4 of the design of
-track B), and `MatchesPublication` stays unproved. The view is success-only: the statement says
-nothing about the probability that an attempt passes. -/
+pinned revision. The order of message and search is one of the differences between the two that
+`notes/message-before-search.md` lists, and `MatchesPublication` stays unproved. The view is
+success-only: the statement says nothing about the probability that an attempt passes. -/
 theorem recovery_model_rom_first_work_run_successOnly_finite_security (L : WorkChainLayout)
     (hL : L.Valid) (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
@@ -218,10 +238,10 @@ Conditional on `hL`; on `hf₁`, `hf₂`, `hf₃`, the framers are short; and on
 `recovery_model_rom_full_work_run_successOnly_finite_security`. The bound is the same.
 
 Scope. The prover is the designed one with the placement S, not the prover of the Rust at the
-pinned revision: this order closes one of the mismatches between the two (M4 of the design of
-track B), and `MatchesPublication` stays unproved, and false for the model until M1, M2, M3,
-M5, M6 and M12 are closed. The view is success-only: nothing is said about the probability
-that an attempt passes. -/
+pinned revision. The order of message and search is one of the differences between the two that
+`notes/message-before-search.md` lists; this statement removes it up to the table model, and
+`MatchesPublication` stays unproved, and false for the model until the others are removed. The
+view is success-only: nothing is said about the probability that an attempt passes. -/
 theorem recovery_model_rom_atFirst_work_run_successOnly_finite_security (L : WorkChainLayout)
     (hL : L.Valid) {f₁ f₂ f₃ : Framer} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)

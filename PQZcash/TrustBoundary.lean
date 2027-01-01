@@ -4238,6 +4238,8 @@ assert_axioms PQZcash.Hinoki.ZK.Framer
 assert_axioms PQZcash.Hinoki.ZK.Framer.Short
 assert_computable PQZcash.Hinoki.ZK.Framer.atCoin
 assert_axioms PQZcash.Hinoki.ZK.Framer.atCoin_short
+assert_computable PQZcash.Hinoki.ZK.isDigest
+assert_computable PQZcash.Hinoki.ZK.workAdd
 assert_axioms PQZcash.Hinoki.ZK.workAdd_atCoin
 assert_computable PQZcash.Hinoki.ZK.frameAt
 assert_axioms PQZcash.Hinoki.ZK.short_frameAt
@@ -4245,6 +4247,9 @@ assert_axioms PQZcash.Hinoki.ZK.frameAt_take
 assert_axioms PQZcash.Hinoki.ZK.wrun_todo_suffix
 assert_axioms PQZcash.Hinoki.ZK.Framer.atCoin_of_suffix
 assert_axioms PQZcash.Hinoki.ZK.frameAt_atCoin
+assert_axioms PQZcash.Hinoki.ZK.frameAt_atCoin_run
+assert_axioms PQZcash.Hinoki.ZK.cstepH_atCoin
+assert_axioms PQZcash.Hinoki.ZK.chashed_atCoin
 assert_axioms PQZcash.Hinoki.ZK.foldl_cstepH_fst
 assert_axioms PQZcash.Hinoki.ZK.crunH_fst
 assert_axioms PQZcash.Hinoki.ZK.crunH_append
@@ -4363,7 +4368,6 @@ assert_computable PQZcash.Hinoki.ZK.pendOf
 assert_axioms PQZcash.Hinoki.ZK.DueLaws
 assert_axioms PQZcash.Hinoki.ZK.pendOf_nil
 assert_axioms PQZcash.Hinoki.ZK.pendOf_snoc
-assert_axioms PQZcash.Hinoki.ZK.pendOf_of_due
 assert_axioms PQZcash.Hinoki.ZK.coinsOf_take_lt_of_pendOf
 assert_computable PQZcash.Hinoki.ZK.weaveFromAt +choice
 assert_computable PQZcash.Hinoki.ZK.weaveAt +choice
@@ -4402,6 +4406,11 @@ assert_axioms PQZcash.Hinoki.ZK.WState.step_done
 assert_axioms PQZcash.Hinoki.ZK.search_of_firstAt
 assert_axioms PQZcash.Hinoki.ZK.firstAt_or_pendOf
 assert_axioms PQZcash.Hinoki.ZK.firstAt_laws
+assert_axioms PQZcash.Hinoki.ZK.any_isCoin_step
+assert_axioms PQZcash.Hinoki.ZK.any_isCoin_of_pendOf_firstAt
+assert_axioms PQZcash.Hinoki.ZK.pendOf_firstAt
+assert_axioms PQZcash.Hinoki.ZK.stageOkAt_firstAt
+assert_axioms PQZcash.Hinoki.ZK.stageOkAt_firstAt_search_coin
 assert_computable PQZcash.Hinoki.ZK.stepAt
 assert_axioms PQZcash.Hinoki.ZK.stepAt_of_firstAt
 assert_axioms PQZcash.Hinoki.ZK.pendOf_stepAt_of_search
@@ -4452,7 +4461,9 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seed
 -- layout. The corollaries for the Pallas side, the decoder of the Rust, the profiles and the
 -- composed statements are not restated in this order.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
+assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
+assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_first_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_run_successOnly_finite_security

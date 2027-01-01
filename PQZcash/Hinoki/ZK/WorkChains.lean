@@ -68,6 +68,9 @@ of steps of the schedule that are left names a round, since the number of blocks
   for any messages of the framer.
 * `frameAt_atCoin`: what `Framer.atCoin` absorbs along a run, the layout with the message at
   the `coin` step.
+* `cstepH_atCoin`, `chashed_atCoin`: one round of a chain and what a main round hashes in that
+  layout, written out with no framer: the framed message of the prover at the first round of a
+  `coin` step, and no message at a search. These say what the chains of `rustWorkChains` are.
 * `gateCut_append`: the number of blocks before the gate opened does not change after it opened.
 * `WStage.queryC_root`, `queryC_work`, `seedC_take_ne`, `mainQuery_take_ne`: what `OpenShape`
   asks of the rounds of one chain.
@@ -222,24 +225,6 @@ theorem frameAt_take (frame : Framer) (steps : List (WStep Block))
   simp only [List.nil_append] at h₁ h₂
   simp only [frameAt, h₁, h₂, List.take_take, Nat.min_eq_left hk]
 
-/-- The steps left of a run are the last steps of its schedule. -/
-theorem wrun_todo_suffix (steps : List (WStep Block)) (bs : List Block) :
-    (wrun steps bs).todo <:+ steps := by
-  induction bs using List.reverseRecOn with
-  | nil => exact List.suffix_refl _
-  | append_singleton bs b ih =>
-    rw [wrun_snoc]
-    refine List.IsSuffix.trans ?_ ih
-    rcases wrun steps bs with ⟨todo, search, dead, n⟩
-    by_cases hst : (WState.mk todo search dead n).stopped = true
-    · simp [WState.step, hst]
-    · rw [Bool.not_eq_true] at hst
-      rcases todo with _ | ⟨st, rest⟩
-      · simp [WState.stopped] at hst
-      · rcases st with lead | ⟨lead, ok, cap⟩ <;> rcases search with _ | ⟨p, k⟩ <;>
-          simp only [WState.step, hst, Bool.false_eq_true, ↓reduceIte] <;> split_ifs <;>
-          first | exact List.suffix_refl _ | exact List.suffix_cons _ _
-
 /-- `Framer.atCoin` at a state whose steps left are the last steps of the schedule: the
 messages `frame a`, unless the state is at a search. -/
 theorem Framer.atCoin_of_suffix {steps : List (WStep Block)}
@@ -262,6 +247,61 @@ theorem frameAt_atCoin (frame : List UInt8 → List (List UInt8)) (steps : List 
     frameAt (Framer.atCoin steps frame) steps ms bs i =
       if isDigest (wrun steps (bs.take i)) then [] else frame (ms.getD i []) :=
   Framer.atCoin_of_suffix frame (wrun_todo_suffix steps (bs.take i)) _ _
+
+/-- `frameAt_atCoin` at the round after the blocks `bs` of a run that goes on with the blocks
+`t`: the hypothesis of `cstepH_atCoin` at the state `wrun steps bs`. -/
+theorem frameAt_atCoin_run (frame : List UInt8 → List (List UInt8)) (steps : List (WStep Block))
+    (ms : List (List UInt8)) (bs t : List Block) :
+    frameAt (Framer.atCoin steps frame) steps ms (bs ++ t) (wrun steps bs).len =
+      if isDigest (wrun steps bs) then [] else frame (ms.getD bs.length []) := by
+  rw [wrun_len, frameAt_atCoin, List.take_left' rfl]
+
+/-- **One round of a chain with the message absorbed at the `coin` step only, written out.**
+If the framer gives `frame a` at this round unless the schedule is at a search, the round adds
+to the chain, inside the gate: the framed message at the first round of a `coin` step, and
+with it the sample if the step has no lead blocks; the sample at the last round of a `coin`
+step with lead blocks; the nonce at an accepted answer of a search; and the seed of a search
+of the circuit format. No round of a search absorbs a message.
+
+Along a run of a layout with `Framer.atCoin` the hypothesis holds with the message `a` of the
+prover at the round (`frameAt_atCoin_run`), at each round of the fold `crunH` (`crunH_append`,
+`crunH_fst`). With `chashed_atCoin` this says what the chains of `rustWorkChains` are, without
+reference to a framer. -/
+theorem cstepH_atCoin (frame : List UInt8 → List (List UInt8)) (fr : ℕ → List (List UInt8))
+    (s : WState Block) (H : List Transcript.Entry) (a : List UInt8) (b : Block)
+    (hfr : fr s.len = if isDigest s then [] else frame a) :
+    cstepH len blk circ gate fr (s, H) b =
+      (s.step b,
+        if gate s.todo.length && contDue blk s then extendLast H b (len s.todo.length)
+        else H ++
+          if gate s.todo.length then
+            (if s.stopped then [] else
+              match s.todo, s.search with
+              | .coin lead :: _, none =>
+                if lead = 0 then
+                  absorbs (frame a) ++ [.sampled (b.toList.take (len s.todo.length))]
+                else absorbs (frame a)
+              | .coin lead :: _, some (_, k) =>
+                if k + 1 < lead then [] else [.sampled (b.toList.take (len s.todo.length))]
+              | .work lead ok _ :: _, some (_, k) =>
+                if k < lead then []
+                else if ok b then [.absorbed (encodeU64 (UInt64.ofNat (k - lead)).toNat)] else []
+              | _, _ => []) ++ seedAdd circ s b
+          else []) := by
+  simp only [cstepH, chainAdd, hfr, workAdd_atCoin]
+  rfl
+
+/-- **What a main round hashes with the message absorbed at the `coin` step only**: the steps
+of the chain so far and, unless the round is the first round of a search, the framed message
+of the prover at the round. A search hashes a transcript that does not hold the message that
+follows it. -/
+theorem chashed_atCoin (frame : List UInt8 → List (List UInt8)) (steps : List (WStep Block))
+    (ms : List (List UInt8)) (bs : List Block) :
+    chashed len blk circ gate steps (frameAt (Framer.atCoin steps frame) steps ms bs) bs =
+      (crunH len blk circ gate steps (frameAt (Framer.atCoin steps frame) steps ms bs) bs).2 ++
+        if isDigest (wrun steps bs) then [] else absorbs (frame (ms.getD bs.length [])) := by
+  rw [chashed, frameAt_atCoin, List.take_length]
+  split_ifs <;> rfl
 
 /-- The rounds `cstepH` run the schedule as `WState.step` does: the steps of the chain do not
 feed back into the state. Gives `crunH_fst`. -/

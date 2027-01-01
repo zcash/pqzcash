@@ -630,8 +630,8 @@ def workGood (n₁ n₂ n₃ K₁ K₂ K₃ : ℕ) (g : Blake2sView₃ h₁ h₂
 theorem weaveProverAt₃_gateAt :
     weaveProverAt₃ (gateAt st₁) (gateAt st₂) (gateAt st₃) st₁ st₂ st₃ R paths₁ paths₂ rows₁ rows₂
         msg₁ msg₂ msg₃ opened₁ opened =
-      weaveProver₃ st₁ st₂ st₃ R paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened :=
-  rfl
+      weaveProver₃ st₁ st₂ st₃ R paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened := by
+  simp only [weaveProverAt₃, weaveProver₃, workMsgAt_gateAt]
 
 /-- At the gates, `weaveRulesAt` is `weaveRules`. -/
 theorem weaveRulesAt_gateAt (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ) :

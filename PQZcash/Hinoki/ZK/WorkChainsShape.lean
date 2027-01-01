@@ -58,7 +58,10 @@ A search is a step `work lead ok cap` of the schedule. Its rounds are:
   fixes in the precomputed order (proposed, on a local branch of the Rust).
   `rustWorkChains_head_nil`: at `head = []` the two chains have no header before the root, and
   the root is at offset `0`. Its framers are `Framer.atCoin` of one function `frame`: the
-  message of the prover is absorbed at the first round of a `coin` step.
+  message of the prover is absorbed at the first round of a `coin` step
+  (`WorkChains.cstepH_atCoin`, `chashed_atCoin`). The endpoints above this file are stated for
+  this layout, except those of `WorkChainsFirst.lean` and `RecoveryRomFirstWork.lean`, which
+  take any valid layout.
 * `WorkChainLayout.withFrames`, `Valid.withFrames`: a valid layout with any other short framers
   is valid, so every result of this file holds for it.
 
