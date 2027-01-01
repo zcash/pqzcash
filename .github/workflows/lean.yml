@@ -83,6 +83,9 @@ jobs:
       # outside that set is not elaborated at all, and nothing else fails when one falls out.
       - name: Verify build coverage of every module
         run: scripts/check_build_coverage.sh
+      # Cross-check Hash/Blake2s.lean known answers and productGateKeyV2 against Python.
+      - name: Verify BLAKE2s known answers
+        run: python3 scripts/check-blake2s-known-answers.py
       # ── Caching ──────────────────────────────────────────────────────────
       # lean-action's built-in cache is disabled below: it archives the entire
       # `.lake` directory (gigabytes once Mathlib is a dependency) under a

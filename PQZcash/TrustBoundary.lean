@@ -3,6 +3,8 @@ module
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
+public import PQZcash.Hash.Blake2s
+public import PQZcash.Hinoki.Capture.Blake2s
 public import PQZcash.Hinoki.Merkle
 public import PQZcash.Hinoki.Transcript
 public import PQZcash.Meta.AxiomCheck
@@ -248,3 +250,14 @@ assert_axioms PQZcash.Ledger.IronwoodBalance.Agrees.nonZeroSpends
 assert_axioms PQZcash.Ledger.IronwoodBalance.Agrees.positionedOutputs
 assert_axioms PQZcash.Ledger.IronwoodBalance.balanceSubsetOrBreak
 assert_axioms PQZcash.Ledger.IronwoodBalance.ironwoodJoinSplitBundle_conserves
+
+/-! ## BLAKE2s suite (`PQZcash/Hash/Blake2s.lean`, `PQZcash/Hinoki/Capture/Blake2s.lean`) -/
+
+assert_computable PQZcash.Hash.Blake2s.hash
+assert_computable PQZcash.Hash.Blake2s.hashKeyed
+assert_computable PQZcash.Hash.Blake2s.xof
+assert_computable PQZcash.Hash.Blake2s.suiteDomain
+assert_computable PQZcash.Hash.Blake2s.suiteExpand
+assert_computable PQZcash.Hinoki.Capture.Blake2s.KeyDigestV2.compute
+assert_computable PQZcash.Hinoki.Capture.Blake2s.KeyDigestV2.matches
+assert_axioms PQZcash.Hinoki.Capture.Blake2s.productGateKeyV2_matches
