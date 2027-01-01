@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-ADAPTER = "808eeca874878f5a15bbb1251e87ca630f46d8e0"
+COMMON_REV = "2aba31a0152b9aeb9e721b1a022e8d96809de8d1"
 CIRCUITS = ("js2", "ks-auth")
 # The serialized proof length depends on the Merkle paths drawn from this tape.
 CASE_1_TAPE_1_PROOF_BYTES = {"js2": 58_932, "ks-auth": 55_574}
@@ -31,7 +31,7 @@ def transport(path, circuit, command, case, tape, compare):
         "case": case, "tape": tape, "sink_compared": compare,
     }.items():
         require(manifest[key] == value, f"{path.name} invalid {key}")
-    require(manifest["adapter"] == ADAPTER, f"{path.name} wrong or dirty adapter")
+    require(manifest["adapter"] == COMMON_REV, f"{path.name} wrong or dirty adapter")
     require(isinstance(manifest["debug_assertions"], bool), "missing Hinoki assertion mode")
     require(manifest["toolchain"].startswith("rustc "), "missing compiler version")
     files = manifest["files"]
@@ -105,6 +105,8 @@ def check(root, checker, fresh, jobs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--print-revision", action="version", version=COMMON_REV,
+                        help="print the pinned Common commit and exit")
     parser.add_argument("generator", type=Path)
     parser.add_argument("--checker", type=Path, default=Path(".lake/build/bin/hinoki-check"))
     parser.add_argument("--fresh", action="store_true", help="randomize the second case and tape ID")
