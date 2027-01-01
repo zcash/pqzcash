@@ -196,8 +196,7 @@ theorem sum_slotLimbs : ∀ (n a w : ℕ), w ≤ 20 * n →
         2 ^ 20 * ((List.range n).map fun k =>
           2 ^ (20 * k) * bitsVal b (a + 20 + 20 * k) (min 20 (w - 20 - 20 * k))).sum := by
       rw [← List.sum_map_mul_left]
-      congr 1
-      refine List.map_congr_left fun k _ => ?_
+      refine congrArg List.sum (List.map_congr_left fun k _ => ?_)
       have e1 : a + 20 * (k + 1) = a + 20 + 20 * k := by omega
       have e2 : w - 20 * (k + 1) = w - 20 - 20 * k := by omega
       simp only [Function.comp_apply, Nat.succ_eq_add_one, e1, e2]
