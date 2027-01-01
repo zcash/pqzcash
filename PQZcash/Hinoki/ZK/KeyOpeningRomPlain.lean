@@ -416,8 +416,33 @@ theorem key_rom_successOnlyAt_chk_finite_security (hL : L.Valid)
         due₁ due₂ due₃ x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
   apply key_enc_rom_successOnlyAt_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hL => exact hL
+  case hD₁ => exact hD₁
+  case hD₂ => exact hD₂
+  case hD₃ => exact hD₃
+  case Lr => exact Lr
+  case h128 => exact h128
+  case hk₀ => exact hk₀
+  case hkw => exact hkw
+  case hg => exact hg
+  case TF => exact TF
+  case hall₀ => exact hall₀
+  case hq => exact hq
+  case hser => exact hser
+  case hserO => exact hserO
+  case hN => exact hN
+  case hsize => exact hsize
+  case hh₁ => exact hh₁
+  case hh₂ => exact hh₂
+  case hM => exact hM
+  case hA => exact hA
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hX => exact hX
 
 end GenericAt
 

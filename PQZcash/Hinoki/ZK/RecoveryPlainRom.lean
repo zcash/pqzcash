@@ -388,8 +388,26 @@ theorem recovery_coded_plain_rom_close_of_columnGuessAt_chk (L : WorkChainLayout
         blake2sPlainBound h₁ h₂ ((stage₁ G K₀ K₁ (R.nh + (ℰ).np)).sum + J₁)
           ((stage₂ G K₀).sum + J₂) ((stage₃ G K₀ K₁).sum + J₃) c q₁ q₃ 0 δv δp εg) := by
   apply recovery_coded_plainEnc_rom_close_of_columnGuessAt_chk
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hL => exact hL
+  case hD₁ => exact hD₁
+  case hD₂ => exact hD₂
+  case hD₃ => exact hD₃
+  case TF => exact TF
+  case hall => exact hall
+  case hq => exact hq
+  case hser => exact hser
+  case hserO => exact hserO
+  case hk => exact hk
+  case hN₁ => exact hN₁
+  case hN₂ => exact hN₂
+  case hN₃ => exact hN₃
+  case hw => exact hw
+  case hv => exact hv
+  case hp => exact hp
+  case hrow => exact hrow
+  case hpre => exact hpre
+  case hpost => exact hpost
 
 end Coded
 

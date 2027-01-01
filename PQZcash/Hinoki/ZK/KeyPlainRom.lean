@@ -426,8 +426,25 @@ theorem key_plain_rom_close_of_columnGuessAt_chk (hL : L.Valid)
       (keyPlainBoundAt R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec L (Fp := Fp) (p := p) c q₁ q₃ δv δp
         εg) := by
   apply key_plainEnc_rom_close_of_columnGuessAt_chk
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hL => exact hL
+  case hD₁ => exact hD₁
+  case hD₂ => exact hD₂
+  case hD₃ => exact hD₃
+  case TF => exact TF
+  case hall₀ => exact hall₀
+  case hq => exact hq
+  case hser => exact hser
+  case hserO => exact hserO
+  case hk => exact hk
+  case hN₁ => exact hN₁
+  case hN₂ => exact hN₂
+  case hN₃ => exact hN₃
+  case hw => exact hw
+  case hleaf => exact hleaf
+  case hrow => exact hrow
+  case hpre => exact hpre
+  case hpost => exact hpost
 
 end GenericAt
 

@@ -215,9 +215,9 @@ theorem key_plainLeafLawAt_chk (Lr : LeafRoom G S) (hh₁ : h₁ ≤ 128)
     KeyPlainLeafLawAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec L
       due₁ due₂ due₃ Cm M₀ Sat x w (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16)
       (((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 16) := by
-  apply key_plainEncLeafLawAt_chk
-    plainOpeningEntries <;>
-    assumption
+  apply key_plainEncLeafLawAt_chk plainOpeningEntries
+  case Lr => exact Lr
+  case hh₁ => exact hh₁
 
 variable [chk : PublicCheck S] in
 /-- **A closed plain column is hard to guess from the view at a key opening, for any codes of
@@ -286,9 +286,15 @@ theorem key_plainColumnGuessAt_holds_chk (hD₁ : DueLaws L.st₁.steps due₁)
       ((q₁ .merkleLeaf + (2 ^ h₁ + 2 * 2 ^ h₂) + q₃ .merkleLeaf : ℕ) *
         ((2 ^ h₁ : ℕ) * (2 ^ (G.pins + G.deep₀ k₀) *
           ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 2 ^ (G.lanes₀ - 1)))) := by
-  apply key_plainEncColumnGuessAt_holds_chk
-    plainOpeningEntries <;>
-    assumption
+  apply key_plainEncColumnGuessAt_holds_chk plainOpeningEntries
+  case hD₁ => exact hD₁
+  case hD₂ => exact hD₂
+  case hD₃ => exact hD₃
+  case Lr => exact Lr
+  case hh₁ => exact hh₁
+  case hk₀ => exact hk₀
+  case hkw => exact hkw
+  case hq => exact hq
 
 end GenericAt
 

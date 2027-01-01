@@ -308,7 +308,14 @@ theorem openShape_plain (hL : L.Valid) (S : OpenRules Ω Block)
       (rulesProver₃ L.plainRules h₁ h₂ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened)
       S L.rootOf blockSeed seedQuery SeedKVal (fun _ bs => L.seed₁ bs)
       (fun _ _ bs => L.seed₂ bs) (fun _ _ _ bs => L.seed₃ bs) := by
-  apply openShape_plainEnc plainOpeningEntries short_plainOpeningEntries <;> assumption
+  apply openShape_plainEnc plainOpeningEntries short_plainOpeningEntries
+  case hL => exact hL
+  case hmsg₁ => exact hmsg₁
+  case hmsg₂ => exact hmsg₂
+  case hmsg₃ => exact hmsg₃
+  case hstop₁ => exact hstop₁
+  case hstop₂ => exact hstop₂
+  case hstop₃ => exact hstop₃
 
 include henc in
 /-- **The same for the prover with searches**: `openShape_plainEnc` for the prover
@@ -367,8 +374,14 @@ theorem openShape_plain_weaveAt (due₁ due₂ due₃ : List Block → Bool) (hL
       (weaveRulesAt due₁ due₂ due₃ L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) L.rootOf
       blockSeed seedQuery SeedKVal (fun _ bs => L.seed₁ bs) (fun _ _ bs => L.seed₂ bs)
       (fun _ _ _ bs => L.seed₃ bs) := by
-  apply openShape_plainEnc_weaveAt plainOpeningEntries short_plainOpeningEntries <;>
-    assumption
+  apply openShape_plainEnc_weaveAt plainOpeningEntries short_plainOpeningEntries
+  case hL => exact hL
+  case hN₁ => exact hN₁
+  case hN₂ => exact hN₂
+  case hN₃ => exact hN₃
+  case hmsg₁ => exact hmsg₁
+  case hmsg₂ => exact hmsg₂
+  case hmsg₃ => exact hmsg₃
 
 /-- **The prover with searches in the rules without salts in the first opening has the shape
 `OpenShape`, with no hypothesis on the stop rules**: `openShape_weave` with `plainRules` for

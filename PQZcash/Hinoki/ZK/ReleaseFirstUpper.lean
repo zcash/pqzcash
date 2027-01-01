@@ -275,8 +275,35 @@ theorem keySwitchKey_firstUpper_release_chk_finite_security
         hdrO₂ f₁ f₂ f₃ Satisfies x w 1 pre fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure
           {some false} + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_release_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case agree => exact agree
 
 include henc in
 /-- **One attempt at key switch authorization in the order of the Rust, at the pruned check:
@@ -458,8 +485,35 @@ theorem keySwitchKey_firstUpper_release_finite_security
         paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x 1 pre post)
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_release_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case agree => exact agree
 
 variable [chk : PublicCheck keySwitchS] in
 include henc in
@@ -605,8 +659,36 @@ theorem keySwitchKey_firstUpper_release_rare_chk_finite_security
         hdrO₂ f₁ f₂ f₃ x 1 pre post)
       (pS + 2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_release_rare_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hrare => exact hrare
+  case agree => exact agree
 
 include henc in
 /-- **One attempt at key switch authorization in the order of the Rust, against the game that
@@ -774,8 +856,35 @@ theorem keySwitchKey_firstUpper_release_exact_lanePads_finite_security
         paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x 1 pre post)
       (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_release_exact_lanePads_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case agree => exact agree
 
 end KeySwitchKey
 
@@ -898,8 +1007,17 @@ theorem keySwitchKey_firstUpper_release_finite_security_of_facts
         (capAll head) (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre post)
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_release_finite_security_of_facts
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case facts => exact facts
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case agree => exact agree
 
 end Fixed
 

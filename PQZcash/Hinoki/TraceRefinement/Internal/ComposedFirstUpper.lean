@@ -283,8 +283,18 @@ theorem keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies
         (capAll head) (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x c pre post)
       (1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security_of_satisfies
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hc => exact hc
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
 
 end FirstUpper
 
@@ -487,7 +497,7 @@ theorem keySwitchKeyFirstUpperAttempt_agrees (Satisfies : Stmt → Wit → Prop)
         slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head hdr hdrO₁
         hdrO₂ f₁ f₂ f₃ Satisfies x w 1 pre (mark (encodedPost grp post))) := by
   apply keySwitchKeyFirstUpperEncAttempt_agrees plainOpeningEntries
-  assumption
+  exact hmatch
 
 omit chk in
 include henc in
@@ -652,8 +662,35 @@ theorem keySwitchKey_firstUpper_publication_finite_security
         paths₂ ser serO stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x 1 pre (encodedPost grp post))
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 end Attempt
 
@@ -801,8 +838,17 @@ theorem keySwitchKey_firstUpper_publication_finite_security_of_facts
         (encodedPost grp post))
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_finite_security_of_facts
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case facts => exact facts
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 include henc in
 /-- **One key switch authorization publication by a byte prover in the order of the Rust,
@@ -936,8 +982,17 @@ theorem keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_fa
         (encodedPost grp post))
       (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_facts
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case facts => exact facts
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 end FixedFirstUpper
 
@@ -1084,8 +1139,18 @@ theorem keySwitchKey_firstUpper_publication_finite_security_of_relation
         (encodedPost grp post))
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_finite_security_of_relation
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case facts => exact facts
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 include henc in
 /-- **One key switch authorization publication by a byte prover in the order of the Rust against
@@ -1203,8 +1268,18 @@ theorem keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_re
         (encodedPost grp post))
       (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_relation
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case facts => exact facts
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 end RelationFirstUpper
 
@@ -1504,8 +1579,18 @@ theorem keySwitchKey_firstUpper_publication_finite_security_of_satisfies
         (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre (encodedPost grp post))
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 include henc in
 /-- **One key switch authorization publication by a byte prover, in the order of the Rust and
@@ -1793,8 +1878,18 @@ theorem keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_sa
         (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre (encodedPost grp post))
       (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 /-- **One publication at key switch authorization with the first opening framed as the Rust frames
 it**, at the pruned check: `keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies` at
@@ -1881,7 +1976,18 @@ theorem keySwitchKey_rustOpening_publication_finite_security_of_satisfies
         (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre (encodedPost grp post))
       (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies
-    rustOpeningEntries WorkChainLayout.short_rustOpeningEntries <;> assumption
+    rustOpeningEntries WorkChainLayout.short_rustOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 /-- **One publication at key switch authorization with the first opening framed as the Rust frames
 it**, at the exact check:
@@ -1968,7 +2074,18 @@ theorem keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_s
         (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) f₁ f₂ f₃ x 1 pre (encodedPost grp post))
       (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
-    rustOpeningEntries WorkChainLayout.short_rustOpeningEntries <;> assumption
+    rustOpeningEntries WorkChainLayout.short_rustOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
 
 end SatisfiesFirstUpper
 

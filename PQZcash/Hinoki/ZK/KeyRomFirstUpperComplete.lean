@@ -377,7 +377,9 @@ theorem key_rom_exhaustionAt_chk_prob_le
         L due₁ due₂ due₃ Cm M₀ Sat x w c pre
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       pfail ^ c + ε := by
-  apply key_enc_rom_exhaustionAt_chk_prob_le plainOpeningEntries <;> assumption
+  apply key_enc_rom_exhaustionAt_chk_prob_le plainOpeningEntries
+  case hzk => exact hzk
+  case hsim => exact hsim
 
 end GenericAt
 
@@ -525,7 +527,13 @@ theorem key_firstUpper_rom_exhaustion_chk_prob_le
       (pA + ((cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
         ((2 * G.lanes₀ + 2 * G.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ cap)⁻¹)) ^ c +
         ε := by
-  apply key_firstUpperEnc_rom_exhaustion_chk_prob_le plainOpeningEntries <;> assumption
+  apply key_firstUpperEnc_rom_exhaustion_chk_prob_le plainOpeningEntries
+  case hO => exact hO
+  case hT => exact hT
+  case hcbits => exact hcbits
+  case hbb => exact hbb
+  case hzk => exact hzk
+  case hA => exact hA
 
 end Generic
 
@@ -752,8 +760,31 @@ theorem keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       (pS + 2 / 10 ^ 30) ^ c + 1 / 2 ^ 152 := by
   apply keySwitch_firstUpperEnc_rom_exhaustion_prob_le_of_chk
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case TF => exact TF
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hT => exact hT
+  case hcb => exact hcb
+  case hnc => exact hnc
+  case hcbits => exact hcbits
+  case hn => exact hn
+  case hsp => exact hsp
+  case hsf => exact hsf
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hatt => exact hatt
+  case hc => exact hc
+  case hpre => exact hpre
+  case hQ₁ => exact hQ₁
 
 include henc in
 /-- **Completeness of the retry policy of the hashed prover at the key switch in the order of
@@ -870,8 +901,33 @@ theorem keySwitch_firstUpper_rom_exhaustion_degree_prob_le
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
   apply keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case TF => exact TF
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hT => exact hT
+  case hcb => exact hcb
+  case hnc => exact hnc
+  case hcbits => exact hcbits
+  case hn => exact hn
+  case hsp => exact hsp
+  case hsf => exact hsf
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hK => exact hK
+  case hlo => exact hlo
+  case hhi => exact hhi
+  case hc => exact hc
+  case hpre => exact hpre
+  case hQ₁ => exact hQ₁
 
 end KeySwitch
 
@@ -1075,8 +1131,47 @@ theorem keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
   apply keySwitch_firstUpperEnc_pallas_rom_exhaustion_degree_prob_le
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case N => exact N
+  case D => exact D
+  case hpk => exact hpk
+  case hpacking => exact hpacking
+  case hend => exact hend
+  case hm => exact hm
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hT => exact hT
+  case hcb => exact hcb
+  case hnc => exact hnc
+  case hcbits => exact hcbits
+  case hn => exact hn
+  case hsp => exact hsp
+  case hsf => exact hsf
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hK => exact hK
+  case hlo => exact hlo
+  case hhi => exact hhi
+  case hc => exact hc
+  case hpre => exact hpre
+  case hQ₁ => exact hQ₁
 
 end KeySwitchPallas
 
@@ -1306,8 +1401,33 @@ theorem keySwitchKey_firstUpper_profile_exhaustion_prob_le
         fun o _ => MultiOracleComp.pure o.isSome).toOuterMeasure {some false} ≤
       (2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152 := by
   apply keySwitchKey_firstUpperEnc_profile_exhaustion_prob_le
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hc => exact hc
+  case hpre => exact hpre
+  case hQ₁ => exact hQ₁
 
 end KeySwitchKey
 

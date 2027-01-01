@@ -351,8 +351,40 @@ theorem key_firstUpper_rom_successOnly_chk_finite_security
         cap bb stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x c pre post)
       (((c * (Q₁ + Q₃ + c * (Tt + M)) * (A + 8 * Tt) : ℕ) : ℝ≥0∞) / 2 ^ 256) := by
   apply key_firstUpperEnc_rom_successOnly_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case L => exact L
+  case h128 => exact h128
+  case hk₀ => exact hk₀
+  case hkw => exact hkw
+  case hg => exact hg
+  case TF => exact TF
+  case hall₀ => exact hall₀
+  case hq => exact hq
+  case hser => exact hser
+  case hserO => exact hserO
+  case hO => exact hO
+  case hT => exact hT
+  case hbb => exact hbb
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hTt => exact hTt
+  case hsize => exact hsize
+  case hh₁ => exact hh₁
+  case hh₂ => exact hh₂
+  case hM => exact hM
+  case hA => exact hA
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hX => exact hX
 
 end Generic
 
@@ -567,8 +599,29 @@ theorem keySwitch_firstUpper_rom_numeric_successOnly_chk_finite_security
         hdrO₂ f₁ f₂ f₃ hwords x c pre post)
       (1 / 2 ^ 152) := by
   apply keySwitch_firstUpperEnc_rom_numeric_successOnly_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case TF => exact TF
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hT => exact hT
+  case hcb => exact hcb
+  case hnc => exact hnc
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hc => exact hc
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
 
 end KeySwitch
 
@@ -832,8 +885,43 @@ theorem keySwitch_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security
         ser serO T stmt head hdr hdrO₁ hdrO₂ f₁ f₂ f₃ hwords x c pre post)
       (1 / 2 ^ 152) := by
   apply keySwitch_firstUpperEnc_pallas_rom_numeric_successOnly_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case N => exact N
+  case D => exact D
+  case hpk => exact hpk
+  case hpacking => exact hpacking
+  case hend => exact hend
+  case hm => exact hm
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hT => exact hT
+  case hcb => exact hcb
+  case hnc => exact hnc
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hc => exact hc
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
 
 end KeySwitchPallas
 
@@ -1146,8 +1234,35 @@ theorem keySwitchKey_firstUpper_profile_rom_chk_finite_security
         hdrO₂ f₁ f₂ f₃ x c pre post)
       (1 / 2 ^ 152) := by
   apply keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security
-    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries <;>
-    assumption
+    plainOpeningEntries WorkChainLayout.short_plainOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hc => exact hc
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
 
 end KeySwitchKey
 
