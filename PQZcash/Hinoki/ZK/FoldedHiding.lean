@@ -1,6 +1,7 @@
 module
 
 public import PQZcash.Hinoki.ZK.FoldedCover
+public import PQZcash.Hinoki.ZK.GoodCheckCompact
 public import PQZcash.Hinoki.ZK.StepListOpening
 
 @[expose] public section
@@ -49,6 +50,26 @@ no tape of the prover.
   `StepList.lanePads_bare_successOnly_hvzk_capstone`: for a placement with no block-pad block
   and the check `CompactS.level₀CheckOf`, the test of `GoodS₀` at the coins of the opening. The
   coverage hypothesis is then a theorem (`LanePads.coversS_folded`).
+* `StepList.lanePads_folded_successOnly_checked_hvzk_capstone`,
+  `StepList.lanePads_bare_lateChecked_checked_hvzk_capstone`,
+  `StepList.lanePads_bare_successOnly_checked_hvzk_capstone`: the same three for the check
+  `CompactS.checkOf`, the pruned test `Prune.goodCheckPruned`, which is the check of the hiding
+  theorems of `StepListKeyOpening.lean` and `KeyOpeningHiding.lean`.
+
+## Which check an attempt runs
+
+The two families differ in the public check that decides whether an attempt is published, and
+so in the prover that they describe. `level₀CheckOf` tests the coins of level 0 only. `checkOf`
+is the check of the existing hiding theorems; it tests level 1 as well, so it rejects more, and
+whenever it passes the test of level 0 passes (`LanePads.level₀Check_of_goodCheckPruned`). A
+statement for one check is not a statement about a prover that runs the other. The bound
+`level₀Bound` on how often an attempt fails (`Check/LanePads.lean`) is for the test of level 0.
+It is not a bound for `checkOf`, whose bounds in the library have a term for the opened
+positions.
+
+`OpeningLayout.Sound.withRows`, `mapOut_realRunChecked` and `mapOut_simRun` are steps of the
+proofs here. Every capstone of this file is a named result: the library has no game that uses
+them.
 
 ## What is not claimed
 
@@ -603,9 +624,11 @@ variable [CharP 𝔖.B 2]
 /-- **Hiding with the folded message in the view, for a placement with no block-pad block and
 any step list.** `folded_successOnly_hvzk_capstone` for the check `CompactS.level₀CheckOf`: the
 test `LanePads.level₀Check` of the predicate of level 0 at the coins of the opening. The
-coverage hypothesis is then a theorem (`LanePads.coversS_folded`). Named assumptions: `hS`, no
-block-pad block; `H`, `hall` and `hunit`. It does not say how often the check passes
-(`Check/LanePads.lean` does, for uniform coins), and it has no hash. -/
+coverage hypothesis is then a theorem (`LanePads.coversS_folded`). This is **not** the check of
+`successOnly_checked_hvzk_capstone`, which is `checkOf`;
+`lanePads_folded_successOnly_checked_hvzk_capstone` is the statement for that one. Named
+assumptions: `hS`, no block-pad block; `H`, `hall` and `hunit`. It does not say how often the
+check passes (`Check/LanePads.lean` does, for uniform coins), and it has no hash. -/
 theorem lanePads_folded_successOnly_hvzk_capstone
     {Part : FinalPub 𝔖 kind Stmt Hd G OC → Type*} (hS : S.blockBlocks = 0)
     (H : Honest M R ν Satisfies sch)
@@ -625,7 +648,9 @@ theorem lanePads_folded_successOnly_hvzk_capstone
 any step list.** `bare_lateChecked_hvzk_capstone` for the check `CompactS.level₀CheckOf`. The
 whole view of one attempt has the law of the simulator: the header, the pins, the log of the
 list, the coins of the opening, and, when the test of level 0 passes, the later rows and the
-columns of the second tree at all positions. Named assumptions: `hS`, `H`, `hall`, `hunit`. -/
+columns of the second tree at all positions. The check is the test of level 0, not `checkOf`
+(`lanePads_bare_lateChecked_checked_hvzk_capstone`). Named assumptions: `hS`, `H`, `hall`,
+`hunit`. -/
 theorem lanePads_bare_lateChecked_hvzk_capstone (hS : S.blockBlocks = 0)
     (K : ColumnCode 𝔖.B G Hd OC m₁ m₂) (H : Honest M R ν Satisfies sch)
     (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
@@ -645,7 +670,9 @@ unit vector of `u` (`hunit`). For every column code `K` and every satisfying wit
 retrying prover publishes, the later rows and the columns `K.column₁` of the second tree at
 **all** positions of its first attempt that passes the test of level 0, has the law of
 `foldedRetrySimulator`, which takes no witness and computes the columns from the folded message
-of a dummy word.
+of a dummy word. The check of an attempt is `CompactS.level₀CheckOf`, the test of level 0; it
+is not `checkOf`, the check of the existing hiding theorems, for which
+`lanePads_bare_successOnly_checked_hvzk_capstone` is the statement.
 
 No salt of the second tree occurs in the statement. It is the interactive model: the coins of
 the opening are drawn, no hash is applied, and the first tree is not in the view. Block-pad
@@ -664,6 +691,74 @@ theorem lanePads_bare_successOnly_hvzk_capstone {Part : FinalPub 𝔖 kind Stmt 
   bare_successOnly_hvzk_capstone D F piv u ν' K _ H hall hunit
     (fun _ _ _ _ _ _ _ _ hg =>
       LanePads.coversS_folded hS D _ _ (LanePads.goodS₀_of_level₀Check S _ hg)) part c
+
+/-! ### A placement with no block-pad block: the pruned check of the existing theorems -/
+
+/-- **Hiding with the folded message in the view, for a placement with no block-pad block, with
+the pruned check.** `lanePads_folded_successOnly_hvzk_capstone` for the check
+`CompactS.checkOf D F R.query`, the test `Prune.goodCheckPruned` at the coins of the frame and
+the extended weights of the query: the check of `successOnly_checked_hvzk_capstone`
+(`StepListKeyOpening.lean`). When it passes, the test of level 0 passes
+(`LanePads.level₀Check_of_goodCheckPruned`), and so the pads cover the data against the view
+with the folded message. Named assumptions: `hS`, `H`, `hall`, `hunit`. Interactive model: no
+hash. -/
+theorem lanePads_folded_successOnly_checked_hvzk_capstone
+    {Part : FinalPub 𝔖 kind Stmt Hd G OC → Type*} (hS : S.blockBlocks = 0)
+    (H : Honest M R ν Satisfies sch)
+    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
+    (hunit : ∀ x hd h pub, (publicGame R sch).SimReachable (tapes ν sch) x hd h pub →
+      R.query pub (Pi.single u 1) = 1)
+    (part : ∀ (_ : Hd) (_ : Fin G.pins → 𝔖.B) (pub : FinalPub 𝔖 kind Stmt Hd G OC),
+      FoldedRows 𝔖 G → Part pub) (c : ℕ) :
+    PerfectHVZK Satisfies
+      (foldedPublishedLaw sch M R (tapes ν sch) D F piv u ν' (checkOf D F R.query) part c)
+      (foldedRetrySimulator sch R ν D F piv u ν' (lateCheck (checkOf D F R.query)) c) :=
+  folded_successOnly_hvzk_capstone D F piv u ν' _ H hall hunit
+    (fun _ _ _ _ _ _ _ _ hg => LanePads.coversS_folded hS D _ _
+      (LanePads.goodS₀_of_level₀Check S _ (LanePads.level₀Check_of_goodCheckPruned S _ _ hg)))
+    part c
+
+/-- **One attempt with a second tree in the clear, for a placement with no block-pad block,
+with the pruned check.** `lanePads_bare_lateChecked_hvzk_capstone` for the check
+`CompactS.checkOf D F R.query`. The whole view of one attempt has the law of the simulator: the
+header, the pins, the log of the list, the coins of the opening, and, when the pruned test
+passes, the later rows and the columns of the second tree at all positions. Named assumptions:
+`hS`, `H`, `hall`, `hunit`. Interactive model: no hash. -/
+theorem lanePads_bare_lateChecked_checked_hvzk_capstone (hS : S.blockBlocks = 0)
+    (K : ColumnCode 𝔖.B G Hd OC m₁ m₂) (H : Honest M R ν Satisfies sch)
+    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
+    (hunit : ∀ x hd h pub, (publicGame R sch).SimReachable (tapes ν sch) x hd h pub →
+      R.query pub (Pi.single u 1) = 1) :
+    PerfectHVZK Satisfies
+      (foldedAttemptLaw sch M R (tapes ν sch) D F piv u ν' (bareCheck K (checkOf D F R.query)))
+      (foldedAttemptSimulator sch R ν D F piv u ν' (bareCheck K (checkOf D F R.query))) :=
+  bare_lateChecked_hvzk_capstone D F piv u ν' K _ H hall hunit
+    fun _ _ _ _ _ _ _ _ hg => LanePads.coversS_folded hS D _ _
+      (LanePads.goodS₀_of_level₀Check S _ (LanePads.level₀Check_of_goodCheckPruned S _ _ hg))
+
+/-- **Hiding with a second tree in the clear, for a placement with no block-pad block, with the
+pruned check.** `lanePads_bare_successOnly_hvzk_capstone` for the check
+`CompactS.checkOf D F R.query`, the check of `successOnly_checked_hvzk_capstone`. For every
+column code `K` and every satisfying witness, what the retrying prover publishes, the later
+rows and the columns `K.column₁` of the second tree at all positions of its first attempt that
+passes the pruned test, has the law of `foldedRetrySimulator`, which takes no witness. Named
+assumptions: `hS`, `H`, `hall`, `hunit`. No salt of the second tree occurs. Interactive model:
+the coins are drawn, no hash is applied, and the first tree is not in the view. -/
+theorem lanePads_bare_successOnly_checked_hvzk_capstone
+    {Part : FinalPub 𝔖 kind Stmt Hd G OC → Type*} (hS : S.blockBlocks = 0)
+    (K : ColumnCode 𝔖.B G Hd OC m₁ m₂) (H : Honest M R ν Satisfies sch)
+    (hall : ∀ x hd, ∃ hc ∈ ν.header.support, R.header x hc = hd)
+    (hunit : ∀ x hd h pub, (publicGame R sch).SimReachable (tapes ν sch) x hd h pub →
+      R.query pub (Pi.single u 1) = 1)
+    (part : ∀ (_ : Hd) (_ : Fin G.pins → 𝔖.B) (pub : FinalPub 𝔖 kind Stmt Hd G OC),
+      FoldedRows 𝔖 G → Part pub) (c : ℕ) :
+    PerfectHVZK Satisfies
+      (barePublishedLaw sch M R (tapes ν sch) D F piv u ν' K (checkOf D F R.query) part c)
+      (foldedRetrySimulator sch R ν D F piv u ν' (bareCheck K (checkOf D F R.query)) c) :=
+  bare_successOnly_hvzk_capstone D F piv u ν' K _ H hall hunit
+    (fun _ _ _ _ _ _ _ _ hg => LanePads.coversS_folded hS D _ _
+      (LanePads.goodS₀_of_level₀Check S _ (LanePads.level₀Check_of_goodCheckPruned S _ _ hg)))
+    part c
 
 end Hiding
 

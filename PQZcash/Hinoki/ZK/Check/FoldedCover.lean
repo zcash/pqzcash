@@ -2,7 +2,10 @@ module
 
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
+public import PQZcash.Hinoki.ZK.CoinFreeCoincide
 public import PQZcash.Hinoki.ZK.FoldedCover
+public import PQZcash.Hinoki.ZK.LeafViewEndpoints
+public import PQZcash.Hinoki.ZK.RustDecoder
 
 @[expose] public section
 
@@ -17,7 +20,8 @@ predicate fails, for every pattern of opened positions. This file joins the two.
 ## Results
 
 * `FoldedCoverageRare`: the statement `ExactCoverageRare` for the view with the folded message.
-  `FoldedCoverageRare.exactCoverageRare`: it implies `ExactCoverageRare`.
+  `FoldedCoverageRare.exactCoverageRare`: it implies `ExactCoverageRare`. A named result: no
+  proof of the library uses it.
 * `foldedCoverageRare_lanePads`: for a placement with no block-pad block and `CheckRoom₀`,
   `FoldedCoverageRare D beta128 N₀ N₁ i₀ i₁ ∅ (level₀Bound G)`. No pattern of positions is
   excepted, and the bound is the one of coverage without the folded message.
@@ -28,7 +32,15 @@ predicate fails, for every pattern of opened positions. This file joins the two.
   key switch authorization, with `η = 57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128`.
 * `Release.keySwitch_bareColumn_value_prob_le`, `Release.keySwitch_bareColumn_pair_prob_le`:
   with nothing conditioned on, a column of the second tree at the key switch has a fixed value,
-  and two columns are equal, with probability at most `|F128| ^ -8`.
+  and two columns are equal, with probability at most `|F128| ^ -8`. They take any column code
+  and a premise on it (`hj`: the code reads something at the position; `hjj`: it reads
+  different functionals at the two positions).
+* `RustDecoder.rustCode_ev₁_ne_zero`, `RustDecoder.rustCode_ev₁_injective`: the two premises
+  hold for the column code of the decoder, `RustDecoder.rustCode` at `beta128`. They are here
+  and not beside `rustCode` because the second uses `LeafView.bitsPoint_fin_injective`, which
+  is proved after the decoder.
+* `Release.keySwitch_rustColumn_value_prob_le`, `Release.keySwitch_rustColumn_pair_prob_le`: the
+  two bounds at the key switch for that code, with no premise on the code left.
 * `FamilyL.foldedCoverageRare_lanePads`, `whatIfPayment2_foldedCoverageRare`: for a member of
   the family with lane pads up to the last final word, 8 or 16 lanes at level 1, and at the
   what-if member with 16 lanes (`57 / 2 ^ 128 + 30 * 66048 / 2 ^ 128`).
@@ -270,20 +282,24 @@ value with probability at most `|F128| ^ -8`**, for coins with nonzero fold chal
 level 0 (`hx`), a position at which the code reads something (`hj`), fixed data and uniform
 pads. `LanePads.bareColumn_value_prob_le` with 8 lanes at level 1. It is the entropy of one
 leaf input of an unsalted second tree of an attempt of which nothing is shown, not a bound
-given the view. -/
+given the view. `keySwitch_rustColumn_value_prob_le` is the case of the decoder's code, where
+`hj` is a theorem. -/
 theorem keySwitch_bareColumn_value_prob_le (κ : Coins F128 Geometry.keySwitch)
     (hx : ∏ k, κ.x₀ k ≠ 0) {Hd OC : Type*} {m₁ m₂ : ℕ}
     (K : ColumnCode F128 Geometry.keySwitch Hd OC m₁ m₂) (j : Fin m₂) (hj : K.ev₁ j ≠ 0)
     (w₀ : Words F128 Geometry.keySwitch) (y : List F128) :
     (uniform (keySwitchS.PadIdx → F128)).toOuterMeasure
         {p | K.column₁ (fold₀ κ (w₀ + P keySwitchS p)) j = y} ≤
-      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 :=
-  LanePads.bareColumn_value_prob_le keySwitchS keySwitchS_blockBlocks κ hx K j hj w₀ y
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 := by
+  have e : 2 ^ Geometry.keySwitch.lanes₁ = 8 := by decide
+  have h := LanePads.bareColumn_value_prob_le keySwitchS keySwitchS_blockBlocks κ hx K j hj w₀ y
+  rwa [e] at h
 
 /-- **At the key switch, with nothing conditioned on, the columns of the second tree at two
 positions are equal with probability at most `|F128| ^ -8`**, when the code reads different
 functionals at the two positions (`hjj`). `LanePads.bareColumn_pair_prob_le` with 8 lanes at
-level 1. -/
+level 1. `keySwitch_rustColumn_pair_prob_le` is the case of the decoder's code, where `hjj` is
+a theorem. -/
 theorem keySwitch_bareColumn_pair_prob_le (κ : Coins F128 Geometry.keySwitch)
     (hx : ∏ k, κ.x₀ k ≠ 0) {Hd OC : Type*} {m₁ m₂ : ℕ}
     (K : ColumnCode F128 Geometry.keySwitch Hd OC m₁ m₂) {j j' : Fin m₂}
@@ -291,8 +307,96 @@ theorem keySwitch_bareColumn_pair_prob_le (κ : Coins F128 Geometry.keySwitch)
     (uniform (keySwitchS.PadIdx → F128)).toOuterMeasure
         {p | K.column₁ (fold₀ κ (w₀ + P keySwitchS p)) j =
           K.column₁ (fold₀ κ (w₀ + P keySwitchS p)) j'} ≤
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 := by
+  have e : 2 ^ Geometry.keySwitch.lanes₁ = 8 := by decide
+  have h := LanePads.bareColumn_pair_prob_le keySwitchS keySwitchS_blockBlocks κ hx K hjj w₀
+  rwa [e] at h
+
+end Release
+
+/-! ## The two premises on the code, for the column code of the decoder -/
+
+namespace RustDecoder
+
+open CoinFreeBound NovelCoins Novel
+
+variable {G : Geometry} {k : ℕ} [NeZero k] {Hd : Type} (h₁ h₂ K₀ K₁ : ℕ)
+  (hq₀ : G.queries₀ ≤ 2 ^ h₁) (hq₁ : G.queries₁ ≤ 2 ^ h₂)
+
+/-- **The column code of the decoder reads something at every position of the second tree**:
+the premise `hj` of `LanePads.bareColumn_value_prob_le` for `rustCode` at `beta128`, when there
+is a final word. Symbol `j` of the encoding of a final message has coefficient `1` on the
+first final word. -/
+theorem rustCode_ev₁_ne_zero (hF : 0 < G.finalWords) (j : Fin (2 ^ h₂)) :
+    (rustCode (Hd := Hd) (k := k) (G := G) beta128 h₁ h₂ K₀ K₁ hq₀ hq₁).ev₁ j ≠ 0 := by
+  intro h
+  have e := LinearMap.congr_fun h (Pi.single ⟨0, hF⟩ 1)
+  change typeVal beta128 0 G.finalWords _ (Pi.single ⟨0, hF⟩ 1) = 0 at e
+  rw [typeVal_single] at e
+  simp [xVal] at e
+
+/-- **The column code of the decoder reads different functionals at different positions of the
+second tree**: the premise `hjj` of `LanePads.bareColumn_pair_prob_le` for `rustCode` at
+`beta128`, when there are two final words and the tree has at most `2 ^ 128` positions (`hh`).
+The coefficient of symbol `j` on the second final word is the field element of index `j` over
+a nonzero constant, and the field elements of different indices below `2 ^ 128` differ
+(`LeafView.bitsPoint_fin_injective`). -/
+theorem rustCode_ev₁_injective (hF : 1 < G.finalWords) (hh : h₂ ≤ 128) {j j' : Fin (2 ^ h₂)}
+    (hne : j ≠ j') :
+    (rustCode (Hd := Hd) (k := k) (G := G) beta128 h₁ h₂ K₀ K₁ hq₀ hq₁).ev₁ j ≠
+      (rustCode (Hd := Hd) (k := k) (G := G) beta128 h₁ h₂ K₀ K₁ hq₀ hq₁).ev₁ j' := by
+  intro h
+  have e := LinearMap.congr_fun h (Pi.single ⟨1, hF⟩ 1)
+  change typeVal beta128 0 G.finalWords _ (Pi.single ⟨1, hF⟩ 1) =
+    typeVal beta128 0 G.finalWords _ (Pi.single ⟨1, hF⟩ 1) at e
+  rw [typeVal_single, typeVal_single] at e
+  have hb : sVal beta128 0 (beta128 0) ≠ 0 := sVal_beta128_ne_zero (by norm_num)
+  simp only [xVal, shatVal] at e
+  simp [sVal] at e hb
+  exact hne (LeafView.bitsPoint_fin_injective beta128 h₂ linearIndependent_beta128 hh
+    (by simpa [hb] using e))
+
+end RustDecoder
+
+namespace Release
+
+open RustDecoder Novel
+
+variable {k : ℕ} [NeZero k] {Hd : Type} (h₁ h₂ K₀ K₁ : ℕ)
+  (hq₀ : Geometry.keySwitch.queries₀ ≤ 2 ^ h₁) (hq₁ : Geometry.keySwitch.queries₁ ≤ 2 ^ h₂)
+
+/-- **At the key switch, with nothing conditioned on, a column of the second tree of the
+decoder's code has a fixed value with probability at most `|F128| ^ -8`**, for coins with
+nonzero fold challenges of level 0 (`hx`), fixed data and uniform pads.
+`keySwitch_bareColumn_value_prob_le` for `RustDecoder.rustCode` at `beta128`, with its premise
+on the code discharged by `rustCode_ev₁_ne_zero`. No premise on the code is left. The scope is
+unchanged: one column of an attempt of which nothing is shown, no hash and no game. -/
+theorem keySwitch_rustColumn_value_prob_le (κ : Coins F128 Geometry.keySwitch)
+    (hx : ∏ i, κ.x₀ i ≠ 0) (j : Fin (2 ^ h₂)) (w₀ : Words F128 Geometry.keySwitch)
+    (y : List F128) :
+    (uniform (keySwitchS.PadIdx → F128)).toOuterMeasure
+        {p | (rustCode (Hd := Hd) (k := k) (G := Geometry.keySwitch) beta128 h₁ h₂ K₀ K₁ hq₀
+            hq₁).column₁ (fold₀ κ (w₀ + P keySwitchS p)) j = y} ≤
       ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 :=
-  LanePads.bareColumn_pair_prob_le keySwitchS keySwitchS_blockBlocks κ hx K hjj w₀
+  keySwitch_bareColumn_value_prob_le κ hx _ j
+    (rustCode_ev₁_ne_zero h₁ h₂ K₀ K₁ hq₀ hq₁ (by decide) j) w₀ y
+
+/-- **At the key switch, with nothing conditioned on, the columns of the second tree of the
+decoder's code at two different positions are equal with probability at most `|F128| ^ -8`**,
+for a tree of at most `2 ^ 128` positions (`hh`). `keySwitch_bareColumn_pair_prob_le` for
+`RustDecoder.rustCode` at `beta128`, with its premise on the code discharged by
+`rustCode_ev₁_injective`. No premise on the code is left. -/
+theorem keySwitch_rustColumn_pair_prob_le (hh : h₂ ≤ 128) (κ : Coins F128 Geometry.keySwitch)
+    (hx : ∏ i, κ.x₀ i ≠ 0) {j j' : Fin (2 ^ h₂)} (hne : j ≠ j')
+    (w₀ : Words F128 Geometry.keySwitch) :
+    (uniform (keySwitchS.PadIdx → F128)).toOuterMeasure
+        {p | (rustCode (Hd := Hd) (k := k) (G := Geometry.keySwitch) beta128 h₁ h₂ K₀ K₁ hq₀
+            hq₁).column₁ (fold₀ κ (w₀ + P keySwitchS p)) j =
+          (rustCode (Hd := Hd) (k := k) (G := Geometry.keySwitch) beta128 h₁ h₂ K₀ K₁ hq₀
+            hq₁).column₁ (fold₀ κ (w₀ + P keySwitchS p)) j'} ≤
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 :=
+  keySwitch_bareColumn_pair_prob_le κ hx _
+    (rustCode_ev₁_injective h₁ h₂ K₀ K₁ hq₀ hq₁ (by decide) hh hne) w₀
 
 end Release
 

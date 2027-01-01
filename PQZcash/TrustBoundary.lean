@@ -589,12 +589,15 @@ assert_axioms
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position
--- condition is `LayoutS.Level0ForcedRel`, which `H0'`, `H1`, `H2`, `H3` imply), so the law of
--- the sent values and of every leaf input of an unsalted second tree is the same for two data
--- with the same claim, outside an event of the field coins of probability `level₀Bound G`
+-- condition is `LayoutS.Level0ForcedRel` of `GoodS.lean`, which `H0'`, `H1`, `H2`, `H3` imply,
+-- and from which `LayoutS.level0Forced_of_h` now follows), so the law of the sent values and of
+-- every leaf input of an unsalted second tree is the same for two data with the same claim,
+-- outside an event of the field coins of probability `level₀Bound G`
 -- (`57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128` at the key switch). Fixed coins and linear algebra: no
 -- game and no hash. Every game of the library salts the second tree, and block-pad keys are
--- not covered.
+-- not covered. The two `rustCode_ev₁` theorems discharge the premises on the column code of the
+-- two column bounds for the code of the decoder; the `rustColumn` bounds are those instances at
+-- the key switch.
 assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads_of_forced_with
 assert_axioms PQZcash.Hinoki.ZK.Covers.map_uniform_eq
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.Level0ForcedRel
@@ -625,13 +628,21 @@ assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_foldedCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumns_law_ne_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumn_value_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumn_pair_prob_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustCode_ev₁_ne_zero
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustCode_ev₁_injective
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_rustColumn_value_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_rustColumn_pair_prob_le
 -- Hiding with the folded message in the view (`FoldedHiding.lean`): the interactive game and the
 -- game of a step list for the layout `CompactS.foldedLayout`, whose later disclosures hold the
 -- whole message of level 1. When the check implies folded coverage, a passing attempt that shows
 -- the later rows and the folded message, or the later rows and the columns of an unsalted second
 -- tree at all positions (`CompactS.bareOut`), has the law of a simulator without witness. For a
--- placement with no block-pad block the check is the test of level 0. Interactive model: drawn
--- coins, no hash, the first tree not in the view. No random-oracle game is changed.
+-- placement with no block-pad block two checks are covered, and each theorem is about a prover
+-- that retries on its own check: the `lanePads_*` theorems without `checked` in the name use
+-- `CompactS.level₀CheckOf`, the test of level 0, which is NOT the check of the existing hiding
+-- theorems; those with `checked` use `CompactS.checkOf`, the pruned test of
+-- `successOnly_checked_hvzk_capstone`, which implies the test of level 0. Interactive model:
+-- drawn coins, no hash, the first tree not in the view. No random-oracle game is changed.
 assert_computable PQZcash.Hinoki.ZK.OpeningLayout.withRows
 assert_axioms PQZcash.Hinoki.ZK.OpeningLayout.Sound.withRows
 assert_computable PQZcash.Hinoki.ZK.Interactive.mapOut
@@ -662,18 +673,26 @@ assert_axioms PQZcash.Hinoki.ZK.StepList.bare_successOnly_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_folded_successOnly_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_lateChecked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_folded_successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_lateChecked_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_successOnly_checked_hvzk_capstone
 -- The key switch with a second tree in the clear (`FoldedKeySwitch.lean`): the theorems of
 -- `FoldedHiding.lean` at the fixed placement of the key switch, which has no block-pad block, for
 -- the Recovery step list. Named assumptions `hwords`, `H`, `hall`, as for
--- `keySwitch_successOnly_checked_hvzk_capstone`. Interactive model, no hash.
+-- `keySwitch_successOnly_checked_hvzk_capstone`. The first three retry on the test of level 0
+-- (`CompactS.level₀CheckOf`), which is not the check of that theorem; the three with `checked`
+-- in the name retry on its check `CompactS.checkOf`. Interactive model, no hash.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_folded_successOnly_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_bare_lateChecked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_bare_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_folded_successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_bare_lateChecked_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_bare_successOnly_checked_hvzk_capstone
 -- A closed column of the first tree given the folded message (`FoldedLeaf.lean`): the rank and
 -- guess bounds of `LeafRankNovel.lean` and `LeafRankMembers.lean` for the view with the whole
 -- message of level 1, and for the view with the columns of an unsalted second tree at all
 -- positions. The bound `|F128| ^ -(8 - j)` is unchanged. Fixed data, uniform pads, one closed
--- column: no game and no hash.
+-- column: no game and no hash, and no claim that the salts of the second tree can be removed.
 assert_axioms PQZcash.Hinoki.ZK.LeafRank.ker_inf_ker_le_ker_foldedView
 assert_axioms PQZcash.Hinoki.ZK.LeafRank.leaf_folded_rank_capstone
 assert_axioms PQZcash.Hinoki.ZK.LeafRank.leaf_folded_fibre_prob_le

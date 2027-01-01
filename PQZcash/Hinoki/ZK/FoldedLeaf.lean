@@ -16,9 +16,11 @@ the kernel of the folds, so it never needed the folded message to be hidden.
 
 This file states the consequence: the bounds hold when the view holds, beside the pins and the
 later disclosures, **every coordinate of the folded message**, and so every leaf input of a
-second tree that is hashed without salts. Removing the salts of the second tree costs the
-closed leaves of the first tree nothing, at any key with the room `LeafRoom`, block pads or
-not.
+second tree that is hashed without salts. In this linear-algebra model, a view that holds every
+leaf input of an unsalted second tree costs the closed leaves of the first tree nothing, at any
+key with the room `LeafRoom`, block pads or not. It is a statement about rank and about one
+guess at fixed coins. It is not a statement about the hashed protocol, and it does not say that
+the salts of the second tree can be removed.
 
 ## Results
 
@@ -26,7 +28,8 @@ not.
   `LanePads.foldedView` is at least `2 ^ (lanes₀ - 1) - coinHits`.
 * `leaf_folded_fibre_prob_le`, `leaf_folded_guess_prob_le`: for fixed coins, fixed data and
   uniform pads, a guess of the column from the pins, the later disclosures and the folded
-  message is right with probability at most `|B|` to the power minus that rank.
+  message is right with probability at most `|B|` to the power minus that rank. The first is
+  a named result with no use in the library, stated beside `leaf_fibre_prob_le`.
 * `leaf_folded_staged_guess_prob_le`: the same for the view of `CompactS.foldedLayout`: the
   pins, then the rows `LmapC` and the folded message for coins and weights that the pins
   choose.
