@@ -158,9 +158,9 @@ theorem keySwitchOrchard_goodCheckPruned_fail_pins_free_prob_le
 
 /-- **The pruned check at the Orchard key switch fails with probability at most
 `43 / 10 ^ 6 + 57 / 2 ^ 128 + 30 · 128384 / 2 ^ 128 + 417416 / 2 ^ 128` for one header**, for
-binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This is a
-proved upper bound, not the rate of the check; no measurement and no conditional bound is carried
-over from `2 ^ 15` words. -/
+binding points `z` outside `HeaderBad`, under `coinLawPins`. No hypothesis on the positions. This
+is a proved upper bound, not the rate of the check; no measurement and no conditional bound is
+carried over from `2 ^ 15` words. -/
 theorem keySwitchOrchard_goodCheckPruned_fail_pins_tier2_prob_le
     (ℓ' : Dual F128 (Words F128 Geometry.keySwitchOrchard))
     (z : Fin Geometry.keySwitchOrchard.pins → F128)
