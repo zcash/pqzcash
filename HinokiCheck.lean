@@ -61,7 +61,8 @@ private def relation (dir : System.FilePath) : IO UInt32 := do
 (`Relation.evalField`, `Relation.evalBinary`), and the satisfaction check of the
 specification on the same run. It accepts when the specification accepts the run, the gates
 and the bindings of the record hold, and, for a record without bit products and selections,
-its equations hold. -/
+its equations hold. For a record with bit products or selections (join-split) the equations
+are not evaluated. The run's key digest is not compared with the key; `bundle` does that. -/
 private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
   let t ← loadKey keyDir
   let r ← loadRun runDir
@@ -95,10 +96,25 @@ private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
           products and {rel.selections.size} selections, which the evaluator leaves out"
         pure true
     if specOk && binary && field then
-      IO.println "The evaluator is proved equivalent to RelationModel.Holds. That the \
-        specification's check implies it is not proved; this is one run."
+      if rel.plain then
+        IO.println "Both halves were evaluated; together they are proved equivalent to \
+          RelationModel.Holds. That the specification's binary check implies the binary half \
+          is not proved; this is one run."
+      else
+        IO.println "Only the binary half was evaluated; it is proved equivalent to \
+          RelationModel.BinaryHolds. The equations were not evaluated, so this run says \
+          nothing about RelationModel.Holds. That the specification's binary check implies \
+          the binary half is not proved; this is one run."
       return 0
-    IO.eprintln s!"rejected {repr t.circuit}: the record does not hold on a run"
+    if binary && field then
+      IO.eprintln s!"rejected {repr t.circuit}: the specification rejects a run on which the \
+        evaluator accepts the record"
+    else if specOk then
+      IO.eprintln s!"rejected {repr t.circuit}: the specification accepts a run on which the \
+        record does not hold"
+    else
+      IO.eprintln s!"rejected {repr t.circuit}: the specification rejects the run, and the \
+        record does not hold on it"
     return 1
 
 /-- Dispatches key, bundle, relation and holds checks and reports the first rejection. -/

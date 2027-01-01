@@ -97,8 +97,9 @@ not depend on it, and no theorem ties its result to `Preprocesses` or to the key
 the grid and the instance of a run ([RelationEval](../Spec/Keygen/RelationEval.lean)), next to
 the satisfaction check of the specification on the same run, and accepts when both accept.
 The evaluator is proved to decide `RelationModel.Holds`; for JS2 only its binary half is
-evaluated. The script calls it on the pinned run of each circuit. That a run accepted by the
-specification is accepted by the evaluator is not proved.
+evaluated. The script calls it on the pinned run of each circuit, and not again with
+`--fresh`. It does not compare the run's key digest with the key (`hinoki-check bundle`
+does). That a run accepted by the specification is accepted by the evaluator is not proved.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
 

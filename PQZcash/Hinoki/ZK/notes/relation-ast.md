@@ -153,8 +153,9 @@ LIBRARY, in [RelationModel](../RelationModel.lean), [RelationGate](../RelationGa
 | `bindWeight` | stays a parameter | the binding seed in the log |
 
 `RelationModel.gateWeight` (`eqAt point g`) and `RelationModel.gridBits` (the bits of a packed
-grid) are the intended values of `gateWeight` and `data`. They are defined and used by no
-theorem: every bound is stated for all `gateWeight` and all `data`.
+grid) are the intended values of `gateWeight` and `data`. No bound of §5 uses them: each is
+stated for all `gateWeight` and all `data`. `gridBits` is used by the evaluator theorems of §6
+(`evalField_iff`, `evalBinary_iff`, `eval_iff`); `gateWeight` by no theorem.
 
 Three facts about these parameters, read from the Rust and the model:
 
@@ -290,7 +291,9 @@ value in the instance `x`. It calls `FieldRelation.readShape shape x R.columns R
 call that `FieldRelation.readFields` makes, and reads cell `c` at row `(c - R.advice) % R.rows`
 of column `(c - R.advice) / R.rows`, zero past the declared prefix of the column
 (`publicCells_of_readShape`). If `readShape` rejects the instance it is zero everywhere;
-`FieldRelation.check` rejects such an instance. No theorem uses `publicCells` yet.
+`FieldRelation.check` rejects such an instance. On a rejected instance `Holds` with these
+public cells would be the relation of the all-zero instance, so a statement with `publicCells`
+has to come with `readShape = .ok cols`, or with `Spec.Satisfies` on the same shape and `x`.
 
 ### The runs on captures
 
@@ -310,8 +313,10 @@ capture per circuit of the recorder of §2, case `synthetic-01`, tape 1, on 2027
 
 Two KS runs with one grid bit flipped were rejected by both: bit 5, in slot 0, by the
 specification and by `evalField`; bit 357,000, in the binary region, by the specification and
-by `evalBinary`. `scripts/check_hinoki_traces.py` calls the mode on the pinned run of each
-circuit.
+by `evalBinary`. All the runs above were made by hand, on `prove` captures.
+`scripts/check_hinoki_traces.py` has a call of the mode on the pinned run of each circuit (a
+`bundle` capture), which it skips with `--fresh`; no run of the script is reported here. The
+mode does not compare the run's key digest with the key; `hinoki-check bundle` does.
 
 So on these two runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
 returns, up to the correctness of the compiled evaluation. This is evidence for the
@@ -323,12 +328,19 @@ What is left of `hrel` and `hcirc` is one implication, from the executable satis
 specification to the statement about the record:
 
 ```lean
-theorem holds_of_satisfies (hR : parse s e = .ok R)
-    (hwf : R.WF (profile c) (expectedDimensions c))
+theorem holds_of_satisfies (hR : parse s e = .ok R) (hplain : R.plain = true)
     (h : Spec.Satisfies c s e x inputs grid values) :
     RelationModel.Holds R (fun a => (R.publicCells (profile c).shapeBytes x a : Fp))
       (gridBits grid)
+
+theorem binaryHolds_of_satisfies (hR : parse s e = .ok R)
+    (h : Spec.Satisfies c s e x inputs grid values) : BinaryHolds R (gridBits grid)
 ```
+
+`hplain` is needed: the specification checks the equations with the bit products and the
+selections, `Holds` leaves them out, and `Relation.WF` does not imply `plain`, so without it
+the first statement is false in general. The second, with no condition on the optional
+section, is the statement for JS2.
 
 By `eval_iff` it is the same as `R.eval (R.publicCells …) grid = true`. The theorem splits in
 two. The slot values need no further work: `holds_iff` (LIBRARY) states `Holds` on the integers

@@ -699,16 +699,20 @@ assert_axioms
 -- `Relation.eval R pub grid` evaluates the equations, the gates and the bindings of a record
 -- on a packed grid with public cells `pub`. `eval_iff` proves that it returns `true` exactly
 -- when `RelationModel.Holds` holds on the bits of the grid, for every record, so the evaluator
--- is not trusted for what `Holds` means. `hinoki-check holds` runs it, compiled, on the grid
--- and the instance of a captured run, next to the satisfaction check of the specification; a
--- run is an evaluation on one capture and is proved in the kernel for none.
+-- is not trusted for what `Holds` means. `hinoki-check holds` never calls `eval` itself: on
+-- the grid and the instance of a captured run it runs, compiled, `evalBinary`, and `evalField`
+-- only when the record is `plain`, next to the satisfaction check of the specification. So at
+-- join-split the field half is not evaluated and a run says nothing about `Holds`. A run is
+-- an evaluation on one capture and is proved in the kernel for none.
 -- The evaluator is related to `Spec.Satisfies` only by the theorems of the next block (the
 -- field half, and the binary half as a hypothesis). For a record with bit products or
 -- selections, `evalField` and `PallasHolds` leave those terms out, so only `evalBinary_iff`
 -- says something about the key there. `Relation.publicCells` is a statement-level definition:
 -- the public cells of an instance, read by `FieldRelation.readShape` and indexed as
--- `FieldRelation.readFields` indexes them (`publicCells_of_readShape`). The checker passes it
--- to the evaluator; no theorem uses it yet.
+-- `FieldRelation.readFields` indexes them (`publicCells_of_readShape`). On an instance whose
+-- shape `readShape` rejects it is zero everywhere, so a statement with `publicCells` needs
+-- `readShape = .ok cols` or `Spec.Satisfies` on the same shape and instance. The checker
+-- passes it to the evaluator.
 assert_computable PQZcash.Hinoki.Spec.Relation.gridBit
 assert_computable PQZcash.Hinoki.Spec.Relation.publicCells
 assert_computable PQZcash.Hinoki.Spec.Relation.evalField
