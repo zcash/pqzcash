@@ -11,8 +11,8 @@ public import PQZcash.Hinoki.ZK.Mask
 `Triple.lean` proves that a masked product with its own sacrificed triple can be simulated. This
 file is groundwork for a variant that checks `n` masked products with one opening, as
 `zakura-core/common` pull request 1474 proposes (read at `3d36b750e`;
-`notes/what-if.md` has the study). No step list of the library has such a step, and no theorem
-about a key or a profile uses this file.
+`notes/what-if.md` has the study). `InterpolatedSteps.lean` has the step list of the variant. No
+theorem about a key or a profile uses this file.
 
 ## The variant
 
@@ -34,6 +34,10 @@ at `ρ`.
   first `n` pairs are.
 * `valueAt_node`: at the node of a product the evaluation is the factor of that product, which
   with the masked operand gives the operand. This is what the condition on `ρ` excludes.
+* `announce_eq`: the message `Mask.announce` of a pad scaled by the weight of the last node, over
+  the clear values `clear`, is the pair of evaluations `(A ρ, B ρ)` with the pad as the last
+  pair of factors. The two theorems below are stated with `Mask.announce`, and this identity
+  is what makes them statements about the evaluations.
 * `evaluations_hvzk_capstone`: the view of the two evaluations has the law of `Mask.simLaw`, for
   every private state, at every public state whose point is outside the first `n` nodes. It is
   `Mask.mask_hvzk_capstone` for the pad `(a n, b n)` scaled by the weight of the last node.
@@ -51,8 +55,9 @@ at `ρ`.
   messages have read. That the last pair is drawn inside the stage stands for a pad that the
   prover committed to earlier and that no other message reads, as in `Mask.lean`.
 * No step of `Schedule.Kind` has this shape: `Kind.mask` fixes the identity for the homomorphism
-  of the pad. A step list with this step needs a new kind, and a replay and a prover model for
-  the new checks.
+  of the pad. `InterpolatedSteps.lean` has a step list of the variant without a new kind: its
+  step records the pair divided by the weight (`announce_eq_smul_normal`,
+  `InterpolatedChecks.lean`). A replay and a prover model for the new checks are not defined.
 * That the nodes and the rejected points of the Rust are those of the hypotheses is a reading of
   the source.
 -/
@@ -214,7 +219,8 @@ variable [Fintype K]
 /-- **Perfect HVZK of the two evaluations.** At a public state whose nodes are distinct and whose
 point is outside the first `n` of them, the view of the two evaluations has the law of the
 simulated message, for every private state, every factors of the `n` products and every verifier
-kernel. The simulator draws the pair uniformly. -/
+kernel. The simulator draws the pair uniformly. By `announce_eq` the real message is the pair
+of evaluations at the point, with the pad as the last pair of factors. -/
 theorem evaluations_hvzk_capstone (chal : P → K × K → PMF (Result E R))
     (nodes : P → Fin (n + 1) → K) (point : P → K) (a b : σ → Fin n → K) (p : P) (s : σ)
     (hx : Function.Injective (nodes p)) (hρ : ∀ j : Fin n, point p ≠ nodes p j.castSucc) :

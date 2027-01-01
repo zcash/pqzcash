@@ -59,6 +59,8 @@ public import PQZcash.Hinoki.ZK.GoodProbLevelRecovery
 public import PQZcash.Hinoki.ZK.JointView
 public import PQZcash.Hinoki.ZK.Mask
 public import PQZcash.Hinoki.ZK.InterpolatedProducts
+public import PQZcash.Hinoki.ZK.InterpolatedChecks
+public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
 public import PQZcash.Hinoki.ZK.NovelRows
 public import PQZcash.Hinoki.ZK.Prefix
@@ -2468,6 +2470,50 @@ assert_axioms PQZcash.Hinoki.ZK.Interpolated.stage_hvzk
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.low_injective
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.products_low
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.valueAt_products
+assert_computable PQZcash.Hinoki.ZK.Interpolated.scale
+assert_computable PQZcash.Hinoki.ZK.Interpolated.low
+
+-- The verifier's forms of the variant and the prover's side of them
+-- (`InterpolatedChecks.lean`): the check of one product with its words at any indices, the
+-- three forms after the point, the rule that stops at a node, and the clear value `normal`
+-- whose masked message times the weight is the evaluation. The forms vanish on the words of
+-- an honest prover (`eval_productCheck`, `eval_evalChecks`), so batching them keeps the claim
+-- (`eval_finishAffine_evalChecks`). NOT SHOWN HERE: a replay that records these forms, a
+-- prover model whose committed words are the factors and the product values, soundness.
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.productChecks_head
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_productCheck
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_productValue
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_evalForm
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_evalChecks
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_finishAffine_evalChecks
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.pointRule_eq_none_iff
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_last_ne_zero_of_pointRule
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.weight_mul_normal_add
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.announce_eq_smul_normal
+assert_computable PQZcash.Hinoki.ZK.Interpolated.productCheck
+assert_computable PQZcash.Hinoki.ZK.Interpolated.pointRule
+
+-- The step list of the variant (`InterpolatedSteps.lean`), beside `Recovery.schedule`: no
+-- kind of step is added and no definition of the Recovery list is changed. `simulated` and
+-- `opening_successOnly_checked_hvzk_capstone` are `Schedule.simulated` and the `StepList`
+-- theorem of the opening at this list. ASSUMED there: `Obligations` (the deterministic facts
+-- of an honest prover, which include the final claim), `hunit`, `hall`, `hfit`; `Degenerate`
+-- shows that they hold together for a model that sends zeros. NOT SHOWN HERE: the
+-- obligations for a model of a prover of the variant; any game in the random-oracle model,
+-- bound, profile or opening of a key for this list; that the list is the order of the Rust.
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.sent_point
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.sent_evaluations
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_base
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_gkrFinish_of_not
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.pointWords_add
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Obligations.honest
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.simulated
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.opening_successOnly_checked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.header_possible
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.obligations
+assert_axioms PQZcash.Hinoki.ZK.Interpolated.Degenerate.query_unit
+assert_computable PQZcash.Hinoki.ZK.Interpolated.kind
+assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
 
 -- Bounded integers masked by XOR (`Xor.lean`).
 assert_axioms PQZcash.Hinoki.ZK.Xor.stage_hvzk

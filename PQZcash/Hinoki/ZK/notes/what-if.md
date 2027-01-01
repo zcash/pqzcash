@@ -109,7 +109,7 @@ at level 1 the last round of level 1 is the tightest there.
 | `deep₀`, `deep₁` | generic theorems, positions bounds, pad counts | `laterCount`, coin counts, squeezes, work bits, block budgets | layer 2 when a room fails |
 | 16 lanes at level 1 | the generic theorems listed in [`sixteen-lanes.md`](sixteen-lanes.md#3-what-was-already-generic-in-the-number-of-lanes): hiding given the check, `LeafRoom` and its bounds, coverage without block pads, the generic bound in the random-oracle model | `FamilyL` and `CheckRoomL` in place of `Family` and `CheckRoom`, which fix `lanes₁ = 3`. The second tier counts 120 pairs of positions in a block, not 28. The layout has blocks of 256 words (`KeyOpening.fit_of_occupied_block`), the opening has 20 searches in place of 18, and the policy record is `policyLanes 4` with the widths `traceWorkWidthsLanes 4` | exact coverage with block-pad blocks. At the two payments, every per-key game and the profile, and a replay and a prover model with their layer of temporary products. KSV has the games, the profile and the release theorem (`KeySwitchValidity/`): nothing became open there that is not open at JS2 |
 | Layers of temporary products before the opening | the masking argument and the opening layer: `StepList.opening_successOnly_checked_hvzk_capstone` (`StepListKeyOpening.lean`) takes any step list, and `Temporary.schedule` (`TemporaryProducts.lean`) is the list with `k` layers | the committed words, 51 more for a layer of 22 rounds, and through them `F` and the schedule; the coordinates of the batch challenge, `4 (k + 1)` | `Schedule.Honest` for the new list: the final claim through the layers needs a replay and a prover model with layers. Every file written for the Recovery list: the claim chain, the hash layer, the games |
-| Products checked together at one point of an interpolation, in place of one sacrifice each ([common#1474](https://github.com/zakura-core/common/pull/1474)) | the opening layer: hiding given the check and the bound on the check are stated for any committed words and any weights of the claim, and the conditions read the geometry only. The masking lemma of the new message, `Interpolated.stage_hvzk` (`InterpolatedProducts.lean`) | the committed words, 27 to 31 fewer, and with them `F` at KSO, 1003 to 1002; the samples, 56 to 80 fewer; the searches and their bits; the stop term; the Pallas pad words, 143 to 144 | a kind of step for the two evaluations, and with it `Schedule.Honest` for the new list. Every file written for the Recovery list: the replay, the claim chain, the Pallas rows, the sites, the games, the profiles ([section below](#products-checked-together-at-one-point-of-an-interpolation)) |
+| Products checked together at one point of an interpolation, in place of one sacrifice each ([common#1474](https://github.com/zakura-core/common/pull/1474)) | the opening layer: hiding given the check and the bound on the check are stated for any committed words and any weights of the claim, and the conditions read the geometry only. The masking lemma of the new message, `Interpolated.stage_hvzk` (`InterpolatedProducts.lean`), and hiding given the check for the step list of the variant under its obligations, `Interpolated.opening_successOnly_checked_hvzk_capstone` (`InterpolatedSteps.lean`) | the committed words, 27 to 31 fewer, and with them `F` at KSO, 1003 to 1002; the samples, 56 to 80 fewer; the searches and their bits; the stop term; the Pallas pad words, 143 → 144 and 153 → 154 | `Obligations` for a model of a prover of the variant: the step list exists (`InterpolatedSteps.lean`), with no new kind of step, and its theorems assume them. Every file written for the Recovery list: the replay, the claim chain, the Pallas rows, the sites, the games, the profiles ([section below](#products-checked-together-at-one-point-of-an-interpolation)) |
 | Query work | as for `q₀`, `q₁` | the policy decides which counts move | the same |
 | Salts on the first tree too | layers 1 and 2 | the hashing term | a bound at the production keys: `keyRealGame` is defined for them, but the theorem for two salted trees is at `2 ^ 15` words only (`RecoveryFinal.lean`) |
 | No salts on the second tree | layers 1 and 2. Without block-pad blocks (KS), layer 1 also with the whole folded message, or the columns of the second tree at all positions, in the view (`FoldedHiding.lean`), and the bound on a closed first-tree column given that view (`FoldedLeaf.lean`) | none yet | the whole of layer 3: no game hashes the second tree without salts. With block-pad blocks a new leaf argument is needed as well ([`second-tree-salt.md`](second-tree-salt.md)) |
@@ -221,7 +221,7 @@ study was made at the five keys of `KeyOpening.lean`; only the row that names KS
 | Lane pads on every occupied block at the same three keys | With the present 7 home blocks there is no such placement. With 16, 26 and 31 home blocks (5,376, 7,936 and 9,216 pad words, `F` = 258, 413 and 487) `ExactCoverageRare` holds for every pattern of positions with `η = level₀Bound`, at the production queries, DEEP counts and tree sizes. At the payment 2×2 the 258 blocks are 66,048 words, more than its 2¹⁶ packed words | PROVED in the library at the payment 2×2, as a what-if member that is not the placement of any key (`whatIfPayment2_exactCoverageRare`, `Check/LanePadsFamily.lean`), and in a scratch file at the other two; that the domain is exceeded COMPUTED; the schedule at the new `F` not evaluated |
 | Does the rank bound on the closed first-tree columns need a guard? | No. `leaf_rank_novel_capstone`, a lower bound on the rank of a closed column of level 0 modulo the view, holds for all coins. It is a rank bound, not a hiding statement | PROVED, in the library |
 | Drop the second-tree salt | KS: for every pattern of opened positions, the sent values together with the whole folded message, and so every leaf input of the second tree, have a law that does not depend on the witness, outside an event of the field coins of probability at most 57 / 2¹²⁸ + 30 · 6,784 / 2¹²⁸ (`Release.keySwitch_foldedCoverageRare`, `Check/FoldedCover.lean`). The general-position condition follows from the predicate of level 0 that coverage already used (`LayoutS.level0ForcedRel_of_h`, `GoodS.lean`). In the interactive model, what the retrying prover of `keySwitch_successOnly_checked_hvzk_capstone` publishes, with the columns of the second tree at all positions in the clear, has the law of a simulator without witness (`Recovery.keySwitch_bare_successOnly_checked_hvzk_capstone`, `FoldedKeySwitch.lean`; the variant without `checked` is for a prover that retries on the test of level 0 only), and a closed column of the first tree keeps the guess bound \|F128\|^-(8 − j) given that view (`keySwitch_leaf_bare_guess_prob_le`, `FoldedLeaf.lean`). These hold for every placement with no block-pad block. **No game in the random-oracle model hashes the second tree without salts**: the coins of these theorems are drawn, not hashed, and layer 3 is open for such a game. In the hashed protocol the second root must be hard to find before it is sent, which is an open statement, so these theorems do not yet justify removing the salt; the remaining steps and that statement are in [`second-tree-salt.md`](second-tree-salt.md) §8.1. Block-pad keys (JS2 and the other three Recovery keys; KSO and KSV also have block-pad blocks and were not studied): every closed leaf measured keeps `t₁ = 7` field elements of entropy, except on a structural family of positions of probability 2⁻⁷²·⁸ at JS2. That nothing else lowers a leaf rests on a conjecture about two curves, with no proof | KS: coverage, hiding in the interactive model and the first-tree bound PROVED, in the library; the game in the random-oracle model not written; MEASURED in 214 openings. Block-pad keys MEASURED at JS2 only, the family's probability COMPUTED from a measured law |
-| Check all masked products of a reduction at one point of an interpolation, as [common#1474](https://github.com/zakura-core/common/pull/1474) does for the product trees and for the Pallas products | Not covered by a theorem about a step list: no kind of step has the shape of the new message. No leak was found. The two evaluations are uniform whatever the masks of the products are, at every point that the Rust does not reject, and their view is that of an ordinary masked message; the honest committed products pass the new check at every point. The opening layer is not touched: the policy record is the same at six openings, and at KSO one occupied block goes and every condition holds. The prefix with the new steps, the hashed games and the profiles are not stated ([section below](#products-checked-together-at-one-point-of-an-interpolation)) | the masking lemma and the identity of the check PROVED, in the library (`InterpolatedProducts.lean`); the step READ at common `3d36b750e`; the policy records EVAL; the conditions at KSO PROVED in a scratch file at `56d1a472`; the data words and samples EVAL on a modified count, the other counts COMPUTED; that the prefix is simulated INFERRED; nothing was run |
+| Check all masked products of a reduction at one point of an interpolation, as [common#1474](https://github.com/zakura-core/common/pull/1474) does for the product trees and for the Pallas products | Covered at the interactive layer and the opening layer, under the obligations of an honest prover, which are proved for no model of a prover of the variant: the step list is `Interpolated.schedule`, simulated by `Interpolated.simulated`, with hiding given the check by `Interpolated.opening_successOnly_checked_hvzk_capstone`. No kind of step is added: the record of the two evaluations is the pair divided by a public weight. No leak was found. The two evaluations are uniform whatever the masks of the products are, at every point that the Rust does not reject, and their view is that of an ordinary masked message; the honest committed products pass the new check at every point. The opening layer is not touched: the policy record is the same at six openings, and at KSO one occupied block goes and every condition holds. The designed prover, the hashed games and the profiles are not stated for the list ([section below](#products-checked-together-at-one-point-of-an-interpolation)) | the masking lemma, the identities of the checks and the two theorems of the list PROVED, in the library (`InterpolatedProducts.lean`, `InterpolatedChecks.lean`, `InterpolatedSteps.lean`); the step READ at common `3d36b750e`; the policy records EVAL; the conditions at KSO PROVED in a scratch file at `56d1a472`; the data words and samples EVAL on a modified count, the other counts COMPUTED; that a prover of the variant meets the obligations INFERRED; nothing was run |
 
 What binds: KS is the tight key in both room conditions. It leaves 2 blocks at level 1 (51 of 53)
 and 12 coefficients at level 0 (68 of 80). The tightest key with `CheckRoom` is KSO, with 73 of 88
@@ -284,7 +284,9 @@ Studied 2027-01-02. The Rust is [common#1474](https://github.com/zakura-core/com
 `3d36b750e`, read and not run; source paths are relative to `crates/hinoki/src`. The marks are
 those of [the section above](#changes-already-studied), with READ at that revision. The scratch
 file elaborates at `56d1a472` and is not in the library. The numbers of committed words are the
-measured ones of the seven profiles, so they speak for the keys at common `a71b2fe4`.
+measured ones of the seven profiles, so they speak for the keys at common `a71b2fe4` (`main`,
+five commits after the base `82058d492` of the pull request; the sources of the pull request
+merge into it without conflict). The numbers are for the change applied to that revision.
 
 ### What changes
 
@@ -300,7 +302,9 @@ products of one reduction share one check [READ]:
   The prover draws all words and overwrites these (`Layout::prepare`,
   `pcs/gkr/transcript_masks.rs:198-214`, `proof/reductions/masked_pallas.rs:165-183`).
 * After the last product the verifier's point `ρ` is sampled, and the proof stops if `ρ` is one
-  of the nodes `0 … 2M`. Then the prover sends `u = A(ρ)` and `v = B(ρ)`. Nothing else is sent.
+  of the nodes `0 … 2M`. The binary field has a test for it (`transcript_masks.rs:372-374`).
+  On the Pallas side it is a side effect: the weights are not defined at a node
+  (`masked_pallas.rs:428-429`). Then the prover sends `u = A(ρ)` and `v = B(ρ)`. Nothing else is sent.
 * The verifier records three forms that are linear in the committed words: `u` and `v` against
   the masks with the weights of the nodes at `ρ`, and `u v` against the `c_j` with the weights
   of the `2M + 1` nodes (`transcript_masks.rs:388-395`, `masked_pallas.rs:447-470`). They join
@@ -315,8 +319,9 @@ Where it applies at the seven openings [READ, with the profiles of `KeyProfiles.
 | Pallas product, SaplingRecovery, KS | 1 | its own sacrifice | the same |
 | Binary gates | 1 | its own sacrifice | the same |
 
-With temporary products the binary gates and their layers are one reduction, so the two
-payments have `M = 2` there.
+With temporary products the binary gates and their layers are one reduction
+(`binary_sumcheck.rs:105-106`, `:244-251`, `:330-331`), so the two payments have `M = 2` there.
+At the seven openings this reduction never checks at a point.
 
 For `M` products:
 
@@ -351,21 +356,32 @@ scalar:
 
 The `c_j` with `j > M` are functions of all the masks and are never sent. They are committed
 data words, as `c` and `c'` were, and reach the view through the final claim and the opening
-only. `(a_M, b_M)` is read by `u`, `v` and the `c_j` and by nothing else [READ].
+only. Within the reductions `(a_M, b_M)` is read by `u`, `v` and the `c_j` and by nothing else
+[READ]. Like every pad it is a committed word, so it also enters the final claim and the
+opening. A stop at a node depends on public values of the transcript only, and the crate does
+not retry.
 
 ### Which conditions it touches
 
 * **Layer 1.** `StepList.opening_successOnly_checked_hvzk_capstone` is for any list of steps of
   `Schedule.Kind`, any committed words and any query. The new message is not a step of
-  `Schedule.Kind`: `Kind.mask` fixes the identity where the new message has the weight, and
-  `ProverModel.data` cannot read `ρ` to take the scaled pad as the committed word. So the
-  theorem does not apply to the new list. With a kind for it, the hypotheses are those of the
-  list with temporary products: `Schedule.Honest` for the new list, and the unit word of the
-  query, which trace packing gives and the change does not touch.
+  `Schedule.Kind` as the Rust sends it: `Kind.mask` fixes the identity where the new message
+  has the weight, and `ProverModel.data` cannot read `ρ` to take the scaled pad as the
+  committed word. `InterpolatedSteps.lean` has the list without a new kind: the point is a
+  `coins` step whose rule stops at a node, and the record of the two evaluations is the pair
+  divided by the weight, a public nonzero scalar past the point, so that it is an ordinary
+  `mask` step with the last pair of factors as its pad (`Interpolated.sent_evaluations`,
+  `announce_eq_smul_normal`). The theorem at this list is
+  `Interpolated.opening_successOnly_checked_hvzk_capstone` [PROVED, in the library]. Its
+  hypotheses are those of the list with temporary products: the obligations of an honest
+  prover on the new list, which are proved for no model of a prover of the variant, and the
+  unit word of the query, which trace packing gives and the change does not touch.
 * **Layer 2.** `CheckFailsRare` is a bound for every weight functional, and `CheckRoom`,
   `CheckRoomL`, `CheckRoomHalf`, `LeafRoom` and `Family` read the geometry. The policy record
   but for the data words is the same at JS2, OrchardRecovery, SaplingRecovery, JS5, KS and KSV
-  [EVAL]. At KSO the 125,172 words occupy 978 blocks in place of 979: `F = 1002`, 914
+  [EVAL]. At KSO the 125,172 words occupy 978 blocks in place of 979, so `F`, the number of
+  occupied blocks of 128 words, is 1002 for 1003. The margin is 12 words: the count is 12
+  below the boundary 125,184, and a relation 13 words larger keeps `F = 1003`. At `F = 1002`: 914
   block-pad blocks, 2,818 live pads, 1,850 views, the same queries, DEEP counts and search
   widths [EVAL]; the placement `(10, 14, 88)` exists (1,426 copied pads for 1,680 slots) and
   both rooms hold as before, 51 of 80 and 73 of 88 [PROVED in a scratch file]. The hypothesis
@@ -406,10 +422,11 @@ replacement is a reading]. The searches are [COMPUTED] from `labelSites` and `wo
 
 ### What a full treatment needs
 
-1. A constructor of `Schedule.Kind` for a masked message whose pad is scaled by a public
-   scalar of the log, with a stop when the scalar is zero, and its cases in `Schedule.lean`.
-   `Interpolated.stage_hvzk` is the case of `real_hvzk`. 17 files name the kind `triple`.
-2. The step list: the children of a layer and the operands of a product as `mask` steps (the
+1. Done without a new kind (`InterpolatedSteps.lean`): the step list for every profile, its
+   simulation and hiding given the check, under the obligations of an honest prover. A
+   constructor of `Schedule.Kind` for a pad scaled by a scalar of the log would put the pair
+   itself into the record. It needs a case in about 55 match arms of 11 files and buys no law.
+2. For a prover: the children of a layer and the operands of a product as `mask` steps (the
    Pallas operands of a key with a product sumcheck already are), the point as `coins`, the
    two evaluations, and `M + 3` coordinates at `gkrFinish`. Then the replay with the three new
    forms, the claim chain (`Interpolated.valueAt_products` is its identity), the layout of the
@@ -423,5 +440,4 @@ This is the size of the change that gave the keys with one product their branch
 ([`key-profiles.md`](key-profiles.md), section 5), on both reductions.
 
 Not examined: soundness of the new check; the Rust was not built or run, so no count above is
-measured at the new revision; the two payments; whether the relations of the keys moved between
-`a71b2fe4` and the base of the pull request.
+measured with the change applied; the two payments.
