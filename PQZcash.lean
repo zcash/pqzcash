@@ -135,6 +135,7 @@ public import PQZcash.Hinoki.ZK.RelationBinary
 public import PQZcash.Hinoki.ZK.RelationFacts
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.ReadPair
+public import PQZcash.Hinoki.ZK.ReadName
 public import PQZcash.Hinoki.ZK.RelationSatisfiesField
 public import PQZcash.Hinoki.ZK.RelationSatisfiesGates
 public import PQZcash.Hinoki.ZK.RelationSatisfiesGrid

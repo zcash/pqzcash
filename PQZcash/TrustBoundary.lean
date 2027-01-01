@@ -15,6 +15,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
+public import PQZcash.Hinoki.ZK.ReadName
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
@@ -993,6 +994,36 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_iff_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holdsExtra_of_satisfies
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2RelationFacts_of_holdsExtra
+-- A reader does not depend on the name of its section (`ZK/ReadName.lean`). A cursor of the
+-- readers of the specification carries the name of its section, which only the error
+-- messages use. `Named x` says that a successful run of `x` is a successful run, with the
+-- same value and the same end, under any other name; it is proved for the primitive readers,
+-- for `bind`, `if` and the loops, and so for the storing readers `Relation.readFields` and
+-- `Relation.readOptional`. `exact_named` moves a whole-section read to another name. The
+-- prover of the specification reads the field section under `"Pallas gate tables"` and the
+-- optional section under `"Pallas lookup tables"`, `Spec.parse` under `"fields"` and
+-- `"optional"`; this is what lets one compare them from one cursor. Nothing here is about
+-- the values read.
+assert_computable PQZcash.Hinoki.ZK.ReadPair.rename
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.pure
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.bind
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.failRead
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.ite
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.available
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.readN_ok
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.readN
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.field
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.takeLabel_ok
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.takeLabel
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.label
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.forIn_list
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.Named.forIn_range
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readTerms
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readFields
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readSide
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.named_readOptional
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_named
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,
