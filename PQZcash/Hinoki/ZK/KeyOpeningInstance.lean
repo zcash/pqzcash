@@ -209,19 +209,13 @@ theorem joinSplit2_sim_attempt_fail_tier2_prob_le
     joinSplit2_queries₁_le Why (joinSplit2Layout p P.witnessWords hblocks) joinSplit2Piv ser serO T
     128 joinSplit2Bits stmt head hdr hdrO₁ hdrO₂ frame x joinSplit2_openSized hT hcbits (fun i =>
     (joinSplit2Bits_le i).trans (by norm_num)) hatt
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.joinSplit2.lanes₀ = 4 := rfl
-        have h3 : Geometry.joinSplit2.lanes₁ = 3 := rfl
-        omega)
   refine (hsim.trans ?_).trans joinSplit2_tier2_round_le
   rw [add_assoc]
-  refine add_le_add le_rfl ((add_le_add (joinSplit2AttemptRest_le hsp hsf) hsearch).trans_eq ?_)
-  rw [← ENNReal.add_div]
-  norm_num
+  refine add_le_add le_rfl (attempt_tail_le (joinSplit2AttemptRest_le hsp hsf)
+    (hcb.trans (by norm_num)) (by
+      have h4 : Geometry.joinSplit2.lanes₀ = 4 := rfl
+      have h3 : Geometry.joinSplit2.lanes₁ = 3 := rfl
+      omega))
 
 /-- **The simulator at IronwoodJoinSplit with two inputs returns a view for some randomness**, under
 the hypotheses of `joinSplit2_sim_attempt_fail_tier2_prob_le`: an attempt fails with probability at
@@ -300,22 +294,13 @@ theorem orchardRecovery_sim_attempt_fail_tier2_prob_le
       orchardRecoveryPiv ser serO T
     128 recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame x orchardRecovery_openSized hT hcbits
     (fun i => (recovery16Bits_le i).trans (by norm_num)) hatt
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.orchardRecovery.lanes₀ + 2 * Geometry.orchardRecovery.lanes₁ + 4 + nc : ℕ) :
-        ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.orchardRecovery.lanes₀ + 2 * Geometry.orchardRecovery.lanes₁ + 4 + nc ≤ 2 ^
-        10 by
-        have h4 : Geometry.orchardRecovery.lanes₀ = 4 := rfl
-        have h3 : Geometry.orchardRecovery.lanes₁ = 3 := rfl
-        omega)
   refine (hsim.trans ?_).trans orchardRecovery_tier2_round_le
   rw [add_assoc]
-  refine add_le_add le_rfl ((add_le_add (orchardRecoveryAttemptRest_le hsp hsf) hsearch).trans_eq
-    ?_)
-  rw [← ENNReal.add_div]
-  norm_num
+  refine add_le_add le_rfl (attempt_tail_le (orchardRecoveryAttemptRest_le hsp hsf)
+    (hcb.trans (by norm_num)) (by
+      have h4 : Geometry.orchardRecovery.lanes₀ = 4 := rfl
+      have h3 : Geometry.orchardRecovery.lanes₁ = 3 := rfl
+      omega))
 
 /-- **The simulator at OrchardRecovery returns a view for some randomness**, under the hypotheses of
 `orchardRecovery_sim_attempt_fail_tier2_prob_le`: an attempt fails with probability at most
@@ -395,22 +380,13 @@ theorem saplingRecovery_sim_attempt_fail_tier2_prob_le
       saplingRecoveryPiv ser serO T
     128 recovery16Bits stmt head hdr hdrO₁ hdrO₂ frame x saplingRecovery_openSized hT hcbits
     (fun i => (recovery16Bits_le i).trans (by norm_num)) hatt
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4 + nc : ℕ) :
-        ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4 + nc ≤ 2 ^
-        10 by
-        have h4 : Geometry.saplingRecovery.lanes₀ = 4 := rfl
-        have h3 : Geometry.saplingRecovery.lanes₁ = 3 := rfl
-        omega)
   refine (hsim.trans ?_).trans saplingRecovery_tier2_round_le
   rw [add_assoc]
-  refine add_le_add le_rfl ((add_le_add (saplingRecoveryAttemptRest_le hsp hsf) hsearch).trans_eq
-    ?_)
-  rw [← ENNReal.add_div]
-  norm_num
+  refine add_le_add le_rfl (attempt_tail_le (saplingRecoveryAttemptRest_le hsp hsf)
+    (hcb.trans (by norm_num)) (by
+      have h4 : Geometry.saplingRecovery.lanes₀ = 4 := rfl
+      have h3 : Geometry.saplingRecovery.lanes₁ = 3 := rfl
+      omega))
 
 /-- **The simulator at SaplingRecovery returns a view for some randomness**, under the hypotheses of
 `saplingRecovery_sim_attempt_fail_tier2_prob_le`: an attempt fails with probability at most
@@ -487,19 +463,13 @@ theorem joinSplit5_sim_attempt_fail_tier2_prob_le
     joinSplit5_queries₁_le Why (joinSplit5Layout p P.witnessWords hblocks) joinSplit5Piv ser serO T
     128 recovery17Bits stmt head hdr hdrO₁ hdrO₂ frame x joinSplit5_openSized hT hcbits (fun i =>
     (recovery17Bits_le i).trans (by norm_num)) hatt
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.joinSplit5.lanes₀ + 2 * Geometry.joinSplit5.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.joinSplit5.lanes₀ + 2 * Geometry.joinSplit5.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.joinSplit5.lanes₀ = 4 := rfl
-        have h3 : Geometry.joinSplit5.lanes₁ = 3 := rfl
-        omega)
   refine (hsim.trans ?_).trans joinSplit5_tier2_round_le
   rw [add_assoc]
-  refine add_le_add le_rfl ((add_le_add (joinSplit5AttemptRest_le hsp hsf) hsearch).trans_eq ?_)
-  rw [← ENNReal.add_div]
-  norm_num
+  refine add_le_add le_rfl (attempt_tail_le (joinSplit5AttemptRest_le hsp hsf)
+    (hcb.trans (by norm_num)) (by
+      have h4 : Geometry.joinSplit5.lanes₀ = 4 := rfl
+      have h3 : Geometry.joinSplit5.lanes₁ = 3 := rfl
+      omega))
 
 /-- **The simulator at IronwoodJoinSplit with five inputs returns a view for some randomness**,
 under the hypotheses of `joinSplit5_sim_attempt_fail_tier2_prob_le`: an attempt fails with

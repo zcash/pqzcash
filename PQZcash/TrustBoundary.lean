@@ -5420,6 +5420,7 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.attempt_terms_comm
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_sim_attempt_fail_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_exhaustion_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.search_terms_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.attempt_tail_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.div_ten_pow_round_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.attemptRest_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_pairCount
@@ -6533,6 +6534,7 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keyUncap_rom_successOnly_finite_securit
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keyUncap_sim_attempt_fail_prob_le
 -- KeyProfilesUncapped.lean
 assert_axioms PQZcash.Hinoki.ZK.Recovery.wide_search_term_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.attempt_wide_tail_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_uncapBlocks_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_uncapBlocks_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecoveryUncappedRealGame

@@ -55,7 +55,8 @@ no hypothesis on the positions or conditional. With `c ≤ 2 ^ 10` attempts the 
 proof with probability at most `b ^ c + ε` for the `b` of the last two columns. Here `rest` is
 `joinSplit2AttemptRest p` and its siblings, at most `10 ^ -30` (`joinSplit2AttemptRest_le`), and
 `ε = 1 / 2 ^ 149`; the `+ 1` from the first columns to the last bounds `rest` and the searches at
-their caps (`joinSplit2_tier2_round_le`, `joinSplit2_indep_round_le`). Conditional means under
+their caps (`attempt_tail_le`, which every key uses, then `joinSplit2_tier2_round_le`,
+`joinSplit2_indep_round_le`). Conditional means under
 `CoinFreeIndepPruned` at that key.
 
 The theorems are `joinSplit2_attempt_fail_tier2_prob_le`, `joinSplit2_attempt_fail_indep_prob_le`,
@@ -416,6 +417,18 @@ theorem search_terms_le {a b : ℕ} (ha : a ≤ 2 ^ 10) (hb : b ≤ 2 ^ 10) :
     ENNReal.toReal_ofNat]
   norm_num
 
+/-- **The terms of one attempt beside the positions add at most `2 / 10 ^ 30`**: a rest `r` of at
+most `1 / 10 ^ 30`, which at each key is its `…AttemptRest p` (`…AttemptRest_le`), and the
+searches at their caps (`search_terms_le`). The bounds on one attempt of the simulator and on
+exhaustion at every key end with this step. It is arithmetic, with no probability in it. -/
+theorem attempt_tail_le {r : ℝ≥0∞} {a b : ℕ} (hr : r ≤ 1 / 10 ^ 30) (ha : a ≤ 2 ^ 10)
+    (hb : b ≤ 2 ^ 10) :
+    r + ((a : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ + (b : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 128)⁻¹) ≤
+      2 / 10 ^ 30 := by
+  refine (add_le_add hr (search_terms_le ha hb)).trans_eq ?_
+  rw [← ENNReal.add_div]
+  norm_num
+
 /-- **Rounding up.** `a / 10 ^ k + 2 / 10 ^ 30 ≤ b / 10 ^ k` for naturals `a < b` and `k ≤ 29`:
 `2 / 10 ^ 30` is at most one unit `1 / 10 ^ k`. The lemmas `…_tier2_round_le` and
 `…_indep_round_le` of the keys are this one at their numbers. -/
@@ -660,17 +673,10 @@ theorem joinSplit2_rom_exhaustion_prob_le_of_chk
     (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   rw [add_assoc]
   refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.joinSplit2.lanes₀ + 2 * Geometry.joinSplit2.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.joinSplit2.lanes₀ = 4 := rfl
-        have h3 : Geometry.joinSplit2.lanes₁ = 3 := rfl
-        omega)
-  refine (add_le_add (joinSplit2AttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+  exact attempt_tail_le (joinSplit2AttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
+    have h4 : Geometry.joinSplit2.lanes₀ = 4 := rfl
+    have h3 : Geometry.joinSplit2.lanes₁ = 3 := rfl
+    omega)
 
 /-- **Completeness of the retry policy of the hashed prover at IronwoodJoinSplit with two inputs,
 from a bound on one attempt.** If one attempt without searches fails with probability at most
@@ -1023,19 +1029,10 @@ theorem orchardRecovery_rom_exhaustion_prob_le_of
     (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   rw [add_assoc]
   refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.orchardRecovery.lanes₀ + 2 * Geometry.orchardRecovery.lanes₁ + 4 + nc : ℕ) :
-        ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.orchardRecovery.lanes₀ + 2 * Geometry.orchardRecovery.lanes₁ + 4 + nc ≤ 2 ^
-        10 by
-        have h4 : Geometry.orchardRecovery.lanes₀ = 4 := rfl
-        have h3 : Geometry.orchardRecovery.lanes₁ = 3 := rfl
-        omega)
-  refine (add_le_add (orchardRecoveryAttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+  exact attempt_tail_le (orchardRecoveryAttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
+    have h4 : Geometry.orchardRecovery.lanes₀ = 4 := rfl
+    have h3 : Geometry.orchardRecovery.lanes₁ = 3 := rfl
+    omega)
 
 /-- **Completeness of the retry policy of the hashed prover at OrchardRecovery, with no hypothesis
 on the positions.** In the real game `orchardRecoveryRealGame` the hashed prover with `c ≤ 2 ^ 10`
@@ -1345,19 +1342,10 @@ theorem saplingRecovery_rom_exhaustion_prob_le_of
     (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   rw [add_assoc]
   refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4 + nc : ℕ) :
-        ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4 + nc ≤ 2 ^
-        10 by
-        have h4 : Geometry.saplingRecovery.lanes₀ = 4 := rfl
-        have h3 : Geometry.saplingRecovery.lanes₁ = 3 := rfl
-        omega)
-  refine (add_le_add (saplingRecoveryAttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+  exact attempt_tail_le (saplingRecoveryAttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
+    have h4 : Geometry.saplingRecovery.lanes₀ = 4 := rfl
+    have h3 : Geometry.saplingRecovery.lanes₁ = 3 := rfl
+    omega)
 
 /-- **Completeness of the retry policy of the hashed prover at SaplingRecovery, with no hypothesis
 on the positions.** In the real game `saplingRecoveryRealGame` the hashed prover with `c ≤ 2 ^ 10`
@@ -1664,17 +1652,10 @@ theorem joinSplit5_rom_exhaustion_prob_le_of
     (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   rw [add_assoc]
   refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.joinSplit5.lanes₀ + 2 * Geometry.joinSplit5.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.joinSplit5.lanes₀ + 2 * Geometry.joinSplit5.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.joinSplit5.lanes₀ = 4 := rfl
-        have h3 : Geometry.joinSplit5.lanes₁ = 3 := rfl
-        omega)
-  refine (add_le_add (joinSplit5AttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+  exact attempt_tail_le (joinSplit5AttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
+    have h4 : Geometry.joinSplit5.lanes₀ = 4 := rfl
+    have h3 : Geometry.joinSplit5.lanes₁ = 3 := rfl
+    omega)
 
 /-- **Completeness of the retry policy of the hashed prover at IronwoodJoinSplit with five inputs,
 with no hypothesis on the positions.** In the real game `joinSplit5RealGame` the hashed prover with

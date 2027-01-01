@@ -306,19 +306,13 @@ theorem keySwitch_sim_attempt_fail_degree_prob_le
     keySwitch_queries₁_le Why (keySwitchLayout p P.witnessWords hwords) keySwitchPiv ser serO T
     128 keySwitchBits stmt head hdr hdrO₁ hdrO₂ frame x keySwitch_openSized hT hcbits (fun i =>
     (keySwitchBits_le i).trans (by norm_num)) hatt
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 + nc : ℕ) : ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 + nc ≤ 2 ^ 10 by
-        have h4 : Geometry.keySwitch.lanes₀ = 4 := rfl
-        have h3 : Geometry.keySwitch.lanes₁ = 3 := rfl
-        omega)
   refine (hsim.trans ?_).trans keySwitch_degree_round_le
   rw [add_assoc]
-  refine add_le_add le_rfl ((add_le_add (keySwitchAttemptRest_le hsp hsf) hsearch).trans_eq ?_)
-  rw [← ENNReal.add_div]
-  norm_num
+  refine add_le_add le_rfl (attempt_tail_le (keySwitchAttemptRest_le hsp hsf)
+    (hcb.trans (by norm_num)) (by
+      have h4 : Geometry.keySwitch.lanes₀ = 4 := rfl
+      have h3 : Geometry.keySwitch.lanes₁ = 3 := rfl
+      omega))
 
 /-- **The simulator at the key switch returns a view for some randomness**, under the
 hypotheses of `keySwitch_sim_attempt_fail_degree_prob_le`: an attempt fails with probability at

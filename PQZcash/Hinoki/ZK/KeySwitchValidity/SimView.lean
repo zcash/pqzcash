@@ -86,24 +86,13 @@ theorem keySwitchValidity_sim_attempt_fail_tier2_prob_le
         hcbits
         (fun i =>
     (keySwitchValidityBits_le i).trans (by norm_num)) hatt
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.keySwitchValidity.lanes₀ + 2 * Geometry.keySwitchValidity.lanes₁ + 4 + nc : ℕ)
-          :
-          ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.keySwitchValidity.lanes₀ + 2 * Geometry.keySwitchValidity.lanes₁ + 4 + nc ≤
-          2
-          ^ 10 by
-        have h4 : Geometry.keySwitchValidity.lanes₀ = 4 := rfl
-        have h4' : Geometry.keySwitchValidity.lanes₁ = 4 := rfl
-        omega)
   refine (hsim.trans ?_).trans keySwitchValidity_tier2_round_le
   rw [add_assoc]
-  refine add_le_add le_rfl ((add_le_add (keySwitchValidityAttemptRest_le hsp hsf) hsearch).trans_eq
-      ?_)
-  rw [← ENNReal.add_div]
-  norm_num
+  refine add_le_add le_rfl (attempt_tail_le (keySwitchValidityAttemptRest_le hsp hsf)
+    (hcb.trans (by norm_num)) (by
+      have h4 : Geometry.keySwitchValidity.lanes₀ = 4 := rfl
+      have h4' : Geometry.keySwitchValidity.lanes₁ = 4 := rfl
+      omega))
 
 /-- **The simulator at the key switch validity returns a view for some randomness**,
 under the hypotheses of `keySwitchValidity_sim_attempt_fail_tier2_prob_le`: an attempt fails with

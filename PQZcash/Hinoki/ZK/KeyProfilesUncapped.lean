@@ -85,6 +85,15 @@ theorem wide_search_term_le {b : ℕ} (hb : b ≤ 2 ^ 10) :
   have h := search_terms_le (a := 0) (Nat.zero_le _) hb
   rwa [Nat.cast_zero, zero_mul, zero_add] at h
 
+/-- **The terms of one attempt with wide caps beside the positions add at most `2 / 10 ^ 30`**:
+a rest `r` of at most `1 / 10 ^ 30` and the searches at their wide caps (`wide_search_term_le`).
+It is `attempt_tail_le` for the wide caps, where all the searches have one cap. -/
+theorem attempt_wide_tail_le {r : ℝ≥0∞} {b : ℕ} (hr : r ≤ 1 / 10 ^ 30) (hb : b ≤ 2 ^ 10) :
+    r + (b : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ (2 ^ 16 : ℕ))⁻¹ ≤ 2 / 10 ^ 30 := by
+  refine (add_le_add hr (wide_search_term_le hb)).trans_eq ?_
+  rw [← ENNReal.add_div]
+  norm_num
+
 /-- **An attempt of SaplingRecovery with wide caps reads at most `2 ^ 36` blocks**, for at most
 `2 ^ 16 + 266` squeezes: `153354610` for the `370` searches of the compact proof, `41875931154`
 for the `18` of the opening and `2885681195` for the `43` of the circuit transcript, three for
@@ -379,14 +388,9 @@ theorem saplingRecovery_uncapped_exhaustion_prob_le
     (2 ^ 16) (uncapBits 18 recovery16Bits) stmt head hdr hdrO₁ hdrO₂ frame _ _ Satisfies x w c pre
     hzk hsim).trans (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   -- One attempt: the positions, then the other terms and the caps, each below `1 / 10 ^ 30`.
-  have hcaps : ((2 * Geometry.saplingRecovery.lanes₀ + 2 * Geometry.saplingRecovery.lanes₁ + 4 +
-      saplingRecoveryCompactBits.length + 43 : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ (2 ^ 16 : ℕ))⁻¹ ≤
-        1 / 10 ^ 30 :=
-    wide_search_term_le (by rw [saplingRecoveryCompactBits_length]; decide)
-  refine (add_le_add (add_le_add le_rfl (saplingRecoveryAttemptRest_le hsp hsf)) hcaps).trans ?_
-  refine le_trans (le_of_eq ?_) saplingRecovery_tier2_round_le
-  rw [add_assoc, ← ENNReal.add_div]
-  norm_num
+  rw [add_assoc]
+  exact (add_le_add le_rfl (attempt_wide_tail_le (saplingRecoveryAttemptRest_le hsp hsf)
+    (by rw [saplingRecoveryCompactBits_length]; decide))).trans saplingRecovery_tier2_round_le
 
 end SaplingRecovery
 
@@ -638,14 +642,9 @@ theorem keySwitchKey_uncapped_exhaustion_prob_le
     (2 ^ 16) (uncapBits 18 keySwitchBits) stmt head hdr hdrO₁ hdrO₂ frame _ _ Satisfies x w c pre
     hzk hsim).trans (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   -- One attempt: the positions, then the other terms and the caps, each below `1 / 10 ^ 30`.
-  have hcaps : ((2 * Geometry.keySwitch.lanes₀ + 2 * Geometry.keySwitch.lanes₁ + 4 +
-      keySwitchKeyCompactBits.length + 34 : ℕ) : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ (2 ^ 16 : ℕ))⁻¹ ≤
-        1 / 10 ^ 30 :=
-    wide_search_term_le (by rw [keySwitchKeyCompactBits_length]; decide)
-  refine (add_le_add (add_le_add le_rfl (keySwitchAttemptRest_le hsp hsf)) hcaps).trans ?_
-  refine le_trans (le_of_eq ?_) keySwitch_degree_round_le
-  rw [add_assoc, ← ENNReal.add_div]
-  norm_num
+  rw [add_assoc]
+  exact (add_le_add le_rfl (attempt_wide_tail_le (keySwitchAttemptRest_le hsp hsf)
+    (by rw [keySwitchKeyCompactBits_length]; decide))).trans keySwitch_degree_round_le
 
 end KeySwitchKey
 

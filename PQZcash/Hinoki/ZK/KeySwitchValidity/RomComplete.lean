@@ -244,21 +244,10 @@ theorem keySwitchValidity_rom_exhaustion_prob_le_of
     (add_le_add (pow_le_pow_left' ?_ c) le_rfl)
   rw [add_assoc]
   refine add_le_add le_rfl ?_
-  have hsearch : (cbits.length : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ 184)⁻¹ +
-      ((2 * Geometry.keySwitchValidity.lanes₀ + 2 * Geometry.keySwitchValidity.lanes₁ + 4 + nc : ℕ)
-          :
-          ℝ≥0∞) *
-        ((2 : ℝ≥0∞) ^ 128)⁻¹ ≤ 1 / 10 ^ 30 :=
-    search_terms_le (hcb.trans (by norm_num))
-      (show 2 * Geometry.keySwitchValidity.lanes₀ + 2 * Geometry.keySwitchValidity.lanes₁ + 4 + nc ≤
-          2
-          ^ 10 by
-        have h4 : Geometry.keySwitchValidity.lanes₀ = 4 := rfl
-        have h4' : Geometry.keySwitchValidity.lanes₁ = 4 := rfl
-        omega)
-  refine (add_le_add (keySwitchValidityAttemptRest_le hsp hsf) hsearch).trans_eq ?_
-  rw [← ENNReal.add_div]
-  norm_num
+  exact attempt_tail_le (keySwitchValidityAttemptRest_le hsp hsf) (hcb.trans (by norm_num)) (by
+    have h4 : Geometry.keySwitchValidity.lanes₀ = 4 := rfl
+    have h4' : Geometry.keySwitchValidity.lanes₁ = 4 := rfl
+    omega)
 
 /-- **Completeness of the retry policy of the hashed prover at the key switch validity, with no
 hypothesis on the positions.** In the real game `keySwitchValidityRealGame` the hashed prover with
