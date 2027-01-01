@@ -34,17 +34,20 @@ place. Its contents come from these definitions of the library:
   (`plainOpeningEntries`, without salts, as in `WorkChainLayout.plainRules` of the key games).
 
 The four instances are `pinned` (the framers `Framer.atCoin` and the sites `labelSites`),
-`first` (the layout under `WorkChainLayout.atFirst`, the order of the Rust), `upper` (the
-sites `labelSitesUpper`, with the round challenge of the Pallas gate read from 16 bytes) and
-`first-upper` (both). **Two of them are layouts of endpoints at a key: `pinned`, for both
-circuits, and `first-upper` of KS.** The second is `Recovery.keyFirstChains` at the sites
-`keySwitchKeyUpperSites` (`ksFirstUpper_layout`), the layout of
+`first` (the layout under `WorkChainLayout.atFirst`, the order of the Rust), `upper` (the sites
+`labelSitesUpper`, with the round challenge of the Pallas gate read from 16 bytes) and
+`first-upper` (both). **Two of them are layouts of endpoints at a key, for both circuits:
+`pinned` and `first-upper`.** The second is `Recovery.keyFirstChains` at the sites
+`keySwitchKeyUpperSites` (`ksFirstUpper_layout`) and `joinSplit2UpperSites`
+(`js2FirstUpper_layout`), the layouts of
 `keySwitchKey_firstUpper_profile_rom_chk_finite_security`
-([KeyRomFirstUpper](../KeyRomFirstUpper.lean)): zero knowledge at the profile of the key
-switch with the message before the search and the short round challenge, within
-`1 / 2 ^ 152`. No endpoint at a profile is stated at `first` or `upper` of either circuit, or
-at `first-upper` of JS2. Every instance has the first opening without salts, as the key games
-have it.
+([KeyRomFirstUpper](../KeyRomFirstUpper.lean)) and
+`joinSplit2_firstUpper_profile_rom_chk_finite_security`
+([KeyRomFirstUpperProfiles](../KeyRomFirstUpperProfiles.lean)): zero knowledge at the profile
+with the message before the search and the short round challenge, within `1 / 2 ^ 152` and
+`1 / 2 ^ 149`. No endpoint at a profile is stated at `first` or `upper` of either circuit. The
+other five profiles stated in that order have no capture and no shape. Every instance has the
+first opening without salts, as the key games have it.
 
 Three parts of a shape are the replay's own and not terms of the library: the list of the
 five chains and their order, the blocks of the tape that each chain of the first stage is

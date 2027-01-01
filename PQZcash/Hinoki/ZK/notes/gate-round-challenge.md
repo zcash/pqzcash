@@ -96,14 +96,22 @@ holds for any codes, with the same bound
 ([KeyOpeningRomPlain](../KeyOpeningRomPlain.lean), `key_rom_successOnlyAt_chk_finite_security`).
 It is parametric, not free of the decoder: the facts on the table model are a hypothesis at
 the laws of the decoder with these codes, and only the form with the check of a `PublicCheck`
-is stated. One profile is stated at `upperDecoder`: the key switch authorization, with the
-message before the search (`keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
-[KeyRomFirstUpper](../KeyRomFirstUpper.lean)), within `1 / 2 ^ 152`, the number of the pinned
-statement, for a step list of `603` samples where the pinned one has `614`.
+is stated. The seven measured profiles are stated at `upperDecoder`, with the message before
+the search: the key switch authorization
+(`keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
+[KeyRomFirstUpper](../KeyRomFirstUpper.lean)), within `1 / 2 ^ 152`, for a step list of `603`
+samples where the pinned one has `614`; and the other six
+([KeyRomFirstUpperProfiles](../KeyRomFirstUpperProfiles.lean)), within `1 / 2 ^ 149`, as
+instances of one statement generic in the profile
+(`key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`). Each number is that of
+the pinned statement of its profile. The counts of samples are `701` for `716`
+(IronwoodJoinSplit with two inputs), `717` for `732` (OrchardRecovery), `703` for `720`
+(SaplingRecovery), `747` for `764` (IronwoodJoinSplit with five inputs) and `751` for `768`
+(the key switch validity and the Orchard key switch).
 
-So four statements at `upperDecoder` end at a named model or profile: the table model in both
-orders of message and search, the Recovery key with the Pallas side modelled, and the profile
-of the key switch authorization in the order of the Rust.
+So ten statements at `upperDecoder` end at a named model or profile: the table model in both
+orders of message and search, the Recovery key with the Pallas side modelled, and the seven
+measured profiles in the order of the Rust.
 
 ## Where the number of values of the challenge enters
 
@@ -133,13 +141,14 @@ challenge is drawn, so this is the count for one round, not a bound for the hash
 
 ## What does not hold there
 
-* At the profile of the key switch authorization only the success-only zero-knowledge
-  statement with the check of a `PublicCheck` is at `upperDecoder`. The pruned wrapper, the
-  instance theorem, the uncapped form, completeness, the release and the composed theorems of
-  that profile are stated at `rustDecoder` only.
-* Every other endpoint is stated at `rustDecoder` only: the other six profiles, the release
-  theorems and the composed theorems. Their statements name the decoder, the numbers of
-  samples and the layouts of chains, and each would change.
+* At each of the seven profiles only the success-only zero-knowledge statement with the check
+  of a `PublicCheck` is at `upperDecoder`. The pruned wrappers, the instance theorems, the
+  uncapped forms, completeness, the release and the composed theorems are stated at
+  `rustDecoder` only. Their statements name the decoder, the numbers of samples and the
+  layouts of chains, and each would change. At key switch authorization the zero-knowledge
+  term alone is stated with the circuit side from the specification
+  ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)); it is not
+  the publication statement.
 * The layouts of chains built from the sites of the Rust (`rustWorkChains`,
   `recoveryWorkChains`) have a sample of 64 bytes at a round of the gate.
   `Recovery.labelSitesUpper` is the table of sites with one sample of 16 bytes there, and

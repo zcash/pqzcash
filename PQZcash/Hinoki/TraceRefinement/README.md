@@ -138,9 +138,9 @@ events of a run with a transcript shape of the zero-knowledge model, written by
 kinds and lengths agree and differ ([Check/Layout](Check/Layout.lean)). It compares
 bytes only for the first root and for the context that a chain absorbs. Of the four shapes
 that the script writes, `pinned` is the layout of the pinned key endpoints of the model and
-`first-upper` of `ks` is the layout of its endpoint in the order of the Rust
-(`ksFirstUpper_layout`); the other shapes are layouts that no endpoint at a profile names
-yet. It is a report: it
+`first-upper` is the layout of the endpoint of its circuit in the order of the Rust
+(`ksFirstUpper_layout`, `js2FirstUpper_layout`); the other two shapes are layouts that no
+endpoint at a profile names. It is a report: it
 exits with `0` on any difference of kinds and lengths, and with `1` if it cannot read a file,
 if the shape is for another circuit, if the run does not have the eleven transcripts of a
 shape of five chains, or if a domain label of one of them is not the label of the model. No

@@ -462,22 +462,28 @@ exhaustion bounds in the table above are at these geometries.
   transcript has to be reworked first. Satisfiability of `Matches` is not shown either: no
   theorem exhibits a byte prover and grouping for which it holds, alone or jointly with the
   circuit record and `Satisfies x w`.
-* **The order of message and nonce search.** The library has the order of the Rust up to the
-  key layer, and at one profile: the key games and the closed form of their distance are
-  proved for any due rounds and any valid layout
-  (`Recovery.key_rom_successOnlyAt_chk_finite_security`), and the profile of the key switch
-  authorization is stated in that order with the short round challenge
-  (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`, `1 / 2 ^ 152`, the
-  number of the pinned statement). The proofs of work are proved for any rounds
-  at which the prover sends its message (`due`) and any strings that the transcript absorbs
-  at the first round of a step (a framer). Every other endpoint above is the instance at the
-  gates, where the message follows the search. In the order of the Rust (`firstAt`, `L.atFirst`) the
-  library has the interactive statement with searches, its Fiat–Shamir bound and the endpoint
-  of the table model (`Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security`),
-  all success-only. The other six profiles, the release and composed endpoints and the
-  completeness bounds are not restated in that order, so this difference too still
-  separates them from the Rust. [Note](notes/message-before-search.md)
-* **The round challenge of the Pallas gate.** The library has the reading of the Rust at four
+* **The order of message and nonce search.** The library has the order of the Rust up to the key
+  layer, and at the seven measured profiles as success-only zero knowledge: the key games and
+  the closed form of their distance are proved for any due rounds and any valid layout
+  (`Recovery.key_rom_successOnlyAt_chk_finite_security`), and each profile is stated in that
+  order with the short round challenge, by one statement generic in the profile
+  (`Recovery.key_firstUpper_pallas_rom_numeric_successOnly_chk_finite_security`) and its
+  instances (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`, `1 / 2 ^ 152`;
+  `Recovery.joinSplit2_firstUpper_profile_rom_chk_finite_security` and the five like it,
+  `1 / 2 ^ 149`; each the number of its pinned statement). The proofs of work are proved for any
+  rounds at which the prover sends its message (`due`) and any strings that the transcript
+  absorbs at the first round of a step (a framer). Every other endpoint above is the instance at
+  the gates, where the message follows the search. In the order of the Rust (`firstAt`,
+  `L.atFirst`) the library has the interactive statement with searches, its Fiat–Shamir bound
+  and the endpoint of the table model
+  (`Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security`), all
+  success-only. The completeness bounds, the release and the publication endpoints are not
+  restated in that order, so this difference too still separates them from the Rust. At key
+  switch authorization the zero-knowledge term is also stated with the circuit side from the
+  specification (`Fixed.keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies`);
+  it is not the publication statement, which needs the completeness bound and a byte prover.
+  [Note](notes/message-before-search.md)
+* **The round challenge of the Pallas gate.** The library has the reading of the Rust at ten
   statements that end at a named model or profile, listed below, and at no other.
   The gate rounds have a coin code of their own. The decoder of every pinned endpoint reads it
   from 64 bytes, as before; a second decoder (`RustDecoder.upperDecoder`) reads it from 16
@@ -488,10 +494,11 @@ exhaustion bounds in the table above are at these geometries.
   Pallas endpoint of the Recovery key, with the bound of the pinned statement at one block
   fewer for each gate round. No hiding bound and no bound on the stops of the step list uses
   the number of values of the challenge; the library has no soundness statement for the gate.
-  The key layer is proved for any codes of the decoder, and the profile of the key switch
-  authorization is stated at the second decoder, with `603` samples of the step list for
-  `614`. The other six profiles, the layouts built from the sites of the Rust, the release
-  and the composed theorems are not restated.
+  The key layer is proved for any codes of the decoder, and the seven measured profiles are
+  stated at the second decoder as success-only zero knowledge, each with its count of samples
+  of the step list (`603` for `614` at the key switch authorization, `701` for `716` at
+  IronwoodJoinSplit with two inputs, and so on). The layouts built from the sites of the
+  Rust, completeness, the release and the publication theorems are not restated.
   [Note](notes/gate-round-challenge.md)
 * **The differences from the Rust transcript are measured, not only read.** The layout of the
   key endpoints is evaluated (`LayoutReplay.shape`) and aligned with the events of captured

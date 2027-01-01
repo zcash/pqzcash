@@ -75,12 +75,17 @@ absorb the message where it is sent, so they are not statements in the order of 
 Above the table model, the key layer is proved for any due rounds and any valid layout: the
 plain random-oracle theorem of Recovery, the key games with their two inputs, and the closed
 form of their distance (`Recovery.key_rom_successOnlyAt_chk_finite_security`,
-[KeyOpeningRomPlain](../KeyOpeningRomPlain.lean)). One profile is stated in the order of the
-Rust: the key switch authorization, at `firstAt` and the layout `keyFirstChains`, with the
-short round challenge of the Pallas gate
+[KeyOpeningRomPlain](../KeyOpeningRomPlain.lean)). The seven measured profiles are stated in the
+order of the Rust, at `firstAt` and the layout `keyFirstChains`, with the short round
+challenge of the Pallas gate: the key switch authorization
 (`Recovery.keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
-[KeyRomFirstUpper](../KeyRomFirstUpper.lean)). Its number is that of the pinned statement,
-`1 / 2 ^ 152`. The order is moved no further.
+[KeyRomFirstUpper](../KeyRomFirstUpper.lean), `1 / 2 ^ 152`) and the other six
+(`Recovery.joinSplit2_firstUpper_profile_rom_chk_finite_security` and the five like it,
+[KeyRomFirstUpperProfiles](../KeyRomFirstUpperProfiles.lean), `1 / 2 ^ 149`), all instances of
+one statement generic in the geometry and the profile. Each number is that of the pinned
+statement of its profile. These are success-only zero knowledge with the check of a
+`PublicCheck`. The order is moved no further: not to completeness, the release or the
+publication statements.
 
 At `firstAt` the stage reads the stop rule of the game before the search, not at the gate of
 the `coin` step after it. The next section says why the model must do so. No statement says
@@ -92,10 +97,16 @@ endpoint uses it.
 
 ## What does not hold there
 
-* Apart from the profile of the key switch authorization, every endpoint above the key layer
-  is stated at the gates only: the other six profiles, the Pallas endpoints of their keys, the
-  release theorems and the composed theorems. Moving one is a new statement at the `At` forms
-  of the key games, with its own sites and sizes, proved from the general theorem. The salted
+* Apart from the zero-knowledge statements of the seven profiles, every endpoint above the
+  key layer is stated at the gates only: the pruned wrappers, the instance theorems, the
+  uncapped forms, the completeness bounds, the release theorems and the composed theorems.
+  The completeness bounds rest on the stage-end bounds of the retry policy, which are proved
+  for a message sent at the `coin` step (`SearchTapeComplete.lean`). At key switch
+  authorization the zero-knowledge term alone is stated with the circuit side from the
+  specification
+  ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)): it lacks the
+  bound on an attempt that publishes nothing and a byte prover, so it is not the publication
+  statement. The salted
   games of `KeyOpeningRom.lean` and the endpoints of the Recovery key of `2 ^ 15` words are at
   the gates too.
 * Completeness. The bounds on the probability that a stage with searches ends in order
@@ -131,18 +142,18 @@ such as `stepAt`, where a stage can be inside a step with its message sent.
 ## `Matches` is still unproved, and still false
 
 `MatchesPublication` is proved for no prover. The order of message and search is one
-difference between the model and the Rust transcript, and it is removed at the profile of the
-key switch authorization alone. The statement stays false for the model, at that profile too,
-until these other differences are removed:
+difference between the model and the Rust transcript, and it is removed in the zero-knowledge
+statements of the seven profiles alone. The statement stays false for the model, at those
+profiles too, until these other differences are removed:
 
 * **Pallas round challenges.** The Rust derives a round challenge of the Pallas gate from a
   sample of 16 bytes, and the model of the pinned endpoints from one of 64 bytes. A second
-  decoder has the reading of the Rust. Four statements at it end at a named model or profile:
-  the table model in both orders of message and search, the Recovery key with the Pallas side
-  modelled, and the profile of the key switch authorization in the order of the Rust. The other
-  six profiles, the release theorems and the composed theorems are stated with 64 bytes. The
-  [note on the round challenge](gate-round-challenge.md) has the details. Measured on two
-  captures: 11 samples for KS and 15 for JS2.
+  decoder has the reading of the Rust. Ten statements at it end at a named model or profile: the
+  table model in both orders of message and search, the Recovery key with the Pallas side
+  modelled, and the seven measured profiles in the order of the Rust, as success-only zero
+  knowledge. Completeness, the release theorems and the composed theorems are stated with 64
+  bytes. The [note on the round challenge](gate-round-challenge.md) has the details. Measured on
+  two captures: 11 samples for KS and 15 for JS2.
 * **Digest handed to the ring switch.** The Rust absorbs the digest of the reduction
   transcript into the ring-switch transcript, and the model absorbs nothing of that chain
   there. Not measured: the string falls in a header that the model leaves free, so a
