@@ -60,9 +60,28 @@ private def layout (keyDir runDir shape : System.FilePath) : IO UInt32 := do
     lines.forM IO.println
     return 0
 
-/-- Reads the relation of a key as data and tests its bounds and dimensions. -/
-private def relation (dir : System.FilePath) : IO UInt32 := do
+/-- Checks that a key bundle is the preprocessed pinned key: `checkKey`, which is
+`Preprocesses` for its sections and expansion (`Internal.key_iff`) and so compares the digest
+of the sections with the pin of the profile. With `pinned = false` nothing is checked, and
+the output says so; that is for runs on altered sections. -/
+private def pinnedKey (t : KeyTrace) (pinned : Bool) : IO Bool := do
+  if !pinned then
+    IO.println "The key bundle was NOT compared with the pinned digest (--unpinned)."
+    return true
+  match checkKey t with
+  | .error msg =>
+    IO.eprintln s!"rejected {repr t.circuit}: the bundle is not the pinned key: {msg}"
+    return false
+  | .ok () =>
+    IO.println s!"key {repr t.circuit}: the sections have the pinned digest, and the \
+      expansion has the expected dimensions (Preprocesses)"
+    return true
+
+/-- Reads the relation of a key as data and tests its bounds and dimensions, after checking
+that the bundle is the pinned key (`pinnedKey`). -/
+private def relation (dir : System.FilePath) (pinned : Bool) : IO UInt32 := do
   let t ← loadKey dir
+  unless ← pinnedKey t pinned do return 1
   match checkRelation t.circuit t.sections t.expansion with
   | .error msg =>
     IO.eprintln s!"rejected {repr t.circuit}: {msg}"
@@ -79,14 +98,20 @@ private def relation (dir : System.FilePath) : IO UInt32 := do
     return 0
 
 /-- Evaluates the relation record of a key on the grid and the instance of a run
-(`Relation.evalField`, `Relation.evalBinary`), and the satisfaction check of the
-specification on the same run. It accepts when the specification accepts the run, the gates
-and the bindings of the record hold, and, for a record without bit products and selections,
-its equations hold. For a record with bit products or selections (join-split) the equations
-are not evaluated. The run's key digest is not compared with the key; `bundle` does that. -/
-private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
+(`Relation.evalField`, `Relation.evalFieldExtra`, `Relation.evalBinary`), and the
+satisfaction check of the specification on the same run. It accepts when the specification
+accepts the run, the gates and the bindings of the record hold, and its equations hold. For a
+record with bit products or selections (join-split) the equations are evaluated with those
+terms, by `evalFieldExtra`, which no theorem relates to the specification or to the model.
+Before that it checks that the bundle is the pinned key (`pinnedKey`) and that the run names
+the digest of that key; with `pinned = false` it checks neither. -/
+private def holds (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32 := do
   let t ← loadKey keyDir
   let r ← loadRun runDir
+  unless ← pinnedKey t pinned do return 1
+  if pinned && r.keyDigest != t.key.digest then
+    IO.eprintln s!"rejected {repr t.circuit}: the run names another key digest"
+    return 1
   let s := t.sections
   let p := profile t.circuit
   match checkRelation t.circuit s t.expansion with
@@ -113,9 +138,14 @@ private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
           {rel.publics.size} public cells: {field}"
         pure field
       else do
-        IO.println s!"  equations not evaluated: the record has {rel.bitProducts.size} bit \
-          products and {rel.selections.size} selections, which the evaluator leaves out"
-        pure true
+        let field := rel.evalFieldExtra (rel.publicCells p.shapeBytes r.x) r.grid
+        IO.println s!"  {rel.equations.size} equations hold on the grid, with \
+          {rel.publics.size} public cells, {rel.bitProducts.size} bit products and \
+          {rel.selections.size} selections: {field}"
+        pure field
+    unless field do
+      IO.println s!"  first equation that does not hold in the evaluator: \
+        {rel.extraFailure (rel.publicCells p.shapeBytes r.x) r.grid}"
     if specOk && binary && field then
       if rel.plain then
         IO.println "Both halves were evaluated; together they are proved equivalent to \
@@ -123,11 +153,12 @@ private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
           for the record of the sections (RelationModel.holds_of_satisfies); this run is one \
           evaluation, and it is not a proof about the key."
       else
-        IO.println "Only the binary half was evaluated; it is proved equivalent to \
-          RelationModel.BinaryHolds. The equations were not evaluated, so this run says \
-          nothing about RelationModel.Holds. That the specification's binary check implies \
-          the binary half is proved (RelationModel.binaryHolds_of_satisfies); this run is one \
-          evaluation, and it is not a proof about the key."
+        IO.println "The binary half is proved equivalent to RelationModel.BinaryHolds, and \
+          implied by the specification's binary check \
+          (RelationModel.binaryHolds_of_satisfies). The equations were evaluated with the \
+          bit products and the selections (Relation.evalFieldExtra): no theorem relates that \
+          evaluator to the specification or to the model, and RelationModel.Holds leaves \
+          those terms out. This run is one evaluation, and it is not a proof about the key."
       return 0
     if binary && field then
       IO.eprintln s!"rejected {repr t.circuit}: the specification rejects a run on which the \
@@ -143,14 +174,17 @@ private def holds (keyDir runDir : System.FilePath) : IO UInt32 := do
 /-- Dispatches key, bundle, relation and holds checks and reports the first rejection. -/
 def main (args : List String) : IO UInt32 := do
   if let ["layout","--key",k,"--run",r,"--shape",s] := args then return ← layout k r s
-  if let ["relation","--key",k] := args then return ← relation k
-  if let ["holds","--key",k,"--run",r] := args then return ← holds k r
+  if let ["relation","--key",k] := args then return ← relation k true
+  if let ["relation","--key",k,"--unpinned"] := args then return ← relation k false
+  if let ["holds","--key",k,"--run",r] := args then return ← holds k r true
+  if let ["holds","--key",k,"--run",r,"--unpinned"] := args then return ← holds k r false
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)
     | _ => throw (IO.userError
-        "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR | relation --key DIR \
-          | holds --key DIR --run DIR | layout --key DIR --run DIR --shape FILE")
+        "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR \
+          | relation --key DIR [--unpinned] | holds --key DIR --run DIR [--unpinned] \
+          | layout --key DIR --run DIR --shape FILE")
   let t ← loadKey key
   let result ← match run with
     | some path => do pure (checkCapture t (← loadRun path))

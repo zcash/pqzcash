@@ -16,6 +16,9 @@ file evaluates the record on a packed witness grid and the public cells of an in
 * `Relation.evalField R pub grid`: every Pallas equation of the record is zero modulo the Pallas
   base field, on the integers of the slot bits and the public cells `pub`. The bit products
   and the selections of the optional section are left out.
+* `Relation.evalFieldExtra R pub grid`: the same with the bit products and the selections
+  (`Relation.extraSums`), so every term that `FieldRelation.check` adds to an equation. For a
+  record with no bit product and no selection it is `evalField`.
 * `Relation.evalBinary R grid`: every gate and every binding of the record holds on the grid.
 * `Relation.eval R pub grid`: both.
 
@@ -32,9 +35,12 @@ proved. The checker runs both on captures (`hinoki-check holds`); a run is an ev
 one capture.
 
 For a record with bit products or selections (`R.plain = false`), `evalField` evaluates
-equations that lack those terms, so it is not the field relation of the key. `evalBinary`
-leaves out what `BinaryHolds` leaves out: the word additions and the comparison of the binary
-input wires with the supplied inputs.
+equations that lack those terms, so it is not the field relation of the key; `evalFieldExtra`
+has them. `evalFieldExtra` is related to `Spec.Satisfies` and to a statement of the model by
+NO THEOREM: what a bit product and a selection add to an equation was read from
+`FieldRelation.readExtra` and `FieldRelation.readSelection`, and the checker runs it next to
+the specification on captures. `evalBinary` leaves out what `BinaryHolds` leaves out: the
+word additions and the comparison of the binary input wires with the supplied inputs.
 -/
 
 namespace PQZcash.Hinoki.Spec
@@ -105,6 +111,82 @@ def evalField (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
   let neg := R.publicSums pub
   (List.range R.equations.size).all fun i =>
     pos.getD i 0 % FieldRelation.modulus == neg.getD i 0 % FieldRelation.modulus
+
+/-! ## The optional section
+
+`FieldRelation.readExtra` adds two kinds of terms to the equations.
+
+* A bit product `(eq, out, left, right)` adds `left * right - out`, on slot values.
+* A selection has a table of `64 * 2 * 16` field elements and rows. A row has an equation
+  pair `eq`, `eq + 1` and three sides of 8, 8 and 16 entries, each entry a slot or absent. The
+  entries of a side are the values of the subset monomials of three (or four) index bits:
+  entry `m` is the product of the bits in the mask `m`. `FieldRelation.indicators` turns them,
+  by inclusion and exclusion, into the indicator of each exact assignment of the bits. With
+  indicators `low`, `mid`, `high`, the row adds to equation `eq` the sum over `j < 64` and
+  `h < 16` of `low[j % 8] * mid[j / 8] * high[h] * table[32 * j + h]`, and to equation
+  `eq + 1` the same with `table[32 * j + 16 + h]`. So for index bits that are bits, it adds
+  the two coordinates of the table entry that the ten bits select.
+
+The definitions below follow the two readers term by term, on slot values reduced modulo the
+field (as `FieldRelation.readSlots` returns them). -/
+
+/-- The entries of one side of a selection row: the value of the slot, zero for an absent
+entry. -/
+def sideNat (vals : Array Nat) (side : Array (Option Nat)) : Array Nat :=
+  side.map fun o =>
+    match o with
+    | none => 0
+    | some s => vals.getD s 0
+
+/-- One coordinate of what a selection row adds: the sum over `j < 64` and `h < 16` of
+`low[j % 8] * mid[j / 8] * high[h] * table[32 * j + off + h]`, with the products of the
+indicators reduced modulo the field as `FieldRelation.readSelection` reduces them. `off` is 0
+for the first equation of the pair and 16 for the second. -/
+def selectionSum (table low mid high : Array Nat) (off : Nat) : Nat :=
+  (List.range 64).foldl (fun acc j =>
+    (List.range 16).foldl (fun acc h =>
+      acc + low.getD (j % 8) 0 * mid.getD (j / 8) 0 % FieldRelation.modulus * high.getD h 0 %
+        FieldRelation.modulus * table.getD (j * 32 + off + h) 0) acc) 0
+
+/-- Add what one selection row adds to its two equations. -/
+def addRow (table vals : Array Nat) (acc : Array Nat) (row : SelectionRow) : Array Nat :=
+  let low := FieldRelation.indicators 3 (sideNat vals row.low)
+  let mid := FieldRelation.indicators 3 (sideNat vals row.mid)
+  let high := FieldRelation.indicators 4 (sideNat vals row.high)
+  addAt (addAt acc row.eq (selectionSum table low mid high 0)) (row.eq + 1)
+    (selectionSum table low mid high 16)
+
+/-- Add the bit products and the selections of the record to the sums `acc` of the equations.
+`vals` are slot values below the modulus. A bit product adds `left * right + modulus - out`. -/
+def extraSums (R : Relation) (vals : Array Nat) (acc : Array Nat) : Array Nat :=
+  let acc := R.bitProducts.foldl (fun acc b =>
+    addAt acc b.eq (vals.getD b.left 0 * vals.getD b.right 0 + FieldRelation.modulus -
+      vals.getD b.out 0)) acc
+  R.selections.foldl (fun acc s => s.rows.foldl (addRow s.table vals) acc) acc
+
+/-- Every Pallas equation of the record holds on the grid, with the public cells `pub` and
+with the bit products and the selections of the optional section: for each equation, the sum
+of the constant, the linear part, the products, the bit products and the selection rows
+equals the sum of the public cells modulo the Pallas base field.
+
+This is the evaluator for a record with an optional section (join-split). It is related to
+the specification and to the model by no theorem; see the module documentation. -/
+def evalFieldExtra (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
+  let vals := R.slotValues grid
+  let pos := R.extraSums (vals.map (· % FieldRelation.modulus)) (R.fieldSums vals)
+  let neg := R.publicSums pub
+  (List.range R.equations.size).all fun i =>
+    pos.getD i 0 % FieldRelation.modulus == neg.getD i 0 % FieldRelation.modulus
+
+/-- The first equation that does not hold in `evalFieldExtra`, if there is one. It is a
+diagnostic for the checker, which prints it next to the equation that
+`FieldRelation.check` reports; no theorem is stated about it. -/
+def extraFailure (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Option Nat :=
+  let vals := R.slotValues grid
+  let pos := R.extraSums (vals.map (· % FieldRelation.modulus)) (R.fieldSums vals)
+  let neg := R.publicSums pub
+  (List.range R.equations.size).find? fun i =>
+    pos.getD i 0 % FieldRelation.modulus != neg.getD i 0 % FieldRelation.modulus
 
 /-- The value of a wire on the grid: the grid bit of a logical wire, or the value `aux[j]` of
 derived wire `j`. -/
