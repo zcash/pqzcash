@@ -16,6 +16,7 @@ public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
+public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -1127,6 +1128,37 @@ assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_finite_security_of_satisfies
 assert_axioms
   PQZcash.Hinoki.TraceRefinement.Internal.Fixed.joinSplit2_rust_publication_exact_finite_security_of_satisfies
+-- The relation record and the key check (`Spec/Keygen/RelationKey.lean`,
+-- `ZK/RelationKey.lean`). NOT PROVED, AND OPEN: `Spec.RelationOfKey c` states that sections
+-- and an expansion that pass the key check of circuit `c` (`Spec.Preprocesses`, which
+-- `Internal.key_iff` identifies with `checkKey`), and whose slots of width zero are inside
+-- the arithmetic columns (`Spec.emptySlotsInColumns`), are read by `Spec.checkRelation`
+-- into a record. Nothing uses it. With it the hypothesis `hR` of the `_of_satisfies` bounds
+-- would follow from the key check; today `hR` is tied to `Preprocesses` and to the key
+-- digest by no theorem. The side condition is needed by any proof: `Relation.fieldOk`
+-- rejects a slot of width zero that starts beyond the arithmetic columns, and `measure`
+-- does not (`Intervals.cover` skips empty ranges), so the header test and the measured
+-- dimensions, which are all a proof can use of `Preprocesses`, hold on the pinned sections
+-- with one such slot appended, and `checkRelation` rejects them. The comparison of every test
+-- of `parse` and of `Relation.wf` with the key check is by reading
+-- (`Hinoki/ZK/notes/relation-ast.md` §7), not a theorem. EVALUATED, NOT PROVED: `hinoki-check
+-- tie` evaluates the header test, the measured dimensions, the side condition and
+-- `checkRelation` on one bundle; on the two pinned bundles and on altered ones it found no
+-- bundle where the first three hold and `checkRelation` rejects.
+-- `plain_of_optional_empty` is a theorem: a record that `parse` reads from sections with an
+-- empty optional section is plain. So `R.plain = true` of the key switch bounds follows from
+-- `s.optional.size = 0`, a test of the sections. The key check does not imply either: the
+-- measured dimensions are unchanged by one appended bit product.
+-- `checkRelation_plain_of_key` has `RelationOfKey .ks` as a HYPOTHESIS: if it held, `hR`
+-- and `hplain` of the key switch bounds would follow from `Preprocesses .ks s e k` and the
+-- two tests of the sections. It establishes neither for any sections.
+assert_computable PQZcash.Hinoki.Spec.emptySlotsInColumns
+assert_axioms PQZcash.Hinoki.Spec.RelationOfKey
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.takeLabel_bytes
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readN_room
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readOptional_empty
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.plain_of_optional_empty
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.checkRelation_plain_of_key
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position

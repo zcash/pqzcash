@@ -3,6 +3,7 @@ import PQZcash.Hinoki.Spec.Keygen.RelationEval
 import PQZcash.Hinoki.TraceRefinement.Check.Layout
 import PQZcash.Hinoki.Spec.Keygen.RelationGateRows
 import PQZcash.Hinoki.Spec.Keygen.RelationGateEval
+import PQZcash.Hinoki.Spec.Keygen.RelationKey
 
 /-! # Checking a capture from disk
 
@@ -13,7 +14,8 @@ against that key. Relation mode reads the relation of a key as a record. Holds
 mode evaluates that record on the grid and the instance of a run, next to the
 satisfaction check of the specification. Tables mode compares the tables of the
 field sumcheck that the prover of the specification builds on a run with the
-tables of the gate of the model.
+tables of the gate of the model. Tie mode runs the key check and the reading of the record
+on one key bundle, part by part, as a test of the open proposition `Spec.RelationOfKey`.
 -/
 
 open PQZcash.Hinoki.Spec PQZcash.Hinoki.TraceRefinement
@@ -313,6 +315,60 @@ private def tables (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32
         that the field check of the specification rejects"
     return 1
 
+/-- Tests the open proposition `Spec.RelationOfKey` on one key bundle, pinned or altered. It
+evaluates, separately: the digest part of the key check (`checkImage`), the header test
+`Admissible`, `measure` against the expected dimensions, the test `emptySlotsInColumns`, and
+`checkRelation`. The bundle is a counterexample when `Admissible` holds, `measure` returns the
+expected dimensions, the slots of width zero are inside the arithmetic columns, and
+`checkRelation` rejects; the digest is not asked for, so this tests more than the proposition
+says. It returns 1 on a counterexample and 0 otherwise, also when a hypothesis fails and
+nothing is claimed. It is an evaluation on one bundle and proves nothing. -/
+private def tie (dir : System.FilePath) : IO UInt32 := do
+  let t ← loadKey dir
+  let c := t.circuit
+  let s := t.sections
+  let e := t.expansion
+  let image := match checkImage t with
+    | .ok () => "the sections have the pinned digest"
+    | .error msg => s!"NOT the pinned key ({msg})"
+  IO.println s!"tie {repr c}: {image}"
+  let admissible := decide (Admissible (profile c) s)
+  IO.println s!"  header test (Admissible): {admissible}"
+  let measured ← match measure c s e with
+    | .ok d =>
+      let same := d == expectedDimensions c
+      IO.println s!"  measure: returns dimensions, the expected ones: {same}"
+      unless same do IO.println s!"    {repr d}"
+      pure same
+    | .error msg =>
+      IO.println s!"  measure: rejects ({msg})"
+      pure false
+  let empty := measured && emptySlotsInColumns c s
+  if measured then
+    IO.println s!"  slots of width zero inside the arithmetic columns \
+      (emptySlotsInColumns): {empty}"
+  let accepted ← match checkRelation c s e with
+    | .ok r =>
+      IO.println s!"  checkRelation: accepts; optional section of {s.optional.size} bytes, \
+        {r.bitProducts.size} bit products, {r.selections.size} selections, plain: {r.plain}"
+      pure true
+    | .error msg =>
+      IO.println s!"  checkRelation: rejects ({msg})"
+      pure false
+  if admissible && measured && !accepted then
+    if empty then
+      IO.eprintln s!"COUNTEREXAMPLE {repr c}: the header test, the measured dimensions and \
+        the test of the slots of width zero hold, and checkRelation rejects"
+      return 1
+    IO.println "  The header test and the measured dimensions hold and checkRelation rejects: \
+      the statement without the test of the slots of width zero fails on this bundle."
+    return 0
+  if admissible && measured then
+    IO.println "  The hypotheses hold and checkRelation accepts."
+  else
+    IO.println "  A hypothesis fails: nothing is claimed of this bundle."
+  return 0
+
 /-- Runs a mode that was called with `--unpinned` and ends its output with a line saying that
 the key bundle was not compared with the pin, whatever the mode returned, so that the result
 cannot be read as one about the pinned key. -/
@@ -322,8 +378,8 @@ private def unpinned (mode : IO UInt32) : IO UInt32 := do
     pinned digest (--unpinned)."
   return code
 
-/-- Dispatches key, bundle, relation, holds, tables and layout checks and reports the first
-rejection. -/
+/-- Dispatches key, bundle, relation, holds, tables, tie and layout checks and reports the
+first rejection. -/
 def main (args : List String) : IO UInt32 := do
   if let ["layout","--key",k,"--run",r,"--shape",s] := args then return ← layout k r s
   if let ["relation","--key",k] := args then return ← relation k true
@@ -334,13 +390,14 @@ def main (args : List String) : IO UInt32 := do
   if let ["tables","--key",k,"--run",r] := args then return ← tables k r true
   if let ["tables","--key",k,"--run",r,"--unpinned"] := args then
     return ← unpinned (tables k r false)
+  if let ["tie","--key",k] := args then return ← tie k
   let (key,run) ← match args with
     | ["key","--key",k] => pure (k,none)
     | ["bundle","--key",k,"--run",r] => pure (k,some r)
     | _ => throw (IO.userError
         "usage: hinoki-check key --key DIR | bundle --key DIR --run DIR \
           | relation --key DIR [--unpinned] | holds --key DIR --run DIR [--unpinned] \
-          | tables --key DIR --run DIR [--unpinned] \
+          | tables --key DIR --run DIR [--unpinned] | tie --key DIR \
           | layout --key DIR --run DIR --shape FILE")
   let t ← loadKey key
   let result ← match run with
