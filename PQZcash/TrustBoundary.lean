@@ -619,8 +619,9 @@ assert_axioms
 -- `Relation.wf` is an executable test of its bounds and dimensions. Both are TRUSTED EXECUTABLE
 -- SPECIFICATION, read by the checker (`hinoki-check relation`): no theorem relates `parse` to
 -- `Spec.measure` or `Spec.Preprocesses`, and it is related to `Spec.Satisfies` in one
--- direction only, for what it stores of the field, placement, derived and gate sections
--- (`evalField_of_checkField`, `evalBinary_of_evaluate`, further down). `checkRelation_eq_ok`
+-- direction only, for what it stores of the field, optional, placement, derived and gate
+-- sections (`evalField_of_checkField`, `evalFieldExtra_of_checkField`,
+-- `evalBinary_of_evaluate`, further down). `checkRelation_eq_ok`
 -- only unfolds the check. `toy_wf` unfolds the test on a hand-made relation by `simp`, at a
 -- toy profile; no record passes `WF` at the profile of a key in the library.
 -- STATEMENT-LEVEL DEFINITIONS, which a reader must inspect because the headline statements
@@ -752,12 +753,15 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
 -- would make it unprovable; one that dropped or weakened a bit product or a selection row
 -- would not be caught. For a record with no bit product and no selection the new definitions
 -- are the old ones (`evalFieldExtra_of_plain`, `pallasHoldsExtra_iff_of_plain`), so no
--- statement about key switch changes. `PallasHoldsExtra` (with `extraVal`, `selVal`,
--- `indicator`, `indStep`, `sideVal`) is STATEMENT-LEVEL for `pallasHoldsExtra_of_parse` and
--- for nothing else: no bound mentions it, and NO GATE IS DEFINED for the optional section, so
--- `hrel` of the join-split circuit record does not follow from it. `hinoki-check holds` also
--- runs the evaluator next to the specification on a join-split capture and on four altered
--- inputs. `extraFailure` is the diagnostic of those runs; no theorem is about it.
+-- statement about key switch changes. `PallasHoldsExtra` (with `equationValExtra`,
+-- `extraVal`, `selVal`, `indicator`, `indStep`, `sideVal`) is STATEMENT-LEVEL for
+-- `pallasHoldsExtra_of_parse` and for nothing else: no bound mentions it, and NO GATE IS
+-- DEFINED for the optional section, so `hrel` of the join-split circuit record does not
+-- follow from it. It is the equations only: it does not say that an operand of a bit product
+-- or an entry of a selection row is 0 or 1, or that the entries of a side are the subset
+-- monomials of its index bits. `hinoki-check holds` also runs the evaluator next to the
+-- specification on a join-split capture and on four altered inputs. `extraFailure` is the
+-- diagnostic of those runs; no theorem is about it.
 assert_computable PQZcash.Hinoki.Spec.Relation.sideNat
 assert_computable PQZcash.Hinoki.Spec.Relation.selectionSum
 assert_computable PQZcash.Hinoki.Spec.Relation.addRow
@@ -777,8 +781,6 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraVal_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_iff_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.FieldExtraFromSpec
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.ExtraDecides
-assert_axioms PQZcash.Hinoki.ZK.RelationModel.fieldExtraFromSpec_of_plain
-assert_axioms PQZcash.Hinoki.ZK.RelationModel.extraDecides_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_satisfies
 assert_computable PQZcash.Hinoki.ZK.RelationModel.indPass
 assert_computable PQZcash.Hinoki.ZK.RelationModel.rowNat
@@ -792,6 +794,7 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.sum_range_eq
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.indicators_eq_foldl
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.size_indPass
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.and_two_pow_beq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.pass_getD_of
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.pass_getD
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.sideNat_lt
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.getD_foldl_step
@@ -839,16 +842,18 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHoldsExtra_of_parse
 -- cursor.
 -- THE FIELD HALF, for a record with no bit product and no selection:
 -- `evalField_of_checkField` gives `Relation.evalField` from `Spec.checkField`;
--- `pallasHolds_of_satisfies` is the same on the model. Nothing is proved there for join-split.
+-- `pallasHolds_of_satisfies` is the same on the model. For join-split the field half is in the
+-- block on the optional section above (`evalFieldExtra_of_checkField`,
+-- `pallasHoldsExtra_of_parse`).
 -- THE BINARY HALF, for any record that `Spec.parse` returns: `read_readPlacement` (the
 -- logical grid of `SeparatedBindings.read` is the packed grid at the stored addresses, and the
 -- stored bindings were checked), `derivations_readDerived`, `readGates_run` and `gates_run`
 -- give `evalBinary_of_evaluate`: `Spec.Binary.evaluate` accepts a grid only if
 -- `Relation.evalBinary` does. `binaryFromSpec_of_parse` is that as the proposition
 -- `RelationModel.BinaryFromSpec`, and `binaryHolds_of_satisfies` is the same on the model; it
--- is the only statement for join-split, whose bit products and selections are in none. The
--- word additions and the binary inputs are checked by the specification and are not in
--- `evalBinary` or `BinaryHolds`. No converse is proved for either half.
+-- holds for join-split too, and says nothing of its bit products and selections, which are
+-- field equations. The word additions and the binary inputs are checked by the specification
+-- and are not in `evalBinary` or `BinaryHolds`. No converse is proved for either half.
 -- `read_readPlacement` needs `size_chunked`, the length of the digests of the address blocks,
 -- which the storing reader skips by a formula; that needs `chunk_personal_size`, the byte
 -- length of the literal `"HinokiKC"`, proved from `Char.utf8Size` of its eight characters.

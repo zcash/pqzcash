@@ -105,7 +105,17 @@ def equationValExtra (pub v : ℕ → K) (i : ℕ) : K := equationVal R pub v i 
 /-- Every equation of the relation, with the bit products and the selections of the optional
 section, has value zero on the slot values `v` and the public cells `pub`. This is the field
 relation that `FieldRelation.check` enforces, as read from `FieldRelation.readExtra`; see the
-module documentation for what relates it to the specification. -/
+module documentation for what relates it to the specification.
+
+It is the equations and nothing else. It does not say that an operand of a bit product or an
+entry of a selection row is 0 or 1; the Rust compiler gives such a slot width 1, and this
+statement has no clause for it. It does not say that the entries of a side of a selection row
+are the subset monomials of its index bits, or that entry 0 is one. For an arbitrary record it
+is also weaker than the specification in what it ignores: a bit product or a selection row
+whose equation is out of range adds nothing, a slot out of range has the value of `v` there
+(the theorems use a `v` that is zero there), and a selection row with an odd equation index is
+read like one with an even index. The specification and the test `Relation.fieldOk` reject
+all three. -/
 def PallasHoldsExtra (pub v : ℕ → K) : Prop :=
   ∀ i < R.equations.size, equationValExtra R pub v i = 0
 

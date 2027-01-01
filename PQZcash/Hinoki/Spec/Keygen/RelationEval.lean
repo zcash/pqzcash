@@ -120,14 +120,19 @@ def evalField (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
 
 * A bit product `(eq, out, left, right)` adds `left * right - out`, on slot values.
 * A selection has a table of `64 * 2 * 16` field elements and rows. A row has an equation
-  pair `eq`, `eq + 1` and three sides of 8, 8 and 16 entries, each entry a slot or absent. The
-  entries of a side are the values of the subset monomials of three (or four) index bits:
-  entry `m` is the product of the bits in the mask `m`. `FieldRelation.indicators` turns them,
-  by inclusion and exclusion, into the indicator of each exact assignment of the bits. With
-  indicators `low`, `mid`, `high`, the row adds to equation `eq` the sum over `j < 64` and
+  pair `eq`, `eq + 1` and three sides of 8, 8 and 16 entries, each entry a slot or absent.
+  `FieldRelation.indicators` applies inclusion and exclusion to the entries of a side. With
+  the results `low`, `mid`, `high`, the row adds to equation `eq` the sum over `j < 64` and
   `h < 16` of `low[j % 8] * mid[j / 8] * high[h] * table[32 * j + h]`, and to equation
-  `eq + 1` the same with `table[32 * j + 16 + h]`. So for index bits that are bits, it adds
-  the two coordinates of the table entry that the ten bits select.
+  `eq + 1` the same with `table[32 * j + 16 + h]`.
+
+What the entries of a side are is not fixed by the reader: it takes any slots. In the relation
+that the Rust compiles, entry `m` of a side is the subset monomial of its index bits, the
+product of the bits in the mask `m`, and entry 0 is one. When the entries have these values
+and the bits are 0 or 1, inclusion and exclusion gives the indicator of each exact assignment
+of the bits, and the row adds the two coordinates of the table entry that the ten bits
+select. Nothing in this file says that the entries have these values; that is a property of
+the compiled relation, which constrains them by other equations of the record.
 
 The definitions below follow the two readers term by term, on slot values reduced modulo the
 field (as `FieldRelation.readSlots` returns them). -/
@@ -171,8 +176,10 @@ with the bit products and the selections of the optional section: for each equat
 of the constant, the linear part, the products, the bit products and the selection rows
 equals the sum of the public cells modulo the Pallas base field.
 
-This is the evaluator for a record with an optional section (join-split). It is related to
-the specification and to the model by no theorem; see the module documentation. -/
+This is the evaluator for a record with an optional section (join-split).
+`RelationModel.evalFieldExtra_iff` relates it to the model statement `PallasHoldsExtra`, and
+`RelationModel.evalFieldExtra_of_checkField` to the specification, in one direction; see the
+module documentation. -/
 def evalFieldExtra (R : Relation) (pub : Nat → Nat) (grid : ByteArray) : Bool :=
   let vals := R.slotValues grid
   let pos := R.extraSums (vals.map (· % FieldRelation.modulus)) (R.fieldSums vals)

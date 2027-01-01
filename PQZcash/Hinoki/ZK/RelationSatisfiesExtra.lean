@@ -15,15 +15,12 @@ corresponding statement is about `PallasHoldsExtra` (`RelationExtra.lean`). This
 it for every record: `pallasHoldsExtra_of_parse`.
 
 * `FieldExtraFromSpec s R`: what the field check of the specification accepts, the evaluator
-  with the optional section accepts. It was stated as a proposition before it was proved; it
-  is now the theorem `fieldExtraFromSpec_of_parse`, that is `evalFieldExtra_of_checkField`,
-  whose main step is `readExtra_pair` (`RelationSatisfiesOptional.lean`).
+  with the optional section accepts. `fieldExtraFromSpec_of_parse` proves it for the record
+  of the sections; it is `evalFieldExtra_of_checkField`, whose main step is `readExtra_pair`
+  (`RelationSatisfiesOptional.lean`).
 * `ExtraDecides R`: the evaluator with the optional section returns `true` exactly when
-  `PallasHoldsExtra` holds. Also stated first; it is now the theorem `extraDecides`, that is
+  `PallasHoldsExtra` holds. `extraDecides` proves it for every record; it is
   `evalFieldExtra_iff` (`RelationExtraEval.lean`).
-* `fieldExtraFromSpec_of_plain`, `extraDecides_of_plain`: the earlier proofs of both for a
-  record with no bit product and no selection, from `RelationSatisfiesField.lean` and
-  `RelationEval.lean`.
 * `pallasHoldsExtra_of_satisfies`: `PallasHoldsExtra` from `Spec.Satisfies`, given the two
   propositions; `pallasHoldsExtra_of_parse` supplies them.
 
@@ -31,6 +28,8 @@ it for every record: `pallasHoldsExtra_of_parse`.
 
 Nothing here reaches the circuit record of join-split: no gate is defined for the optional
 section, so `hrel` does not follow. No converse is proved. No bound uses `PallasHoldsExtra`.
+Nothing here says that an operand of a bit product or an entry of a selection row is 0 or 1,
+or that the entries of a side are the subset monomials of its index bits.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel
@@ -61,18 +60,6 @@ def ExtraDecides (R : Relation) : Prop :=
 
 variable {c : Spec.Circuit} {s : Spec.Sections} {e : Spec.Expansion} {R : Relation}
   {x inputs grid values : ByteArray}
-
-/-- `FieldExtraFromSpec` for a record with no bit product and no selection: it is
-`evalField_of_checkField`. -/
-theorem fieldExtraFromSpec_of_plain (hR : Spec.parse s e = .ok R) (hplain : R.plain = true) :
-    FieldExtraFromSpec s R := fun _ _ _ _ h => by
-  obtain ⟨h1, h2⟩ := evalField_of_checkField hR hplain h
-  exact ⟨h1, (evalFieldExtra_of_plain hplain _ _).trans h2⟩
-
-/-- `ExtraDecides` for a record with no bit product and no selection: it is `evalField_iff`. -/
-theorem extraDecides_of_plain (hplain : R.plain = true) : ExtraDecides R := fun pub grid => by
-  rw [evalFieldExtra_of_plain hplain, pallasHoldsExtra_iff_of_plain R hplain]
-  exact evalField_iff R pub grid
 
 /-- **The equations with the optional section from `Spec.Satisfies`, given the two
 propositions.** All of its content is in the hypotheses `hspec` and `hdec`;
@@ -179,7 +166,10 @@ integers of the slots of the grid. This holds for every record, with or without 
 section; it uses only the field check of `Spec.Satisfies`.
 
 NOT claimed: anything about the gates of the proof system. `gateOf` has no gate for the bit
-products and the selections, so this does not give `hrel` of the join-split circuit record. -/
+products and the selections, so this does not give `hrel` of the join-split circuit record.
+Also not claimed: that an operand of a bit product or an entry of a selection row is 0 or 1,
+or that the entries of a side of a selection row are the subset monomials of its index bits.
+The statement is the equations only. -/
 theorem pallasHoldsExtra_of_parse (hR : Spec.parse s e = .ok R)
     (h : Spec.Satisfies c s e x inputs grid values) :
     PallasHoldsExtra R

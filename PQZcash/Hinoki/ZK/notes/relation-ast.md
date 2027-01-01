@@ -53,9 +53,9 @@ two limits in mind.
   the equation for no key.
 * (b) It is not tied to `Preprocesses` or to the key digest. No theorem says that the record
   `R` is the relation whose digest is pinned, or the one that `measure` reads. That is W10
-  (§7), and it is not done. Of what `Satisfies` reads, the field, placement, derived and gate
-  sections are related to the record in one direction (§6): what the specification accepts
-  satisfies what the record stores.
+  (§7), and it is not done. Of what `Satisfies` reads, the field, optional, placement, derived
+  and gate sections are related to the record in one direction (§6): what the specification
+  accepts satisfies what the record stores.
 
 The proofs of §4 and §5 use only the second half of the hypothesis, the test `R.WF`
 (`checkRelation_eq_ok`). The reader `parse` is in the statements to name where `R` comes
@@ -351,10 +351,11 @@ captures are one input for the evaluator.
 
 So on these runs `Holds` (KS) and `BinaryHolds` (JS2) are true of the record that `parse`
 returns, up to the correctness of the compiled evaluation. That the record holds on every
-grid the specification accepts is now a theorem (below): for the equations of a record
-without bit products and selections (KS, on the capture), and for the gates and bindings of
-every record. The runs remain what they were, evaluations on
-these inputs; they are the only thing here that touches the sections of a real key.
+grid the specification accepts is now a theorem (below): for the equations of every record,
+with its bit products and selections (`PallasHolds` for a record without them, as KS on the
+capture; `PallasHoldsExtra` for every record), and for the gates and bindings of every
+record. The runs remain what they were, evaluations on these inputs; they are the only thing
+here that touches the sections of a real key.
 
 ### The implication: both halves are LIBRARY
 
@@ -484,23 +485,39 @@ constrain was read from `FieldRelation.readExtra`, `readSelection` and `indicato
   capture the first one is in equation 9,180 and says that slot 60,951 is the product of
   slots 60,942 and 60,941;
 * a selection has a table of `64 * 2 * 16` field elements: the two coordinates of 1,024
-  points. A row has an equation pair and, for three groups of index bits (3, 3 and 4 bits),
-  the slots of their subset monomials: entry `m` of a group is the slot of the product of the
-  bits in the mask `m` (on the capture, entry 3 of the first group of row 0 is slot 60,951,
-  the output of the bit product above, and entries 1 and 2 are its operands). Inclusion and
-  exclusion
-  turn the monomials into the indicator of each exact assignment, and the row adds to its
-  two equations the two coordinates of the table entry that the ten bits select.
+  points. A row has an equation pair and three sides of 8, 8 and 16 entries, each a slot or
+  absent. The reader applies inclusion and exclusion to the entries of each side and adds to
+  the two equations the sum over the table of the products of the three results, first
+  coordinate to the first equation.
 
-The same was read in the Rust at `2b8f971e4` (a reading, READ, not a test).
-`crates/hinoki/src/circuit/relation/checking.rs:33-37` adds
-`values[left] * values[right] - values[output]` to the equation of each bit product.
-`crates/hinoki/src/circuit/relation/split_lookup.rs:95-125` (`Selection::evaluate`, compiled
-for tests only) forms the indicator of a mask as the signed sum of the subset monomials of
-its supersets, multiplies the low and the middle indicators, and on the high side applies
-the same transform to the table instead of the witness (`monomial_coefficients`), which is
-the transpose and gives the same sum. `proof/keygen.rs:453-468` writes the two blocks of the
-section in the layout that `FieldRelation.readExtra` reads.
+What the entries of a side are is a property of the compiled relation, not of the reader,
+which takes any slots. The Rust compiler (`split_lookup.rs`, `subset_products`) makes entry
+`m` of a side the subset monomial of its three (or four) index bits, the product of the bits
+in the mask `m`, built as a chain of bit products, and entry 0 the constant one (or an enable
+flag). When the entries have these values and the bits are 0 or 1, inclusion and exclusion
+gives the indicator of each exact assignment, and the row adds the two coordinates of the
+table entry that the ten bits select. On the capture, entry 3 of the first side of row 0 is
+slot 60,951, the output of the bit product above, and entries 1 and 2 are its operands.
+Neither `PallasHoldsExtra` nor any Lean test says that the entries have these values; see
+"What the gate needs" below for what was measured.
+
+The same was read in the Rust at `2b8f971e4` (a reading, READ, not a test). Two of the places
+are compiled for tests only: `crates/hinoki/src/circuit/relation/checking.rs:33-37` adds
+`values[left] * values[right] - values[output]` to the equation of each bit product, and
+`crates/hinoki/src/circuit/relation/split_lookup.rs:95-125` (`SplitSelection::evaluate`)
+forms the indicator of a mask as the signed sum of the subset monomials of its supersets,
+multiplies the low and the middle indicators, and on the high side applies the same
+transform to the table instead of the witness (`monomial_coefficients`), which is the
+transpose and gives the same sum. The places that the prover and the verifier run, under
+`crates/hinoki/src/proof/`: `mod.rs:283-287` (the output of a bit product, with a minus sign,
+in the linear part), `reductions/pallas_gate_sumcheck/mod.rs:353-356` (the row of a run of
+bit products: the right operand, and the weighted sum of the left operands) and `:641` (the
+same two factors in the terminal claim), `reductions/pallas_gate_sumcheck/lookup_selection.rs`
+`:93-127` (the three tables of a selection, from entry 0 and the single-bit entries of a
+side) and `:241-288` (the terminal claim of a selection, a linear form in every entry of the
+three sides, with the weight `equations[eq] + equations[eq + 1]` and a coordinate mix, hence
+the even `eq`). `proof/keygen.rs:453-468` writes the two blocks of the section in the layout
+that `FieldRelation.readExtra` reads.
 
 [RelationEval](../../Spec/Keygen/RelationEval.lean) has the evaluator `evalFieldExtra` and
 [RelationExtra](../RelationExtra.lean) the statement `PallasHoldsExtra`, both written from
@@ -523,15 +540,21 @@ KS changes. Two theorems now relate them, for every record:
 
 Together: `pallasHoldsExtra_of_parse`, which gives `PallasHoldsExtra R` on the public cells
 and the slot integers of every witness with `Spec.Satisfies c s e x inputs grid values`, from
-`Spec.parse s e = .ok R` alone. The two propositions that the previous checkpoint named,
-`FieldExtraFromSpec` and `ExtraDecides`, are theorems (`fieldExtraFromSpec_of_parse`,
-`extraDecides`). As for the field section the implication goes one way: a bit product or a
-selection row that `parse` dropped would not be caught.
+`Spec.parse s e = .ok R` alone. The two propositions `FieldExtraFromSpec` and `ExtraDecides`
+are theorems (`fieldExtraFromSpec_of_parse`, `extraDecides`). As for the field section the
+implication goes one way: a bit product or a selection row that `parse` dropped would not be
+caught.
 
-The runs below were made before these proofs and are kept as a test of the compiled
-evaluator, which the theorems are about only through its definition. On the JS2 capture and
-on four altered inputs, the first equation that the specification reports and the first that
-the evaluator finds false were compared.
+`PallasHoldsExtra` is the equations and nothing else. It is weaker than what the Rust
+compiles in one respect: it has no clause that an operand of a bit product or an entry of a
+selection row is 0 or 1 (the compiler refuses an operand whose slot does not have width 1,
+`split_lookup.rs:303-311`). For an arbitrary record it also ignores a bit product or a row
+whose equation is out of range, and reads a row with an odd equation index like one with an
+even index; the specification and `fieldOk` reject those.
+
+The runs below are a test of the compiled evaluator, which the theorems are about only
+through its definition. On the JS2 capture and on four altered inputs, the first equation
+that the specification reports and the first that the evaluator finds false were compared.
 
 | Input | Specification | Evaluator |
 | --- | --- | --- |
@@ -545,8 +568,25 @@ The second row shows that the equation of a bit product is evaluated: without it
 evaluator would not fail at 9,180. The last two show that a selection row reaches its pair
 of equations, first coordinate to the first (18,434 and 18,435 are the pair of row 0). The
 third row does not test the selection: the index bit is also in an earlier equation, which
-fails first. The choice of the table entry by the index bits is tested only by the accepted
-run, where 487 rows select entries and all 974 equations hold. Five inputs are not a proof.
+fails first. Among these five inputs the choice of the table entry by the index bits is
+tested only by the accepted run, where 487 rows select entries and all 974 equations hold.
+Five inputs are not a proof.
+
+An independent audit of this step (a second reader, with a Python evaluator written from the
+Rust, not from the Lean) added the following. These are the auditor's runs, with a checker
+built by `lake` at the same revision; they were not repeated here.
+
+* By reading, the sign and the placement of a bit product, the 3/3/4 split of the index
+  bits, the inclusion and exclusion, the equation pair and the reduction modulo the field
+  agree between `PallasHoldsExtra`, the specification and the Rust.
+* On the JS2 capture the Python evaluator finds 974 nonzero equations without the optional
+  section and none with it; for all 487 rows the sum over the table equals the table entry
+  that the index bits select (382 distinct entries).
+* Three more altered key bundles isolate the choice of the table entry. One selected entry
+  altered in its second coordinate: the script predicted the first failure at equation
+  19,405, and the specification and the evaluator both report 19,405. One selected entry
+  altered in its first coordinate: predicted 18,868, both report 18,868. One entry that no
+  row selects altered: predicted acceptance, both accept.
 
 What is missing for JS2 is the gate, NOT DEFINED. `gateOf` has one row per product.
 `PallasRun.readExtra` does not add one row per bit product: it merges consecutive bit
@@ -561,24 +601,49 @@ capture), but no gate of the model has them, so `hrel` of `JoinSplit2CircuitFact
 follow from `PallasHoldsExtra`. It needs `gateOf` extended with the merged rows and the
 selection group, and `gateSum_gateOf` for it.
 
-Two things the gate needs that `PallasHoldsExtra` does not say, with where they can come
-from (MEASURED on the JS2 key capture by a scratch script that reads the slot table and the
-optional section; no Lean test exists yet, and `Relation.wf` does not test either):
+**What the gate needs.** The Rust has two descriptions of the rows of the optional section,
+and they agree only on some slot values.
 
-* *Boolean operands.* `PallasRun.readExtra` rejects a bit product whose operands or output
-  exceed 1, and `subsetBits` rejects a selection entry that exceeds 1; the merged row and the
-  tables over the index bits are right only for such values. `FieldRelation.readExtra`, which
-  `Spec.Satisfies` runs, has no such check. On the capture every slot that the optional
-  section names has width 1: the 9,253 outputs, the 9,253 left and the 9,253 right operands
-  of the bit products, and all `487 * 32 = 15,584` entries of the selection rows (none is
-  absent). A slot of width 1 has the value 0 or 1 on every grid. So the source chosen for
-  the gate step is a test of the record, "every slot named by a bit product or a selection
-  side has width 1", as an executable definition next to `wf`; with it the Boolean
-  hypothesis of the gate lemma holds for every grid, in particular for the witnesses of
-  `Spec.Satisfies`, and needs neither `BinaryHolds` nor a check of the specification.
-* *The merged rows.* The 9,253 bit products form 3,409 runs of one right operand, so the
-  first group gets 3,409 rows from them. The order in the section decides the runs;
-  `order_bit_products` in the Rust sorts by right operand and equation.
+* *The terminal claim* (`Job::Bits` at `pallas_gate_sumcheck/mod.rs:641`, and `project` at
+  `lookup_selection.rs:241-288`) is a linear form in the slots for each factor. For a run of
+  bit products: the right operand, and the sum of the left operands with the weights of
+  their equations. For a selection row: inclusion and exclusion on all 8 entries of the low
+  side, on all 8 entries of the middle side, and on all 16 entries of the high side against
+  the table. A `Gate` of the model is such a family of linear forms, so this is what the
+  gate of the optional section has to be.
+* *The tables of the prover* (`weighted_bit_sum` and `Prover::new` in the Rust,
+  `PallasRun.readExtra` and `subsetBits` in the specification) are built from fewer slots:
+  the left operand of a bit product only as zero or nonzero, and of each side of a selection
+  row only entry 0 and the single-bit entries, which select one index.
+
+`PallasRun.readExtra` rejects a bit product whose operands or output exceed 1, and
+`subsetBits` rejects a selection entry that exceeds 1. `FieldRelation.readExtra`, which
+`Spec.Satisfies` runs, has no such check. For the two descriptions to agree on a witness,
+three things are needed, none of which `PallasHoldsExtra` says:
+
+1. *Boolean slots.* Every slot that a bit product or a selection side names is 0 or 1.
+2. *Subset monomials.* Every entry of a side at a mask with more than one bit is the product
+   of the entries of its index bits. Width 1 alone does not give this: the entries
+   `[1, 1, 1, 0, 0, 0, 0, 0]` of a three-bit side are Boolean, the prover's table selects
+   index 3, and inclusion and exclusion gives `[-1, 1, 1, 0, 0, 0, 0, 0]`.
+3. *Entry 0.* Entry 0 of each side is one.
+
+Where they can come from, on the JS2 key capture. The first was MEASURED by a scratch script
+(not by `hinoki-check`) that reads the slot table and the optional section: every slot that
+the optional section names has width 1, that is the 9,253 outputs, the 9,253 left and the
+9,253 right operands of the bit products, and all `487 * 32 = 15,584` entries of the
+selection rows (none is absent). A slot of width 1 has the value 0 or 1 on every grid. The
+other two were measured by the auditor's script: all `487 * 19 = 9,253` entries at a mask
+with more than one bit are the output of a bit product of the right two entries, each alone
+in its equation, so `PallasHoldsExtra` makes each the product of its index bits; entry 0 is
+always slot 60,940, which equation 9,179 fixes to one; and the ten index bits of a row are
+the bits of one slot of ten bits. No Lean test states any of the three, and `Relation.wf`
+tests none. The gate step is to add them as an executable test of the record, run by
+`hinoki-check relation`, beside `wf`.
+
+*The merged rows.* The 9,253 bit products form 3,409 runs of one right operand (same
+scratch script), so the first group gets 3,409 rows from them. The order in the section
+decides the runs; `order_bit_products` in the Rust sorts by right operand and equation.
 
 `circuit_holds`, the binary side, needs no change: `hcirc` at JS2 follows from
 `BinaryHolds` (`joinSplit2_hcirc_of_binaryHolds`), which follows from `Spec.Satisfies`
@@ -630,7 +695,7 @@ of the profile. The chain from the pinned digest to the record `R` has five link
 | 2. sections → expansion | `measure c s e = .ok (expectedDimensions c)`. On its way `measure` compares the expansion with digests inside the sections: the address blocks with the placement (`SeparatedBindings.read`), the derived wires, the input slots, the gates, the counts and the additions with the binary section (`Binary.metadata`, and `checkBlocks` at JS2) | executable check (`checkDimensions`, part of `checkKey`) |
 | 1 and 2 together | `checkKey t = .ok () ↔ Preprocesses t.circuit t.sections t.expansion t.key` | THEOREM (`Internal.key_iff`) |
 | 3. `Preprocesses` → `parse` succeeds and passes `wf` | `measure c s e = .ok d → ∃ R, parse s e = .ok R ∧ R.WF (profile c) d` | MISSING (`parse_of_measure` below). Today `checkRelation` is a separate executable check on the same files |
-| 4. the record → what the specification enforces | what `Satisfies` accepts satisfies what `parse` stores of the equations, the gates, the addresses and the bindings | THEOREM, one direction, for the equations only without bit products and selections (§6) |
+| 4. the record → what the specification enforces | what `Satisfies` accepts satisfies what `parse` stores of the equations, the bit products, the selections, the gates, the addresses and the bindings | THEOREM, one direction (§6): `evalField_of_checkField` and `evalFieldExtra_of_checkField` for the equations, the second with the bit products and the selections, and `evalBinary_of_evaluate` for the gates, the addresses and the bindings |
 | 5. the record → the numbering of the model | the `index` of each gate and the `slot` of each product, which `readGates` computes from the alignment blocks of `s.binary`, are the positions that the prover of the specification gives the gate and the product in the binary sumcheck | MISSING, and not part of `parse_of_measure`: `measure` returns only dimensions. It is a statement about `parse` and the readers of the prover (`Spec.Prover.BinarySumcheck`), or about `Matches` |
 
 What the checker does with these links. `hinoki-check key` and `bundle` run `checkKey`, so

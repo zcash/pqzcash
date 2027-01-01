@@ -395,10 +395,12 @@ exhaustion bounds in the table above are at these geometries.
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
   no theorem relates it to `measure` or `Preprocesses`. It is related to `Satisfies` in one
   direction (what the specification accepts satisfies what `parse` stores of the equations,
-  the gates, the addresses and the bindings). That does not constrain: whether something was
-  dropped or weakened; the `index` of each gate and the `slot` of each product, by which the
-  circuit of the model is numbered; `stop`, the header and the region bounds; the bit
-  products, the selections, the word additions and the binary inputs
+  the bit products, the selections, the gates, the addresses and the bindings). That does not
+  constrain: whether something was dropped or weakened; the `index` of each gate and the
+  `slot` of each product, by which the circuit of the model is numbered; `stop`, the header
+  and the region bounds; the word additions and the binary inputs. It also does not say that
+  the slots of the optional section are 0 or 1, or that the entries of a selection row are
+  the subset monomials of its index bits, which the tables of the prover assume
   ([the relation note](notes/relation-ast.md), §6).
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not

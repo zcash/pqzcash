@@ -27,11 +27,13 @@ index outside a table in the same way.
 Nothing here relates the evaluator to the executable specification. That
 `Spec.Satisfies c s e x inputs grid values` gives `R.eval … = true` for the record `R` that
 `Spec.parse s e` returns is proved elsewhere: for `evalField` on a record with no bit product
-and no selection (`RelationSatisfiesField.lean`), and for `evalBinary` on every record
-(`RelationSatisfiesBinary.lean`). The converse is not proved. For a record with bit products or
-selections, `Holds` and `evalField` leave those terms out, so they do not state the field relation
-of the key; the binary half is complete for every record, up to the word additions and the binary
-inputs that `BinaryHolds` does not read.
+and no selection (`RelationSatisfiesField.lean`), for `evalFieldExtra`, which has the bit
+products and the selections, on every record (`RelationSatisfiesExtra.lean`), and for
+`evalBinary` on every record (`RelationSatisfiesBinary.lean`). The converse is not proved. For
+a record with bit products or selections, `Holds` and `evalField` leave those terms out, so
+they do not state the field relation of the key; `PallasHoldsExtra` and `evalFieldExtra`
+(`RelationExtra.lean`, `RelationExtraEval.lean`) state it. The binary half is complete for
+every record, up to the word additions and the binary inputs that `BinaryHolds` does not read.
 -/
 
 namespace PQZcash.Hinoki.ZK.RelationModel

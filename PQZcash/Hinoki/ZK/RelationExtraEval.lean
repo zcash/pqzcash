@@ -125,26 +125,33 @@ theorem and_two_pow_beq (k b : ℕ) : (k &&& 2 ^ b == 0) = !k.testBit b := by
   · rw [Bool.toNat_true, Nat.one_mul, Bool.not_true, beq_eq_false_iff_ne]
     exact Nat.ne_of_gt (Nat.two_pow_pos b)
 
-/-- **The first `k` steps of a pass.** The entries at masks below `k` without bit `b` have
-the entry of the mask with bit `b` subtracted; the others are unchanged. The entry subtracted
-is at a mask with bit `b`, so it is the entry before the pass. -/
-theorem pass_getD (b : ℕ) (row : Array ℕ) : ∀ k, k ≤ row.size →
-    ((List.range' 0 k).foldl (indPass b) row).size = row.size ∧
-      ∀ i, ((List.range' 0 k).foldl (indPass b) row).getD i 0 =
-        if i < k ∧ i.testBit b = false then
-          (row.getD i 0 + Spec.FieldRelation.modulus - row.getD (i + 2 ^ b) 0) %
-            Spec.FieldRelation.modulus
-        else row.getD i 0
-  | 0, _ => ⟨rfl, fun i => by
+/-- The first `k` steps of a pass, at any modulus `m` and for any step function `f` that is
+the step of the pass. The modulus is a variable here so that no check of this lemma unfolds
+the modulus of the specification. -/
+theorem pass_getD_of (m b : ℕ) (f : Array ℕ → ℕ → Array ℕ)
+    (hf : ∀ row mask, f row mask = if (mask &&& 2 ^ b == 0) = true then
+      row.set! mask ((row[mask]! + m - row[mask + 2 ^ b]!) % m) else row)
+    (row : Array ℕ) (k : ℕ) (hk : k ≤ row.size) :
+    ((List.range' 0 k).foldl f row).size = row.size ∧
+      ∀ i, ((List.range' 0 k).foldl f row).getD i 0 =
+        if i < k ∧ i.testBit b = false then (row.getD i 0 + m - row.getD (i + 2 ^ b) 0) % m
+        else row.getD i 0 := by
+  induction k with
+  | zero =>
+    exact ⟨rfl, fun i => by
       simp only [Nat.not_lt_zero, false_and, ↓reduceIte, List.range'_zero, List.foldl_nil]⟩
-  | k + 1, hk => by
-    obtain ⟨hs, hg⟩ := pass_getD b row k (Nat.le_of_succ_le hk)
+  | succ k ih =>
+    obtain ⟨hs, hg⟩ := ih (Nat.le_of_succ_le hk)
     rw [List.range'_1_concat, List.foldl_append, List.foldl_cons, List.foldl_nil, Nat.zero_add]
-    generalize (List.range' 0 k).foldl (indPass b) row = row' at hs hg ⊢
-    refine ⟨by rw [size_indPass, hs], fun i => ?_⟩
+    generalize (List.range' 0 k).foldl f row = row' at hs hg ⊢
     have hk' : k < row'.size := by rw [hs]; exact hk
-    unfold indPass
-    rw [and_two_pow_beq]
+    have hsz : (f row' k).size = row.size := by
+      rw [hf]
+      split
+      · rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds, hs]
+      · exact hs
+    refine ⟨hsz, fun i => ?_⟩
+    rw [hf, and_two_pow_beq]
     cases ht : k.testBit b
     · simp only [Bool.not_false, ↓reduceIte]
       rw [Array.getD_eq_getD_getElem?, Array.set!_eq_setIfInBounds,
@@ -171,6 +178,18 @@ theorem pass_getD (b : ℕ) (row : Array ℕ) : ∀ k, k ≤ row.size →
         simp only [ht, Bool.true_eq_false, and_false, ↓reduceIte]
       · have hlt : i < k + 1 ↔ i < k := by omega
         simp only [hlt]
+
+/-- **The first `k` steps of a pass.** The entries at masks below `k` without bit `b` have
+the entry of the mask with bit `b` subtracted; the others are unchanged. The entry subtracted
+is at a mask with bit `b`, so it is the entry before the pass. -/
+theorem pass_getD (b : ℕ) (row : Array ℕ) (k : ℕ) (hk : k ≤ row.size) :
+    ((List.range' 0 k).foldl (indPass b) row).size = row.size ∧
+      ∀ i, ((List.range' 0 k).foldl (indPass b) row).getD i 0 =
+        if i < k ∧ i.testBit b = false then
+          (row.getD i 0 + Spec.FieldRelation.modulus - row.getD (i + 2 ^ b) 0) %
+            Spec.FieldRelation.modulus
+        else row.getD i 0 :=
+  pass_getD_of Spec.FieldRelation.modulus b (indPass b) (fun _ _ => rfl) row k hk
 
 /-- An entry of the subset monomials of one side is below the modulus when the values are. -/
 theorem sideNat_lt (vals : Array ℕ) (hlt : ∀ s, vals.getD s 0 < Spec.FieldRelation.modulus)

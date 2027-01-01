@@ -25,9 +25,10 @@ that record, `Relation.wf`.
 
 `parse` is part of the executable specification and is trusted as such: that it returns the
 relation that the Rust compiles and that `measure` and `Satisfies` read is not proved here. No
-theorem in this file relates `parse` to those readers. `ZK/RelationSatisfies.lean` relates it
-to `Satisfies` in one direction: the equations (for a record with no bit product and no
-selection), the gates and the bindings of the record hold on a grid that `Satisfies` accepts.
+theorem in this file relates `parse` to those readers. `ZK/RelationSatisfies.lean` and
+`ZK/RelationSatisfiesExtra.lean` relate it to `Satisfies` in one direction: the equations
+(with the bit products and the selections of the optional section), the gates and the
+bindings of the record hold on a grid that `Satisfies` accepts.
 `parse` does not authenticate the expansion against the digests inside `s.binary` and
 `s.placement`; `measure` does that. The test `wf` was run, compiled, on the key captures of
 the two pinned circuits; a run is an evaluation, not a theorem.
