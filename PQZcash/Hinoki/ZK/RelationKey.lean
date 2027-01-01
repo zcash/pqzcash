@@ -8,8 +8,8 @@ public import PQZcash.Hinoki.ZK.RelationSatisfiesField
 # The relation record and the key check: what is proved
 
 `Spec/Keygen/RelationKey.lean` states the open proposition `Spec.RelationOfKey`: sections that
-pass the key check, and whose slots of width zero are inside the arithmetic columns, are read
-by `Spec.checkRelation` into a record. It is not proved here or anywhere.
+pass the key check are read by `Spec.checkRelation` into a record. It is not proved here or
+anywhere.
 
 This file proves two small statements next to it, about the test `Relation.plain` that the
 key switch bounds assume of the record:
@@ -18,8 +18,8 @@ key switch bounds assume of the record:
   section has no byte has no bit product and no selection.
 
 * `checkRelation_plain_of_key`: IF `Spec.RelationOfKey .ks` holds, the two hypotheses `hR`
-  and `hplain` of the key switch bounds follow from `Spec.Preprocesses .ks s e k` and two
-  tests of the sections. Its hypothesis is open, so it establishes neither for any sections.
+  and `hplain` of the key switch bounds follow from `Spec.Preprocesses .ks s e k` and one
+  test of the sections. Its hypothesis is open, so it establishes neither for any sections.
 
 So at key switch the hypothesis `R.plain = true` can be replaced by `s.optional.size = 0`, a
 test of the sections. The key check does not imply it: `measure` returns the expected
@@ -110,9 +110,9 @@ theorem plain_of_optional_empty {s : Spec.Sections} {e : Spec.Expansion} {R : Re
 
 /-- **The two hypotheses of the key switch bounds from the key check, IF `RelationOfKey`
 holds.** Assume the open proposition `Spec.RelationOfKey .ks` (`hkey`; proved nowhere). Then
-sections and an expansion that pass the key check of key switch authorization, whose slots of
-width zero are inside the arithmetic columns and whose optional section is empty, are read by
-`Spec.checkRelation` into a record that is plain. These are `hR` and `hplain` of
+sections and an expansion that pass the key check of key switch authorization, and whose
+optional section is empty, are read by `Spec.checkRelation` into a record that is plain.
+These are `hR` and `hplain` of
 `keySwitchKey_publication_finite_security_of_satisfies`. For join-split the corresponding
 statement is `Spec.RelationOfKey .js2` itself, since its bounds have no `hplain`.
 
@@ -120,9 +120,9 @@ This is a theorem with an unproved hypothesis: it shows what a proof of `Relatio
 give, and establishes `hR` for no sections. -/
 theorem checkRelation_plain_of_key (hkey : Spec.RelationOfKey .ks) {s : Spec.Sections}
     {e : Spec.Expansion} {k : Spec.KeyImage} (hp : Spec.Preprocesses .ks s e k)
-    (hempty : Spec.emptySlotsInColumns .ks s = true) (hopt : s.optional.size = 0) :
+    (hopt : s.optional.size = 0) :
     ∃ R, Spec.checkRelation .ks s e = .ok R ∧ R.plain = true := by
-  obtain ⟨R, hR⟩ := hkey s e k hp hempty
+  obtain ⟨R, hR⟩ := hkey s e k hp
   exact ⟨R, hR, plain_of_optional_empty (Spec.checkRelation_eq_ok.mp hR).1 hopt⟩
 
 end PQZcash.Hinoki.ZK.RelationModel

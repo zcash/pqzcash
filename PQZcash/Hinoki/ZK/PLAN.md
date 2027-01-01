@@ -441,11 +441,12 @@ exhaustion bounds in the table above are at these geometries.
   parameters: that the grid and the instance which the Rust prover builds satisfy
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
   no theorem relates it to `measure` or `Preprocesses`. The statement that would is stated
-  and open (`Spec.RelationOfKey`: sections that pass the key check, and whose slots of width
-  zero are inside the arithmetic columns, are read by `checkRelation` into a record); its
-  tests of `parse` and `wf` were compared with the key check one by one by reading, and
-  `hinoki-check tie` evaluates it on key bundles ([the relation note](notes/relation-ast.md),
-  §7). It is related to `Satisfies` in one
+  and open (`Spec.RelationOfKey`: sections that pass the key check are read by
+  `checkRelation` into a record); for it the test `fieldOk` was weakened, so that it no
+  longer places a slot of width zero inside the arithmetic columns, which neither the key
+  check nor the Rust does. The tests of `parse` and `wf` were compared with the key check
+  one by one by reading, and `hinoki-check tie` evaluates the statement on key bundles
+  ([the relation note](notes/relation-ast.md), §7). It is related to `Satisfies` in one
   direction (what the specification accepts satisfies what `parse` stores of the equations,
   the bit products, the selections, the gates, the addresses and the bindings). That does not
   constrain: whether something was dropped or weakened; the `index` of each gate and the

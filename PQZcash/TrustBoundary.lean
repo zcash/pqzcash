@@ -673,6 +673,25 @@ assert_axioms PQZcash.Hinoki.Spec.Relation.toy_wf
 assert_axioms PQZcash.Hinoki.Spec.checkRelation_eq_ok
 assert_computable PQZcash.Hinoki.ZK.RelationModel.limbs
 assert_computable PQZcash.Hinoki.ZK.RelationModel.circuit
+-- CHANGED AFTER IT WAS PUSHED (an exception to the rule that no pushed statement changes):
+-- the body of `Spec.Relation.fieldOk`, which `Relation.wf`, `Relation.WF` and
+-- `checkRelation` call, and the statement of `RelationModel.slot_bounds`. `fieldOk` asked of
+-- every slot `bit + width ≤ columns * 2 ^ rowLog`; it now asks that of slots of positive
+-- width only (`width == 0 || …`), and `slot_bounds` gives the bound under `0 < s.width`.
+-- Nothing else in `fieldOk` changed: every slot still has `width ≤ 255` and
+-- `bit + width ≤ bits`. Why: the test was stricter than the system. The Rust does not
+-- constrain the position of a slot of width zero (`place_slots` returns at once for it,
+-- `crates/hinoki/src/circuit/relation/separated_binary.rs:661-663` at `2b8f971e4`, and
+-- `Slot::words`, `circuit/relation/mod.rs:458-464`, yields no word for it; by reading), and
+-- the key check does not either (`Intervals.cover` skips empty ranges). Neither pinned key
+-- has such a slot, so both are accepted as before. The bound was used in one place,
+-- `limbs_address`, for the limbs of a slot, and a slot of width zero has no limb
+-- (`mem_limbs`: `20 * k < s.width`). The statement of every declaration that was pushed
+-- with a pin is the same term as before; what changed is the meaning of `WF` and of
+-- `checkRelation … = .ok R` in their hypotheses, which now hold of more records, so those
+-- theorems say more. (`Spec.RelationOfKey` and `checkRelation_plain_of_key`, pinned below
+-- and not pushed before this change, lost their side condition in the same commit.)
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.slot_bounds
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_slot
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_pos
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.limbs_width
@@ -1131,28 +1150,21 @@ assert_axioms
 -- The relation record and the key check (`Spec/Keygen/RelationKey.lean`,
 -- `ZK/RelationKey.lean`). NOT PROVED, AND OPEN: `Spec.RelationOfKey c` states that sections
 -- and an expansion that pass the key check of circuit `c` (`Spec.Preprocesses`, which
--- `Internal.key_iff` identifies with `checkKey`), and whose slots of width zero are inside
--- the arithmetic columns (`Spec.emptySlotsInColumns`), are read by `Spec.checkRelation`
--- into a record. Nothing uses it. With it the hypothesis `hR` of the `_of_satisfies` bounds
--- would follow from the key check; today `hR` is tied to `Preprocesses` and to the key
--- digest by no theorem. The side condition is needed by any proof: `Relation.fieldOk`
--- rejects a slot of width zero that starts beyond the arithmetic columns, and `measure`
--- does not (`Intervals.cover` skips empty ranges), so the header test and the measured
--- dimensions, which are all a proof can use of `Preprocesses`, hold on the pinned sections
--- with one such slot appended, and `checkRelation` rejects them. The comparison of every test
--- of `parse` and of `Relation.wf` with the key check is by reading
--- (`Hinoki/ZK/notes/relation-ast.md` §7), not a theorem. EVALUATED, NOT PROVED: `hinoki-check
--- tie` evaluates the header test, the measured dimensions, the side condition and
+-- `Internal.key_iff` identifies with `checkKey`) are read by `Spec.checkRelation` into a
+-- record. Nothing uses it. With it the hypothesis `hR` of the `_of_satisfies` bounds would
+-- follow from the key check; today `hR` is tied to `Preprocesses` and to the key digest by
+-- no theorem. The comparison of every test of `parse` and of `Relation.wf` with the key
+-- check is by reading (`Hinoki/ZK/notes/relation-ast.md` §7), not a theorem. EVALUATED, NOT
+-- PROVED: `hinoki-check tie` evaluates the header test, the measured dimensions and
 -- `checkRelation` on one bundle; on the two pinned bundles and on altered ones it found no
--- bundle where the first three hold and `checkRelation` rejects.
+-- bundle where the first two hold and `checkRelation` rejects.
 -- `plain_of_optional_empty` is a theorem: a record that `parse` reads from sections with an
 -- empty optional section is plain. So `R.plain = true` of the key switch bounds follows from
 -- `s.optional.size = 0`, a test of the sections. The key check does not imply either: the
 -- measured dimensions are unchanged by one appended bit product.
 -- `checkRelation_plain_of_key` has `RelationOfKey .ks` as a HYPOTHESIS: if it held, `hR`
--- and `hplain` of the key switch bounds would follow from `Preprocesses .ks s e k` and the
--- two tests of the sections. It establishes neither for any sections.
-assert_computable PQZcash.Hinoki.Spec.emptySlotsInColumns
+-- and `hplain` of the key switch bounds would follow from `Preprocesses .ks s e k` and that
+-- test of the sections. It establishes neither for any sections.
 assert_axioms PQZcash.Hinoki.Spec.RelationOfKey
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.takeLabel_bytes
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.readN_room

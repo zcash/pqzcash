@@ -317,9 +317,8 @@ private def tables (keyDir runDir : System.FilePath) (pinned : Bool) : IO UInt32
 
 /-- Tests the open proposition `Spec.RelationOfKey` on one key bundle, pinned or altered. It
 evaluates, separately: the digest part of the key check (`checkImage`), the header test
-`Admissible`, `measure` against the expected dimensions, the test `emptySlotsInColumns`, and
-`checkRelation`. The bundle is a counterexample when `Admissible` holds, `measure` returns the
-expected dimensions, the slots of width zero are inside the arithmetic columns, and
+`Admissible`, `measure` against the expected dimensions, and `checkRelation`. The bundle is a
+counterexample when `Admissible` holds, `measure` returns the expected dimensions, and
 `checkRelation` rejects; the digest is not asked for, so this tests more than the proposition
 says. It returns 1 on a counterexample and 0 otherwise, also when a hypothesis fails and
 nothing is claimed. It is an evaluation on one bundle and proves nothing. -/
@@ -343,10 +342,6 @@ private def tie (dir : System.FilePath) : IO UInt32 := do
     | .error msg =>
       IO.println s!"  measure: rejects ({msg})"
       pure false
-  let empty := measured && emptySlotsInColumns c s
-  if measured then
-    IO.println s!"  slots of width zero inside the arithmetic columns \
-      (emptySlotsInColumns): {empty}"
   let accepted ← match checkRelation c s e with
     | .ok r =>
       IO.println s!"  checkRelation: accepts; optional section of {s.optional.size} bytes, \
@@ -356,13 +351,9 @@ private def tie (dir : System.FilePath) : IO UInt32 := do
       IO.println s!"  checkRelation: rejects ({msg})"
       pure false
   if admissible && measured && !accepted then
-    if empty then
-      IO.eprintln s!"COUNTEREXAMPLE {repr c}: the header test, the measured dimensions and \
-        the test of the slots of width zero hold, and checkRelation rejects"
-      return 1
-    IO.println "  The header test and the measured dimensions hold and checkRelation rejects: \
-      the statement without the test of the slots of width zero fails on this bundle."
-    return 0
+    IO.eprintln s!"COUNTEREXAMPLE {repr c}: the header test and the measured dimensions hold, \
+      and checkRelation rejects"
+    return 1
   if admissible && measured then
     IO.println "  The hypotheses hold and checkRelation accepts."
   else

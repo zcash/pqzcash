@@ -111,11 +111,11 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   and, for JS2, the gate with bit products and selections.
   [The relation note](notes/relation-ast.md) states them. The first is the open proposition
   `Spec.RelationOfKey`. As first planned, from `measure` alone, it is false: `measure` does
-  not test the row count of the header (`Admissible` does), and it accepts a slot of width
-  zero beyond the arithmetic columns, which `Relation.wf` rejects and the Rust, by reading,
-  ignores. `RelationOfKey` assumes `Preprocesses` and one executable test of the sections
-  for that, and `hinoki-check tie` evaluates it on key bundles, pinned and altered (§7 of
-  the note); it is not proved.
+  not test the row count of the header (`Admissible` does). So `RelationOfKey` assumes
+  `Preprocesses`. `measure` also accepts a slot of width zero beyond the arithmetic columns,
+  which `Relation.wf` rejected and the Rust, by reading, ignores; `wf` was weakened to
+  accept it too. `hinoki-check tie` evaluates `RelationOfKey` on key bundles, pinned and
+  altered (§7 of the note); it is not proved.
   The second is proved for a record with `Spec.parse s e = .ok R` and `R.plain = true`,
   which is KS on the capture (`holds_of_satisfies`): what `Spec.checkField` accepts
   satisfies the equations that `parse` stores (`pallasHolds_of_satisfies`), and what

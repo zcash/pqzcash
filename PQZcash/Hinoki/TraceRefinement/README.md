@@ -126,9 +126,9 @@ a proof of it. The weights are not those of the transcript of the run. The scrip
 call this mode.
 `.lake/build/bin/hinoki-check tie --key "$d/js2"` evaluates on one key bundle, separately,
 the digest part of the key check, the header test `Admissible`, `measure` against the
-expected dimensions, the test `emptySlotsInColumns` and `checkRelation`. It returns 1 when
-the header test, the dimensions and the test of the empty slots hold and `checkRelation`
-rejects. That would be a counterexample to the open proposition `Spec.RelationOfKey`
+expected dimensions and `checkRelation`. It returns 1 when the header test and the
+dimensions hold and `checkRelation` rejects. That would be a counterexample to the open
+proposition `Spec.RelationOfKey`
 ([RelationKey](../Spec/Keygen/RelationKey.lean)), which says that sections passing the key
 check are read into a record; the mode is a test of it on one bundle, pinned or altered,
 and proves nothing. The script does not call it.

@@ -63,14 +63,15 @@ theorem bits_eq (h : R.fieldOk p = true) : R.bits = p.fieldBits := by
   simp only [Relation.fieldOk, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.1.1.1.1.1.1.1
 
-/-- Each slot of a relation that passes the field test has at most 255 bits, inside the
-arithmetic columns. -/
+/-- Each slot of a relation that passes the field test has at most 255 bits, and if it has a
+bit it is inside the arithmetic columns. The test does not place a slot of width zero in the
+columns, so the second bound is stated for a positive width. -/
 theorem slot_bounds (h : R.fieldOk p = true) {s : Relation.Slot} (hs : s ∈ R.slots.toList) :
-    s.width ≤ 255 ∧ s.bit + s.width ≤ p.columns * 2 ^ p.rowLog := by
+    s.width ≤ 255 ∧ (0 < s.width → s.bit + s.width ≤ p.columns * 2 ^ p.rowLog) := by
   simp only [Relation.fieldOk, Bool.and_eq_true, Array.all_eq_true_iff_forall_mem,
-    decide_eq_true_eq] at h
+    decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at h
   have := h.1.1.1.1.1.1.2 s (Array.mem_toList_iff.mp hs)
-  exact ⟨this.1.1, this.1.2⟩
+  exact ⟨this.1.1, fun hpos => this.1.2.resolve_left (Nat.ne_of_gt hpos)⟩
 
 /-- `n` is at most two to the power `ceilLg n`. -/
 theorem le_two_pow_ceilLg (n : ℕ) : n ≤ 2 ^ ceilLg n := by
@@ -143,7 +144,7 @@ theorem limbs_width : ∀ l ∈ limbs R, l.width ≤ 20 := fun l hl => by
 theorem limbs_address (h : R.WF p d) :
     ∀ l ∈ limbs R, l.address + l.width ≤ p.columns * 2 ^ p.rowLog := fun l hl => by
   obtain ⟨s, hs, k, -, hk, ha, hw, -⟩ := mem_limbs hl
-  have := (slot_bounds (wf_iff.mp h).1 hs).2
+  have := (slot_bounds (wf_iff.mp h).1 hs).2 (Nat.zero_lt_of_lt hk)
   omega
 
 /-- `hlen`: the column sums of the limbs fit the column bits of the dimensions. -/

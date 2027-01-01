@@ -629,11 +629,17 @@ def termsOk (R : Relation) (ts : Array Term) : Bool :=
   ts.all fun t => t.slot < R.slots.size && t.coeff < R.coeffs.size
 
 /-- The field side: the header agrees with the profile, each slot has at most 255 bits inside
-the arithmetic columns, and every index of an equation, product, public cell, bit product and
-selection is in range. -/
+the grid, each slot that has a bit is inside the arithmetic columns, and every index of an
+equation, product, public cell, bit product and selection is in range.
+
+A slot of width zero is asked to start inside the grid only, not inside the arithmetic
+columns. It has no bit and no limb, so nothing reads its position; the key check
+(`Intervals.cover`, which skips empty ranges) and the Rust compiler do not constrain it
+either. -/
 def fieldOk (p : Profile) (R : Relation) : Bool :=
   R.bits == p.fieldBits && R.rows == 2 ^ p.rowLog &&
-  (R.slots.all fun s => s.width ≤ 255 && s.bit + s.width ≤ p.columns * 2 ^ p.rowLog &&
+  (R.slots.all fun s => s.width ≤ 255 &&
+    (s.width == 0 || s.bit + s.width ≤ p.columns * 2 ^ p.rowLog) &&
     s.bit + s.width ≤ R.bits) &&
   (R.coeffs.all fun c => c < FieldRelation.modulus) &&
   (R.equations.all fun q => q.constant < R.coeffs.size && R.termsOk q.linear) &&
