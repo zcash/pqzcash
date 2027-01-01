@@ -1046,11 +1046,18 @@ assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_named
 -- `readGates_pair` only: `rowOf`, `groupOf` (the row of a product and the group of a run as
 -- functions of the coefficients, the slot values and the weights). The two headline
 -- statements mention only definitions that were statement-level before.
--- NOT COVERED: the linear part and the constant of the batch (`Batch.lin`,
--- `Batch.constant`); the weights (`PallasRun.equality` against `eqWeight`); the round
--- polynomials and the folding of the prover of the specification (`PallasRun.coeffs`,
--- `PallasRun.fold`), which no theorem relates to `sentRound` and `bindLow` of the model;
--- and the Rust prover, whose tables are those of the specification by reading. So this is
+-- `readGates_batch` is the same run with the linear part and the constant of the batch in
+-- the terms of the field part, and `readGates_pair` is its first part; STATEMENT-LEVEL for
+-- `readGates_batch` only: `weighted` (a sum over the equations with the weights), `cellNat`
+-- (a public cell in the columns of the instance) and `constOf` (the constant less the
+-- weighted cells). `readExtra_batch_plain`: the optional section of a plain record leaves
+-- the batch as it is.
+-- NOT COVERED: that the linear part and the constant of the batch are those of the gate of
+-- the model (`Gate.linear`, `Gate.constant`); the weights (`PallasRun.equality` against
+-- `eqWeight`); the round polynomials and the folding of the prover of the specification
+-- (`PallasRun.coeffs`, `PallasRun.fold`), which no theorem relates to `sentRound` and
+-- `bindLow` of the model; and the Rust prover, whose tables are those of the specification
+-- by reading. So this is
 -- one piece of the content of the messages in `Matches` at key switch, and `Matches` is
 -- still proved for no byte prover. The specification has no prover function (its
 -- `PallasRun.rounds` compares a recorded run with a recomputation and reads the challenges
@@ -1066,7 +1073,14 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.GroupsOf
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.groupOf_singleton
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.groupOf_concat
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.GroupsOf.push
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.weighted
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.weighted_empty
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.weighted_push
+assert_computable PQZcash.Hinoki.ZK.RelationModel.cellNat
+assert_computable PQZcash.Hinoki.ZK.RelationModel.constOf
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readGates_batch
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.readGates_pair
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readExtra_batch_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.readExtra_groups_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.mul_cast
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.rowOf_cast

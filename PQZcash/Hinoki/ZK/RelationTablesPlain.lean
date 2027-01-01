@@ -30,10 +30,12 @@ record of the join-split key has bit products and selections, and for it
 ## What is not claimed
 
 * Nothing about the Rust prover: the statement is about the readers of the specification.
-* Nothing about the linear part and the constant of the batch (`Batch.lin`,
-  `Batch.constant`), about the weights (`PallasRun.equality`), or about the round polynomials
-  that the prover of the specification forms from the tables (`PallasRun.coeffs`,
-  `PallasRun.fold`). These have no theorem relating them to the model prover.
+* Nothing here about the gate of the model for the linear part and the constant of the batch
+  (`Batch.lin`, `Batch.constant`): `readGates_batch` states them in the terms of the field
+  part, and `RelationMessagesPlain.lean` relates them to the gate. Nothing here about the
+  weights (`PallasRun.equality`) or about the round polynomials that the prover of the
+  specification forms from the tables (`PallasRun.coeffs`, `PallasRun.fold`); these are in
+  `PallasSpecWeights.lean`, `PallasSpecCoeffs.lean` and `PallasSpecRounds.lean`.
 * No key is shown to have a plain record: `R.plain` is a hypothesis, which the checker
   evaluates on a capture.
 
@@ -46,7 +48,9 @@ closed groups with the open one are the runs of the products read so far
 (`List.splitBy`), and `splitBy_concat_false` and `splitBy_concat_true` give the runs with one
 more product. The two readers run under different section names, which a cursor carries;
 `ReadName.lean` shows that the result of a reader does not depend on the name.
-`readExtra_groups_plain` shows that the optional section of a plain record adds no row.
+`readGates_batch` is the same run with the linear part and the constant of the batch, and
+`readGates_pair` is its first part. `readExtra_batch_plain` shows that the optional section
+of a plain record leaves the batch as it is.
 `rowOf_cast` casts an entry of a row to the field, where it is the factor that the evaluator
 `Relation.rowValue` computes, which `table_gateOfExtra_rowValue` relates to the gate.
 -/
@@ -253,23 +257,65 @@ theorem GroupsOf.push {coeffs sV ws : Array ℕ}
       rw [Array.toList_push, Array.toList_push, splitBy_concat_false _ _ _ hr, List.map_append,
         List.map_singleton, groupOf_singleton, hgroups]
 
-/-- **The prover of the specification and the storing reader, on the field section from one
-cursor.** If `PallasRun.readGates` returns a batch and `Relation.readFields` returns a field
-part from the same cursor, then they end at the same cursor, the slot values of the batch are
-the packed words of the slots of the field part on the grid, reduced modulo the field, and
-the groups of the batch are the groups of the runs of consecutive products of one number of
-factors, in the order of the section (`groupOf`).
+/-- The sum over the equations of the weight of the equation times a number of the equation:
+what the loop of `PallasRun.readGates` over the equations accumulates, before a reduction. -/
+def weighted (ws : Array ℕ) (F : Relation.Equation → ℕ) (E : Array Relation.Equation) : ℕ :=
+  ∑ i ∈ Finset.range E.size, ws.getD i 0 * F (E.getD i default)
 
-The constant and the linear part of the batch are not described: the loops over the
-equations and over the public cells are followed for the cursor only. -/
-theorem readGates_pair {shape x grid values : ByteArray} {ws : Array ℕ} {c : Cursor}
+/-- No equation, no sum. -/
+theorem weighted_empty (ws : Array ℕ) (F : Relation.Equation → ℕ) : weighted ws F #[] = 0 :=
+  Finset.sum_range_zero _
+
+/-- One more equation adds its term. -/
+theorem weighted_push (ws : Array ℕ) (F : Relation.Equation → ℕ) (E : Array Relation.Equation)
+    (q : Relation.Equation) :
+    weighted ws F (E.push q) = weighted ws F E + ws.getD E.size 0 * F q := by
+  unfold weighted
+  rw [Array.size_push, Finset.sum_range_succ]
+  have hlast : (E.push q).getD E.size default = q := by
+    rw [Array.getD_eq_getD_getElem?, Array.getElem?_push]
+    simp only [↓reduceIte, Option.getD_some]
+  rw [hlast]
+  refine congrArg (· + _) (Finset.sum_congr rfl fun i hi => ?_)
+  have hlt : i < E.size := Finset.mem_range.mp hi
+  have hget : (E.push q).getD i default = E.getD i default := by
+    have hne : ¬i = E.size := Nat.ne_of_lt hlt
+    rw [Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?, Array.getElem?_push]
+    simp only [hne, ↓reduceIte]
+  rw [hget]
+
+/-- The value of a public cell that `PallasRun.readGates` subtracts: the entry of the columns
+of the instance at the address of the cell past the advice cells. -/
+def cellNat (cols : Array (Array ℕ)) (advice rows a : ℕ) : ℕ :=
+  (cols[(a - advice) / rows]!).getD ((a - advice) % rows) 0
+
+/-- The constant of the batch that `PallasRun.readGates` builds, from the reduced sum `c0` of
+the constants of the equations: the weighted public cells are subtracted one by one. -/
+def constOf (ws : Array ℕ) (cell : ℕ → ℕ) (P : Array Relation.PublicCell) (c0 : ℕ) : ℕ :=
+  P.foldl (fun acc c => Spec.PallasRun.minus acc
+    (Spec.PallasRun.mul (ws.getD c.eq 0) (cell c.cell))) c0
+
+/-- **The prover of the specification and the storing reader, on the field section from one
+cursor: the whole batch.** The statement of `readGates_pair`, and with it the linear part and
+the constant of the batch. The linear part is the sum over the equations of the weight times
+the value of the linear form modulo the field, reduced (`weighted`). The constant is the
+reduced weighted sum of the constants of the equations, from which the weighted public cells
+are subtracted (`constOf`); the cells are read in the columns that `FieldRelation.readShape`
+returns for the instance (`cellNat`). -/
+theorem readGates_batch {shape x grid values : ByteArray} {ws : Array ℕ} {c : Cursor}
     {bat : Spec.PallasRun.Batch} {cS : Cursor} {f : Relation.FieldPart} {cM : Cursor}
     (hS : Spec.PallasRun.readGates shape x grid values ws c = .ok bat cS)
     (hM : Relation.readFields c = .ok f cM) :
-    cS = cM ∧ bat.slots = f.slots.map (fun s => slotWord grid s.bit s.width % modulus) ∧
+    (cS = cM ∧ bat.slots = f.slots.map (fun s => slotWord grid s.bit s.width % modulus) ∧
       bat.groups.toList =
         (f.products.toList.splitBy fun a b => a.factors.size == b.factors.size).map
-          (groupOf f.coeffs bat.slots ws) := by
+          (groupOf f.coeffs bat.slots ws)) ∧
+      bat.lin = weighted ws
+        (fun q => Relation.termsNat f.coeffs bat.slots q.linear % modulus) f.equations %
+          modulus ∧
+      ∃ cols, Spec.FieldRelation.readShape shape x f.columns f.rows = .ok cols ∧
+        bat.constant = constOf ws (cellNat cols f.advice f.rows) f.publics
+          (weighted ws (fun q => f.coeffs.getD q.constant 0) f.equations % modulus) := by
   unfold Spec.PallasRun.readGates at hS
   obtain ⟨bits, c1, h1, hS⟩ := bind_ok.mp hS
   obtain ⟨rows, c2, h2, hS⟩ := bind_ok.mp hS
@@ -340,17 +386,26 @@ theorem readGates_pair {shape x grid values : ByteArray} {ws : Array ℕ} {c : C
     exact ⟨_, _, rfl, rfl, rfl, by rw [hI]⟩) _ _ _ _ _ _ _ _
     (by rw [Array.emptyWithCapacity_eq]) hcoef gcoef
   obtain ⟨-, rfl⟩ := available_ok.mp gav2
-  -- the constants and the linear parts: the cursors only
-  obtain ⟨rfl, -⟩ := forIn_pair (fun (_ : ℕ × ℕ) (_ : Array Relation.Equation) _ => True) _ _ (by
-    intro i s t c s' t' c₁ c₂ _ hf hg
+  -- the constants and the linear parts
+  rw [range_size] at heq3 geq3
+  obtain ⟨rfl, -, hconst, hlin⟩ := forIn_pair_range
+    (fun k (s : ℕ × ℕ) (t : Array Relation.Equation) _ => t.size = k ∧
+      s.1 = weighted ws (fun q => coeffs.getD q.constant 0) t ∧
+      s.2 = weighted ws (fun q => Relation.termsNat coeffs sV q.linear % modulus) t) _ _ (by
+    intro k s t c s' t' c₁ c₂ hI hf hg
     rd_simp at hf
     rd_simp at hg
     obtain ⟨a, e1, ha, constant, e2, hck, l, e3', hl, rfl, rfl⟩ := hf
     obtain ⟨a', e1', ha', ts, e2', hts, rfl, rfl⟩ := hg
     obtain ⟨rfl, rfl⟩ := det ha ha'
-    obtain ⟨-, -, rfl⟩ := checked_ok.mp hck
-    obtain ⟨rfl, -⟩ := linear_readTerms hl hts
-    exact ⟨_, _, rfl, rfl, rfl, trivial⟩) _ _ _ _ _ _ _ _ trivial heq3 geq3
+    obtain ⟨-, rfl, rfl⟩ := checked_ok.mp hck
+    obtain ⟨rfl, rfl⟩ := linear_readTerms hl hts
+    refine ⟨_, _, rfl, rfl, rfl, by rw [Array.size_push, hI.1], ?_, ?_⟩
+    · rw [weighted_push, ← hI.2.1, hI.1, getBang_eq_getD]
+    · rw [weighted_push, ← hI.2.2, hI.1, getBang_eq_getD]) nEqs 0 _ _ _ _ _ _ _
+    ⟨by rw [Array.emptyWithCapacity_eq]; rfl,
+      by rw [Array.emptyWithCapacity_eq, weighted_empty],
+      by rw [Array.emptyWithCapacity_eq, weighted_empty]⟩ heq3 geq3
   obtain ⟨-, rfl⟩ := det htl gtl
   obtain ⟨-, rfl⟩ := available_ok.mp gav3
   -- the products
@@ -401,7 +456,7 @@ theorem readGates_pair {shape x grid values : ByteArray} {ws : Array ℕ} {c : C
       rw [getBang_eq_getD, h1]
       exact key) _ _ _ _ _ _ _ _ (Or.inl ⟨by rw [Array.emptyWithCapacity_eq], rfl⟩) hprod gprod
   obtain ⟨-, rfl⟩ := available_ok.mp gav4
-  -- the public cells: the cursors only
+  -- the public cells
   have hpub : ∀ {st0 stf : ℕ} {cJ : Cursor},
       forIn (m := Read) (List.range' 0 [:nPublic].size) st0 (fun _ (s : ℕ) => do
         let i ← Spec.FieldRelation.readN 8
@@ -413,43 +468,69 @@ theorem readGates_pair {shape x grid values : ByteArray} {ws : Array ℕ} {c : C
           Spec.FieldRelation.failRead "public contribution out of range"
           pure (ForInStep.yield (Spec.PallasRun.minus s (Spec.PallasRun.mul ws[i]!
             (cols[(a - adv) / rows]!.getD ((a - adv) % rows) 0))))) cI = .ok stf cJ →
-      cJ = dM := by
+      cJ = dM ∧ stf = constOf ws (cellNat cols adv rows) Pb st0 := by
     intro st0 stf cJ hloop
-    exact (forIn_pair (fun (_ : ℕ) (_ : Array Relation.PublicCell) _ => True) _ _ (by
-      intro i s t c s' t' c₁ c₂ _ hf hg
+    exact forIn_pair (fun (s : ℕ) (t : Array Relation.PublicCell) _ =>
+        s = constOf ws (cellNat cols adv rows) t st0) _ _ (by
+      intro i s t c s' t' c₁ c₂ hI hf hg
       rd_simp at hf
       rd_simp at hg
       obtain ⟨a, e1, ha, b, e2, hb, -, rfl, rfl⟩ := hf
       obtain ⟨a', e1', ha', b', e2', hb', rfl, rfl⟩ := hg
       obtain ⟨rfl, rfl⟩ := det ha ha'
       obtain ⟨rfl, rfl⟩ := det hb hb'
-      exact ⟨_, _, rfl, rfl, rfl, trivial⟩) _ _ _ _ _ _ _ _ trivial hloop gpub).1
+      refine ⟨_, _, rfl, rfl, rfl, ?_⟩
+      unfold constOf
+      rw [Array.foldl_push, getBang_eq_getD, hI]
+      rfl) _ _ _ _ _ _ _ _
+      (by unfold constOf; rw [Array.emptyWithCapacity_eq, Array.foldl_empty]) hloop gpub
   rcases hfin with ⟨hne, c10, cJ, hloop, rfl, rfl⟩ | ⟨he, c10, cJ, hloop, rfl, rfl⟩
-  · refine ⟨hpub hloop, hsl, ?_⟩
-    rcases hgroups with ⟨-, hst⟩ | ⟨-, -, hg⟩
-    · have h0 : st3.2.degree = 0 := by rw [hst]
-      exact absurd h0 (bne_iff_ne.mp hne)
-    · show (st3.1.push st3.2).toList = _
-      rw [Array.toList_push]
-      exact hg
-  · refine ⟨hpub hloop, hsl, ?_⟩
-    rcases hgroups with ⟨hP, hst⟩ | ⟨hdeg, -, -⟩
-    · show st3.1.toList = _
-      rw [hst, hP]
-      rfl
-    · exact absurd (bne_iff_ne.mpr hdeg) he
+  · refine ⟨⟨(hpub hloop).1, hsl, ?_⟩, congrArg (· % modulus) hlin, cols, hcols, ?_⟩
+    · rcases hgroups with ⟨-, hst⟩ | ⟨-, -, hg⟩
+      · have h0 : st3.2.degree = 0 := by rw [hst]
+        exact absurd h0 (bne_iff_ne.mp hne)
+      · show (st3.1.push st3.2).toList = _
+        rw [Array.toList_push]
+        exact hg
+    · exact (hpub hloop).2.trans (congrArg (constOf ws _ Pb <| · % modulus) hconst)
+  · refine ⟨⟨(hpub hloop).1, hsl, ?_⟩, congrArg (· % modulus) hlin, cols, hcols, ?_⟩
+    · rcases hgroups with ⟨hP, hst⟩ | ⟨hdeg, -, -⟩
+      · show st3.1.toList = _
+        rw [hst, hP]
+        rfl
+      · exact absurd (bne_iff_ne.mpr hdeg) he
+    · exact (hpub hloop).2.trans (congrArg (constOf ws _ Pb <| · % modulus) hconst)
+
+/-- **The prover of the specification and the storing reader, on the field section from one
+cursor.** If `PallasRun.readGates` returns a batch and `Relation.readFields` returns a field
+part from the same cursor, then they end at the same cursor, the slot values of the batch are
+the packed words of the slots of the field part on the grid, reduced modulo the field, and
+the groups of the batch are the groups of the runs of consecutive products of one number of
+factors, in the order of the section (`groupOf`).
+
+The constant and the linear part of the batch are not described here; `readGates_batch`
+describes them. -/
+theorem readGates_pair {shape x grid values : ByteArray} {ws : Array ℕ} {c : Cursor}
+    {bat : Spec.PallasRun.Batch} {cS : Cursor} {f : Relation.FieldPart} {cM : Cursor}
+    (hS : Spec.PallasRun.readGates shape x grid values ws c = .ok bat cS)
+    (hM : Relation.readFields c = .ok f cM) :
+    cS = cM ∧ bat.slots = f.slots.map (fun s => slotWord grid s.bit s.width % modulus) ∧
+      bat.groups.toList =
+        (f.products.toList.splitBy fun a b => a.factors.size == b.factors.size).map
+          (groupOf f.coeffs bat.slots ws) :=
+  (readGates_batch hS hM).1
 
 /-! ## The optional section of a plain record -/
 
-/-- **A record without bit products and selections has an optional section that adds no row
-to the tables.** If `PallasRun.readExtra` returns, and `Relation.readOptional` returns no bit
-product and no selection from the same cursor, the groups are unchanged. The prover of the
-specification rejects a block of bit products with no entry, and a block of selections with
-no entry has no group. -/
-theorem readExtra_groups_plain {bat bat' : Spec.PallasRun.Batch} {ws : Array ℕ} {mix : ℕ}
+/-- **A record without bit products and selections has an optional section that leaves the
+batch as it is.** If `PallasRun.readExtra` returns, and `Relation.readOptional` returns no bit
+product and no selection from the same cursor, the batch is unchanged: its groups, its linear
+part, its constant and its slot values. The prover of the specification rejects a block of
+bit products with no entry, and a block of selections with no entry has no group. -/
+theorem readExtra_batch_plain {bat bat' : Spec.PallasRun.Batch} {ws : Array ℕ} {mix : ℕ}
     {c cS cM : Cursor}
     (hS : Spec.PallasRun.readExtra bat ws mix c = .ok bat' cS)
-    (hM : Relation.readOptional c = .ok (#[], #[]) cM) : bat'.groups = bat.groups := by
+    (hM : Relation.readOptional c = .ok (#[], #[]) cM) : bat' = bat := by
   unfold Spec.PallasRun.readExtra at hS
   unfold Relation.readOptional at hM
   obtain ⟨b, c1, hb, hS1⟩ := bind_ok.mp hS
@@ -507,6 +588,14 @@ theorem readExtra_groups_plain {bat bat' : Spec.PallasRun.Batch} {ws : Array ℕ
       simp only [Bool.false_eq_true, ↓reduceIte] at hS2 hM2
       obtain ⟨rfl, rfl⟩ := pure_ok.mp hS2
       rfl
+
+/-- **A record without bit products and selections has an optional section that adds no row
+to the tables.** The groups of `readExtra_batch_plain`. -/
+theorem readExtra_groups_plain {bat bat' : Spec.PallasRun.Batch} {ws : Array ℕ} {mix : ℕ}
+    {c cS cM : Cursor}
+    (hS : Spec.PallasRun.readExtra bat ws mix c = .ok bat' cS)
+    (hM : Relation.readOptional c = .ok (#[], #[]) cM) : bat'.groups = bat.groups :=
+  congrArg Spec.PallasRun.Batch.groups (readExtra_batch_plain hS hM)
 
 /-! ## The entries -/
 
