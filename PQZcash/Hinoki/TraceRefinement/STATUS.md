@@ -170,6 +170,12 @@ one string and the siblings as one, the framing of the first opening is not a
 difference and the other five are, so `Matches` is still false there for a
 prover that follows the Rust transcript. Nothing says that the Rust prover
 absorbs those entries.
+[ComposedRustStrings](Internal/ComposedRustStrings.lean) states both bounds
+once more at framers that cut each message into strings of the lengths that
+captures of the Rust prover have at that step. The lengths are read from
+captures and not from the Rust source, the headers stay parameters, and
+nothing gives the strings themselves, so the absorbs that are not messages
+are matched by length on four captures and still differ as a premise.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle

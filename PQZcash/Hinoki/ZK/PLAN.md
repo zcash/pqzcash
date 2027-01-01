@@ -561,8 +561,24 @@ exhaustion bounds in the table above are at these geometries.
   search caps are the model's, so `Matches` stays false there for a byte prover that follows
   the Rust. Nothing
   says that the prover of the Rust absorbs `rustOpeningEntries`; the layout measurement at the
-  instance `rust` matches its two strings by kind and by a multiple of the length of an element
-  on four captures ([note](notes/layout-replay.md)).
+  instance `rust-opening` matches its two strings by kind and by a multiple of the length of an
+  element on four captures ([note](notes/layout-replay.md)).
+  **The absorbs that are not messages have lengths at that key.** `Framer.cuts`
+  ([FramerCuts](FramerCuts.lean)) is the framer that cuts the message of a step into strings
+  of the lengths of a table, short for every table, and
+  `Fixed.keySwitchKey_rustStrings_publication_finite_security_of_satisfies` with the form at
+  the exact check
+  ([ComposedRustStrings](../TraceRefinement/Internal/ComposedRustStrings.lean)) are the
+  publication statements at `rustOpeningEntries` and the framers `LayoutReplay.ksCuts₁`,
+  `ksCuts₂`, `ksCuts₃`, whose lengths are those of the strings that captures of the Rust prover
+  have at each step. With headers of the measured lengths the shape of these games, the
+  instance `rust`, has no place, and on four captures every event outside prime sampling and
+  the context sample is matched by kind and length. This is weaker than it reads: the lengths
+  are read from captures and not from the source, what each string is is not recorded, the
+  headers stay parameters of the statements, and nothing gives a serialisation with which the
+  message of a step is the strings of the Rust. So this difference is narrowed and not
+  removed, and four others stand (prime sampling, the context sample, the digest handed to
+  the ring switch, Fp64 sampling).
   **Open: IronwoodJoinSplit with two inputs in that order.** Its pinned publication statements
   with the circuit side from the specification (`Fixed.joinSplit2_rust_publication_…`,
   [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean)) are at the

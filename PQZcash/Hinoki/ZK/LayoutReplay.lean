@@ -4,6 +4,7 @@ public import PQZcash.Hinoki.ZK.KeyProfilesRom
 public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
+public import PQZcash.Hinoki.ZK.FramerCuts
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
 public import PQZcash.Hinoki.Spec.Prover.TranscriptReplay
@@ -51,20 +52,27 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   with `plain := false` has `openingEntries` of one with a salt, as in `WorkChainLayout.rules`;
   `ks` and `js2` do not use it. Each of its entries has the mode `many`: the model has one for
   every element of the opening.
-* **A fifth instance, `rust`, has the first opening in the framing of the Rust** (`rustShape`):
-  it is `first-upper` with `rustOpeningEntries` in place of `plainOpeningEntries`, one string
-  for the opened rows and one for the siblings, each written as a line for a string of a
-  multiple of the length of one element (`stringLine`). Outside these lines its shape is that
-  of `first-upper`: `chains_eq_firstChains` and `lastItems_eq_head_tail` say that the items of
-  `first-upper` are those of `firstChains`, `lastHead`, the entries of the opening and
-  `lastTail`, and that `renderRust` writes these as `render` does is by reading the two folds;
-  no lemma says it. For the key switch it is the shape of the statements at
-  `rustOpeningEntries`
-  (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies`), by reading: no
-  lemma ties `rustShape` to a game. Its layout is that of `ksFirstUpper_layout`, and the lines
-  of its first opening are written from `rustOpeningEntries` by this file. IronwoodJoinSplit
-  has no such statement. It is not an `Instance`: the entries of an `Instance` are fixed by
-  its flag `plain`.
+* **A fifth instance, `rust-opening`, has the first opening in the framing of the Rust**
+  (`rustOpeningShape`): it is `first-upper` with `rustOpeningEntries` in place of
+  `plainOpeningEntries`, one string for the opened rows and one for the siblings, each written as a
+  line for a string of a multiple of the length of one element (`stringLine`). Outside these lines
+  its shape is that of `first-upper`: `chains_eq_firstChains` and `lastItems_eq_head_tail` say that
+  the items of `first-upper` are those of `firstChains`, `lastHead`, the entries of the opening and
+  `lastTail`, and that `renderRust` writes these as `render` does is by reading the two folds; no
+  lemma says it. For the key switch it is the shape of the statements at `rustOpeningEntries`
+  (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies`), by reading: no lemma
+  ties a shape to a game. IronwoodJoinSplit has no such statement. It is not an `Instance`: the
+  entries of an `Instance` are fixed by its flag `plain`.
+* **A sixth instance, `rust`, has no place** (`rustShape`): the layout in the order of the Rust with
+  the short round challenge, at headers of zero bytes and framers `Framer.cuts` whose lengths are
+  those of the strings that captures of the Rust prover have (`Strings`, `ksStrings`, `js2Strings`,
+  `Instance.cutLayout`), with the first opening as in `rust-opening`. The lengths are read from
+  captures and not from the source of the Rust: for each place of `first-upper`, the lengths of the
+  strings that fell in it. So agreement of a capture with this shape says that the recorded prover
+  absorbs strings of these lengths at these steps; it does not say what the strings are. For the key
+  switch the framers are `ksCuts₁`, `ksCuts₂`, `ksCuts₃`, and
+  `Fixed.keySwitchKey_rustStrings_publication_finite_security_of_satisfies` is the publication
+  statement at them. This instance is the one that moves as differences from the Rust are removed.
 
 ## The tape and the parameters
 
@@ -669,6 +677,187 @@ def renderRust (circuit name : String) : String :=
 
 end Instance
 
+/-! ## The strings of the Rust, by their lengths -/
+
+/-- **The lengths of the strings that a prover of the Rust absorbs besides the fixed tokens of
+a shape**, for one circuit: in the headers of the five chains, and before the steps.
+They are read from captures of the recorder, and not from the source: for each place of the
+shape `first-upper`, the lengths of the strings that fell in it. What each string is (a label,
+a value of the key, a part of a message, a value that the verifier computes) is not recorded
+here. The strings between the first root of a chain and its first sample or search are put in
+the header after the root, whatever they are; a comparison of lengths cannot tell a header
+from the strings of the first step, and the theorems hold for both. -/
+structure Strings where
+  /-- The header of the circuit chain before its root: the statement. -/
+  stmt : List ℕ
+  /-- The header after the root, for the four chains before the opening. -/
+  post : Context → List ℕ
+  /-- The header of the opening chain after its root and before its context. -/
+  postO₁ : List ℕ
+  /-- The header of the opening chain after its context. -/
+  postO₂ : List ℕ
+  /-- The strings before the steps of a label of the step list: the number of the step among
+  the sites of the label, and the lengths. A step that is not listed has none. -/
+  label : Profile → Label → List (ℕ × List ℕ)
+  /-- The strings before search `i` of the opening. -/
+  beep : ℕ → List ℕ
+
+/-- The strings of a label that both circuits with captures have, with the four lists in which
+they differ: before the first round of the Pallas gate, before a later round, before the
+projection and before the last step of the Pallas side. A round of a sumcheck of the compact
+proof has two strings of 16 bytes, and the first round of the gate of the ring switch three.
+The two strings of 8 bytes at `pallasQuotient` and the first at `coordinateQuotients` are the
+three primes that the loop of the Rust absorbs when it accepts them; the model has three
+samples there and no loop. The message of trace packing has 16 bytes for each lane. -/
+def labelStrings (round₀ round projection final : List ℕ) (p : Profile) :
+    Label → List (ℕ × List ℕ)
+  | .pallasRound 0 => [(0, round₀)]
+  | .pallasRound _ => [(0, round)]
+  | .productOperands _ _ => [(0, [32, 32, 32, 32])]
+  | .projection => [(0, projection)]
+  | .pallasFinal => [(0, final)]
+  | .batchRound _ => [(0, [32, 32])]
+  | .batchTerminal => [(0, [32, 32])]
+  | .columns => [(0, List.replicate 25 8)]
+  | .fp64Round _ => [(0, [16, 16])]
+  | .pallasQuotient => [(1, [8]), (2, [8])]
+  | .coordinateQuotients => [(0, 8 :: List.replicate 5 3)]
+  | .gkrRound _ _ => [(0, [16, 16])]
+  | .gkrChildren _ => [(0, [16, 16])]
+  | .gkrJoin _ => [(0, [16, 16])]
+  | .gateRound 0 => [(0, [16, 16, 16])]
+  | .gateRound _ => [(0, [16, 16])]
+  | .gateChildren => [(0, [16, 16])]
+  | .gateEta => [(0, [16, 16])]
+  | .bindingSeed => [(0, [34])]
+  | .batchBeta => [(0, [16, 16])]
+  | .openingRound _ => [(0, [16, 16])]
+  | .trace => [(0, [16 * p.lanes]), (p.lanes + 1, [16])]
+  | _ => []
+
+/-- **The strings of the key switch authorization**, from the capture of case 1 on tape 1; the
+capture of case 2 on tape 7 has the same. The lengths `208`, `12016`, `320` and `848`, the
+number of the strings of 32 bytes of the statement and the lists of the Pallas side are those
+of this key; no formula in the geometry is given for them. -/
+def ksStrings : Strings where
+  stmt := [43, 32, 8, 8] ++ List.replicate 8 32 ++ [8, 32, 32]
+  post
+    | .witnessBinding => [6, 8, 13]
+    | .circuitProof => [6, 26, 32, 32]
+    | .fp64Reduction => [32, 2, 6, 26, 22, 320, 3]
+    | .ringSwitch => [32, 2, 6, 26, 22, 32, 30]
+    | _ => []
+  postO₁ := [6, 8, 13, 32]
+  postO₂ := [8, 8, 208, 8, 2048, 8, 12016, 16]
+  label := labelStrings [45, 32, 32, 32] [32, 32] [32, 32] []
+  beep i :=
+    if i = 9 then [32] else if i = 17 then [848]
+    else if i % 2 = 1 then (if i < 9 then [96, 32] else [64, 32]) else []
+
+/-- **The strings of IronwoodJoinSplit with two inputs**, from the capture of case 1 on
+tape 1. The lengths that differ from those of the key switch are those of this key. -/
+def js2Strings : Strings where
+  stmt := [52, 32, 8, 8] ++ List.replicate 7 32 ++ [8, 32, 32, 8, 32]
+  post
+    | .witnessBinding => [6, 8, 13]
+    | .circuitProof => [6, 26, 32, 32]
+    | .fp64Reduction => [32, 2, 6, 23, 26, 22, 740, 3]
+    | .ringSwitch => [32, 2, 6, 23, 26, 22, 32, 30]
+    | _ => []
+  postO₁ := [6, 8, 13, 32]
+  postO₂ := [8, 8, 240, 8, 2048, 8, 13904, 16]
+  label := labelStrings (45 :: List.replicate 6 32) (List.replicate 5 32) (List.replicate 41 32)
+    [32, 32]
+  beep i :=
+    if i = 9 then [32] else if i = 17 then [4256]
+    else if i % 2 = 1 then (if i < 13 then [96, 32] else [64, 32]) else []
+
+/-- Strings of zero bytes of the given lengths: the value of a header at which a shape is
+evaluated. Only the lengths reach a shape file. -/
+def zeros (ns : List ℕ) : List (List UInt8) := ns.map fun n => List.replicate n 0
+
+/-- The lengths of the strings before each of the steps `sites` of a label, from the listed
+steps `sp`: one list for each step, empty for a step that is not listed. -/
+def spread (sites : List Site) (sp : List (ℕ × List ℕ)) : List (List ℕ) :=
+  (List.range sites.length).map fun i => (sp.lookup i).getD []
+
+/-- The lengths of the strings before a step of the opening: those of its search, and none
+before a sample. -/
+def beepStrings (C : Strings) : Site → List ℕ
+  | .beep i => C.beep i
+  | _ => []
+
+/-- In a list of items of a chain, keep the value source `context` only where the layout has
+a context: in the `npre` items of the header before the root if `pre` is set, and at the item
+`post` of the header after the root. `headerItems` gives the source `context` to every header
+string that is not a place, which is right when the other header strings are places and
+wrong when they have lengths. The items after the header have no such source. -/
+def retag (pre : Bool) (npre : ℕ) (post : Option ℕ) (its : List Item) : List Item :=
+  its.zipIdx.map fun x =>
+    if x.1.src = "context" ∧ ¬((pre = true ∧ x.2 < npre) ∨ post = some (x.2 - (npre + 1))) then
+      { x.1 with src := "-" }
+    else x.1
+
+namespace Instance
+
+variable (I : Instance)
+
+/-- The table of the framer of the first stage: no string before a header sample, the strings
+of the labels of the three step lists, and those of the searches of the opening. It has one
+entry for each site of `stage₁SitesOf` at the sites of the instance. -/
+def cuts₁ (C : Strings) : List (List ℕ) :=
+  (headerSitesOf I.G.pins 0).map (fun _ => []) ++
+    (pallasSteps I.p ++ bridgeSteps I.p ++ reductionSteps I.p ++ ringSwitchSteps I.p).flatMap
+      (fun l => spread (I.sites I.p l) (C.label I.p l)) ++
+    (openSites₁ I.G I.K₀ I.K₁).map (beepStrings C)
+
+/-- The table of the framer of the second stage. -/
+def cuts₂ (C : Strings) : List (List ℕ) := (openSites₂ I.G I.K₀).map (beepStrings C)
+
+/-- The table of the framer of the third stage. -/
+def cuts₃ (C : Strings) : List (List ℕ) := (openSites₃ I.G I.K₀ I.K₁).map (beepStrings C)
+
+/-- **The layout of the instance with the strings `C`**: `keyWorkChains` in the order of the
+Rust (`WorkChainLayout.atFirst`), with headers of zero bytes of the lengths of `C` and no
+header before the first root of the witness binding and of the opening, and the framers
+`Framer.cuts` of the tables `cuts₁`, `cuts₂`, `cuts₃`. It is the layout of `Instance.layout`
+at other values of the headers and the framers; the flag `first` is not read. -/
+def cutLayout (C : Strings) : WorkChainLayout :=
+  (keyWorkChains I.G I.K₀ I.K₁ I.stepSites 128 I.bb 0 (zeros C.stmt) []
+      (fun k _ _ => zeros (C.post k)) (fun _ _ => zeros C.postO₁) (fun _ _ => zeros C.postO₂)
+      fun a => [a]).atFirst
+    (Framer.cuts (I.cuts₁ C)) (Framer.cuts (I.cuts₂ C)) (Framer.cuts (I.cuts₃ C))
+
+/-- **The text of the shape file with the strings of the Rust by their lengths.** As
+`renderRust`, at the layout `cutLayout C`: every header string and every string before a step
+is a line with its length, and no line is a place. The two lines of the first opening are
+those of `renderRust`. -/
+def renderCuts (C : Strings) (circuit name : String) : String :=
+  let L := I.cutLayout C
+  let bs := tape L.st₁.steps
+  let first := [
+      (labelOf .witnessBinding,
+        retag false 0 none (chainItems L I.notes₁ .witnessBinding .circuitProof bs)),
+      (labelOf .circuitProof,
+        retag false C.stmt.length none (chainItems L I.notes₁ .circuitProof .fp64Reduction bs)),
+      (labelOf .fp64Reduction,
+        retag true 1 none (chainItems L I.notes₁ .fp64Reduction .ringSwitch bs)),
+      (labelOf .ringSwitch,
+        retag true 1 none (chainItems L I.notes₁ .ringSwitch .opening bs))].foldl
+    (fun acc c => itemLines (acc ++ "chain " ++ c.1 ++ "\n") c.2)
+    ("hinoki-layout-shape 2\ncircuit " ++ circuit ++ "\ninstance " ++ name ++ "\n")
+  let head := itemLines (first ++ "chain " ++ labelOf L.last ++ "\n")
+    (retag false 0 (some C.postO₁.length)
+      (lastHead L I.notes₁ (plainNotes "opening" (openSites₂ I.G I.K₀))
+        ((openSites₂ I.G I.K₀).length - I.K₀) bs (tape L.st₂.steps)))
+  let mid := (rustOpeningEntries ⟨[⟨0, [0]⟩], [zero]⟩).foldl
+    (fun a e => a ++ stringLine e "first opening, one string of one or more elements" ++ "\n")
+    head
+  itemLines mid (lastTail L (plainNotes "opening" (openSites₃ I.G I.K₀ I.K₁))
+    ((openSites₃ I.G I.K₀ I.K₁).length - I.K₁) (tape L.st₃.steps))
+
+end Instance
+
 /-- The sites of an instance with the table `labelSites` are `StepSites.ofProfile`, the sites
 that the endpoints of the profiles name. -/
 theorem stepSites_labelSites (G : Geometry) (K₀ K₁ : ℕ) (p : Profile) (cnt : CoinCode → ℕ)
@@ -776,27 +965,80 @@ def shape (circuit name : String) : Except String String := do
   unless I.complete do throw "a schedule is not complete on its tape"
   return I.render circuit name
 
-/-- **The shape file of a circuit at the instance `rust`**: the instance `first-upper` (the
-order of the Rust, the table `labelSitesUpper`) with the first opening in the framing of the
-Rust, `Instance.renderRust`. The circuit is `ks` or `js2`. The layout is that of `first-upper`
-(`ksFirstUpper_layout`, `js2FirstUpper_layout`), and the entries of the first opening are
-`rustOpeningEntries`: for the key switch authorization this is the shape of the statements at
-`rustOpeningEntries`
-(`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the
-exact check). **No lemma ties this shape to those statements**: the layout is the term of
-`ksFirstUpper_layout`, and the two lines of the first opening are written here from
-`rustOpeningEntries`, by hand and not from a game. No statement for any entries is proved at
-the other profile. The instance is meant to move:
-each difference from the Rust that the library removes changes this shape, so a measured line
-is that of one revision. It fails on another circuit name, and if a schedule is not complete
-on its tape. -/
-def rustShape (circuit : String) : Except String String := do
+/-- **The shape file of a circuit at the instance `rust-opening`**: the instance `first-upper`
+(the order of the Rust, the table `labelSitesUpper`) with the first opening in the framing of
+the Rust, `Instance.renderRust`, and places for the headers and before the steps, as the other
+four instances have them. The circuit is `ks` or `js2`. This was the instance `rust` before
+the strings of the Rust had lengths in the shape (`rustShape`); it is kept so that the
+measurement of that revision can be run again. It fails on another circuit name, and if a
+schedule is not complete on its tape. -/
+def rustOpeningShape (circuit : String) : Except String String := do
   let I ← match circuit with
     | "ks" => pure (ks true true)
     | "js2" => pure (js2 true true)
     | _ => throw ("unknown circuit " ++ circuit ++ ": ks or js2")
   unless I.complete do throw "a schedule is not complete on its tape"
-  return I.renderRust circuit "rust"
+  return I.renderRust circuit "rust-opening"
+
+/-- The framer of the first stage of the key switch authorization with the strings
+`ksStrings`: `Framer.cuts` of the table `Instance.cuts₁` of the instance in the order of the
+Rust with the short round challenge. It is short (`Framer.cuts_short`). -/
+def ksCuts₁ : Framer := Framer.cuts ((ks true true).cuts₁ ksStrings)
+
+/-- The framer of the second stage of the key switch authorization with the strings
+`ksStrings`. -/
+def ksCuts₂ : Framer := Framer.cuts ((ks true true).cuts₂ ksStrings)
+
+/-- The framer of the third stage of the key switch authorization with the strings
+`ksStrings`. -/
+def ksCuts₃ : Framer := Framer.cuts ((ks true true).cuts₃ ksStrings)
+
+/-- **The layout of the instance `rust` of the key switch is the layout of the games in the
+order of the Rust at the framers `ksCuts₁`, `ksCuts₂`, `ksCuts₃`**: `Recovery.keyFirstChains`
+at `Geometry.keySwitch`, the caps `128`, the sites `keySwitchKeyUpperSites` and the bits
+`keySwitchBits`, at headers of zero bytes of the lengths of `ksStrings` and no header before
+the first root of the witness binding and of the opening. The games of
+`keySwitchKeyFirstUpperEncProfileRealGameChk` have this layout at their own headers, by
+reading their definition; this lemma is about the term that the shape is evaluated at, and not
+about a game. -/
+theorem ksRust_layout :
+    (ks true true).cutLayout ksStrings =
+      keyFirstChains Geometry.keySwitch 128 128 keySwitchKeyUpperSites 128 keySwitchBits 0
+        (zeros ksStrings.stmt) [] (fun k _ _ => zeros (ksStrings.post k))
+        (fun _ _ => zeros ksStrings.postO₁) (fun _ _ => zeros ksStrings.postO₂) ksCuts₁ ksCuts₂
+        ksCuts₃ := by
+  simp only [Instance.cutLayout, Instance.stepSites, ks, keySwitchKeyUpperSites,
+    StepSites.ofProfileUpper, keyFirstChains, ksCuts₁, ksCuts₂, ksCuts₃, ↓reduceIte]
+
+/-- **The shape file of a circuit at the instance `rust`**: the layout in the order of the
+Rust with the short round challenge, at the headers and the framers of the strings of the
+circuit (`Instance.cutLayout` at `ksStrings` or `js2Strings`), with the first opening in the
+framing of the Rust (`rustOpeningEntries`), `Instance.renderCuts`. The circuit is `ks` or
+`js2`. No line of this shape is a place: every string that the model absorbs has a length.
+
+For the key switch authorization the framers are `ksCuts₁`, `ksCuts₂`, `ksCuts₃`, and the
+shape is that of the statements at `rustOpeningEntries` and these framers
+(`Fixed.keySwitchKey_rustStrings_publication_finite_security_of_satisfies` and the form at the
+exact check), at headers of these lengths. **No lemma ties this shape to those statements**:
+`ksRust_layout` says that the layout is `Recovery.keyFirstChains` at these headers and
+framers, that the games have this layout is by reading their definition, and the two lines of
+the first opening are written here from `rustOpeningEntries`. No statement
+for any entries is proved at the other profile.
+
+The lengths are read from captures (`Strings`), so that a capture agrees with them says that
+the recorded prover absorbs strings of these lengths at these steps, and no more: not what
+the strings are, and not that the model absorbs their bytes. The instance is meant to move:
+each difference from the Rust that the library removes changes this shape, so a measured line
+is that of one revision. It fails on another circuit name, and if a schedule is not complete
+on its tape; the schedules are those of `first-upper`, which the headers and the framers do
+not change. -/
+def rustShape (circuit : String) : Except String String := do
+  let (I, C) ← match circuit with
+    | "ks" => pure (ks true true, ksStrings)
+    | "js2" => pure (js2 true true, js2Strings)
+    | _ => throw ("unknown circuit " ++ circuit ++ ": ks or js2")
+  unless I.complete do throw "a schedule is not complete on its tape"
+  return I.renderCuts C circuit "rust"
 
 end LayoutReplay
 

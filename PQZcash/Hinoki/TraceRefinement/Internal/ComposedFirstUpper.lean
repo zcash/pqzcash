@@ -1344,25 +1344,29 @@ model attempt fails, and `Matches` asks nothing there.
 **What the layout measurement supports, and what it does not.** The shape of these games is measured
 at two entries: at `plainOpeningEntries` it is the instance `first-upper` of the layout replay, and
 at `rustOpeningEntries`, where this statement is
-`keySwitchKey_rustOpening_publication_finite_security_of_satisfies`, the instance `rust`
-(`LayoutReplay.rustShape`). That `rustShape` is the shape of the games at `rustOpeningEntries` is by
-reading: its layout is that of `first-upper`, and the lines of its first opening are written from
-`rustOpeningEntries` by the replay; no lemma relates the shape to a game. On the KS capture of the
-note (a second capture of KS gives the same rows), every fixed token of either shape outside the
-first opening has an event of the run of the same kind and length, in order: 1185 tokens, 8 of them
-matched by their bytes. 24 events of the run have no token, 23 samples of prime sampling and the
-context sample. At `first-upper` 2 tokens of the first opening have no event. At `rust` the first
-opening is matched too, as one string of a multiple of 16 bytes and one of a multiple of 32; the
-numbers of rows and of siblings in them are not compared. So on that run the strings absorbed before
-a search fall where this model sends its message, a round challenge of the gate is a sample of 16
-bytes, and outside the listed differences a comparison of kinds and lengths finds no other. The
-measurement does not support `Matches`. It is a run of a compiled function on captures, and no
-theorem. It compares kinds and lengths, and bytes for the first root and for the string in the role
-of the context alone. 763 of the 1972 events of the prover at `first-upper` and 761 at `rust` (39 %)
-fall in places that the model leaves free and are not compared at all: the digest and the absorbs
-that are not messages are among them, and the list of differences is not known to be complete. It
-says nothing of the law of a sample, of a table other than that of the run, or of the bytes of the
-proof.
+`keySwitchKey_rustOpening_publication_finite_security_of_satisfies`, the instance `rust-opening`
+(`LayoutReplay.rustOpeningShape`). That `rustOpeningShape` is the shape of the games at
+`rustOpeningEntries` is by reading: its layout is that of `first-upper`, and the lines of its first
+opening are written from `rustOpeningEntries` by the replay; no lemma relates the shape to a game.
+On the KS capture of the note (a second capture of KS gives the same rows), every fixed token of
+either shape outside the first opening has an event of the run of the same kind and length, in
+order: 1185 tokens, 8 of them matched by their bytes. 24 events of the run have no token, 23 samples
+of prime sampling and the context sample. At `first-upper` 2 tokens of the first opening have no
+event. At `rust-opening` the first opening is matched too, as one string of a multiple of 16 bytes
+and one of a multiple of 32; the numbers of rows and of siblings in them are not compared. So on
+that run the strings absorbed before a search fall where this model sends its message, a round
+challenge of the gate is a sample of 16 bytes, and outside the listed differences a comparison of
+kinds and lengths finds no other. The measurement does not support `Matches`. It is a run of a
+compiled function on captures, and no theorem. It compares kinds and lengths, and bytes for the
+first root and for the string in the role of the context alone. 763 of the 1972 events of the prover
+at `first-upper` and 761 at `rust-opening` (39 %) fall in places that the model leaves free and are
+not compared at all: the digest and the absorbs that are not messages are among them, and the list
+of differences is not known to be complete. It says nothing of the law of a sample, of a table other
+than that of the run, or of the bytes of the proof. With the framers `LayoutReplay.ksCuts₁`,
+`ksCuts₂`, `ksCuts₃` and headers of the lengths of `LayoutReplay.ksStrings` the shape is the
+instance `rust`, which has no place: every event of the run outside prime sampling and the context
+sample is then compared by kind and length, with lengths that are themselves read from captures
+(`ComposedRustStrings.lean`).
 
 The hypotheses are: `hR`, that `Spec.checkRelation` returned `R` for the sections; `hplain`,
 that `R` has no bit product and no selection; `hw`, that the pair satisfies the specification;
@@ -1645,24 +1649,28 @@ model attempt fails, and `Matches` asks nothing there.
 at two entries: at `plainOpeningEntries` it is the instance `first-upper` of the layout replay, and
 at `rustOpeningEntries`, where this statement is
 `keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_satisfies`, the instance
-`rust` (`LayoutReplay.rustShape`). That `rustShape` is the shape of the games at
-`rustOpeningEntries` is by reading: its layout is that of `first-upper`, and the lines of its first
-opening are written from `rustOpeningEntries` by the replay; no lemma relates the shape to a game.
-On the KS capture of the note (a second capture of KS gives the same rows), every fixed token of
-either shape outside the first opening has an event of the run of the same kind and length, in
+`rust-opening` (`LayoutReplay.rustOpeningShape`). That `rustOpeningShape` is the shape of the games
+at `rustOpeningEntries` is by reading: its layout is that of `first-upper`, and the lines of its
+first opening are written from `rustOpeningEntries` by the replay; no lemma relates the shape to a
+game. On the KS capture of the note (a second capture of KS gives the same rows), every fixed token
+of either shape outside the first opening has an event of the run of the same kind and length, in
 order: 1185 tokens, 8 of them matched by their bytes. 24 events of the run have no token, 23 samples
 of prime sampling and the context sample. At `first-upper` 2 tokens of the first opening have no
-event. At `rust` the first opening is matched too, as one string of a multiple of 16 bytes and one
-of a multiple of 32; the numbers of rows and of siblings in them are not compared. So on that run
-the strings absorbed before a search fall where this model sends its message, a round challenge of
-the gate is a sample of 16 bytes, and outside the listed differences a comparison of kinds and
-lengths finds no other. The measurement does not support `Matches`. It is a run of a compiled
-function on captures, and no theorem. It compares kinds and lengths, and bytes for the first root
-and for the string in the role of the context alone. 763 of the 1972 events of the prover at
-`first-upper` and 761 at `rust` (39 %) fall in places that the model leaves free and are not
-compared at all: the digest and the absorbs that are not messages are among them, and the list of
-differences is not known to be complete. It says nothing of the law of a sample, of a table other
-than that of the run, or of the bytes of the proof.
+event. At `rust-opening` the first opening is matched too, as one string of a multiple of 16 bytes
+and one of a multiple of 32; the numbers of rows and of siblings in them are not compared. So on
+that run the strings absorbed before a search fall where this model sends its message, a round
+challenge of the gate is a sample of 16 bytes, and outside the listed differences a comparison of
+kinds and lengths finds no other. The measurement does not support `Matches`. It is a run of a
+compiled function on captures, and no theorem. It compares kinds and lengths, and bytes for the
+first root and for the string in the role of the context alone. 763 of the 1972 events of the prover
+at `first-upper` and 761 at `rust-opening` (39 %) fall in places that the model leaves free and are
+not compared at all: the digest and the absorbs that are not messages are among them, and the list
+of differences is not known to be complete. It says nothing of the law of a sample, of a table other
+than that of the run, or of the bytes of the proof. With the framers `LayoutReplay.ksCuts₁`,
+`ksCuts₂`, `ksCuts₃` and headers of the lengths of `LayoutReplay.ksStrings` the shape is the
+instance `rust`, which has no place: every event of the run outside prime sampling and the context
+sample is then compared by kind and length, with lengths that are themselves read from captures
+(`ComposedRustStrings.lean`).
 
 `Matches` is for the attempt of the exact check. That check passes on every view on which the
 pruned test passes and possibly on more (`PublicCheck.chk_le_exact`), so `Matches` asks for

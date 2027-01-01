@@ -12,6 +12,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
@@ -107,6 +108,7 @@ public import PQZcash.Hinoki.ZK.ShadowFree
 public import PQZcash.Hinoki.ZK.RustDecoderBias
 public import PQZcash.Hinoki.ZK.ShadowUnread
 public import PQZcash.Hinoki.ZK.OpenWorkLayout
+public import PQZcash.Hinoki.ZK.FramerCuts
 public import PQZcash.Hinoki.ZK.PositionsLoopLaw
 public import PQZcash.Hinoki.ZK.RecoveryRomSqueeze
 public import PQZcash.Hinoki.ZK.Blake2sOpenWork
@@ -8271,7 +8273,8 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.js2
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksPinned_layout
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2Pinned_layout
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.shape +choice
--- The instance `rust`: `first-upper` with the first opening in the framing of the Rust
+-- The instance `rust-opening` (`rustOpeningShape`; it was `rust` and `rustShape` until the
+-- strings had lengths, below): `first-upper` with the first opening in the framing of the Rust
 -- (`rustOpeningEntries`), written with a line for one string of several elements
 -- (`stringLine`, the mode `*` of the checker). `lastItems_eq_head_tail` and
 -- `chains_eq_firstChains` are about the lists of items: the items of `first-upper` are those
@@ -8280,7 +8283,7 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.shape +choice
 -- and by the shape files, which differ in those lines alone; no lemma says it.
 -- By reading too, it is the shape of the statements at `rustOpeningEntries`
 -- (`keySwitchKey_rustOpening_publication_finite_security_of_satisfies`), at the key switch
--- authorization alone: NO LEMMA ties `rustShape` to a game. Its layout is that of
+-- authorization alone: NO LEMMA ties `rustOpeningShape` to a game. Its layout is that of
 -- `ksFirstUpper_layout`, and the lines of its first opening are written from
 -- `rustOpeningEntries` by the replay.
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.stringLine
@@ -8292,6 +8295,55 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.chains_eq_firstChains
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.itemLines
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.renderRust +choice
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustShape +choice
+-- The strings of the Rust by their lengths (`Hinoki/ZK/FramerCuts.lean`, `LayoutReplay.lean`,
+-- `Hinoki/TraceRefinement/Internal/ComposedRustStrings.lean`). `Framer.cuts tbl` is the framer
+-- that cuts the message of a step into strings of the lengths of a table, and it is short for
+-- every table (`Framer.cuts_short`): a concrete value of the framers of the statements in the
+-- order of the Rust. `ksStrings` and `js2Strings` are the lengths of the strings that captures
+-- of the Rust prover have in the headers and before the steps, and `ksCuts₁`, `ksCuts₂`,
+-- `ksCuts₃` the framers of the key switch authorization from them. The instance `rust` of the
+-- shape (`rustShape`) is now evaluated at these headers and framers and has no place: every
+-- string has a length. `rustOpeningShape` is the instance `rust` as it was, with places,
+-- under the name `rust-opening`.
+-- The two publication statements are stated at these framers by name
+-- (`keySwitchKey_rustStrings_publication_…_of_satisfies`), one line each from those at
+-- `rustOpeningEntries`.
+-- WHAT THESE DO NOT SAY: that the strings of the Rust are these. The lengths are READ FROM
+-- CAPTURES, not from the source, and compared with captures by length; what a string is (a
+-- label, a value of the key, a part of a message) is not recorded, and the strings between a
+-- first root and the first sample of a chain are put in the header by convention. A framer
+-- cuts the message of its step: nothing gives a serialisation with which that message is the
+-- strings of the Rust, and a string that depends on earlier messages is outside a framer.
+-- The headers stay parameters of the statements. Four listed differences remain (prime
+-- sampling, the context sample, the digest handed to the ring switch, Fp64 sampling), and the
+-- search caps are the model's, so `Matches` is still false for a byte prover that follows the
+-- Rust. No lemma ties `rustShape` to a game: `ksRust_layout` says that its layout is
+-- `Recovery.keyFirstChains` at these headers and framers, and no more.
+assert_computable PQZcash.Hinoki.ZK.cutTo
+assert_axioms PQZcash.Hinoki.ZK.cutTo_lengths
+assert_axioms PQZcash.Hinoki.ZK.flatten_cutTo
+assert_computable PQZcash.Hinoki.ZK.Framer.cuts
+assert_axioms PQZcash.Hinoki.ZK.Framer.cuts_short
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Strings
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.labelStrings
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.ksStrings
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.js2Strings
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.zeros
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.spread
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.beepStrings
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.retag
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.cuts₁
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.cuts₂
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.cuts₃
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.cutLayout
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.renderCuts +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustOpeningShape +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.ksCuts₁
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.ksCuts₂
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.ksCuts₃
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksRust_layout
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustStrings_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustStrings_publication_exact_lanePads_finite_security_of_satisfies
 assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Token
 assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.ModelChain
 assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Shape

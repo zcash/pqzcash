@@ -203,12 +203,30 @@ differences are removed:
   `plainOpeningEntries`. `rustOpeningEntries` is the framing of the Rust, read from
   `pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`; no theorem says that the prover
   of the Rust absorbs it. At `rustOpeningEntries` the two strings of the run are matched by
-  the instance `rust` of the layout measurement, as strings of a multiple of 16 and of 32
-  bytes. At the other profiles, and for IronwoodJoinSplit, no statement has this form.
+  the instance `rust-opening` of the layout measurement, as strings of a multiple of 16 and of
+  32 bytes. At the other profiles, and for IronwoodJoinSplit, no statement has this form.
 * **Absorbs that are not messages of the prover.** The Rust absorbs labels, headers and
-  values that the verifier computes in the middle of a chain. A framer can express them, and
-  none is written. Not measured as a difference: the strings fall in places that the model
-  leaves free. The report of the measurement lists their lengths.
+  values that the verifier computes in the middle of a chain. At the four instances of the
+  measurement with places these strings fall in places that the model leaves free, and the
+  report lists their lengths. At the key switch authorization the lengths are now written
+  down: `Framer.cuts` ([FramerCuts](../FramerCuts.lean)) is the framer that cuts the message
+  of a step into strings of the lengths of a table, short for every table, and the
+  publication statements are stated at the framers `LayoutReplay.ksCuts₁`, `ksCuts₂`,
+  `ksCuts₃` of the measured lengths
+  (`keySwitchKey_rustStrings_publication_finite_security_of_satisfies`,
+  [ComposedRustStrings](../../TraceRefinement/Internal/ComposedRustStrings.lean)). At the
+  instance `rust` of the measurement, which has these framers and headers of the measured
+  lengths, no event falls in a place. The difference is narrowed and not removed:
+  - the lengths are read from captures, not from the source of the Rust, and what each
+    string is (a label, a value of the key, a part of a message) is not recorded;
+  - a framer cuts the message of its step. Nothing gives a serialisation `ser` with which
+    the message of the model prover at a step is the concatenation of the strings of the
+    Rust there, and a framer cannot absorb a string that depends on earlier messages;
+  - the headers stay parameters of the statements: the strings that a chain absorbs before
+    its first sample are in the shape by their lengths, and no header with the bytes of the
+    Rust is written;
+  - the counts and the lengths depend on the key: those of IronwoodJoinSplit with two inputs
+    are in `js2Strings`, and no statement is at them.
 
 The differences are read from both sources at common `a71b2fe4`, and the round challenge of
 the Pallas gate at `2b8f971e4`. The [note on the layout replay](layout-replay.md) has the

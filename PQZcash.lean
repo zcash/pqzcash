@@ -81,6 +81,7 @@ public import PQZcash.Hinoki.ZK.ShadowFree
 public import PQZcash.Hinoki.ZK.RustDecoderBias
 public import PQZcash.Hinoki.ZK.ShadowUnread
 public import PQZcash.Hinoki.ZK.OpenWorkLayout
+public import PQZcash.Hinoki.ZK.FramerCuts
 public import PQZcash.Hinoki.ZK.PositionsLoopLaw
 public import PQZcash.Hinoki.ZK.RecoveryRomSqueeze
 public import PQZcash.Hinoki.ZK.Blake2sOpenWork
@@ -171,6 +172,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfiesJs2
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
 public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
