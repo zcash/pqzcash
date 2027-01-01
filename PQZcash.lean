@@ -147,6 +147,8 @@ public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
 public import PQZcash.Hinoki.ZK.FoldedCover
 public import PQZcash.Hinoki.ZK.Check.FoldedCover
 public import PQZcash.Hinoki.ZK.FoldedHiding
+public import PQZcash.Hinoki.ZK.FoldedKeySwitch
+public import PQZcash.Hinoki.ZK.FoldedLeaf
 public import PQZcash.Hinoki.ZK.StepListOpening
 public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable

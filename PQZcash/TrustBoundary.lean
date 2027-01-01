@@ -148,6 +148,8 @@ public import PQZcash.Hinoki.ZK.Check.LanePadsFamily
 public import PQZcash.Hinoki.ZK.FoldedCover
 public import PQZcash.Hinoki.ZK.Check.FoldedCover
 public import PQZcash.Hinoki.ZK.FoldedHiding
+public import PQZcash.Hinoki.ZK.FoldedKeySwitch
+public import PQZcash.Hinoki.ZK.FoldedLeaf
 public import PQZcash.Hinoki.ZK.StepListOpening
 public import PQZcash.Hinoki.ZK.StepListKeyOpening
 public import PQZcash.Hinoki.ZK.TemporaryTable
@@ -652,6 +654,28 @@ assert_axioms PQZcash.Hinoki.ZK.StepList.bare_successOnly_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_folded_successOnly_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_lateChecked_hvzk_capstone
 assert_axioms PQZcash.Hinoki.ZK.StepList.lanePads_bare_successOnly_hvzk_capstone
+-- The key switch with a second tree in the clear (`FoldedKeySwitch.lean`): the theorems of
+-- `FoldedHiding.lean` at the fixed placement of the key switch, which has no block-pad block, for
+-- the Recovery step list. Named assumptions `hwords`, `H`, `hall`, as for
+-- `keySwitch_successOnly_checked_hvzk_capstone`. Interactive model, no hash.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_folded_successOnly_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_bare_lateChecked_hvzk_capstone
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_bare_successOnly_hvzk_capstone
+-- A closed column of the first tree given the folded message (`FoldedLeaf.lean`): the rank and
+-- guess bounds of `LeafRankNovel.lean` and `LeafRankMembers.lean` for the view with the whole
+-- message of level 1, and for the view with the columns of an unsalted second tree at all
+-- positions. The bound `|F128| ^ -(8 - j)` is unchanged. Fixed data, uniform pads, one closed
+-- column: no game and no hash.
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.ker_inf_ker_le_ker_foldedView
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.leaf_folded_rank_capstone
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.leaf_folded_fibre_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.leaf_folded_guess_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.leaf_folded_staged_guess_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.LeafRoom.leaf_folded_guess_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.LeafRoom.leaf_bare_guess_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitch_leaf_folded_rank_capstone
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitch_leaf_folded_guess_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LeafRank.keySwitch_leaf_bare_guess_prob_le
 -- The openings with 16 lanes at level 1 (`LayoutSFamilyLanes.lean`, `KeyOpeningWide.lean`,
 -- `KeyOpeningWideRoom.lean`, `Check/LanePadsFamily.lean`, `TraceRefinement/Internal/ZKWide.lean`):
 -- the family of placements for any number of lanes at level 1 (equal to the family of
