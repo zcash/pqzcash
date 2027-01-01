@@ -18,8 +18,9 @@ and absorbed before that search.
   rounds `due₁`, `due₂`, `due₃`.
 * `Recovery.recovery_model_rom_first_work_run_successOnly_finite_security`: the endpoint
   `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at
-  the rounds `firstAt`, in any valid layout, with the same bound and the same hypotheses. The
-  order of the Rust is the case of a layout `L.atFirst f₁ f₂ f₃`.
+  the rounds `firstAt`, in any valid layout, with the same bound and the same hypotheses.
+* `Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security`: this at a layout
+  `L.atFirst f₁ f₂ f₃`, the order of the Rust.
 
 ## What is not claimed
 
@@ -203,6 +204,69 @@ theorem recovery_model_rom_first_work_run_successOnly_finite_security (L : WorkC
     (fullProver₃_forget_close E Why D piv paths₁ paths₂ ser serO ws₁ ws₂ ws₃ L.rules Cm M₀ Sat
       TF hK hpos hsq hall hq hk hws₁ hws₂ hws₃ d₂ d₃ hw)
     hpre hpost
+
+/-- **Zero knowledge of the designed prover with retries, over a transcript with several
+chains and proofs of work, in the order of the Rust.**
+`recovery_model_rom_first_work_run_successOnly_finite_security` at the layout
+`L.atFirst f₁ f₂ f₃`: the prover sends the message before a block of the game at the round
+after the block of the game before, the transcript absorbs there what the framers `f₁`, `f₂`,
+`f₃` give of it, and nothing at the other first rounds of a step (`frameAt_atFirst`). So the
+digest that a search between the two blocks hashes is the digest of a transcript that holds the
+message: the Rust absorbs, then searches, then samples.
+
+Conditional on `hL`; on `hf₁`, `hf₂`, `hf₃`, the framers are short; and on the hypotheses of
+`recovery_model_rom_full_work_run_successOnly_finite_security`. The bound is the same.
+
+Scope. The prover is the designed one with the placement S, not the prover of the Rust at the
+pinned revision: this order closes one of the mismatches between the two (M4 of the design of
+track B), and `MatchesPublication` stays unproved, and false for the model until M1, M2, M3,
+M5, M6 and M12 are closed. The view is success-only: nothing is said about the probability
+that an attempt passes. -/
+theorem recovery_model_rom_atFirst_work_run_successOnly_finite_security (L : WorkChainLayout)
+    (hL : L.Valid) {f₁ f₂ f₃ : Framer} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
+      (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀ (replay (Why := Why) P header) E.laws Sat)
+    (hK : Kc.Reads E.frame) (hpos : Kc.EarlyPos) (hsq : SqueezePos E Kc ws₁ ws₂)
+    (hall : ∀ x hd, ∃ f : Fin E.nh → Fin k → Block, header x (E.decH f) = hd)
+    (hq : 0 < G.queries₁) (hser : ∀ m, (ser m).length < 2 ^ 64)
+    (hserO : ∀ m, (serO m).length < 2 ^ 64) (hk : ∀ w ∈ ws₁ ++ ws₂ ++ ws₃, w ≤ k)
+    (hws₁ : ws₁.length = E.nh + E.np + (G.lanes₀ + 1)) (hws₂ : ws₂.length = 2)
+    (hws₃ : ws₃.length = G.lanes₁ + 2) (d₂ d₃ : List Block → Bool) (K₁ K₂ K₃ : ℕ)
+    (hN₁ : ws₁.sum + K₁ ≤ UInt64.size) (hN₂ : ws₂.sum + K₂ ≤ UInt64.size)
+    (hN₃ : ws₃.sum + K₃ ≤ UInt64.size) {x : Stmt} {w : Wit}
+    (hw : Sat x w) (c : ℕ) {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sProof₃ → Aux → Blake2sComp β}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃) :
+    EventClose
+      (fsOpenSeededGame (κ := Blake2sOracle.rowSalts) (Sd := Digest × Digest)
+        (twoSeedInput (saltBlocks h₁)) (saltBlocks h₁ + saltBlocks h₂) (blake2sSaltExpand h₁ h₂)
+        (workProverChkAt₃ (chk := PublicCheck.pruned S) E Why D piv Src Cm M₀ Sat
+          (L.atFirst f₁ f₂ f₃).rules paths₁ paths₂ ser serO Kc ws₁ ws₂ ws₃ L.st₁.steps
+          L.st₂.steps L.st₃.steps (firstAt L.st₁.steps) (firstAt L.st₂.steps)
+          (firstAt L.st₃.steps) x w)
+        (weaveRulesAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps
+          (sqRules₃ E Why D piv Src Cm M₀ Sat ws₁ ws₂ ws₃ x w d₂ d₃) K₁ K₂ K₃) c
+        (loopState
+          (prodLaw (prodLaw (tapes E.laws (schedule p)).prover (uniform (S.PadIdx → F128)))
+            (uniform (Fin (ws₁ ++ ws₂ ++ ws₃).length → Fin k → Block))) ws₂.sum ws₃.sum)
+        (workGoodAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps ws₁.sum ws₂.sum ws₃.sum K₁ K₂ K₃
+          (romGood₃ h₁ h₂)) pre post)
+      (fsOpenRunGame
+        (blake2sLayoutFormat₃ ((L.atFirst f₁ f₂ f₃).rules.layout h₁ h₂) paths₁ paths₂) c
+        (weaveSimAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps ws₁.sum ws₂.sum ws₃.sum (K₁ := K₁) (K₂ := K₂)
+          (K₃ := K₃)
+          (sqSimView₃ E Why D piv ser serO ws₁ ws₂ ws₃ (wideSlices E Why D hK) d₂ d₃ x)) pre
+        post)
+      (blake2sSaltSeedBound h₁ h₂ c q₁ q₃ +
+        blake2sOpenWorkBound h₁ h₂ (ws₁.sum + K₁) (ws₂.sum + K₂) (ws₃.sum + K₃) c q₁ q₃ 0) :=
+  recovery_model_rom_first_work_run_successOnly_finite_security (P := P) E Why D piv paths₁
+    paths₂ ser serO ws₁ ws₂ ws₃ (L.atFirst f₁ f₂ f₃) (hL.atFirst hf₁ hf₂ hf₃) Cm M₀ Sat TF hK
+    hpos hsq hall hq hser hserO hk hws₁ hws₂ hws₃ d₂ d₃ K₁ K₂ K₃ hN₁ hN₂ hN₃ hw c hpre hpost
 
 end Endpoint
 

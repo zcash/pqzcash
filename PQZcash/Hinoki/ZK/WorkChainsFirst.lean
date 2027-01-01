@@ -33,8 +33,10 @@ the layout and the prover of the order of the Rust, and the theorems of `WorkCha
   `blake2s_first_plain_weave_seeded_open_run_forget_error_bound`: Fiat–Shamir with retries, an
   early opening, derived salts and proofs of work, for the prover that sends at the rounds
   `firstAt` in any valid layout, from the interactive statement of the prover without
-  searches. The order of the Rust is the case of a layout `L.atFirst f₁ f₂ f₃`. The bound is
-  that of the order of `rustWorkChains`.
+  searches. The bound is that of the order of `rustWorkChains`.
+* `WorkChainLayout.blake2s_atFirst_weave_seeded_open_run_forget_error_bound` and
+  `blake2s_atFirst_plain_weave_seeded_open_run_forget_error_bound`: these at a layout
+  `L.atFirst f₁ f₂ f₃`, the order of the Rust.
 
 ## What this closes, and what it does not
 
@@ -316,6 +318,116 @@ theorem blake2s_first_plain_weave_seeded_open_run_forget_error_bound (L : WorkCh
     (openShape_plain_weaveAt paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened _ _ _ hL S
       K₁ K₂ K₃ hN₁ hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃)
     c μ sim good₀ g hg hgood₀ hint hpre hpost
+
+/-- **The statement for the order of the Rust.**
+`blake2s_first_weave_seeded_open_run_forget_error_bound`
+at the layout `L.atFirst f₁ f₂ f₃`: the prover sends at the rounds `firstAt`, and the
+transcript absorbs what the framers `f₁`, `f₂`, `f₃` give of a message at the round at which
+the message is sent, and nothing at the other first rounds of a step (`frameAt_atFirst`). So
+the digest that a search hashes is the digest of a transcript that holds the message sent
+before it.
+
+Conditional on `hL`; on `hf₁`, `hf₂`, `hf₃`, the framers are short; and on the other
+hypotheses of that statement. The bound and what is not claimed are the same. -/
+theorem blake2s_atFirst_weave_seeded_open_run_forget_error_bound (L : WorkChainLayout)
+    (hL : L.Valid) {f₁ f₂ f₃ : Framer} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
+    (hN₁ : S.N₁ + K₁ ≤ UInt64.size)
+    (hN₂ : S.N₂ + K₂ ≤ UInt64.size) (hN₃ : S.N₃ + K₃ ≤ UInt64.size)
+    (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
+    (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
+    (hmsg₃ : ∀ ω b₁ b₂ bs, (msg₃ ω b₁ b₂ bs).length < 2 ^ 64) (c : ℕ) (μ : PMF Ω) {R' : Type}
+    [Fintype R'] [Nonempty R'] (sim : R' → Option (Blake2sView₃ h₁ h₂))
+    (good₀ g : Blake2sView₃ h₁ h₂ → Bool)
+    (hg : ∀ v b₁ b₂ b₃,
+      g (weaveOfAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+        L.st₁.steps L.st₂.steps L.st₃.steps v b₁ b₂ b₃) = good₀ v)
+    (hgood₀ : ∀ ω c₁ c₂ c₃,
+      good₀ ((rulesProver₃ R₀ h₁ h₂ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁
+        opened).view ω c₁ c₂ c₃) = true → S.go₁ ω c₁ = true ∧ S.go₂ ω c₁ c₂ = true)
+    {εint : ℝ≥0∞}
+    (hint : EventClose
+      ((openView
+        (rulesProver₃ R₀ h₁ h₂ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened) S
+          μ).map (forgetView good₀)) ((uniform R').map sim) εint)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sProof₃ → Aux → Blake2sComp β}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃) :
+    EventClose
+      (fsOpenSeededGame (κ := Blake2sOracle.rowSalts) (Sd := Digest × Digest)
+        (twoSeedInput (saltBlocks h₁)) (saltBlocks h₁ + saltBlocks h₂) (blake2sSaltExpand h₁ h₂)
+        (weaveProverAt₃ (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps (L.atFirst f₁ f₂ f₃).rules paths₁ paths₂ rows₁
+          rows₂ msg₁ msg₂ msg₃ opened₁ opened)
+        (weaveRulesAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) c μ
+        (workGoodAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ K₁ K₂ K₃ g) pre post)
+      (fsOpenRunGame
+        (blake2sLayoutFormat₃ ((L.atFirst f₁ f₂ f₃).rules.layout h₁ h₂) paths₁ paths₂) c
+        (weaveSimAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ (K₁ := K₁) (K₂ := K₂) (K₃ := K₃)
+          sim) pre post)
+      (blake2sSaltSeedBound h₁ h₂ c q₁ q₃ +
+        blake2sOpenWorkBound h₁ h₂ (S.N₁ + K₁) (S.N₂ + K₂) (S.N₃ + K₃) c q₁ q₃ εint) :=
+  blake2s_first_weave_seeded_open_run_forget_error_bound paths₁ paths₂ rows₁ rows₂
+    msg₁ msg₂ msg₃ opened₁ opened (L.atFirst f₁ f₂ f₃) (hL.atFirst hf₁ hf₂ hf₃) R₀ S K₁ K₂ K₃ hN₁
+    hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃ c μ sim good₀ g hg hgood₀ hint hpre hpost
+
+/-- **The statement for the order of the Rust.**
+`blake2s_first_plain_weave_seeded_open_run_forget_error_bound`
+at the layout `L.atFirst f₁ f₂ f₃`: the prover sends at the rounds `firstAt`, and the
+transcript absorbs what the framers `f₁`, `f₂`, `f₃` give of a message at the round at which
+the message is sent, and nothing at the other first rounds of a step (`frameAt_atFirst`). So
+the digest that a search hashes is the digest of a transcript that holds the message sent
+before it.
+
+Conditional on `hL`; on `hf₁`, `hf₂`, `hf₃`, the framers are short; and on the other
+hypotheses of that statement. The bound and what is not claimed are the same. -/
+theorem blake2s_atFirst_plain_weave_seeded_open_run_forget_error_bound (L : WorkChainLayout)
+    (hL : L.Valid) {f₁ f₂ f₃ : Framer} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (R₀ : Rules₃) (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
+    (hN₁ : S.N₁ + K₁ ≤ UInt64.size)
+    (hN₂ : S.N₂ + K₂ ≤ UInt64.size) (hN₃ : S.N₃ + K₃ ≤ UInt64.size)
+    (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
+    (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
+    (hmsg₃ : ∀ ω b₁ b₂ bs, (msg₃ ω b₁ b₂ bs).length < 2 ^ 64) (c : ℕ) (μ : PMF Ω) {R' : Type}
+    [Fintype R'] [Nonempty R'] (sim : R' → Option (Blake2sView₃ h₁ h₂))
+    (good₀ g : Blake2sView₃ h₁ h₂ → Bool)
+    (hg : ∀ v b₁ b₂ b₃,
+      g (weaveOfAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+        L.st₁.steps L.st₂.steps L.st₃.steps v b₁ b₂ b₃) = good₀ v)
+    (hgood₀ : ∀ ω c₁ c₂ c₃,
+      good₀ ((rulesProver₃ R₀ h₁ h₂ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁
+        opened).view ω c₁ c₂ c₃) = true → S.go₁ ω c₁ = true ∧ S.go₂ ω c₁ c₂ = true)
+    {εint : ℝ≥0∞}
+    (hint : EventClose
+      ((openView
+        (rulesProver₃ R₀ h₁ h₂ paths₁ paths₂ rows₁ rows₂ msg₁ msg₂ msg₃ opened₁ opened) S
+          μ).map (forgetView good₀)) ((uniform R').map sim) εint)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sProof₃ → Aux → Blake2sComp β}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃) :
+    EventClose
+      (fsOpenSeededGame (κ := Blake2sOracle.rowSalts) (Sd := Digest × Digest)
+        (twoSeedInput (saltBlocks h₁)) (saltBlocks h₁ + saltBlocks h₂) (blake2sSaltExpand h₁ h₂)
+        (weaveProverAt₃ (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps (L.atFirst f₁ f₂ f₃).plainRules paths₁ paths₂ rows₁
+          rows₂ msg₁ msg₂ msg₃ opened₁ opened)
+        (weaveRulesAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps S K₁ K₂ K₃) c μ
+        (workGoodAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ K₁ K₂ K₃ g) pre post)
+      (fsOpenRunGame
+        (blake2sLayoutFormat₃ ((L.atFirst f₁ f₂ f₃).plainRules.layout h₁ h₂) paths₁ paths₂) c
+        (weaveSimAt (firstAt L.st₁.steps) (firstAt L.st₂.steps) (firstAt L.st₃.steps)
+          L.st₁.steps L.st₂.steps L.st₃.steps S.N₁ S.N₂ S.N₃ (K₁ := K₁) (K₂ := K₂) (K₃ := K₃)
+          sim) pre post)
+      (blake2sSaltSeedBound h₁ h₂ c q₁ q₃ +
+        blake2sOpenWorkBound h₁ h₂ (S.N₁ + K₁) (S.N₂ + K₂) (S.N₃ + K₃) c q₁ q₃ εint) :=
+  blake2s_first_plain_weave_seeded_open_run_forget_error_bound paths₁ paths₂ rows₁ rows₂
+    msg₁ msg₂ msg₃ opened₁ opened (L.atFirst f₁ f₂ f₃) (hL.atFirst hf₁ hf₂ hf₃) R₀ S K₁ K₂ K₃ hN₁
+    hN₂ hN₃ hmsg₁ hmsg₂ hmsg₃ c μ sim good₀ g hg hgood₀ hint hpre hpost
 
 end FiatShamir
 

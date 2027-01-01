@@ -4354,7 +4354,9 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
 -- Rust, a message before the search that precedes its block of the game, is the instance
 -- `firstAt`, with the framer `Framer.atFirst` (`frameAt_atFirst`). The two
 -- `blake2s_first_*_error_bound` statements are for that prover in any valid layout, conditional
--- on the interactive statement of the prover without searches. They are statements about the
+-- on the interactive statement of the prover without searches, and the two
+-- `blake2s_atFirst_*_error_bound` statements are these at a layout `L.atFirst f₁ f₂ f₃`, where
+-- the transcript absorbs a message at the round at which it is sent. They are statements about the
 -- model: that the Rust's prover is this prover is not proved, and the probability that a stage
 -- ends in order is bounded for the gates only.
 assert_computable PQZcash.Hinoki.ZK.pendOf
@@ -4441,14 +4443,18 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_weaveAt
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plain_weaveAt
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_weave_seeded_open_run_forget_error_bound
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_plain_weave_seeded_open_run_forget_error_bound
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_weave_seeded_open_run_forget_error_bound
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seeded_open_run_forget_error_bound
 -- The endpoint of the table model in the order of the Rust (`RecoveryRomFirstWork.lean`):
 -- `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at the
 -- rounds `firstAt`, in any valid layout (the order of the Rust in a layout `L.atFirst f₁ f₂ f₃`),
--- with the same bound and the same hypotheses. The corollaries for the Pallas side, the decoder
--- of the Rust, the profiles and the composed statements are not restated in this order.
+-- with the same bound and the same hypotheses; `…_atFirst_work_run_…` is the statement at that
+-- layout. The corollaries for the Pallas side, the decoder of the Rust, the profiles and the
+-- composed statements are not restated in this order.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_first_work_run_successOnly_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_rust_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_pallas_rom_full_work_run_successOnly_finite_security
