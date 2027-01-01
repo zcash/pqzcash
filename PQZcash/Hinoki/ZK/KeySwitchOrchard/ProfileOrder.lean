@@ -80,7 +80,8 @@ no such comparison was made at this key, and this equality carries the one at fi
 it. -/
 theorem keySwitchOrchard_rustSlots (slackBits slackBits' : ℕ) :
     rustSlots (Profile.keySwitchOrchard slackBits) = rustSlots (Profile.joinSplit5 slackBits') :=
-  (by decide : rustSlots (Profile.keySwitchOrchard 0) = rustSlots (Profile.joinSplit5 0))
+  (by decide +kernel :
+    rustSlots (Profile.keySwitchOrchard 0) = rustSlots (Profile.joinSplit5 0))
 
 /-- The profile of the Orchard key switch has the number of rounds of the product
 sumcheck of `rustArity`, the transcription of the Rust in this development: `batchRounds` is 4,

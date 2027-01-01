@@ -120,10 +120,9 @@ noncomputable def keySwitchOrchardPallasRealGame (Satisfies : Stmt → Wit → P
 /-- **The simulated game at the Orchard key switch, for the prover built at pad addresses.**
 `keySwitchOrchardSimGame` for the compiled relation `PadAddresses.pallasCompiled`. Neither a witness
 nor the relation `Satisfies` is an argument. -/
-noncomputable def keySwitchOrchardPallasSimGame (hblocks : (dataWords p words + 127) / 128 = 979) (x
-    :
-    Stmt)
-    (c : ℕ) (pre : Blake2sComp Aux) (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+noncomputable def keySwitchOrchardPallasSimGame (hblocks : (dataWords p words + 127) / 128 = 979)
+    (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
     PMF (Option γ) :=
   keySwitchOrchardSimGame (P := 𝒫) fq2 Why T stmt head hdr hdrO₁ hdrO₂ frame R₀ paths₁ paths₂ ser
       serO
