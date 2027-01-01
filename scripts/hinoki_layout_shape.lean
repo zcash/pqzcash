@@ -6,12 +6,15 @@ instance, for `hinoki-check layout`. Run it after `lake build PQZcash.Hinoki.ZK.
     lake env lean --run scripts/hinoki_layout_shape.lean ks pinned > ks-pinned.shape
 
 The circuit is `ks` or `js2`. The instance is `pinned`, `first`, `upper` or `first-upper`
-(`PQZcash.Hinoki.ZK.LayoutReplay.shape`). -/
+(`PQZcash.Hinoki.ZK.LayoutReplay.shape`), or `rust`: `first-upper` with the first opening in the
+framing of the Rust (`PQZcash.Hinoki.ZK.LayoutReplay.rustShape`). -/
 
 def main (args : List String) : IO UInt32 := do
   match args with
   | [circuit, name] =>
-    match PQZcash.Hinoki.ZK.LayoutReplay.shape circuit name with
+    let text := if name == "rust" then PQZcash.Hinoki.ZK.LayoutReplay.rustShape circuit
+      else PQZcash.Hinoki.ZK.LayoutReplay.shape circuit name
+    match text with
     | .ok text =>
       IO.print text
       return 0
@@ -19,5 +22,6 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln msg
       return 1
   | _ =>
-    IO.eprintln "usage: hinoki_layout_shape.lean (ks|js2) (pinned|first|upper|first-upper)"
+    IO.eprintln
+      "usage: hinoki_layout_shape.lean (ks|js2) (pinned|first|upper|first-upper|rust)"
     return 1

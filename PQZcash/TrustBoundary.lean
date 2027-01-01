@@ -8266,6 +8266,21 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.js2
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksPinned_layout
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2Pinned_layout
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.shape +choice
+-- The instance `rust`: `first-upper` with the first opening in the framing of the Rust
+-- (`rustOpeningEntries`), written with a line for one string of several elements
+-- (`stringLine`, the mode `*` of the checker). `lastItems_eq_head_tail` and
+-- `chains_eq_firstChains` say that the shape differs from that of `first-upper` at the lines
+-- of the first opening only. It is the shape of the statements for any entries at
+-- `rustOpeningEntries`, at the key switch authorization alone.
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.stringLine
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastHead
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.lastTail
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.lastItems_eq_head_tail
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.firstChains
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.chains_eq_firstChains
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.itemLines
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.renderRust +choice
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustShape +choice
 assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Token
 assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.ModelChain
 assert_axioms PQZcash.Hinoki.TraceRefinement.Layout.Shape

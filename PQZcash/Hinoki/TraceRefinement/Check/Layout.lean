@@ -22,7 +22,9 @@ token for the context of a chain only to one with the bytes of that context (`ta
 other byte of an event is read, so agreement is not equality of transcripts. The domain
 labels are strings, and `labelDifferences` compares them exactly. A place accepts every list
 of absorbed strings: what falls in a place is not compared at all, neither its lengths nor its
-order, and the model may have no way to compute it.
+order, and the model may have no way to compute it. A token of the mode `*` is one string
+whose length is a positive multiple of the size of the token: the number of elements in the
+string is not compared.
 
 The report is not a check of the capture: `hinoki-check bundle` does not call it, and the
 model is known to differ from the Rust transcript.
@@ -43,7 +45,8 @@ structure Token where
   /-- The number of bytes of the string or of the sample. -/
   size : Nat
   /-- `0` if the token occurs once, `1` if it may be absent, `2` if it occurs any number of
-  times. -/
+  times, `3` if it occurs once as a string of a positive multiple of `size` bytes: several
+  elements of the first opening absorbed as one string. -/
   mode : Nat
   /-- The value that the token stands for, if the run has a source for it: `0` for none, `1`
   for the first root, `2` for the context that the chain absorbs. A token with a source is
@@ -66,8 +69,8 @@ structure Shape where
   chains : Array ModelChain
   deriving Inhabited
 
-/-- One token line: the kind `A`, `S` or `W`, the size, the mode `1`, `?` or `+`, the value
-source `-`, `root` or `context`, and the note. -/
+/-- One token line: the kind `A`, `S` or `W`, the size, the mode `1`, `?`, `+` or `*`, the
+value source `-`, `root` or `context`, and the note. -/
 def parseToken (line : String) : Except String Token := do
   match line.splitOn " " with
   | k :: n :: m :: v :: note =>
@@ -81,6 +84,7 @@ def parseToken (line : String) : Except String Token := do
       | "1" => pure 0
       | "?" => pure 1
       | "+" => pure 2
+      | "*" => pure 3
       | _ => throw s!"unknown mode in: {line}"
     let src ← match v with
       | "-" => pure 0
@@ -217,9 +221,13 @@ def Token.valued (t : Token) (e : Event) : Bool :=
 /-- The weight of matching a token that occurs at most once to an event: `0` for the same kind
 and length, `resizeCost` for two samples of different lengths, and no match otherwise. Two
 absorbed strings of different lengths are not matched, and a token with a value source is
-matched only to an event with the bytes of the source. -/
+matched only to an event with the bytes of the source. A token of the mode `3` is matched to
+an event of its kind whose length is a positive multiple of its size, and to no other: the
+number of elements in the string is not compared. -/
 def Token.pair (t : Token) (e : Event) : Option Nat :=
   if t.kind == 2 || t.mode == 2 || t.kind != e.kind || !t.valued e then none
+  else if t.mode == 3 then
+    if t.size != 0 && e.size != 0 && e.size % t.size == 0 then some 0 else none
   else if t.size == e.size then some 0
   else if t.kind == 1 then some resizeCost
   else none
@@ -360,7 +368,8 @@ structure Tally where
   value : Nat := 0
   /-- Events in places of the model. -/
   param : Nat := 0
-  /-- Events that are occurrences of repeated tokens. -/
+  /-- Events that are occurrences of repeated tokens, or that are a token of the mode `3`: a
+  string of a multiple of the length of one element. -/
   elem : Nat := 0
   /-- Samples of another length. -/
   resize : Nat := 0
@@ -490,8 +499,11 @@ def analyse (ts : Array Token) (es : Array Event) (ops : Array Op) :
       runLen := 0
     match op with
     | .same i j =>
-      tally := { tally with same := tally.same + 1 }
-      if ts[i]!.src != 0 then tally := { tally with value := tally.value + 1 }
+      -- A string of several elements of the opening is counted with the elements.
+      if ts[i]!.mode == 3 then tally := { tally with elem := tally.elem + 1 }
+      else
+        tally := { tally with same := tally.same + 1 }
+        if ts[i]!.src != 0 then tally := { tally with value := tally.value + 1 }
       if ts[i]!.mode == 1 then
         tally := { tally with optional := (tally.optional.1 + 1, tally.optional.2) }
       next := if j + 1 < es.size then es[j + 1]!.index else next + 1

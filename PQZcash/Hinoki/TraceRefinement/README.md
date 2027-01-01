@@ -151,7 +151,10 @@ bytes only for the first root and for the context that a chain absorbs. Of the f
 that the script writes, `pinned` is the layout of the pinned key endpoints of the model and
 `first-upper` is the layout of the endpoint of its circuit in the order of the Rust
 (`ksFirstUpper_layout`, `js2FirstUpper_layout`); the other two shapes are layouts that no
-endpoint at a profile names. It is a report: it
+endpoint at a profile names. A fifth shape, `rust`, is `first-upper` with the first opening as
+the Rust frames it, one string for the rows and one for the siblings; for KS it is the layout
+of the statements for any entries of the first opening at `rustOpeningEntries`, and it changes
+as differences from the Rust are removed. It is a report: it
 exits with `0` on any difference of kinds and lengths, and with `1` if it cannot read a file,
 if the shape is for another circuit, if the run does not have the eleven transcripts of a
 shape of five chains, or if a domain label of one of them is not the label of the model. No

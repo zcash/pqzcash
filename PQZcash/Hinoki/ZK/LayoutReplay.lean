@@ -51,6 +51,14 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   with `plain := false` has `openingEntries` of one with a salt, as in `WorkChainLayout.rules`;
   `ks` and `js2` do not use it. Each of its entries has the mode `many`: the model has one for
   every element of the opening.
+* **A fifth instance, `rust`, has the first opening in the framing of the Rust** (`rustShape`):
+  it is `first-upper` with `rustOpeningEntries` in place of `plainOpeningEntries`, one string
+  for the opened rows and one for the siblings, each written as a line for a string of a
+  multiple of the length of one element (`stringLine`). Outside these lines its shape is that
+  of `first-upper` (`chains_eq_firstChains`, `lastItems_eq_head_tail`). For the key switch it
+  is the shape of the statements for any entries of the first opening, at
+  `rustOpeningEntries`; IronwoodJoinSplit has no such statement. It is not an `Instance`: the
+  entries of an `Instance` are fixed by its flag `plain`.
 
 ## The tape and the parameters
 
@@ -164,6 +172,16 @@ def Item.line (it : Item) : String :=
     | .once => " 1 "
     | .optional => " ? "
     | .many => " + ") ++ it.src ++ " " ++ it.note
+
+/-- One line of a shape file for a string that holds several elements of the first opening:
+the kind and the number of bytes of ONE element, and the mode `*`. The checker matches it to
+one string of that kind whose length is a positive multiple of that number; the number of
+elements is not compared. -/
+def stringLine (e : Transcript.Entry) (note : String) : String :=
+  (match tokOf e with
+    | .wild => "W 0"
+    | .absorb n => "A " ++ toString n
+    | .sample n => "S " ++ toString n) ++ " * - " ++ note
 
 /-! ## The tape -/
 
@@ -346,6 +364,28 @@ def lastItems (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
         E.map (fun e => ⟨tokOf e, .many, "-", "first opening, one or more strings"⟩) ++
           items notes₃ opt₃ (trace₃ L bs₃))
 
+/-- The items of the last chain before the first opening: its header, the steps of its rounds
+of the first stage, the second root and the steps of the second stage. -/
+def lastHead (notes₁ notes₂ : List String) (opt₂ : ℕ) (bs₁ bs₂ : List Block) : List Item :=
+  headerItems L L.last bs₁ ++ items notes₁ L.st₁.steps.length (trace₁ L L.last bs₁) ++
+    ⟨tokOf (.absorbed (zero : Digest).toList), .once, "-", "second root"⟩ ::
+      items notes₂ opt₂ (trace₂ L bs₂)
+
+/-- The items of the last chain after the first opening: the steps of the third stage. -/
+def lastTail (notes₃ : List String) (opt₃ : ℕ) (bs₃ : List Block) : List Item :=
+  items notes₃ opt₃ (trace₃ L bs₃)
+
+/-- **The items of the last chain are `lastHead`, the entries of the first opening and
+`lastTail`.** So a shape that writes other lines for the first opening between `lastHead` and
+`lastTail` differs from the shape of `lastItems` at the first opening only. -/
+theorem lastItems_eq_head_tail (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
+    (E : List Transcript.Entry) (bs₁ bs₂ bs₃ : List Block) :
+    lastItems L notes₁ notes₂ notes₃ opt₂ opt₃ E bs₁ bs₂ bs₃ =
+      lastHead L notes₁ notes₂ opt₂ bs₁ bs₂ ++
+        (E.map (fun e => ⟨tokOf e, .many, "-", "first opening, one or more strings"⟩) ++
+          lastTail L notes₃ opt₃ bs₃) := by
+  simp only [lastItems, lastHead, lastTail, List.append_assoc, List.cons_append]
+
 /-- **The tokens of a chain of the first stage are those of its header and its steps**:
 `headerEntries`, and then the steps `WorkChainLayout.steps₁` of its rounds, on the blocks
 before the next chain. These are the header and the steps that `WorkChainLayout.q₁` is built
@@ -392,6 +432,15 @@ theorem label_fp64Reduction :
 /-- The label of a context as text, and a marker for a context without a label. -/
 def labelOf (k : Context) : String := k.label.getD "(no label)"
 
+/-- The first four chains of a layout of `rustWorkChains`, as items: witness binding, circuit,
+reduction, ring switch. They are the first four of `chains` (`chains_eq_firstChains`). -/
+def firstChains (notes₁ : List String) : List Chain :=
+  let bs := tape L.st₁.steps
+  [⟨labelOf .witnessBinding, chainItems L notes₁ .witnessBinding .circuitProof bs⟩,
+    ⟨labelOf .circuitProof, chainItems L notes₁ .circuitProof .fp64Reduction bs⟩,
+    ⟨labelOf .fp64Reduction, chainItems L notes₁ .fp64Reduction .ringSwitch bs⟩,
+    ⟨labelOf .ringSwitch, chainItems L notes₁ .ringSwitch .opening bs⟩]
+
 /-- **The five chains of a layout of `rustWorkChains`, as items**, in the order of the prover:
 witness binding, circuit, reduction, ring switch, opening. The tapes are those of the three
 schedules. -/
@@ -404,6 +453,15 @@ def chains (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
     ⟨labelOf .ringSwitch, chainItems L notes₁ .ringSwitch .opening bs⟩,
     ⟨labelOf L.last, lastItems L notes₁ notes₂ notes₃ opt₂ opt₃ E bs (tape L.st₂.steps)
       (tape L.st₃.steps)⟩]
+
+/-- **The five chains are `firstChains` and the last chain**, by definition. -/
+theorem chains_eq_firstChains (notes₁ notes₂ notes₃ : List String) (opt₂ opt₃ : ℕ)
+    (E : List Transcript.Entry) :
+    chains L notes₁ notes₂ notes₃ opt₂ opt₃ E =
+      firstChains L notes₁ ++
+        [⟨labelOf L.last, lastItems L notes₁ notes₂ notes₃ opt₂ opt₃ E (tape L.st₁.steps)
+          (tape L.st₂.steps) (tape L.st₃.steps)⟩] :=
+  rfl
 
 end Layout
 
@@ -576,6 +634,33 @@ def render (circuit name : String) : String :=
       (acc ++ "chain " ++ c.label ++ "\n"))
     ("hinoki-layout-shape 2\ncircuit " ++ circuit ++ "\ninstance " ++ name ++ "\n")
 
+/-- The text of the items of a chain after `acc`, one line for each. -/
+def itemLines (acc : String) (its : List Item) : String :=
+  its.foldl (fun a it => a ++ it.line ++ "\n") acc
+
+/-- **The text of the shape file with the first opening in the framing of the Rust.** The
+first four chains and the last chain up to the first opening are those of `render`
+(`firstChains`, `lastHead`); then one line `stringLine` for each entry of
+`rustOpeningEntries` of an opening of one column with one field element and one sibling: a
+string of a multiple of 16 bytes for the rows and one of a multiple of 32 for the siblings;
+then the third stage (`lastTail`). The flag `plain` of the instance is not read. What the
+lines of the opening say of a capture: the run has one string for the rows and one for the
+siblings, of these kinds and of multiples of these lengths; the numbers of rows and of
+siblings are not compared. -/
+def renderRust (circuit name : String) : String :=
+  let L := I.layout
+  let first := (firstChains L I.notes₁).foldl
+    (fun acc c => itemLines (acc ++ "chain " ++ c.label ++ "\n") c.items)
+    ("hinoki-layout-shape 2\ncircuit " ++ circuit ++ "\ninstance " ++ name ++ "\n")
+  let head := itemLines (first ++ "chain " ++ labelOf L.last ++ "\n")
+    (lastHead L I.notes₁ (plainNotes "opening" (openSites₂ I.G I.K₀))
+      ((openSites₂ I.G I.K₀).length - I.K₀) (tape L.st₁.steps) (tape L.st₂.steps))
+  let mid := (rustOpeningEntries ⟨[⟨0, [0]⟩], [zero]⟩).foldl
+    (fun a e => a ++ stringLine e "first opening, one string of one or more elements" ++ "\n")
+    head
+  itemLines mid (lastTail L (plainNotes "opening" (openSites₃ I.G I.K₀ I.K₁))
+    ((openSites₃ I.G I.K₀ I.K₁).length - I.K₁) (tape L.st₃.steps))
+
 end Instance
 
 /-- The sites of an instance with the table `labelSites` are `StepSites.ofProfile`, the sites
@@ -684,6 +769,25 @@ def shape (circuit name : String) : Except String String := do
     | _ => throw ("unknown circuit " ++ circuit ++ ": ks or js2")
   unless I.complete do throw "a schedule is not complete on its tape"
   return I.render circuit name
+
+/-- **The shape file of a circuit at the instance `rust`**: the instance `first-upper` (the
+order of the Rust, the table `labelSitesUpper`) with the first opening in the framing of the
+Rust, `Instance.renderRust`. The circuit is `ks` or `js2`. The layout is that of `first-upper`
+(`ksFirstUpper_layout`, `js2FirstUpper_layout`), and the entries of the first opening are
+`rustOpeningEntries`: for the key switch authorization this is the shape of the statements for
+any entries of the first opening at `rustOpeningEntries`
+(`Recovery.keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security` and those built on it).
+No statement for any entries is proved at the other profile. The instance is meant to move:
+each difference from the Rust that the library removes changes this shape, so a measured line
+is that of one revision. It fails on another circuit name, and if a schedule is not complete
+on its tape. -/
+def rustShape (circuit : String) : Except String String := do
+  let I ← match circuit with
+    | "ks" => pure (ks true true)
+    | "js2" => pure (js2 true true)
+    | _ => throw ("unknown circuit " ++ circuit ++ ": ks or js2")
+  unless I.complete do throw "a schedule is not complete on its tape"
+  return I.renderRust circuit "rust"
 
 end LayoutReplay
 

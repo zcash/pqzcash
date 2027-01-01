@@ -1,6 +1,6 @@
 # The transcript layout of the model against a captured run
 
-**Status (2027-01-01): MEASURED. Runs of a compiled function on four captures of the Rust
+**Status (2027-01-02): MEASURED. Runs of a compiled function on four captures of the Rust
 prover, two for KS and two for JS2. Nothing here is a theorem about a capture. The comparison
 is of kinds and lengths in order, and of bytes for the first root and for the string in the
 role of the context alone. About two fifths of the events fall in places that the model
@@ -49,6 +49,18 @@ with the message before the search and the short round challenge, within `1 / 2 
 other five profiles stated in that order have no capture and no shape. Every instance has the
 first opening without salts, as the key games have it.
 
+**A fifth instance, `rust`, is `first-upper` with the first opening in the framing of the
+Rust** (`LayoutReplay.rustShape`): the entries of the first opening are `rustOpeningEntries`
+([Blake2sPlainOpen](../Blake2sPlainOpen.lean)), the opened rows as one string and then the
+siblings as one, where the other four have `plainOpeningEntries`, one string for each field
+element and each sibling. Two lemmas say that its shape is that of `first-upper` outside the
+lines of the first opening (`chains_eq_firstChains`, `lastItems_eq_head_tail`). For KS it is the
+shape of the statements of the key switch authorization for any entries of the first opening,
+at `rustOpeningEntries` (`keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security` and those
+built on it; section "The instance `rust`" below). No statement for any entries is proved for
+JS2. This instance is meant to move: each listed difference that the library removes changes
+its shape, and a line measured with it is that of one revision.
+
 Three parts of a shape are the replay's own and not terms of the library: the list of the
 five chains and their order, the blocks of the tape that each chain of the first stage is
 given (the cut of the next chain), and the step from which a position loop is optional. The
@@ -89,6 +101,11 @@ the function finds the least weight. Four rules matter for reading a report:
 * The entries of the first opening are repeated tokens: each stands for one or more strings
   of its length. A repeated token that takes no string is a difference, with the weight of a
   fixed token that the run does not have.
+* At the instance `rust` the two entries of the first opening are tokens of the mode `*`: one
+  string whose length is a positive multiple of the length of one element, 16 bytes for the
+  rows and 32 for the siblings. The number of elements in the string is not compared, and a
+  string of another length is not matched. The report counts such a string with the elements
+  of the opening.
 * A fixed token is matched **by value** where the event stream has a source for the value,
   and by kind and length otherwise. There are two sources. The first root is the first string
   of the first transcript, as the trace specification reads it (`readBinding`); each of the
@@ -121,6 +138,8 @@ lake build PQZcash.Hinoki.ZK.LayoutReplay hinoki-check
 lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper > ks.shape
 .lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape ks.shape
 ```
+
+The instance is `pinned`, `first`, `upper`, `first-upper` or `rust`.
 
 The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. In
 that line `fixed` counts the events matched to a fixed token, `by_value` those of them
@@ -291,6 +310,46 @@ table of its own with the earlier labels and is not compared with the Rust.
   counted. Its bytes do occur in `run/wire` (at byte
   16970 for KS, 20840 for JS2), but the mode does not read that file.
 
+### The instance `rust`: the first opening in the framing of the Rust
+
+The last lines of the reports at `first-upper` and at `rust`, on the four captures (case 1 on
+tape 1 and case 2 on tape 7 of each circuit). The words that are the same in all eight lines
+are left out: `lengths=0`, `labels_differ=0`, `by_value=8`, and `same` for the two replays and
+the verifier.
+
+| Capture | Instance | events | fixed | in_places | elements | run_only | model_only | stretches | first_difference |
+|---|---|---|---|---|---|---|---|---|---|
+| KS, case 1 tape 1 | `first-upper` | 1972 | 1185 | 763 | 0 | 24 | 2 | 4 | 276 |
+| | `rust` | 1972 | 1185 | 761 | 2 | 24 | 0 | 3 | 276 |
+| KS, case 2 tape 7 | `first-upper` | 1970 | 1184 | 763 | 0 | 23 | 2 | 5 | 275 |
+| | `rust` | 1970 | 1184 | 761 | 2 | 23 | 0 | 4 | 275 |
+| JS2, case 1 tape 1 | `first-upper` | 2300 | 1290 | 984 | 0 | 26 | 2 | 4 | 412 |
+| | `rust` | 2300 | 1290 | 982 | 2 | 26 | 0 | 3 | 412 |
+| JS2, case 2 tape 7 | `first-upper` | 2355 | 1290 | 984 | 0 | 81 | 2 | 5 | 411 |
+| | `rust` | 2355 | 1290 | 982 | 2 | 81 | 0 | 4 | 411 |
+
+At `rust` the two strings of the first opening (events 1861 and 1862 for KS on tape 1, of
+13824 and 11424 bytes) are matched to the two tokens of the mode `*`, where at `first-upper`
+they fell in a place and the two repeated tokens had no event. Nothing else moves: the opening
+chain has no difference at `rust`, and the events of the run alone are those of prime sampling
+and the context sample, as before. What this shows is narrow. A string of 13824 bytes is a
+multiple of 16, and one of 11424 a multiple of 32; that the first holds the opened rows and the
+second the siblings, and how many of each, is not compared. The events that fall in places,
+761 of 1972 for KS and 982 of 2300 for JS2, are still not compared at all.
+
+The statements whose shape this is say nothing about the Rust either. They are the statements
+of the key switch authorization in the order of the Rust for ANY entries `enc` of the first
+opening with short strings (`WorkChainLayout.plainRulesEnc`; the names have `Enc`), from the
+games up to the publication statements
+([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)), with the same
+bounds as at `plainOpeningEntries`: the entries enter the proofs through one hypothesis alone,
+that their strings are short (`henc`), so no count and no bound depends on them. The
+statements without `Enc` are the case `plainOpeningEntries` and are proved from the general
+ones. At `rustOpeningEntries` the model absorbs the two strings that the Rust absorbs at the
+first opening (`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`), by reading both
+sources and not by a theorem, and for rows and siblings of fewer than `2 ^ 64` bytes each:
+`rustOpeningEntries` cuts a longer string, and the Rust has no such cut.
+
 ### Two tests of the comparison
 
 Two altered copies of the KS capture were compared, to see that the report moves when it
@@ -341,5 +400,8 @@ hypothesis `Matches` is not supported by this measurement, for the reasons of th
 it is still false for a byte prover that follows the Rust, by the differences that remain at
 this shape: the three of the table above (prime sampling, the context sample, the framing of the
 first opening) and those that the comparison cannot see (the digest handed to the ring switch,
-the absorbs that are not messages, Fp64 sampling). JS2 has no publication statement at its shape
-`first-upper`.
+the absorbs that are not messages, Fp64 sampling). The forms of these statements for any
+entries of the first opening, at `rustOpeningEntries`, have the shape `rust` of KS, and there
+the framing of the first opening is no longer a difference; the other five remain, so
+`Matches` is still false for a byte prover that follows the Rust there too. JS2 has no
+publication statement at its shape `first-upper` or `rust`.
