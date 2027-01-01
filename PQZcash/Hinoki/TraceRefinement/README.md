@@ -121,9 +121,10 @@ at two choices of weights that the checker fixes, and accepts when the field che
 specification accepts the run and nothing differs. The factors it computes are proved to be
 the entries of `Gate.table` of the gate
 ([RelationGateTables](../ZK/RelationGateTables.lean)); the loop is not verified. It
-evaluates the conclusion of the open proposition `ExtraTablesFromSpec` on one run and is not
-a proof of it. The weights are not those of the transcript of the run. The script does not
-call this mode.
+evaluates the conclusion of the proposition `ExtraTablesFromSpec` on one run and is not
+a proof of it (the proposition is proved for a record with no bit product and no selection,
+[RelationTablesPlain](../ZK/RelationTablesPlain.lean), and open for the others). The
+weights are not those of the transcript of the run. The script does not call this mode.
 `.lake/build/bin/hinoki-check tie --key "$d/js2"` evaluates on one key bundle, separately,
 the digest part of the key check, the header test `Admissible`, `measure` against the
 expected dimensions and `checkRelation`. It returns 1 when the header test and the

@@ -1,6 +1,6 @@
 # The compiled relation as data, and the circuit records
 
-**Status (2027-01-01): Lean definitions and theorems in the build, runs of the compiled
+**Status (2027-01-02): Lean definitions and theorems in the build, runs of the compiled
 checker on two key captures, three run captures and altered copies of them, and a plan.
 Each statement below is marked LIBRARY (in the build and pinned in `TrustBoundary.lean`),
 MEASURED (a run of `hinoki-check`, not a theorem), READ (a comparison of definitions or of
@@ -48,8 +48,8 @@ and `hrel`, holds for that gate when `HoldsExtra` holds on every satisfying witn
 from these (§6, "The JS2 bounds from `Spec.Satisfies`"): on the circuit side they assume
 only `Spec.checkRelation .js2 s e = .ok R` and `Spec.Satisfies`. Their model prover computes
 with the tables of `gateExtra`; that the prover of the specification has the same tables is
-open (`ExtraTablesFromSpec`), and that the Rust prover builds the tables of the
-specification is by reading.
+open (`ExtraTablesFromSpec`; proved for a record with no optional rows, so at KS, §9), and
+that the Rust prover builds the tables of the specification is by reading.
 
 **What the two sets of bounds do not reach.** Nothing in this note is about the five other
 profiles (JS5, OrchardRecovery, SaplingRecovery, the Orchard key switch and key switch
@@ -702,9 +702,11 @@ identity of algebra in all the entries, over any commutative ring
 nothing proves that the gate sum at every point gives the equations back.
 
 **Open: the tables of the prover of the specification.** That the tables which the prover
-of the specification builds are `Gate.table` of `gateOfExtra` is NOT PROVED. It is stated as
+of the specification builds are `Gate.table` of `gateOfExtra` is NOT PROVED for a record
+with bit products or selections, which is the case here. (For a record with neither it is
+proved, `extraTablesFromSpec_of_plain`, §9.) It is stated as
 the proposition `ExtraTablesFromSpec c s e R`
-([RelationGateTables](../RelationGateTables.lean)), which nothing uses. It is about the
+([RelationGateTables](../RelationGateTables.lean)), which no bound uses. It is about the
 readers of the specification (`PallasRun`), not about the Rust prover: that the Rust prover
 builds the tables of the specification (`weighted_bit_sum`, `lookup_selection::Prover::new`)
 is by reading the Rust, and no proposition states it. Its premises are inside it: `R` is
@@ -788,7 +790,8 @@ MEASURED by `hinoki-check tables` (leap-built checker):
 
 * On the two pinned runs the tables of the prover of the specification are the tables of
   the gate. This is the conclusion of `ExtraTablesFromSpec` on one grid per key and two
-  choices of weights. It is not a proof of it.
+  choices of weights. It is not a proof of it. (At KS the conclusion is now a theorem for
+  every grid and all weights, §9; at JS2 it is not.)
 * The first altered key is one where `subsetsOk` fails and the two sets of tables differ:
   an entry at a mask of two bits is no longer the product of its bits, the linear forms read
   it, and the prover's tables do not. The field check rejects that run, so it is not a
@@ -1220,6 +1223,41 @@ with values not evaluated). The pieces, with what exists:
 A key switch statement alone (`RelationOfKey .ks`) needs every piece but the block
 expansion.
 
+### The proof was started, and is parked
+
+A proof of `RelationOfKey` was started and set aside. Its declarations are on a branch that
+is not in this pull request, so nothing below is in this tree; the "Exists" column above
+lists only what is. The reason for stopping: a proof would replace one executable check of
+the pinned bundle (`checkRelation`) by another (`Preprocesses`), and neither is evaluated in
+the kernel (next subsection), which is little for the size of what is left. For whoever
+takes it up, what the part done showed:
+
+* **The pattern.** "The reader of the key check returned, so the storing reader returns" is
+  a simulation of one loop by another, with an invariant and a count of the bytes read: the
+  cursor of the first reader has moved by a known number of bytes, so the `available` tests
+  of the second pass. Two rules for `forIn` (indexed by the count and by the index) and a
+  lift to a whole section were enough for every section done.
+* **Done** (about 1,200 lines in four files): `measure` opened into its steps; the field
+  section (`PallasRun.readGates` returns, so `Relation.readFields` returns, with the index
+  bounds that the reads of the prover check); the derived wires; the gate sections for the
+  identity numbering; and at key switch the alignment section (both labels, no block) and
+  the gates, with the number of a gate equal to its position. So the field section, the
+  derived wires and, at key switch, the alignment, the gates and their numbering reduce to
+  reads that the key check makes.
+* **Left at key switch**, in the order it would be taken: the numbers are distinct and the
+  count of products (small); the counts and the inputs (`readLE` of `numbers`); the
+  placement (`SeparatedBindings.read` returns, so `readPlacement` returns; destinations
+  inside the wires); the optional section (`readExtra`, `readOptional`); the additions (a
+  loop with an early exit, which needs a third rule for `forIn`); `Intervals.placement` and
+  the column bounds (membership through `Array.qsort`); the dimensions (the count of limbs
+  is a fold, the groups are row D5; the largest piece at key switch). Estimated 2,000 to
+  2,500 lines, 7 to 10 working sessions of the size of one checkpoint of this note.
+* **Left at JS2 beyond that**: the block expansion (`expand` against `Binary.gates`, with
+  the counting argument of `checkAlignment`) and the groups of the dimensions with the rows
+  of the optional section. Estimated 1,500 to 2,500 more lines, 6 to 10 sessions.
+
+The two estimates are extrapolated from the part done; the part left was read, not written.
+
 ### What would then remain between the bounds and the pinned key
 
 Suppose `RelationOfKey` were proved and the two sets of `_of_satisfies` bounds were restated
@@ -1266,7 +1304,8 @@ What is already stated for any circuit or any record:
 * From the specification: `holds_of_satisfies`, `binaryHolds_of_satisfies`,
   `pallasHoldsExtra_of_parse` and `holdsExtra_of_satisfies` take `Spec.Satisfies c s e` for
   any `c : Spec.Circuit`, and `plain_of_optional_empty` any sections.
-* The open propositions `ExtraTablesFromSpec c s e R` and `RelationOfKey c`.
+* The propositions `ExtraTablesFromSpec c s e R` (proved for a record with no bit product
+  and no selection, open otherwise) and `RelationOfKey c` (open).
 
 What a further circuit would need, as a list:
 
@@ -1311,7 +1350,8 @@ is written for the five profiles, and 1 to 3 do not exist for them.
   `Spec.Satisfies` for the pair, the query budgets and `Matches` (§6 has the list and the six
   things that separate them from a statement about the pinned key and the Rust prover).
 * `Matches` itself: proved for no byte prover, and false for one that follows the Rust as
-  the transcript of the model stands (§0).
+  the transcript of the model stands (§0). §9 says what it can be proved for, and sizes the
+  content of the messages at KS.
 * At JS2, inside `Matches`: that the tables for the bit products and the selection are
   those of `gateExtra`, with which the model prover of the JS2 bounds computes. For the
   tables of the prover of the specification this is `ExtraTablesFromSpec`, open (§6;
@@ -1329,3 +1369,152 @@ is written for the five profiles, and 1 to 3 do not exist for them.
   `grid` and `values` are parameters, and `Matches` is where a byte prover meets them.
 * `bindWeight`, and everything listed under "What is not proved" in the
   [model and theorem guide](../PLAN.md).
+
+## 9. The content of the messages at KS, and what `Matches` can be proved for
+
+`Matches` is proved for no byte prover. The transcript differences between the model and
+the Rust are the subject of [another note](layout-replay.md) and of the statements in the
+order of the Rust ([ComposedFirstUpper](../../TraceRefinement/Internal/ComposedFirstUpper.lean)).
+This section is about the other half: the values of the messages. It was written from a
+reading of the specification and of the model; the sizes are guesses in lines of Lean and
+none is measured, except that of the tables, which are done.
+
+### There is no prover function in the specification (READ)
+
+`Matches` is about a function `prover : Ω → Digest → Blake2sComp (Option ByteArray)`: for
+every coin of the model and every oracle table on which the model attempt succeeds, the
+function run on that table returns the encoding of the proof of the model.
+
+The specification has no function from a statement, a grid and coins to proof bytes. It has
+a checker of one recorded run (`checkCapture`, the relation `HonestSuccess`). Each stage
+recomputes the honest value and compares it with a frame of the recorded event stream:
+`PallasRun.send` reads a frame and fails on a difference, and `PallasRun.challenge` READS
+the challenge from a frame. The reduction to limbs, the BitZ stage, the product trees, the
+binary sumcheck, the ring switch and the row checks have the same shape. That the challenges
+in the frames are hashes of what was absorbed is a separate pass
+(`TranscriptReplay.replay`) with the concrete BLAKE2s; nothing in the specification is
+parametric in an oracle table.
+
+So `Matches` cannot be stated for "the prover of the specification" as things are. What the
+specification does have is the value of each honest message as a function of the sections,
+the instance, the grid, the pads and the challenges so far. Some of these are pure
+functions that take no events (`PallasRun.readGates`, `readExtra`, `equality`, `coeffs`,
+`fold`; the FFT and the root of the commitment; the packing of the witness); the others are
+inlined in a program over frames. `Matches` can be proved for a byte prover in two ways:
+
+* **A byte prover written here**, which makes the transcript queries of the Rust and
+  computes each message with the functions of the specification where they are pure, and
+  with copies of the inlined ones otherwise. `Matches` for it is a theorem about two Lean
+  programs. Its tie to the specification is then a second statement: on the BLAKE2s table
+  and coins decoded from a tape, `checkCapture` accepts the events it writes. Its tie to the
+  Rust is by reading, as for the specification.
+* **The specification provides the prover**: a function from the sections, the instance,
+  the grid and typed coins to an oracle computation of the events and the wire, with
+  `checkCapture` proved to accept its output at BLAKE2s; or at least every message value as
+  a pure function of the challenges, and a transcript replay parametric in the hash.
+  Without the second, acceptance says nothing on a table other than BLAKE2s.
+
+In both, the statements about content are the same equalities between pure functions: the
+value of the model is the value of the specification on the same grid, pads and challenges.
+These can be stated and proved now where the specification has a pure function.
+`capture_bytes` with `Aligned` does not give `Matches`: it is one byte equality at one
+table and one coin.
+
+### The tables at KS (LIBRARY)
+
+[RelationTablesPlain](../RelationTablesPlain.lean) proves the first of these equalities.
+
+* `table_readGates_of_plain`: let `R` be the record that `Spec.checkRelation` returns, with
+  no bit product and no selection. If `PallasRun.readGates` and then `PallasRun.readExtra`
+  return a batch on the sections, every entry of the groups of the batch is, in the Pallas
+  base field, the entry of `Gate.table` of `gateOf R` at the same indices, on the slot
+  integers of the grid, for all weights.
+* `extraTablesFromSpec_of_plain`: that is `ExtraTablesFromSpec c s e R` for every such `R`.
+
+The record of the pinned key switch key is of this kind (MEASURED: `hinoki-check relation`),
+and there the statement covers all 4,016 factors that `hinoki-check tables` compared on one
+run. The indices are those of the batch, so the order of the groups and of the rows is part
+of it: the prover of the specification closes a group when the number of factors changes,
+and the groups are the runs of `Relation.runs`. The two readers run under different section
+names ([ReadName](../ReadName.lean)).
+
+It is a statement about the readers of the specification. It says nothing of the Rust
+prover, of the linear part and the constant of the batch, or of JS2, where the record has
+optional rows and `ExtraTablesFromSpec` is open (§6).
+
+### The rest, message by message (PLANNED)
+
+The model prover at KS computes with the gate `gate R pub e` of the record, one product of
+degree 2 and 11 rounds, not batched. For each step of its schedule, what the model sends,
+what the specification recomputes, and what a theorem relating them needs:
+
+| Step | Model | Specification | Needed | Size |
+| --- | --- | --- | --- | --- |
+| equation weights | `eqWeight` | `PallasRun.equality` | the cast of one is the other; bit 0 first in both, by reading | 100 |
+| tables | `Gate.table` of `gateOf` | `readGates`, `readExtra` | done, above | 875, written |
+| linear message, and the claim | `Gate.linear`, `Gate.constant` | `Batch.lin`, `Batch.constant` | the same pairing of readers, for the equations and the public cells | 200 |
+| Pallas rounds (11) | `sentRound` of the bound tables | `PallasRun.coeffs` on `fold`ed groups | `coeffs` is `sentRound` and `fold` is `bindLow`, given equal tables | 400 to 500 |
+| terminal factors | `tableAt` | row 0 after the folds | from the row above | 80 |
+| product operands | the forms of the triple, evaluated | `acc + pad`, `y + pad`, `sacrifice` | the forms on the drawn pads; the indices of the pads | 200 |
+| the Pallas stage as a program | the records of its steps | `PallasRun.rounds` | the stage of a byte prover, or a statement about `rounds` on frames | 400 to 600 |
+| columns | sums of terms over the bits | dense column sums of the limbs | the limbs of the final weights; needs the Pallas projection | 1,500 |
+| Fp64 rounds (20) | `dotRound` of bound tables | the loop of the reduction | as the Pallas rounds, over pairs | 400 |
+| folds and the quotients | `Rows.clear` | the BitZ stage | integer folds and quotients of four congruences | 1,500 |
+| product trees | `treeRound`, `treeKids` | `ProductGKR` | layer by layer | 2,000 |
+| binary gate: claim, rounds (17), children | from `circuit F128 R` and `gateWeight` | `BinarySumcheck.rounds` | first fix `gateWeight` and `bindWeight` from the record; they are parameters today | 2,500 |
+| opening rounds (20), trace | `roundCoeffs`, `traceClear` | the ring switch | rounds and trace packing | 2,000 |
+| first commitment and opening | `rustCode`, the leaves, `firstTree` | the packing, the FFT, the root | the FFT is the column code; the siblings | 2,000 |
+| second commitment and opening | `secondTree`, the salted leaves | the fold and row checks | the folded message; the siblings | 1,500 |
+
+About 15,000 lines outside the tables, of which about 1,500 for the rest of the Pallas
+stage. The binary projection, the product trees, the ring switch and the code were not read
+closely, so their rows are the weakest. The round polynomials and the terminal factors do
+NOT follow from the tables by a lemma that exists: the model side has `sentRound_eq` and
+`bindAll_zero`, and nothing is stated about `PallasRun.coeffs` and `fold`.
+
+### The coins (READ)
+
+The model draws typed values with exact uniform laws: a pad for each step (elements of the
+Pallas base field, of Fq2, of F128, bit vectors), a uniform placement, a uniform salt seed.
+The specification rebuilds the pads from a tape: a seed by a hash, an expansion, then 64
+bytes reduced modulo the field for a Pallas word, rejection for Fq2, 16 bytes for a binary
+word. `Matches` gives the byte prover the coins of the model. So a byte prover is compared
+with the model as a function of typed coins, and inside a proof the statement is "on the
+same typed pads the messages are equal". Outside any proof about the present statement:
+
+* that the bytes the Rust draws, decoded so, have the law of the model. For 64 bytes modulo
+  the field this is false as an equality (a distance below `2⁻²⁵⁶` a word, for which the
+  bounds have no term); in every case it needs the keyed stream to be uniform, which is a
+  computational assumption and not a fact of the random oracle model here;
+* the order and the number of draws when a sample is redrawn.
+
+The salts are no obstacle: the model asks the oracle for each salt at the seed and an
+index, a byte prover over tables makes that query, and that the query is the XOF of the
+Rust is part of reading a table as BLAKE2s, with the other domains.
+
+### What "`Matches` at KS for a prover that follows the specification" would then say
+
+For a byte prover `specProver` of the first kind at KS, the attempt in the order of the Rust
+(`keySwitchKeyFirstUpperAttempt`) at the record `R`, and the grouping of the wire:
+`Matches specProver grp`. The hypotheses that would remain:
+
+1. `checkRelation .ks s e = .ok R`, `R.plain`, and `Spec.Satisfies` for the pair, as in the
+   bounds.
+2. The parameters of the statement fixed at the values of the Rust: the serializers, the
+   framers and headers, the siblings of the two multiproofs, `gateWeight`, `bindWeight`,
+   the map from a block to Fq2. None is fixed today.
+3. The transcript differences that the docstring of the statement in the order of the Rust
+   lists, removed from the model; or `specProver` follows the model there and not the Rust.
+
+And outside the statement: that `specProver` is the Rust (reading, and acceptance of its
+events by `checkCapture` on captures), the coins, and the reading of a table as BLAKE2s.
+
+### Order proposed
+
+1. The tables (done).
+2. The rest of the content of the Pallas stage as equalities of pure functions: the weights,
+   the linear part and the constant, `coeffs` and `fold`, the terminal factors (about 800 to
+   900 lines). They do not depend on the choice between the two kinds of prover.
+3. That choice, then the Pallas stage of the byte prover.
+4. `ExtraTablesFromSpec` at JS2 (`subsetsOk`, `unitOk` with `PallasHoldsExtra`) only when
+   JS2 is to reach the same point; it is not on the path of a KS statement.

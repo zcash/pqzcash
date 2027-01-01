@@ -220,8 +220,9 @@ a prover whose tables for the bit products and the selection are linear forms in
 of a side. The prover of the specification builds those tables from fewer slots, and so, by
 reading, does the Rust prover. That the tables of the specification's prover are the tables
 of `gateExtra` is open (`ExtraTablesFromSpec`, a proposition about the readers of the
-specification); that the Rust prover builds the tables of the specification is by reading.
-Both are part of `Matches`.
+specification, proved only for a record with no such rows, which is the case of key switch
+authorization: `extraTablesFromSpec_of_plain`); that the Rust prover builds the tables of
+the specification is by reading. Both are part of `Matches`.
 
 Six things separate the two JS2 bounds from a statement about the pinned key and the Rust
 prover: the three of the KS bounds above (the sections are parameters; the maps to bytes are
@@ -447,7 +448,13 @@ exhaustion bounds in the table above are at these geometries.
   `Spec.Satisfies` is checked on captures only. `parse` is trusted executable specification:
   no theorem relates it to `measure` or `Preprocesses`. The statement that would is stated
   and open (`Spec.RelationOfKey`: sections that pass the key check are read by
-  `checkRelation` into a record); for it the test `fieldOk` was weakened, so that it no
+  `checkRelation` into a record). A proof of it was started and parked: the field section,
+  the derived wires and, at key switch, the alignment, the gates and their numbering were
+  reduced to reads that the key check makes, on a branch that is not in this pull request;
+  what is left is estimated at 2,000 to 2,500 lines at key switch and 1,500 to 2,500 more
+  at join-split, and a proof would replace one executable check of the bundle by another
+  ([the relation note](notes/relation-ast.md), §7, "The proof was started, and is parked").
+  For the statement the test `fieldOk` was weakened, so that it no
   longer places a slot of width zero inside the arithmetic columns, which neither the key
   check nor the Rust does. That changed the body of a definition and the statement of a
   theorem after they were pushed (`Relation.fieldOk`, `slot_bounds`: an exception to the
@@ -468,7 +475,8 @@ exhaustion bounds in the table above are at these geometries.
   prover of the specification builds for those rows (and, by reading, the Rust prover)
   assume both, and that they are the tables of `gateExtra`, with which the model prover of
   the JS2 bounds computes, is an open proposition about the readers of the specification
-  (`ExtraTablesFromSpec`). Its evidence on the pinned key is three executable tests of the
+  (`ExtraTablesFromSpec`; proved for a record without these rows, so at key switch, and
+  open at JS2). Its evidence on the pinned key is three executable tests of the
   record and a comparison of the tables of the specification's prover with those of the
   gate on one run, which finds no difference (`hinoki-check tables`;
   [the relation note](notes/relation-ast.md), §6). The tables of the Rust prover are not an
@@ -484,6 +492,19 @@ exhaustion bounds in the table above are at these geometries.
   The model transcript has to be reworked first. Satisfiability of `Matches` is not shown
   either: no theorem exhibits a byte prover and grouping for which it holds, alone or jointly
   with the circuit record and `Satisfies x w`.
+  Besides the transcript, `Matches` needs the content of every message. The specification
+  has no prover function to state it for: it checks a recorded run against a recomputation
+  and reads the challenges from the record, with the concrete BLAKE2s. So `Matches` can be
+  proved for a byte prover written in this library from the pure functions of the
+  specification, or the specification has to provide a prover; either way the content is a
+  list of equalities between the values of the model and those of the specification. One is
+  proved: at key switch authorization, for a record with no bit product and no selection,
+  the tables that the prover of the specification reads (`PallasRun.readGates`,
+  `PallasRun.readExtra`) are `Gate.table` of the gate of the record
+  (`RelationModel.table_readGates_of_plain`). The others are listed and sized, message by
+  message, in [the relation note](notes/relation-ast.md), §9 (about 15,000 lines by
+  reading, of which about 1,500 for the rest of the Pallas stage); none of them is stated
+  in Lean.
 * **The order of message and nonce search.** The library has the order of the Rust up to the key
   layer, and at the seven measured profiles as success-only zero knowledge: the key games and
   the closed form of their distance are proved for any due rounds and any valid layout

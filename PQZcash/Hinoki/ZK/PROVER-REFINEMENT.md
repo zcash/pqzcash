@@ -160,7 +160,9 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   zero-knowledge bound of the model. It is part of byte equality with the Rust prover
   (`Matches`), in two steps. That the tables of the prover of the specification are those
   of `gateExtra` is stated as the proposition `RelationModel.ExtraTablesFromSpec`, not
-  proved and used by nothing, for the record that `Spec.checkRelation` returns for the
+  proved for a record with these rows and used by no bound (for a record without them, so
+  at key switch authorization, it is proved: `RelationModel.extraTablesFromSpec_of_plain`),
+  for the record that `Spec.checkRelation` returns for the
   sections when four executable tests of the record return `true`. That the Rust prover
   builds the tables of the specification is by reading, and no proposition states it.
   `ExtraTablesFromSpec` also covers the rows of the products and the order of the rows. It
