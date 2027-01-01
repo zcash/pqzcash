@@ -87,6 +87,10 @@ An accepted partial capture reports 34,048 occupied words and 2,082 live pads.
 Keep the synthetic secrets private. For both keys, pinned variations and mutations,
 run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/examples/hinoki-trace"`
 with Python 3.11 or newer. Add `--fresh` to randomize the alternate case and tape.
+`.lake/build/bin/hinoki-check relation --key "$d/js2"` reads the relation of a key into the
+record of [Relation.lean](../Spec/Keygen/Relation.lean) and tests its bounds and dimensions
+(`Spec.checkRelation`). It is a separate check, run by hand: the capture script does not call
+it, and acceptance of a bundle does not depend on it.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
 

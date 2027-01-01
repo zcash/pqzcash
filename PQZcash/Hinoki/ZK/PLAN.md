@@ -321,6 +321,20 @@ exhaustion bounds in the table above are at these geometries.
 * **Circuit facts.** The circuit records, and the same hypotheses of the other five
   profiles, are proved for no Hinoki circuit. Table facts for all satisfying assignments and
   the correspondence between the compiler and the intended circuit are open.
+  For JS2 and KS the records are reduced, not discharged
+  ([the relation note](notes/relation-ast.md)). `Spec.parse` reads the sections of a key into
+  a record `Relation`, and for a record that passes the executable test `Relation.WF` the
+  basis and the seven dimension hypotheses are theorems
+  (`keySwitchKeyCircuitFacts_of_relation`, `joinSplit2CircuitFacts_of_relation`). At KS the
+  other two follow from `RelationModel.Holds`, a statement that the equations, gates and
+  bindings of the record hold on the bits of a satisfying witness
+  (`keySwitchKeyRelationFacts_of_holds`,
+  `keySwitchKey_publication_exact_lanePads_finite_security_of_holds`). Three things stay
+  hypotheses: that `Spec.checkRelation` returns the record for the sections of the key, which
+  the compiled checker evaluates on a capture and no theorem proves; `Holds`, which is proved
+  for no relation and not derived from `Spec.Satisfies`; and at JS2 the fact `hrel`, whose
+  gate is not defined for a relation with bit products and selections. `parse` is trusted
+  executable specification: no theorem relates it to `measure`, `Preprocesses` or `Satisfies`.
 * **`Matches`.** It is proved for no byte prover. For a prover that follows the Rust
   transcript it is **false** against the model at this revision (read from both sources, not
   a theorem).

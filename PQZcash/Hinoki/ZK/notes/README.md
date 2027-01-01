@@ -43,6 +43,10 @@ model only (its §8.1), the hashed protocol without those salts is open, and not
 is machine-checked. Each says which of its
 statements are measured, argued on paper or conjectured.
 
+The [relation note](relation-ast.md) describes the compiled relation of a key as a Lean
+record, which hypotheses of the circuit records are proved from it for JS2 and KS, and the
+statements that are still to be proved before a circuit record holds for a key.
+
 ## How to read the earlier work
 
 The [simulator tutorial](../simulator.typ) motivates the two calls to the opening
