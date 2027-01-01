@@ -29,24 +29,26 @@ before the search and the round challenge of the Pallas gate read from 16 bytes.
 ## This is not the publication statement
 
 `keySwitchKey_publication_finite_security_of_satisfies` is built from three ingredients
-(`Release.lean`, `Composed.lean`). This file has the first and lacks the other two.
+(`Release.lean`, `Composed.lean`). This file has the first. The second exists for these games
+and is not used here; the third does not exist.
 
 1. **Zero knowledge of the model games** (`keySwitchKey_profile_rom_finite_security` at one
    attempt). Stated here, in the order of the Rust, for up to `2 ^ 10` attempts.
-2. **The bound on an attempt that publishes nothing**
-   (`keySwitchKey_profile_exhaustion_prob_le` at one attempt, the term `2601 / 10 ^ 4` and one
-   of the two terms `1 / 2 ^ 152`). Not stated here. It is stated for a prover that sends its
-   message at the `coin` step. The stage-end bounds under it hold for the rounds `firstAt` too
-   (`SearchTapeComplete.lean`), but the bounds above a stage are not restated at those rounds.
-   So nothing here bounds how often the prover of these games publishes no proof.
+2. **The bound on an attempt that publishes nothing** (`keySwitchKey_profile_exhaustion_prob_le`
+   at one attempt, the term `2601 / 10 ^ 4` and one of the two terms `1 / 2 ^ 152`). Not stated
+   here. For the games of this file it is
+   `Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`
+   (`ZK/KeyRomFirstUpperComplete.lean`), with the same constant, for the pruned check and with
+   the facts on the compiled circuit as hypotheses. It is not yet stated with the circuit side
+   from the specification, and no statement combines it with the first ingredient.
 3. **A byte prover that agrees with the model attempt** (`SeededAttempt`, `Matches`,
    `SeededAttempt.agrees`, and the encoding `encodedPost` of the proof under a grouping). Not
    stated here. The real game below is the game of the model, and its observer is given the
    proof of the model, a `Blake2sPlainProof₃`, not bytes. No `SeededAttempt` is built for the
    games of `KeyRomFirstUpper.lean`.
 
-So the statement compares two games of the model. Without ingredient 2 it cannot be turned
-into a bound for a byte prover that agrees with the model only when the model attempt
+So the statement compares two games of the model. Without ingredients 2 and 3 together it is
+not a bound for a byte prover that agrees with the model only when the model attempt
 succeeds, which is what `Matches` gives.
 
 ## Only key switch authorization
@@ -106,10 +108,11 @@ for `data`, the public cells of the instance for `pub`, and the slots, limbs, ga
 circuit of the record `R`. `Holds` is derived by `RelationModel.holds_of_satisfies`. The
 header is `unitReading`, so the step list has its `603` samples and no header sample.
 
-**This is the zero-knowledge term alone, not the publication statement.** It lacks the bound
-on an attempt that publishes nothing, which is proved for the prover that sends its message at
-the `coin` step only, and it lacks a byte prover: no `SeededAttempt`, no `Matches`, and the
-observer is given the proof of the model, not bytes (module docstring).
+**This is the zero-knowledge term alone, not the publication statement.** It does not contain
+the bound on an attempt that publishes nothing, which is stated for these games with the circuit
+facts as hypotheses (`Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le`), and it
+lacks a byte prover: no `SeededAttempt`, no `Matches`, and the observer is given the proof of
+the model, not bytes (module docstring).
 
 The hypotheses are `hR`, `hplain`, `hw`, the short framers and the observer's query budgets.
 `hR` is proved for the sections of no key; the sections are parameters, and nothing says they

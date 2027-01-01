@@ -230,6 +230,7 @@ public import PQZcash.Hinoki.TraceRefinement.Check.Layout
 public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
+public import PQZcash.Hinoki.ZK.KeyRomFirstUpperComplete
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -4626,14 +4627,15 @@ assert_axioms PQZcash.Hinoki.ZK.weaveSim_fail_prob_le
 -- `coin` step is left at a due round. The gates and the rounds `firstAt` have them
 -- (`gateAt_ends`, `firstAt_ends`). With both sets of laws a stage with a block for every lead
 -- block, seed and answer of its searches passes `stageOkAt` unless a search is at its cap
--- (`stageOkAt_weaveAt_of_alive`), and it ends at a cap with probability at most
--- `overflowBound` of its schedule, the bound at the gates, whatever the rounds
--- (`weaveAt_dead_prob_le`, from `DueLaws` alone). `weaveSimAt_fail_prob_le` is the statement for
--- the simulator of one attempt. The seven statements named without `At` above (`weaveFrom_end`
--- to `weaveSim_fail_prob_le`) are now the instances at the gates, with their statements
--- unchanged. NOT SHOWN HERE: any bound above a stage in the order of the Rust; the
--- completeness bounds of the keys and profiles, the release and the composed statements are
--- stated for the gates.
+-- (`stageOkAt_weaveAt_of_alive`), and it ends at a cap with probability at most `overflowBound`
+-- of its schedule, the bound at the gates, whatever the rounds (`weaveAt_dead_prob_le`, from
+-- `DueLaws` alone). `weaveSimAt_fail_prob_le` is the statement for the simulator of one
+-- attempt. The seven statements named without `At` above (`weaveFrom_end` to
+-- `weaveSim_fail_prob_le`) are now the instances at the gates, with their statements unchanged.
+-- NOT SHOWN HERE: any bound above a stage. In the order of the Rust the completeness bound of a
+-- key is stated at the key switch authorization alone (the block "The retry policy at key
+-- switch authorization in the order of the Rust", below); at the other keys and profiles, and
+-- for the release and the composed statements, the statements are for the gates.
 assert_axioms PQZcash.Hinoki.ZK.DueEnds
 assert_axioms PQZcash.Hinoki.ZK.any_isCoin_of_pendOf
 assert_axioms PQZcash.Hinoki.ZK.pendOf_of_todo_isEmpty
@@ -4828,11 +4830,11 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
 -- `blake2s_first_*_error_bound` statements are for that prover in any valid layout, conditional
 -- on the interactive statement of the prover without searches, and the two
 -- `blake2s_atFirst_*_error_bound` statements are these at a layout `L.atFirst f₁ f₂ f₃`, where
--- the transcript absorbs a message at the round at which it is sent. They are statements about the
--- model: that the Rust's prover is this prover is not proved. The probability that a stage
+-- the transcript absorbs a message at the round at which it is sent. They are statements about
+-- the model: that the Rust's prover is this prover is not proved. The probability that a stage
 -- ends in order is bounded for any due rounds with `DueLaws` and `DueEnds` (the block "A stage
--- ends in order for any due rounds", below); the completeness bounds above a stage are stated
--- for the gates only.
+-- ends in order for any due rounds", below); above a stage, the completeness bound of a key is
+-- stated in this order at the key switch authorization alone, and for the gates elsewhere.
 assert_computable PQZcash.Hinoki.ZK.pendOf
 assert_axioms PQZcash.Hinoki.ZK.DueLaws
 assert_axioms PQZcash.Hinoki.ZK.pendOf_nil
@@ -4924,12 +4926,14 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_plain_weave_seeded
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_weave_seeded_open_run_forget_error_bound
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_atFirst_plain_weave_seeded_open_run_forget_error_bound
 -- The endpoint of the table model in the order of the Rust (`RecoveryRomFirstWork.lean`):
--- `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at the
--- rounds `firstAt`, in any valid layout (the order of the Rust in a layout `L.atFirst f₁ f₂ f₃`),
--- with the same bound and the same hypotheses; `…_atFirst_work_run_…` is the statement at that
--- layout. Above it, the key layer and the seven measured profiles are in this order (the
--- block "The key layer for any codes, layout and due rounds", below), as success-only zero
--- knowledge; completeness, the release and the publication statements are not restated in it.
+-- `recovery_model_rom_full_work_run_successOnly_finite_security` for the prover that sends at
+-- the rounds `firstAt`, in any valid layout (the order of the Rust in a layout
+-- `L.atFirst f₁ f₂ f₃`), with the same bound and the same hypotheses; `…_atFirst_work_run_…` is
+-- the statement at that layout. Above it, the key layer and the seven measured profiles are in
+-- this order (the block "The key layer for any codes, layout and due rounds", below), as
+-- success-only zero knowledge, and the retry policy of the key switch authorization is bounded
+-- in it; the completeness of the other six profiles, the release and the publication statements
+-- are not restated in it.
 assert_computable PQZcash.Hinoki.ZK.workLoopProverAt₃ +choice
 assert_axioms PQZcash.Hinoki.ZK.workLoopProverAt₃_gateAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.workProverChkAt₃
@@ -4939,13 +4943,15 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_suc
 -- The round challenge of the Pallas gate as the Rust reads it (`RustDecoderUpper.lean`,
 -- `RecoveryRomUpper.lean`): from a sample of 16 bytes, the low 126 bits times `2⁻¹²⁸`, for a
 -- round of degree at most `256` (`grind_upper_limb`, at `2b8f971e4`). `upperDecoder` is
--- `rustDecoder` except at the coin code `pallasGate`. Ten statements at this decoder end at a
--- named model or profile: the table model in both orders of message and search, the Recovery
--- key with the Pallas side modelled, and the seven measured profiles in the order of the
--- Rust, with the key layer they are built from (the block "The key layer for any codes,
--- layout and due rounds", below). The seven are success-only zero knowledge in the `chk` form
--- and nothing else: the layouts `rustWorkChains` and `recoveryWorkChains`, completeness, the
--- release and the publication statements are not restated.
+-- `rustDecoder` except at the coin code `pallasGate`. Ten zero-knowledge statements at this
+-- decoder end at a named model or profile: the table model in both orders of message and
+-- search, the Recovery key with the Pallas side modelled, and the seven measured profiles in
+-- the order of the Rust, with the key layer they are built from (the block "The key layer for
+-- any codes, layout and due rounds", below). The seven are success-only zero knowledge in the
+-- `chk` form. One completeness statement is at this decoder too: the retry policy at the key
+-- switch authorization. Nothing else: the layouts `rustWorkChains` and `recoveryWorkChains`,
+-- the completeness of the other six profiles, the release and the publication statements are
+-- not restated.
 -- Nothing is about soundness: `upperLimbLaw_root_le` counts the bad challenges of one fixed
 -- polynomial. The Rust cites ePrint 2026/762, Section 5, for the set of challenges.
 assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
@@ -7742,10 +7748,11 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_securi
 -- are in the next block.
 -- The pinned chain has, above its `chk` form, a pruned wrapper, an instance theorem that the
 -- hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
--- composed statements. NONE OF THESE IS STATED IN THIS ORDER: only the `chk` form (the pruned
--- check is its instance `PublicCheck.pruned`), no instance theorem, no uncapped form, no
--- completeness (the bounds on an attempt that publishes nothing are for the gates), no
--- release, no composed statement.
+-- composed statements. OF THESE, ONE IS STATED IN THIS ORDER, completeness of the retry policy
+-- (the block "The retry policy at key switch authorization in the order of the Rust", below).
+-- The others are not: only the `chk` form of zero knowledge (the pruned check is its instance
+-- `PublicCheck.pruned`), no instance theorem, no uncapped form, no release, no composed
+-- statement.
 -- The facts on the compiled circuit are hypotheses, as in the pinned statement.
 assert_computable PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper
 assert_axioms PQZcash.Hinoki.ZK.Recovery.flatMap_labelSitesUpper_samples
@@ -7836,10 +7843,45 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2FirstUpper_layout
 -- two games of the model are within `1 / 2 ^ 152` for at most `2 ^ 10` attempts.
 -- THIS IS THE ZERO-KNOWLEDGE TERM ALONE, NOT THE PUBLICATION STATEMENT. Of the three
 -- ingredients of the pinned one it lacks two: the bound on an attempt that publishes nothing
--- (`2601 / 10 ^ 4`; stated for the message at the `coin` step only, above the stage-end bounds),
+-- (`2601 / 10 ^ 4`; stated for these games in the next block, not with this circuit side),
 -- and a byte prover (`SeededAttempt`, `Matches`, the encoding of the proof). The observer is
 -- given the proof of the model, not bytes. `hR` is proved for the sections of no key.
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies
+-- The retry policy at key switch authorization in the order of the Rust
+-- (`KeyRomFirstUpperComplete.lean`). In the games of
+-- `keySwitchKey_firstUpper_profile_rom_chk_finite_security` with the pruned check (the message
+-- absorbed before the search, the round challenge of the Pallas gate read from 16 bytes) the
+-- hashed prover with `c ≤ 2 ^ 10` attempts gives the observer no proof with probability at
+-- most `(2601 / 10 ^ 4) ^ c + 1 / 2 ^ 152`: `keySwitchKey_firstUpper_profile_exhaustion_prob_le`.
+-- THE CONSTANT IS THAT OF THE PINNED `keySwitchKey_profile_exhaustion_prob_le`, term by term.
+-- The attempt without searches reads the header coins and the frame of the opening, which
+-- are those of `rustDecoder`, and the stops of the sacrifices, which keep their law
+-- (`upperDecoder_key_attempt_fail_prob_le`); a search at its cap is bounded by `overflowBound`
+-- of the schedules, which `keyFirstChains` shares with `keyWorkChains` and which does not read
+-- the rounds at which the prover sends; and a stage ends in order at `firstAt` by the two sets
+-- of laws of the block "A stage ends in order for any due rounds". The steps for any codes,
+-- layout and due rounds are the three statements with `At` in their names.
+-- A READER MAY CONCLUDE: the designed prover of those games, with the pruned check and the
+-- reject of a zero coin, publishes no proof in `c` attempts with at most this probability,
+-- under the facts on the compiled circuit, which are hypotheses and are proved for no circuit
+-- of Hinoki, and for short framers. `13 / 50` of the constant is a proved upper bound on the
+-- opened positions, not their rate.
+-- NOT SHOWN: the sharp conditional forms, the cap form at 66 attempts, an instance theorem,
+-- the uncapped forms; the same for the other six profiles; the release and the composed
+-- statements in this order; that the prover of the Rust is this prover (the other listed
+-- differences of the transcript stay); `MatchesPublication`. It is completeness, not hiding.
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_cubePiv_pinFail_prob_le
+assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_key_attempt_fail_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_work_simAt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_simAt_attempt_fail_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_exhaustionAt_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.key_firstUpper_rom_exhaustion_chk_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_upper_attempt_fail_struct_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_upper_attempt_fail_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_exhaustion_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpper_profile_exhaustion_prob_le
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/

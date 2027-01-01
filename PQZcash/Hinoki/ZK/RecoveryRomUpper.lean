@@ -46,10 +46,11 @@ the message at the `coin` step. The corollaries for the other keys, the profiles
 chains built from the sites of the Rust and the composed statements are stated for `rustDecoder`
 and are not restated here; `KeyRomFirstUpper.lean` and `KeyRomFirstUpperProfiles.lean` state the
 seven measured profiles at this decoder, as success-only zero knowledge with the message before
-the search. The prover is the designed one with the placement S, not the prover of the Rust:
-`MatchesPublication` is not proved, and is false for the model until the other differences that
-`notes/message-before-search.md` lists are removed. The view is success-only, and nothing is
-said about soundness. `notes/gate-round-challenge.md` says which statements have this reading
+the search, and `KeyRomFirstUpperComplete.lean` bounds the retry policy of the key switch
+authorization there. The prover is the designed one with the placement S, not the prover of the
+Rust: `MatchesPublication` is not proved, and is false for the model until the other differences
+that `notes/message-before-search.md` lists are removed. The view is success-only, and nothing
+is said about soundness. `notes/gate-round-challenge.md` says which statements have this reading
 and which do not.
 -/
 
@@ -532,14 +533,14 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
 local notation "𝒰" => upperDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ hq₀ hq₁ p
 
 /-- **With the round challenge of the gate read from 16 bytes, the step list of one attempt of
-the designed prover stops with probability at most `stepStopBound p`, for every profile.** It
-is `rustDecoder_stepStop_prob_le` at `upperDecoder`, with the same bound: the number of
-sacrifices with a Pallas challenge times `1 / 2 ^ 128 + 1 / 2 ^ 258`, plus the number of
-sacrifices with a challenge of `F128` times `1 / 2 ^ 128`. The Pallas term is for a challenge
-of 64 bytes, which the sacrifices keep; a round of the gate has no stop rule. Conditions: `Fp`
-has characteristic `q` and `q` elements, with `2 ^ 128 ≤ q ≤ 2 ^ 256`. This is completeness of
-the retry policy of the designed prover, and it is the only bound on the failure of an attempt
-that is stated at this decoder. -/
+the designed prover stops with probability at most `stepStopBound p`, for every profile.** It is
+`rustDecoder_stepStop_prob_le` at `upperDecoder`, with the same bound: the number of sacrifices
+with a Pallas challenge times `1 / 2 ^ 128 + 1 / 2 ^ 258`, plus the number of sacrifices with a
+challenge of `F128` times `1 / 2 ^ 128`. The Pallas term is for a challenge of 64 bytes, which
+the sacrifices keep; a round of the gate has no stop rule. Conditions: `Fp` has characteristic
+`q` and `q` elements, with `2 ^ 128 ≤ q ≤ 2 ^ 256`. This is completeness of the retry policy of
+the designed prover. The bound on the whole attempt at this decoder is
+`upperDecoder_key_attempt_fail_prob_le` (`KeyRomFirstUpperComplete.lean`). -/
 theorem upperDecoder_stepStop_card_prob_le (q : ℕ) [NeZero q] [CharP Fp q]
     (hK : Fintype.card Fp = q) (hlo : 2 ^ 128 ≤ q) (hhi : q ≤ 2 ^ 256) (x : Stmt) :
     stepStopProb (replay (Why := Why) P header) (𝒰).laws D (𝒰).frame piv

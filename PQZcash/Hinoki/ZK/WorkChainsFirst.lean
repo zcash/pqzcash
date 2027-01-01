@@ -60,11 +60,15 @@ Not proved here:
   `notes/message-before-search.md` lists are removed as well.
 * The Recovery endpoints, the profile theorems and the composed theorems are stated for
   `rustWorkChains`, `weaveProver₃`, `weaveRules` and `workGood`: the order with the message at
-  the `coin` step. Restating them at this instance changes their statements. Only the endpoint
-  of the table model is stated in this order, as a new theorem (`RecoveryRomFirstWork.lean`).
-* The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) hold
-  for any due rounds with `DueLaws` and `DueEnds`, so for this order. The completeness bounds
-  above a stage are stated for the gates only.
+  the `coin` step. Restating them at this instance changes their statements. In this order
+  the endpoint of the table model (`RecoveryRomFirstWork.lean`), the seven measured profiles
+  as success-only zero knowledge (`KeyRomFirstUpper.lean`, `KeyRomFirstUpperProfiles.lean`)
+  and the retry policy at the key switch authorization (`KeyRomFirstUpperComplete.lean`) are
+  stated, as new theorems.
+* The bounds on the probability that a stage ends in order (`SearchTapeComplete.lean`) hold for
+  any due rounds with `DueLaws` and `DueEnds`, so for this order. Above a stage, the
+  completeness bound of a key is stated in this order at the key switch authorization
+  (`KeyRomFirstUpperComplete.lean`) and for the gates at the other keys.
 * The prover without searches has one message for each block of the game, so a search after
   the last block of the game of a stage has no message in either order.
 -/

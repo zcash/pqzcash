@@ -34,8 +34,10 @@ file has two more.
 
 ## What is not covered
 
-`DueEnds` is not proved for `stepAt`. The bounds above a stage (an attempt of a key that
-publishes nothing, the release and the composed statements) are stated for the gates only.
+`DueEnds` is not proved for `stepAt`. Above a stage, the bound on a key whose attempts publish
+nothing is stated for `firstAt` at the key switch authorization
+(`KeyRomFirstUpperComplete.lean`) and for the gates at the other keys; the release and the
+composed statements are stated for the gates only.
 -/
 
 namespace PQZcash.Hinoki.ZK
