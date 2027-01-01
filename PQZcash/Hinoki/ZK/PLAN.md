@@ -159,7 +159,10 @@ compiled relation, and the statements assume instead:
   `data x w` of every satisfying pair. **Proved for the relation of no key**, and not
   derived from `Spec.Satisfies`. The only instance in the library is a hand-made relation at
   a toy profile (`toy_wf`, `toy_holds`), which shows that the test and `Holds` can be met
-  together and nothing about a key;
+  together and nothing about a key. An executable evaluator, `Relation.eval`, is proved to
+  return `true` exactly when `Holds` holds (`eval_iff`), and `hinoki-check holds` found it
+  true on one captured KS run that the specification accepts. That is an evaluation on one
+  input, not the implication;
 * as before, `Satisfies x w`, the query budgets, and `Matches`, **proved for no prover**.
 
 So the KS statement still applies to no Hinoki key. What changed is that its circuit

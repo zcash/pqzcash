@@ -108,7 +108,10 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   the compiled sections. Three statements would replace that trust and discharge the circuit
   records for JS2 and KS, and none is proved: the record passes the test whenever `measure`
   succeeds; `Spec.Satisfies` gives `RelationModel.Holds`; and, for JS2, the gate with bit
-  products and selections. [The relation note](notes/relation-ast.md) states them.
+  products and selections. [The relation note](notes/relation-ast.md) states them. For the
+  second, `Relation.eval` decides `Holds` (`eval_iff`), and `hinoki-check holds` runs it on
+  a captured run next to the satisfaction check: both accept one KS run, and at JS2 the
+  binary half accepts one run.
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
   remain open. The pinned production recipes run a single attempt. They reject

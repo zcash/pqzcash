@@ -93,6 +93,12 @@ record of [Relation.lean](../Spec/Keygen/Relation.lean) and tests its bounds and
 run and not again with `--fresh`, and fails if it rejects. It is a separate check by a trusted
 reader: `hinoki-check bundle` does not call it, so acceptance of a bundle by the checker does
 not depend on it, and no theorem ties its result to `Preprocesses` or to the key digest.
+`.lake/build/bin/hinoki-check holds --key "$d/js2" --run "$d/js2"` evaluates that record on
+the grid and the instance of a run ([RelationEval](../Spec/Keygen/RelationEval.lean)), next to
+the satisfaction check of the specification on the same run, and accepts when both accept.
+The evaluator is proved to decide `RelationModel.Holds`; for JS2 only its binary half is
+evaluated. The script calls it on the pinned run of each circuit. That a run accepted by the
+specification is accepted by the evaluator is not proved.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
 
