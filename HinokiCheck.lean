@@ -46,7 +46,8 @@ private def loadRun (dir : System.FilePath) : IO Run := do
 
 /-- Compares the events of a run with a shape file of the zero-knowledge model
 (`Layout.report`) and prints the report. The key only names the circuit, which must be that of
-the shape. It fails on a file that it cannot read and on a domain label of the run that is
+the shape. It fails on a file that it cannot read, on a run that does not have the
+`2 * c + 1` transcripts of a shape of `c` chains, and on a domain label of the run that is
 not the label of the model for that chain (`Layout.labelDifferences`), never on a difference
 of kinds and lengths: the model is known to differ from the Rust transcript there, and this
 mode is not a check of the capture. -/

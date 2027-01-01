@@ -141,8 +141,10 @@ that the script writes, `pinned` is the layout of the pinned key endpoints of th
 `first-upper` of `ks` is the layout of its endpoint in the order of the Rust
 (`ksFirstUpper_layout`); the other shapes are layouts that no endpoint at a profile names
 yet. It is a report: it
-exits with `0` on any difference of kinds and lengths, and with `1` only if a domain label of
-the run is not the label of the model. No other mode calls it, and the script does not run it. The
+exits with `0` on any difference of kinds and lengths, and with `1` if it cannot read a file,
+if the shape is for another circuit, if the run does not have the eleven transcripts of a
+shape of five chains, or if a domain label of one of them is not the label of the model. No
+other mode calls it, and the script does not run it. The
 [note on the layout replay](../ZK/notes/layout-replay.md) has the results.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.

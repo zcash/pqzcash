@@ -9,11 +9,12 @@ public import PQZcash.Oracle.Comp
 /-!
 # The BLAKE2s suite of Hinoki as independent oracles
 
-Hinoki hashes with BLAKE2s-256 (`crates/hinoki/src/suite.rs` of zakura-core at `8fd5d966`).
-Every hash is 32 bytes. The zero-knowledge development models the calls that a proof makes as
-four random oracles. This file has the oracles and says which call each query stands for.
-`PQZcash/Hinoki/Blake3.lean` models an older revision of the Rust, which called BLAKE3; nothing
-under `PQZcash/Hinoki/ZK/` uses it.
+Hinoki hashes with BLAKE2s-256 (`crates/hinoki/src/suite.rs` of zakura-core at `8fd5d966`). The
+domain labels of the chains are not of that revision: `Context.label` has those of common
+`2b8f971e4`, where four of them are `v2` strings. Every hash is 32 bytes. The zero-knowledge
+development models the calls that a proof makes as four random oracles. This file has the oracles
+and says which call each query stands for. `PQZcash/Hinoki/Blake3.lean` models an older revision of
+the Rust, which called BLAKE3; nothing under `PQZcash/Hinoki/ZK/` uses it.
 
 ## The calls of the Rust
 
@@ -77,7 +78,8 @@ The line numbers of `suite.rs`, `transcript/mod.rs`, of the hashes and the salts
 `pcs/commitment.rs`, and of the samples and the work of `proof/reductions/sumcheck.rs` that the
 files under `PQZcash/Hinoki/ZK/` cite are those of `8fd5d966`. The other citations of the Rust
 are at the revision that their file names, most of them `aebabca8`; `notes/rust-drift.md` maps
-those lines to `8fd5d966`.
+those lines to `8fd5d966`. The labels of `Context.label` and their line numbers are those of
+common `2b8f971e4`; at `8fd5d966` four of the five labels of the chains were other strings.
 
 ## What the oracles leave out
 
@@ -252,7 +254,7 @@ inductive Blake2sCall
 /-- The label that Hinoki gives `suite::domain` for a context, and none for the two calls of a
 stream. The labels of the five chains are those of the Rust at common `2b8f971e4`
 (`transcript/mod.rs:39`, `pcs/mod.rs:35-36`, `pcs/beep/mod.rs:43-44`), and those of the two
-searches are `SUMCHECK_WORK_DOMAIN` and `WORK_DOMAIN` (`transcript/mod.rs:22`, `:26`). The
+searches are `SUMCHECK_WORK_DOMAIN` and `WORK_DOMAIN` (`transcript/mod.rs:26`, `:22`). The
 theorems read a label through `label_injective` and `length_label_lt` alone. The earlier
 BLAKE3 model (`Hinoki/Blake3.lean`) keeps a table of its own and is not compared with the
 Rust. -/

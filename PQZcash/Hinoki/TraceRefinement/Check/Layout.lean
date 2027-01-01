@@ -658,28 +658,36 @@ def report (text : String) (input : ByteArray) : Except String (Array String) :=
     replay_bytes={replayBytes} verifier={verifier} verifier_bytes={verifierBytes}"
   return out
 
-/-- **The domain labels of a run that are not those of a shape.** The label of each chain of
-the shape is compared with the start-domain event of the transcript of the prover in the same
-place, the label of the first chain with that of the replay inside the last, and the labels of
-the chains after the first with those of the verifier. Each line names one pair that differs;
-the list is empty when every label of the run is the label that the model has for that chain.
-A label is compared as a string, so this is an equality and not a comparison of lengths. -/
+/-- **The domain labels of a run that are not those of a shape.** A run of a shape of `c`
+chains has `2 * c + 1` transcripts: the `c` chains of the prover, the prover's replay of the
+first chain inside the last, the verifier's `c - 1` transcripts for the chains after the first,
+and the verifier's replay of the first chain inside its last. The label of every one is
+compared with the label of its chain of the shape; the two replays are compared with the first
+chain. Each line names one pair that differs; the list is empty when every label of the run is
+the label that the model has for that chain. A label is compared as a string, so this is an
+equality and not a comparison of lengths.
+
+It fails on a shape with no chain and on a run that does not have exactly `2 * c + 1`
+transcripts: with fewer or more, a transcript would go unchecked. Which transcript is which is
+read from its place in the run alone. -/
 def labelDifferences (text : String) (input : ByteArray) : Except String (Array String) := do
   let shape ← parseShape text
   let run ← runChains input
   let c := shape.chains.size
-  if run.size < c then throw s!"the run has {run.size} transcripts and the shape {c}"
+  if c == 0 then throw "the shape has no chain"
+  if run.size != 2 * c + 1 then
+    throw s!"the run has {run.size} transcripts; a shape of {c} chains has {2 * c + 1}"
   let mut out : Array String := #[]
   for k in [:run.size] do
-    -- Transcript `k` of the run is chain `k` of the prover, the replay of chain 1, or chain
-    -- `k - c` of the verifier, which has no witness binding of its own before the opening.
-    let j := if k < c then k else if k == c then 0 else k - c
-    if j < c then
-      let mc := shape.chains[j]!
-      let rc := run[k]!
-      if mc.label != rc.label then
-        out := out.push s!"transcript {k + 1} at event {rc.start}: model \"{mc.label}\", \
-          run \"{rc.label}\""
+    -- Transcript `k` of the run is chain `k` of the prover, the prover's replay of chain 1
+    -- (`k = c`), chain `k - c` of the verifier, which has no witness binding of its own before
+    -- the opening, or the verifier's replay of chain 1 (`k = 2 * c`).
+    let j := if k < c then k else if k == c || k == 2 * c then 0 else k - c
+    let mc := shape.chains[j]!
+    let rc := run[k]!
+    if mc.label != rc.label then
+      out := out.push s!"transcript {k + 1} at event {rc.start}: model \"{mc.label}\", \
+        run \"{rc.label}\""
   return out
 
 end Layout

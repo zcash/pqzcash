@@ -44,7 +44,10 @@ query to `transcript`.
 
 * Today: `Context` (7 values) with `Context.string`, and `blake3Input` maps a query to a BLAKE3
   mode (derive-key context string or key), an input and a block; `blake3Input_injective`.
-* Now: the same seven labels, with `circuitWork` = `"zcash/halo2-blake2s-bitz/work/v1"`. A query
+* Now: seven labels, with `circuitWork` = `"zcash/halo2-blake2s-bitz/work/v1"`. When this was
+  written they were the labels of the BLAKE3 table; since then four of the labels of the
+  chains are the `v2` strings of common `2b8f971e4` (`Context.label`), and the BLAKE3 table
+  keeps the earlier ones. A query
   `(context, x)` of `transcript` stands for BLAKE2s with personalization `HinokiS1` on
   `u64le(len label) ‖ label ‖ x`. The Merkle oracles stand for BLAKE2s with personalization
   `HinokiL1`, `HinokiA1`, `HinokiN1` on their input. Distinct queries stand for distinct calls:

@@ -43,11 +43,23 @@ and an attempt reads fewer blocks; the number is rounded to the same power of tw
 
 * **The prover is the designed one, not the Rust's.** The order of message and search and the
   challenge of 16 bytes are two of the listed differences between the transcript of the model
-  and that of the Rust. The others stay: among them prime sampling, the context sample that
-  ends the ring-switch chain, the framing of the first opening, the caps of the searches, and
-  the headers and framers, which are parameters here. `MatchesPublication` is not proved.
-* The statements hold for every short framers `f₁`, `f₂`, `f₃`. That some framers give the
-  strings of the Rust is not shown.
+  and that of the Rust. The others stay, all of them: the digest of the reduction transcript
+  handed to the ring switch, the context sample that ends the ring-switch chain, prime
+  sampling, Fp64 sampling by rejection, the framing of the first opening, the absorbs that
+  are not messages of the prover, and the caps of the searches. `notes/message-before-search.md`
+  has the list. The headers and framers are parameters here. `MatchesPublication` is not
+  proved.
+* The statements hold for every short framers `f₁`, `f₂`, `f₃`. `Framer.Short` is the condition
+  `hframe` of the pinned statements for a framer that also reads the steps left and the
+  blocks so far; for `fun _ a _ => frame a` the two are the same. Any framing of strings
+  shorter than `2 ^ 64` bytes is short. That the absorbs of the Rust are such a framer is not
+  shown, and the digest handed to the ring switch is not in a framer: it sits in the header
+  of its chain, a parameter, and the model cannot compute it.
+* **What a reader may conclude at the profile**: success-only zero knowledge of the designed
+  prover, with the check of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact
+  proof. The pinned chain has more above that form: a pruned wrapper, an instance theorem that
+  the hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
+  composed statements. None of them is stated here.
 * `upperDecoder` reads the short challenge at every profile. The Rust reads it for a degree of
   at most `256` (`keyProfiles_degree_le` checks the profiles of the keys).
 * Zero knowledge only: nothing on completeness, and nothing on soundness, where the number of
@@ -588,11 +600,18 @@ The facts on the compiled circuit are assumed and proved for no circuit of Hinok
 `hread`, `hcirc`, `hrel` and the limbs `hslot`, `hpos`, `hwidth`, `hlen`, `hlimb`. The other
 hypotheses are those of `keySwitchKey_profile_rom_chk_finite_security`.
 
+A reader may conclude only success-only zero knowledge of the designed prover, in this form
+with the check of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact proof,
+which is of the model alone at this key, as in `keySwitchKey_profile_rom_finite_security`.
+
 Not claimed. That the prover of the Rust is this prover: the other listed differences of the
-transcript stay, and the framers and the headers are parameters (module docstring). Nothing on
-completeness: the retry policy at this key is bounded for the gates only. Nothing on
-soundness. The cap of `2 ^ 16` on a search of the compact proof is of the model alone at this
-key, as in `keySwitchKey_profile_rom_finite_security`. -/
+transcript stay (the digest handed to the ring switch, the context sample, prime sampling,
+Fp64 sampling, the framing of the first opening, the absorbs that are not messages, the caps
+of the searches), and the framers and the headers are parameters (module docstring). No
+pruned wrapper, no instance theorem that the hypotheses are jointly satisfiable, and no
+uncapped form are stated. Nothing on completeness: the retry policy at this key is bounded
+for the gates only; so no release and no composed statement in this order. Nothing on
+soundness. -/
 theorem keySwitchKey_firstUpper_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

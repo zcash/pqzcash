@@ -2018,6 +2018,11 @@ assert_computable PQZcash.Hinoki.ZK.Trace.coinStage +choice
 
 -- The oracles of the BLAKE2s suite that the Rust calls at `8fd5d966`, its transcript and the
 -- hashes of its Merkle trees (`Blake2s.lean`, `Blake2sTranscript.lean`, `Blake2sMerkle.lean`).
+-- THE DOMAIN LABELS ARE NOT OF THAT REVISION: `Context.label` has the labels of the Rust at
+-- `2b8f971e4`, where four of the five chains have a `v2` string; at `8fd5d966` they were the
+-- `v1` strings. So the pinned model joins the labels of `2b8f971e4` to the rest of the suite
+-- as read at `8fd5d966`. The theorems read a label through `label_injective` and
+-- `length_label_lt` alone.
 -- Every answer is 32 bytes. `blake2sCall_injective`: different queries are different calls of
 -- BLAKE2s. One leaf oracle answers both kinds of leaf (`LeafKind`: `HinokiL1` without a salt,
 -- `HinokiA1` salted; `LeafKind.personal_injective`). A sample is the squeeze of the Rust, three
@@ -4904,10 +4909,12 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_atFirst_work_run_suc
 -- The round challenge of the Pallas gate as the Rust reads it (`RustDecoderUpper.lean`,
 -- `RecoveryRomUpper.lean`): from a sample of 16 bytes, the low 126 bits times `2⁻¹²⁸`, for a
 -- round of degree at most `256` (`grind_upper_limb`, at `2b8f971e4`). `upperDecoder` is
--- `rustDecoder` except at the coin code `pallasGate`. There are three endpoints at this decoder:
--- the table model in both orders of message and search, and the Recovery key with the Pallas side
--- modelled. The Pallas endpoints of the other keys, the key endpoints, the profiles, the layouts
--- built from the sites of the Rust, the release and the composed statements are not restated.
+-- `rustDecoder` except at the coin code `pallasGate`. Four statements at this decoder end at a
+-- named model or profile: the table model in both orders of message and search, the Recovery
+-- key with the Pallas side modelled, and the profile of the key switch authorization in the
+-- order of the Rust, with the key layer it is built from (the block "The key layer for any
+-- codes, layout and due rounds", below). The other six profiles, the layouts `rustWorkChains`
+-- and `recoveryWorkChains`, the release and the composed statements are not restated.
 -- Nothing is about soundness: `upperLimbLaw_root_le` counts the bad challenges of one fixed
 -- polynomial. The Rust cites ePrint 2026/762, Section 5, for the set of challenges.
 assert_computable PQZcash.Hinoki.ZK.BlockField.upperLimbMaxDegree
@@ -7618,7 +7625,10 @@ the Rust (`Hinoki/ZK/KeyOpeningRomPlain.lean`, `Hinoki/ZK/KeyRomFirstUpper.lean`
 -- the numbers of samples and the reading of a coin as parameters; `rustDecoder` and
 -- `upperDecoder` are its cases BY DEFINITION (`rustDecoder_eq_coded`, `upperDecoder_eq_coded`).
 -- The lemmas below are those of `rustDecoder` proved for any codes; the pinned ones are now
--- proved as their cases, with their statements unchanged.
+-- proved as their cases, with their statements unchanged. That holds for the lemmas that carry
+-- the argument. Three thin statements at the top keep their own proof beside the generic one,
+-- so the last composition exists twice: `key_plain_rom_close_of_columnGuess_chk`,
+-- `key_rom_successOnly_chk_finite_security` and `key_blocks_le`.
 assert_computable PQZcash.Hinoki.ZK.RustDecoder.codedDecoder +choice
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustDecoder_eq_coded
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_eq_coded
@@ -7691,11 +7701,19 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.key_rom_successOnlyAt_chk_finite_securi
 -- (`R₀.nh + 603 ≤ 2 ^ 16`) and any short framers. The games are TRUSTED DEFINITIONS; the sites
 -- `keySwitchKeyUpperSites` are a table of the model, compared with captures by kinds and
 -- lengths only (`LayoutReplay.ksFirstUpper_layout`, `notes/layout-replay.md`).
+-- `Framer.Short` is the condition `hframe` of the pinned statement for a framer that also
+-- reads the steps left and the blocks so far; for `fun _ a _ => frame a` the two are the same.
+-- A READER MAY CONCLUDE only success-only zero knowledge of the designed prover, in the `chk`
+-- form, at the cap of `2 ^ 16` on a search of the compact proof.
 -- NOT SHOWN: that the prover of the Rust is this prover (the other listed differences of the
--- transcript stay, and the headers and framers are parameters); `MatchesPublication`;
--- completeness in this order (the stage-end bounds are for the gates); soundness; the other six
--- profiles, the release and the composed statements in this order. The facts on the compiled
--- circuit are hypotheses, as in the pinned statement.
+-- transcript stay, the headers and framers are parameters, and that the absorbs of the Rust
+-- are such a framer is not shown); `MatchesPublication`; soundness; the other six profiles.
+-- The pinned chain has, above its `chk` form, a pruned wrapper, an instance theorem that the
+-- hypotheses are jointly satisfiable, an uncapped form, completeness, the release and the
+-- composed statements. NONE OF THESE IS STATED IN THIS ORDER: only the `chk` form (the pruned
+-- check is its instance `PublicCheck.pruned`), no instance theorem, no uncapped form, no
+-- completeness (the stage-end bounds are for the gates), no release, no composed statement.
+-- The facts on the compiled circuit are hypotheses, as in the pinned statement.
 assert_computable PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper
 assert_axioms PQZcash.Hinoki.ZK.Recovery.flatMap_labelSitesUpper_samples
 assert_axioms PQZcash.Hinoki.ZK.Recovery.StepSites.ofProfileUpper_samples
@@ -7745,8 +7763,10 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksFirstUpper_layout
 -- it to `chains`, `render` and `shape`. The seven in `Layout` are functions of text: the core
 -- `String.splitOn`, `String.toNat?`, `String.toList` and `String.fromUTF8?` depend on
 -- `Classical.choice` in this toolchain. The domain labels are compared as strings
--- (`Layout.labelDifferences`), and `label_witnessBinding`, `label_fp64Reduction` say that two
--- labels of `Context.label` are the constants of the trace specification.
+-- (`Layout.labelDifferences`): all `2 * c + 1` transcripts of a run of `c` chains, the two
+-- replays of the first chain among them, and a run with another number of transcripts is
+-- rejected. `label_witnessBinding`, `label_fp64Reduction` say that two labels of
+-- `Context.label` are the constants of the trace specification.
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Tok
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Mode
 assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Item

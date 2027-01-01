@@ -89,6 +89,22 @@ samples for `716`, and the key switch authorization `603` for `614`
 (`Recovery.joinSplit2_upper_nRounds`, `Recovery.keySwitchKey_upper_nRounds`, and one theorem
 for each other profile).
 
+A fourth statement ends at a profile. The key games, their two inputs and the closed form of
+their distance are proved for any codes of the decoder (`RustDecoder.codedDecoder`;
+`upperDecoder` is the case `upperCnt`, `upperDec`), so the zero-knowledge statement at a key
+holds for any codes, with the same bound
+([KeyOpeningRomPlain](../KeyOpeningRomPlain.lean), `key_rom_successOnlyAt_chk_finite_security`).
+It is parametric, not free of the decoder: the facts on the table model are a hypothesis at
+the laws of the decoder with these codes, and only the form with the check of a `PublicCheck`
+is stated. One profile is stated at `upperDecoder`: the key switch authorization, with the
+message before the search (`keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
+[KeyRomFirstUpper](../KeyRomFirstUpper.lean)), within `1 / 2 ^ 152`, the number of the pinned
+statement, for a step list of `603` samples where the pinned one has `614`.
+
+So four statements at `upperDecoder` end at a named model or profile: the table model in both
+orders of message and search, the Recovery key with the Pallas side modelled, and the profile
+of the key switch authorization in the order of the Rust.
+
 ## Where the number of values of the challenge enters
 
 **Hiding.** Nowhere. The simulation of the step list is exact for any laws of the coins, and
@@ -117,15 +133,10 @@ challenge is drawn, so this is the count for one round, not a bound for the hash
 
 ## What does not hold there
 
-* The key games, their two inputs and the closed form of their distance are proved for any
-  codes of the decoder (`RustDecoder.codedDecoder`; `upperDecoder` is the case `upperCnt`,
-  `upperDec`), so the zero-knowledge statement at a key does not depend on the decoder
-  ([KeyOpeningRomPlain](../KeyOpeningRomPlain.lean),
-  `key_rom_successOnlyAt_chk_finite_security`). One profile is stated at `upperDecoder`: the
-  key switch authorization, with the message before the search
-  (`keySwitchKey_firstUpper_profile_rom_chk_finite_security`,
-  [KeyRomFirstUpper](../KeyRomFirstUpper.lean)), within `1 / 2 ^ 152`, the number of the
-  pinned statement, for a step list of `603` samples where the pinned one has `614`.
+* At the profile of the key switch authorization only the success-only zero-knowledge
+  statement with the check of a `PublicCheck` is at `upperDecoder`. The pruned wrapper, the
+  instance theorem, the uncapped form, completeness, the release and the composed theorems of
+  that profile are stated at `rustDecoder` only.
 * Every other endpoint is stated at `rustDecoder` only: the other six profiles, the release
   theorems and the composed theorems. Their statements name the decoder, the numbers of
   samples and the layouts of chains, and each would change.

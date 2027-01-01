@@ -123,8 +123,9 @@ The mode prints a report and a last line of `key=value` words that begins with `
 that line `fixed` counts the events matched to a fixed token, `by_value` those of them
 matched by their bytes, and `in_places` the events that are not compared. It
 exits with `0` whatever the differences of kinds and lengths. It exits with `1` for a file
-that it cannot read, for a shape for another circuit, and for a domain label of the run that
-is not the label of the model. It is not part of `hinoki-check bundle` and the trace script
+that it cannot read, for a shape for another circuit, for a run that does not have the eleven
+transcripts of a shape of five chains, and for a domain label of the run that is not the
+label of the model. It is not part of `hinoki-check bundle` and the trace script
 does not call it.
 
 ## Results
@@ -223,12 +224,22 @@ alone, that the labels of two contexts differ and that a label is short, and bot
 again for the new strings; no count and no bound changes. The labels are compared as
 strings, not by length: `Layout.labelDifferences` compares the label of every transcript of a
 run with the label of the model for that chain, and `hinoki-check layout` fails if one
-differs. On the four captures all eleven start-domain events have the label of the model, and
-a shape with the old labels is rejected. Two of the labels are also equal, by a theorem, to
-the constants with which the trace checker replays a capture (`label_witnessBinding`,
-`label_fp64Reduction`); the trace specification has no named constant for the other three.
-The earlier BLAKE3 model (`Hinoki/Blake3.lean`) keeps a table of its own with the earlier
-labels and is not compared with the Rust.
+differs. A run has eleven transcripts: the five chains of the prover, the prover's replay of
+the witness binding inside the opening, the four transcripts of the verifier for the chains
+after the first, and the verifier's replay of the witness binding inside its opening. The two
+replays are compared with the label of the first chain, and a run with another number of
+transcripts is rejected, so that none goes unchecked. On the four captures all eleven
+start-domain events have the label of the model, and a shape with the old labels is rejected.
+An earlier version of the check left out the eleventh transcript, the verifier's replay, and
+accepted a run with fewer or more transcripts; the statements above were then too strong.
+Tested on altered copies of the two captures of case 1, against the shapes `pinned` and
+`first-upper`: with one byte of the label of the eleventh transcript changed the mode exits
+with `1` and names transcript 11; the same for the tenth; with the eleventh transcript removed
+(ten transcripts) and with a twelfth added it exits with `1` and names the count.
+Two of the labels are also equal, by a theorem, to the constants with which the trace checker
+replays a capture (`label_witnessBinding`, `label_fp64Reduction`); the trace specification has
+no named constant for the other three. The earlier BLAKE3 model (`Hinoki/Blake3.lean`) keeps a
+table of its own with the earlier labels and is not compared with the Rust.
 
 ### What the comparison cannot see
 

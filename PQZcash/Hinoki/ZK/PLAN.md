@@ -477,8 +477,8 @@ exhaustion bounds in the table above are at these geometries.
   all success-only. The other six profiles, the release and composed endpoints and the
   completeness bounds are not restated in that order, so this difference too still
   separates them from the Rust. [Note](notes/message-before-search.md)
-* **The round challenge of the Pallas gate.** The library has the reading of the Rust up to
-  the endpoint of the table model and the Pallas endpoint of the Recovery key, and no further.
+* **The round challenge of the Pallas gate.** The library has the reading of the Rust at four
+  statements that end at a named model or profile, listed below, and at no other.
   The gate rounds have a coin code of their own. The decoder of every pinned endpoint reads it
   from 64 bytes, as before; a second decoder (`RustDecoder.upperDecoder`) reads it from 16
   bytes, the low 126 bits times `2⁻¹²⁸`, as the Rust does for a round of degree at most `256`,
