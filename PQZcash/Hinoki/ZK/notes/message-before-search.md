@@ -162,8 +162,10 @@ the profiles and these other differences are removed too:
 The differences are read from both sources at common `a71b2fe4`, and the round challenge of
 the Pallas gate at `2b8f971e4`. The [note on the layout replay](layout-replay.md) has the
 measurement: the layout of the endpoints is evaluated and aligned with the events of captured
-proofs of KS and JS2, by kinds and lengths. Outside the differences above it found none: with
-the order of the Rust and the second decoder, every other fixed string and sample of the
-model has an event of the run of the same kind and length, in order. The order of message
+proofs of KS and JS2, by kinds and lengths. Outside the differences above it found none that
+a comparison of lengths can see: with the order of the Rust and the second decoder, every
+other fixed string and sample of the model has an event of the run of the same kind and
+length, in order. The strings that the model leaves free are not compared, so the list is
+not known to be complete. The order of message
 and search is measured too, as 673 and 885 strings before a search. None of this is a
 theorem.

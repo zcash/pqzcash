@@ -2,20 +2,22 @@
 
 **Status (2027-01-01): MEASURED. Runs of a compiled function on four captures of the Rust
 prover, two for KS and two for JS2. Nothing here is a theorem about a capture. The comparison
-is of kinds and lengths in order, not of bytes, and agreement is not `MatchesPublication`.
-Not reviewed.**
+is of kinds and lengths in order, and of bytes for the first root and the context alone.
+Between a third and a half of the events of a chain fall in places that the model leaves
+free and are not compared. Agreement is not `MatchesPublication`. Not reviewed.**
 
 The [note on the message before the search](message-before-search.md) lists the differences
 between the transcript of the model and that of the Rust. That list was made by reading the
-two sources. This note measures it: the layout objects that the theorems name are evaluated,
-and the result is aligned with the events that the recorder of the Rust writes for a proof.
+two sources. This note measures it: the layout of the key endpoints, and three
+variants of it that no key endpoint names yet, are evaluated, and the result is aligned with
+the events that the recorder of the Rust writes for a proof.
 
 ## What is compared
 
 **The shape of the model.** `LayoutReplay.shape` ([LayoutReplay](../LayoutReplay.lean))
 evaluates a layout `WorkChainLayout` and writes, for each of the five chains, the list of
 what the chain hashes: an absorbed string with its length, a sample with its length, or a
-place. It is computed from these definitions and from no table of its own:
+place. Its contents come from these definitions of the library:
 
 * the layout `Recovery.keyWorkChains` at the geometry, the caps of the position loops and
   the sites of a profile. For the instance `pinned` this is the term in the endpoints of the
@@ -32,8 +34,16 @@ place. It is computed from these definitions and from no table of its own:
 The four instances are `pinned` (the framers `Framer.atCoin` and the sites `labelSites`),
 `first` (the layout under `WorkChainLayout.atFirst`, the order of the Rust), `upper` (the
 sites `labelSitesUpper`, with the round challenge of the Pallas gate read from 16 bytes) and
-`first-upper` (both). No theorem is stated for a layout at `labelSitesUpper`; the two
-endpoints at the second decoder are stated for the table model and for the Recovery key.
+`first-upper` (both). **Only `pinned` is the layout of a theorem about a key.** No key
+endpoint is stated at `first`, at `upper` or at `first-upper`: the endpoints in the order of
+the Rust and at the second decoder are those of the table model and one of the Recovery key.
+
+Three parts of a shape are the replay's own and not terms of the library: the list of the
+five chains and their order, the blocks of the tape that each chain of the first stage is
+given (the cut of the next chain), and the step from which a position loop is optional. The
+assembly of a chain from its header and its steps is written in the replay too, and two
+lemmas say that its tokens are those of what the queries `q₁` and `q₃E` of the layout hash
+(`chainItems_tok`, `lastItems_tok`).
 
 **What the theorems leave free.** The statements hold for every statement string, head,
 header, framing and message of the prover. The shape is evaluated with each of these empty,
@@ -47,11 +57,29 @@ stops such a loop when the positions are found, and the shape has the loop up to
 of the verifier with its bytes (the format is in the
 [trace README](../../TraceRefinement/README.md)). `Layout.report`
 ([Check/Layout](../../TraceRefinement/Check/Layout.lean)) splits the recording into its
-transcripts, aligns each transcript of the prover with a chain of the shape, and counts. The
-alignment has the least weighted number of differences, by dynamic programming, so a reported
-difference cannot be removed by assigning the events to the tokens in another way. A place
-takes any number of absorbed strings at no weight. Two absorbed strings of different lengths
-are never matched. No theorem says that the function computes an alignment of least weight.
+transcripts, aligns each transcript of the prover with a chain of the shape, and counts.
+
+**The alignment.** It is computed by dynamic programming to have the least total weight of
+differences. Every difference that the report counts has a positive weight, so no other
+assignment has fewer differences by weight. Which events carry the differences is not unique:
+in a run of equal events another alignment of the same weight exists. No theorem says that
+the function finds the least weight. Three rules matter for reading a report:
+
+* A place takes any number of absorbed strings at no weight, and **what falls in a place is
+  not compared at all**: not its lengths, not its order, not whether it is there.
+* Two absorbed strings of different lengths are never matched, and a sample is matched to a
+  sample.
+* The entries of the first opening are repeated tokens: each stands for one or more strings
+  of its length. A repeated token that takes no string is a difference, with the weight of a
+  fixed token that the run does not have.
+* A fixed token is matched **by value** where the capture has a source for the value, and by
+  kind and length otherwise. There are two sources. The first root is the first string of
+  the first transcript, as the trace specification reads it (`readBinding`); each of the five
+  chains has a token for it. The context of a chain is the last sample of an earlier
+  transcript: of the circuit transcript for the reduction and the ring switch, of the ring
+  switch for the opening. So 8 tokens of a shape are matched by their bytes. Every other
+  fixed token (a nonce, the second root, a sample) is matched by kind and length alone, and
+  the report counts the two sorts apart.
 
 ## How to run it
 
@@ -64,7 +92,9 @@ lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper > ks.shape
 .lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape ks.shape
 ```
 
-The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. It
+The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. In
+that line `fixed` counts the events matched to a fixed token, `by_value` those of them
+matched by their bytes, and `in_places` the events that are not compared. It
 exits with `0` whatever the differences, and with `1` only for a file that it cannot read or
 a shape for another circuit. It is not part of `hinoki-check bundle` and the trace script
 does not call it.
@@ -87,19 +117,39 @@ for JS2. Event numbers count every frame of `run/events` from zero.
 "Run only" is an event that no token of the model is matched to; "lengths" is a sample
 matched to a sample of another length.
 
-### Where the two agree
+### Where the two agree, and how much of it is compared
 
-At `first-upper`, every fixed token of the model outside the first opening is matched to an
-event of the same kind and length, in order: 1185 events for KS and 1290 for JS2. The other
-763 and 984 events of the prover are absorbed strings in places. In particular:
+At `first-upper` every fixed token of the model outside the first opening is matched, in
+order, by an event of the same kind and length. The other events fall in places and are not
+compared. Both numbers, for each chain:
 
-* the circuit chain agrees event for event: 254 events for KS, 389 for JS2. Each search is a
-  sample of 32 bytes and an absorbed nonce of 8, and each round challenge of the Pallas gate
-  is one sample of 16 bytes;
-* the reduction chain agrees from the end of prime sampling to its last event: 1096 events for
-  KS from event 300, 1308 for JS2 from event 438. The number of rounds at each depth of the
-  GKR product, and the place of the samples for the children and the join, are the same;
-* the ring-switch chain agrees on its first 328 and 356 events, all but the last;
+| Chain | KS matched (by value) | KS not compared | JS2 matched (by value) | JS2 not compared |
+|---|---|---|---|---|
+| Witness binding | 3 (1) | 3 | 3 (1) | 3 |
+| Circuit proof | 140 (1) | 114 | 170 (1) | 219 |
+| Reduction | 585 (2) | 525 | 695 (2) | 628 |
+| Ring switch | 237 (2) | 91 | 252 (2) | 104 |
+| Opening | 220 (2) | 30 | 170 (2) | 30 |
+| All five | 1185 (8) | 763 | 1290 (8) | 984 |
+
+So "no difference" in the circuit chain means this: its 140 fixed tokens (each search as a
+sample of 32 bytes and a nonce of 8, each round challenge of the Pallas gate as one sample of
+16 bytes, the other samples, the root) are matched in order, and its 114 other events are
+strings in places. It does not mean that the chain agrees event for event. The events that
+are not compared include strings that are listed differences: the digest handed to the ring
+switch (event 1404 for KS) and, at `first-upper`, the two strings of the first opening.
+
+What the matched tokens show:
+
+* the number and the order of the searches and the samples of every chain, and the length of
+  each sample. In the reduction this covers the number of rounds at each depth of the GKR
+  product and the place of the samples for the children and the join; it holds from the end
+  of prime sampling to the last event, 585 and 695 fixed tokens;
+* the ring-switch chain up to its last event, which the model does not have;
+* the first root in each of the five chains and the context in three, by their bytes. In the
+  circuit chain the root is event 23 for KS, after 15 strings, and event 24 for JS2, after 16;
+  4 strings follow it before the first search. In the opening the context is event 1732 for
+  KS and 2110 for JS2, after four strings that follow the root;
 * the position loops: the run samples 55 and 32 positions for KS, where the model has a loop
   of at most 128 steps twice, and 32 and 25 for JS2, with caps of 64;
 * the transcript of the witness binding that the prover replays inside the opening has the
@@ -119,9 +169,10 @@ event of the same kind and length, in order: 1185 events for KS and 1290 for JS2
 
 The first five are on the list of the note. The counts of the first row are the events of
 the run alone at `pinned`, less those of prime sampling, the context sample and the two
-strings of the first opening. The instances `first` and `upper` each remove one row and
-nothing else: at `first` the 11 and 15 samples of another length remain, and at `upper` the
-strings before the searches remain.
+strings of the first opening. The instance `upper` removes the second row and nothing else.
+The instance `first` removes the first row; it also has the first opening with salts, as the
+table-model endpoints in that order have it, so its shape has three repeated tokens there
+where `pinned` has two, and the tokens of the model alone go from 2 to 3.
 
 **The labels are a difference that was not on the list.** The model's `Context.label`
 ([Blake2s](../Blake2s.lean)) has `Halo2 BEEP witness binding v1`,
@@ -136,30 +187,56 @@ do not.
 
 ### What the comparison cannot see
 
+* **Anything in a place.** The strings that fall in a place are not compared: a string can
+  be missing, added or moved inside a place and no count changes. This covers 763 of the 1972
+  events of KS and 984 of the 2300 of JS2 at `first-upper`.
+* **The order of strings of the same length.** Two absorbed strings of equal length that are
+  not matched by value can be swapped and no count changes.
+* **Where a position loop stops.** The loop of the model is optional from its first step, so
+  a run with more or fewer samples there, up to the cap, gives no difference, and a string
+  after the loop falls in the place that follows.
 * **Digest handed to the ring switch.** The run absorbs a string of 32 bytes in the head of
   the ring-switch chain (event 1404 for KS, 1755 for JS2), after the strings that the
   reduction chain also starts with. It falls in the place of the header `post`. A header of
   the model is a function of the messages and the blocks of the game, and the digest of the
   reduction chain is a value of the hash, so no header of the model is that string; the
-  comparison of lengths does not show this.
+  comparison does not show this.
 * **Absorbs that are not messages of the prover.** They fall in places too. The report lists
-  what each place took. For KS: 43 bytes before the first root of the circuit chain; 18
-  strings between that root and the first search; a string of 45 bytes and three of 32 before
-  the search of the first gate round; 7 strings after the root of the reduction chain and 7
-  after that of the ring switch; 34 bytes before the sample of the binding seed; 2048 bytes
-  before the search of trace packing; three strings after the root of each binding
-  transcript; 9 strings before the first search of the opening. A round of a sumcheck has two
-  strings of 16 bytes, and one round of the ring-switch gate has three.
+  what each place took. For KS: 15 strings before the root of the circuit chain and 4
+  between it and the first search; a string of 45 bytes and three of 32 before the search of
+  the first gate round; 7 strings after the root of the reduction chain and 7 after that of
+  the ring switch; 34 bytes before the sample of the binding seed; 2048 bytes before the
+  search of trace packing; three strings after the root of each binding transcript; in the
+  opening, 4 strings between the root and the context and 8 between the context and the first
+  search. A round of a sumcheck has two strings of 16 bytes, and one round of the ring-switch
+  gate has three.
 * **Fp64 sampling.** A rejection would add a sample of 16 bytes. None of the four captures
   has one. The modulus is `2⁶⁴ − 59`, so a rejection has probability about `2⁻⁵⁷` for each
   element and no capture is expected to show one.
 * **Header samples.** The shape has no header sample (`n₀ = 0`). The run has none either: the
   two samples of the binding transcript are the two of the model.
-* **What a place may hold.** A place accepts every list of strings. The model's framer reads
-  the steps left, the message at that round and the blocks so far, and the comparison does
-  not test that the strings of the run are such a function.
-* **The bytes.** A fixed token and the event matched to it have the same kind and length.
-  That the 32 bytes are the root, or the 8 bytes the nonce of the model, is not tested here.
+* **What a place may hold.** The model's framer reads the steps left, the message at that
+  round and the blocks so far, and the comparison does not test that the strings of the run
+  are such a function.
+* **The bytes of the other fixed tokens.** Apart from the 8 tokens matched by value, a fixed
+  token and its event have the same kind and length and nothing more is tested: not that the
+  8 bytes are the nonce of the model, nor that the second 32-byte string of the opening is
+  the second root.
+
+### Two tests of the comparison
+
+Two altered copies of the KS capture were compared, to see that the report moves when it
+should.
+
+* *The model's own framing of the first opening.* The two strings at events 1861 and 1862
+  are replaced by 6 strings of 16 bytes and 7 of 32. At `pinned` and at `first-upper` the
+  report then has 13 elements of the opening and no token of the model alone; the other
+  counts are those of the capture. So the row "Framing of the first opening" is reported for
+  the capture because of its two strings, and is not reported for a run that frames the
+  opening as the model does.
+* *The root removed.* The root of the circuit chain, event 23, is deleted. At `first-upper`
+  the report then has a fourth token of the model alone, the first root by value, in the
+  circuit chain. Before tokens were matched by value this test gave no difference.
 
 ### A second pair of captures
 
@@ -171,10 +248,11 @@ and not which sample is the accepted one.
 
 ## What agreement means
 
-Agreement says that, on these captures, the Rust hashes strings and takes samples of the
-kinds and lengths that the evaluated layout has, in the same order, once the places are
-filled. It is evidence that the site tables, the step lists and the schedule of the model
-describe the transcript of the Rust outside the listed differences. It does not say that a
+Agreement says that, on these captures, the Rust takes the samples and the searches that the
+evaluated layout has, with the same lengths and in the same order, and absorbs the root and
+the context where the layout has them. About the strings in the places it says nothing. It
+is evidence that the site tables, the step lists and the schedule of the model describe the
+samples and the searches of the Rust outside the listed differences. It does not say that a
 framer and headers exist with which the model's transcript is that of the Rust, and it is
 not a step of a proof of `MatchesPublication`: that statement is about bytes, for every
 tape, and the measurement is about lengths, on four.
