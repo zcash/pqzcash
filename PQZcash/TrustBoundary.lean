@@ -609,6 +609,12 @@ assert_axioms PQZcash.Hinoki.ZK.LanePads.coversS_lanePads_with
 assert_axioms PQZcash.Hinoki.ZK.LanePads.bareColumns_law_eq_of_covers
 assert_axioms PQZcash.Hinoki.ZK.LanePads.foldedView_law_eq
 assert_axioms PQZcash.Hinoki.ZK.LanePads.bareColumns_law_eq
+assert_axioms PQZcash.Hinoki.ZK.LanePads.fold₀_comp_P_surjective
+assert_computable PQZcash.Hinoki.ZK.LanePads.midColumn
+assert_axioms PQZcash.Hinoki.ZK.LanePads.midColumn_surjective
+assert_axioms PQZcash.Hinoki.ZK.LanePads.column₁_eq_iff
+assert_axioms PQZcash.Hinoki.ZK.LanePads.bareColumn_value_prob_le
+assert_axioms PQZcash.Hinoki.ZK.LanePads.bareColumn_pair_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.FoldedCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Recovery.FoldedCoverageRare.exactCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Recovery.foldedCoverageRare_lanePads
@@ -617,6 +623,8 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutS.FamilyL.foldedCoverageRare_lanePads
 assert_axioms PQZcash.Hinoki.ZK.whatIfPayment2_foldedCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_foldedCoverageRare
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumns_law_ne_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumn_value_prob_le
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitch_bareColumn_pair_prob_le
 -- Hiding with the folded message in the view (`FoldedHiding.lean`): the interactive game and the
 -- game of a step list for the layout `CompactS.foldedLayout`, whose later disclosures hold the
 -- whole message of level 1. When the check implies folded coverage, a passing attempt that shows

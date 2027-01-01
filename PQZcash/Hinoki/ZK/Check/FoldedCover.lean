@@ -26,6 +26,9 @@ predicate fails, for every pattern of opened positions. This file joins the two.
   law that is the same for any two data with the same claim.
 * `Release.keySwitch_foldedCoverageRare`, `Release.keySwitch_bareColumns_law_ne_prob_le`: at the
   key switch authorization, with `η = 57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128`.
+* `Release.keySwitch_bareColumn_value_prob_le`, `Release.keySwitch_bareColumn_pair_prob_le`:
+  with nothing conditioned on, a column of the second tree at the key switch has a fixed value,
+  and two columns are equal, with probability at most `|F128| ^ -8`.
 * `FamilyL.foldedCoverageRare_lanePads`, `whatIfPayment2_foldedCoverageRare`: for a member of
   the family with lane pads up to the last final word, 8 or 16 lanes at level 1, and at the
   what-if member with 16 lanes (`57 / 2 ^ 128 + 30 * 66048 / 2 ^ 128`).
@@ -44,7 +47,7 @@ in `HeaderBad`, which the statements exclude, as every bound on a check does.
 These are statements about coverage at fixed coins, about how often a test passes, and about
 the law of linear functions of a word with uniform pads. None is a statement about a game, a
 hash or the random-oracle model: every game of the library hashes the second tree with salts.
-The four other profiles have block-pad blocks, and nothing here applies to them. The Rust at
+The other profiles have block-pad blocks, and nothing here applies to them. The Rust at
 common `a71b2fe4` salts the second tree.
 -/
 
@@ -69,8 +72,9 @@ field coins of the opening, with probability at most `η` the pads fail to cover
 against the pins, the later disclosures and the folded message, or `H0'` fails.
 
 It is proved for every placement with no block-pad block and `CheckRoom₀`, with `Struct = ∅`
-(`foldedCoverageRare_lanePads`). It is false in general for a placement with block-pad blocks:
-there the folded message is not hidden as a whole. -/
+(`foldedCoverageRare_lanePads`). It is not proved for a placement with block-pad blocks, and
+the measurements of `notes/second-tree-salt.md` §3.5 find that folded coverage fails there:
+the folded message is not hidden as a whole. -/
 def FoldedCoverageRare (D : LayoutS.DataLayout S ι) (β : ℕ → F128) (N₀ N₁ : ℕ)
     (i₀ i₁ : Fin G.pins) (Struct : Set (PosSet N₀ G.queries₀ × PosSet N₁ G.queries₁))
     (η : ℝ≥0∞) : Prop :=
@@ -212,7 +216,7 @@ level 1** (all `8 * 53` cells), or `H0'` fails, with probability at most
 `57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128`. This is `FoldedCoverageRare` with no excepted pattern,
 from `foldedCoverageRare_lanePads`, and the bound is that of `keySwitch_exactCoverageRare`.
 
-The other four profiles have block-pad blocks and are not covered. This is coverage at fixed
+The other profiles have block-pad blocks and are not covered. This is coverage at fixed
 coins, not a statement about a game with an unsalted second tree. -/
 theorem keySwitch_foldedCoverageRare (D : LayoutS.DataLayout keySwitchS ι) :
     FoldedCoverageRare D Novel.beta128 (2 ^ 13) (2 ^ 13) ⟨0, by decide⟩ ⟨1, by decide⟩ ∅
@@ -260,6 +264,35 @@ theorem keySwitch_bareColumns_law_ne_prob_le (D : LayoutS.DataLayout keySwitchS 
                   (D.E d' + P keySwitchS p)) j))} ≤
       57 / 2 ^ 128 + 30 * 6784 / 2 ^ 128 :=
   (keySwitch_foldedCoverageRare D).bareColumns_law_ne_prob_le K ℓ z hz s (Set.notMem_empty s)
+
+/-- **At the key switch, with nothing conditioned on, a column of the second tree has a fixed
+value with probability at most `|F128| ^ -8`**, for coins with nonzero fold challenges of
+level 0 (`hx`), a position at which the code reads something (`hj`), fixed data and uniform
+pads. `LanePads.bareColumn_value_prob_le` with 8 lanes at level 1. It is the entropy of one
+leaf input of an unsalted second tree of an attempt of which nothing is shown, not a bound
+given the view. -/
+theorem keySwitch_bareColumn_value_prob_le (κ : Coins F128 Geometry.keySwitch)
+    (hx : ∏ k, κ.x₀ k ≠ 0) {Hd OC : Type*} {m₁ m₂ : ℕ}
+    (K : ColumnCode F128 Geometry.keySwitch Hd OC m₁ m₂) (j : Fin m₂) (hj : K.ev₁ j ≠ 0)
+    (w₀ : Words F128 Geometry.keySwitch) (y : List F128) :
+    (uniform (keySwitchS.PadIdx → F128)).toOuterMeasure
+        {p | K.column₁ (fold₀ κ (w₀ + P keySwitchS p)) j = y} ≤
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 :=
+  LanePads.bareColumn_value_prob_le keySwitchS keySwitchS_blockBlocks κ hx K j hj w₀ y
+
+/-- **At the key switch, with nothing conditioned on, the columns of the second tree at two
+positions are equal with probability at most `|F128| ^ -8`**, when the code reads different
+functionals at the two positions (`hjj`). `LanePads.bareColumn_pair_prob_le` with 8 lanes at
+level 1. -/
+theorem keySwitch_bareColumn_pair_prob_le (κ : Coins F128 Geometry.keySwitch)
+    (hx : ∏ k, κ.x₀ k ≠ 0) {Hd OC : Type*} {m₁ m₂ : ℕ}
+    (K : ColumnCode F128 Geometry.keySwitch Hd OC m₁ m₂) {j j' : Fin m₂}
+    (hjj : K.ev₁ j ≠ K.ev₁ j') (w₀ : Words F128 Geometry.keySwitch) :
+    (uniform (keySwitchS.PadIdx → F128)).toOuterMeasure
+        {p | K.column₁ (fold₀ κ (w₀ + P keySwitchS p)) j =
+          K.column₁ (fold₀ κ (w₀ + P keySwitchS p)) j'} ≤
+      ((Fintype.card F128 : ℝ≥0∞)⁻¹) ^ 8 :=
+  LanePads.bareColumn_pair_prob_le keySwitchS keySwitchS_blockBlocks κ hx K hjj w₀
 
 end Release
 

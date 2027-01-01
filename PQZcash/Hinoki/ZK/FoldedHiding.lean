@@ -288,7 +288,8 @@ pins, the reference rows and the whole folded message (`hcov`, coverage against
 `LanePads.foldedView`), the view of the prover with the pin solve and the late check, which
 shows the later rows **and the folded message** when the check passes, has the law of the
 simulator's output. `hcov` holds for a placement with no block-pad block and coins with
-`GoodS₀` (`LanePads.coversS_folded`); it fails in general with a block-pad block. -/
+`GoodS₀` (`LanePads.coversS_folded`). With a block-pad block it is not proved, and it is
+measured to fail (`notes/second-tree-salt.md` §3.5). -/
 theorem placementS_folded_late_checked_hvzk_capstone (hsim : Γ.Simulated τ Satisfies)
     (ν : PMF OC) (good : Hd → (Fin G.pins → B) → Hd × Pub × OC → Bool)
     (hunit : ∀ x hd h pub, Γ.SimReachable τ x hd h pub → Γ.query pub (Pi.single u 1) = 1)

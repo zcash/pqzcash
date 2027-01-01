@@ -1,6 +1,7 @@
 module
 
 public import PQZcash.Hinoki.ZK.LanePadsCover
+public import PQZcash.Hinoki.ZK.PadFibre
 public import PQZcash.Hinoki.ZK.PlacementSColumns
 public import PQZcash.Hinoki.ZK.Uniform
 
@@ -52,6 +53,10 @@ For `S.blockBlocks = 0`:
   `bareColumns_law_eq` (from `GoodS₀`; `bareColumns_law_eq_of_covers` from coverage) for the
   view with every column of the second tree, as the column code
   `CompactS.ColumnCode.column₁` computes them from the folded message.
+
+* `fold₀_comp_P_surjective`, `bareColumn_value_prob_le`, `bareColumn_pair_prob_le`: with
+  nothing conditioned on, a column of the second tree is uniform: it has a fixed value, and
+  two columns are equal, with probability at most `|B| ^ -(2 ^ lanes₁)`.
 
 ## What is not claimed
 
@@ -321,6 +326,106 @@ theorem bareColumns_law_eq [CharP B 2] [Fintype ι] [DecidableEq ι] {S : Placem
   bareColumns_law_eq_of_covers K D κ ℓ (coversS_folded hS D κ ℓ h) hd
 
 end Law
+
+/-! ## A column of the second tree with nothing conditioned on -/
+
+section Column
+
+open scoped ENNReal
+
+variable {B : Type} [Field B] {G : Geometry}
+
+/-- **Without block pads the fold of the pads is every message of level 1.** If the placement
+has no block-pad block and the fold challenges of level 0 are nonzero, `fold₀ κ ∘ P S` is onto:
+`map_fold₀_range_P` as a statement about the composite. -/
+theorem fold₀_comp_P_surjective [CharP B 2] (S : Placement G) (hS : S.blockBlocks = 0)
+    (κ : Coins B G) (hx : ∏ k, κ.x₀ k ≠ 0) : Function.Surjective (fold₀ κ ∘ₗ P S) := by
+  intro T
+  have hT : T ∈ (range (P S)).map (foldN κ.x₀ : Words B G →ₗ[B] Mid B G) := by
+    rw [map_fold₀_range_P S hS κ.x₀ hx]
+    exact Submodule.mem_top
+  obtain ⟨_, ⟨p, rfl⟩, rfl⟩ := hT
+  exact ⟨p, rfl⟩
+
+/-- The column of a message of level 1 for the value functional `ρ` of a position: `ρ` of every
+lane. `ColumnCode.column₁ mid j` lists it for `ρ = K.ev₁ j` (`column₁_eq_iff`). -/
+def midColumn (ρ : Dual B (Final B G)) : Mid B G →ₗ[B] Tab G.lanes₁ B :=
+  LinearMap.pi fun lam => ρ ∘ₗ LinearMap.proj lam
+
+/-- A column of level 1 takes every value when its functional is not zero. -/
+theorem midColumn_surjective {ρ : Dual B (Final B G)} (hρ : ρ ≠ 0) :
+    Function.Surjective (midColumn ρ) := by
+  obtain ⟨f, hf⟩ : ∃ f, ρ f ≠ 0 := by
+    by_contra h
+    exact hρ (LinearMap.ext fun f => by_contra fun hf => h ⟨f, hf⟩)
+  intro y
+  refine ⟨fun lam => (y lam * (ρ f)⁻¹) • f, funext fun lam => ?_⟩
+  change ρ ((y lam * (ρ f)⁻¹) • f) = y lam
+  rw [map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ hf, mul_one]
+
+/-- Two lists of a column of the second tree are equal exactly when the columns are. -/
+theorem column₁_eq_iff [DecidableEq B] {Hd OC : Type*} {m₁ m₂ : ℕ}
+    (K : ColumnCode B G Hd OC m₁ m₂) (mid mid' : Mid B G) (j j' : Fin m₂) :
+    K.column₁ mid j = K.column₁ mid' j' ↔
+      midColumn (K.ev₁ j) mid = midColumn (K.ev₁ j') mid' := by
+  unfold ColumnCode.column₁
+  rw [List.map_inj_left]
+  exact ⟨fun h => funext fun lam => h lam (mem_lanesC lam), fun h lam _ => congrFun h lam⟩
+
+variable [Fintype B] [DecidableEq B] {Hd OC : Type*} {m₁ m₂ : ℕ}
+
+/-- **With nothing conditioned on, a column of the second tree has a fixed value with
+probability at most `|B| ^ -(2 ^ lanes₁)`**, for a placement with no block-pad block, nonzero
+fold challenges of level 0, fixed data `w₀` and uniform pads. `hj`: the code reads something at
+position `j`. The column is uniform: the pads reach every message of level 1.
+
+This is the entropy of one leaf input of an unsalted second tree of an attempt of which nothing
+is shown. It is not a bound given the view. The proof uses that the pads reach every message
+of level 1, which is `hS`; for a placement with block-pad blocks nothing is proved here. -/
+theorem bareColumn_value_prob_le [CharP B 2] (S : Placement G) (hS : S.blockBlocks = 0)
+    (κ : Coins B G) (hx : ∏ k, κ.x₀ k ≠ 0) (K : ColumnCode B G Hd OC m₁ m₂) (j : Fin m₂)
+    (hj : K.ev₁ j ≠ 0) (w₀ : Words B G) (y : List B) :
+    (uniform (S.PadIdx → B)).toOuterMeasure
+        {p | K.column₁ (fold₀ κ (w₀ + P S p)) j = y} ≤
+      ((Fintype.card B : ℝ≥0∞)⁻¹) ^ 2 ^ G.lanes₁ := by
+  have hsurj : Function.Surjective ((midColumn (K.ev₁ j) ∘ₗ fold₀ κ) ∘ₗ P S) :=
+    (midColumn_surjective hj).comp (fold₀_comp_P_surjective S hS κ hx)
+  by_cases hne : ∃ p₀, K.column₁ (fold₀ κ (w₀ + P S p₀)) j = y
+  · obtain ⟨p₀, hp₀⟩ := hne
+    have h := Fibre.affine_value_prob_le _ _ hsurj w₀
+      (midColumn (K.ev₁ j) (fold₀ κ (w₀ + P S p₀)))
+    rw [Module.finrank_pi, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
+    refine (MeasureTheory.measure_mono fun p hp => ?_).trans h
+    exact (column₁_eq_iff K _ _ j j).mp (hp.trans hp₀.symm)
+  · have hempty : {p | K.column₁ (fold₀ κ (w₀ + P S p)) j = y} = ∅ :=
+      Set.eq_empty_of_forall_notMem fun p hp => hne ⟨p, hp⟩
+    rw [hempty, MeasureTheory.measure_empty]
+    exact zero_le
+
+/-- **With nothing conditioned on, the columns of the second tree at two positions are equal
+with probability at most `|B| ^ -(2 ^ lanes₁)`**, under the hypotheses of
+`bareColumn_value_prob_le`, when the code reads different functionals at the two positions
+(`hjj`). So two leaves of an unsalted second tree have the same input with that probability at
+most. -/
+theorem bareColumn_pair_prob_le [CharP B 2] (S : Placement G) (hS : S.blockBlocks = 0)
+    (κ : Coins B G) (hx : ∏ k, κ.x₀ k ≠ 0) (K : ColumnCode B G Hd OC m₁ m₂) {j j' : Fin m₂}
+    (hjj : K.ev₁ j ≠ K.ev₁ j') (w₀ : Words B G) :
+    (uniform (S.PadIdx → B)).toOuterMeasure
+        {p | K.column₁ (fold₀ κ (w₀ + P S p)) j = K.column₁ (fold₀ κ (w₀ + P S p)) j'} ≤
+      ((Fintype.card B : ℝ≥0∞)⁻¹) ^ 2 ^ G.lanes₁ := by
+  have hsurj : Function.Surjective ((midColumn (K.ev₁ j - K.ev₁ j') ∘ₗ fold₀ κ) ∘ₗ P S) :=
+    (midColumn_surjective (sub_ne_zero.mpr hjj)).comp (fold₀_comp_P_surjective S hS κ hx)
+  have h := Fibre.affine_value_prob_le _ _ hsurj w₀ 0
+  rw [Module.finrank_pi, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
+  refine (MeasureTheory.measure_mono fun p hp => ?_).trans h
+  have e := (column₁_eq_iff K _ _ j j').mp hp
+  refine funext fun lam => ?_
+  have e' := congrFun e lam
+  change (K.ev₁ j - K.ev₁ j') (fold₀ κ (w₀ + P S p) lam) = 0
+  rw [LinearMap.sub_apply, sub_eq_zero]
+  exact e'
+
+end Column
 
 end LanePads
 
