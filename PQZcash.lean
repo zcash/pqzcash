@@ -131,6 +131,9 @@ public import PQZcash.Hinoki.ZK.RelationGate
 public import PQZcash.Hinoki.ZK.RelationBinary
 public import PQZcash.Hinoki.ZK.RelationFacts
 public import PQZcash.Hinoki.ZK.RelationEval
+public import PQZcash.Hinoki.ZK.ReadPair
+public import PQZcash.Hinoki.ZK.RelationSatisfiesField
+public import PQZcash.Hinoki.ZK.RelationSatisfies
 public import PQZcash.Hinoki.ZK.SharedOracle
 public import PQZcash.Hinoki.ZK.Check.GoodProbAssembled
 public import PQZcash.Hinoki.ZK.Check.KeyOpeningRomComplete
@@ -149,6 +152,7 @@ public import PQZcash.Hinoki.ZK.Check.LanePads
 public import PQZcash.Hinoki.ZK.Check.KeySwitchFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom

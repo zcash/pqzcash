@@ -9,6 +9,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Composed
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedCheck
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFree
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRelation
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedSatisfies
 public import PQZcash.Hinoki.ZK.RelationEval
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
@@ -701,7 +702,8 @@ assert_axioms
 -- is not trusted for what `Holds` means. `hinoki-check holds` runs it, compiled, on the grid
 -- and the instance of a captured run, next to the satisfaction check of the specification; a
 -- run is an evaluation on one capture and is proved in the kernel for none.
--- NO THEOREM RELATES THE EVALUATOR TO `Spec.Satisfies`. For a record with bit products or
+-- The evaluator is related to `Spec.Satisfies` only by the theorems of the next block (the
+-- field half, and the binary half as a hypothesis). For a record with bit products or
 -- selections, `evalField` and `PallasHolds` leave those terms out, so only `evalBinary_iff`
 -- says something about the key there. `Relation.publicCells` is a statement-level definition:
 -- the public cells of an instance, read by `FieldRelation.readShape` and indexed as
@@ -720,6 +722,55 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalField_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalBinary_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.eval_iff
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_eval
+-- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
+-- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfies.lean`,
+-- `Internal/ComposedSatisfies.lean`). THE FIELD HALF IS PROVED, for a record with no bit
+-- product and no selection: `evalField_of_checkField` runs the evaluating reader of the
+-- specification and the storing reader of `Spec.parse` from one cursor and gives
+-- `Relation.evalField` from `Spec.checkField`; `pallasHolds_of_satisfies` is the same on the
+-- model. Nothing is proved there for join-split.
+-- THE BINARY HALF IS NOT PROVED. It is the one proposition `RelationModel.BinaryFromSpec`:
+-- `Spec.Binary.evaluate` accepts a grid only if `Relation.evalBinary` does. It is the
+-- hypothesis `hbin` of `holds_of_satisfies`, `binaryHolds_of_satisfies` and the two
+-- `_of_satisfies` bounds, and is proved for the sections of no key. `hinoki-check holds`
+-- evaluates both of its sides on the grid of one capture.
+-- The two `_of_satisfies` bounds are the `_of_holds` bounds at key switch authorization with
+-- `Spec.Satisfies` on the bytes of the pair (`ksSatisfies`), the bits of the packed grid
+-- (`gridData`) and the public cells of the instance (`ksPublic`). Their hypotheses are `hR`,
+-- `hplain`, `hbin`, `Spec.Satisfies`, the budgets and `Matches`. `hR` is proved for the
+-- sections of no key and `Matches` for no byte prover. The maps from a statement and a witness
+-- to bytes (`inst`, `inputs`, `grid`, `values`) are parameters that nothing ties to the Rust.
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.bind_ok
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.det
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.exact_ok
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_pair
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_inv
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.forIn_count
+assert_axioms PQZcash.Hinoki.ZK.ReadPair.except_forIn_all
+assert_computable PQZcash.Hinoki.ZK.RelationModel.fieldSumsOf
+assert_computable PQZcash.Hinoki.ZK.RelationModel.publicSumsOf
+assert_computable PQZcash.Hinoki.ZK.RelationModel.cellOf
+assert_computable PQZcash.Hinoki.ZK.RelationModel.slotWord
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.linear_readTerms
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readFields_pair
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readExtra_plain
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.checkField_ok
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.slotWord_eq
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readShape_le
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.parse_fields
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.evalField_of_checkField
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.BinaryFromSpec
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.readShape_of_satisfies
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.pallasHolds_of_satisfies
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.binaryHolds_of_satisfies
+assert_axioms PQZcash.Hinoki.ZK.RelationModel.holds_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.ksSatisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.gridData
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.ksPublic
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_finite_security_of_satisfies
+assert_axioms
+  PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_publication_exact_lanePads_finite_security_of_satisfies
 -- Folded coverage (`FoldedCover.lean`, `Check/FoldedCover.lean`): for a placement S with no
 -- block-pad block the pads cover the data against the pins, the later disclosures and the whole
 -- message of level 1, under the same predicate `LanePads.GoodS₀` (the general-position
