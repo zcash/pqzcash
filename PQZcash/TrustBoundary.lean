@@ -233,6 +233,7 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperComplete
 public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperComplete
+public import PQZcash.Hinoki.ZK.ReleaseFirstUpper
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -7920,9 +7921,9 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUp
 -- of Hinoki, and for short framers. `13 / 50` of the constant is a proved upper bound on the
 -- opened positions, not their rate.
 -- NOT SHOWN: the sharp conditional forms, the cap form at 66 attempts, an instance theorem,
--- the uncapped forms; the same for the other six profiles; the release and the composed
--- statements in this order; that the prover of the Rust is this prover (the other listed
--- differences of the transcript stay); `MatchesPublication`. It is completeness, not hiding.
+-- the uncapped forms; the same for the other six profiles; that the prover of the Rust is
+-- this prover (the other listed differences of the transcript stay); `MatchesPublication`.
+-- It is completeness, not hiding.
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_cubePiv_pinFail_prob_le
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.upperDecoder_key_attempt_fail_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_work_simAt_fail_chk_prob_le
@@ -7954,6 +7955,29 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_upper_attempt_fail_chk_prob_l
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_rom_exhaustion_chk_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitch_firstUpper_pallas_rom_exhaustion_chk_prob_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpper_profile_exhaustion_chk_prob_le
+-- One publication at key switch authorization in the order of the Rust
+-- (`ReleaseFirstUpper.lean`). The argument of `Release.lean` for the games of
+-- `keySwitchKey_firstUpper_profile_rom_chk_finite_security`: that statement and the bounds of
+-- the two blocks above, each at one attempt, under `Release.simulation`. A release `actual`
+-- that agrees with the marked reference game where it publishes (`Agrees`) is within
+-- `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` of the simulator at the pruned check
+-- (`keySwitchKey_firstUpper_release_finite_security`, and `_of_facts` at the fixed choices of
+-- `ReleaseInstances.lean`), and within `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152` at the exact
+-- check (`keySwitchKey_firstUpper_release_exact_lanePads_finite_security`). The constants are
+-- those of the pinned `keySwitchKey_release_*`.
+-- THE STATEMENT WITH `2601 / 10 ^ 4` IS AT THE PRUNED CHECK. The zero-knowledge statement holds
+-- for every `PublicCheck`; the bound on an attempt that publishes nothing is proved for the
+-- pruned check, and from `CheckFailsRare` for any.
+-- `Agrees` IS A HYPOTHESIS, proved for no release. The facts on the compiled circuit are
+-- hypotheses, proved for no circuit of Hinoki. The framers are parameters and are short.
+-- NOT SHOWN: the same for the other six profiles; that the prover of the Rust is such a
+-- release. Of the listed differences of the transcript, the order of message and search and
+-- the challenge of 16 bytes are removed and the others stay. Nothing on soundness.
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_rare_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_exact_lanePads_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_firstUpper_release_finite_security_of_facts
 
 /-! ## The shape of the transcript layout, for a comparison with a capture
 (`Hinoki/ZK/LayoutReplay.lean`, `Hinoki/TraceRefinement/Check/Layout.lean`) -/
