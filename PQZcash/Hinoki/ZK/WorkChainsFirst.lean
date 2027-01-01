@@ -46,6 +46,12 @@ B. The framer `f` reads the number of steps left and the blocks of the game so f
 absorb that depends on the position in the chain or on earlier blocks (M7) is a framer; the
 table of the absorbs of the Rust is not in this file.
 
+With `firstAt` a message is shown to the framer at one round. A framer that absorbs a message
+in parts, at several steps between two blocks of the game, needs the prover that sends at the
+rounds `stepAt` (`SearchTapeDue.lean`), which shows the message at each of these steps.
+`openShape_weaveAt` and `blake2s_shape_weaveAt_seeded_open_run_forget_error_bound` hold for it
+(`stepAt_laws`); the statements named `first` here are for `firstAt`.
+
 Not proved here:
 
 * `MatchesPublication` (`TraceRefinement/Internal/Composed.lean`) is not proved for any byte

@@ -46,6 +46,9 @@ game was not read (`pendOf`, in `stageOkAt`).
   game are a second instance, the order of the Rust. Such a round is the first round of a step
   (`search_of_firstAt`). At a search it is the round before the digest of the transcript is
   asked, so the message is sent and absorbed before the search.
+* `stepAt`, `stepAt_laws`: the first round of every step is a third instance. Every step
+  between two blocks of the game sees the message before the next block, so a framer can split
+  the message over these steps; the view holds the message once for each of them.
 
 ## What is not covered
 
@@ -839,5 +842,77 @@ theorem firstAt_laws (steps : List (WStep B)) : DueLaws steps (firstAt steps) wh
   before_coin bs h := firstAt_or_pendOf steps bs (stopped_of_coinDue h) (any_isCoin_of_coinDue h)
 
 end First
+
+/-! ## The first round of every step -/
+
+section Step
+
+variable {B : Type}
+
+/-- The rounds at which a stage sends at the first round of every step, a `coin` step or a
+search, while a `coin` step is left. Between two blocks of the game every step sees the message
+before the next block of the game, so a framer can absorb one part of it at one step and
+another part at a later step (`Framer`, `OpenWorkLayout.lean`). The view of this prover holds
+that message once for each of these steps; with `firstAt` it holds it once. -/
+def stepAt (steps : List (WStep B)) (bs : List B) : Bool :=
+  !(wrun steps bs).stopped && (wrun steps bs).search.isNone &&
+    (wrun steps bs).todo.any WStep.isCoin
+
+/-- A round after a block of the game is the first round of a step: the rounds `firstAt` are
+among the rounds `stepAt`. -/
+theorem stepAt_of_firstAt {steps : List (WStep B)} {bs : List B}
+    (h : firstAt steps bs = true) : stepAt steps bs = true := by
+  have hs := search_of_firstAt h
+  simp only [firstAt, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp [stepAt, h.1.1, h.2, hs]
+
+/-- Inside a step, while a `coin` step is left, the message sent at its first round is
+pending. -/
+theorem pendOf_stepAt_of_search (steps : List (WStep B)) : ∀ bs : List B,
+    (wrun steps bs).stopped = false → (wrun steps bs).search.isSome = true →
+      (wrun steps bs).todo.any WStep.isCoin = true →
+        pendOf (stepAt steps) steps bs = true := by
+  intro bs
+  induction bs using List.reverseRecOn with
+  | nil =>
+    intro _ h
+    simp [wrun] at h
+  | append_singleton bs b ih =>
+    intro hst hs hany
+    rw [wrun_snoc] at hst hs hany
+    have hst' : (wrun steps bs).stopped = false := by
+      by_contra h'
+      rw [Bool.not_eq_false] at h'
+      rw [WState.stopped_step h'] at hst
+      cases hst
+    have hc : coinDue (wrun steps bs) = false := by
+      by_contra h'
+      rw [Bool.not_eq_false] at h'
+      rw [search_step_of_coinDue h'] at hs
+      cases hs
+    have hany' : (wrun steps bs).todo.any WStep.isCoin = true := by
+      rw [List.any_eq_true] at hany ⊢
+      obtain ⟨x, hx, hx'⟩ := hany
+      exact ⟨x, ((wrun steps bs).todo_step_suffix b).subset hx, hx'⟩
+    rw [pendOf_snoc, hc]
+    simp only [Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true]
+    by_cases hn : (wrun steps bs).search.isSome = true
+    · exact Or.inl (ih hst' hn hany')
+    · exact Or.inr (by simp [stepAt, hst', hany', Option.not_isSome_iff_eq_none.mp hn])
+
+/-- The first rounds of the steps obey the laws of due rounds: a block of the game is read at
+the first round of a `coin` step without lead blocks, or inside a `coin` step. -/
+theorem stepAt_laws (steps : List (WStep B)) : DueLaws steps (stepAt steps) where
+  running bs h := by
+    simp only [stepAt, Bool.and_eq_true, Bool.not_eq_true'] at h
+    exact h.1.1
+  before_coin bs h := by
+    have hst := stopped_of_coinDue h
+    have hany := any_isCoin_of_coinDue h
+    by_cases hn : (wrun steps bs).search.isSome = true
+    · exact Or.inr (pendOf_stepAt_of_search steps bs hst hn hany)
+    · exact Or.inl (by simp [stepAt, hst, hany, Option.not_isSome_iff_eq_none.mp hn])
+
+end Step
 
 end PQZcash.Hinoki.ZK

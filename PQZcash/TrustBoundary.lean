@@ -4400,6 +4400,10 @@ assert_axioms PQZcash.Hinoki.ZK.WState.step_done
 assert_axioms PQZcash.Hinoki.ZK.search_of_firstAt
 assert_axioms PQZcash.Hinoki.ZK.firstAt_or_pendOf
 assert_axioms PQZcash.Hinoki.ZK.firstAt_laws
+assert_computable PQZcash.Hinoki.ZK.stepAt
+assert_axioms PQZcash.Hinoki.ZK.stepAt_of_firstAt
+assert_axioms PQZcash.Hinoki.ZK.pendOf_stepAt_of_search
+assert_axioms PQZcash.Hinoki.ZK.stepAt_laws
 assert_computable PQZcash.Hinoki.ZK.workMsgAt
 assert_axioms PQZcash.Hinoki.ZK.length_workMsgAt_lt
 assert_computable PQZcash.Hinoki.ZK.weaveMsgsAt
