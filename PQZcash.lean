@@ -182,6 +182,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperScript
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperSpare
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustContext
 public import PQZcash.Hinoki.ZK.LayoutSFamilyLanes
 public import PQZcash.Hinoki.ZK.KeyOpeningWide
 public import PQZcash.Hinoki.ZK.KeyOpeningWideRoom
@@ -274,6 +275,8 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpperSpare
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.ReleaseFirstUpperSpare
+public import PQZcash.Hinoki.ZK.KeySwitchContext
+public import PQZcash.Hinoki.ZK.LayoutReplayContext
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom

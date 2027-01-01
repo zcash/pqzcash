@@ -15,6 +15,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpper
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperScript
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustStrings
 public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedFirstUpperSpare
+public import PQZcash.Hinoki.TraceRefinement.Internal.ComposedRustContext
 public import PQZcash.Hinoki.ZK.RelationEval
 public import PQZcash.Hinoki.ZK.RelationSatisfiesExtra
 public import PQZcash.Hinoki.ZK.RelationGateTables
@@ -252,6 +253,8 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpperSpare
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.ReleaseFirstUpperSpare
+public import PQZcash.Hinoki.ZK.KeySwitchContext
+public import PQZcash.Hinoki.ZK.LayoutReplayContext
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -8893,3 +8896,48 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUp
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_satisfies
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpeningSpare_publication_finite_security_of_satisfies
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpeningSpare_publication_exact_lanePads_finite_security_of_satisfies
+-- THE CONTEXT SAMPLE (`KeySwitchContext.lean`, `LayoutReplayContext.lean`,
+-- `TraceRefinement/Internal/ComposedRustContext.lean`). `keySwitchKeyContextSites` are the
+-- sites `keySwitchKeyUpperSites` with a sample of 32 bytes at the end of the ring-switch
+-- chain; `keySwitchContext` is the record of these sites and the spare blocks
+-- `spareAt [602]`, one after the last round of the step list. So the layout of the games at
+-- this record has a `coin 2` step at the end of the ring-switch chain, and `linkContext`, the
+-- context that the opening chain absorbs, is the first 32 bytes of its block.
+-- THE NUMBERS, next to those without the sample: `604` blocks of streams of the step list
+-- for `603` (`keySwitchContext_roundBlocks`, `keySwitchKeyContextSites_sized`); the
+-- hypothesis `R₀.nh + 604 ≤ 2 ^ 16` for `R₀.nh + 603 ≤ 2 ^ 16`
+-- (`keySwitchKey_firstUpperContext_profile_rom_chk_finite_security`); three more blocks of
+-- the transcript oracle in an attempt, under the same bound on the blocks; and THE SAME
+-- BOUNDS, `1 / 2 ^ 152` and the two of one publication
+-- (`keySwitchKey_rustContext_publication_…_of_satisfies`, at the framers `ksContextCuts₁`,
+-- `ksCuts₂`, `ksCuts₃`).
+-- The instance `rust-context` of the shape (`rustContextShape`) is the instance `rust` at
+-- these sites. `rustShape`, `ksCuts₁` and the statements `…_rustStrings_…` are unchanged.
+-- WHAT THESE DO NOT SAY: that the transcript of the Rust has this sample at this place, which
+-- is read from the source and compared on four captures by kinds and lengths
+-- (`notes/layout-replay.md`). That the spare block is the block of the new site is by the
+-- order of the two lists and by no lemma. Four listed differences remain (prime sampling,
+-- the digest handed to the ring switch, Fp64 sampling, and the absorbs that are not
+-- messages, narrowed to lengths read from captures), and the search caps are the model's, so
+-- `Matches` is still false for a byte prover that follows the Rust. No lemma ties
+-- `rustContextShape` to a game: `ksRustContext_layout` says that its layout is
+-- `Recovery.keyFirstChains` at these sites, headers and framers, and no more.
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyContextSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyContextSites_all
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchContext_roundBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyContextSites_sized
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchContext +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_firstUpperContext_profile_rom_chk_finite_security
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.contextSites
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.contextNotes₁
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.contextCuts₁
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.contextLayout
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.renderAt +choice
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.Instance.renderCuts_eq_renderAt
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.Instance.contextComplete
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksContext_sites
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.ksContextCuts₁
+assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksRustContext_layout
+assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustContextShape +choice
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustContext_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustContext_publication_exact_lanePads_finite_security_of_satisfies

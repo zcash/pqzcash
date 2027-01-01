@@ -72,7 +72,9 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   absorbs strings of these lengths at these steps; it does not say what the strings are. For the key
   switch the framers are `ksCuts₁`, `ksCuts₂`, `ksCuts₃`, and
   `Fixed.keySwitchKey_rustStrings_publication_finite_security_of_satisfies` is the publication
-  statement at them. This instance is the one that moves as differences from the Rust are removed.
+  statement at them. A difference from the Rust that the library removes gets an instance of its
+  own, so that this one can be run again: `rust-context` (`LayoutReplayContext.lean`) is this
+  instance with the context sample of the ring switch.
 
 ## The tape and the parameters
 
@@ -1035,11 +1037,12 @@ for any entries is proved at the other profile.
 
 The lengths are read from captures (`Strings`), so that a capture agrees with them says that
 the recorded prover absorbs strings of these lengths at these steps, and no more: not what
-the strings are, and not that the model absorbs their bytes. The instance is meant to move:
-each difference from the Rust that the library removes changes this shape, so a measured line
-is that of one revision. It fails on another circuit name, and if a schedule is not complete
-on its tape; the schedules are those of `first-upper`, which the headers and the framers do
-not change. -/
+the strings are, and not that the model absorbs their bytes. A difference from the Rust that
+the library removes gets an instance of its own and this shape stays, so that a measured line
+can be run again: `rustContextShape` (`LayoutReplayContext.lean`) is this instance with the
+context sample of the ring switch. It fails on another circuit name, and if a schedule is not
+complete on its tape; the schedules are those of `first-upper`, which the headers and the
+framers do not change. -/
 def rustShape (circuit : String) : Except String String := do
   let (I, C) ← match circuit with
     | "ks" => pure (ks true true, ksStrings)
