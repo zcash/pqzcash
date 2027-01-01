@@ -32,6 +32,13 @@ and the two inputs that are left, in the form in which they are proved at a key:
   and at the key switch, the same at the parameters of the per-key games of
   `KeyOpeningRomPlain.lean`: `joinSplit2_plain_rom_close_of_columnGuess` and the others.
 
+* `keyPlainRealGameAtChk`, `keyPlainSimGameAtChk`, `KeyPlainLeafLawAtChk`,
+  `KeyPlainColumnGuessAtChk`, `keyPlainBoundAt` and
+  `key_plain_rom_close_of_columnGuessAt_chk`: the same games and the same statement with the
+  codes of the decoder (`RustDecoder.codedDecoder`), the layout and the rounds at which the
+  prover sends as parameters. The games above are their cases at `rustCnt`, `rustDec`,
+  `keyWorkChains` and the gates (`keyPlainRealGameChk_eq_at` and the four lemmas after it).
+
 These are intermediate statements: their bound is not in closed form, and `KeyPlainLeafLaw` and
 `KeyPlainColumnGuess` are hypotheses. They exist so that the per-key endpoints on the game without
 salts at level 0 follow from proofs of these two inputs: `PlainColumnKeys.lean` proves the two
@@ -47,6 +54,195 @@ namespace Recovery
 open PQZcash.Fields Schedule LayoutS Disclosures Interactive CompactS Checks RustDecoder
   GoodProb
 open scoped ENNReal
+
+section GenericAt
+
+variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [Fintype Fq2]
+  [DecidableEq Fq2] {Stmt Wit HC Hd : Type} {p : Profile} {G : Geometry} {S : Placement G}
+  {header : Stmt → HC → Hd} (R₀ : HeaderReading Stmt HC Hd header G) (fq2 : Block → Fq2)
+  (k : ℕ) [NeZero k] (h₁ h₂ K₀ K₁ : ℕ) (hq₀ : G.queries₀ ≤ 2 ^ h₁)
+  (hq₁ : G.queries₁ ≤ 2 ^ h₂) (Why : Type)
+  {P : Compiled p Fp Fq2 Stmt (Hd × (Fin G.pins → F128)) (Fin G.pins → F128)}
+  (D : LayoutS.DataLayout S (DataIdx p P.witnessWords)) (piv : Fin G.pins → S.PadIdx)
+  (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ h₁ + 2 ^ h₂)) → List Digest)
+  (ser serO : RoundMsg (Fin G.pins → F128) (Chunk (sorts Fp Fq2)) F128 → List UInt8)
+  {Aux γ : Type}
+  (Src : Source p Fp Fq2 Stmt (Hd × (Fin G.pins → F128)) (Fin G.pins → F128))
+  (cnt : CoinCode → ℕ)
+  (dec : (c : CoinCode) → (Fin (cnt c) → Block) → (sorts Fp Fq2).Coin c)
+  (L : WorkChainLayout) (due₁ due₂ due₃ : List Block → Bool)
+
+local notation "ℰ" =>
+  codedDecoder (Fp := Fp) R₀.withPoints Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p
+
+local notation "𝒦" => rustCode (Hd := (Hd × (Fin G.pins → F128))) (G := G) Novel.beta128 k h₁
+  h₂ K₀ K₁ hq₀ hq₁
+
+local notation "𝔏" => L
+
+set_option quotPrecheck false in
+local notation "𝔚₁" => stage₁ G K₀ K₁ (R₀.withPoints.nh + (ℰ).np)
+
+local notation "𝔚₂" => stage₂ G K₀
+
+local notation "𝔚₃" => stage₃ G K₀ K₁
+
+set_option quotPrecheck false in
+local notation "𝔍₁" => searchBlocks (𝔏).st₁.steps
+
+set_option quotPrecheck false in
+local notation "𝔍₂" => searchBlocks (𝔏).st₂.steps
+
+set_option quotPrecheck false in
+local notation "𝔍₃" => searchBlocks (𝔏).st₃.steps
+
+variable [chk : PublicCheck S] in
+/-- **The real game at a key opening with the first tree without salts, for any codes of the
+decoder, any layout and any due rounds.** `keyPlainRealGameChk` with the decoder
+`codedDecoder cnt dec`, a layout `L` in place of `keyWorkChains`, and the prover
+`workProverChkAt₃` that sends at the rounds `due₁`, `due₂`, `due₃`, with the stop rules
+`weaveRulesAt` and the public test `workGoodAt`. `keyPlainRealGameChk` is the case `rustCnt`,
+`rustDec`, `keyWorkChains`, `gateAt` (`keyPlainRealGameChk_eq_at`). With `upperCnt`,
+`upperDec`, a layout `keyWorkChains … .atFirst f₁ f₂ f₃` and `firstAt`, the round challenge of
+the Pallas gate is read from 16 bytes and the message is absorbed before the search. The
+definition claims nothing; whether this is the game of the Rust is the modelling step of
+`keyPlainRealGame`. -/
+noncomputable def keyPlainRealGameAtChk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  fsPlainSeededGame (κ := Blake2sOracle.rowSalts) (Sd := Digest) plainLeafBytes plainSeedInput
+    (saltBlocks h₂) (plainSaltExpand h₂)
+    (plainLayoutProver (workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules paths₁
+      paths₂ ser serO 𝒦 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x w))
+    (weaveRulesAt due₁ due₂ due₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps
+      (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat 𝔚₁ 𝔚₂ 𝔚₃ x w (stop₂ G h₁)
+        (stop₃ G K₀ K₁ h₂)) 𝔍₁ 𝔍₂ 𝔍₃) c
+    ((prodLaw (tapes (ℰ).laws (schedule p)).prover (uniform (S.PadIdx → F128))).map
+      fun ω => ((ω, default), default, default))
+    (workGoodAt due₁ due₂ due₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps (𝔚₁).sum (𝔚₂).sum (𝔚₃).sum
+        𝔍₁ 𝔍₂ 𝔍₃
+      (romGood₃ h₁ h₂)) pre post
+
+variable [chk : PublicCheck S] in
+/-- **The simulated game at a key opening with the first tree without salts, for any codes,
+any layout and any due rounds.** `keyPlainSimGameChk` with `codedDecoder cnt dec`, the layout
+`L` and the simulator `workSimViewChkAt₃`. Neither a witness, nor a relation, nor the source
+of the tables is an argument. `keyPlainSimGameChk` is the case `rustCnt`, `rustDec`,
+`keyWorkChains`, `gateAt` (`keyPlainSimGameChk_eq_at`). -/
+noncomputable def keyPlainSimGameAtChk (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) : PMF (Option γ) :=
+  fsPlainSimGame (blake2sPlainLayoutFormat₃ ((𝔏).plainRules.layout h₁ h₂) paths₁ paths₂)
+    plainLeafBytes c
+    ((uniform _).map (workSimViewChkAt₃ (P := P) ℰ Why D piv ser serO 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps
+      (𝔏).st₂.steps (𝔏).st₃.steps
+      (wideSlices (P := P) ℰ Why D
+        (codedCode_reads R₀.withPoints Novel.beta128 k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec p))
+      due₁ due₂ due₃ (stop₂ G h₁) (stop₃ G K₀ K₁ h₂) 𝔍₁ 𝔍₂ 𝔍₃ x)) pre post
+
+variable [chk : PublicCheck S] in
+/-- `KeyPlainLeafLawChk` for any codes, any layout and any due rounds: the laws of the plain
+leaf inputs over the state of `keyPlainRealGameAtChk`. The columns of the first tree do not
+depend on the rounds at which the prover sends. -/
+def KeyPlainLeafLawAtChk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (δv δp : ℝ≥0∞) : Prop :=
+  (∀ j y, ((prodLaw (tapes (ℰ).laws (schedule p)).prover (uniform (S.PadIdx → F128))).map
+      fun ω => ((ω, default), default, default)).toOuterMeasure
+      {ω | plainLeafBytes ((workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules
+          paths₁
+        paths₂ ser serO 𝒦 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x
+            w).rows₁ ω j) =
+          y} ≤ δv) ∧
+    ∀ i j, i ≠ j → ((prodLaw (tapes (ℰ).laws (schedule p)).prover
+      (uniform (S.PadIdx → F128))).map fun ω => ((ω, default), default, default)).toOuterMeasure
+      {ω | plainLeafBytes ((workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules
+          paths₁
+        paths₂ ser serO 𝒦 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x
+            w).rows₁ ω i) =
+        plainLeafBytes ((workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules paths₁
+          paths₂ ser serO 𝒦 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x
+              w).rows₁ ω
+            j)} ≤ δp
+
+variable [chk : PublicCheck S] in
+/-- `KeyPlainColumnGuessChk` for any codes, any layout and any due rounds: `PlainColumnGuess`
+for the prover, the stop rules, the test and the state of `keyPlainRealGameAtChk`, at the
+budget `q₁ + blake2sPlainFoot … + q₃` of a query after the proof. -/
+def KeyPlainColumnGuessAtChk (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (q₁ q₃ : Blake2sOracle → ℕ) (εg : ℝ≥0∞) : Prop :=
+  PlainColumnGuess plainLeafBytes
+    (plainLayoutProver (workProverChkAt₃ (P := P) ℰ Why D piv Src Cm M₀ Sat (𝔏).plainRules paths₁
+      paths₂ ser serO 𝒦 𝔚₁ 𝔚₂ 𝔚₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps due₁ due₂ due₃ x w))
+    (weaveRulesAt due₁ due₂ due₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps
+      (sqRulesChk₃ (P := P) ℰ Why D piv Src Cm M₀ Sat 𝔚₁ 𝔚₂ 𝔚₃ x w (stop₂ G h₁)
+        (stop₃ G K₀ K₁ h₂)) 𝔍₁ 𝔍₂ 𝔍₃)
+    (workGoodAt due₁ due₂ due₃ (𝔏).st₁.steps (𝔏).st₂.steps (𝔏).st₃.steps (𝔚₁).sum (𝔚₂).sum (𝔚₃).sum
+        𝔍₁ 𝔍₂ 𝔍₃
+      (romGood₃ h₁ h₂))
+    ((prodLaw (tapes (ℰ).laws (schedule p)).prover (uniform (S.PadIdx → F128))).map
+      fun ω => ((ω, default), default, default))
+    (fun j => q₁ j + blake2sPlainFoot h₁ h₂ ((𝔚₁).sum + 𝔍₁) ((𝔚₂).sum + 𝔍₂) ((𝔚₃).sum + 𝔍₃) j +
+      q₃ j) εg
+
+/-- The bound of `key_plain_rom_close_of_columnGuessAt_chk`: `keyPlainBound` at the numbers of
+rounds of the three stages of the layout `L` and of the step list of the codes `cnt`. -/
+noncomputable def keyPlainBoundAt (c : ℕ) (q₁ q₃ : Blake2sOracle → ℕ) (δv δp εg : ℝ≥0∞) :
+    ℝ≥0∞ :=
+  blake2sPlainSeedBound h₂ c q₁ q₃ +
+    blake2sPlainBound h₁ h₂ ((𝔚₁).sum + 𝔍₁) ((𝔚₂).sum + 𝔍₂) ((𝔚₃).sum + 𝔍₃) c q₁ q₃ 0 δv δp εg
+
+variable [chk : PublicCheck S] in
+/-- **Zero knowledge at a key opening with the first tree without salts, given the two inputs
+that are left, for any codes of the decoder, any valid layout and any due rounds.**
+`keyPlainRealGameAtChk` and `keyPlainSimGameAtChk` are within `keyPlainBoundAt`, given
+`KeyPlainLeafLawAtChk` (`δv`, `δp`) and `KeyPlainColumnGuessAtChk` (`εg`). It is
+`recovery_coded_plain_rom_close_of_columnGuessAt_chk` with the header of a key opening.
+
+Conditional on `hL`; on the laws `hD₁`, `hD₂`, `hD₃` of the due rounds; on `TF : TableFacts` at
+the laws of `codedDecoder cnt dec`; on `hk`, no group squeezes more than `k` blocks; and on
+`hN₁`, `hN₂`, `hN₃`, a stage has at most `2 ^ 64` blocks. `key_plain_rom_close_of_columnGuess_chk`
+states the case `rustCnt`, `rustDec`, `keyWorkChains`, `gateAt`, with the sizes from its site
+table. Not claimed: that the prover of the Rust is this prover; anything about the probability
+that an attempt passes. -/
+theorem key_plain_rom_close_of_columnGuessAt_chk (hL : L.Valid)
+    (hD₁ : DueLaws L.st₁.steps due₁) (hD₂ : DueLaws L.st₂.steps due₂)
+    (hD₃ : DueLaws L.st₃.steps due₃)
+    (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (TF : TableFacts P Cm Src M₀
+      (replay (Why := Why) P (withPointsHeader header G.pins)) (ℰ).laws Sat)
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hq : 0 < G.queries₁) (hser : ∀ msg, (ser msg).length < 2 ^ 64)
+    (hserO : ∀ msg, (serO msg).length < 2 ^ 64) (hk : ∀ g, groupWidth G K₀ K₁ g ≤ k)
+    (hN₁ : (𝔚₁).sum + 𝔍₁ ≤ 2 ^ 64) (hN₂ : (𝔚₂).sum + 𝔍₂ ≤ 2 ^ 64)
+    (hN₃ : (𝔚₃).sum + 𝔍₃ ≤ 2 ^ 64) {x : Stmt} {w : Wit} (hw : Sat x w) (c : ℕ)
+    {q₁ q₃ : Blake2sOracle → ℕ} {δv δp εg : ℝ≥0∞}
+    (hleaf : KeyPlainLeafLawAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+      cnt dec L due₁ due₂ due₃ Cm M₀ Sat x w δv δp)
+    (hrow : KeyPlainColumnGuessAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+      cnt dec L due₁ due₂ due₃ Cm M₀ Sat x w q₁ q₃ εg)
+    {pre : Blake2sComp Aux} {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃) :
+    EventClose
+      (keyPlainRealGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src cnt dec
+        L due₁ due₂ due₃ Cm M₀ Sat x w c pre post)
+      (keyPlainSimGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO cnt dec L
+        due₁ due₂ due₃ x c pre post)
+      (keyPlainBoundAt R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ cnt dec L (Fp := Fp) (p := p) c q₁ q₃ δv δp
+        εg) := by
+  have hu : UInt64.size = 2 ^ 64 := rfl
+  exact recovery_coded_plain_rom_close_of_columnGuessAt_chk (P := P) R₀.withPoints Novel.beta128 k
+    h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO cnt dec L hL due₁ due₂ due₃ hD₁ hD₂ hD₃
+    Cm M₀ Sat TF (withPoints_hall R₀ hall₀) hq hser hserO hk 𝔍₁ 𝔍₂ 𝔍₃ (by omega) (by omega)
+    (by omega) hw c hleaf.1 hleaf.2 hrow hpre hpost
+
+end GenericAt
 
 section Generic
 
@@ -356,6 +552,82 @@ theorem key_plain_rom_close_of_columnGuess
     Why D piv paths₁ paths₂ ser serO Src T cap bb stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat TF hall₀
     hq hser hserO hO hT hbb hstmt hhead hhdr hhdrO₁ hhdrO₂ hframe hTt hsize hw c hleaf hrow hpre
     hpost
+
+/-! ### The pinned games are the games for any codes, any layout and any due rounds, at
+`rustCnt`, `rustDec`, `keyWorkChains` and the gates -/
+
+variable [chk : PublicCheck S] in
+/-- `keyPlainRealGameChk` is `keyPlainRealGameAtChk` at the codes of `rustDecoder`, the layout
+`keyWorkChains` and the gates. -/
+theorem keyPlainRealGameChk_eq_at (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    keyPlainRealGameChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap bb
+        stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w c pre post =
+      keyPlainRealGameAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src rustCnt
+        (rustDec fq2) 𝔏 (gateAt (𝔏).st₁.steps) (gateAt (𝔏).st₂.steps) (gateAt (𝔏).st₃.steps) Cm
+        M₀ Sat x w c pre post := by
+  unfold keyPlainRealGameChk keyPlainRealGameAtChk
+  rw [workProverChkAt₃_gateAt, weaveRulesAt_gateAt, workGoodAt_gateAt]
+  rfl
+
+variable [chk : PublicCheck S] in
+/-- `keyPlainSimGameChk` is `keyPlainSimGameAtChk` at the codes of `rustDecoder`, the layout
+`keyWorkChains` and the gates. -/
+theorem keyPlainSimGameChk_eq_at (x : Stmt) (c : ℕ) (pre : Blake2sComp Aux)
+    (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
+    keyPlainSimGameChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO T cap bb stmt
+        head hdr hdrO₁ hdrO₂ frame x c pre post =
+      keyPlainSimGameAtChk (P := P) R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO
+        rustCnt (rustDec fq2) 𝔏 (gateAt (𝔏).st₁.steps) (gateAt (𝔏).st₂.steps)
+        (gateAt (𝔏).st₃.steps) x c pre post := by
+  unfold keyPlainSimGameChk keyPlainSimGameAtChk
+  rw [workSimViewChkAt₃_gateAt]
+  rfl
+
+variable [chk : PublicCheck S] in
+/-- `KeyPlainLeafLawChk` is `KeyPlainLeafLawAtChk` at the codes of `rustDecoder`, the layout
+`keyWorkChains` and the gates. -/
+theorem keyPlainLeafLawChk_eq_at (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (δv δp : ℝ≥0∞) :
+    KeyPlainLeafLawChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap bb
+        stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w δv δp =
+      KeyPlainLeafLawAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src rustCnt
+        (rustDec fq2) 𝔏 (gateAt (𝔏).st₁.steps) (gateAt (𝔏).st₂.steps) (gateAt (𝔏).st₃.steps) Cm
+        M₀ Sat x w δv δp := by
+  unfold KeyPlainLeafLawChk KeyPlainLeafLawAtChk
+  rw [workProverChkAt₃_gateAt]
+  rfl
+
+variable [chk : PublicCheck S] in
+/-- `KeyPlainColumnGuessChk` is `KeyPlainColumnGuessAtChk` at the codes of `rustDecoder`, the
+layout `keyWorkChains` and the gates. -/
+theorem keyPlainColumnGuessChk_eq_at (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
+    (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
+      (Fin G.pins → F128) (Data p P.witnessWords)) (Sat : Stmt → Wit → Prop)
+    (x : Stmt) (w : Wit) (q₁ q₃ : Blake2sOracle → ℕ) (εg : ℝ≥0∞) :
+    KeyPlainColumnGuessChk R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src T cap
+        bb stmt head hdr hdrO₁ hdrO₂ frame Cm M₀ Sat x w q₁ q₃ εg =
+      KeyPlainColumnGuessAtChk R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ Why D piv paths₁ paths₂ ser serO Src
+        rustCnt (rustDec fq2) 𝔏 (gateAt (𝔏).st₁.steps) (gateAt (𝔏).st₂.steps)
+        (gateAt (𝔏).st₃.steps) Cm M₀ Sat x w q₁ q₃ εg := by
+  unfold KeyPlainColumnGuessChk KeyPlainColumnGuessAtChk
+  rw [workProverChkAt₃_gateAt, weaveRulesAt_gateAt, workGoodAt_gateAt]
+  rfl
+
+omit [Fintype Fp] [Fintype Fq2] in
+/-- `keyPlainBound` is `keyPlainBoundAt` at the codes of `rustDecoder` and the layout
+`keyWorkChains`, by definition. -/
+theorem keyPlainBound_eq_at (c : ℕ) (q₁ q₃ : Blake2sOracle → ℕ) (δv δp εg : ℝ≥0∞) :
+    keyPlainBound R₀ fq2 k h₁ h₂ K₀ K₁ hq₀ hq₁ T cap bb stmt head hdr hdrO₁ hdrO₂ frame
+        (Fp := Fp) (p := p) c q₁ q₃ δv δp εg =
+      keyPlainBoundAt R₀ k h₁ h₂ K₀ K₁ hq₀ hq₁ rustCnt (rustDec fq2) 𝔏 (Fp := Fp) (p := p) c q₁ q₃
+        δv δp εg :=
+  rfl
 
 end Generic
 

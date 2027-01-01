@@ -127,6 +127,31 @@ theorem workProverChkAt₃_gateAt (x : Stmt) (w : Wit) :
         st₃ x w := by
   simp only [workProverChkAt₃, workProverChk₃, workLoopProverAt₃_gateAt]
 
+variable {Kc}
+  (Rd : ColumnReader Kc E.frame fun pub => D.extend ((replay (Why := Why) P header).query pub))
+
+variable [chk : PublicCheck S] in
+/-- `workSimViewChk₃` for a prover that sends at the rounds `due₁`, `due₂`, `due₃`: the
+simulator `sqSimViewChk₃` of the attempt without searches, and the simulator of the searches
+`weaveViewAt` on three tapes of `K₁`, `K₂` and `K₃` blocks. It reads neither the witness nor
+the model. At `gateAt` it is `workSimViewChk₃` (`workSimViewChkAt₃_gateAt`). -/
+def workSimViewChkAt₃ (due₁ due₂ due₃ : List Block → Bool) (d₂ d₃ : List Block → Bool)
+    (K₁ K₂ K₃ : ℕ) (x : Stmt) (ρ : SimRand S E × Tapes₃ Block K₁ K₂ K₃) :
+    Option (Blake2sView₃ h₁ h₂) :=
+  weaveSimAt due₁ due₂ due₃ st₁ st₂ st₃ ws₁.sum ws₂.sum ws₃.sum
+    (sqSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ Rd d₂ d₃ x) ρ
+
+omit [Fintype Fp] [Fintype Fq2] in
+variable [chk : PublicCheck S] in
+/-- At the gates, `workSimViewChkAt₃` is `workSimViewChk₃`, the simulator of the endpoints with
+the message at the `coin` step. -/
+theorem workSimViewChkAt₃_gateAt (d₂ d₃ : List Block → Bool) (K₁ K₂ K₃ : ℕ) (x : Stmt) :
+    workSimViewChkAt₃ E Why D piv ser serO ws₁ ws₂ ws₃ st₁ st₂ st₃ Rd (gateAt st₁) (gateAt st₂)
+        (gateAt st₃) d₂ d₃ K₁ K₂ K₃ x =
+      workSimViewChk₃ E Why D piv ser serO ws₁ ws₂ ws₃ st₁ st₂ st₃ Rd d₂ d₃ K₁ K₂ K₃ x := by
+  funext ρ
+  simp only [workSimViewChkAt₃, workSimViewChk₃, weaveSimAt_gateAt]
+
 end Model
 
 section Endpoint
