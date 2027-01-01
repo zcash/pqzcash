@@ -22,6 +22,8 @@ public import PQZcash.Hinoki.ZK.PallasSpecRounds
 public import PQZcash.Hinoki.ZK.PallasSpecCoeffs
 public import PQZcash.Hinoki.ZK.PallasSpecWeights
 public import PQZcash.Hinoki.ZK.RelationMessagesPlain
+public import PQZcash.Hinoki.ZK.TranscriptScript
+public import PQZcash.Hinoki.ZK.TranscriptScriptChain
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.RelationKey
 public import CompElliptic.Fields.Pasta
@@ -1220,7 +1222,7 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.constant_readGates_of_plain
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.weights_of_point
 assert_axioms PQZcash.Hinoki.ZK.RelationModel.clearOf_readGates_of_plain
 -- THE IMPLEMENTATION BOUNDARY OF THE BYTE PROVER (a plan, `Hinoki/ZK/notes/relation-ast.md`
--- §9; nothing below is a declaration, and `Matches` is proved for no byte prover). A byte
+-- §9; the byte prover is not written, and `Matches` is proved for no byte prover). A byte
 -- prover is to be written in this library as an oracle computation, from the arithmetic and
 -- the serialization of the specification, with a transcript of its own (the operations of
 -- `ZK/Blake2sTranscript.lean` in the order of the Rust, and no layout of the model), and
@@ -1239,6 +1241,128 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.clearOf_readGates_of_plain
 --     captured proof bytes. The coins of a capture are the tape of the capture driver; the
 --     output of the production generator is compared by nothing. No theorem is about the
 --     Rust.
+-- THE CAPS are a difference of their own, next to the five of the transcript
+-- (`Hinoki/ZK/notes/byte-prover-contract.md`): a search and a rejection loop of the byte
+-- prover stop at a cap, which is an argument of the byte prover, and every statement is for
+-- every cap. In the Rust the searches of the circuit proof and of the opening have no cap
+-- below `2 ^ 64` nonces, and the two rejection loops have none. A search of a challenge of
+-- an `Exchange` of a compact proof is different: its nonce is written in 2 bytes, and the
+-- prover returns nothing if the nonce does not fit (`pcs/mod.rs:671-674`). That is every
+-- such search of a compact proof, 300 at key switch authorization, and the model has the
+-- cap `2 ^ 16` there. That the byte prover is the Rust on every run in which no search and
+-- no loop needs more tries than its cap is by reading. What is proved of the chance of a
+-- cap: `weave_dead_prob_le` bounds, for ONE stage and any blocks of its `coin` rounds, the
+-- chance over a uniform tape for its searches that the stage ends at a cap, by
+-- `overflowBound` of its schedule; `search_overflow_prob_le` bounds the sum of the three
+-- `overflowBound`s by `cb.length / 2 ^ 184 + (nb + nc) / 2 ^ m` at the caps of the model,
+-- where the first term is for the `cb.length` searches of the compact proof at the cap
+-- `2 ^ 16`. Neither is a statement about a run of a byte prover on a random table. The
+-- chance that a rejection loop reaches a cap is bounded by no theorem, and the games have
+-- no such loop yet; the draw planned on the games side will give the terms (an Fp64 draw
+-- refuses with probability below `2 ^ -57`, a prime is accepted with density at least
+-- `1 / 49`).
+-- THE SCRIPT AND THE FIRST CASES OF (G) (`ZK/TranscriptScript.lean`,
+-- `ZK/TranscriptScriptChain.lean`). `Script` is a program over one transcript state, with
+-- the operations of the Rust transcript: absorb, sample, digest, and the two searches, each
+-- with a cap (`Transcript.grind`, `Transcript.circuitGrind`, on `Transcript.firstNonce`).
+-- `Script.runAt_bind` is the run of two programs in sequence on a table.
+-- `WStage.sample_of_coin`, `WStage.sample_of_coin_two` and `WStage.circuitGrind_of_work`
+-- say of one step of the chain machine of the model that, on a table, its blocks are the
+-- answers that the operation of the transcript gets and its entries are those that the
+-- operation adds: a `coin 2` step and a sample of at most 32 bytes, a `coin 2` and a
+-- `coin 0` step on one stream and a sample of 33 to 64 bytes, a search of the circuit format
+-- and `Transcript.circuitGrind` with the cap of the step. `WStage.round_of_work_coin` is a
+-- search and a sample as the run of a script, the shape of a round of the Pallas gate
+-- sumcheck (not of the bit sumcheck over the extension of Fp64, whose challenge the Rust
+-- takes with a rejection loop).
+-- HYPOTHESES of these, none derived in these two files: the blocks of the rounds of ONE
+-- chain are the answers of the table to the queries of that chain (`WStage.Answered`, with
+-- the predicate `inC` that says which rounds are of the chain: a stage has several chains,
+-- each with its context, gate and header); the chain is at the start of the step after `r`
+-- blocks, inside its gate; the blocks of the step were read and, for a search, an answer
+-- passed below the cap (these follow from `wrun_coin_blocks` and `wrun_work_blocks` when
+-- the schedule got past the step).
+-- NOT CLAIMED: nothing for a search of the format of `grind`, a sample of more than 64
+-- bytes, a step outside its gate, or the headers of a chain; nothing for a search that
+-- reached its cap (the schedule is dead, `Transcript.circuitGrind` returns `none`, and no
+-- lemma relates the two); nothing about `Matches`; no byte prover uses `Script` yet.
+assert_axioms PQZcash.Hinoki.ZK.runTables_hashInContext
+assert_computable PQZcash.Hinoki.ZK.Transcript.digest
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_digest
+assert_computable PQZcash.Hinoki.ZK.Transcript.firstNonce
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_firstNonce_zero
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_firstNonce_pass
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_firstNonce_fail
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_firstNonce
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_firstNonce_of_first
+assert_axioms PQZcash.Hinoki.ZK.Transcript.take_toList_block
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_sample_one
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_sample_two
+assert_computable PQZcash.Hinoki.ZK.Transcript.grind
+assert_computable PQZcash.Hinoki.ZK.Transcript.circuitGrind
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_circuitGrind
+assert_axioms PQZcash.Hinoki.ZK.Transcript.runTables_grind
+assert_axioms PQZcash.Hinoki.ZK.Script
+assert_computable PQZcash.Hinoki.ZK.Script.bind
+assert_computable PQZcash.Hinoki.ZK.Script.instMonad
+assert_computable PQZcash.Hinoki.ZK.Script.absorb
+assert_computable PQZcash.Hinoki.ZK.Script.sample
+assert_computable PQZcash.Hinoki.ZK.Script.digest
+assert_computable PQZcash.Hinoki.ZK.Script.work
+assert_computable PQZcash.Hinoki.ZK.Script.circuitWork
+assert_computable PQZcash.Hinoki.ZK.Script.afterWork
+assert_computable PQZcash.Hinoki.ZK.Script.run
+assert_computable PQZcash.Hinoki.ZK.Script.runAt
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_pure
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_absorbThen
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_sampleThen
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_digestThen
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_workThen
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_circuitWorkThen
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_bind
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_absorb
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_sample
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_digest
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_work
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_circuitWork
+assert_computable PQZcash.Hinoki.ZK.Script.absorbAll
+assert_axioms PQZcash.Hinoki.ZK.Script.runAt_absorbAll
+assert_computable PQZcash.Hinoki.ZK.WStage.queryR
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryC_eq_queryR
+assert_computable PQZcash.Hinoki.ZK.WStage.queryS
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryR_of_state
+assert_axioms PQZcash.Hinoki.ZK.WStage.Answered
+assert_axioms PQZcash.Hinoki.ZK.WStage.Answered.round
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_coin_first
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_coin_first
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_coin_root
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_coin_root
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_coin_block
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_coin_block
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_cont
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_cont
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_work_first
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_first
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_work_root
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_root
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_work_seed
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_seed
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_work_answer
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_reject
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_accept
+assert_axioms PQZcash.Hinoki.ZK.WStage.seed_take
+assert_axioms PQZcash.Hinoki.ZK.WStage.extendLast_snoc_sampled
+assert_axioms PQZcash.Hinoki.ZK.WStage.sample_of_coin
+assert_axioms PQZcash.Hinoki.ZK.WStage.sample_of_coin_two
+assert_axioms PQZcash.Hinoki.ZK.WStage.search_rounds
+assert_axioms PQZcash.Hinoki.ZK.WStage.circuitGrind_of_work
+assert_axioms PQZcash.Hinoki.ZK.WStage.round_of_work_coin
+assert_axioms PQZcash.Hinoki.ZK.wrun_take_succ
+assert_axioms PQZcash.Hinoki.ZK.wrun_dead_of_take
+assert_axioms PQZcash.Hinoki.ZK.le_length_of_wrun_take
+assert_axioms PQZcash.Hinoki.ZK.wrun_coin_blocks
+assert_axioms PQZcash.Hinoki.ZK.wrun_work_blocks_from
+assert_axioms PQZcash.Hinoki.ZK.wrun_work_blocks
 -- From the satisfaction predicate of the specification to `Holds` (`ZK/ReadPair.lean`,
 -- `ZK/RelationSatisfiesField.lean`, `ZK/RelationSatisfiesGates.lean`,
 -- `ZK/RelationSatisfiesGrid.lean`, `ZK/RelationSatisfiesBinary.lean`,

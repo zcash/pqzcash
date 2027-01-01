@@ -153,6 +153,8 @@ public import PQZcash.Hinoki.ZK.PallasSpecRounds
 public import PQZcash.Hinoki.ZK.PallasSpecCoeffs
 public import PQZcash.Hinoki.ZK.PallasSpecWeights
 public import PQZcash.Hinoki.ZK.RelationMessagesPlain
+public import PQZcash.Hinoki.ZK.TranscriptScript
+public import PQZcash.Hinoki.ZK.TranscriptScriptChain
 public import PQZcash.Hinoki.ZK.RelationKey
 public import PQZcash.Hinoki.ZK.RelationFactsExtra
 public import PQZcash.Hinoki.ZK.SharedOracle
