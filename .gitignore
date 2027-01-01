@@ -16,3 +16,6 @@ __pycache__/
 /book/src/proof-systems/pareto.css
 /book/src/proof-systems/pareto.js
 /book/src/proof-systems/pareto-data.js
+# The Recovery key that `scripts/regenerate-fingerprint-fixtures.sh --key` writes is generated,
+# several hundred megabytes, and never committed.
+*.key

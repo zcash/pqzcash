@@ -1,6 +1,18 @@
 module
 
 public import PQZcash.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.Honest.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedInstance.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedPallasReduction.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedBitSumcheck.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedFp64Reduction.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedRingSwitch.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedEncoding.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedRange.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedTrace.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedEquation.TrustBoundary
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedOpening.TrustBoundary
 
 @[expose] public section
 

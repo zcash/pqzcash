@@ -134,12 +134,14 @@ while IFS= read -r file; do
     fi
     # A top-level declaration: column 0, optional modifiers, then the name. `public` is the
     # module system's visibility modifier, accepted so that a declaration in a `module` is
-    # scanned like any other. The name class is ASCII-only, so a declaration whose name carries
-    # a Unicode character before its marker escapes this scan. A Unicode character after the
-    # marker instead truncates the extracted name, so the pin lookup fails loud on the truncated
+    # scanned like any other. A name may be dotted (`Tied.breaks_or_limit_prob_le`): the dots
+    # are part of it, so the marker is seen in its last component and the name is reported
+    # whole. The name class is ASCII-only, so a declaration whose name carries a Unicode
+    # character before its marker escapes this scan. A Unicode character after the marker
+    # instead truncates the extracted name, so the pin lookup fails loud on the truncated
     # spelling. The elaborated `CensusCheck` sees the real names and remains the backstop that
     # demands a name this scan misses.
-    [[ $line =~ ^(private[[:space:]]+|protected[[:space:]]+|public[[:space:]]+)?(noncomputable[[:space:]]+|partial[[:space:]]+|unsafe[[:space:]]+)?(theorem|lemma|def|abbrev|instance|axiom|opaque|inductive|structure|class)[[:space:]]+([A-Za-z0-9_\']+) ]] || continue
+    [[ $line =~ ^(private[[:space:]]+|protected[[:space:]]+|public[[:space:]]+)?(noncomputable[[:space:]]+|partial[[:space:]]+|unsafe[[:space:]]+)?(theorem|lemma|def|abbrev|instance|axiom|opaque|inductive|structure|class)[[:space:]]+([A-Za-z0-9_.\']+) ]] || continue
     # A private helper is not a deliverable endpoint.
     if [[ ${BASH_REMATCH[1]} == private* ]]; then continue; fi
     name=${BASH_REMATCH[4]}

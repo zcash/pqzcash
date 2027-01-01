@@ -723,3 +723,47 @@ are the planner's figures from
 [`scripts/akita-pasta-estimates.sh`](../../../ragu-pcs/scripts/akita-pasta-estimates.sh) writes; the
 Pedersen figures there are [`ragu-size-model.py`](../../../ragu-pcs/ragu-size-model.py)'s. The
 figures that the model also computes carry markers and refill with `--fill`.
+
+## The Lean verifier fixtures
+
+The files named `Fixture.lean` under
+[`PQZcash/Hinoki/Fixtures/`](../../../PQZcash/Hinoki/Fixtures/) are generated. Each is one run of
+Hinoki's Rust verifier on the Recovery proof, written by halo2's exporter through a test driver in
+orchard.
+[`scripts/regenerate-fingerprint-fixtures.sh`](../../../scripts/regenerate-fingerprint-fixtures.sh)
+regenerates them from the orchard and halo2 commits that it pins and compares them with the
+committed files byte for byte, and `--update` writes them in place. The fixtures workflow runs the
+script in CI, and
+[`scripts/check_fixture_manifest.sh`](../../../scripts/check_fixture_manifest.sh) checks each
+committed file against its digest in `MANIFEST.tsv`.
+[`PROVENANCE.md`](../../../PQZcash/Hinoki/Fixtures/PROVENANCE.md) has the pins, the driver of each
+capture, and how to move a pin.
+
+The exporter writes a plain Lean file, and the files of this package are modules. The script gives
+each regenerated capture the header of a module before it compares or writes it: `module` after the
+exporter's first line, a `public import` for each `import`, and an exposed public section around the
+rest. The rule does not look at the capture.
+
+## The BLAKE3 known answers
+
+The known answers in [`PQZcash/Hash/Blake3.lean`](../../../PQZcash/Hash/Blake3.lean) are not
+generated. They are an example of the BLAKE3 Internet-Draft, test vectors of the reference
+implementation, and one output of the `blake3` crate, written into the file, where the kernel
+compares them with what the Lean BLAKE3 computes.
+[`scripts/check-blake3-known-answers.py`](../../../scripts/check-blake3-known-answers.py) computes
+each of them again with a transcription of the draft's pseudocode into Python, and CI runs it.
+With `--official` and the path of the reference implementation's `test_vectors.json`, it also
+checks that transcription against every one of those test vectors.
+
+## The layouts of a Hinoki key
+
+The layouts in [`PQZcash/Hinoki/Layout.lean`](../../../PQZcash/Hinoki/Layout.lean) and the
+parameters of the opening in
+[`PQZcash/Hinoki/Beep/Policy.lean`](../../../PQZcash/Hinoki/Beep/Policy.lean) are not generated
+either. They follow halo2's key generation, which the specification gives no formula for.
+[`scripts/check-layouts-against-halo2.py`](../../../scripts/check-layouts-against-halo2.py)
+compares them with halo2's own functions. It fetches halo2 at the commit that the fixtures' script
+pins, cuts the functions by name, compiles them unchanged but for their visibility, and has them
+recompute every case that
+[`LayoutCases.lean`](../../../PQZcash/Hinoki/Fixtures/LayoutCases.lean) prints. The fixtures
+workflow runs it in CI.

@@ -1,6 +1,7 @@
 module
 
 public import CompPoly.Data.Bytes.Bias
+public import PQZcash.Hash.Blake3
 public import PQZcash.Oracle.Comp
 
 @[expose] public section
@@ -21,11 +22,16 @@ of each other. halo2's `writeups/PIOP.md` specifies the uses, and the Rust is in
   input, so it stands for seven hash functions.
 * `merkleLeaf`, `merkleSaltedLeaf` and `merkleNode` answer for the three kinds of Merkle hash.
 * `bindingWeights` answers for the keyed mode, which expands a 32-byte seed into a stream of bytes.
-  Each query names the seed and a 64-byte block of the stream. `bindingWeightBytes` reads the
-  weights from it, 16 bytes each.
+  Each query names the seed and a 64-byte block of the stream, by a natural number.
+  `bindingWeightBytes` reads the weights from it, 16 bytes each.
 
 `blake3Input` says which query to BLAKE3 each oracle query stands for, and `blake3Input_injective`
-that no two stand for the same one. So the five oracles never have to agree with each other.
+that no two name the same mode, input and block. So the five oracles never have to agree with each
+other. BLAKE3 counts the blocks of its output in 64 bits, and two blocks below `2 ^ 64` have
+different counters (`Hash.Blake3.counter_inj`). The verifier asks for block `k / 4` for the weight
+`k` of a bound bit (`queries_bindingWeightBytes`), of which the Recovery key has 16,732
+(`Composition.Recovery.boundBits`). A block from `2 ^ 64` on is a point that BLAKE3 does not have:
+the model answers it, so its adversary may ask more than BLAKE3 offers.
 
 BLAKE3 can return any number of bytes. Hinoki never samples more than 64 at once from a transcript,
 and those are the first output block, so one answer of the transcript oracle is a `Block`.
@@ -46,6 +52,14 @@ of the Merkle leaves (`pcs/commitment.rs`) and into the random values of its mas
 (`pcs/beep/mod.rs`). These are queries to the function that `bindingWeights` models, under other
 keys, and no definition here says how the prover makes them. They serve hiding, which nothing here
 proves.
+
+## BLAKE3 itself
+
+`PQZcash/Hash/Blake3.lean` computes BLAKE3, and `blake3Tables` answers each oracle with it: a
+query gets the output that `blake3Input` says that it stands for. No statement about the oracles
+uses `blake3Tables`, since those are about random functions. It is there to compare a run of the
+model with a run of the Rust verifier, hash for hash, which is what tests that `blake3Input` has
+the modes and the context strings of the Rust.
 -/
 
 namespace PQZcash.Hinoki
@@ -196,8 +210,9 @@ def blake3Input : blake3.Query → Blake3Mode × List UInt8 × ℕ
   | ⟨.merkleNode, input⟩ => (.derive "Halo2 BitZ codeword Merkle node v1", input, 0)
   | ⟨.bindingWeights, (seed, block)⟩ => (.keyed seed, [], block)
 
-/-- **The oracles are separate.** Different queries stand for different queries to BLAKE3: the
-context strings all differ, and the keyed mode is another mode. -/
+/-- **The oracles are separate.** Different queries name different modes, inputs or blocks of
+BLAKE3: the context strings all differ, and the keyed mode is another mode. Below `2 ^ 64`,
+different blocks are different blocks of BLAKE3's output (`Hash.Blake3.counter_inj`). -/
 theorem blake3Input_injective : Function.Injective blake3Input := by
   rintro ⟨i, x⟩ ⟨j, y⟩ h
   cases i <;> cases j
@@ -228,5 +243,35 @@ theorem blake3Input_injective : Function.Injective blake3Input := by
     first
     | obtain ⟨-, hx⟩ := Prod.mk.inj h; obtain ⟨rfl, -⟩ := Prod.mk.inj hx; rfl
     | exact absurd (Prod.mk.inj h).1 (by simp)
+
+/-! ## BLAKE3 itself -/
+
+/-- The mode of BLAKE3 that a `Blake3Mode` is. A context string is hashed as its bytes in UTF-8,
+as the `blake3` crate hashes it (`Hasher::new_derive_key`). -/
+def Blake3Mode.mode : Blake3Mode → Hash.Blake3.Mode
+  | .derive context => .deriveKey context.toUTF8.toList
+  | .keyed key => .keyed key
+
+/-- What BLAKE3 answers to a query of the transcript oracle or of the keyed mode: the block of
+output that `blake3Input` names, in its mode and on its input. -/
+def blake3Block (query : blake3.Query) : Block :=
+  match blake3Input query with
+  | (mode, input, index) => (mode.mode.root input).outputBlock index
+
+/-- What BLAKE3 answers to a query of an oracle of the Merkle tree: the hash, which is the first
+32 bytes of the output, in the mode and on the input that `blake3Input` names. -/
+def blake3Digest (query : blake3.Query) : Digest :=
+  match blake3Input query with
+  | (mode, input, _) => (mode.mode.root input).digest
+
+/-- **The oracles, answered by BLAKE3.** Each query gets what `blake3Input` says that it stands
+for, computed by `PQZcash/Hash/Blake3.lean`. -/
+def blake3Tables : blake3.Tables := fun i =>
+  match i with
+  | .transcript => fun asked => blake3Block ⟨.transcript, asked⟩
+  | .merkleLeaf => fun input => blake3Digest ⟨.merkleLeaf, input⟩
+  | .merkleSaltedLeaf => fun input => blake3Digest ⟨.merkleSaltedLeaf, input⟩
+  | .merkleNode => fun input => blake3Digest ⟨.merkleNode, input⟩
+  | .bindingWeights => fun asked => blake3Block ⟨.bindingWeights, asked⟩
 
 end PQZcash.Hinoki

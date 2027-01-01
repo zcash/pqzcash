@@ -4,11 +4,17 @@ keywords = ["cryptography", "math", "protocols"]
 license = "MIT OR Apache-2.0"
 licenseFiles = ["LICENSE-MIT", "LICENSE-APACHE"]
 reservoir = true
-defaultTargets = ["PQZcash", "MetaCheck", "CensusCheck"]
+defaultTargets = ["PQZcash", "MetaCheck", "FixtureCheck", "CensusCheck"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 autoImplicit = false
+
+# DKT26 Johnson-regime exact correlated agreement for S1 BEEP folds.
+[[require]]
+name = "Arklib"
+git = "https://github.com/Verified-zkEVM/ArkLib.git"
+rev = "59e5b779beff22f833a19c6bf2097f7d3e82e875"
 
 [[require]]
 name = "CompElliptic"
@@ -58,6 +64,17 @@ name = "PQZcash"
 [[lean_lib]]
 name = "MetaCheck"
 globs = ["PQZcash.Meta.Tests.+"]
+
+# Everything under `PQZcash/Hinoki/Fixtures/` is at the level of one instance: the generated
+# captures of the Rust verifier, one directory for each, with the checks of the model against
+# them. The `PQZcash` library does not import them, because the captures are large, generated and
+# slow to check. `PQZcash/Hinoki/Capture.lean` and `PQZcash/Hinoki/Capture/Replay.lean` keep what
+# is not specific to a capture. This target keeps the fixtures out of `lake build PQZcash` for
+# local work, while the default targets, which are what CI builds, compile them. The glob picks
+# up a new module under `Fixtures/` without a change here.
+[[lean_lib]]
+name = "FixtureCheck"
+globs = ["PQZcash.Hinoki.Fixtures.+"]
 
 # `PQZcash/CensusCheck.lean` — the endpoint census enforced a second time, from the elaborated
 # environment: it imports every census (TrustBoundary) file and asserts that each endpoint-named

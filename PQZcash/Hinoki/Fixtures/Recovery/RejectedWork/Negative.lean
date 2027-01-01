@@ -1,0 +1,132 @@
+module
+
+public import PQZcash.Hinoki.Capture.Blake3
+public import PQZcash.Hinoki.Capture.Replay
+public import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.Fixture
+meta import PQZcash.Hinoki.Capture.Blake3
+meta import PQZcash.Hinoki.Fixtures.Recovery.RejectedWork.Fixture
+
+@[expose] public section
+
+/-!
+# The checks refuse changes to a transcript
+
+`Capture.replays`, `Capture.bindsStatement` and the checks against BLAKE3 hold of the capture in
+`Fixture.lean`. These tests change that capture in one place, and the check then fails, so the
+checks do not hold of every capture. The capture is small, which keeps each of these cheap.
+
+The oracle of `replays` answers from the capture, so `replays` does not refuse a changed absorbed
+byte with the lengths unchanged (`changedMessage`). What it refuses is a change to the framing, to
+the calls, or to what a proof of work hashes and decides. `bindsStatement` refuses a change to the
+bytes that the statement gives.
+
+The replay against BLAKE3 itself does refuse the changed byte, and it refuses another context
+string for the transcript. `hashesAreBlake3` refuses a changed hash.
+-/
+
+namespace PQZcash.Hinoki.Fixtures.Recovery.RejectedWork
+
+open PQZcash.Hinoki PQZcash.Hinoki.Capture
+
+-- With the tag of the first frame changed, the model's bytes are not the stream.
+#guard
+  (capture.mapFirstTranscript fun t => { t with stream := flipDigit t.stream 1 }).replays =
+    false
+
+-- With a call left out, the model does not account for the stream.
+#guard
+  (capture.mapFirstTranscript fun t => { t with events := t.events.drop 1 }).replays =
+    false
+
+-- With another nonce in the call, the model hashes another input than the Rust did.
+#guard
+  (capture.mapFirstTranscript fun t => t.mapCircuitWork fun nonce input hash accepted =>
+    .circuitWork (nonce + 1) input hash accepted).replays = false
+
+-- With another recorded input, the model's input is not the recorded one.
+#guard
+  (capture.mapFirstTranscript fun t => t.mapCircuitWork fun nonce input hash accepted =>
+    .circuitWork nonce (flipDigit input 0) hash accepted).replays = false
+
+-- The model rejects this proof of work, so the run does not replay as an accepted one.
+#guard
+  (capture.mapFirstTranscript fun t => t.mapCircuitWork fun nonce input hash _ =>
+    .circuitWork nonce input hash true).replays = false
+
+-- With one digit of a public input changed, the circuit transcript does not start with the
+-- statement.
+#guard
+  ({ capture with
+      publicInputs := capture.publicInputs.modifyHead (flipDigit · 0) }).bindsCircuit =
+    false
+
+-- With another circuit digest in the key, the circuit transcript does not start with the statement.
+#guard
+  ({ capture with key := { capture.key with
+      circuitDigest := flipDigit capture.key.circuitDigest 0 } }).bindsCircuit = false
+
+-- With another nonce in the proof, the proof of work is not on the proof's nonce. Byte 96 of the
+-- proof is the first byte of the nonce.
+#guard
+  ({ capture with proof := flipDigit capture.proof (2 * 96 + 1) }).bindsCircuit = false
+
+/-- The capture with an empty message absorbed after the header: the 9 bytes of its frame go into
+the stream after the 754 bytes of the header, and its call before the proof of work. -/
+def addedMessage : Capture :=
+  capture.mapFirstTranscript fun t =>
+    let digits := t.stream.toList
+    { t with
+      stream := String.ofList
+        (digits.take (2 * 754) ++ List.replicate 18 '0' ++ digits.drop (2 * 754))
+      events :=
+        t.events.takeWhile (·.isAbsorb) ++ [.absorb 0] ++ t.events.dropWhile (·.isAbsorb) }
+
+-- The header is all that the circuit transcript absorbs before its proof of work. With one more
+-- message absorbed there, the transcript is not bound to the statement.
+#guard addedMessage.bindsCircuit = false
+
+-- The transcript with one more message still starts with the header, so the check before fails
+-- for the count of the absorbed messages and not for their bytes.
+#guard
+  (addedMessage.transcript? .circuitProof).map
+    (·.startsWith addedMessage.circuitHeader) = some true
+
+/-- The capture with one byte of an absorbed message changed and every length unchanged. Digit 19
+of the stream is in the first byte of the first message, after the 9 bytes of its frame. -/
+def changedMessage : Capture :=
+  capture.mapFirstTranscript fun t => { t with stream := flipDigit t.stream 19 }
+
+-- The capture with a changed message replays against its own answers: `replays` reads every hash
+-- from the capture, and the changed capture is consistent with itself.
+#guard changedMessage.replays = true
+
+-- With BLAKE3 computed, the changed message is refused: the model samples another seed than the one
+-- that the proof of work hashed.
+#guard
+  changedMessage.replaysWith blake3Tables = false
+
+-- Under another context string for the circuit transcript, the model does not replay the run: it
+-- samples another seed than the one that the proof of work hashed. So the replay depends on the
+-- string.
+#guard
+  capture.replaysWith (tablesWithContext .circuitProof "Halo2 BitZ circuit proof v2") =
+    false
+
+-- With one digit of the hash that the proof of work records changed, the hash is not BLAKE3's of
+-- the recorded input.
+#guard
+  (capture.mapFirstTranscript fun t => t.mapCircuitWork fun nonce input hash accepted =>
+    .circuitWork nonce input (flipDigit hash 0) accepted).hashesAreBlake3 = false
+
+/-- A run that its circuit's proof of work rejected did not stop in the Pallas reduction. -/
+theorem changed_stage_not_agrees :
+    ({ capture with stages := [.publicInputs, .circuitWork, .pallasReduction] }).stagesAgree =
+      false := by
+  decide +kernel
+
+/-- The stages run in the verifier's order. -/
+theorem reordered_stages_not_agree :
+    ({ capture with stages := [.circuitWork, .publicInputs] }).stagesAgree = false := by
+  decide +kernel
+
+end PQZcash.Hinoki.Fixtures.Recovery.RejectedWork
