@@ -85,10 +85,13 @@ public import PQZcash.Hinoki.ZK.RecoveryRomFullWorkPallas
 public import PQZcash.Hinoki.ZK.RecoveryRomFullWorkMini
 public import PQZcash.Hinoki.ZK.RecoveryRomFullWorkPallasMini
 public import PQZcash.Hinoki.ZK.SearchTape
+public import PQZcash.Hinoki.ZK.SearchTapeDue
 public import PQZcash.Hinoki.ZK.SearchTapeOverflow
 public import PQZcash.Hinoki.ZK.OpenWorkRounds
+public import PQZcash.Hinoki.ZK.OpenWorkRoundsDue
 public import PQZcash.Hinoki.ZK.RecoveryRomWork
 public import PQZcash.Hinoki.ZK.OpenWorkChains
+public import PQZcash.Hinoki.ZK.OpenWorkChainsDue
 public import PQZcash.Hinoki.ZK.SearchTapeComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomWorkComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomFullPallasMini
@@ -214,6 +217,7 @@ public import PQZcash.Hinoki.ZK.FiatShamirPlainForget
 public import PQZcash.Hinoki.ZK.FiatShamirPlainRoot
 public import PQZcash.Hinoki.ZK.Blake2sPlainOpen
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
+public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
@@ -4337,6 +4341,101 @@ assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_head_nil
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_valid
 assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.withFrames
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
+-- The weave machine for any rounds at which the prover sends (`SearchTapeDue.lean`,
+-- `OpenWorkRoundsDue.lean`, `OpenWorkChainsDue.lean`, `WorkChainsFirst.lean`). The statements
+-- above read the prover's message and the stop rule of the prover without searches at the gate
+-- of a `coin` step. These files have the same split of the tape, the same interactive statement
+-- and the same Fiat–Shamir bound for any rounds `due` that obey `DueLaws`: a due round is a round
+-- of a schedule that has not stopped, and every block of the game is read at a due round or
+-- after one. The stage reads the stop rule where the prover sends, and its public test rejects
+-- a stage that ended with a message sent and its block of the game not read (`pendOf`). The
+-- gates are the instance `gateAt` (`weaveRulesAt_gateAt`, `workGoodAt_gateAt`). The order of the
+-- Rust, a message before the search that precedes its block of the game, is the instance
+-- `firstAt`, with the framer `Framer.atFirst` (`frameAt_atFirst`). The two
+-- `blake2s_first_*_error_bound` statements are for that prover in any valid layout, conditional
+-- on the interactive statement of the prover without searches. They are statements about the
+-- model: that the Rust's prover is this prover is not proved, the Recovery endpoints below are
+-- not restated in this order, and the probability that a stage ends in order is bounded for the
+-- gates only.
+assert_computable PQZcash.Hinoki.ZK.pendOf
+assert_axioms PQZcash.Hinoki.ZK.DueLaws
+assert_axioms PQZcash.Hinoki.ZK.pendOf_nil
+assert_axioms PQZcash.Hinoki.ZK.pendOf_snoc
+assert_axioms PQZcash.Hinoki.ZK.pendOf_of_due
+assert_axioms PQZcash.Hinoki.ZK.coinsOf_take_lt_of_pendOf
+assert_computable PQZcash.Hinoki.ZK.weaveFromAt +choice
+assert_computable PQZcash.Hinoki.ZK.weaveAt +choice
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_coin
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_coin_nil
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_due_nil
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_stopped
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_search
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_lead
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_search_nil
+assert_axioms PQZcash.Hinoki.ZK.coinsOf_weaveFromAt
+assert_computable PQZcash.Hinoki.ZK.stageOkAt
+assert_axioms PQZcash.Hinoki.ZK.dead_of_stageOkAt
+assert_axioms PQZcash.Hinoki.ZK.search_of_stageOkAt
+assert_axioms PQZcash.Hinoki.ZK.pendOf_of_stageOkAt
+assert_axioms PQZcash.Hinoki.ZK.coinsOf_weaveAt_of_stageOk
+assert_computable PQZcash.Hinoki.ZK.stopWithAt
+assert_axioms PQZcash.Hinoki.ZK.stopWithAt_running
+assert_axioms PQZcash.Hinoki.ZK.take_haltLen_mergeAt
+assert_axioms PQZcash.Hinoki.ZK.cutTape_merge_eq_weaveAt
+assert_computable PQZcash.Hinoki.ZK.gateAt
+assert_axioms PQZcash.Hinoki.ZK.pendOf_gateAt
+assert_axioms PQZcash.Hinoki.ZK.gateAt_laws
+assert_axioms PQZcash.Hinoki.ZK.stopWithAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.stageOkAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.weaveFromAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.weaveAt_gateAt
+assert_computable PQZcash.Hinoki.ZK.WStep.isCoin
+assert_computable PQZcash.Hinoki.ZK.firstAt
+assert_axioms PQZcash.Hinoki.ZK.firstAt_nil
+assert_axioms PQZcash.Hinoki.ZK.firstAt_snoc
+assert_axioms PQZcash.Hinoki.ZK.WState.todo_step_suffix
+assert_axioms PQZcash.Hinoki.ZK.any_isCoin_of_coinDue
+assert_axioms PQZcash.Hinoki.ZK.search_step_of_coinDue
+assert_axioms PQZcash.Hinoki.ZK.WState.step_done
+assert_axioms PQZcash.Hinoki.ZK.search_of_firstAt
+assert_axioms PQZcash.Hinoki.ZK.firstAt_or_pendOf
+assert_axioms PQZcash.Hinoki.ZK.firstAt_laws
+assert_computable PQZcash.Hinoki.ZK.workMsgAt
+assert_axioms PQZcash.Hinoki.ZK.length_workMsgAt_lt
+assert_computable PQZcash.Hinoki.ZK.weaveMsgsAt
+assert_axioms PQZcash.Hinoki.ZK.msgsFrom_workMsgAt
+assert_axioms PQZcash.Hinoki.ZK.workMsgAt_gateAt
+assert_computable PQZcash.Hinoki.ZK.weaveProverAt₃ +choice
+assert_computable PQZcash.Hinoki.ZK.weaveRulesAt
+assert_computable PQZcash.Hinoki.ZK.weaveOfAt +choice
+assert_computable PQZcash.Hinoki.ZK.weaveViewAt +choice
+assert_computable PQZcash.Hinoki.ZK.weaveSimAt +choice
+assert_computable PQZcash.Hinoki.ZK.workGoodAt +choice
+assert_axioms PQZcash.Hinoki.ZK.weaveProverAt₃_view
+assert_axioms PQZcash.Hinoki.ZK.forget_weave_coreAt
+assert_axioms PQZcash.Hinoki.ZK.forget_openViewOf_weaveAt
+assert_axioms PQZcash.Hinoki.ZK.openView_weave_forget_eqAt
+assert_axioms PQZcash.Hinoki.ZK.hint_weaveAt
+assert_axioms PQZcash.Hinoki.ZK.weaveProverAt₃_gateAt
+assert_axioms PQZcash.Hinoki.ZK.weaveRulesAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.weaveOfAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.weaveViewAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.workGoodAt_gateAt
+assert_axioms PQZcash.Hinoki.ZK.workGoodAt_go
+assert_axioms PQZcash.Hinoki.ZK.blake2s_shape_weaveAt_seeded_open_run_forget_error_bound
+assert_computable PQZcash.Hinoki.ZK.groupStart
+assert_axioms PQZcash.Hinoki.ZK.groupStart_length
+assert_axioms PQZcash.Hinoki.ZK.groupStart_of_append
+assert_axioms PQZcash.Hinoki.ZK.firstAt_eq_groupStart
+assert_computable PQZcash.Hinoki.ZK.Framer.atFirst
+assert_axioms PQZcash.Hinoki.ZK.Framer.atFirst_short
+assert_axioms PQZcash.Hinoki.ZK.frameAt_atFirst
+assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.atFirst
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.atFirst
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_weaveAt
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plain_weaveAt
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_weave_seeded_open_run_forget_error_bound
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.blake2s_first_plain_weave_seeded_open_run_forget_error_bound
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_model_rom_full_work_rust_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_pallas_rom_full_work_run_successOnly_finite_security

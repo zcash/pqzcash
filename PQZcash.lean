@@ -69,10 +69,13 @@ public import PQZcash.Hinoki.ZK.RecoveryRomFullWorkPallas
 public import PQZcash.Hinoki.ZK.RecoveryRomFullWorkMini
 public import PQZcash.Hinoki.ZK.RecoveryRomFullWorkPallasMini
 public import PQZcash.Hinoki.ZK.SearchTape
+public import PQZcash.Hinoki.ZK.SearchTapeDue
 public import PQZcash.Hinoki.ZK.SearchTapeOverflow
 public import PQZcash.Hinoki.ZK.OpenWorkRounds
+public import PQZcash.Hinoki.ZK.OpenWorkRoundsDue
 public import PQZcash.Hinoki.ZK.RecoveryRomWork
 public import PQZcash.Hinoki.ZK.OpenWorkChains
+public import PQZcash.Hinoki.ZK.OpenWorkChainsDue
 public import PQZcash.Hinoki.ZK.SearchTapeComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomWorkComplete
 public import PQZcash.Hinoki.ZK.RecoveryRomFullPallasMini
@@ -222,6 +225,7 @@ public import PQZcash.Hinoki.ZK.FiatShamirPlainForget
 public import PQZcash.Hinoki.ZK.FiatShamirPlainRoot
 public import PQZcash.Hinoki.ZK.Blake2sPlainOpen
 public import PQZcash.Hinoki.ZK.WorkChainsPlain
+public import PQZcash.Hinoki.ZK.WorkChainsFirst
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
 public import PQZcash.Hinoki.ZK.Blake2sPlainBound
 public import PQZcash.Hinoki.ZK.RecoveryPlainRom
