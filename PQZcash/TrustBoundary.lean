@@ -250,6 +250,7 @@ public import PQZcash.Hinoki.ZK.RecoveryRomFirstWork
 public import PQZcash.Hinoki.ZK.RustDecoderUpper
 public import PQZcash.Hinoki.ZK.LayoutReplay
 public import PQZcash.Hinoki.TraceRefinement.Check.Layout
+public import PQZcash.Hinoki.TraceRefinement.Check.Transcript
 public import PQZcash.Hinoki.ZK.RecoveryRomUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpper
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperProfiles
@@ -4238,7 +4239,9 @@ assert_computable PQZcash.Hinoki.ZK.pivotMatrix
 assert_computable PQZcash.Hinoki.ZK.reveal +choice
 assert_computable PQZcash.Hinoki.ZK.tapeEntries
 assert_computable PQZcash.Hinoki.ZK.blake2s
-assert_computable PQZcash.Hinoki.ZK.instFintypeRangeBlake2sOracleBlake2s +choice
+-- Computability dropped: the compiled enumeration of `2 ^ 256` blocks ran at program start; no
+-- compiled definition depends on it.
+assert_axioms PQZcash.Hinoki.ZK.instFintypeRangeBlake2sOracleBlake2s
 assert_computable PQZcash.Oracle.MultiOracleComp.bind
 assert_computable PQZcash.Oracle.MultiOracleComp.instMonad
 assert_computable PQZcash.Oracle.OracleSpec.Log
@@ -9093,6 +9096,40 @@ assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameEvents
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.sameBytes
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.report +choice
 assert_computable PQZcash.Hinoki.TraceRefinement.Layout.labelDifferences +choice
+
+-- The table of the concrete BLAKE2s (`Hinoki/ZK/Blake2sTable.lean`) and the replay of the
+-- transcripts of a captured run through `ZK.Transcript` at it
+-- (`Hinoki/TraceRefinement/Check/Transcript.lean`, `hinoki-transcript`).
+-- DEFINITIONS, NOT THEOREMS: `blake2sTable` answers each query with the call that
+-- `blake2sCall` says it stands for, computed by the BLAKE2s of the specification; no statement
+-- of the development is specialised to it. The replay compares every sample, every search and
+-- the digest of the reduction of the five transcripts of the prover with a recording.
+-- TESTED, NOT PROVED: that `ZK.Transcript` at this table is the transcript of the Rust is a
+-- test on the captured runs that `hinoki-transcript` is given (both pinned keys at common
+-- `2e9acf38a`, `TraceRefinement/STATUS.md`), not a theorem. The leaves, the nodes and the salts
+-- of the table are not replayed. The replay runs in its own executable, `hinoki-transcript`,
+-- which CI does not build; it rejects a run on which a work site of `workSites` is not one
+-- replayed search (`unmatchedSites`). The instance `Fintype (blake2s.range i)` of
+-- `Hinoki/ZK/Blake2s.lean` is now `noncomputable`, because its compiled form enumerated
+-- `2 ^ 256` blocks when a program started; no statement and no value of a definition changed.
+assert_computable PQZcash.Hinoki.ZK.Blake2sTable.blockOf
+assert_computable PQZcash.Hinoki.ZK.Blake2sTable.outputBlock
+assert_computable PQZcash.Hinoki.ZK.Blake2sTable.callAnswer
+assert_computable PQZcash.Hinoki.ZK.blake2sTable
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.chainContexts
+assert_axioms PQZcash.Hinoki.TraceRefinement.TranscriptCheck.Mismatch
+assert_axioms PQZcash.Hinoki.TraceRefinement.TranscriptCheck.Result
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.Result.miss
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.Result.add
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.Result.compare
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.workSites +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.unmatchedSites
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.sampledBefore
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.replayChain
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.digestAt
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.absorbedAt
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.hexPrefix +choice
+assert_computable PQZcash.Hinoki.TraceRefinement.TranscriptCheck.Result.text +choice
 
 /-! ## Spare blocks: the key switch authorization in the order of the Rust with blocks of the
 game that no coin reads, and the context sample of the ring switch

@@ -73,3 +73,10 @@ globs = ["PQZcash.CensusCheck"]
 [[lean_exe]]
 name = "hinoki-check"
 root = "HinokiCheck"
+
+# The replay of a capture through the transcript of the zero-knowledge development
+# (`hinoki-transcript`). Built on demand with `lake build hinoki-transcript`, not by CI: it imports
+# the zero-knowledge development, which `hinoki-check` does not.
+[[lean_exe]]
+name = "hinoki-transcript"
+root = "HinokiTranscript"

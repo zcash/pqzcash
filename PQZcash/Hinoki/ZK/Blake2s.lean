@@ -188,9 +188,10 @@ instance : ∀ i, DecidableEq (blake2s.range i)
   | .transcript | .rowSalts => inferInstanceAs (DecidableEq Block)
   | .merkleLeaf | .merkleNode => inferInstanceAs (DecidableEq Digest)
 
-instance : ∀ i, Fintype (blake2s.range i)
-  | .transcript | .rowSalts => inferInstanceAs (Fintype Block)
-  | .merkleLeaf | .merkleNode => inferInstanceAs (Fintype Digest)
+-- Noncomputable: compiled, it enumerated all `2 ^ 256` blocks when a program started.
+noncomputable instance : ∀ i, Fintype (blake2s.range i)
+  | .transcript | .rowSalts => (inferInstance : Fintype Block)
+  | .merkleLeaf | .merkleNode => (inferInstance : Fintype Digest)
 
 instance : ∀ i, Nonempty (blake2s.range i)
   | .transcript | .rowSalts => inferInstanceAs (Nonempty Block)
