@@ -413,14 +413,21 @@ def simCoins (cs : Fin (E.nh + E.np + G.groups) → C) :
       groupsOf G (E.nh + E.np) (List.ofFn cs)))
 
 /-- Message `j` of the simulated transcript in rounds, from the parts of a passing view: the
-pins at round `E.nh`, the chunk of the step list that the log shows (`evChunk`), and the slice
-of the later rows that message `j - (E.nh + E.np)` of the opening sends. -/
+pins at round `E.nh`, the chunk of the step list that the log shows (`evChunk`) under
+`Decoder.sendMap` at the tape of the log, and the slice of the later rows that message
+`j - (E.nh + E.np)` of the opening sends. With `Decoder.sendMap`, at a profile with the layers
+of the product trees checked at one point the two evaluations at the point are sent as the
+prover of `Decoder.rounds` sends them, the record times the weight of the last node; at a
+profile without the flag the chunk is `evChunk` (`simMsg_of_not_pointTrees`). -/
 def simMsg (hd : Hd) (h : Fin G.pins → F128)
     (pub : Pub (sorts Fp Fq2) (kind p) Stmt Hd (Fin G.pins → F128)) (oc : Fin G.groups → C)
     (rest : Fin G.laterCount → F128) (j : ℕ) :
     RoundMsg (Fin G.pins → F128) (Chunk (sorts Fp Fq2)) F128 :=
   { pins := if j = E.nh then some h else none
-    pre := if E.nh ≤ j then evChunk (kind p) E.cnt pub.events (min (j - E.nh) E.np) else default
+    pre := if E.nh ≤ j then
+        E.sendMap (min (j - E.nh) E.np) (recTape E.dflt (schedule p) pub.events)
+          (evChunk (kind p) E.cnt pub.events (min (j - E.nh) E.np))
+      else default
     rows := if E.nh + E.np ≤ j then
         ((List.ofFn rest).drop ((List.range (j - (E.nh + E.np))).flatMap
           (stage (E.frame.coins hd oc)
@@ -428,6 +435,24 @@ def simMsg (hd : Hd) (h : Fin G.pins → F128)
           (stage (E.frame.coins hd oc) (D.extend ((replay (Why := Why) P header).query pub))
             (j - (E.nh + E.np))).length
       else [] }
+
+/-- **Without the flag the simulated message is the chunk of the log**, the body of `simMsg`
+before `Decoder.sendMap`. -/
+theorem simMsg_of_not_pointTrees (hp : p.pointTrees = false) (hd : Hd) (h : Fin G.pins → F128)
+    (pub : Pub (sorts Fp Fq2) (kind p) Stmt Hd (Fin G.pins → F128)) (oc : Fin G.groups → C)
+    (rest : Fin G.laterCount → F128) (j : ℕ) :
+    simMsg E Why D hd h pub oc rest j =
+      { pins := if j = E.nh then some h else none
+        pre := if E.nh ≤ j then evChunk (kind p) E.cnt pub.events (min (j - E.nh) E.np)
+          else default
+        rows := if E.nh + E.np ≤ j then
+            ((List.ofFn rest).drop ((List.range (j - (E.nh + E.np))).flatMap
+              (stage (E.frame.coins hd oc)
+                (D.extend ((replay (Why := Why) P header).query pub)))).length).take
+              (stage (E.frame.coins hd oc) (D.extend ((replay (Why := Why) P header).query pub))
+                (j - (E.nh + E.np))).length
+          else [] } := by
+  simp only [simMsg, E.sendMap_of_not_pointTrees hp]
 
 /-- The view in rounds of a passing simulated attempt, from its staged view and the blocks:
 round `j` holds `simMsg` and block `j`, and the final response is the staged view. -/

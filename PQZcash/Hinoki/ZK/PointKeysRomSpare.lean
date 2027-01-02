@@ -30,8 +30,9 @@ with spare blocks (`KeyRomFirstUpperSpare.lean`), whose first opening absorbs an
 ## What is not claimed
 
 Everything that `PointKeysRom.lean` and `KeySwitchContext.lean` do not claim. In particular: the
-model publishes and hashes the two evaluations divided by the weight of the last node, not the
-pair of the Rust; that the Rust has the sites `keySwitchKeyPointContextSites` in this order is
+games publish and hash the two evaluations at the point as the weight of the last node times
+their record (`Decoder.sendMap`), which is the pair of the Rust by reading and by no theorem
+about bytes; that the Rust has the sites `keySwitchKeyPointContextSites` in this order is
 compared on no capture: the instances `first-upper-point` and `first-upper-point-rows` of
 `scripts/hinoki_layout_shape.lean` compare the profile with the flag with captures of
 `2e9acf38a`, but without the context sample; the entries `enc` are a parameter. Nothing on
@@ -175,9 +176,10 @@ A reader may conclude only success-only zero knowledge of the designed prover of
 with the check of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact proof.
 
 Not claimed: what `keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security` and
-`keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security` do not claim; in particular the
-published and hashed evaluations are the pair of the Rust divided by the weight of the last
-node, and which block of the Rust is a spare block is a parameter. -/
+`keySwitchKey_firstUpperSpare_profile_rom_chk_finite_security` do not claim; in particular
+which block of the Rust is a spare block is a parameter. The games publish and hash the two
+evaluations at the point as the weight of the last node times their record
+(`Decoder.sendMap`): the pair `(u, v)` of the Rust, by reading. -/
 theorem keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -255,6 +257,9 @@ switch: within `1 / 2 ^ 152`.** It is
 `keySwitchKeyPointContextSites`, as `keySwitchKey_firstUpperContext_profile_rom_chk_finite_security`
 is at the profile without the flag. The blocks of streams are `548`
 (`keySwitchPointContext_roundBlocks`), so `hn` asks `R₀.nh + 548 ≤ 2 ^ 16`.
+
+The games publish and hash the two evaluations at the point as the weight of the last node
+times their record (`Decoder.sendMap`): the pair `(u, v)` of the Rust, by reading.
 
 Not claimed: what that statement and
 `keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security` do not claim; that the
@@ -334,9 +339,11 @@ and the first opening of #1511. The differences that are left, by reading both s
 by a theorem: prime sampling, the digest of the reduction transcript handed to the ring switch,
 Fp64 sampling, and the absorbs that are not messages (the headers, the framers and the
 serialisations are parameters); the search caps are of the model alone (the key switch
-authorization has no compact exchanges in the Rust, so no search of the Rust stops); the
-published and hashed evaluations of the product trees are the pair of the Rust divided by the
-weight of the last node.
+authorization has no compact exchanges in the Rust, so no search of the Rust stops). The two
+evaluations of the product trees at the point are no longer among them: the games publish and
+hash the weight of the last node times their record (`Decoder.sendMap`, `RecoveryRom.lean`;
+`Decoder.shown_evals`), the pair `(u, v)` that the Rust sends, where they published and hashed
+the record.
 
 Not claimed: what `keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security` does
 not claim. It is success-only zero knowledge at a `PublicCheck`: no release or publication

@@ -315,11 +315,13 @@ blocks of streams are `549` where that statement has `548`, so `hn` asks
 
 **The digest handed to the ring switch is not a difference of the queries at this statement**:
 the games ask it where the Rust does. The differences from the key switch authorization of
-the Rust at `2e9acf38a` that are left, by reading both sources and not by a theorem, are five:
+the Rust at `2e9acf38a` that are left, by reading both sources and not by a theorem, are four:
 Fp64 sampling; prime sampling; the absorbs that are not messages (the headers, the framers and
-the serialisations are parameters); the record of the two evaluations of the product trees
-(the model publishes and hashes the pair of the Rust divided by the weight of the last node);
-and the search caps, which are of the model alone. After the digest round the reduction chain
+the serialisations are parameters); and the search caps, which are of the model alone. The
+two evaluations of the product trees at the point are no longer among them: the games publish
+and hash the weight of the last node times their record (`Decoder.sendMap`,
+`RecoveryRom.lean`; `Decoder.shown_evals`), the pair `(u, v)` that the Rust sends, where they
+published and hashed the record. After the digest round the reduction chain
 of the model holds one `.sampled` entry that the transcript of the Rust lacks (the module
 docstring), which no later query reads (`keySwitchKeyPointDigest_last`).
 

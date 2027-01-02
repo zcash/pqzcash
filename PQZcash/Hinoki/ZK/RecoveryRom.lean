@@ -6,6 +6,7 @@ public import PQZcash.Hinoki.ZK.FiatShamirTreesBridge
 public import PQZcash.Hinoki.ZK.RecoverySource
 public import PQZcash.Hinoki.ZK.GoodCheckCompact
 public import PQZcash.Hinoki.ZK.PrefixRoundsS
+public import PQZcash.Hinoki.ZK.RoundsMap
 public import PQZcash.Hinoki.ZK.PlacementSColumns
 public import PQZcash.Hinoki.ZK.Blake2sTreesBridge
 
@@ -25,8 +26,13 @@ Recovery protocol as designed.
   challenges, a coin of code `c` from `cnt c` challenges, and the coins of group `i` of the opening
   from challenge `i` after the prefix (`rd`). The laws of the verifier's coins are defined as those
   of the decoded challenges (`Decoder.laws`), so the decoding has no cost.
-* The game in rounds (`romLayout`) is `Schedule.prefixRounds` followed by the opening of the
-  placement S (`CompactS.roundsProver`). It stops, in public, when the pin solve fails, when a
+* The game in rounds (`romLayout`) is `Decoder.rounds` followed by the opening of the
+  placement S (`CompactS.roundsProver`). `Decoder.rounds` is `Schedule.prefixRounds` with one
+  message sent in another form at a profile with the layers of the product trees checked at
+  one point: the two evaluations at the point are sent as the weight of the last node times
+  their record, the pair that the Rust sends (`Decoder.sendMap`; `PointEvalsRounds.lean` says
+  which values these are). At a profile without the flag it sends the messages of
+  `prefixRounds`. It stops, in public, when the pin solve fails, when a
   challenge of the opening is rejected by `zeroBad`, or when a rule of the step list stops the run
   (`Chunk.halted`). The check at the end is `Decoder.good`: the pruned public check
   `Prune.goodCheckPruned` and the reject `zeroBad` of a zero fold challenge or batching scalar
@@ -229,14 +235,129 @@ theorem Decoder.goodChk_pruned :
 variable (M : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd (Fin G.pins → F128)
   (Data p P.witnessWords))
 
-/-- The step list in rounds, for the laws of the decoded challenges. Its errors are zero. -/
+omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
+/-- The point of the product trees on a verifier's tape: the coin of the step `gkrPoint`. -/
+def Decoder.pointAt (tv : VerifierTape (sorts Fp Fq2) (kind p) (schedule p)) : F128 :=
+  (tapeAt (kind := kind p) Label.gkrPoint (E.dflt .gkrPoint) (schedule p) tv : Fin 1 → F128) 0
+
+omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
+/-- The round before whose challenge the two evaluations at the point are sent: the number of
+challenges up to the last of the step `gkrPoint`. -/
+def Decoder.evalsRound : ℕ := roundsTo (kind p) E.cnt Label.gkrPoint (schedule p)
+
+/-- The first two values of a chunk times `c`, when they are elements of `F128`; any other
+chunk is unchanged. The flag of the chunk is kept. -/
+def scaleTwo (c : F128) (m : Chunk (sorts Fp Fq2)) : Chunk (sorts Fp Fq2) :=
+  match m.vals with
+  | .el .f128 a :: .el .f128 b :: r => ⟨.el .f128 (c * a) :: .el .f128 (c * b) :: r, m.halted⟩
+  | _ => m
+
+omit [Fintype Fp] [Fintype Fq2] in
+/-- `scaleTwo` keeps the flag. -/
+theorem scaleTwo_halted (c : F128) (m : Chunk (sorts Fp Fq2)) :
+    (scaleTwo c m).halted = m.halted := by
+  unfold scaleTwo
+  split <;> rfl
+
+omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
+/-- **The message of a round, with the two evaluations at the point as the Rust sends them.**
+At a profile with the layers of the product trees checked at one point (`Profile.pointTrees`),
+in the round `Decoder.evalsRound`, the first two values of the chunk are multiplied by the
+weight of the last node at the point `Decoder.pointAt` of the tape. Every other message, and
+every message at a profile without the flag (`Decoder.sendMap_of_not_pointTrees`), is
+unchanged.
+
+The record of the step `gkrEvals` is the pair of evaluations divided by that weight
+(`Interpolated.normal` plus the pad, `ClaimChain.StepOk`), and the verifier of the model
+multiplies by the weight (`Replay.evalsStep`). The Rust sends the pair of evaluations
+(`pcs/gkr/transcript_masks.rs`, `finish`), which is the weight times the record
+(`Interpolated.weight_mul_normal_add`). That the two values of that round are the record of
+`gkrEvals`, and the point that of the log, is `Decoder.shown_evals` (`PointEvalsRounds.lean`),
+for a decoder that reads the point from at least one challenge. The map is a public function
+of the round and of the verifier's coins, applied to the messages of the prover and to those
+of the simulator alike, so no statement asks that the weight is not zero. -/
+def Decoder.sendMap (i : ℕ) (tv : VerifierTape (sorts Fp Fq2) (kind p) (schedule p))
+    (m : Chunk (sorts Fp Fq2)) : Chunk (sorts Fp Fq2) :=
+  if p.pointTrees = true ∧ i = E.evalsRound then
+    scaleTwo (Interpolated.weight (Interpolated.low p.treeNodes) (E.pointAt tv)
+      (Fin.last (p.rowsLog + 1))) m
+  else m
+
+omit [Fintype Fp] [Fintype Fq2] [Fintype C] [Inhabited C] in
+/-- **Without the flag every message is unchanged**: `Decoder.sendMap` is the identity at a
+profile whose layers are not checked at one point. -/
+theorem Decoder.sendMap_of_not_pointTrees (hp : p.pointTrees = false) (i : ℕ)
+    (tv : VerifierTape (sorts Fp Fq2) (kind p) (schedule p)) (m : Chunk (sorts Fp Fq2)) :
+    E.sendMap i tv m = m := by
+  simp only [Decoder.sendMap, hp, Bool.false_eq_true, false_and, ↓reduceIte]
+
+omit [Fintype Fp] [Fintype Fq2] [Fintype C] in
+/-- `Decoder.sendMap` reads of the tape only what the challenges before the round decide. -/
+theorem Decoder.sendMap_local (cs : Fin E.np → C) (i : ℕ) (hi : i ≤ E.np)
+    (m : Chunk (sorts Fp Fq2)) :
+    E.sendMap i (decTape E.cnt E.dec (schedule p)
+        (List.ofFn fun j : Fin E.np => ((List.ofFn cs).take i).getD j default)) m =
+      E.sendMap i (decTape E.cnt E.dec (schedule p) (List.ofFn cs)) m := by
+  unfold Decoder.sendMap
+  split
+  next h =>
+    have hp : E.pointAt (decTape E.cnt E.dec (schedule p)
+        (List.ofFn fun j : Fin E.np => ((List.ofFn cs).take i).getD j default)) =
+        E.pointAt (decTape E.cnt E.dec (schedule p) (List.ofFn cs)) := by
+      unfold Decoder.pointAt
+      refine congrFun (tapeAt_decTape_congr Label.gkrPoint (E.dflt .gkrPoint) (schedule p)
+        fun j hj => ?_) 0
+      have hj' : j < i := by rw [h.2]; exact hj
+      rw [PQZcash.Hinoki.ZK.getD_ofFn _ default (lt_of_lt_of_le hj' hi),
+        getD_take_of_lt _ _ hj']
+    rw [hp]
+  next => rfl
+
+/-- The step list in rounds, for the laws of the decoded challenges. Its errors are zero.
+The messages are those of `Schedule.prefixRounds` under `Decoder.sendMap`: at a profile with
+the layers of the product trees checked at one point, the two evaluations at the point are
+sent as the Rust sends them, the record of `gkrEvals` times the weight of the last node. At a
+profile without the flag the messages are those of `prefixRounds`
+(`Decoder.rounds_msg_of_not_pointTrees`, `Decoder.rounds_shown_of_not_pointTrees`); the coins
+and their decoding are those of `prefixRounds` at every profile, by definition. -/
 noncomputable def Decoder.rounds :
     PrefixRounds (game M (replay (Why := Why) P header) (schedule p))
       (tapes E.laws (schedule p)) E.nh E.np C (Chunk (sorts Fp Fq2)) 0
       (tapeErr (kind p) (fun _ => 0) (schedule p)) :=
-  prefixRounds M (replay (Why := Why) P header) E.laws (schedule p) E.cnt E.dec E.dflt E.decH
+  (prefixRounds M (replay (Why := Why) P header) E.laws (schedule p) E.cnt E.dec E.dflt E.decH
     (blockLaws_header_close E.cnt E.dec E.decH) E.recH E.recH_header (fun _ => 0)
-    (blockLaws_coin_close E.cnt E.dec E.decH)
+    (blockLaws_coin_close E.cnt E.dec E.decH)).mapMsg E.sendMap E.sendMap_local
+
+/-- **Without the flag the messages of the prover in rounds are those of `prefixRounds`**,
+the body of `Decoder.rounds` before `Decoder.sendMap`. -/
+theorem Decoder.rounds_msg_of_not_pointTrees (hp : p.pointTrees = false) :
+    (E.rounds (Why := Why) M).msg =
+      (prefixRounds M (replay (Why := Why) P header) E.laws (schedule p) E.cnt E.dec E.dflt
+        E.decH (blockLaws_header_close E.cnt E.dec E.decH) E.recH E.recH_header (fun _ => 0)
+        (blockLaws_coin_close E.cnt E.dec E.decH)).msg := by
+  funext x w hd h s cs
+  exact E.sendMap_of_not_pointTrees hp _ _ _
+
+/-- **Without the flag the messages that the final public state shows are those of
+`prefixRounds`.** -/
+theorem Decoder.rounds_shown_of_not_pointTrees (hp : p.pointTrees = false) :
+    (E.rounds (Why := Why) M).shown =
+      (prefixRounds M (replay (Why := Why) P header) E.laws (schedule p) E.cnt E.dec E.dflt
+        E.decH (blockLaws_header_close E.cnt E.dec E.decH) E.recH E.recH_header (fun _ => 0)
+        (blockLaws_coin_close E.cnt E.dec E.decH)).shown := by
+  funext x hd h pub i
+  exact E.sendMap_of_not_pointTrees hp _ _ _
+
+/-- The messages that `Decoder.rounds` shows of a completed prefix are not flagged. -/
+theorem Decoder.rounds_shown_halted (x : Stmt) (hd : Hd) (h : Fin G.pins → F128)
+    (pub : Pub (sorts Fp Fq2) (kind p) Stmt Hd (Fin G.pins → F128)) (i : ℕ) :
+    ((E.rounds (Why := Why) M).shown x hd h pub i).halted = false := by
+  change (E.sendMap i _ (evChunk (kind p) E.cnt pub.events i)).halted = false
+  unfold Decoder.sendMap
+  split
+  · rw [scaleTwo_halted]
+    exact evChunk_halted E.cnt pub.events i
+  · exact evChunk_halted E.cnt pub.events i
 
 variable (piv : Fin G.pins → S.PadIdx) (Satisfies : Stmt → Wit → Prop)
 
@@ -260,9 +381,7 @@ noncomputable def romLayoutChk :
     (fun hd h pub oc l hl hs => goodWith_eq_false_of_stopOn _ _ hd h pub oc l hl hs)).withHalt
     (fun _ => flagHalt Chunk.halted)
     (fun x w ω cs hg i _ => placementS_flagHalt (E.rounds M) Chunk.halted rfl
-      (fun x hd h pub i => prefixRounds_shown_halted M (replay (Why := Why) P header) E.laws
-        (schedule p) E.cnt E.dec E.dflt E.decH (blockLaws_header_close E.cnt E.dec E.decH)
-        E.recH E.recH_header (fun _ => 0) (blockLaws_coin_close E.cnt E.dec E.decH) x hd h pub i)
+      (fun x hd h pub i => Decoder.rounds_shown_halted (Why := Why) E M x hd h pub i)
       (groupFrame_inRounds E.pinDir E.pinMid E.rd) x w ω cs hg i)
 
 /-- The layout of the Recovery proof in rounds: `placementSLayout` for `Decoder.rounds`, with
@@ -313,9 +432,7 @@ theorem romLayout_halt_eq_false_chk (x : Stmt) (w : Wit)
     (fun hd h pub oc l hl hs => goodWith_eq_false_of_stopOn _ _ hd h pub oc l hl hs) x w ω cs hg
     i hi
   have h₂ := placementS_flagHalt (E.rounds (Why := Why) M) Chunk.halted rfl
-    (fun x hd h pub i => prefixRounds_shown_halted M (replay (Why := Why) P header) E.laws
-      (schedule p) E.cnt E.dec E.dflt E.decH (blockLaws_header_close E.cnt E.dec E.decH)
-      E.recH E.recH_header (fun _ => 0) (blockLaws_coin_close E.cnt E.dec E.decH) x hd h pub i)
+    (fun x hd h pub i => Decoder.rounds_shown_halted (Why := Why) E M x hd h pub i)
     (groupFrame_inRounds E.pinDir E.pinMid E.rd) x w ω cs hg i
   change (roundsHalt _ _ _ _ _ _ _ _ _ || flagHalt _ _) = false
   rw [Bool.or_eq_false_iff]

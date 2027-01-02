@@ -575,10 +575,22 @@ theorem Decoder.SameRead.msg_eq_chk {cs cs' : List C} (h : E.SameRead Kc cs cs')
     x w ω h.length h.header (fun hd hp s => ?_) h.tape h.frame
   have hlen : ((cs.drop E.nh).take E.np).length = ((cs'.drop E.nh).take E.np).length := by
     rw [List.length_take, List.length_take, List.length_drop, List.length_drop, h.length]
-  change chunk M (replay (Why := Why) P header) E.cnt E.dec (schedule p) _ _ s _ _ =
-    chunk M (replay (Why := Why) P header) E.cnt E.dec (schedule p) _ _ s _ _
+  have htape : decTape (kind := kind p) E.cnt E.dec (schedule p)
+      (List.ofFn fun j : Fin E.np => ((cs.drop E.nh).take E.np).getD j default) =
+      decTape E.cnt E.dec (schedule p)
+        (List.ofFn fun j : Fin E.np => ((cs'.drop E.nh).take E.np).getD j default) := by
+    have hfun : ∀ l : List C,
+        (fun j : Fin E.np => ((l.drop E.nh).take E.np).getD j default) =
+          fun i : Fin E.np => l.getD (E.nh + i) default := fun l => funext fun j => by
+      rw [getD_take_of_lt _ _ j.isLt, getD_drop]
+    rw [hfun cs, hfun cs']
+    exact h.tape
+  change E.sendMap _ (decTape E.cnt E.dec (schedule p) (List.ofFn _))
+      (chunk M (replay (Why := Why) P header) E.cnt E.dec (schedule p) _ _ s _ _) =
+    E.sendMap _ (decTape E.cnt E.dec (schedule p) (List.ofFn _))
+      (chunk M (replay (Why := Why) P header) E.cnt E.dec (schedule p) _ _ s _ _)
   rw [hlen]
-  exact chunk_congr_of_decCoin _ _ _ _ _ h.pre
+  exact congrArg₂ _ htape (chunk_congr_of_decCoin _ _ _ _ _ h.pre)
 
 /-- **A message of the prover of the layout in rounds is read from the decoded coins.** -/
 theorem Decoder.SameRead.msg_eq {cs cs' : List C} (h : E.SameRead Kc cs cs') (x : Stmt)

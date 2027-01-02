@@ -35,7 +35,8 @@ its values, and it need not be injective.
 
 ## What is not here
 
-Any use of the map.
+Any use of the map. `RecoveryRom.lean` applies it to the two evaluations at the point of the
+product trees.
 -/
 
 namespace PQZcash.Hinoki.ZK

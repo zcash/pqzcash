@@ -109,7 +109,9 @@ variable [chk : PublicCheck keySwitchS] in
 for `k` independent attempts.** It is `Release.retries` at
 `keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`, one attempt of the model
 within `1 / 2 ^ 152`; same hypotheses. Each attempt has its own oracle and its own observer (see
-the module docstring); what that statement does not claim, this one does not either. -/
+the module docstring); what that statement does not claim, this one does not either. As in that
+statement, each attempt publishes and hashes the two evaluations at the point as the weight of
+the last node times their record (`Decoder.sendMap`): the pair of the Rust, by reading. -/
 theorem keySwitchKey_atPoint_rustRowsContext_retries_finite_security
     {A V P : Type} {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short)
     (hf₃ : f₃.Short) (D : DualBasis 128 coord basis dual rho)

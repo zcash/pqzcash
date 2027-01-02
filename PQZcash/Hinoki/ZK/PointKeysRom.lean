@@ -55,15 +55,19 @@ not in the pull request.
 * Everything that `KeyRomFirstUpper.lean` lists. The prover is the designed one; the framers,
   the serializers and the headers are parameters; the facts on the compiled circuit are
   assumed.
-* **The published and hashed evaluations are not the pair of the Rust.** The record of the two
-  evaluations is the pair `(u, v)` divided by the weight `l_M(ρ)` of the last node at the
-  point `ρ`, and the model publishes and hashes that record: the published messages are `ser`
-  of the round messages (`blake2sStageView`), and `ser` does not see `ρ`. The Rust sends and
-  absorbs `(u, v)`. A framer decides only what the transcript absorbs, so a framer could make
-  the hashed bytes those of the Rust, but not the published ones. The map from the published
-  proof to the bytes of the Rust needs `ρ`, an output of the hash that `Blake2sPlainProof₃`
-  does not hold. No lemma states that map, and no account counts the queries that
-  recomputing `ρ` would cost.
+* **That the published and hashed evaluations are the pair of the Rust, as a theorem about
+  bytes.** The record of the two evaluations is the pair `(u, v)` divided by the weight
+  `l_M(ρ)` of the last node at the point `ρ`, and the Rust sends and absorbs `(u, v)`. The
+  rounds of the step list send the weight times the record (`Decoder.sendMap`,
+  `RecoveryRom.lean`): the round after the point is sent with its two values multiplied by the
+  weight at the point of the verifier's coins, in the real and in the simulated game alike.
+  The published messages are `ser` of those round messages (`blake2sStageView`) and the
+  transcript hashes what the framers read of them, so both hold the weight times the record
+  (`Decoder.shown_evals`, `PointEvalsRounds.lean`, for a decoder that reads the point from at
+  least one challenge, as `upperCnt` does). That this is the pair of the Rust is by reading
+  `finish` of `pcs/gkr/transcript_masks.rs` against `Interpolated.weight_mul_normal_add`; `ser`
+  and the framers are parameters, and no capture with the flag has these values compared.
+  Before this change the model published and hashed the record itself.
 * That the sites are the order of the Rust with the flag, as a theorem: `LayoutReplay.lean`
   has no capture with the change.
 * Completeness, the release and the publication statements: none is stated with the flag.
@@ -220,11 +224,11 @@ A reader may conclude only success-only zero knowledge of the designed prover, w
 of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact proof.
 
 Not claimed: what `keySwitchKey_firstUpper_profile_rom_chk_finite_security` does not claim;
-that the proof is the bytes of the Rust: the model publishes and hashes the two evaluations
-divided by the weight of the last node, and the map to the pair of the Rust, which needs the
-point, is not stated (module docstring); that the sites are the order of the Rust with the
-change; completeness, the release and the publication statements, none of which is stated
-with the flag. -/
+that the proof is the bytes of the Rust. The games publish and hash the two evaluations at
+the point as the weight of the last node times their record (`Decoder.sendMap`), which is the
+pair `(u, v)` that the Rust sends, by reading and by no theorem about bytes (module
+docstring); that the sites are the order of the Rust with the change; completeness, the
+release and the publication statements, none of which is stated with the flag. -/
 theorem keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

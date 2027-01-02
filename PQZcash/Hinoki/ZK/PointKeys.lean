@@ -49,7 +49,10 @@ profiles.
   point `ρ` (`GkrProducts.evals`, `Interpolated.announce_eq_smul_normal`), and the published
   view holds that record; the Rust sends `(u, v)`. The map between them needs `ρ`, and is
   invertible past the point (`Interpolated.weight_last_ne_zero_of_pointRule`), but no
-  statement applies it to the published view.
+  statement applies it to the published view. The statements in the random-oracle model
+  (`PointKeysRom.lean`) differ: they go through `Decoder.rounds` (`RecoveryRom.lean`), whose
+  rounds send the weight times the record. The capstones of this file do not go through it
+  and still publish the record.
 * `TableFacts` without hypotheses. `pallas_tableFacts_of_data` proves it for every profile from
   `KeyNumbers` and facts on the circuit. `keySwitchKey_atPoint_keyNumbers` and
   `saplingRecovery_atPoint_keyNumbers` give `KeyNumbers` at the pad addresses of today's keys;
@@ -220,7 +223,7 @@ assumed: `TableFacts` does not mention them, and `TableFacts.stepFacts` proves t
 It does not cover the hash layer, the probability that an attempt fails, a view that contains
 a failed attempt, that the list is the order of the Rust, or that the published record of the
 two evaluations is the pair of the Rust: it is that pair divided by the weight of the last
-node at the point (module docstring). -/
+node at the point (module docstring; the statements of `PointKeysRom.lean` send the pair). -/
 theorem keySwitch_atPoint_successOnly_checked_hvzk_capstone {slackBits : ℕ}
     {P : Compiled (Profile.keySwitchKey slackBits).atPoint Fp Fq2 Stmt Hd
       (Fin Geometry.keySwitch.pins → F128)}

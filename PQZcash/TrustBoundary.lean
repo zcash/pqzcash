@@ -73,6 +73,7 @@ public import PQZcash.Hinoki.ZK.Prefix
 public import PQZcash.Hinoki.ZK.ROM
 public import PQZcash.Hinoki.ZK.RecoverySource
 public import PQZcash.Hinoki.ZK.RecoveryRetry
+public import PQZcash.Hinoki.ZK.PointEvalsRounds
 public import PQZcash.Hinoki.ZK.RecoveryRom
 public import PQZcash.Hinoki.ZK.RoundsMap
 public import PQZcash.Hinoki.ZK.RecoveryRomMini
@@ -2706,12 +2707,12 @@ assert_computable PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.source +choice
 -- in a scratch copy of the pull request at `3d36b750e` on one honest proof, compared by a
 -- script (`notes/what-if.md`); `547` is evaluated. ASSUMED: what
 -- `keySwitchKey_firstUpper_profile_rom_chk_finite_security` assumes, with `hn` at `547`.
--- NOT SHOWN: that the proof is the bytes of the Rust. The model PUBLISHES AND HASHES the two
--- evaluations divided by the weight `l_M(ρ)` of the last node: the published messages are
--- `ser` of the round messages, which does not see `ρ`. A framer decides only what the
--- transcript absorbs, so it could change the hashed bytes, not the published ones. The map
--- from the published proof to the bytes of the Rust needs `ρ`, which the proof does not hold;
--- no lemma states it and no account counts the queries that recomputing `ρ` costs. Also not
+-- NOT SHOWN: that the proof is the bytes of the Rust. The games PUBLISH AND HASH the two
+-- evaluations at the point as the weight `l_M(ρ)` of the last node times their record
+-- (`Decoder.sendMap`, the block "THE TWO EVALUATIONS AT THE POINT AS THE RUST SENDS THEM"
+-- below), where they published and hashed the record, the pair divided by the weight. That
+-- the weight times the record is the pair of the Rust is by reading, not a theorem about
+-- bytes: `ser` and the framers are parameters. Also not
 -- shown: that the sites are the order of the Rust with the change, as a theorem;
 -- completeness, the release and the publication statements with the flag; any other key.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_nRounds
@@ -2766,9 +2767,11 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_re
 -- Rust is `hdr` at that block (`hdr` is a parameter); that the spare block after round `354`
 -- is the block of the new site, which is by the order of the two lists
 -- (`keySwitchKeyPointDigest_before` counts); anything on the other differences (prime
--- sampling, Fp64 sampling, the absorbs that are not messages, the evaluations of the product
--- trees, the search caps). The recorder writes no event for a digest, so no capture shows
--- the round (the layout replay at `first-upper-point-rows-digest`, `notes/layout-replay.md`).
+-- sampling, Fp64 sampling, the absorbs that are not messages, the search caps; the two
+-- evaluations of the product trees are sent as the Rust sends them, the block "THE TWO
+-- EVALUATIONS AT THE POINT AS THE RUST SENDS THEM" below). The recorder writes no event for a
+-- digest, so no capture shows the round (the layout replay at
+-- `first-upper-point-rows-digest`, `notes/layout-replay.md`).
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_chainOf_ne_reduction
 assert_axioms PQZcash.Hinoki.ZK.Recovery.digAt_append_digest
 assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointDigestSites
@@ -3724,6 +3727,82 @@ assert_axioms PQZcash.Hinoki.ZK.Schedule.recPart_eq_nil
 assert_axioms PQZcash.Hinoki.ZK.Schedule.recPart_coins
 assert_axioms PQZcash.Hinoki.ZK.Schedule.le_roundsTo
 assert_axioms PQZcash.Hinoki.ZK.Schedule.evChunk_roundsTo
+-- THE TWO EVALUATIONS AT THE POINT AS THE RUST SENDS THEM (`ZK/RecoveryRom.lean`,
+-- `ZK/SimRun.lean`): at a profile with the layers of the product trees checked at one point
+-- (`Profile.pointTrees`), the record of the step `gkrEvals` is the pair of evaluations divided
+-- by the weight `l_M(ρ)` of the last node at the point; the Rust sends the pair
+-- (`pcs/gkr/transcript_masks.rs`, `finish`, at common `2e9acf38a`). The rounds of the step
+-- list now send the record times the weight.
+-- PINNED DEFINITIONS WHOSE BODY CHANGED FOR IT, AND HOW:
+-- * `Recovery.Decoder.rounds` is `(prefixRounds …).mapMsg E.sendMap E.sendMap_local`, where
+--   it was `prefixRounds …`. `Decoder.sendMap i tv m` is `m`, except with the flag at the
+--   round `Decoder.evalsRound` (the challenges up to the last of the step `gkrPoint`), where
+--   it is `scaleTwo c m`: the first two values of the chunk times `c`, the weight of the last
+--   node at `Decoder.pointAt tv`, the coin of `gkrPoint` on the tape. The coins of the
+--   rounds and their decoding are unchanged.
+-- * `Recovery.simMsg`, the message of the simulated transcript, applies `Decoder.sendMap` at
+--   the tape of the log (`recTape`) to the chunk that it showed.
+-- UNCHANGED: every statement text and name; `Schedule.prefixRounds`, the kinds, the step
+-- list, the replay and its verifier, the records of a log, the simulator of the step list,
+-- `romLayoutChk`, `romLayout` and `simLift` (their bodies read the two above), every bound.
+-- The map is a public function of the round and of the verifier's coins, applied in the real
+-- and in the simulated game alike; no statement asks that the weight is not zero.
+-- THE OLD FUNCTION: without the flag `Decoder.sendMap` is the identity
+-- (`Decoder.sendMap_of_not_pointTrees`), the messages of `Decoder.rounds` are those of
+-- `prefixRounds` (`Decoder.rounds_msg_of_not_pointTrees`,
+-- `Decoder.rounds_shown_of_not_pointTrees`) and `simMsg` is the record that it was
+-- (`simMsg_of_not_pointTrees`). The coins and the decoding of `Decoder.rounds` are those of
+-- `prefixRounds` at every profile, by definition.
+-- PINNED STATEMENTS WHOSE MEANING CHANGES, with the same text: every game and statement in
+-- the random-oracle model that takes a profile `p` and goes through `romLayout` or
+-- `romLayoutChk`, AT A PROFILE WITH THE FLAG. Their published messages (`ser` of the round
+-- messages) and the strings that the transcript hashes now hold, for the two evaluations at
+-- the point, the weight times the record where they held the record. Those stated at a named
+-- profile with the flag are the games `keySwitchKeyPointFirstUpperProfileRealGameChk`,
+-- `…SimGameChk`, `keySwitchKeyPointFirstUpperSpareProfileRealGameChk`, `…SimGameChk`, and the
+-- statements `keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security`,
+-- `keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security`,
+-- `keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security`,
+-- `keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`,
+-- `keySwitchKey_atPoint_rustRowsContext_retries_finite_security` and
+-- `keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`. Every statement at
+-- a profile without the flag (every named key but these) means what it meant.
+-- NOT CHANGED, AND STILL THE DIVIDED RECORD: the interactive statements, which do not go
+-- through `Decoder.rounds`: the capstones `keySwitch_atPoint_successOnly_checked_hvzk_capstone`
+-- and `saplingRecovery_atPoint_successOnly_checked_hvzk_capstone` (`PointKeys.lean`), and the
+-- transcripts of `InterpolatedAlone.lean` and `InterpolatedSteps.lean`, publish the record.
+assert_computable PQZcash.Hinoki.ZK.Recovery.Decoder.pointAt +choice
+assert_computable PQZcash.Hinoki.ZK.Recovery.Decoder.evalsRound +choice
+assert_computable PQZcash.Hinoki.ZK.Recovery.scaleTwo +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.scaleTwo_halted
+assert_computable PQZcash.Hinoki.ZK.Recovery.Decoder.sendMap +choice
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.sendMap_of_not_pointTrees
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.sendMap_local
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.rounds_msg_of_not_pointTrees
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.rounds_shown_of_not_pointTrees
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.rounds_shown_halted
+assert_axioms PQZcash.Hinoki.ZK.Recovery.simMsg_of_not_pointTrees
+-- WHAT THE ROUNDS SEND THERE (`ZK/PointEvalsRounds.lean`): `Decoder.shown_evals`, for a log
+-- with the labels of the step list at a profile with the flag, the chunk of the round
+-- `Decoder.evalsRound` under `Decoder.sendMap`, at the tape of the log, starts with the two
+-- values of the record of `gkrEvals` of the log, each times the weight of the last node at
+-- `treePoint` of the log, the point that the replay uses. `schedule_point`: with the flag
+-- the step list has the steps `gkrPoint`, `gkrEvals` once, one after the other. ASSUMED by
+-- `Decoder.shown_evals`: `0 < E.cnt (.f128 1)`, the decoder reads the point from at least one
+-- challenge (so at `upperCnt` and `rustCnt`, where the count of `.f128 n` is `n`); without
+-- it the round is not after a challenge of the point and the map may multiply other values
+-- (the statements of the games hold all the same). NOT SHOWN: that the weight times the
+-- record is the pair of the Rust, as a theorem about bytes: for a run of the prover of the
+-- model it is the value at the point of the interpolation through all the factors
+-- (`Interpolated.weight_mul_normal_add`), which is what `finish` sends by reading it; no
+-- capture of the Rust has the flag's record compared (the layout replay compares lengths).
+assert_axioms PQZcash.Hinoki.ZK.Schedule.log_of_labels
+assert_axioms PQZcash.Hinoki.ZK.Recovery.not_mem_terminalSteps
+assert_axioms PQZcash.Hinoki.ZK.Recovery.schedule_point
+assert_axioms PQZcash.Hinoki.ZK.Recovery.pointOf_eq_none
+assert_axioms PQZcash.Hinoki.ZK.Recovery.treePoint_of_point
+assert_axioms PQZcash.Hinoki.ZK.Recovery.scaleTwo_vals
+assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.shown_evals
 
 -- Definitions the random-oracle statement for Recovery is stated with. The games and the simulator
 -- `attemptSimulator` are laws: they have an axioms entry only and are not shown to be algorithms.
