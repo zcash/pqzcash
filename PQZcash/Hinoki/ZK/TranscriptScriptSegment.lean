@@ -32,8 +32,8 @@ segment of a chain.
   inside its gate with the steps `H`: the script, run on the table from the transcript with
   the steps `H`, does not fail, and its transcript has the steps of the chain after the
   blocks of the segment. The samples and the nonces that the script returns are entries of
-  that transcript, so they are those of the chain: the first bytes of the blocks of the
-  `coin` rounds, and the number of answers that failed.
+  that transcript. That they are the first bytes of the blocks of the `coin` rounds and the
+  number of answers that failed is not stated.
 * `Recovery.siteLens_lenAt` and `Recovery.seg_of_segOk`: the two hypotheses of `Seg.run` on
   the sites, for the stage of a list of sites and from a test that is evaluated.
 
@@ -572,7 +572,7 @@ script.** Let the schedule of the first stage of a valid layout be that of the s
 of the circuit format start after the sites `p`, and let `t` be a segment (`Recovery.Seg`)
 of steps of `c`. If each block of the run `b` is the answer of the table to the query `q₁`
 at the messages `msg` of a prover so far, and the run is not dead and has at most the steps
-of `s` left: there are rounds `r ≤ r'` such that the schedule is at the start of the segment
+of `s` left: there are rounds `r` and `r'` such that the schedule is at the start of the segment
 after `r` blocks and at its end after `r'`, and the script of the segment with the messages
 of the framer of the run, run on the table from the transcript of `c` with its header,
 returns `r'` and its transcript has the header and the steps of the chain `c` after `r'`

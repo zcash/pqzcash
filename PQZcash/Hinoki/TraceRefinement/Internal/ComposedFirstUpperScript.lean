@@ -156,8 +156,9 @@ theorem keySwitchKeyUpperSites_circuit_seg : Seg keySwitchKeyUpperSites.circuit 
   seg_of_segOk (by decide +kernel)
 
 /-- The sites of the Pallas stage at key switch authorization: the first `53` sites of the
-circuit chain, which are the search and the 11 challenges of the witness binding, the 11
-rounds of the gate sumcheck, and the three samples after it with their two searches. -/
+circuit chain: the search and the 64-byte samples that batch the Pallas equations (sites 0
+to 22, `labelSites .headerWork`), the 11 rounds of the gate sumcheck, and the three samples
+after it with their two searches. -/
 def keySwitchPallasSites : List Site := keySwitchKeyUpperSites.circuit.take 53
 
 /-- The sites of the Pallas stage are a segment. -/
