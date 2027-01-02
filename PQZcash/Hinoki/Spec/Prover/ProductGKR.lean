@@ -198,7 +198,7 @@ def readHeader (p : Profile) (l : Layout) (events : ByteArray) :
   return (s, frameValues events fs pointAt laneLog, roots)
 
 /-- Read the GKR challenges and subtract the masks from the announced coefficients and
-children. Each layer uses its own two products from six triple words. -/
+children. The layers share two interpolated operand polynomials. -/
 def readPlans (p : Profile) (l : Layout) (events data : ByteArray) : Except String (Array Plan × Array Nat) := do
   unless data.size == 16*l.active do throw "GKR field layout"
   let (header,initial,roots) ← readHeader p l events
@@ -208,7 +208,8 @@ def readPlans (p : Profile) (l : Layout) (events data : ByteArray) : Except Stri
   let mut point := initial
   let mut pad := l.witness
   let mut plans := #[]
-  for depth in [:p.rowLog+1] do
+  let m := p.rowLog+1
+  for depth in [:m] do
     let mut xs := point
     let mut expected := #[]
     for j in [:point.size] do
@@ -221,22 +222,26 @@ def readPlans (p : Profile) (l : Layout) (events data : ByteArray) : Except Stri
       xs := xs.set! i (fieldAt events fs[atFrame+3]!)
       pad := pad+2
     let childAt := s.next
-    s ← s.product events
-    let triple := l.witness + l.gkrRounds + 6*depth
-    let child := (fieldAt events fs[childAt]! ^^^ word128 data triple,
-                  fieldAt events fs[childAt+1]! ^^^ word128 data (triple+1))
-    let tau := fieldAt events fs[childAt+3]!
-    unless fieldAt events fs[childAt+4]! == word128 data triple ^^^ mul tau (word128 data (triple+3)) &&
-      fieldAt events fs[childAt+5]! == word128 data (triple+1) ^^^ word128 data (triple+4) &&
-      word128 data (triple+2) == mul (word128 data triple) (word128 data (triple+1)) &&
-      word128 data (triple+5) == mul (word128 data (triple+3)) (word128 data (triple+4)) do
-      throw s!"GKR masking triple or opening at layer {depth}"
+    s ← s.batchedChildren
+    let (a,b,c) := tripleIndices (l.witness+l.gkrRounds) m depth
+    let child := (fieldAt events fs[childAt]! ^^^ word128 data a,
+                  fieldAt events fs[childAt+1]! ^^^ word128 data b)
+    unless word128 data c == mul (word128 data a) (word128 data b) do
+      throw s!"GKR masking triple at layer {depth}"
     let lanes := laneLog + (if depth == 0 then 0 else 1)
     let lp := point.extract 0 lanes
     plans := plans.push ⟨rounds lp (xs.extract 0 lanes),
       rounds (point.extract lanes point.size) (xs.extract lanes xs.size), eqTable lp, expected, child⟩
-    point := xs.push (fieldAt events fs[childAt+7]!)
-  s ← s.challenge (4*(p.rowLog+1))
+    point := xs.push (fieldAt events fs[childAt+3]!)
+  let atBatch := s.next
+  s ← s.batchEvaluations events m
+  let rho := fieldAt events fs[atBatch+1]!
+  let weights := binaryBasis (m+1) rho
+  let (a,b,_) := tripleIndices (l.witness+l.gkrRounds) m 0
+  unless fieldAt events fs[atBatch+2]! == binaryEvaluation (word128 data) a weights &&
+      fieldAt events fs[atBatch+3]! == binaryEvaluation (word128 data) b weights do
+    throw "GKR batch evaluations"
+  s ← s.challenge (m+3)
   unless s.next == fs.size && pad == l.witness+l.gkrRounds do throw "GKR transcript or mask length"
   return (plans,roots)
 
@@ -297,7 +302,7 @@ def MaskForm.scaled (a : MaskForm) (s : Nat) : MaskForm :=
 def MaskForm.plus (a b : MaskForm) : MaskForm :=
   ⟨a.value ^^^ b.value, a.terms ++ b.terms⟩
 
-/-- Follow the masked sumcheck recurrence and batch all four triple equations per layer.
+/-- Follow the masked sumcheck recurrence and batch the layer equations and three polynomial evaluations.
 The returned point includes the auxiliary branch coordinate immediately after the lane. -/
 def maskProjection (p : Profile) (l : Layout) (events : ByteArray) :
     Except String (Array Nat × Nat × Array Nat) := do
@@ -314,7 +319,8 @@ def maskProjection (p : Profile) (l : Layout) (events : ByteArray) :
   let mut point := initial
   let mut s := header
   let mut mask := 0
-  for depth in [:p.rowLog+1] do
+  let m := p.rowLog+1
+  for depth in [:m] do
     for j in [:point.size] do
       let i := point.size-1-j
       let y := point[i]!
@@ -330,26 +336,31 @@ def maskProjection (p : Profile) (l : Layout) (events : ByteArray) :
       point := point.set! i x
       mask := mask+2
     let f := s.next
-    s ← s.product events
-    let a := l.gkrRounds + 6*depth
+    s ← s.batchedChildren
+    let (a,b,c) := tripleIndices l.gkrRounds m depth
     let left := field f
     let right := field (f+1)
-    let tau := field (f+3)
-    let d := field (f+4)
-    let e := field (f+5)
-    let z := field (f+7)
-    checks := checks.push (claim.plus ⟨mul left right,#[(a,right),(a+1,left),(a+2,1)]⟩)
-    checks := checks.push ⟨d,#[(a,1),(a+3,tau)]⟩
-    checks := checks.push ⟨e,#[(a+1,1),(a+4,1)]⟩
-    checks := checks.push ⟨mul d e,#[(a+2,1),(a+5,tau),(a+3,mul tau e),(a+4,d)]⟩
-    claim := ⟨left ^^^ mul z (left ^^^ right),#[(a,1 ^^^ z),(a+1,z)]⟩
+    let z := field (f+3)
+    checks := checks.push (claim.plus ⟨mul left right,#[(a,right),(b,left),(c,1)]⟩)
+    claim := ⟨left ^^^ mul z (left ^^^ right),#[(a,1 ^^^ z),(b,z)]⟩
     point := point.push z
+  let f := s.next
+  s ← s.batchEvaluations events m
+  let rho := field (f+1)
+  let u := field (f+2)
+  let v := field (f+3)
+  let (a,b,c) := tripleIndices l.gkrRounds m 0
+  let terms := fun (start : Nat) (weights : Array Nat) =>
+    Array.ofFn (n := weights.size) fun i => (start+i.val, weights[i])
+  let ab := binaryBasis (m+1) rho
+  checks := checks ++ #[⟨u,terms a ab⟩, ⟨v,terms b ab⟩,
+    ⟨mul u v,terms c (binaryBasis (2*m+1) rho)⟩]
   let batch := s.next+1
   s ← s.challenge checks.size
   unless s.next == fs.size && mask == l.gkrRounds do throw "GKR affine mask schedule"
   for i in [:checks.size] do
     claim := claim.plus (checks[i]!.scaled (field (batch+i)))
-  let mut weights := Array.replicate (l.gkrRounds+6*(p.rowLog+1)) 0
+  let mut weights := Array.replicate (l.gkrRounds+tripleWords m) 0
   for (address,c) in claim.terms do weights := weights.modify address (· ^^^ c)
   return (point,claim.value,weights)
 

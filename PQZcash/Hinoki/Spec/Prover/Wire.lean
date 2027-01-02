@@ -140,7 +140,7 @@ def checkSchedule (input : @& ByteArray) (frames : @& Array Frame) (start : Nat)
   for _ in [:p.rounds] do
     next ← expect frames next absorbTag Blake2s.digestBytes p.degree
     next ← pallasGrind input frames next (if p.degree ≤ 256 then fieldBytes else pallasChallengeBytes)
-  let batched := decide (p.products ≥ 4)
+  let batched := decide (p.products ≥ 2)
   for degree in p.groups do
     next ← expect frames next absorbTag Blake2s.digestBytes 1
     for _ in [1:degree] do
@@ -149,13 +149,8 @@ def checkSchedule (input : @& ByteArray) (frames : @& Array Frame) (start : Nat)
         next ← sacrifice input frames next
   next ← pallasGrind input frames next
   if batched then
-    let rounds := ceilLg p.products
-    next ← expect frames next sampleTag pallasChallengeBytes rounds
-    for _ in [:rounds] do
-      next ← expect frames next absorbTag Blake2s.digestBytes 2
-      next ← expect frames next sampleTag pallasChallengeBytes 1
+    next ← expect frames next sampleTag pallasChallengeBytes 1
     next ← expect frames next absorbTag Blake2s.digestBytes 2
-    next ← sacrifice input frames next
   next ← pallasGrind input frames next
   let suffix ← fp64Frames input frames next l.logBits
   for round in [:l.logBits] do
@@ -176,7 +171,8 @@ def packedWire (fs : Array ByteArray) (compact : Bool) : Except String ByteArray
 /-- Match the proof to the statement, transcript schedule and reconstructed opening bytes. -/
 def checkWire (p : Profile) (l : Layout) (k : KeyImage) (x events : ByteArray) (w : Proof) :
     Except String Unit := do
-  let beep ← beepWire events
+  let (openingFrames, openingWire) ← checkedOpening events
+  let (ringWire,_) ← splitOpeningWire events w.opening openingFrames openingWire
   let (start,active,_) ← readBinding events
   let first ← readFrame events 0 start
   unless active == l.active && events.extract first.stop (first.stop+56) ==
@@ -199,7 +195,7 @@ def checkWire (p : Profile) (l : Layout) (k : KeyImage) (x events : ByteArray) (
   unless payload circuit[nonceIndex+1]! == w.nonce do throw "initial nonce"
   let raw := (circuit.extract (nonceIndex + 2) circuit.size).foldl
     (fun out f => if f.tag == absorbTag then out ++ payload f else out) ByteArray.empty
-  let checks := if p.products < 4 then 2*p.products else 2*ceilLg p.products + 4
+  let checks := if p.products < 2 then 2*p.products else 2
   unless w.pallas.size == 32*(p.messages+2*p.products+checks)+8*(p.rounds+2) &&
     w.bits.size == CircuitWire.fp64Columns*lengthBytes + (2*fieldBytes + lengthBytes)*l.logBits &&
     raw == CircuitWire.pallasTag ++ w.pallas ++ w.bits do throw "circuit messages"
@@ -208,7 +204,7 @@ def checkWire (p : Profile) (l : Layout) (k : KeyImage) (x events : ByteArray) (
   let _ ← OpeningWork.ringSites events (phase 2) p compact (OpeningWork.ringGateLog p)
   let hdr := #[context 0,w.root,w.binding,bytes [p.rowLog,l.logBits-p.rowLog],k.frame] ++
     (if compact then #["compact opening work v1".toUTF8] else #[]) ++
-    #["masked binary reduction v1".toUTF8,"masked GKR products v1".toUTF8]
+    #["masked binary reduction v1".toUTF8,"masked GKR products v2".toUTF8]
   let reduction := sends 1
   let ring := sends 2
   let reductionDigest := domainHash bitzReductionDomain
@@ -227,11 +223,7 @@ def checkWire (p : Profile) (l : Layout) (k : KeyImage) (x events : ByteArray) (
     ring.size ≥ bind+3 && ring[bind+1]!.size == 16 && ring[bind+2]!.size == 16 do
     throw s!"ring switch binding at {bind}"
   let rw ← packedWire (ring.extract (hdr.size+2) bind ++ ring.extract (bind+3) ring.size) compact
-  let expected := rw ++ beep
-  unless w.opening == expected do
-    for i in [:min w.opening.size expected.size] do
-      if w.opening[i]! != expected[i]! then throw s!"ring switch or BEEP messages at byte {i}"
-    throw s!"ring switch or BEEP messages length at byte {min w.opening.size expected.size}"
+  unless rw == ringWire do throw "ring switch or BEEP messages differ at the ring-switch prefix"
   unless (sends 3).extract 0 6 == #[w.root,k.frame,le active,dktPolicyLabel,w.binding,context 2] do
     throw "BEEP context"
 

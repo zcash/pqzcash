@@ -11,8 +11,8 @@ The recording begins with the Step 1 witness binding. The prover and verifier th
 record their circuit, reduction, ring-switch and opening transcripts. Replay compares
 the two recordings and reproduces the challenges from absorbed bytes. Step 7 also
 replays the binding in a separate transcript state. The resulting opening frames
-locate both sets of sampled rows and their Merkle multiproofs for the row and wire
-checks.
+locate both sets of sampled rows. The wire supplies the first Merkle path and the
+terminal capture supplies the second.
 -/
 
 namespace PQZcash.Hinoki.Spec
@@ -223,7 +223,9 @@ structure QueryOpening where
   /-- Index of the frame holding all rows in position order. -/
   rowsIndex : Nat
   rowWidth : Nat
-  /-- Index following the vector of siblings and, at the terminal level, the vector of salts. -/
+  height : Nat
+  pathBytes : Nat
+  /-- First frame after this query's recorded data. -/
   stop : Nat
 
 /-- Extract a fixed-width element from a vector frame checked by the opening schedule. -/
@@ -249,21 +251,22 @@ def checkQuery (input : @& ByteArray) (frames : @& Array Frame) (start : Nat)
   let rowWidth := 2 ^ profile.foldSamples.size
   let tag := if salted then captureTag else absorbTag
   let next ← expect frames rowStart tag (profile.queries * rowWidth * fieldBytes) 1
-  let siblings := siblingCount distinct profile.positionLog
-  let next ← expect frames next tag (siblings * Blake2s.digestBytes) 1
-  let stop ← if salted then expect frames next captureTag (profile.queries * Blake2s.digestBytes) 1
-             else pure next
-  return ⟨distinct.toArray, rowStart, rowWidth, stop⟩
+  let pathBytes := siblingCount distinct profile.positionLog * Blake2s.digestBytes
+  let stop ← if salted then do
+      let salts ← expect frames next captureTag pathBytes 1
+      expect frames salts captureTag (profile.queries * Blake2s.digestBytes) 1
+    else pure next
+  return ⟨distinct.toArray, rowStart, rowWidth, profile.positionLog, pathBytes, stop⟩
 
 /-- Verify the breadth-first Merkle multiproof for the sampled leaves. The
     recorder supplies full rows in both levels, including the lane that the
     second-level wire encoding omits. -/
 def checkMerkle (input : @& ByteArray) (frames : @& Array Frame) (query : QueryOpening)
-    (height : Nat) (root : ByteArray) (salted : Bool) : Except String Unit := do
+    (path root : ByteArray) (salted : Bool) : Except String Unit := do
   let mut active := #[]
   let rows := frames[query.rowsIndex]!
-  let siblings := frames[query.rowsIndex + 1]!
-  let siblingCount := siblings.size / Blake2s.digestBytes
+  unless path.size == query.pathBytes do throw "BEEP Merkle path length"
+  let siblingCount := path.size / Blake2s.digestBytes
   for i in [:query.positions.size] do
     let row := elementBytes input rows (query.rowWidth * fieldBytes) i
     let leaf := if salted then
@@ -272,7 +275,7 @@ def checkMerkle (input : @& ByteArray) (frames : @& Array Frame) (query : QueryO
     let personalization := if salted then "HinokiA1" else "HinokiL1"
     active := active.push (query.positions[i]!, personalizedHash personalization.toUTF8 leaf)
   let mut siblingIndex := 0
-  for _ in [:height] do
+  for _ in [:query.height] do
     let mut parents := #[]
     let mut i := 0
     for _ in [:active.size] do
@@ -290,7 +293,8 @@ def checkMerkle (input : @& ByteArray) (frames : @& Array Frame) (query : QueryO
       else
         if siblingIndex ≥ siblingCount then
           throw "truncated BEEP Merkle path"
-        let sibling := elementBytes input siblings Blake2s.digestBytes siblingIndex
+        let offset := siblingIndex * Blake2s.digestBytes
+        let sibling := path.extract offset (offset + Blake2s.digestBytes)
         children := if left then child ++ sibling else sibling ++ child
         siblingIndex := siblingIndex + 1
         i := i + 1
@@ -335,8 +339,8 @@ structure OpeningWire where
   finalQuery : QueryOpening
   omittedLane : Nat
 
-def checkOpening (input : @& ByteArray) (frames : @& Array Frame) (p : OpeningProfile)
-    (root : ByteArray) : Except String OpeningWire := do
+def checkOpening (input : @& ByteArray) (frames : @& Array Frame) (p : OpeningProfile) :
+    Except String OpeningWire := do
   let bindingSamples := 2
   let next ← expect frames 0 absorbTag lengthBytes 1
   let next ← expect frames next sampleTag fieldBytes (bindingSamples + 1)
@@ -348,7 +352,6 @@ def checkOpening (input : @& ByteArray) (frames : @& Array Frame) (p : OpeningPr
   let next ← expect frames next sampleTag fieldBytes p.secondPins
   let next ← expect frames next absorbTag (p.secondPins * fieldBytes) 1
   let firstQuery ← checkQuery input frames next p.first false
-  checkMerkle input frames firstQuery p.first.positionLog root false
   let next ← expect frames firstQuery.stop absorbTag lengthBytes 1
   let next ← expect frames next sampleTag fieldBytes (1 + p.secondPins + p.first.queries)
   let (omittedLane, next) ← checkFolds input frames next p.second false
@@ -356,13 +359,14 @@ def checkOpening (input : @& ByteArray) (frames : @& Array Frame) (p : OpeningPr
   let finalQuery ← checkQuery input frames next p.second true
   unless finalQuery.stop == frames.size do
     throw s!"surplus opening frames after frame {finalQuery.stop}"
-  checkMerkle input frames finalQuery p.second.positionLog
+  let path := frames[finalQuery.rowsIndex+1]!
+  checkMerkle input frames finalQuery (input.extract path.payload path.stop)
     (input.extract secondRoot.payload secondRoot.stop) true
   return ⟨rootIndex, firstQuery, finalQuery, omittedLane⟩
 
 /-- Replay the recording and return the opening frames with the indices of its validated queries. -/
 def checkedOpening (events : ByteArray) : Except String (Array Frame × OpeningWire) := do
-  let (bindingEnd, dataWords, bindingRoot) ← readBinding events
+  let (bindingEnd, dataWords, _) ← readBinding events
   let profile ← openingProfile dataWords
   let remaining := events.size - bindingEnd
   unless remaining > 0 && remaining % 2 == 0 do
@@ -408,7 +412,7 @@ def checkedOpening (events : ByteArray) : Except String (Array Frame × OpeningW
   unless resume.tag == resumeTag && resume.size == 0 do
     throw s!"expected BEEP opening resume at byte {nestedEnd}"
   let suffix := (frames.extract nestedStart frames.size).filter (·.offset ≥ resume.stop)
-  let wire ← checkOpening events suffix profile bindingRoot
+  let wire ← checkOpening events suffix profile
   let _ ← replay events openingState (suffix.extract 0 wire.finalQuery.rowsIndex)
   return (suffix, wire)
 
@@ -416,28 +420,42 @@ end TranscriptReplay
 
 open TranscriptReplay
 
-/-- Replay both directions of a captured production transcript and verify both BEEP multiproofs.
-    The caller links the matching transcript to the pinned key, public inputs and proof. -/
+/-- Replay both directions of the transcript and verify the recorded terminal multiproof.
+    Publication checks the first multiproof from the wire. -/
 def checkEvents (events : ByteArray) : Except String Unit := do
   let _ ← checkedOpening events
   return ()
 
-/-- Serialize the BEEP opening from its validated transcript frames. The final queried
-    rows omit the first lane with a nonzero fold-basis coefficient. -/
-def beepWire (events : ByteArray) : Except String ByteArray := do
-  let (frames, wire) ← checkedOpening events
-  let mut bytes := ByteArray.empty
-  let query := wire.finalQuery
-  for frame in frames.extract 0 query.rowsIndex do
-    if frame.tag == absorbTag then bytes := bytes ++ events.extract frame.payload frame.stop
-  let rows := frames[query.rowsIndex]!
-  for i in [:query.positions.size] do
-    for lane in [:query.rowWidth] do
+/-- Split off the ring-switch prefix and authenticate the first BEEP path, which
+    Common writes only to the wire. The replay fixes both surrounding byte strings
+    and the exact number of sibling digests from the sampled leaf positions. -/
+def splitOpeningWire (events opening : ByteArray) (frames : Array Frame) (wire : OpeningWire) :
+    Except String (ByteArray × ByteArray) := do
+  let first := wire.firstQuery
+  let last := wire.finalQuery
+  let absorbed := fun (a b : Nat) =>
+    (frames.extract a b).foldl (fun out f =>
+      if f.tag == absorbTag then out ++ events.extract f.payload f.stop else out) ByteArray.empty
+  let before := absorbed 0 first.stop
+  let mut after := absorbed first.stop last.rowsIndex
+  let rows := frames[last.rowsIndex]!
+  for i in [:last.positions.size] do
+    for lane in [:last.rowWidth] do
       if lane != wire.omittedLane then
-        bytes := bytes ++ elementBytes events rows fieldBytes (i * query.rowWidth + lane)
-  for frame in frames.extract (query.rowsIndex + 1) query.stop do
-    bytes := bytes ++ events.extract frame.payload frame.stop
-  return bytes
+        after := after ++ elementBytes events rows fieldBytes (i * last.rowWidth + lane)
+  for frame in frames.extract (last.rowsIndex+1) last.stop do
+    after := after ++ events.extract frame.payload frame.stop
+  let size := before.size + first.pathBytes + after.size
+  unless size ≤ opening.size do throw "truncated ring switch or BEEP messages"
+  let start := opening.size - size
+  let pathStart := start + before.size
+  let pathEnd := pathStart + first.pathBytes
+  unless opening.extract start pathStart == before && opening.extract pathEnd opening.size == after do
+    throw "ring switch or BEEP messages differ from the captured rows or messages"
+  let path := opening.extract pathStart pathEnd
+  let (_,_,root) ← readBinding events
+  checkMerkle events frames first path root false
+  return (opening.extract 0 start, path)
 
 /-- Check each second-tree salt at its sampled row index using the final 32-byte seed. -/
 def checkSalts (events seed : ByteArray) : Except String Unit := do

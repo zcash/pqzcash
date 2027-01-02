@@ -50,11 +50,6 @@ def byteProducts (scalar : Nat) : Array Nat := Id.run do
     hi := hi >>> 8
   return result
 
-def inverse (x : Nat) : Nat := Id.run do
-  let mut y := x
-  for _ in [:126] do y := gfMul (gfMul y y) x
-  return gfMul y y
-
 structure Basis where
   normalizers : Array Nat
   inverses : Array Nat

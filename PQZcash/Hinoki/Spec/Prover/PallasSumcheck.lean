@@ -98,6 +98,12 @@ def sacrifice (pads : Array Nat) (i : Nat) : Step Unit := do
   send (minus pads[i]! (mul tau pads[i+3]!))
   send (minus pads[i+1]! pads[i+4]!)
 
+/-- The shared challenge must be outside the entire product polynomial's domain. -/
+def batchPoint (products : Nat) : Step Nat := do
+  let rho ← challenge
+  if rho ≤ 2*products then throw "Pallas batch challenge in interpolation domain"
+  return rho
+
 /-- Replay the masked products and return the sumcheck point, projection challenge and factor values. -/
 def rounds (p : Profile) (bat : Batch) (pads : Array Nat) : Step (Array Nat × Nat × Array Nat) := do
   let mut point := #[]
@@ -119,7 +125,6 @@ def rounds (p : Profile) (bat : Batch) (pads : Array Nat) : Step (Array Nat × N
     for i in [1:co.size] do tail := (mul tail r + co[co.size-i]!) % q
     claim := (co[0]! + r*(linCoeff+r*tail)) % q
     groups := groups.map (fold · r)
-  let stride := if p.products < 4 then 6 else 3
   let mut product := 0
   let mut total := 0
   let mut terminal := #[]
@@ -131,37 +136,22 @@ def rounds (p : Profile) (bat : Batch) (pads : Array Nat) : Step (Array Nat × N
     for k in [1:g.degree] do
       let y := factors[k]!
       masked pads y
-      let kpad := p.messages+stride*product
-      unless pads[kpad+2]! == mul pads[kpad]! pads[kpad+1]! do throw "invalid Pallas product triple"
-      send (acc+pads[kpad]!)
-      send (y+pads[kpad+1]!)
-      if stride == 6 then sacrifice pads kpad
+      let (a,b,c) := tripleIndices p.messages p.products product
+      unless pads[c]! == mul pads[a]! pads[b]! do throw "invalid Pallas product triple"
+      send (acc+pads[a]!)
+      send (y+pads[b]!)
+      if p.products < 2 then sacrifice pads a
       product := product+1
       acc := mul acc y
     total := total+acc
   unless total % q == claim do throw "Pallas gate terminal differs from the reduced initial claim"
   let eta ← grind
-  if p.products ≥ 4 then
-    let levels := ceilLg p.products
-    let mut mix := #[]
-    for _ in [:levels] do mix := mix.push (← challenge)
-    let eq := equality mix
-    let mut rows := #[]
-    for i in [:eq.size] do
-      let atPad := p.messages+stride*i
-      rows := rows.push (if i < product then #[pads[atPad]!,mul pads[atPad+1]! eq[i]!] else #[0,0])
-    let mut batch : Group := ⟨2,rows⟩
-    let offset := p.messages+stride*product
-    for j in [:levels] do
-      let co := coeffs #[batch] 2
-      send (co[0]!+pads[offset+2*j]!)
-      send (co[1]!+pads[offset+2*j+1]!)
-      batch := fold batch (← challenge)
-    let last := offset+2*levels
-    unless pads[last+2]! == mul pads[last]! pads[last+1]! do throw "invalid final Pallas product triple"
-    send (batch.rows[0]![0]!+pads[last]!)
-    send (batch.rows[0]![1]!+pads[last+1]!)
-    sacrifice pads last
+  if p.products ≥ 2 then
+    let rho ← batchPoint p.products
+    let weights := pallasBasis (p.products+1) rho
+    let (a,b,_) := tripleIndices p.messages p.products 0
+    send (pallasEvaluation (pads[·]!) a weights)
+    send (pallasEvaluation (pads[·]!) b weights)
   let _finish ← grind
   let s ← get
   unless s.pad == p.messages && product == p.products do throw "Pallas message schedule incomplete"
@@ -345,12 +335,12 @@ def readPrivate (n : Nat) : Step Affine := do
 
 /-- For each announced masked operand, constrain the new masked expression
 to equal the incoming one. The triple supplies the output expression. -/
-def multiplyAffine (n i : Nat) (a b : Affine) (checks : Array Affine) :
+def multiplyAffine (n i j k : Nat) (a b : Affine) (checks : Array Affine) :
     Step (Affine × Array Affine) := do
   let x ← readMaskedAt n i
-  let y ← readMaskedAt n (i+1)
+  let y ← readMaskedAt n j
   let v := expression n (mul x.announced y.announced)
-    #[(i,minus 0 y.announced),(i+1,minus 0 x.announced),(i+2,1)]
+    #[(i,minus 0 y.announced),(j,minus 0 x.announced),(k,1)]
   return (v,(checks.push (x.add a (q-1))).push (y.add b (q-1)))
 
 def sacrificeAffine (n i : Nat) (checks : Array Affine) : Step (Array Affine) := do
@@ -372,32 +362,19 @@ def advance (claim : Affine) (c : Array Affine) (r : Nat) : Affine := Id.run do
   return z
 
 def checkTriplesAffine (p : Profile) (checks : Array Affine) : Step (Array Affine) := do
-  let n := p.arith
-  let d := ceilLg p.products
-  let mut mix := #[]
-  for _ in [:d] do mix := mix.push (← challenge)
-  let weights := equality mix
-  let start := fun i => p.messages+3*i
-  let mut terms := #[]
-  for i in [:p.products] do terms := terms.push (start i+2,weights[i]!)
-  let mut claim := expression n 0 terms
-  let mut pt := #[]
-  let t := start p.products
-  for i in [:d] do
-    let c ← readMaskedAt n (t+2*i)
-    let quad ← readMaskedAt n (t+2*i+1)
-    let r ← challenge
-    claim := advance claim #[c,quad] r
-    pt := pt.push r
-  let eq := equality pt
-  let mut l := #[]
-  let mut r := #[]
-  for i in [:p.products] do
-    l := l.push (start i,eq[i]!)
-    r := r.push (start i+1,mul eq[i]! weights[i]!)
-  let last := t+2*d
-  let (v,checks) ← multiplyAffine n last (expression n 0 l) (expression n 0 r) checks
-  return (← sacrificeAffine n last checks).push (v.add claim (q-1))
+  let m := p.products
+  let rho ← batchPoint m
+  let ab := pallasBasis (m+1) rho
+  let product := pallasBasis (2*m+1) rho
+  let u ← frame 0 32
+  let v ← frame 0 32
+  let (a,b,c) := tripleIndices p.messages m 0
+  let terms := fun (start : Nat) (weights : Array Nat) =>
+    Array.ofFn (n := weights.size) fun i => (start+i.val, weights[i])
+  return checks ++ #[
+    expression p.arith (minus 0 u) (terms a ab),
+    expression p.arith (minus 0 v) (terms b ab),
+    expression p.arith (minus 0 (mul u v)) (terms c product)]
 
 /-- Independently replay the verifier's affine algebra on the validated honest
 messages. The bridge is its final announcement followed by one weight per pad. -/
@@ -413,18 +390,17 @@ def bridge (p : Profile) (constant : Nat) : Step Affine := do
   let mut factors := #[]
   let mut terminal := expression n 0
   let mut prod := 0
-  let stride := if p.products < 4 then 6 else 3
   for degree in p.groups do
     let mut a ← readPrivate n
     factors := factors.push a
     for _ in [1:degree] do
       let b ← readPrivate n
       factors := factors.push b
-      let start := p.messages+stride*prod
-      let (v,cs) ← multiplyAffine n start a b checks
+      let (i,j,k) := tripleIndices p.messages p.products prod
+      let (v,cs) ← multiplyAffine n i j k a b checks
       a := v
       checks := cs
-      if stride == 6 then checks ← sacrificeAffine n start checks
+      if p.products < 2 then checks ← sacrificeAffine n i checks
       prod := prod+1
     terminal := terminal.add a
   checks := checks.push (terminal.add claim (q-1))
@@ -434,7 +410,7 @@ def bridge (p : Profile) (constant : Nat) : Step Affine := do
   for f in factors do
     projection := projection.add f power
     power := mul power eta
-  if stride == 3 then checks ← checkTriplesAffine p checks
+  if p.products ≥ 2 then checks ← checkTriplesAffine p checks
   let finish ← grind
   power := finish
   for c in checks do
@@ -444,7 +420,7 @@ def bridge (p : Profile) (constant : Nat) : Step Affine := do
 
 end PallasRun
 
-/-- Recompute the honest masked Pallas messages through the final product sacrifice.
+/-- Recompute the honest masked Pallas messages through the final product checks.
 The subsequent fp64 opening of the projected Pallas claim is a separate stage. -/
 def pallasProjection (fields optional shape instanceBytes grid values data events : ByteArray) :
     Except String (ByteArray × ByteArray) := do

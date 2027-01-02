@@ -205,7 +205,7 @@ def checkBinarySumcheck (p : Profile) (l : Layout) (s : Sections) (e : Expansion
     throw "binary sumcheck arity mismatch"
   let aux ← FieldRelation.exact "binary sumcheck derived" e.derived (Binary.derivations g (readLE e.counts 16 8))
   let blocks ← BinarySumcheck.alignment s.binary
-  let base := l.witness+l.gkrRounds+6*(p.rowLog+1)
+  let base := l.witness+l.gkrRounds+tripleWords (p.rowLog+1)
   let n := 1+2*p.productLog+6
   unless base+n ≤ l.active && data.size == 16*l.active && data.extract 0 grid.size == grid do
     throw "binary sumcheck packed data or grid mismatch"

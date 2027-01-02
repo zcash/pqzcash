@@ -130,8 +130,8 @@ theorem policy_length (active packedLog rate0 rate1 slack0 slack1 queryWork : Na
   simp [policy, KeyPolicy.Level.fields, KeyPolicy.level]
 
 theorem policy_js2 :
-    policy 30916 16 6 8 14 10 18 =
-      [30916, 65536, 128, 34048, 2082, 1009, 262144, 32, 15, 13, 2, 3, 3, 3, 3,
+    policy 30887 16 6 8 14 10 18 =
+      [30887, 65536, 128, 34048, 2082, 1009, 262144, 32, 15, 13, 2, 3, 3, 3, 3,
         131072, 25, 15, 9, 2, 3, 2, 2] := by decide +kernel
 
 /-- OrchardRecovery at 34525 data words. The key probe of common `a71b2fe4` printed these
@@ -163,8 +163,8 @@ theorem policy_key_switch_orchard :
         262144, 28, 12, 9, 2, 3, 3, 3] := by decide +kernel
 
 theorem policy_ks_auth :
-    policy 3692 13 4 7 12 10 13 =
-      [3692, 8192, 128, 6784, 1624, 1195, 8192, 54, 13, 10, 2, 3, 3, 3, 3,
+    policy 3665 13 4 7 12 10 13 =
+      [3665, 8192, 128, 6784, 1624, 1195, 8192, 54, 13, 10, 2, 3, 3, 3, 3,
         8192, 32, 12, 9, 2, 2, 2, 2] := by decide +kernel
 
 end PQZcash.Hinoki.Spec

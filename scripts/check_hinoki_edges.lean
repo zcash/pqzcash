@@ -50,6 +50,26 @@ private def checkPallasSamples : IO Unit := do
     if let .ok _ _ := PallasRun.grind (!upper) ⟨raw,frames,0,0⟩ then
       throw (IO.userError "incorrect Pallas challenge width accepted")
 
+-- Transcript draws almost never land on interpolation nodes. Exercise the
+-- endpoints directly and check the distinct work degree of the GKR draw.
+private def checkBatchPoints : IO Unit := do
+  let m := 3
+  for rho in [0, m, 2*m, 2*m+1] do
+    let pallas := frame 1 (le rho 64)
+    let fs ← IO.ofExcept (TranscriptReplay.readFrames pallas 0 pallas.size)
+    let accepted := decide (rho > 2*m)
+    match PallasRun.batchPoint m ⟨pallas,fs,0,0⟩ with
+    | .ok x _ => unless accepted && x == rho do throw (IO.userError "Pallas batch point")
+    | .error msg _ => if accepted then throw (IO.userError msg)
+    let gkr := frame 0 (le 0) ++ frame 1 (le rho 16) ++ frame 0 (le 0 16) ++ frame 0 (le 0 16)
+    let fs ← IO.ofExcept (TranscriptReplay.readFrames gkr 0 gkr.size)
+    match OpeningWork.Schedule.batchEvaluations {frames := fs} gkr m with
+    | .ok state =>
+      unless accepted && state.next == fs.size &&
+          state.sites.toList.map (·.bits) == [KeyPolicy.ceilLog (3*(2*m))] do
+        throw (IO.userError "GKR batch point or work degree")
+    | .error msg => if accepted then throw (IO.userError msg)
+
 private def checkFp64Sites : IO Unit := do
   let columns := (List.replicate CircuitWire.fp64Columns (frame 0 (le 0))).foldl (· ++ ·) .empty
   let good := frame 1 (numbers [0,1])
@@ -72,6 +92,7 @@ private def checkFp64Sites : IO Unit := do
 def main : IO Unit := do
   checkBranches
   checkPallasSamples
+  checkBatchPoints
   checkFp64Sites
   let q := 2^64 - 59
   let x := numbers [2,3]
@@ -96,4 +117,4 @@ def main : IO Unit := do
   unless w.record == record do throw (IO.userError "wire round trip")
   for invalid in [record.push 0,record.extract 0 (record.size-1),le (2^32) ++ record] do
     if let .ok _ := decodeWire invalid then throw (IO.userError "invalid wire length accepted")
-  IO.println "fold guards, omitted lanes, work, Pallas, fp64, entropy and wire edge cases passed"
+  IO.println "fold guards, omitted lanes, work, batch points, Pallas, fp64, entropy and wire edge cases passed"

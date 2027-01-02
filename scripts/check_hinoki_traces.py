@@ -12,10 +12,10 @@ import subprocess
 import sys
 import tempfile
 
-COMMON_REV = "2aba31a0152b9aeb9e721b1a022e8d96809de8d1"
+COMMON_REV = "2e9acf38ad5385820af123b284ded865e596f3e2"
 CIRCUITS = ("js2", "ks-auth")
 # The serialized proof length depends on the Merkle paths drawn from this tape.
-CASE_1_TAPE_1_PROOF_BYTES = {"js2": 58_932, "ks-auth": 55_574}
+CASE_1_TAPE_1_PROOF_BYTES = {"js2": 58_164, "ks-auth": 54_502}
 
 
 def require(ok, msg):
