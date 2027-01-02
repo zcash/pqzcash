@@ -39,6 +39,7 @@ public import PQZcash.Hinoki.ZK.ROM
 public import PQZcash.Hinoki.ZK.RecoverySource
 public import PQZcash.Hinoki.ZK.RecoveryRetry
 public import PQZcash.Hinoki.ZK.RecoveryRom
+public import PQZcash.Hinoki.ZK.RoundsMap
 public import PQZcash.Hinoki.ZK.RecoveryRomMini
 public import PQZcash.Hinoki.ZK.RecoveryFinalCompleteTier2
 public import PQZcash.Hinoki.ZK.PruneStruct

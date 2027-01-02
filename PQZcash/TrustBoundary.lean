@@ -74,6 +74,7 @@ public import PQZcash.Hinoki.ZK.ROM
 public import PQZcash.Hinoki.ZK.RecoverySource
 public import PQZcash.Hinoki.ZK.RecoveryRetry
 public import PQZcash.Hinoki.ZK.RecoveryRom
+public import PQZcash.Hinoki.ZK.RoundsMap
 public import PQZcash.Hinoki.ZK.RecoveryRomMini
 public import PQZcash.Hinoki.ZK.RecoveryFinalCompleteTier2
 public import PQZcash.Hinoki.ZK.PruneStruct
@@ -3704,6 +3705,25 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.romLayout
 assert_axioms PQZcash.Hinoki.ZK.Recovery.Decoder.goodSPruned_of_good
 assert_axioms PQZcash.Hinoki.ZK.Recovery.romLayout_halt_eq_false
 assert_computable PQZcash.Hinoki.ZK.Recovery.firstLeaf +choice
+-- A PUBLIC MAP ON THE MESSAGES OF A PREFIX IN ROUNDS (`ZK/RoundsMap.lean`):
+-- `Interactive.PrefixRounds.mapMsg Pr g hg` is `Pr` with message `i` sent as `g i v m`, for the
+-- message `m` of `Pr` and the verifier's coins `v`. `g` is applied to the messages of the
+-- prover and to the messages that the final public state shows, so `msg_shown` holds with no
+-- condition on the values of `g`. ASSUMED by `mapMsg`: `hg`, that `g i` reads of the coins
+-- only what the first `i` challenges decide. `Schedule.tapeAt` is the coins of the first step
+-- with a label on a tape and `Schedule.roundsTo` the challenges up to its last;
+-- `tapeAt_decTape_congr` gives `hg` for a map that reads those coins from that round on.
+-- `tapeAt_recTape` and `evChunk_roundsTo` say what the coins and the chunk of that round are
+-- in a log. Nothing in the file uses the map.
+assert_axioms PQZcash.Hinoki.ZK.Interactive.PrefixRounds.mapMsg
+assert_computable PQZcash.Hinoki.ZK.Schedule.tapeAt
+assert_computable PQZcash.Hinoki.ZK.Schedule.roundsTo
+assert_axioms PQZcash.Hinoki.ZK.Schedule.tapeAt_decTape_congr
+assert_axioms PQZcash.Hinoki.ZK.Schedule.tapeAt_recTape
+assert_axioms PQZcash.Hinoki.ZK.Schedule.recPart_eq_nil
+assert_axioms PQZcash.Hinoki.ZK.Schedule.recPart_coins
+assert_axioms PQZcash.Hinoki.ZK.Schedule.le_roundsTo
+assert_axioms PQZcash.Hinoki.ZK.Schedule.evChunk_roundsTo
 
 -- Definitions the random-oracle statement for Recovery is stated with. The games and the simulator
 -- `attemptSimulator` are laws: they have an axioms entry only and are not shown to be algorithms.
