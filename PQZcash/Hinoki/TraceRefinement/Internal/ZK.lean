@@ -41,33 +41,33 @@ def traceWorkWidths (p : List Nat) (queryWork : Nat) : List Nat :=
     [queryWork, p.getD 18 0] ++ (List.replicate 3 [p.getD 17 0, p.getD 18 0]).flatten ++ [queryWork]
 
 theorem js2_geometry :
-    traceGeometry (policy 30916 16 6 8 14 10 18) = openingGeometry KeyOpening.joinSplit2 := by
+    traceGeometry (policy 30887 16 6 8 14 10 18) = openingGeometry KeyOpening.joinSplit2 := by
   rw [policy_js2]
   decide +kernel
 
-theorem js2_pad_count : pads 30916 128 = Fintype.card Family.joinSplit2.placement.PadIdx := by
+theorem js2_pad_count : pads 30887 128 = Fintype.card Family.joinSplit2.placement.PadIdx := by
   rw [Family.card_padIdx]
   decide +kernel
 
 theorem js2_work_widths :
-    traceWorkWidths (policy 30916 16 6 8 14 10 18) 18 = Recovery.joinSplit2BitsList := by
+    traceWorkWidths (policy 30887 16 6 8 14 10 18) 18 = Recovery.joinSplit2BitsList := by
   rw [policy_js2]
   decide +kernel
 
 theorem ks_geometry :
-    traceGeometry (policy 3692 13 4 7 12 10 13) = openingGeometry KeyOpening.keySwitch := by
+    traceGeometry (policy 3665 13 4 7 12 10 13) = openingGeometry KeyOpening.keySwitch := by
   rw [policy_ks_auth]
   decide +kernel
 
-theorem ks_pad_count : pads 3692 128 = Fintype.card keySwitchS.PadIdx := by
+theorem ks_pad_count : pads 3665 128 = Fintype.card keySwitchS.PadIdx := by
   rw [KeyOpening.keySwitch_card_padIdx]
   decide +kernel
 
-theorem ks_payload_start : messageEnd 3692 128 - 3692 =
-    KeyOpening.keySwitch.words - 3692 := by decide +kernel
+theorem ks_payload_start : messageEnd 3665 128 - 3665 =
+    KeyOpening.keySwitch.words - 3665 := by decide +kernel
 
 theorem ks_work_widths :
-    traceWorkWidths (policy 3692 13 4 7 12 10 13) 13 = Recovery.keySwitchBitsList := by
+    traceWorkWidths (policy 3665 13 4 7 12 10 13) 13 = Recovery.keySwitchBitsList := by
   rw [policy_ks_auth]
   decide +kernel
 
@@ -136,8 +136,8 @@ theorem model_copy {G : Geometry} (A : Family G) (active w : Nat)
 
 theorem js2_copy (w : Nat) (hw : w < 128 * Geometry.joinSplit2.finalWords)
     (hlo : 128 * (Family.joinSplit2.cube + Family.joinSplit2.home) ≤ w) :
-    copyIndex 30916 128 w = some (Family.joinSplit2.padNum (Family.joinSplit2.copy w hw hlo)) :=
-  model_copy Family.joinSplit2 30916 w rfl (by decide +kernel) (by decide +kernel) hw hlo
+    copyIndex 30887 128 w = some (Family.joinSplit2.padNum (Family.joinSplit2.copy w hw hlo)) :=
+  model_copy Family.joinSplit2 30887 w rfl (by decide +kernel) (by decide +kernel) hw hlo
 
 /-- Which of the implementation's 3,072 independent draws supplies each model pad. -/
 def modelDrawIndex {G : Geometry} (A : Family G) : A.placement.PadIdx → Nat
@@ -145,39 +145,39 @@ def modelDrawIndex {G : Geometry} (A : Family G) : A.placement.PadIdx → Nat
   | .inr (.inl (j', b)) => flatWord A (LayoutS.top G, j', A.blk (.inr (.inl b)))
   | .inr (.inr σ) => flatWord A (A.placement.homePos σ)
 
-/-- The right-aligned 30,916 logical payload words of the JS2 model. -/
-def js2Payload : DataLayout Family.joinSplit2.placement (Fin 30916) :=
-  Family.joinSplit2.data 3132 (by decide +kernel) (by decide +kernel)
+/-- The right-aligned 30,887 logical payload words of the JS2 model. -/
+def js2Payload : DataLayout Family.joinSplit2.placement (Fin 30887) :=
+  Family.joinSplit2.data 3161 (by decide +kernel) (by decide +kernel)
 
 /-- At each logical data position the executable Rust-style mask reads the same word as
 the model's sum of the embedded data and the pad matrix, for arbitrary data and raw draws. -/
-theorem js2_masked_payload {B : Type} [Field B] (raw logical : Nat → B) (d : Fin 30916) :
-    maskedWord 0 (· + ·) raw logical 30916 128 (3132 + d) =
+theorem js2_masked_payload {B : Type} [Field B] (raw logical : Nat → B) (d : Fin 30887) :
+    maskedWord 0 (· + ·) raw logical 30887 128 (3161 + d) =
       (wordAt (js2Payload.pos d))
         (js2Payload.E (fun k => logical k.val) +
           LayoutS.P Family.joinSplit2.placement (fun pad => raw (modelDrawIndex Family.joinSplit2 pad))) := by
-  let w : Nat := 3132 + d
+  let w : Nat := 3161 + d
   have hd := d.isLt
   have hlo : 128 * (Family.joinSplit2.cube + Family.joinSplit2.home) ≤ w := by
-    change 3072 ≤ 3132 + d.val
+    change 3072 ≤ 3161 + d.val
     omega
   have hw : w < 128 * Geometry.joinSplit2.finalWords := by
-    change 3132 + d.val < 34048
+    change 3161 + d.val < 34048
     omega
   have hge : ¬w < 3072 := Nat.not_lt.mpr hlo
   rw [map_add, js2Payload.wordAt_E_pos, wordAt_P_of_pad _ (js2Payload.pad_pos d)]
-  change maskedWord 0 (· + ·) raw logical 30916 128 w =
+  change maskedWord 0 (· + ·) raw logical 30887 128 w =
     logical d.val + raw (flatWord Family.joinSplit2
       (Family.joinSplit2.placement.homePos (Family.joinSplit2.copy w hw hlo)))
   rw [model_home _ rfl, maskedWord, ite_eq_right hge, js2_copy w hw hlo]
   dsimp only
   congr 1
-  change (if 3132 ≤ 3132 + d.val ∧ 3132 + d.val < 34048 then
-    logical (3132 + d.val - 3132) else 0) = logical d.val
-  simp [show 3132 + d.val < 34048 by omega]
+  change (if 3161 ≤ 3161 + d.val ∧ 3161 + d.val < 34048 then
+    logical (3161 + d.val - 3161) else 0) = logical d.val
+  simp [show 3161 + d.val < 34048 by omega]
 
 private theorem js2_padNum_lt (σ : Family.joinSplit2.placement.HPad) :
-    Family.joinSplit2.padNum σ < copiedPads 30916 128 := by
+    Family.joinSplit2.padNum σ < copiedPads 30887 128 := by
   rcases σ with ⟨j, i⟩ | i
   · have hj := (Family.joinSplit2.lane₁ j).isLt
     have hi : i.val < 64 := i.isLt
@@ -190,23 +190,23 @@ private theorem js2_padNum_lt (σ : Family.joinSplit2.placement.HPad) :
 /-- The physical home word in the executable mask and in the model carries exactly the
 same raw draw, for each of the 690 copied JS2 pads. -/
 theorem js2_masked_home {B : Type} [Field B] (raw logical : Nat → B) (σ : Family.joinSplit2.placement.HPad) :
-    maskedWord 0 (· + ·) raw logical 30916 128 (home (Family.joinSplit2.padNum σ)) =
+    maskedWord 0 (· + ·) raw logical 30887 128 (home (Family.joinSplit2.padNum σ)) =
       (wordAt (Family.joinSplit2.placement.homePos σ))
         (js2Payload.E (fun k => logical k.val) +
           LayoutS.P Family.joinSplit2.placement (fun pad => raw (modelDrawIndex Family.joinSplit2 pad))) := by
-  have hcap : copiedPads 30916 128 ≤ 1680 := by decide +kernel
+  have hcap : copiedPads 30887 128 ≤ 1680 := by decide +kernel
   have hi := js2_padNum_lt σ
   have hw := (home_bounds (Nat.lt_of_lt_of_le hi hcap)).2.1
   rw [map_add, js2Payload.wordAt_E_homePos, wordAt_P_homePos, zero_add]
-  change maskedWord 0 (· + ·) raw logical 30916 128 (home (Family.joinSplit2.padNum σ)) =
+  change maskedWord 0 (· + ·) raw logical 30887 128 (home (Family.joinSplit2.padNum σ)) =
     raw (flatWord Family.joinSplit2 (Family.joinSplit2.placement.homePos σ))
   rw [model_home Family.joinSplit2 rfl σ]
   simp [maskedWord, hw, entropyIndex_home hcap hi]
 
 /-- The copy numbers agree on the whole KS payload, including its filler. -/
 theorem ks_copy (w : Nat) (hw : w < 128 * Geometry.keySwitch.finalWords) (hlo : 3072 ≤ w) :
-    copyIndex 3692 128 w = some (Family.keySwitch.padNum (Family.keySwitch.copy w hw hlo)) :=
-  model_copy Family.keySwitch 3692 w rfl (by decide +kernel) (by decide +kernel) hw hlo
+    copyIndex 3665 128 w = some (Family.keySwitch.padNum (Family.keySwitch.copy w hw hlo)) :=
+  model_copy Family.keySwitch 3665 w rfl (by decide +kernel) (by decide +kernel) hw hlo
 
 /-- The schedule projection is parametric in the slack bits. Neither the
 recorder nor the checker infers an entropy law from a concrete tape. -/

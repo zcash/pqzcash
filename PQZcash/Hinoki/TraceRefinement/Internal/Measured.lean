@@ -17,14 +17,14 @@ def family : (c : Circuit) → Family (geom c)
   | .ks => Family.keySwitch
 
 def size : Circuit → Nat
-  | .js2 => 30916
-  | .ks => 3692
+  | .js2 => 30887
+  | .ks => 3665
 
 def start (c : Circuit) := messageEnd (size c) 128 - size c
 
 def payload : (c : Circuit) → DataLayout (family c).placement (Fin (size c))
   | .js2 => js2Payload
-  | .ks => Family.keySwitch.data 3092 (by decide +kernel) (by decide +kernel)
+  | .ks => Family.keySwitch.data 3119 (by decide +kernel) (by decide +kernel)
 
 /-- Key acceptance fixes geometry for both model openings. -/
 theorem accepted_geometry (t : KeyTrace) (h : checkKey t = .ok ()) :
