@@ -351,6 +351,15 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.key_trace_refines
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.witness_trace_refines
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.prover_trace_refines
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_capacity
+-- `accepted_profile` is stated for the key switch authorization only, at the profile with the
+-- layers of the product trees checked at one point (`Recovery.Profile.atPoint`, pull request
+-- 1474 of `zakura-core/common`): 2941 witness words, 594 mask words, 3665 in all. NOT STATED:
+-- the IronwoodJoinSplit half, which is false at the pinned key. Its twelve Pallas products are
+-- batched and checked at one point, which no model has. The key has quotient offset 3845888
+-- and end of pads 30049 * 128 (144 Pallas pad words), where `joinSplit2Addresses` has 3845632
+-- and 30047 * 128 (143); it has 30887 active words, where
+-- `Recovery.dataWords (Profile.joinSplit2 _) 30049` is 30918 (30887 with the flag, whose list
+-- at this key is a hybrid). The schedule fields and the first four offsets agree.
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_profile
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_policy
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_js2_room

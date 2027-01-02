@@ -42,9 +42,16 @@ key digest and independent Orchard pin. It checks the six-byte frame separately.
 | Fold, batch, query bits | 15 13 18 / 15 9 18 | 13 10 13 / 12 9 13 |
 | Disclosed words | 1,009 | 1,195 |
 
-[accepted_profile and accepted_policy](Internal/ZK.lean) connect preprocessing
-acceptance to the existing profiles, pad offsets, logical lengths and opening
-comparison. The parameter for unused committed random bits remains free.
+[accepted_policy](Internal/ZK.lean) connects preprocessing acceptance to the
+opening comparison for both keys. [accepted_profile](Internal/ZK.lean) connects
+it to the profile, pad offsets and logical length for KS only, at the profile
+with the product-tree layers checked at one point (#1474): 2,941 + 724 = 3,665
+words, with 594 mask words where the model without the point has 621. For JS2
+it is not stated. Its twelve Pallas products are also checked at one point,
+which no model has yet: the key has 144 Pallas pad words where the model has
+143, so the last two pad offsets differ, and 30,887 active words where the
+model has 30,918 (30,887 with the layers at one point and the Pallas products
+as before, a hybrid of the two protocols). The parameter for unused committed random bits remains free.
 [Placement](../Spec/Keygen/FixedMask.lean) constructs every copy triple and
 live source index, with no public seed. KS uses the same 53-block opening throughout.
 [Accepted KS room](Internal/ZK.lean) connects the recorded policy to the model

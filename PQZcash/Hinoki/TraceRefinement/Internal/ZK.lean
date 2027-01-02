@@ -4,6 +4,7 @@ public import PQZcash.Hinoki.TraceRefinement.Internal.Policy
 public import PQZcash.Hinoki.ZK.KeyProfiles
 public import PQZcash.Hinoki.ZK.KeyOpeningSwitch
 public import PQZcash.Hinoki.ZK.RecoveryPolicyBits
+public import PQZcash.Hinoki.ZK.PointKeys
 
 @[expose] public section
 
@@ -240,24 +241,41 @@ def padAddresses (c : Circuit) :=
   | .js2 => Recovery.joinSplit2Addresses
   | .ks => Recovery.keySwitchKeyAddresses
 
-/-- All pre-opening schedule fields, six physical offsets and the logical
-data size, for any key passing the separate preprocessing command. -/
-theorem accepted_profile (t : KeyTrace) (h : checkKey t = .ok ()) (slack : Nat) :
-    let l := layoutFor t.circuit t.sections
-    let p := profile t.circuit
-    let a := padAddresses t.circuit
-    ∃ d, Spec.measure t.circuit t.sections t.expansion = .ok d ∧
-      scheduleOf p d l slack = keyProfile t.circuit slack ∧
+/-- **An accepted key switch authorization key has the schedule, the six pad offsets and the
+logical data size of the key switch profile with the layers of the product trees checked at one
+point** (`Recovery.Profile.atPoint`, the variant of `zakura-core/common` pull request 1474, which
+the Rust of the pinned revision runs). The schedule fields that the key measures are those of
+`Recovery.Profile.keySwitchKey`; the flag is not a measured field. The data size is `2941`
+witness words, `594` mask words and `130` words of trace packing, `3665` in all
+(`Recovery.keySwitchKey_atPoint_dataWords`); without the flag the model has `621` mask words and
+`3692`.
+
+This is the key switch half of the earlier statement for both circuits. The IronwoodJoinSplit
+half is left out because it is false at the pinned key, and no model of its protocol exists:
+the twelve Pallas products of that key are batched and checked at one point, as the layers are,
+and the model has either their product sumcheck (without the flag) or a hybrid (with it: the
+layers at the point, the Pallas products as before). At the pinned key the two last offsets
+differ: the quotient offset and the end of the pads are `3845888` and `30049 * 128`, where
+`joinSplit2Addresses` has `3845632` and `30047 * 128` (the key has `144` Pallas pad words, the
+model `143`). The data size `Recovery.dataWords (Recovery.Profile.joinSplit2 slack) 30049` is
+`30918` without the flag, where the key has `30887` active words; with the flag (the hybrid) it
+is `30887`. The schedule fields and the first four offsets agree. -/
+theorem accepted_profile (t : KeyTrace) (h : checkKey t = .ok ()) (hc : t.circuit = .ks)
+    (slack : Nat) :
+    let l := layoutFor .ks t.sections
+    let p := profile .ks
+    let a := Recovery.keySwitchKeyAddresses
+    ∃ d, Spec.measure .ks t.sections t.expansion = .ok d ∧
+      (scheduleOf p d l slack).atPoint = (Recovery.Profile.keySwitchKey slack).atPoint ∧
       [128*l.first, 128*(l.first+2*p.columns), 128*(l.pallasStart-2*l.logBits),
        128*l.pallasStart, 128*(l.pallasStart+2*p.arith), 128*l.witness] =
       [a.firstBit,a.columnStart,a.roundStart,a.pallasStart,a.quotientStart,a.endBit] ∧
-      Recovery.dataWords (keyProfile t.circuit slack) l.witness = l.active := by
+      Recovery.dataWords (Recovery.Profile.keySwitchKey slack).atPoint l.witness = l.active := by
   have hp := key_trace_refines t h
+  rw [hc] at hp
   refine ⟨_, hp.2, ?_⟩
   simp only [layoutFor, hp.1.1.2.1]
-  cases t.circuit
-  · exact ⟨rfl, by decide +kernel, Recovery.joinSplit2_dataWords slack⟩
-  · exact ⟨rfl, by decide +kernel, Recovery.keySwitchKey_dataWords slack⟩
+  exact ⟨rfl, by decide +kernel, Recovery.keySwitchKey_atPoint_dataWords slack⟩
 
 def OpeningComparison (c : Circuit) (v : List Nat) : Prop :=
   match c with
