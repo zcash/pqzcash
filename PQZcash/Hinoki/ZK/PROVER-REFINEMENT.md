@@ -36,10 +36,17 @@ transcript labels, wire format, key identity and measured geometry again.
 | JS2 at the recorder pin | 30,887 | 266 | 32 / 25 |
 | Key switch at the recorder pin | 3,665 | 53 | 54 / 32 |
 
-The model profiles still commit 30,916 and 3,692 words, the counts at the previous pin
-`2aba31a01`: their mask and Pallas pad words are those of the sacrifices that
-[common #1474](https://github.com/zakura-core/common/pull/1474) replaced. The occupied
-blocks, queries and disclosures are the same at both pins.
+The model profiles without the flag `Profile.pointwise` commit 30,918 and 3,692 words at
+the pinned keys' witness words (30,916 at the old JS2 key's 30,047): their mask words are
+those of the product trees checked with sacrifices, and their Pallas pad words those of
+the sacrifice (one product, KS) or of the product sumcheck (twelve products, JS2), both of
+which [common #1474](https://github.com/zakura-core/common/pull/1474) replaced by a check
+at one point. At KS the model with the layers of the product trees checked at one point
+(`Profile.atPoint`, [PointKeys](PointKeys.lean)) commits 3,665 words, the key's, and
+`accepted_profile` ties #140's KS key to it. At JS2 no model has the Pallas products at
+one point: the hybrid with the trees at one point commits 30,887 words but 143 Pallas pad
+words where the key has 144. The occupied blocks, queries and disclosures are the same at
+both pins.
 
 OrchardRecovery, SaplingRecovery, JS5, the Orchard key switch and key switch
 validity have no capture. Their model profiles use the DKT26 geometry that key
@@ -189,16 +196,23 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   the rows are built, not the contents of the table.
 * **Control flow.** The checker covers one successful attempt. Failed witness
   construction, fatal errors, caller exhaustion and scripted failure captures
-  remain open. The pinned production recipes run a single attempt. They reject
-  zero challenges at level zero. They omit the model’s per-proof rank check
-  and retries. A tight production bound still needs a proof covering
+  remain open. The pinned production recipes run a single attempt, with no
+  rank or coverage check, and nothing re-runs them (upstream #1489, a check with
+  retries, was closed unmerged). They reject zero challenges at level zero. The
+  model's public check and its retries are proof devices and reference
+  instances, not a design of the Rust; the statements about the Rust are the
+  one-attempt ones (`Release.simulation`). A tight production bound still needs a proof covering
   the paths the reference check would reject, or a sufficiently small bound
   on the probability of those paths. See [common #1386](https://github.com/zakura-core/common/issues/1386).
 * **Model connection.** Applying the fixed-effects observation result requires
   model inputs, a proof of the model steps and aligned public message grouping,
   including the upper-limb Pallas draws and the BitZ digest handoff. At these and
   other steps the model transcript differs from the Rust's, so `Matches` is false
-  for a byte prover that follows the Rust. This was read from both sources
+  for a byte prover that follows the Rust. At KS, at the context record and the
+  rows-only first opening of the Rust after #1511 (`rustRowsOpeningEntries`), four
+  differences of the transcript remain (prime sampling, Fp64 sampling, the digest
+  handed to the ring switch, the strings that are no message, narrowed to lengths)
+  and the search caps, which at KS are the model's alone. This was read from both sources
   and is not a theorem. The model transcript has to change before `Matches` can be
   proved. Universal table facts, agreement at arbitrary challenges, joint oracle and
   randomness laws, and the games’ good events and caps remain open.

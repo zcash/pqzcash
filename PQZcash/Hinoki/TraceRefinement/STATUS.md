@@ -51,7 +51,8 @@ it is not stated. Its twelve Pallas products are also checked at one point,
 which no model has yet: the key has 144 Pallas pad words where the model has
 143, so the last two pad offsets differ, and 30,887 active words where the
 model has 30,918 (30,887 with the layers at one point and the Pallas products
-as before, a hybrid of the two protocols). The parameter for unused committed random bits remains free.
+as before, a hybrid of the two protocols). The parameter for unused committed
+random bits remains free.
 [Placement](../Spec/Keygen/FixedMask.lean) constructs every copy triple and
 live source index, with no public seed. KS uses the same 53-block opening throughout.
 [Accepted KS room](Internal/ZK.lean) connects the recorded policy to the model
@@ -108,7 +109,7 @@ discharged by collecting more successful traces.
 | Sat | Satisfying witness from input program checked. Orchard synthesis assumed | Same boundary |
 | TableFacts | Open for all satisfying assignments | Open for all satisfying assignments |
 | Limbs, gates and circuit | Named as one record, `JoinSplit2CircuitFacts`. Proved for no Hinoki circuit. [Reduced](../ZK/notes/relation-ast.md) to `checkRelation .js2 s e = .ok R`, `hcirc` and `hrel`; the first accepted by `hinoki-check relation` on one capture, and `BinaryHolds`, which gives `hcirc`, derived from `Spec.Satisfies` (`binaryHolds_of_satisfies`) and evaluated true by `hinoki-check holds` on one run; the field side (`hrel`) is derived for the gate `gateExtra`, which has the rows of the bit products and the selection (`gateSum_gateExtra`, `joinSplit2RelationFacts_of_holdsExtra`), from the equations with those terms (`PallasHoldsExtra`), which are derived from `Spec.Satisfies` (`pallasHoldsExtra_of_parse`) and were evaluated true on one run by `Relation.evalFieldExtra`. The two JS2 `_of_satisfies` bounds are stated with that gate ([ComposedSatisfiesJs2](Internal/ComposedSatisfiesJs2.lean)): they assume `checkRelation .js2 s e = .ok R`, `Spec.Satisfies`, the query budgets and `Matches`, and nothing about the optional section. Their model prover computes with the tables of `gateExtra`. That the tables of the prover of the specification for those rows are the tables of `gateExtra` is open (`ExtraTablesFromSpec`, about the readers of the specification); `hinoki-check tables` finds no difference between these two sets of tables on one run, at weights fixed by the checker, and does not look at the tables of the Rust prover. That the Rust prover builds the tables of the specification is by reading. The order of the rows of the gate is by reading, and the counts of the bound are those of the transcript of the model (716 samples in its step list), not of the Rust prover. The record is related to the specification one way only: what `parse` dropped or weakened is not caught, and the `index` of each gate and the `slot` of each product, by which the circuit of the bound is numbered, are by reading. `Matches` is false for a byte prover that follows the Rust transcript (last row). The sections are tied to the key digest by no theorem (`Spec.RelationOfKey`, open, would do it; `hinoki-check tie` tests on bundles the stronger statement with `Admissible` and `measure` in place of `Preprocesses`), and the maps from a statement and a witness to bytes are parameters ([note](../ZK/notes/relation-ast.md), §6, "The JS2 bounds from `Spec.Satisfies`") | Named as `KeySwitchKeyCircuitFacts`. Proved for no Hinoki circuit. [Reduced](../ZK/notes/relation-ast.md) to `checkRelation .ks s e = .ok R`, `R.plain` and `RelationModel.Holds`; the first two accepted by `hinoki-check relation` on one capture, the third evaluated true by `hinoki-check holds` on one run. The third is derived from the first two and `Spec.Satisfies` (`holds_of_satisfies`), so the `_of_satisfies` bounds do not assume it. `R.plain` follows from `s.optional.size = 0`, a test of the sections (`plain_of_optional_empty`). In those bounds the sections are tied to the key digest by no theorem (the statement that would, `Spec.RelationOfKey`, is open; `hinoki-check tie` tests on bundles the stronger statement with `Admissible` and `measure` in place of `Preprocesses`), the maps from a statement and a witness to the bytes of `Spec.Satisfies` are parameters, and `Matches` is false for a byte prover that follows the Rust transcript (last row) ([note](../ZK/notes/relation-ast.md), §6, "Three things") |
-| Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model. One-attempt bound proved at `joinSplit2RustOrder`. That this is the Rust's pad order is a reading | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model. The Lean `rustOrder` is the order of the draws (`keySwitchKey_rustOrder`); that it is the Rust's order is a reading |
+| Profile and ordered sites | Profile, tree sizes, opening geometry and BEEP widths agree with the JS2 model of the protocol before #1474 at the old key (30,047 witness words); at the pinned key they do not (`accepted_profile` is not stated for JS2, above). One-attempt bound proved at `joinSplit2RustOrder`. That this is the Rust's pad order is a reading | Profile, tree sizes, opening geometry and BEEP widths agree with the KS model at the profile with the product-tree layers checked at one point (`accepted_profile`, 3,665 words). The composed, release and publication bounds of this file are at the profile without it (3,692 words), the protocol before #1474; only the success-only hashed statements of `PointKeysRom*.lean` are at the flag. The Lean `rustOrder` is the order of the draws (`keySwitchKey_rustOrder`); that it is the Rust's order is a reading |
 | Header and serializers | Length and header hypotheses of the model discharged for an empty header and strings cut below 2⁶⁴ bytes, [ReleaseInstances](../ZK/ReleaseInstances.lean). Concrete initialization and wire checked. [Normalized observation](Internal/Public.lean) proved. Model message grouping open | Same, with full-width reduction nonces |
 | Byte equality, `Matches` | Open for every prover. False, by reading, for a prover that follows the Rust transcript, until the model transcript is reworked. The content of the messages is compared with the specification for no message; the specification has no prover function to state `Matches` for, and a byte prover is planned in this library and not built ([note](../ZK/notes/relation-ast.md), §9) | Same, except that three messages of the first stage are proved, for a record with no bit product and no selection: the tables that the prover of the specification reads are the tables of the gate of the record (`table_readGates_of_plain`, [RelationTablesPlain](../ZK/RelationTablesPlain.lean)), and the linear message, the coefficients of a round and the factors at the end of the Pallas gate sumcheck are, in the model, the casts of what the specification computes on the same grid, weights and challenges (`clearOf_readGates_of_plain`, [RelationMessagesPlain](../ZK/RelationMessagesPlain.lean)). That the program `PallasRun.rounds` passes these values on is by reading. The theorem is at the integers of the slots on the grid (`slotInts R grid`); the model prover of a bound computes with `slotVal 20 (data x w) (limbs R)`, and no lemma joins the two. The product operands and the sacrifice of that stage and every other message are sized in the note, §9, and stated in Lean nowhere |
 | Oracle and randomness | Concrete BLAKE2s, seed expansion and successful searches checked. Uniform raw-tape restriction proved. Joint laws open | Same restriction proved at 53 blocks. Joint laws open |
@@ -127,6 +128,14 @@ The model still needs a proof relating its ideal sampling and framing to
 these observations, including the distribution of upper-limb challenges.
 
 ## One-attempt comparison
+
+Every composed, release and publication bound of this section is at the profile
+without the flag `Profile.pointwise`, so it describes the protocol before #1474:
+at KS 3,692 words and 603 or 604 samples of the step list, where the pinned key
+has 3,665. At KS the statements at the flag are the success-only hashed ones of
+`PointKeysRom.lean` and `PointKeysRomSpare.lean`; none of them is a release,
+publication or composed statement. JS2 and the other keys with twelve Pallas
+products batch those products at one point at `2e9acf38a`, which no model has.
 
 [Publication](Internal/Publication.lean) shows that the length-one seeded
 game has the law of the fixed observer program run with the model's state,
@@ -172,11 +181,12 @@ headers of the model are parameters of these statements, and none that gives
 the strings of the Rust is written. The caps of the searches are the model's.
 The same file states both bounds for any entries that the first opening adds
 to the transcript (the names with `Enc`); the statements above are the case of
-one string for each element. With the entries `rustOpeningEntries`, the rows as
-one string and the siblings as one, the framing of the first opening is not a
-difference and the other five are, so `Matches` is still false there for a
-prover that follows the Rust transcript. Nothing says that the Rust prover
-absorbs those entries.
+one string for each element. The entries `rustOpeningEntries`, the rows as one
+string and the siblings as one, are the framing of the Rust before #1511; at
+`2e9acf38a` the Rust absorbs the rows alone (`pcs/beep/mod.rs:1143`, `:1849`),
+which is `rustRowsOpeningEntries`. So at `rustOpeningEntries` the framing of
+the first opening is still a difference, and at `rustRowsOpeningEntries` it is
+not. Nothing says that the Rust prover absorbs either list of entries.
 [ComposedRustStrings](Internal/ComposedRustStrings.lean) states both bounds
 once more at framers that cut each message into strings of the lengths that
 captures of the Rust prover have at that step. The lengths are read from
@@ -189,10 +199,17 @@ bytes, which the opening chain absorbs as its context, as the Rust transcript
 has it. The block of that sample is a block of the game that no coin of the
 designed prover reads; the bounds do not move. With it the context sample is
 not a difference, by reading both sources and by a comparison of kinds and
-lengths on four captures. `Matches` is still a premise and still false for a
-prover that follows the Rust transcript: prime sampling, the digest handed to
-the ring switch and Fp64 sampling differ, and the absorbs that are not
-messages are matched by length only.
+lengths on four captures. The same file states both bounds at the entries
+`rustRowsOpeningEntries` (`keySwitchKey_rustRowsContext_publication_…`), and
+`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`
+([PointKeysRomSpare](../ZK/PointKeysRomSpare.lean)) has the success-only
+hashed bound `1 / 2 ^ 152` at the flag, the context sample and these entries,
+for one attempt. At those, the differences at KS are four of the transcript
+(prime sampling, Fp64 sampling, the digest handed to the ring switch, and the
+absorbs that are not messages, matched by length only at the framers of
+`ComposedRustContext` and parameters at the flag) and the search caps, which at
+KS are the model's alone. `Matches` is still a premise and still false for a
+prover that follows the Rust transcript.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle
@@ -260,19 +277,27 @@ assumption or a reading:
    the output of the production generator is compared by nothing. It says
    nothing on another table.
 
-The caps are a difference of their own, next to the five of the transcript
-(prime sampling, the context sample, the digest handed to the ring switch, Fp64
-sampling, the absorbs that are not messages):
+The caps are a difference of their own, next to those of the transcript (at
+the context record and the entries `rustRowsOpeningEntries` four: prime
+sampling, the digest handed to the ring switch, Fp64 sampling, the absorbs that
+are not messages; elsewhere also the context sample and the framing of the
+first opening):
 
 * The production prover has no cap where the byte prover has one: the search of
   the circuit proof (`proof/reductions/sumcheck.rs:91`), the search of the
   transcript over the `2 ^ 64` nonces of a `u64` (`transcript/mod.rs:167`), the
   loop of an Fp64 sample (`fp64_field.rs:137`) and the loop of a prime
   (`pcs/bitz/prime_fingerprints.rs:17`), read at `2aba31a01`. The searches of
-  the challenges of an `Exchange` of a compact proof do have a cap in the Rust:
-  the nonce is written in 2 bytes and the prover returns nothing if it does not
-  fit (`pcs/mod.rs:671-674`). That is every such search of a compact proof, 300
-  at the key switch; the model has the cap `2 ^ 16` there.
+  the challenges of an `Exchange` have a cap in the Rust only at a key with
+  compact opening work, a key with selections
+  (`Relation::compact_opening_work`, `circuit/relation/mod.rs:1566` at
+  `2e9acf38a`): there the nonce is written in 2 bytes and the prover returns
+  nothing if it does not fit (`pcs/mod.rs:680-689` at `2e9acf38a`,
+  `:671-674` at `2aba31a01`). JS2 is such a key; KS authorization is not: its
+  nonces are 8 bytes on the wire and it absorbs no label `compact opening work
+  v1`. So at KS every search cap is the model's alone, a difference, including
+  the cap `2 ^ 16` of the model on the searches that it calls those of the
+  compact proof (300 at the profile without the flag, 286 with it).
 * The caps of the byte prover are its arguments, and every theorem about it is
   for every cap.
 * The byte prover with caps is the production prover on every run in which no
@@ -286,10 +311,10 @@ sampling, the absorbs that are not messages):
   the probability that `cap` uniform answers are all refused (`overflowBound`).
   `search_overflow_prob_le`: the sum of these over the three stages is at most
   `cb.length / 2 ^ 184 + (nb + nc) / 2 ^ m`, the first term for the searches of
-  a compact proof at the cap `2 ^ 16` and the second for the caps of the model
-  on the others. For the two loops nothing is bounded by a theorem, and the
-  games have no such loop yet; the redraw step planned for the games will give
-  the terms (below `2 ^ (-57)` for each Fp64 draw, a density of at least
+  the model's compact proof at the cap `2 ^ 16` and the second for the caps of
+  the model on the others; at KS all of these caps are the model's. For the two
+  loops nothing is bounded by a theorem, and the games have no such loop yet;
+  the redraw step planned for the games will give the terms (below `2 ^ (-57)` for each Fp64 draw, a density of at least
   `1 / 49` for the primes).
 
 ## Exact limits

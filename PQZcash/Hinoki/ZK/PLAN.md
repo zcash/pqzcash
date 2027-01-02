@@ -17,11 +17,33 @@ common `2e9acf38a`; it uses [fixed pad placement](https://github.com/zakura-core
 The citations of Rust lines in this library are at `2b8f971e4` unless they name another
 revision. At the previous pin `2aba31a01` the recorder wrote the same bytes as the adapter
 `808eeca8` that the measurements in the notes used (a replay, not a theorem). The model is of
-the protocol before the pin `2e9acf38a`: it checks the products of the GKR trees and the Pallas
-reduction with the sacrifices of the earlier Rust, where the Rust now checks them at one point
-([common #1474](https://github.com/zakura-core/common/pull/1474)), and its first opening absorbs
-the siblings that the Rust no longer absorbs
-([common #1511](https://github.com/zakura-core/common/pull/1511)).
+the protocol before the pin `2e9acf38a`: it checks the products of the GKR trees with the
+sacrifices of the earlier Rust, and the products of the Pallas reduction with a sacrifice (one
+product: KS, SaplingRecovery) or with the product sumcheck (twelve products: JS2, JS5,
+OrchardRecovery, the Orchard key switch, the key switch validity), where the Rust now checks
+them at one point ([common #1474](https://github.com/zakura-core/common/pull/1474)); and the
+first opening of its headline statements absorbs the siblings that the Rust no longer absorbs
+([common #1511](https://github.com/zakura-core/common/pull/1511)). So the headline theorems,
+and every statement without the flag `Profile.pointwise`, describe the protocol before #1474.
+The exception is KS: there the model with the layers of the product trees checked at one point
+(`Profile.atPoint`, [PointKeys](PointKeys.lean)) is the profile of #140's pinned key
+(`accepted_profile`, 3,665 words), and the flag-on statements at KS are the ones about the
+protocol of `main`; they are success-only hashed statements
+([PointKeysRom](PointKeysRom.lean), [PointKeysRomSpare](PointKeysRomSpare.lean)), the closest
+being `Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`, with the
+first opening absorbing its rows alone as the Rust does after #1511
+(`rustRowsOpeningEntries`). No release, publication or composed statement is at the flag. At
+JS2 and the other keys with twelve Pallas products the Rust batches those products at one
+point, which no model has.
+
+**The retry and pruned-check endpoints are frozen.** The Rust prover makes one attempt, with
+no rank or coverage check, and nothing re-runs it (upstream #1489, a check with retries, was
+closed unmerged). The statements with an attempt count `c`, the exhaustion bounds
+`(p)ᶜ + ε`, the pruned check `PublicCheck.pruned` (`goodCheckPruned`) and its numerals are
+proof devices and reference instances, not a design of the Rust; the statements about the
+Rust are the one-attempt ones (the `Release.simulation` form). These endpoints are kept and
+pinned, and not extended; they will be removed in one cleanup after the one-attempt theorem at
+KS lands.
 
 ## Start with one publication
 
@@ -300,7 +322,8 @@ without that hypothesis, and a third in
 
 For a satisfying witness, the profile theorems bound the difference in the
 probability of **every observer event** by ε. Each observer phase may make up
-to 2⁶⁴ queries to each oracle, and the prover may make `c ≤ 2¹⁰` attempts.
+to 2⁶⁴ queries to each oracle, and the model's prover may make `c ≤ 2¹⁰` attempts (a proof
+device: the Rust makes one, see [above](#zero-knowledge-for-hinoki)).
 The separate exhaustion theorem bounds the probability that the real game
 publishes no proof. Both results retain the hypotheses on the model inputs.
 [EventClose](Game.lean) · [Profile statements](KeyProfilesRom.lean) · [Key switch exhaustion](KeyProfilesSwitchDegree.lean)
@@ -315,7 +338,8 @@ publishes no proof. Both results retain the hypotheses on the model inputs.
 | Key switch validity (`KeySwitchValidityKey`), 16 lanes at level 1 | 2⁻¹⁴⁹ | (183 / 10⁶)ᶜ + ε |
 | Key switch authorization, 53 blocks | 2⁻¹⁵² | (2601 / 10⁴)ᶜ + ε |
 
-The exhaustion column is about the pruned check. For JS2 and KS the ε column also holds for
+The exhaustion column is about the pruned check, a reference instance of `PublicCheck` that
+the Rust does not run. For JS2 and KS the ε column also holds for
 any `PublicCheck` (`joinSplit2_profile_rom_chk_finite_security`,
 `keySwitchKey_profile_rom_chk_finite_security`).
 
@@ -389,8 +413,8 @@ separate provenance. [Release theorem](../TraceRefinement/Release.lean) ·
 
 | Opening | Active words | Occupied 128-word blocks | Queries at levels 0 / 1 | Disclosed words including both pins |
 | --- | ---: | ---: | ---: | ---: |
-| IronwoodJoinSplit 2×2, checked and modeled | 30,887 checked, 30,916 modeled | 266 | 32 / 25 | 1,009 |
-| Key switch authorization, checked and modeled | 3,665 checked, 3,692 modeled | 53 | 54 / 32 | 1,195 |
+| IronwoodJoinSplit 2×2, checked and modeled | 30,887 checked, 30,918 modeled (30,916 at the old key) | 266 | 32 / 25 | 1,009 |
+| Key switch authorization, checked and modeled | 3,665 checked, 3,692 modeled, 3,665 with the flag | 53 | 54 / 32 | 1,195 |
 
 The profile hypotheses have example instances on empty circuits. Establishing
 them for the intended Orchard circuits is a separate obligation.
@@ -593,16 +617,18 @@ exhaustion bounds in the table above are at these geometries.
   `Fixed.keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies` and the form at
   the exact check), with the same constants; the statements above are the case
   `plainOpeningEntries` and are proved from them. `rustOpeningEntries`
-  ([Blake2sPlainOpen](Blake2sPlainOpen.lean)) is the framing of the Rust, the opened rows as
-  one string and the siblings as one, and the two publication statements are stated at it by
-  name (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form
-  at the exact check). At it five differences remain (prime sampling, the context sample, the
-  digest handed to the ring switch, Fp64 sampling, the absorbs that are not messages), and the
-  search caps are the model's, so `Matches` stays false there for a byte prover that follows
-  the Rust. Nothing
-  says that the prover of the Rust absorbs `rustOpeningEntries`; the layout measurement at the
-  instance `rust-opening` matches its two strings by kind and by a multiple of the length of an
-  element on four captures ([note](notes/layout-replay.md)).
+  ([Blake2sPlainOpen](Blake2sPlainOpen.lean)) is the framing of the Rust before #1511, the
+  opened rows as one string and the siblings as one, and the two publication statements are
+  stated at it by name (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies`
+  and the form at the exact check). At it five differences remain (prime sampling, the context
+  sample, the digest handed to the ring switch, Fp64 sampling, the absorbs that are not
+  messages), and the search caps are the model's, so `Matches` stays false there for a byte
+  prover that follows the Rust. Nothing says that the prover of the Rust absorbs
+  `rustOpeningEntries`; the layout measurement at the instance `rust-opening` matched its two
+  strings by kind and by a multiple of the length of an element on four captures of the Rust
+  before #1511 ([note](notes/layout-replay.md)). At `2e9acf38a` the Rust absorbs the rows
+  alone (`pcs/beep/mod.rs:1143`, `:1849`; the siblings and the salts are on the wire only),
+  which is `rustRowsOpeningEntries`; the statements at it are below, with the context sample.
   **The absorbs that are not messages have lengths at that key.** `Framer.cuts`
   ([FramerCuts](FramerCuts.lean)) is the framer that cuts the message of a step into strings
   of the lengths of a table, short for every table, and
@@ -647,7 +673,27 @@ exhaustion bounds in the table above are at these geometries.
   the statements with `Enc` are kept and are not proved from those with `Spare`; four of
   the listed differences remain (prime sampling, the digest handed to the ring switch, Fp64
   sampling, and the absorbs that are not messages, narrowed to lengths as above), and the
-  search caps are the model's, so `Matches` stays false there for a byte prover that follows the Rust.
+  search caps are the model's, so `Matches` stays false there for a byte prover that follows
+  the Rust.
+  **The first opening of the Rust after #1511 is in the games at that key.** The two
+  publication statements at the context record are stated again at `rustRowsOpeningEntries`,
+  the opened rows as one string and nothing else
+  (`Fixed.keySwitchKey_rustRowsContext_publication_finite_security_of_satisfies` and the form
+  at the exact check), with the same bounds; they are at the profile without the flag, so their
+  games are the protocol before #1474 with the first opening after #1511. At the flag,
+  `Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security` has the
+  success-only hashed bound `1 / 2 ^ 152` at the context sample and these entries, for one
+  attempt. **The differences at KS that remain, at `main`:** four of the transcript (prime
+  sampling, Fp64 sampling by rejection, the digest handed to the ring switch, and the strings
+  that are no message, narrowed to lengths at the framers of the context record and parameters
+  at the flag) and the search caps. The context sample is modelled, and the first opening's
+  entries are the Rust's at these statements. **Every search cap at KS is the model's alone**:
+  the Rust caps a search only at a key with compact opening work, a key with selections
+  (`circuit/relation/mod.rs:1566`, `pcs/mod.rs:680-689` at `2e9acf38a`), which KS is not
+  (its nonces are 8 bytes on the wire); JS2 is such a key. The instance `first-upper-point-rows`
+  of the layout measurement is the shape of the games at the flag and these entries, without
+  the context sample; on the KS capture of `2e9acf38a` the first opening has no difference
+  there ([note](notes/layout-replay.md)).
   **Open: IronwoodJoinSplit with two inputs in that order.** Its pinned publication statements
   with the circuit side from the specification (`Fixed.joinSplit2_rust_publication_…`,
   [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean)) are at the

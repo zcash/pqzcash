@@ -21,7 +21,11 @@ the bits and the nonce, for the nonces `0, 1, …`, under the label of the work 
 bytes. The search has no cap below the `2 ^ 64` nonces of a `u64`, where `grind` panics. The
 compact proof
 writes the nonce as a `u16` and fails if it does not fit (`pcs/mod.rs:550`), which is a cap of
-`2 ^ 16` on the 356 searches of `challenge` (`pcs/mod.rs:536-569`). The 18 searches of the
+`2 ^ 16` on the 356 searches of `challenge` (`pcs/mod.rs:536-569`). That holds only at a key
+with compact opening work, a key with selections (`Relation::compact_opening_work`,
+`circuit/relation/mod.rs:1566` at `2e9acf38a`), such as IronwoodJoinSplit with two inputs; the
+key switch authorization has none, so its nonces are `u64` and at that key the cap `2 ^ 16` of
+the model is the model's alone. The 18 searches of the
 BEEP opening (`pcs/beep/mod.rs:663-681`, called at `:772, 832, 851, 908, 953`) and the 40 of
 the circuit proof (`proof/prover.rs:66`) write a `u64` and have no cap.
 

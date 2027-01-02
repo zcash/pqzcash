@@ -154,15 +154,18 @@ sections; the run is what evaluates it on the sections of a key.
 events of a run with a transcript shape of the zero-knowledge model, written by
 `lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper`, and prints where the
 kinds and lengths agree and differ ([Check/Layout](Check/Layout.lean)). It compares
-bytes only for the first root and for the context that a chain absorbs. Of the four shapes
-that the script writes, `pinned` is the layout of the pinned key endpoints of the model and
-`first-upper` is the layout of the endpoint of its circuit in the order of the Rust
-(`ksFirstUpper_layout`, `js2FirstUpper_layout`); the other two shapes are layouts that no
-endpoint at a profile names. A fifth shape, `rust-opening`, is `first-upper` with the first
-opening as the Rust frames it, one string for the rows and one for the siblings. A sixth,
-`rust`, has in addition every header string and every string before a step by its length, read
-from captures, and no place; it changes as differences from the Rust are removed. It is a
-report: it
+bytes only for the first root and for the context that a chain absorbs. The script writes
+nine shapes. `pinned` is the layout of the pinned key endpoints of the model and `first-upper`
+is the layout of the endpoint of its circuit in the order of the Rust (`ksFirstUpper_layout`,
+`js2FirstUpper_layout`); `first` and `upper` are layouts that no endpoint at a profile names.
+`rust-opening` is `first-upper` with the first opening as the Rust framed it before #1511, one
+string for the rows and one for the siblings. `rust` has in addition every header string and
+every string before a step by its length, read from captures of the Rust before #1474 and
+#1511, and no place; `rust-context` is `rust` with the context sample of the ring switch.
+`first-upper-point` is `first-upper` at the profile with the layers of the product trees
+checked at one point (#1474; at JS2 a hybrid, whose Pallas products keep their product
+sumcheck), and `first-upper-point-rows` is that with the first opening as one string of rows,
+as the Rust frames it at `2e9acf38a` (#1511). The mode is a report: it
 exits with `0` on any difference of kinds and lengths, and with `1` if it cannot read a file,
 if the shape is for another circuit, if the run does not have the eleven transcripts of a
 shape of five chains, or if a domain label of one of them is not the label of the model. No

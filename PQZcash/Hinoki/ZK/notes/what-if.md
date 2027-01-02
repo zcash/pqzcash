@@ -22,6 +22,13 @@ discharges ([`temporary-products.md`](temporary-products.md)).
 
 There are three layers. A change can break one and leave the others.
 
+The public check of layers 1 and 2 is a proof device of the model: the Rust prover makes one
+attempt, with no rank or coverage check and no retry. Layer 2 matters because it bounds the
+probability that the one reference attempt publishes nothing, which the one-attempt comparison
+pays; the retry bounds and the pruned check are kept as reference instances. The openings and
+profiles of this note are those of the protocol before the pin `2e9acf38a` (before #1474),
+except where a row names the flag `Profile.pointwise`.
+
 1. **Hiding given the check.** If the public check passes, the published view has the law of a
    simulator without the witness. `opening_successOnly_checked_hvzk_capstone`
    (`KeyOpeningHiding.lean`) states it for every `KeyOpening` whose words hold the data, for the
@@ -543,7 +550,11 @@ the repository.
 | Searches of the circuit transcript; of the opening | 34; 18 | 34; 18 | 34; the opening is not touched |
 | Samples of 16 bytes in the product trees | | 56 fewer | `614 → 558`, `603 → 547` |
 
-All rows are [MEASURED] in the two middle columns. Between base and head the events before
+All rows are [MEASURED] in the two middle columns. "The compact proof" is the model's name for
+the searches of the challenges of an `Exchange`; the key switch authorization has no compact
+opening work in the Rust (no selections, `circuit/relation/mod.rs:1566` at `2e9acf38a`), so
+its nonces there are 8 bytes and no search is capped: the model's cap `2 ^ 16` on these
+searches is the model's alone [READ]. Between base and head the events before
 the opening differ in one place: 15 searches of 2 bits with one sample each and a search of
 8 bits with 60 samples become a search of 7 bits with one sample and a search of 6 bits with
 18 samples. The site lists of the model without and with the flag

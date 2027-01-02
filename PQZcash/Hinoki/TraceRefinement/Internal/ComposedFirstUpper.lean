@@ -1328,7 +1328,8 @@ not by a theorem: it asks for the bytes of the model's proof on every table on w
 attempt succeeds, and where the two transcripts hash other strings the challenges differ. Of the
 listed differences (`ZK/notes/message-before-search.md`), the order of message and search and the
 challenge of 16 bytes are removed in these games. Six stay, and five of them at
-`rustOpeningEntries`:
+`rustOpeningEntries` against the Rust before #1511 (and five at `rustRowsOpeningEntries`
+against the Rust at `2e9acf38a`):
 
 * prime sampling: the Rust samples primes in a loop that tests each candidate and absorbs the
   accepted ones, the model takes three samples without a test;
@@ -1634,7 +1635,8 @@ not by a theorem: it asks for the bytes of the model's proof on every table on w
 attempt succeeds, and where the two transcripts hash other strings the challenges differ. Of the
 listed differences (`ZK/notes/message-before-search.md`), the order of message and search and the
 challenge of 16 bytes are removed in these games. Six stay, and five of them at
-`rustOpeningEntries`:
+`rustOpeningEntries` against the Rust before #1511 (and five at `rustRowsOpeningEntries`
+against the Rust at `2e9acf38a`):
 
 * prime sampling: the Rust samples primes in a loop that tests each candidate and absorbs the
   accepted ones, the model takes three samples without a test;

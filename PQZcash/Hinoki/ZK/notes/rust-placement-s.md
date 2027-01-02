@@ -1,5 +1,9 @@
 # rust-placement-s.md — the structured placement S in the Rust, as a selectable path
 
+> Archived. The local Rust branch described here is not maintained. Upstream keeps one attempt
+> with no rank or coverage check and no retry (#1489, a check with retries, was closed
+> unmerged), so nothing here describes a planned behaviour of the Rust.
+
 State: 2026-12-25. Repository `zakura-core/common`, local branch
 `hinoki-zk-placement-s` at `8fd5d966`. **Nothing is committed.** The working tree holds two
 uncommitted changes, one on top of the other:

@@ -43,6 +43,13 @@ the ring switch and Fp64 sampling differ, the headers are parameters, and no ser
 given with which the message of a step is the strings of the Rust. The caps of the searches
 are the model's. Only the key switch authorization has these statements. The statements of
 `ComposedRustStrings.lean` are kept as they are.
+
+The first two statements are at `rustOpeningEntries`, the first opening of the Rust before
+upstream #1511; against the Rust at common `2e9acf38a` its siblings, which the Rust no longer
+absorbs, are one more difference. The last two,
+`keySwitchKey_rustRowsContext_publication_finite_security_of_satisfies` and its form at the
+exact check, are the same statements at `rustRowsOpeningEntries`, the rows alone, with the
+same bounds.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal.Fixed

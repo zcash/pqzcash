@@ -177,8 +177,10 @@ lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper > ks.shape
 .lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape ks.shape
 ```
 
-The instance is `pinned`, `first`, `upper`, `first-upper`, `rust-opening`, `rust` or
-`rust-context`.
+The instance is `pinned`, `first`, `upper`, `first-upper`, `rust-opening`, `rust`,
+`rust-context`, `first-upper-point` or `first-upper-point-rows` (the last two at the profile
+with the layers of the product trees checked at one point, the last with the first opening as
+one string of rows, as the Rust frames it after #1511; see the last section).
 
 The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. In
 that line `fixed` counts the events matched to a fixed token, `by_value` those of them
@@ -355,7 +357,7 @@ table of its own with the earlier labels and is not compared with the Rust.
   counted. Its bytes do occur in `run/wire` (at byte
   16970 for KS, 20840 for JS2), but the mode does not read that file.
 
-### The instance `rust-opening`: the first opening in the framing of the Rust
+### The instance `rust-opening`: the first opening in the framing of the Rust before #1511
 
 The last lines of the reports at `first-upper` and at `rust-opening`, on the four captures (case 1 on
 tape 1 and case 2 on tape 7 of each circuit). The words that are the same in all eight lines
@@ -394,8 +396,9 @@ bounds as at `plainOpeningEntries`: the entries enter the proofs through one hyp
 that their strings are short (`henc`), so no count and no bound depends on them. The
 statements without `Enc` are the case `plainOpeningEntries` and are proved from the general
 ones. At `rustOpeningEntries` the model absorbs the two strings that the Rust absorbs at the
-first opening (`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`), by reading both
-sources and not by a theorem, and for rows and siblings of fewer than `2 ^ 64` bytes each:
+first opening before upstream #1511 (`pcs/beep/mod.rs:1001` and `:1607` at common
+`2b8f971e4`; at `2e9acf38a` the siblings are not absorbed), by reading both sources and not by
+a theorem, and for rows and siblings of fewer than `2 ^ 64` bytes each:
 `rustOpeningEntries` cuts a longer string, and the Rust has no such cut.
 
 ### The instance `rust`: every string by its length
@@ -536,6 +539,34 @@ other numbers where the run depends on the tape: prime sampling has 25 samples f
 for JS2, and the first position loop of KS has 54 samples. The alignment of a loop of equal
 samples is not unique, so the event numbers inside prime sampling say where the stretch is
 and not which sample is the accepted one.
+
+### At `2e9acf38a`: the layers checked at one point, and the first opening after #1511
+
+Captures of case 1 on tape 1 recorded at common `2e9acf38a` (`hinoki-trace` of that pin), where
+upstream has merged #1474 (the products checked at one point) and #1511 (the first opening
+absorbs its rows alone: `Transcript::fields`, `pcs/beep/mod.rs:1143`, called at `:1849`; the
+siblings and salts are on the wire only). The instance `first-upper-point` is `first-upper` at
+the profile with the flag `Profile.pointwise`; `first-upper-point-rows` is that with the first
+opening written from `rustRowsOpeningEntries`, one line for one string of rows. Neither has the
+context sample. `lengths=0`, `labels_differ=0`, `by_value=8` and `same` for the two replays and
+the verifier at all four.
+
+| Capture | Instance | events | fixed | in_places | elements | run_only | model_only | stretches | first_difference |
+|---|---|---|---|---|---|---|---|---|---|
+| KS | `first-upper-point` | 1923 | 1114 | 734 | 0 | 75 | 2 | 5 | 275 |
+| | `first-upper-point-rows` | 1923 | 1114 | 733 | 1 | 75 | 0 | 4 | 275 |
+| JS2 | `first-upper-point` | 2201 | 1202 | 941 | 0 | 58 | 10 | 6 | 213 |
+| | `first-upper-point-rows` | 2201 | 1202 | 940 | 1 | 58 | 8 | 5 | 213 |
+
+At `first-upper-point` the two tokens of the first opening, one or more strings of 16 and of 32
+bytes, have no event: the Rust absorbs one string of rows, which falls in a place, and no
+siblings. At `first-upper-point-rows` that string is matched to the one line of the opening,
+and at KS the opening chain has no difference. The events of the KS run alone are 74 samples
+of 8 bytes of prime sampling in the reduction chain and the context sample at the end of the
+ring switch, which these shapes do not have. At JS2 the 8 tokens of the model alone that
+remain are those of the Pallas product sumcheck, which the Rust at this pin has replaced by a
+check at one point and the hybrid profile keeps. What this shows is as narrow as at
+`rust-opening`: one string of a multiple of 16 bytes, on one capture of each circuit.
 
 ## What agreement means
 

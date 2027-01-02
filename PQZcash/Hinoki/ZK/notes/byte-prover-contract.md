@@ -42,7 +42,7 @@ The transcript states and the operations are those of
 | `Fq2::sample`, `prime_fingerprints::sample` | loops over `Transcript.sample`, with a cap | to write |
 
 The cap of a search or of a loop is an argument, and the Rust has none; see
-[the caps](#the-caps-a-sixth-difference) below.
+[the caps](#the-caps-a-difference-of-their-own) below.
 
 The transcript of the specification cannot be used for this
 (`Spec.TranscriptReplay.State`, READ): its `update` and `digest` call the BLAKE2s
@@ -170,8 +170,15 @@ get the same answers, and the bytes agree. (G) is where the two halves of the wo
 The key switch publication in the order of the Rust and at the entries of the Rust for the
 first opening (`keySwitchKey_rustOpening_publication_exact_lanePads_finite_security_of_satisfies`)
 has the message before a search, a round challenge of the Pallas gate from 16 bytes, and the
-first opening as the rows and the siblings. Five differences stay
-([message before search](message-before-search.md)). For (G) to be true of the script of
+first opening as the rows and the siblings, the framing of the Rust before upstream #1511.
+Five differences stay ([message before search](message-before-search.md)). At `2e9acf38a`
+the Rust absorbs the rows alone at the first opening (`pcs/beep/mod.rs:1143`, `:1849`), which
+is `rustRowsOpeningEntries`, and the context sample is in the games at the record
+`Recovery.keySwitchContext`; at that record and these entries
+(`keySwitchKey_rustRowsContext_publication_…`, and at the flag
+`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`) four differences of
+the table stay, prime sampling, Fp64 sampling, the digest handed to the ring switch and the
+absorbs that are not messages, and the caps. For (G) to be true of the script of
 the Rust, each must be a thing the layout can express. The signatures below are what the
 byte prover needs; the lines of the Rust are those of the revision of the recorder,
 `2aba31a01`.
@@ -210,10 +217,11 @@ of the steps that exist today and are not in the table above (a search of the fo
 `grind`, a `coin` step with another number of lead blocks, a sample of more than 64 bytes)
 are not assigned.
 
-## The caps: a sixth difference
+## The caps: a difference of their own
 
-The caps are a difference of their own, next to the five. They are not a difference of the
-transcript: on a run that reaches no cap the strings are the same.
+The caps are a difference of their own, next to those of the transcript in the table above.
+They are not a difference of the transcript: on a run that reaches no cap the strings are the
+same.
 
 * **The production prover has no cap** where the byte prover has one (READ, at `2aba31a01`).
   The search of the circuit proof runs over all nonces (`proof/reductions/sumcheck.rs:91`,
@@ -221,11 +229,18 @@ transcript: on a run that reaches no cap the strings are the same.
   opening, runs over the `2 ^ 64` nonces of a `u64` and panics after them
   (`transcript/mod.rs:167`, `:198`). The loop of an Fp64 sample (`fp64_field.rs:137`) and
   the loop of a prime (`pcs/bitz/prime_fingerprints.rs:17`) are bare loops. The searches
-  of the challenges of an `Exchange` of a compact proof have a cap in the Rust too: the
-  search itself is the one of the transcript, but the nonce is written in 2 bytes and the
-  prover returns nothing if it does not fit (`pcs/mod.rs:671-674`). That is every such
-  search of a compact proof, 300 at the key switch, not one. There the cap `2 ^ 16` is
-  the Rust's, the model has it, and it is not a difference.
+  of the challenges of an `Exchange` have a cap in the Rust only at a key with compact
+  opening work, which is a key with selections (`Relation::compact_opening_work`,
+  `circuit/relation/mod.rs:1566` at `2e9acf38a`): the search itself is the one of the
+  transcript, but the nonce is written in 2 bytes and the prover returns nothing if it does
+  not fit (`pcs/mod.rs:680-689` at `2e9acf38a`, `:671-674` at `2aba31a01`). JS2 is such a
+  key. **The key switch authorization is not**: it has no selections, its nonces are 8
+  bytes on the wire, and it absorbs no label `compact opening work v1`. So at the key
+  switch every search cap is the model's alone, a difference, including the cap `2 ^ 16`
+  of the model on the searches that it calls those of the compact proof (300 at the profile
+  without the flag, 286 with it). The model's criterion for these searches is a profile's
+  sites, not the Rust's test of selections; #140's specification sets its flag `compact`
+  by `rowLog == 16`, which agrees with the Rust at the two captured keys.
 * **The byte prover takes its caps as arguments**, one for each search and each loop, and
   returns nothing when one is reached (`Transcript.grind`, `Transcript.circuitGrind`,
   `Transcript.firstNonce`; the loops are to write). Every theorem about it is for every
@@ -268,8 +283,9 @@ framer or a header of the games at its concrete value.
 * The concrete values of the parameters of the games, as Lean definitions, stage by stage:
   the serializers of the messages (32 bytes for a Pallas word, 8 and 8 for a pair of Fp64,
   16 for a binary word), the labels and the headers, the framers, the entries of the first
-  opening (`rustOpeningEntries`), the siblings of the two multiproofs in the order of the
-  wire, and the grouping of the wire; and (E) at these values.
+  opening (`rustRowsOpeningEntries` at `2e9acf38a`; `rustOpeningEntries` was the Rust before
+  #1511), the siblings of the two multiproofs in the order of the wire, and the grouping of
+  the wire; and (E) at these values.
 * The test at BLAKE2s: a mode of `hinoki-check` that runs the program at the table of the
   concrete BLAKE2s on the coins of a capture and compares with the events and the proof
   bytes of the capture.

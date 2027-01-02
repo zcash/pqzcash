@@ -1269,26 +1269,28 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.clearOf_readGates_of_plain
 --     captured proof bytes. The coins of a capture are the tape of the capture driver; the
 --     output of the production generator is compared by nothing. No theorem is about the
 --     Rust.
--- THE CAPS are a difference of their own, next to the five of the transcript
+-- THE CAPS are a difference of their own, next to those of the transcript
 -- (`Hinoki/ZK/notes/byte-prover-contract.md`): a search and a rejection loop of the byte
 -- prover stop at a cap, which is an argument of the byte prover, and every statement is for
 -- every cap. In the Rust the searches of the circuit proof and of the opening have no cap
 -- below `2 ^ 64` nonces, and the two rejection loops have none. A search of a challenge of
--- an `Exchange` of a compact proof is different: its nonce is written in 2 bytes, and the
--- prover returns nothing if the nonce does not fit (`pcs/mod.rs:671-674`). That is every
--- such search of a compact proof, 300 at key switch authorization, and the model has the
--- cap `2 ^ 16` there. That the byte prover is the Rust on every run in which no search and
--- no loop needs more tries than its cap is by reading. What is proved of the chance of a
--- cap: `weave_dead_prob_le` bounds, for ONE stage and any blocks of its `coin` rounds, the
--- chance over a uniform tape for its searches that the stage ends at a cap, by
--- `overflowBound` of its schedule; `search_overflow_prob_le` bounds the sum of the three
--- `overflowBound`s by `cb.length / 2 ^ 184 + (nb + nc) / 2 ^ m` at the caps of the model,
--- where the first term is for the `cb.length` searches of the compact proof at the cap
--- `2 ^ 16`. Neither is a statement about a run of a byte prover on a random table. The
--- chance that a rejection loop reaches a cap is bounded by no theorem, and the games have
--- no such loop yet; the draw planned on the games side will give the terms (an Fp64 draw
--- refuses with probability below `2 ^ -57`, a prime is accepted with density at least
--- `1 / 49`).
+-- an `Exchange` is capped in the Rust only at a key with compact opening work (a key with
+-- selections, `circuit/relation/mod.rs:1566` at `2e9acf38a`): its nonce is written in 2
+-- bytes, and the prover returns nothing if it does not fit (`pcs/mod.rs:680-689` at
+-- `2e9acf38a`, `:671-674` at `2aba31a01`). JS2 is such a key; KEY SWITCH AUTHORIZATION IS
+-- NOT (8-byte nonces on the wire, no label `compact opening work v1`), so there every cap,
+-- the model's `2 ^ 16` on the 300 searches of its compact proof (286 with the flag)
+-- included, is the model's alone and a difference. That the byte prover is the Rust on every run in
+-- which no search and no loop needs more tries than its cap is by reading. What is proved of the
+-- chance of a cap: `weave_dead_prob_le` bounds, for ONE stage and any blocks of its `coin` rounds,
+-- the chance over a uniform tape for its searches that the stage ends at a cap, by `overflowBound`
+-- of its schedule; `search_overflow_prob_le` bounds the sum of the three `overflowBound`s by
+-- `cb.length / 2 ^ 184 + (nb + nc) / 2 ^ m` at the caps of the model, where the first term is for
+-- the `cb.length` searches of the compact proof at the cap `2 ^ 16`. Neither is a statement about a
+-- run of a byte prover on a random table. The chance that a rejection loop reaches a cap is bounded
+-- by no theorem, and the games have no such loop yet; the draw planned on the games side will give
+-- the terms (an Fp64 draw refuses with probability below `2 ^ -57`, a prime is accepted with
+-- density at least `1 / 49`).
 -- THE SCRIPT AND THE FIRST CASES OF (G) (`ZK/TranscriptScript.lean`,
 -- `ZK/TranscriptScriptChain.lean`). `Script` is a program over one transcript state, with
 -- the operations of the Rust transcript: absorb, sample, digest, and the two searches, each
@@ -2707,8 +2709,9 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperProfileRealG
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperProfileSimGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security
 -- The same at the games with spare blocks and any entries `enc` of the first opening
--- (`PointKeysRomSpare.lean`): `keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security`
--- is `keySwitch_firstUpperSpare_pallas_rom_numeric_successOnly_chk_finite_security` at the
+-- (`PointKeysRomSpare.lean`):
+-- `keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security` is
+-- `keySwitch_firstUpperSpare_pallas_rom_numeric_successOnly_chk_finite_security` at the
 -- profile with the flag, with sites of `roundBlocks 128 sp 547` blocks of streams and the
 -- searches `keySwitchKeyPointCompactBits`; `keySwitchKey_atPoint_firstUpperContext_…` is it at
 -- the context sample (`spareAt [546]`, `keySwitchKeyPointContextSites`, `548` blocks of
@@ -2726,7 +2729,7 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpperContext_
 -- The same at the entries `rustRowsOpeningEntries` of the first opening (the Rust after #1511)
 -- and at one attempt: of the statements of the library, the games closest to the key switch
 -- authorization of the Rust at `2e9acf38a`. Same bound. Compared with captures only by the
--- layout replay at the instance `first-upper-point-rows`.
+-- layout replay at the instance `first-upper-point-rows`, which has no context sample.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
@@ -6280,7 +6283,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recoveryAttemptBoundOf
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_attempt_fail_struct_prob_le
 
 -- The public check of the designed prover, which prunes instead of rejecting (`PruneGen.lean`,
--- `PruneGood.lean`, `PruneCompact.lean`, `PruneCheck.lean`, `PruneComplete.lean`).
+-- `PruneGood.lean`, `PruneCompact.lean`, `PruneCheck.lean`, `PruneComplete.lean`). It is a
+-- proof device and a reference instance of `PublicCheck`, frozen: the Rust runs no check.
 -- `Recovery.Decoder.good` is `goodCheckPruned` with the reject of a zero fold challenge or
 -- batching scalar of the opening, so the random-oracle statements are about this check, and the
 -- completeness bounds for it have the coin term `159 / 2 ^ 128` where those for `goodCheckPruned`
@@ -7070,6 +7074,10 @@ assert_axioms PQZcash.Hinoki.ZK.RustDecoder.capBound_joinSplit5₁
 assert_axioms PQZcash.Hinoki.ZK.RustDecoder.rustDecoder_hdec_of_capBound
 assert_axioms PQZcash.Hinoki.ZK.LayoutS.Family.blk_cube_zero
 -- KeyOpeningSites.lean
+-- THE KEY NUMERALS of this block and of those that use it (`hdata` 30916 / 3692, `KeySizes`,
+-- `hn : R₀.nh + 716`, the 143 Pallas pad words of JS2) describe the keys of the protocol
+-- before Rust `2e9acf38a` (before #1474); they feed no pinned key of #140, whose KS key is
+-- tied by `accepted_profile` to the profile with the flag (3665 words) and nothing else.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.joinSplit2_openSized
 assert_axioms PQZcash.Hinoki.ZK.Recovery.orchardRecovery_openSized
 assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_openSized
@@ -8800,9 +8808,10 @@ of the first opening (`Hinoki/ZK/WorkChainsPlain.lean` up to
 -- WHAT THESE DO NOT SAY: that the prover of the Rust absorbs `rustOpeningEntries`, or any
 -- entries; no lemma relates `rustOpeningEntries` to `plainOpeningEntries`. The other
 -- differences from the Rust remain (prime sampling, the context sample, the digest handed to
--- the ring switch, Fp64 sampling, the strings that are no message), and the search caps are
--- the model's, so `Matches` at `rustOpeningEntries` is still false for a byte prover that
--- follows the Rust. Only the key switch authorization is stated for any entries.
+-- the ring switch, Fp64 sampling, the strings that are no message; against the Rust at
+-- `2e9acf38a` also the siblings, which it no longer absorbs), and the search caps are the
+-- model's, so `Matches` at `rustOpeningEntries` is still false for a byte prover that follows
+-- the Rust. Only the key switch authorization is stated for any entries.
 assert_computable PQZcash.Hinoki.ZK.rustOpeningEntries +choice
 assert_axioms PQZcash.Hinoki.ZK.rustOpeningEntries_valid
 assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.plainRulesEnc
@@ -9013,9 +9022,10 @@ assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustShape +choice
 -- the message only at a serialisation of exactly the step's total length (`flatten_cutTo`).
 -- The headers stay parameters of the statements. Five listed differences remain (prime
 -- sampling, the context sample, the digest handed to the ring switch, Fp64 sampling, and the
--- absorbs that are not messages, narrowed to lengths read from captures and still a
--- difference of bytes), and the search caps are the model's, so `Matches` is still false for a
--- byte prover that follows the Rust. No lemma ties `rustShape` to a game: `ksRust_layout`
+-- absorbs that are not messages, narrowed to lengths read from captures of the Rust before
+-- #1474 and #1511 and still a difference of bytes; against the Rust at `2e9acf38a` the siblings of
+-- the first opening are a sixth), and the search caps are the model's, so `Matches` is still false
+-- for a byte prover that follows the Rust. No lemma ties `rustShape` to a game: `ksRust_layout`
 -- says that its layout is `Recovery.keyFirstChains` at these headers and framers, and no more.
 assert_computable PQZcash.Hinoki.ZK.cutTo
 assert_axioms PQZcash.Hinoki.ZK.cutTo_lengths
@@ -9249,7 +9259,9 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustOpe
 -- (`notes/layout-replay.md`). That the spare block is the block of the new site is by the
 -- order of the two lists and by no lemma. Four listed differences remain (prime sampling,
 -- the digest handed to the ring switch, Fp64 sampling, and the absorbs that are not
--- messages, narrowed to lengths read from captures), and the search caps are the model's, so
+-- messages, narrowed to lengths read from captures; against the Rust at `2e9acf38a` the
+-- siblings of the first opening are a fifth, which the statements at
+-- `rustRowsOpeningEntries` below remove), and the search caps are the model's, so
 -- `Matches` is still false for a byte prover that follows the Rust. No lemma ties
 -- `rustContextShape` to a game: `ksRustContext_layout` says that its layout is
 -- `Recovery.keyFirstChains` at these sites, headers and framers, and no more.

@@ -339,8 +339,10 @@ weight of the last node.
 Not claimed: what `keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security` does
 not claim. It is success-only zero knowledge at a `PublicCheck`: no release or publication
 statement is stated at the profile with the flag. That the Rust absorbs this string at this
-place is compared on captures by the layout replay at the instance `first-upper-point-rows` of
-`scripts/hinoki_layout_shape.lean` and is no theorem. -/
+place is no theorem; the layout replay at the instance `first-upper-point-rows` of
+`scripts/hinoki_layout_shape.lean`, the games at the flag and these entries without the
+context sample, matches it by kind and by a multiple of 16 bytes on two captures of
+`2e9acf38a`. -/
 theorem keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

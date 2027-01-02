@@ -1,5 +1,9 @@
 # rust-placement-s-tz.md — S′ in the Rust: the structured placement on the zero-suffix layout
 
+> Archived. The local Rust branch described here is not maintained. Upstream keeps one attempt
+> with no rank or coverage check and no retry (#1489, a check with retries, was closed
+> unmerged), so nothing here describes a planned behaviour of the Rust.
+
 > Historical snapshot. See the [notes guide](README.md) for the current branch,
 > layout and relationship to the Rust recorder.
 
