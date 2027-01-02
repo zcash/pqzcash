@@ -263,7 +263,22 @@ assumption or a reading:
 1. **The hash.** The theorem is for an oracle: equal bytes on every table. That
    BLAKE2s, in the domains and the transcript construction of the Rust, may
    stand for the oracle is an assumption. No statement relates a table to
-   BLAKE2s.
+   BLAKE2s. That the operations of `ZK.Transcript` at the table of the concrete
+   BLAKE2s (`ZK.blake2sTable`, [Blake2sTable](../ZK/Blake2sTable.lean)) are the
+   transcript of the Rust is tested on the captures of both keys at common
+   `2e9acf38a`, not proved. The test is `hinoki-transcript --key KEY --run RUN`
+   ([Check/Transcript](Check/Transcript.lean)), an executable of its own that CI
+   does not build (`lake build hinoki-transcript`). It replays the five transcripts
+   of the prover through `ZK.Script` at that table, starting each at the context
+   of its recorded domain label. It compares every sample with the recorded
+   bytes and runs every search with the cap one past the recorded nonce,
+   comparing the nonce that it finds. It also looks for the digest of the
+   reduction transcript among the strings that the ring switch absorbs. KS:
+   1,923 events, 842 samples, 338 searches; JS2: 2,201 events, 852 samples,
+   399 searches; 0 differences on both, and both digests found. This is a test
+   on two runs: it says nothing about another run or another key. It does not
+   replay the leaves, the nodes or the salts of the table, nor the verifier's
+   transcripts, which `Spec.checkEvents` checks are the prover's byte for byte.
 2. **The randomness.** The coins are the typed coins of the model, with exact
    uniform laws. The Rust draws bytes from a generator and derives the pads from
    a seed: an expansion by a hash, 64 bytes reduced modulo the Pallas base field
@@ -273,8 +288,8 @@ assumption or a reading:
    laws, and no bound has a term for the distance. The order and the number of
    draws when a sample is redrawn belong here.
 3. **The execution.** That the Rust prover computes the byte prover is by
-   reading. The evidence planned is a mode of `hinoki-check` that runs the byte
-   prover at BLAKE2s on the coins of a capture and compares with the captured
+   reading. The evidence planned is an executable beside `hinoki-transcript`
+   that runs the byte prover at BLAKE2s on the coins of a capture and compares with the captured
    proof bytes. A capture records the tape of the capture driver, from which the
    specification derives every seed and pad, so the comparison can cover every
    byte of the proof on the pinned captures. It covers the driver's tape only:

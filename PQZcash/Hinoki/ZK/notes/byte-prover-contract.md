@@ -53,9 +53,27 @@ sizes of a frame, the domain labels, the label of the work hash, the test of a p
 (`OpeningWork.prime64`).
 
 That the operations here, at the table of the concrete BLAKE2s, are the transcript of the
-specification is stated and tested nowhere today. The plan has it as a test on the pinned
-captures (every sample and every nonce of the five chains), and as a proof if the test is
-not judged enough; see the plan.
+Rust is tested, not proved. The table is `blake2sTable` ([Blake2sTable](../Blake2sTable.lean)):
+each query is answered by the call that `blake2sCall` says it stands for, computed by the
+BLAKE2s of the specification. The test is `hinoki-transcript --key KEY --run RUN`
+([Check/Transcript](../../TraceRefinement/Check/Transcript.lean)), an executable of its own
+that CI does not build (`lake build hinoki-transcript`). It replays the five
+transcripts of the prover of a capture through `Script.runAt blake2sTable`: the recorded
+absorbs, every sample at its recorded length with its bytes compared, and every search
+(`Script.circuitWork` in the circuit transcript, `Script.work` at the sites and bits that
+`Spec.checkWork` locates elsewhere) with the cap one past the recorded nonce and the nonce
+that it finds compared. It also takes the digest of the reduction transcript
+(`Script.digest`) and looks for it among the strings that the ring switch absorbs. On the
+captures of both keys at common `2e9acf38a` it found no difference:
+
+| Key | Events | Samples | Searches | Differences |
+| --- | --- | --- | --- | --- |
+| KS | 1,923 | 842 | 338 | 0 |
+| JS2 | 2,201 | 852 | 399 | 0 |
+
+This is a test on two runs: it says nothing about another run, and it does not replay the
+leaves, the nodes or the salts of the table. A proof that `Spec.TranscriptReplay` and these
+operations agree at the table is not planned unless the test is judged not enough.
 
 ## The equality, as a statement
 
@@ -290,9 +308,11 @@ framer or a header of the games at its concrete value.
   opening (`rustRowsOpeningEntries` at `2e9acf38a`; `rustOpeningEntries` was the Rust before
   #1511), the siblings of the two multiproofs in the order of the wire, and the grouping of
   the wire; and (E) at these values.
-* The test at BLAKE2s: a mode of `hinoki-check` that runs the program at the table of the
+* The test at BLAKE2s: an executable that runs the program at the table of the
   concrete BLAKE2s on the coins of a capture and compares with the events and the proof
-  bytes of the capture.
+  bytes of the capture. The table and the replay of the recorded transcripts through
+  `Transcript` at it exist (`hinoki-transcript`, above); the run of the program does
+  not.
 
 ## Order
 

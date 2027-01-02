@@ -1520,13 +1520,17 @@ list of entries, because the oracle of the model answers for a whole message in 
 not for a compression. What is taken from the specification is constants (tags, sizes,
 domain labels, the label of the work hash, `OpeningWork.prime64`, `upperLimbChallenge`).
 
-That `Transcript` at the table of BLAKE2s is the transcript of the specification is stated
-and tested nowhere today; the library has no table of the concrete BLAKE2s at all. Planned:
-`blake2sTable : blake2s.Tables`, from `blake2sCall` and the hash functions of
-`Spec/Hash.lean`, and a mode of `hinoki-check` that replays the five chains of a capture
-through `Transcript` at that table and compares every sample and every nonce with the
-recorded one. A proof would be that the incremental `State` after a list of frames has the
-digest of `Spec.domainHash` on their concatenation (400 to 600 lines, with `compress` never
+That `Transcript` at the table of BLAKE2s is the transcript of the Rust is tested, not
+proved. The table is `blake2sTable : blake2s.Tables` ([Blake2sTable](../Blake2sTable.lean)),
+from `blake2sCall` and the hash functions of `Spec/Hash.lean`. The executable
+`hinoki-transcript` (built with `lake build hinoki-transcript`, not by CI) replays the five
+chains of a capture through `Script.runAt` at that table and compares every sample, every
+search (the first nonce up to the recorded one) and the digest that the ring switch absorbs
+with the recording ([Check/Transcript](../../TraceRefinement/Check/Transcript.lean)). On the
+captures of both keys at common `2e9acf38a` nothing differs (KS: 1,923 events, 842 samples,
+338 searches; JS2: 2,201 events, 852 samples, 399 searches); this is a test on two runs. A
+proof would be that the incremental `State` after a list of frames has the digest of
+`Spec.domainHash` on their concatenation (400 to 600 lines, with `compress` never
 unfolded); it is not planned before the test is judged.
 
 **`Matches` as a theorem with two halves.**
@@ -1562,7 +1566,7 @@ files and are GUESSES as to what is usable.
 
 | Stage | Pure, reusable | Checker only | To write here |
 | --- | --- | --- | --- |
-| transcript | the constants: `absorbTag`, `sampleTag`, `lengthBytes`, `fieldBytes`, the domain labels, `dktPolicyLabel`, `OpeningWork.workDomain` | `State`, `replay`, `startDomain`, `readBinding`, `checkOpeningPrefix`, `checkOpening` (BLAKE2s inside, or a walk over frames); they are the reference for the order and the sizes of each chain | nothing for the state and the three operations that exist; the digest and the two searches as operations; `blake2sTable` and its test |
+| transcript | the constants: `absorbTag`, `sampleTag`, `lengthBytes`, `fieldBytes`, the domain labels, `dktPolicyLabel`, `OpeningWork.workDomain` | `State`, `replay`, `startDomain`, `readBinding`, `checkOpeningPrefix`, `checkOpening` (BLAKE2s inside, or a walk over frames); they are the reference for the order and the sizes of each chain | nothing for the state and the three operations that exist; the digest and the two searches as operations; `blake2sTable` and its test (both exist now, `hinoki-transcript`) |
 | proofs of work | `OpeningWork.prime64`, `primeCount`; the site lists `bitzSites`, `ringSites`, `beepSites` as the reference for the places and the bits | `validNonce`, `checkNonce`, `checkSites`, `checkPrimeFrames`, `Schedule` | the searches at their places in each stage, the loop of the primes |
 | pads from coins | `arithmeticPads`, `binaryPads`, `roundPads`, `dataWords`, `masked` (`WitnessPacking`); all take a seed and expand it by a hash | `Packs` | the map from the typed coins of the model to the data words; the product pads are derived from two others, as in `arithmeticPads` |
 | first commitment | `HonestCommitment.fft`, `twiddles`, the packing | `checkCommitments`; `leaf`, `tree`, `root` call BLAKE2s | leaves and nodes as oracle queries (the model has `firstTree`); `fft` against `rustCode` |
@@ -1617,8 +1621,9 @@ listed with the theorem ([STATUS](../../TraceRefinement/STATUS.md), and a commen
    is redrawn belong here.
 3. *The execution.* That the Rust prover computes the byte prover is by reading. The
    strongest evidence available without a change to the specification or to the recorder
-   is a mode of `hinoki-check` that runs the byte prover at the concrete BLAKE2s on the
-   coins of a capture and compares the result with the captured events and proof bytes.
+   is an executable beside `hinoki-transcript` that runs the byte prover at the concrete
+   BLAKE2s on the coins of a capture and compares the result with the captured events and
+   proof bytes.
    The captures have what this needs (READ, in `HonestRun` and `WitnessPacking`): a
    capture records the tape of the capture driver (8 bytes), from which the specification
    derives every seed (`seedAt`), the pads (`dataWords`, `arithmeticPads`, `binaryPads`),
@@ -1630,9 +1635,12 @@ listed with the theorem ([STATUS](../../TraceRefinement/STATUS.md), and a commen
    would add to this, short of recording runs of the production generator.
    (GUESS: that the byte prover evaluates at `blake2sTable` in acceptable time at KS. A
    query of the model hashes the whole history of its chain, so the cost is quadratic in
-   the length of a chain; the first stage measures it. If it is too slow the mode needs a
-   runner that keeps a BLAKE2s state for each chain, and a test that it answers as the
-   table does.)
+   the length of a chain; the first stage measures it. If it is too slow the executable
+   needs a runner that keeps a BLAKE2s state for each chain, and a test that it answers as the
+   table does. MEASURED for the replay of the recorded transcripts at the table, which is
+   not the byte prover: 0.7 s at KS and 3.1 s at JS2 for the five chains (1.6 s and 8.9 s
+   for the whole program, at most 103 MB and 243 MB resident), most of it in the searches
+   from the nonce 0; the history that each query hashes again is about 10 MB over a run.)
 
 *The caps* are a difference of their own and not part of the three: the byte prover takes
 a cap for each search and each loop of rejection as an argument, every theorem is for
@@ -1692,9 +1700,10 @@ degree 2, 11 rounds, not batched. All sizes are GUESSES.
    * (E) for the stage (700 to 900): the masks as sums with the pads, the operands and
      the sacrifice, the serializer, the round challenge from 16 bytes against the decoder
      of the model;
-   * `blake2sTable`, and the mode of `hinoki-check` (300): from the events of the pinned
-     key switch capture before the stage, the stage is run at BLAKE2s on the pads of the
-     capture and every frame of the stage is compared.
+   * an executable beside `hinoki-transcript` (300): from the events of the pinned key
+     switch capture before the stage, the stage is run at BLAKE2s on the pads of the capture
+     and every frame of the stage is compared. `blake2sTable` and the replay of the recorded
+     transcripts at it exist (`hinoki-transcript`).
    This stage fixes how a stage is written and how its part of `Matches` is stated;
    nothing after it should start before that shape is agreed.
 2. The pads from the coins (400): the map to the data words, and the product pads.
