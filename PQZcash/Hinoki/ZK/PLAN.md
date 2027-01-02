@@ -689,9 +689,14 @@ exhaustion bounds in the table above are at these geometries.
   attempt. **The differences at KS that remain, at `main`**, where four are those of the
   transcript (prime sampling, Fp64 sampling by rejection, the digest handed to the ring switch,
   and the strings that are no message, narrowed to lengths at the framers of the context record
-  and parameters at the flag): at the flag-on statement, these four, the record of the two
-  evaluations of the product trees (the model publishes and hashes `(u, v) / l_M(ρ)` where the
-  Rust has `(u, v)`) and the search caps; at the flag-off pair, these four, the product checks
+  and parameters at the flag): at the flag-on statement, these four and the search caps (the
+  two evaluations of the product trees are no longer one: the rounds of the step list send
+  the weight `l_M(ρ)` times their record, which is the Rust's `(u, v)` by reading, where the
+  model published and hashed `(u, v) / l_M(ρ)`; `Recovery.Decoder.sendMap`,
+  `Recovery.Decoder.shown_evals` in [PointEvalsRounds](PointEvalsRounds.lean); this holds for
+  the statements in the random-oracle model, which go through `Recovery.Decoder.rounds`, and
+  not for the interactive capstones of [PointKeys](PointKeys.lean), which still publish the
+  divided record); at the flag-off pair, these four, the product checks
   of #1474 (its games check them with sacrifices and commit 3,692 words where the key has
   3,665) and the search caps. The context sample is modelled, and the first opening's entries
   are the Rust's at these statements, by reading and below the cut at `2 ^ 64 - 1` bytes.
@@ -702,8 +707,8 @@ exhaustion bounds in the table above are at these geometries.
   `Transcript.digestQuery` of the chain, `WStage.queryC_digest`) and a second spare block for
   it, within the same `1 / 2 ^ 152`, for one attempt. At that statement the digest is not a
   difference of the queries, and the ones that remain are prime sampling, Fp64 sampling by
-  rejection, the strings that are no message (parameters there), the record of the two
-  evaluations of the product trees, and the search caps. What it does not give: after the
+  rejection, the strings that are no message (parameters there), and the search caps. What it
+  does not give: after the
   round the chain of the model holds one `.sampled` entry that the transcript of the Rust
   lacks, which no later query reads (`keySwitchKeyPointDigest_last`; the Rust drops that
   transcript after the digest); the header that absorbs the digest is the parameter `hdr`;

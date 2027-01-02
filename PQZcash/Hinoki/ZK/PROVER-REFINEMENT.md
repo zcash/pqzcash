@@ -212,10 +212,15 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   rows-only first opening of the Rust after #1511 (`rustRowsOpeningEntries`), four
   differences of the transcript remain (prime sampling, Fp64 sampling, the digest
   handed to the ring switch, the strings that are no message, narrowed to lengths)
-  and the search caps, which at KS are the model's alone. Besides these: the
-  flag-on statement
-  (`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`) publishes and hashes the two evaluations of the product trees as `(u, v) / l_M(ρ)`
-  where the Rust has `(u, v)`; the flag-off publication pair
+  and the search caps, which at KS are the model's alone. The flag-on statements
+  (`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security` and the
+  others at the flag, which go through `Recovery.Decoder.rounds`) publish and hash
+  the two evaluations of the product trees as the weight `l_M(ρ)` times their
+  record, the Rust's `(u, v)` by reading (`Recovery.Decoder.sendMap`,
+  `Recovery.Decoder.shown_evals`), where they published and hashed
+  `(u, v) / l_M(ρ)`: that difference is removed there, and stays at the
+  interactive capstones of `PointKeys.lean`, which publish the divided record.
+  Besides these: the flag-off publication pair
   (`keySwitchKey_rustRowsContext_publication_…`) checks the products as before #1474
   (3,692 words where the key has 3,665), so its games, the protocol before #1474 with
   the first opening after #1511, are a combination that no pin of the Rust has. One
@@ -223,7 +228,7 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   (`keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`) has a round
   that asks the digest handed to the ring switch. At that statement the digest is not
   a difference of the queries, and prime sampling, Fp64 sampling, the strings that are
-  no message, the record of the two evaluations and the search caps remain; after that
+  no message and the search caps remain; after that
   round the chain of the model holds one sampled entry that the Rust transcript lacks
   and that no later query reads (`keySwitchKeyPointDigest_last`). This was read from both sources
   and is not a theorem. The model transcript has to change before `Matches` can be

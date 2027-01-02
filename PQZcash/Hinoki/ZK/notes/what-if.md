@@ -438,14 +438,16 @@ not retry.
   the statement with the flag is an instance, with the number `1 / 2 ^ 152` of today's
   (`keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security`, `PointKeysRom.lean`)
   [PROVED, in the library, on the study branch]. No statement of this layer needed a second
-  form for the flag; the numerals are new. The model publishes and hashes the two
-  evaluations divided by the weight `l_M(ρ)` of the last node, where the Rust sends and
-  absorbs the pair `(u, v)` itself: the published messages are `ser` of the round messages,
-  and `ser` does not see `ρ`. A framer decides only what the transcript absorbs, so a framer
-  could make the hashed bytes those of the Rust, but not the published ones. The map from the
-  published proof to the bytes of the Rust needs `ρ`, an output of the hash that the proof
-  does not hold; it is not stated, by a lemma or with an account of the queries that
-  recomputing `ρ` costs. None is stated at another key.
+  form for the flag; the numerals are new. The record of the two evaluations is the pair
+  `(u, v)` of the Rust divided by the weight `l_M(ρ)` of the last node. The statements in
+  the random-oracle model publish and hash the weight times the record, the pair itself by
+  reading: the rounds of the step list apply a public map to the message of the round after
+  the point, which reads `ρ` from the verifier's coins, in the real and in the simulated
+  game alike (`Recovery.Decoder.sendMap`, `RecoveryRom.lean`; `Recovery.Decoder.shown_evals`,
+  `PointEvalsRounds.lean`). A framer could not do this: it decides only what the transcript
+  absorbs, and the published messages are `ser` of the round messages, which does not see
+  `ρ`. The interactive capstones of `PointKeys.lean` do not go through these rounds and
+  still publish the record. None is stated at another key.
 
 ### Numerals that move
 

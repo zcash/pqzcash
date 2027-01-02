@@ -194,18 +194,20 @@ the Rust absorbs the rows alone at the first opening (`pcs/beep/mod.rs:1143`, `:
 is `rustRowsOpeningEntries`, and the context sample is in the games at the record
 `Recovery.keySwitchContext`; at that record and these entries four differences of the table
 stay, prime sampling, Fp64 sampling, the digest handed to the ring switch and the absorbs that
-are not messages, and the caps. Besides these, at the flag
-(`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`) the model publishes
-and hashes the two evaluations of the product trees as `(u, v) / l_M(ρ)` where the Rust has
-`(u, v)`; without the flag (`keySwitchKey_rustRowsContext_publication_…`) the games check the
+are not messages, and the caps. At the flag
+(`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security` and the other
+statements at the flag) the two evaluations of the product trees are no longer a difference:
+the rounds of the step list send the weight `l_M(ρ)` times their record, the Rust's `(u, v)`
+by reading, where the model published and hashed `(u, v) / l_M(ρ)` (section "The two
+evaluations at the point: built, at the flag" below). Without the flag
+(`keySwitchKey_rustRowsContext_publication_…`) the games check the
 products as before #1474 (3,692 words where the key has 3,665), so they are the protocol
 before #1474 with the first opening after #1511, a combination that no pin of the Rust has.
 One statement at the flag has a round for the digest handed to the ring switch,
 `keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
 ([PointKeysRomDigest](../PointKeysRomDigest.lean), section "The digest handed to the ring
 switch" below). At that statement the digest is no longer a difference of the queries, and
-what stays is prime sampling, Fp64 sampling, the absorbs that are not messages, the record of
-the two evaluations of the product trees, and the caps.
+what stays is prime sampling, Fp64 sampling, the absorbs that are not messages, and the caps.
 For (G) to be true of the script of
 the Rust, each must be a thing the layout can express. The signatures below are what the
 byte prover needs; the lines of the Rust are those of the revision of the recorder,
@@ -412,6 +414,46 @@ not. For each there is a lemma that it is the old function on sites without a di
 digest block, which is (E); that the spare block is the block of the new site, which is by
 the order of the two lists, as for the context sample. No capture shows the round: the
 recorder writes no event for a digest ([layout replay](layout-replay.md)).
+
+### The two evaluations at the point: built, at the flag
+
+With the flag the record of the step `gkrEvals` is the pair of evaluations `(u, v)` of the
+Rust divided by the weight `l_M(ρ)` of the last node at the point `ρ`, so that the record is
+a clear value plus a pad; the Rust sends and absorbs `(u, v)`
+(`pcs/gkr/transcript_masks.rs`, `finish`). The rounds of the step list
+(`Recovery.Decoder.rounds`, [RecoveryRom](../RecoveryRom.lean)) now send the message of the
+round after the point under a public map, `Recovery.Decoder.sendMap`: its first two values
+times the weight at the point of the verifier's coins. The simulated transcript
+(`Recovery.simMsg`) applies the same map at the coins of its log. The generic layer is
+`Interactive.PrefixRounds.mapMsg` ([RoundsMap](../RoundsMap.lean)): a map on the messages
+that reads of the coins only what the challenges before the round decide.
+
+What the byte prover can rely on: the published messages are `ser` of the round messages and
+the transcript absorbs what the framers read of them, so at that round both see the weight
+times the record, which for a run of the prover of the model is the pair `(u, v)`
+(`Interpolated.weight_mul_normal_add`). `Recovery.Decoder.shown_evals`
+([PointEvalsRounds](../PointEvalsRounds.lean)) says which values the map changes: for a log
+with the labels of the step list, the two values of the record of `gkrEvals`, each times the
+weight at the point that the replay of the log uses. It asks that the decoder reads the point
+from at least one challenge (`0 < E.cnt (.f128 1)`), as `upperCnt` does. So `ser` and the
+framer of that round can be the Rust's encoding of two field elements, with no knowledge of
+`ρ`.
+
+What changed in pinned definitions: the bodies of `Recovery.Decoder.rounds` and
+`Recovery.simMsg`. No statement text changed and no bound moved: the map is public and is
+applied in the real and in the simulated game alike, so nothing asks that the weight is not
+zero. Without the flag both are the functions that they were
+(`Recovery.Decoder.rounds_msg_of_not_pointTrees`, `…_shown_of_not_pointTrees`,
+`Recovery.simMsg_of_not_pointTrees`). The statements whose meaning changed are those in the
+random-oracle model at a profile with the flag: the six at the key switch authorization
+(`keySwitchKey_atPoint_firstUpper…`, `…firstUpperSpare…`, `…firstUpperContext…`,
+`…rustRowsContext…`, `…rustRowsContext_retries…`, `…rustRowsDigest…`). The interactive
+capstones of [PointKeys](../PointKeys.lean) do not go through these rounds and still publish
+the divided record.
+
+Not shown: that the weight times the record is the pair of the Rust as a theorem about bytes
+(it is by reading `finish`); no capture with the flag has these values compared, the layout
+replay compares kinds and lengths, which the map does not change.
 
 ### The draws: planned
 

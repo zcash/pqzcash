@@ -208,9 +208,15 @@ for one attempt. Four differences of the transcript remain at both (prime
 sampling, Fp64 sampling, the digest handed to the ring switch, and the absorbs
 that are not messages, matched by length only at the framers of
 `ComposedRustContext` and parameters at the flag), and the search caps, which at
-KS are the model's alone. Besides, at the flag-on statement the model publishes
-and hashes the two evaluations of the product trees divided by `l_M(ρ)` where
-the Rust has `(u, v)`; the flag-off pair checks the products of #1474 with
+KS are the model's alone. At the flag-on statements the two evaluations of the
+product trees are no longer a difference: the rounds of the step list send the
+weight `l_M(ρ)` times their record, the Rust's `(u, v)` by reading, where the
+model published and hashed `(u, v) / l_M(ρ)` (`Recovery.Decoder.sendMap`;
+`Recovery.Decoder.shown_evals` in
+[PointEvalsRounds](../ZK/PointEvalsRounds.lean)). This is so for the statements
+in the random-oracle model, which go through `Recovery.Decoder.rounds`; the
+interactive capstones of [PointKeys](../ZK/PointKeys.lean) still publish the
+divided record. The flag-off pair checks the products of #1474 with
 sacrifices (3,692 words for the key's 3,665), a combination that no pin of the
 Rust has. One more flag-on statement,
 `keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
@@ -218,7 +224,7 @@ Rust has. One more flag-on statement,
 the digest of the reduction transcript, which the ring switch absorbs, with
 the same bound for one attempt. At that statement the digest is not a
 difference of the queries; prime sampling, Fp64 sampling, the absorbs that are
-not messages, the record of the two evaluations and the search caps remain.
+not messages and the search caps remain.
 After that round the chain of the model holds one sampled entry that the Rust
 transcript lacks and that no later query reads
 (`keySwitchKeyPointDigest_last`). `Matches` is still a premise and still false
