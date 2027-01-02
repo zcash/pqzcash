@@ -1,5 +1,7 @@
 module
 
+public import PQZcash.Hinoki.TraceRefinement.Release
+public import PQZcash.Hinoki.TraceRefinement.Internal.Policy
 public import CompElliptic.Fields.Pasta
 public import PQZcash.Fields.Binary128
 public import PQZcash.Fields.Fp64
@@ -75,6 +77,15 @@ simplified SWU map's parameters. It also enters through one of CompElliptic's le
 that map, `sqrtRatio_true_iff`: the map's test for a square accepts every square. The proof
 that the map's other candidate is off the curve uses that lemma.
 -/
+
+/-! ## Hinoki successful prover traces -/
+
+assert_axioms PQZcash.Hinoki.TraceRefinement.capture_refines
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.canonical_iff
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.key_trace_refines
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.witness_trace_refines
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.prover_trace_refines
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.accepted_capacity
 
 /-! ## Fields (`PQZcash/Fields/`) -/
 

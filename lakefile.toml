@@ -69,3 +69,7 @@ globs = ["PQZcash.Meta.Tests.+"]
 [[lean_lib]]
 name = "CensusCheck"
 globs = ["PQZcash.CensusCheck"]
+
+[[lean_exe]]
+name = "hinoki-check"
+root = "HinokiCheck"

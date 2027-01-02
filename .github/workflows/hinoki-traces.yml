@@ -1,0 +1,101 @@
+name: Hinoki traces
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 4 * * 1'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'PQZcash/Hinoki/**'
+      - 'HinokiCheck.lean'
+      - 'scripts/check_hinoki_*'
+      - '.github/workflows/hinoki-traces.yml'
+      - 'lean-toolchain'
+      - 'lake*.toml'
+      - 'lake-manifest.json'
+
+permissions:
+  contents: read
+
+jobs:
+  pinned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      RUN_RECORDER: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build-args: "--wfail --no-cache PQZcash.Hinoki.TraceRefinement.Release hinoki-check"
+          use-github-cache: "false"
+      - name: Inspect release dependencies
+        run: |
+          echo 'import PQZcash.Hinoki.TraceRefinement.Release
+          #print axioms PQZcash.Hinoki.TraceRefinement.capture_refines' > "$RUNNER_TEMP/Check.lean"
+          lake env lean "$RUNNER_TEMP/Check.lean"
+          lake env lean --run scripts/check_hinoki_edges.lean
+      - name: Explain deferred recorder checks
+        if: env.RUN_RECORDER != 'true'
+        run: echo "Draft PR. The pinned Rust recorder and trace checks run on ready_for_review." >> "$GITHUB_STEP_SUMMARY"
+      - name: Read the Common pin from the replay driver
+        if: env.RUN_RECORDER == 'true'
+        run: |
+          rev=$(python3 scripts/check_hinoki_traces.py --print-revision)
+          echo "COMMON_REV=$rev" >> "$GITHUB_ENV"
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        if: env.RUN_RECORDER == 'true'
+        with:
+          repository: zakura-core/common
+          ref: ${{ env.COMMON_REV }}
+          path: common
+          persist-credentials: false
+      - name: Verify the Common revision and build the recorder
+        if: env.RUN_RECORDER == 'true'
+        working-directory: common
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMON_REV"
+          cargo build --locked --release -p zakura-orchard --example hinoki-trace --no-default-features --features hinoki-trace
+      - name: Check both pinned recipes and mutations
+        if: env.RUN_RECORDER == 'true'
+        run: python3 scripts/check_hinoki_traces.py common/target/release/examples/hinoki-trace --jobs 2
+      - name: Check fresh cases
+        if: env.RUN_RECORDER == 'true'
+        run: python3 scripts/check_hinoki_traces.py common/target/release/examples/hinoki-trace --jobs 2 --fresh
+      - name: Compare the pinned prover with common/main
+        if: github.event_name != 'pull_request'
+        id: drift
+        working-directory: common
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          main=$(git rev-parse FETCH_HEAD)
+          echo "Comparing common/main at $main"
+          paths=(crates/hinoki crates/orchard Cargo.toml Cargo.lock)
+          git diff --name-only "$COMMON_REV" "$main" -- "${paths[@]}" > "$RUNNER_TEMP/changes"
+          if test -s "$RUNNER_TEMP/changes"; then
+            cat "$RUNNER_TEMP/changes"
+            echo "revision=$main" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Replay both circuits on changed common/main
+        if: steps.drift.outputs.revision != ''
+        env:
+          REVISION: ${{ steps.drift.outputs.revision }}
+        run: |
+          # The pinned checks above have finished. Only switch this disposable CI checkout.
+          git -C common switch --detach "$REVISION"
+          (cd common && cargo build --locked --release -p zakura-orchard --example hinoki-trace --no-default-features --features hinoki-trace)
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          for circuit in js2 ks-auth; do
+            common/target/release/examples/hinoki-trace bundle --circuit "$circuit" \
+              --case synthetic-01 --tape 1 --compare-sink --out "$d/$circuit"
+            .lake/build/bin/hinoki-check bundle --key "$d/$circuit" --run "$d/$circuit"
+          done
+      - name: Require review of upstream differences even when the samples pass
+        if: steps.drift.outputs.revision != ''
+        run: |
+          echo "::error::Review the common/main changes against the Lean spec and update the recorder pin."
+          exit 1

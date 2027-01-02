@@ -1,0 +1,116 @@
+# Checking a Hinoki success capture
+
+[CaptureRefinement and its proof](Release.lean) cover the serial JS2 Recovery and
+key switch authorization provers. The [composition proof](Internal/Bundle.lean)
+also proves acceptance in the reverse direction for canonical records satisfying
+these same equations.
+
+For JS2, [preprocessing](../Spec/Keygen/Measure.lean) reads the supplied relation,
+checks its expansion and dimensions, and derives the pinned key with 30,887 active
+words. The [assignment](../Spec/Prover/WitnessProgram.lean) starts at selected advice,
+binary inputs, the public instance and the supplied slot program. Lean checks
+[every constraint](../Spec/Prover/Execution.lean) and uses the same packed grid
+for [the successful run](../Spec/Prover/HonestRun.lean). It reconstructs the
+commitments, reduction tables, work, transcript and [published bytes](../Spec/Prover/Public.lean).
+For KS authorization the checker derives 3,665 active words and 53 occupied
+blocks from the supplied key inputs.
+
+The theorem starts at decoded records. File I/O, recorder fidelity, native Lean
+execution and the reported production verifier outcome remain trusted. Lean
+implements the underlying hashes and arithmetic. Acceptance gives no compiler
+equivalence, failure or distributional guarantee. See [coverage and limits](STATUS.md) for the
+measured key geometry and the checks performed at each stage.
+
+## Following the seven steps in Lean
+
+The step numbers follow “The protocol” in the
+[Hinoki writeup](https://github.com/zakura-core/common/blob/a71b2fe4381f7d80ca62083b8b0bb8b1fc1c08a6/crates/hinoki/docs/writeup.pdf). Start with the [witness grid](../Spec/Prover/WitnessProgram.lean).
+The equations read slots and bits from it, while the commitment sees packed words.
+The reductions explain how to check both kinds of equations with one opening.
+
+**Step 1** [packs the witness](../Spec/Prover/WitnessPacking.lean) and
+[commits to the masked message](../Spec/Prover/BeepCommitment.lean).
+Both pinned circuits use
+[fixed placement](../Spec/Keygen/FixedMask.lean) with an eight-lane second fold,
+as implemented in [Rust](https://github.com/zakura-core/common/blob/2e9acf38ad5385820af123b284ded865e596f3e2/crates/hinoki/src/pcs/beep/fixed_mask.rs).
+
+**Steps 2–4** start with the [Pallas sumcheck](../Spec/Prover/PallasSumcheck.lean).
+Its output is linear in slots. The [limb bridge](../Spec/Prover/LimbBridge.lean)
+rewrites it in terms of the bits in those slots. [BitZ](../Spec/Prover/BitZ.lean)
+expresses the integer folds as products so [GKR](../Spec/Prover/ProductGKR.lean)
+can reduce them over the same binary field used by the commitment. Both GKR
+profiles and the JS2 Pallas reduction batch their multiplication triples with
+BBCGI19. Lean reconstructs the product pads, the two evaluations at the
+sampled point, and their contributions to the opening claim. The single-product
+KS Pallas reduction and both binary gate reductions use a sacrifice triple.
+
+**Step 5** reduces the [binary gates](../Spec/Prover/BinarySumcheck.lean) and
+[projects their operands](../Spec/Prover/BinaryProjection.lean) onto the grid.
+After adding the bit equalities, [both claims](../Spec/Prover/ClaimBatch.lean)
+now have one coefficient per bit and can be combined.
+
+**Steps 6–7** close the gap between bits and words. The
+[ring switch](../Spec/Prover/RingSwitch.lean) uses field traces to turn the bit
+claim into a [packed inner product](../Spec/Prover/PackedWeights.lean).
+[BEEP](../Spec/Prover/BeepFolds.lean) folds that claim against the message
+committed in Step 1. [Transcript replay](../Spec/Prover/TranscriptReplay.lean)
+reconstructs the challenges across all seven steps. The v3 key digest binds the bridge,
+the upper-limb Pallas challenge format and the [DKT26 policy](../Spec/Keygen/BeepPolicy.lean).
+The ring switch starts from the digest of the completed BitZ reduction.
+The first-level Merkle siblings appear only in the proof bytes. Lean derives
+their count from the sampled positions and checks the path against the first root.
+After the last query, the recorder supplies full rows, siblings and salts for
+Merkle verification. Those three records are outside the transcript. The wire
+omits one recoverable lane from each terminal row.
+
+The schema 2 recorder exports only distinct advice reads from the witness program,
+in physical cell order, even with debug copy checks enabled. The checker replays
+the nested BEEP binding independently and requires an empty tag 4 to resume the
+opening. This marker is outside the hash and the serialized proof.
+
+For JS2 the [block checker](../Spec/Keygen/BinaryBlocks.lean) expands each committed
+shape at its recorded placement and matches the gate and derived-cell lists
+byte for byte. For KS the [binary reader](../Spec/Keygen/BinaryRelation.lean)
+checks the lists against their own chunk digests. Both checks run at keygen.
+
+## Reproduce
+
+From the pqzcash root, set `COMMON` to a clean checkout of
+[Common](https://github.com/zakura-core/common) at the revision printed by
+`python3 scripts/check_hinoki_traces.py --print-revision`. Build the serial
+Orchard example and replay one JS2 proof.
+
+```sh
+(cd "$COMMON" && cargo build --locked --release -p zakura-orchard \
+  --example hinoki-trace --no-default-features --features hinoki-trace)
+lake build PQZcash.Hinoki.TraceRefinement.Release hinoki-check
+d=$(mktemp -d)
+"$COMMON/target/release/examples/hinoki-trace" bundle --circuit js2 --case synthetic-01 --tape 1 --compare-sink --out "$d/js2"
+.lake/build/bin/hinoki-check bundle --key "$d/js2" --run "$d/js2"
+```
+
+An accepted partial capture reports 34,048 occupied words and 2,082 live pads.
+Keep the synthetic secrets private. For both keys, pinned variations and mutations,
+run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/examples/hinoki-trace"`
+with Python 3.11 or newer. Add `--fresh` to randomize the alternate case and tape.
+To inspect the general theorem independently of any
+generator, use this Lean buffer.
+
+```lean
+import PQZcash.Hinoki.TraceRefinement.Release
+#print PQZcash.Hinoki.TraceRefinement.CaptureRefinement
+#print axioms PQZcash.Hinoki.TraceRefinement.capture_refines
+```
+
+## Detecting upstream changes
+
+The [trace workflow](../../../.github/workflows/hinoki-traces.yml) tests the exact
+recorder pin on ready PRs touching the checker, weekly and on manual dispatch.
+The weekly and manual runs also compare `common/main` with that pin across
+Hinoki, Orchard (including the recorder) and the workspace Cargo files.
+A change in those paths triggers a fresh bundle for each circuit at the
+observed main revision. The job flags the diff even if both samples pass.
+After reviewing the changes, update `COMMON_REV` in the
+[replay driver](../../../scripts/check_hinoki_traces.py) and the
+[coverage notes](STATUS.md). Changes outside the watched paths and behavior
+on other inputs still need separate review.
