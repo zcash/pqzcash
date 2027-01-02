@@ -5689,6 +5689,9 @@ assert_computable PQZcash.Hinoki.ZK.rustWorkChains
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_head_nil
 assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_valid
 assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.withFrames
+assert_computable PQZcash.Hinoki.ZK.WorkChainLayout.withDig₁
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.withDig₁_false
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withDig₁
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.Valid.withFrames
 -- The weave machine for any rounds at which the prover sends (`SearchTape.lean`,
 -- `OpenWorkRounds.lean`, `OpenWorkChains.lean`, `WorkChainsShape.lean`, `WorkChainsPlain.lean`;
@@ -6193,6 +6196,35 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_at_work_stage_sums
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_at_pallas_rom_full_work_plain_rust_run_successOnly_finite_security
 assert_axioms PQZcash.Hinoki.ZK.searchBlocks_eq_sum
 assert_axioms PQZcash.Hinoki.ZK.hinokiCompactBits_length
+-- THE SITE OF A DIGEST ROUND (`ZK/RecoverySites.lean`): `Recovery.Site` has a sixth constructor,
+-- `digest`, a digest round of its chain (the block "THE DIGEST ROUND" above).
+-- PINNED DEFINITIONS WHOSE BODY CHANGED FOR IT, AND HOW:
+-- * `Recovery.Site.isSample` is true at `digest` (its block is a block of the game, counted with
+--   the blocks of streams in `StepSites.Sized.rounds`), `Site.work` is `none`, `Site.step` is
+--   `coin 0`; `Site.lead`, `Site.len`, `Site.blk`, `Site.bits`, `Site.good` take their defaults
+--   there (`0`, `32`, `0`, `0`, `true`). On the five old constructors each is what it was.
+-- * `Recovery.stageOf` sets the field `dig` of its stage to `Recovery.digAt sites`.
+-- * `Recovery.keyWorkChains` and `Recovery.recoveryWorkChains` set the field `dig` of their first
+--   stage to `digAt` of its sites (`WorkChainLayout.withDig₁`); `rustWorkChains` is unchanged.
+-- * `LayoutReplay.siteName` names the new constructor.
+-- THE OLD FUNCTIONS, for sites without `digest` (`Site.dig` false on all): `Recovery.digAt_of_dig`
+-- (no digest round), `Recovery.stageOf_of_dig`, `Recovery.keyWorkChains_of_dig` and
+-- `Recovery.recoveryWorkChains_eq_rust` (the stage and the layouts are the terms that they
+-- were). `WorkChainLayout.Valid.withDig₁`: the laws of a layout do not read the field.
+-- PINNED STATEMENTS THAT NOW COVER MORE (they quantify over every list of sites or every
+-- `StepSites`, which may now hold `digest`): `coinCount_map_step`, `workSteps_map_step`,
+-- `leadBlocks_map_step`, `filterMap_work_filter`, `lenAt_ok`, `blkAt_lt`, `bitsAt_lt`,
+-- `stageOf_valid`, `StepSites.lead_sum_le`, `StepSites.Sized.lead_le`, the lemmas
+-- `keyWorkChains_…` and `keyUncap_…`, and every statement with a hypothesis `T.Sized …` on
+-- sites `T` that are a parameter (the `firstUpperSpare` statements and those they are proved
+-- from). NO TABLE OF SITES OF A KEY HOLDS `digest` AT THIS COMMIT, and `labelSites` gives none.
+assert_computable PQZcash.Hinoki.ZK.Recovery.Site.dig
+assert_computable PQZcash.Hinoki.ZK.Recovery.digAt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.digAt_of_dig
+assert_axioms PQZcash.Hinoki.ZK.Recovery.stageOf_of_dig
+assert_axioms PQZcash.Hinoki.ZK.Recovery.stage₁SitesOf_dig
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keyWorkChains_of_dig
+assert_axioms PQZcash.Hinoki.ZK.Recovery.recoveryWorkChains_eq_rust
 assert_computable PQZcash.Hinoki.ZK.Recovery.Site.isSample
 assert_computable PQZcash.Hinoki.ZK.Recovery.Site.work
 assert_computable PQZcash.Hinoki.ZK.Recovery.Site.step

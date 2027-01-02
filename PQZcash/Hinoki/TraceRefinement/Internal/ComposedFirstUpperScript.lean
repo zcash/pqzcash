@@ -143,7 +143,8 @@ theorem keyFirstChains_segment_run {G : Geometry} {K₀ K₁ : ℕ} {T : StepSit
       rw [hT, List.length_append]
       omega
     simp only [L, keyFirstChains, WorkChainLayout.atFirst, WorkChainLayout.withFrames,
-      keyWorkChains, rustWorkChains, List.length_map, h1', h2', ↓reduceIte]
+      keyWorkChains, WorkChainLayout.withDig₁, rustWorkChains, List.length_map, h1', h2',
+      ↓reduceIte]
   exact WorkChainLayout.segment_run hL msg root .circuitProof O hsteps hlen hblk hstart hcof
     (decide_eq_true rfl) hseg h hdead hend
 

@@ -164,6 +164,37 @@ the schedules, the chains and the headers are those of `L`. -/
 def withFrames (f₁ f₂ f₃ : Framer) : WorkChainLayout :=
   { L with frame₁ := f₁, frame₂ := f₂, frame₃ := f₃ }
 
+/-- The layout with the digest rounds `d` in its first stage (`WStage.dig`). Nothing else of the
+layout changes. With `d` false everywhere on a layout whose first stage has no digest round, it
+is the layout (`withDig₁_false`). -/
+def withDig₁ (d : ℕ → Bool) : WorkChainLayout :=
+  { L with st₁ := { L.st₁ with dig := d } }
+
+/-- A layout whose first stage has no digest round is itself with none. -/
+theorem withDig₁_false (h : L.st₁.dig = fun _ => false) : L.withDig₁ (fun _ => false) = L := by
+  rcases L with ⟨chainOf, start, last, pre, post, off, f₁, f₂, f₃, circ, ⟨steps, len, bits, blk,
+    dig⟩, st₂, st₃⟩
+  cases h
+  rfl
+
+variable {L} in
+/-- **A valid layout with any digest rounds in its first stage is valid.** The laws of a layout
+do not read the field `dig`. So `openShape` and the statements above it hold for a layout with
+digest rounds, whether or not these end their chains. -/
+theorem Valid.withDig₁ (hL : L.Valid) (d : ℕ → Bool) : (L.withDig₁ d).Valid where
+  start_le := hL.start_le
+  chain_ne := hL.chain_ne
+  last_ne := hL.last_ne
+  off_pre := hL.off_pre
+  pre_lt := hL.pre_lt
+  post_lt := hL.post_lt
+  frame₁_lt := hL.frame₁_lt
+  frame₂_lt := hL.frame₂_lt
+  frame₃_lt := hL.frame₃_lt
+  st₁ := ⟨hL.st₁.len_ne, hL.st₁.len_lt, hL.st₁.bits_lt, hL.st₁.blk_lt⟩
+  st₂ := hL.st₂
+  st₃ := hL.st₃
+
 variable {L} in
 /-- **A valid layout with any short framers is valid.** The laws of a layout ask of its
 framers only that they are short, so `openShape`, `openShape_weave` and `openShape_plain` hold

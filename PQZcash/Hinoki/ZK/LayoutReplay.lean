@@ -554,6 +554,7 @@ def siteName : Site → String
   | .compact b => "search of " ++ toString b ++ " bits"
   | .beep i => "search " ++ toString i ++ " of the opening"
   | .circuit => "search of the circuit transcript"
+  | .digest => "digest of the chain"
 
 /-- The note of the sites of a step of the step list: the step, its coin codes with the blocks
 of the decoder, and the site. -/

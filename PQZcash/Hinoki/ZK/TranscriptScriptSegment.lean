@@ -415,6 +415,7 @@ theorem seg_of_segOk_aux : ∀ (t : List Site), (segOk none t = true → Seg t) 
     exact .long h32 h64 ((seg_of_segOk_aux t).1 ht)
   | .compact _ :: _ => ⟨fun h => by simp [segOk] at h, fun n _ _ h => by simp [segOk] at h⟩
   | .beep _ :: _ => ⟨fun h => by simp [segOk] at h, fun n _ _ h => by simp [segOk] at h⟩
+  | .digest :: _ => ⟨fun h => by simp [segOk] at h, fun n _ _ h => by simp [segOk] at h⟩
 
 /-- **The test `segOk` is sound**: a list that passes is a segment. -/
 theorem seg_of_segOk {t : List Site} (h : segOk none t = true) : Seg t :=

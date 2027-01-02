@@ -152,21 +152,25 @@ open Schedule Disclosures RustDecoder
 the digest of the state, the root of the stream and block `0`. `more i n` is block `i` of the
 stream of the squeeze of `n` bytes before it. `compact b` is a search of the compact proof with
 `b` bits. `beep i` is search number `i` of the opening. `circuit` is a search of the circuit
-transcript. -/
+transcript. `digest` is a digest round (`WStage.digRound`): one block, the digest of the chain,
+which the Rust hands to another transcript (`pcs/mod.rs:406` at common `2e9acf38a`). -/
 inductive Site where
   | sample (bytes : ℕ)
   | more (i bytes : ℕ)
   | compact (bits : ℕ)
   | beep (i : ℕ)
   | circuit
+  | digest
   deriving DecidableEq
 
 namespace Site
 
-/-- The step has a `coin` round: it reads a block of a stream. -/
+/-- The step has a `coin` round: it reads a block of a stream, or the digest of its chain,
+which is a block of the game as the blocks of streams are. -/
 def isSample : Site → Bool
   | sample _ => true
   | more _ _ => true
+  | digest => true
   | _ => false
 
 variable (m : ℕ) (bb : ℕ → ℕ)
@@ -181,6 +185,7 @@ model. -/
 def work : Site → Option ((Block → Bool) × ℕ)
   | sample _ => none
   | more _ _ => none
+  | digest => none
   | compact b => some (blake2sWorkOk b, 2 ^ 16)
   | beep i => some (blake2sWorkOk (bb i), 2 ^ bb i * m)
   | circuit => some (circuitWorkOk, 2 ^ 10 * m)
@@ -189,10 +194,11 @@ def work : Site → Option ((Block → Bool) × ℕ)
 of its stream (`suite.rs`, `expand` and `Reader::new`), and a later block of a stream none. A
 search of the format of `grind` has none: its seed is the digest of the state. A search of the
 circuit transcript has two: its seed is block `0` of a squeeze of 32 bytes
-(`proof/reductions/sumcheck.rs:46-50`). -/
+(`proof/reductions/sumcheck.rs:46-50`). A digest round has none: it is one call. -/
 def step : Site → WStep Block
   | sample _ => .coin 2
   | more _ _ => .coin 0
+  | digest => .coin 0
   | compact b => .work 0 (blake2sWorkOk b) (2 ^ 16)
   | beep i => .work 0 (blake2sWorkOk (bb i)) (2 ^ bb i * m)
   | circuit => .work 2 circuitWorkOk (2 ^ 10 * m)
@@ -214,6 +220,11 @@ def len : Site → ℕ
 def blk : Site → ℕ
   | more i _ => i
   | _ => 0
+
+/-- The site is a digest round. -/
+def dig : Site → Bool
+  | digest => true
+  | _ => false
 
 /-- The number of bits of a search in the format of `grind`. -/
 def bits : Site → ℕ
@@ -264,6 +275,7 @@ theorem workSteps_map_step (sites : List Site) :
     cases s with
     | sample n => exact ih
     | more i n => exact ih
+    | digest => exact ih
     | _ => exact congrArg (List.cons _) ih
 
 /-- The lead blocks of a schedule are those of its sites. -/
@@ -285,6 +297,7 @@ theorem filterMap_work_filter (sites : List Site) :
     cases s with
     | sample n => exact ih
     | more i n => exact ih
+    | digest => exact ih
     | _ => exact congrArg (List.cons _) ih
 
 /-- The number of bytes of the sample at the step with `t` steps left, and 32 outside the
@@ -299,11 +312,32 @@ def bitsAt (sites : List Site) (t : ℕ) : ℕ :=
 stream. -/
 def blkAt (sites : List Site) (t : ℕ) : ℕ := ((sites[sites.length - t]?).map Site.blk).getD 0
 
-/-- The stage of a list of sites: its steps, the bytes of its samples, the bits of its searches
-and the numbers of the blocks of its streams. -/
+/-- The step with `t` steps left is a digest round, and none is outside the schedule. -/
+def digAt (sites : List Site) (t : ℕ) : Bool :=
+  ((sites[sites.length - t]?).map Site.dig).getD false
+
+/-- Sites without a digest round have none at any step. -/
+theorem digAt_of_dig {sites : List Site} (h : ∀ s ∈ sites, s.dig = false) (t : ℕ) :
+    digAt sites t = false := by
+  unfold digAt
+  cases hs : sites[sites.length - t]? with
+  | none => rfl
+  | some s => exact h s (List.mem_of_getElem? hs)
+
+/-- The stage of a list of sites: its steps, the bytes of its samples, the bits of its searches,
+the numbers of the blocks of its streams and its digest rounds. -/
 def stageOf (sites : List Site) : WStage :=
   { steps := sites.map (Site.step m bb), len := lenAt sites, bits := bitsAt bb sites,
-    blk := blkAt sites }
+    blk := blkAt sites, dig := digAt sites }
+
+/-- **The stage of sites without a digest round is the stage that it was before the
+constructor `Site.digest`**: the field `dig` is false everywhere, its default. -/
+theorem stageOf_of_dig {sites : List Site} (h : ∀ s ∈ sites, s.dig = false) :
+    stageOf m bb sites =
+      { steps := sites.map (Site.step m bb), len := lenAt sites, bits := bitsAt bb sites,
+        blk := blkAt sites } := by
+  have e : digAt sites = fun _ => false := funext fun t => digAt_of_dig h t
+  rw [stageOf, e]
 
 variable {bb}
 
@@ -687,12 +721,13 @@ def keyWorkChains (G : Geometry) (K₀ K₁ : ℕ) (T : StepSites) (m : ℕ) (bb
     (post : Context → List (List UInt8) → List Block → List (List UInt8))
     (postO₁ postO₂ : List (List UInt8) → List Block → List (List UInt8))
     (frame : List UInt8 → List (List UInt8)) : WorkChainLayout :=
-  rustWorkChains ((headerSitesOf G.pins n₀).map (Site.step m bb))
+  (rustWorkChains ((headerSitesOf G.pins n₀).map (Site.step m bb))
     (T.circuit.map (Site.step m bb)) (T.reduction.map (Site.step m bb))
     (T.ringSwitch.map (Site.step m bb)) ((openSites₁ G K₀ K₁).map (Site.step m bb)) stmt head post
     postO₁ postO₂ frame (lenAt (stage₁SitesOf G K₀ K₁ T n₀))
     (bitsAt bb (stage₁SitesOf G K₀ K₁ T n₀)) (blkAt (stage₁SitesOf G K₀ K₁ T n₀))
-    (stageOf m bb (openSites₂ G K₀)) (stageOf m bb (openSites₃ G K₀ K₁))
+    (stageOf m bb (openSites₂ G K₀)) (stageOf m bb (openSites₃ G K₀ K₁))).withDig₁
+      (digAt (stage₁SitesOf G K₀ K₁ T n₀))
 
 /-- **An upper bound on the blocks of a proof that are not blocks of squeezes**, from sizes:
 two lead blocks for each of the `n` squeezes and each of the `nc` searches of the circuit
@@ -716,13 +751,48 @@ local notation "𝔏" => keyWorkChains G K₀ K₁ T m bb n₀ stmt head post po
 /-- The schedule of the first stage is that of `stage₁SitesOf`. -/
 theorem keyWorkChains_st₁ :
     (𝔏).st₁.steps = (stage₁SitesOf G K₀ K₁ T n₀).map (Site.step m bb) := by
-  simp only [keyWorkChains, rustWorkChains, stage₁SitesOf, List.map_append]
+  simp only [keyWorkChains, WorkChainLayout.withDig₁, rustWorkChains, stage₁SitesOf,
+    List.map_append]
 
 /-- The schedule of the second stage is that of `openSites₂`. -/
 theorem keyWorkChains_st₂ : (𝔏).st₂.steps = (openSites₂ G K₀).map (Site.step m bb) := rfl
 
 /-- The schedule of the third stage is that of `openSites₃`. -/
 theorem keyWorkChains_st₃ : (𝔏).st₃.steps = (openSites₃ G K₀ K₁).map (Site.step m bb) := rfl
+
+variable {T} in
+/-- The sites of the first stage have no digest round if the sites of the step list have none:
+the header samples and the sites of the opening are samples and searches. -/
+theorem stage₁SitesOf_dig (hT : ∀ s ∈ T.all, s.dig = false) :
+    ∀ s ∈ stage₁SitesOf G K₀ K₁ T n₀, s.dig = false := by
+  intro s hs
+  simp only [stage₁SitesOf, headerSitesOf, List.mem_append, List.mem_replicate] at hs
+  rcases hs with ((((⟨-, rfl⟩ | ⟨-, rfl⟩) | hs) | hs) | hs) | hs
+  · rfl
+  · rfl
+  · exact hT s (by simp only [StepSites.all, List.mem_append]; tauto)
+  · exact hT s (by simp only [StepSites.all, List.mem_append]; tauto)
+  · exact hT s (by simp only [StepSites.all, List.mem_append]; tauto)
+  · simp only [openSites₁, List.cons_append, List.nil_append, List.mem_cons, List.mem_append,
+      List.mem_replicate, List.mem_flatMap, List.mem_range] at hs
+    rcases hs with rfl | ⟨-, rfl⟩ | ⟨j, -, rfl | rfl | rfl | ⟨-, rfl⟩⟩ <;> rfl
+
+variable {T} in
+/-- **`keyWorkChains` at sites without a digest round is the layout that it was before the
+constructor `Site.digest`**: `rustWorkChains` at the schedules of the sites, with no digest
+round in any stage. -/
+theorem keyWorkChains_of_dig (hT : ∀ s ∈ T.all, s.dig = false) :
+    (𝔏) =
+      rustWorkChains ((headerSitesOf G.pins n₀).map (Site.step m bb))
+        (T.circuit.map (Site.step m bb)) (T.reduction.map (Site.step m bb))
+        (T.ringSwitch.map (Site.step m bb)) ((openSites₁ G K₀ K₁).map (Site.step m bb)) stmt head
+        post postO₁ postO₂ frame (lenAt (stage₁SitesOf G K₀ K₁ T n₀))
+        (bitsAt bb (stage₁SitesOf G K₀ K₁ T n₀)) (blkAt (stage₁SitesOf G K₀ K₁ T n₀))
+        (stageOf m bb (openSites₂ G K₀)) (stageOf m bb (openSites₃ G K₀ K₁)) := by
+  have h : digAt (stage₁SitesOf G K₀ K₁ T n₀) = fun _ => false :=
+    funext fun t => digAt_of_dig (stage₁SitesOf_dig G K₀ K₁ n₀ hT) t
+  rw [keyWorkChains, h]
+  exact WorkChainLayout.withDig₁_false _ rfl
 
 variable {G K₀ K₁ T} {k a₁ a₂ a₃ r nc : ℕ} {cb : List ℕ}
 
@@ -753,12 +823,12 @@ theorem keyWorkChains_valid (hT : ∀ s ∈ T.all, s.good = true)
     (hpostO₂ : ∀ ms bs, ∀ x ∈ postO₂ ms bs, x.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64) : (𝔏).Valid :=
   have h := List.all_eq_true.mp hO.good
-  rustWorkChains_valid _ _ _ _ _ stmt head post postO₁ postO₂ frame _ _ _ _ _ hstmt hhead hpost
+  (rustWorkChains_valid _ _ _ _ _ stmt head post postO₁ postO₂ frame _ _ _ _ _ hstmt hhead hpost
     hpostO₁ hpostO₂ hframe (fun t => lenAt_ok (stage₁SitesOf_good n₀ hT hO) t)
     (fun t => bitsAt_lt hbb (stage₁SitesOf_good n₀ hT hO) t)
     (fun t => blkAt_lt (stage₁SitesOf_good n₀ hT hO) t)
     (stageOf_valid m hbb fun s hs => h s (by simp only [List.mem_append]; tauto))
-    (stageOf_valid m hbb fun s hs => h s (by simp only [List.mem_append]; tauto))
+    (stageOf_valid m hbb fun s hs => h s (by simp only [List.mem_append]; tauto))).withDig₁ _
 
 /-- **The schedules of the layout have one `coin` round for each squeeze**: in the first
 stage the `n₀` header samples, the binding points, the `r` blocks of streams of the step list
@@ -924,12 +994,12 @@ def recoveryWorkChains (m : ℕ) (bb : ℕ → ℕ) (n₀ : ℕ) (stmt head : Li
     (post : Context → List (List UInt8) → List Block → List (List UInt8))
     (postO₁ postO₂ : List (List UInt8) → List Block → List (List UInt8))
     (frame : List UInt8 → List (List UInt8)) : WorkChainLayout :=
-  rustWorkChains ((headerSites n₀).map (Site.step m bb)) (circuitSites.map (Site.step m bb))
+  (rustWorkChains ((headerSites n₀).map (Site.step m bb)) (circuitSites.map (Site.step m bb))
     (reductionSites.map (Site.step m bb)) (ringSwitchSites.map (Site.step m bb))
     ((openSites₁ Geometry.recovery 64 64).map (Site.step m bb)) stmt head post postO₁ postO₂ frame
     (lenAt (stage₁Sites n₀)) (bitsAt bb (stage₁Sites n₀)) (blkAt (stage₁Sites n₀))
     (stageOf m bb (openSites₂ Geometry.recovery 64))
-    (stageOf m bb (openSites₃ Geometry.recovery 64 64))
+    (stageOf m bb (openSites₃ Geometry.recovery 64 64))).withDig₁ (digAt (stage₁Sites n₀))
 
 section Layout
 
@@ -942,7 +1012,8 @@ variable (m : ℕ) (bb : ℕ → ℕ) (n₀ : ℕ) (stmt head : List (List UInt8
 theorem recoveryWorkChains_st₁ :
     (recoveryWorkChains m bb n₀ stmt head post postO₁ postO₂ frame).st₁.steps =
       (stage₁Sites n₀).map (Site.step m bb) := by
-  simp only [recoveryWorkChains, rustWorkChains, stage₁Sites, List.map_append]
+  simp only [recoveryWorkChains, WorkChainLayout.withDig₁, rustWorkChains, stage₁Sites,
+    List.map_append]
 
 /-- The schedule of the second stage is that of `openSites₂`. -/
 theorem recoveryWorkChains_st₂ :
@@ -992,11 +1063,11 @@ theorem recoveryWorkChains_valid (hbb : ∀ i, bb i < 2 ^ 32)
     (hpostO₂ : ∀ ms bs, ∀ x ∈ postO₂ ms bs, x.length < 2 ^ 64)
     (hframe : ∀ a, a.length < 2 ^ 64 → ∀ x ∈ frame a, x.length < 2 ^ 64) :
     (recoveryWorkChains m bb n₀ stmt head post postO₁ postO₂ frame).Valid :=
-  rustWorkChains_valid _ _ _ _ _ stmt head post postO₁ postO₂ frame _ _ _ _ _ hstmt hhead hpost
+  (rustWorkChains_valid _ _ _ _ _ stmt head post postO₁ postO₂ frame _ _ _ _ _ hstmt hhead hpost
     hpostO₁ hpostO₂ hframe (fun t => lenAt_ok (stage₁Sites_good n₀) t)
     (fun t => bitsAt_lt hbb (stage₁Sites_good n₀) t)
     (fun t => blkAt_lt (stage₁Sites_good n₀) t) (stageOf_valid m hbb openSites₂_good)
-    (stageOf_valid m hbb openSites₃_good)
+    (stageOf_valid m hbb openSites₃_good)).withDig₁ _
 
 /-- **The streams of the layout are those of the Rust**, in each transcript of the step list
 and each stage of the opening: a sample of at most 32 bytes is block `0` of its stream, and
@@ -1194,6 +1265,20 @@ theorem recoveryWorkChains_eq :
     recoveryWorkChains m bb n₀ stmt head post postO₁ postO₂ frame =
       keyWorkChains Geometry.recovery 64 64 recoverySteps m bb n₀ stmt head post postO₁ postO₂
         frame := rfl
+
+/-- **`recoveryWorkChains` is the layout that it was before the constructor `Site.digest`**:
+`rustWorkChains` at the schedules of its sites, which have no digest round. -/
+theorem recoveryWorkChains_eq_rust :
+    recoveryWorkChains m bb n₀ stmt head post postO₁ postO₂ frame =
+      rustWorkChains ((headerSites n₀).map (Site.step m bb)) (circuitSites.map (Site.step m bb))
+        (reductionSites.map (Site.step m bb)) (ringSwitchSites.map (Site.step m bb))
+        ((openSites₁ Geometry.recovery 64 64).map (Site.step m bb)) stmt head post postO₁ postO₂
+        frame (lenAt (stage₁Sites n₀)) (bitsAt bb (stage₁Sites n₀)) (blkAt (stage₁Sites n₀))
+        (stageOf m bb (openSites₂ Geometry.recovery 64))
+        (stageOf m bb (openSites₃ Geometry.recovery 64 64)) := by
+  have h : recoverySteps.all.all (fun s => !s.dig) = true := by decide +kernel
+  exact keyWorkChains_of_dig (T := recoverySteps) Geometry.recovery 64 64 m bb n₀ stmt head post
+    postO₁ postO₂ frame fun s hs => by simpa using List.all_eq_true.mp h s hs
 
 /-- **The sizes of the step list of Recovery**: `715` blocks of streams, the 356 searches of
 the compact proof with the bits `hinokiCompactBits` and 40 searches of the circuit
