@@ -63,6 +63,7 @@ public import PQZcash.Hinoki.ZK.InterpolatedAlone
 public import PQZcash.Hinoki.ZK.PointKeys
 public import PQZcash.Hinoki.ZK.TablesMiniPoint
 public import PQZcash.Hinoki.ZK.PointKeysRom
+public import PQZcash.Hinoki.ZK.PointKeysRomSpare
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
@@ -2696,6 +2697,23 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_words_le
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperProfileRealGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperProfileSimGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security
+-- The same at the games with spare blocks and any entries `enc` of the first opening
+-- (`PointKeysRomSpare.lean`): `keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security`
+-- is `keySwitch_firstUpperSpare_pallas_rom_numeric_successOnly_chk_finite_security` at the
+-- profile with the flag, with sites of `roundBlocks 128 sp 547` blocks of streams and the
+-- searches `keySwitchKeyPointCompactBits`; `keySwitchKey_atPoint_firstUpperContext_…` is it at
+-- the context sample (`spareAt [546]`, `keySwitchKeyPointContextSites`, `548` blocks of
+-- streams). The bound is `1 / 2 ^ 152`. NOT SHOWN: what the statement above does not show;
+-- that the Rust with the change has the context sample at this place (no capture with the flag
+-- is compared; the layout replay is the model without the flag).
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointContextSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointContextSites_all
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchPointContext_roundBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointContextSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperSpareProfileRealGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperSpareProfileSimGameChk
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps
