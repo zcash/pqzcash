@@ -178,9 +178,11 @@ lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper > ks.shape
 ```
 
 The instance is `pinned`, `first`, `upper`, `first-upper`, `rust-opening`, `rust`,
-`rust-context`, `first-upper-point` or `first-upper-point-rows` (the last two at the profile
-with the layers of the product trees checked at one point, the last with the first opening as
-one string of rows, as the Rust frames it after #1511; see the last section).
+`rust-context`, `first-upper-point`, `first-upper-point-rows` or
+`first-upper-point-rows-digest` (the last three at the profile with the layers of the product
+trees checked at one point, the last two with the first opening as one string of rows, as the
+Rust frames it after #1511, and the last with a digest round at the end of the reduction
+chain; see the last part of the results).
 
 The mode prints a report and a last line of `key=value` words that begins with `LAYOUT`. In
 that line `fixed` counts the events matched to a fixed token, `by_value` those of them
@@ -567,6 +569,24 @@ ring switch, which these shapes do not have. At JS2 the 8 tokens of the model al
 remain are those of the Pallas product sumcheck, which the Rust at this pin has replaced by a
 check at one point and the hybrid profile keeps. What this shows is as narrow as at
 `rust-opening`: one string of a multiple of 16 bytes, on one capture of each circuit.
+
+The instance `first-upper-point-rows-digest` is `first-upper-point-rows` with a digest round at
+the end of the reduction chain, the sites `keySwitchKeyPointDigestSites` of
+[PointKeysRomDigest](../PointKeysRomDigest.lean) without the context sample. Its shape has two
+more lines than `first-upper-point-rows`, a place and a sample of 32 bytes, and is otherwise
+the same file. **No capture shows the round.** The Rust takes the digest with
+`Transcript::digest`, which feeds the hash nothing, and the recorder writes no event for it;
+the 32 bytes are in `run/events` only as the string that the ring-switch chain absorbs in its
+head, which falls in a place here. So the sample line of the round has no event. The
+comparison does not report it as a token of the model alone: a sample of another length weighs
+3 and an event of the run alone 40, so the alignment of least weight pairs eight samples of
+16 bytes of the model with samples of 8 bytes of prime sampling, and the line of the digest
+with a sample of 16 bytes of the run. On the KS
+capture: `fixed=1106`, `in_places=733`, `elements=1`, `run_only=74`, `model_only=0`,
+`lengths=9`, `stretches=6`, where `first-upper-point-rows` has `fixed=1114`, `run_only=75`,
+`lengths=0`, `stretches=4`. The nine changes of length are that pairing and no difference of
+the transcripts: the other four chains have the lines of `first-upper-point-rows`. What the
+instance shows is that the shape with the round is the shape without it plus those two lines.
 
 ## What agreement means
 

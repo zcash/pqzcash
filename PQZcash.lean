@@ -29,6 +29,7 @@ public import PQZcash.Hinoki.ZK.PointKeys
 public import PQZcash.Hinoki.ZK.TablesMiniPoint
 public import PQZcash.Hinoki.ZK.PointKeysRom
 public import PQZcash.Hinoki.ZK.PointKeysRomSpare
+public import PQZcash.Hinoki.ZK.PointKeysRomDigest
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel

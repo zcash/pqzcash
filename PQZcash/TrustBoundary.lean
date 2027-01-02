@@ -64,6 +64,7 @@ public import PQZcash.Hinoki.ZK.PointKeys
 public import PQZcash.Hinoki.ZK.TablesMiniPoint
 public import PQZcash.Hinoki.ZK.PointKeysRom
 public import PQZcash.Hinoki.ZK.PointKeysRomSpare
+public import PQZcash.Hinoki.ZK.PointKeysRomDigest
 public import PQZcash.Hinoki.ZK.InterpolatedChecks
 public import PQZcash.Hinoki.ZK.InterpolatedSteps
 public import PQZcash.Hinoki.ZK.Novel
@@ -2748,6 +2749,35 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_pr
 -- The same at `k` independent attempts of a caller that retries (`ReleaseRetries.lean`):
 -- `k / 2 ^ 152`, each attempt with its own oracle and observer.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_retries_finite_security
+-- The statement at one attempt with THE DIGEST OF THE REDUCTION TRANSCRIPT HANDED TO THE RING
+-- SWITCH
+-- (`PointKeysRomDigest.lean`; the Rust: `pcs/mod.rs:406-407`, absorbed at `:422`, at
+-- `2e9acf38a`): the sites `keySwitchKeyPointDigestSites` have a digest round (`Site.digest`) at
+-- the end of the reduction chain, the spare blocks are `spareAt [354, 546]` (`549` blocks of
+-- streams, so `hn` asks `R₀.nh + 549 ≤ 2 ^ 16`), and the statement is
+-- `keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`, at
+-- `rustRowsOpeningEntries` and one attempt, within `1 / 2 ^ 152` as `…rustRowsContext…`. The
+-- round asks `Transcript.digestQuery` of the reduction chain (`WStage.queryC_digest`); the
+-- header `hdr .ringSwitch`, a parameter, reads its block, the last before the ring-switch chain.
+-- `keySwitchKeyPointDigest_last`: the digest round is in the reduction chain and no later step
+-- of the first stage is, so the entry that the model adds to that chain after the block (the
+-- Rust adds none and drops the transcript) is in no query. NOT SHOWN: that a header of the
+-- Rust is `hdr` at that block (`hdr` is a parameter); that the spare block after round `354`
+-- is the block of the new site, which is by the order of the two lists
+-- (`keySwitchKeyPointDigest_before` counts); anything on the other differences (prime
+-- sampling, Fp64 sampling, the absorbs that are not messages, the evaluations of the product
+-- trees, the search caps). The recorder writes no event for a digest, so no capture shows
+-- the round (the layout replay at `first-upper-point-rows-digest`, `notes/layout-replay.md`).
+assert_axioms PQZcash.Hinoki.ZK.rustWorkChains_chainOf_ne_reduction
+assert_axioms PQZcash.Hinoki.ZK.Recovery.digAt_append_digest
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointDigestSites
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointDigest_before
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointUpperSites_dig
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchPointDigest_roundBlocks
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointDigestSites_sized
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointDigest_digAt
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointDigest_last
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps
@@ -6217,7 +6247,8 @@ assert_axioms PQZcash.Hinoki.ZK.hinokiCompactBits_length
 -- `stageOf_valid`, `StepSites.lead_sum_le`, `StepSites.Sized.lead_le`, the lemmas
 -- `keyWorkChains_…` and `keyUncap_…`, and every statement with a hypothesis `T.Sized …` on
 -- sites `T` that are a parameter (the `firstUpperSpare` statements and those they are proved
--- from). NO TABLE OF SITES OF A KEY HOLDS `digest` AT THIS COMMIT, and `labelSites` gives none.
+-- from). THE ONLY TABLE OF SITES WITH `digest` is `keySwitchKeyPointDigestSites`
+-- (`PointKeysRomDigest.lean`); `labelSites` gives none.
 assert_computable PQZcash.Hinoki.ZK.Recovery.Site.dig
 assert_computable PQZcash.Hinoki.ZK.Recovery.digAt
 assert_axioms PQZcash.Hinoki.ZK.Recovery.digAt_of_dig
