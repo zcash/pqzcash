@@ -11,13 +11,17 @@ public import PQZcash.Hinoki.ZK.OpenWork
 `Blake2sOpenLayout.lean` has the format of BLAKE2s with two salted trees. In Hinoki the first
 tree, of level 0 of the opening of BEEP, has no salts: its leaf hashes a column of 16 field elements
 in 16 bytes each under the personalization of a plain leaf (`hash_leaf(row, None)`), the first
-opening holds no salt, and the transcript absorbs its fields and then its sibling digests and no
-salt (`salted(level) = level > 0`, `pcs/beep/mod.rs`). The second tree keeps its salts.
+opening holds no salt (`salted(level) = level > 0`, `pcs/beep/mod.rs`). Before upstream #1511 the
+transcript absorbed its fields and then its sibling digests; at common `2e9acf38a` it absorbs
+its fields alone (`rustRowsOpeningEntries`). The second tree keeps its salts.
 
 ## Results
 
 * `PlainOpening`, `plainOpeningEntries`: an opening without salts and the steps that it adds to
   the transcript, the fields of its columns and then its siblings.
+* `rustOpeningEntries`, `rustRowsOpeningEntries`: the same steps in the framing of the Rust
+  before upstream #1511 (the rows as one string, the siblings as one) and after it (the rows as
+  one string, nothing else).
 * `blake2sPlainLayoutFormat₃`: the format with the first opening without salts. Its third stage
   reads the opening, with placeholder salts `keepRows`, through a layout of `Merkle.Opening`; it
   is faithful for a layout that reads only `Merkle.Opening.toPlain` of it (`plainRules` in
@@ -93,7 +97,11 @@ sibling digests as one string (`pcs/beep/mod.rs:1001` and `:1607` at `2b8f971e4`
 the cuts into strings differ. Each string is cut at `2 ^ 64 - 1` bytes: the transcript writes
 the length of a string in 8 bytes, and an opening of that size does not occur. The definition
 claims nothing: no theorem says that the prover of the Rust absorbs these strings, and no
-lemma relates the two lists of entries. -/
+lemma relates the two lists of entries.
+
+This is the Rust **before upstream #1511** (common `9d1ae7649`), which took the siblings out of
+the transcript: at common `2e9acf38a` the first opening absorbs the rows alone
+(`rustRowsOpeningEntries`). The definition and the statements at it are kept as they are. -/
 def rustOpeningEntries (o : PlainOpening) : List Transcript.Entry :=
   [.absorbed ((o.rows.flatMap fun r => r.row.flatMap fun f => ByteCodec.encodeList [f]).take
       (2 ^ 64 - 1)),
@@ -108,6 +116,27 @@ theorem rustOpeningEntries_valid (o : PlainOpening) :
   rcases he with rfl | rfl <;>
     · simp only [Transcript.Entry.payload, List.length_take]
       omega
+
+/-- **The steps that an opening without salts adds to the transcript, in the framing of the
+Rust after upstream #1511**: the field elements of all the opened columns as one string, 16
+bytes each, and nothing else. At common `2e9acf38a` the first level of the opening absorbs its
+rows by one `absorb_slice` of the flattened rows (`Transcript::fields`, `pcs/beep/mod.rs:1143`,
+called at `:1849`) and puts its siblings on the wire without absorbing them (`:1851-1854`, the
+comment at `:1876-1882`). The string is the first string of `rustOpeningEntries`, cut at
+`2 ^ 64 - 1` bytes in the same way. The definition claims nothing: no theorem says that the
+prover of the Rust absorbs this string, and no lemma relates it to the other entries. -/
+def rustRowsOpeningEntries (o : PlainOpening) : List Transcript.Entry :=
+  [.absorbed ((o.rows.flatMap fun r => r.row.flatMap fun f => ByteCodec.encodeList [f]).take
+      (2 ^ 64 - 1))]
+
+/-- The string of `rustRowsOpeningEntries` is shorter than `2 ^ 64` bytes, by the cut. -/
+theorem rustRowsOpeningEntries_valid (o : PlainOpening) :
+    ∀ e ∈ rustRowsOpeningEntries o, e.payload.length < 2 ^ 64 := by
+  intro e he
+  simp only [rustRowsOpeningEntries, List.mem_cons, List.not_mem_nil, or_false] at he
+  subst he
+  simp only [Transcript.Entry.payload, List.length_take]
+  omega
 
 /-- The steps of an opening without salts are those of the opening with salts without the
 last steps, the salts. -/

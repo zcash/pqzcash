@@ -101,12 +101,13 @@ A declaration of this file with `Enc` in its name is the declaration of the name
 entries `enc` that the first opening adds to the transcript, a function of the opening without its
 salts (`WorkChainLayout.plainRulesEnc`). The declaration without `Enc` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; a theorem without `Enc`
-is proved from the general one, and its statement is as it was. The Rust absorbs the opened rows as
-one string and the siblings as one, which is `rustOpeningEntries`. The general forms claim what the
-others claim and no more: nothing says which entries the prover of the Rust absorbs, no lemma
-relates two choices of entries, and at `rustOpeningEntries` the other listed differences from the
-transcript of the Rust stay. Only the statements of the key switch authorization in the order of the
-Rust, and the generic statements under them, have this form.
+is proved from the general one, and its statement is as it was. Before upstream #1511 the Rust
+absorbed the opened rows as one string and the siblings as one, which is `rustOpeningEntries`; at
+`2e9acf38a` it absorbs the rows alone, which is `rustRowsOpeningEntries`. The general forms claim
+what the others claim and no more: nothing says which entries the prover of the Rust absorbs, no
+lemma relates two choices of entries, and at `rustOpeningEntries` the other listed differences from
+the transcript of the Rust stay. Only the statements of the key switch authorization in the order of
+the Rust, and the generic statements under them, have this form.
 -/
 
 namespace PQZcash.Hinoki.TraceRefinement.Internal.Fixed
@@ -158,8 +159,9 @@ any entries `enc` that the first opening adds to the transcript: a function of t
 its salts whose strings are short (`henc`).
 `keySwitchKey_firstUpper_profile_rom_chk_finite_security_of_satisfies` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_profile_rom_chk_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -406,9 +408,10 @@ noncomputable def keySwitchKeyFirstUpperAttempt (Satisfies : Stmt → Wit → Pr
 This is the statement of `keySwitchKeyFirstUpperAttempt_game` for any entries `enc` that the first
 opening adds to the transcript: a function of the opening without its salts.
 `keySwitchKeyFirstUpperAttempt_game` is the case `plainOpeningEntries`, one string for each field
-element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one
-string and then the siblings as one. The statement says nothing of which entries the prover of the
-Rust absorbs. -/
+element and each sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the opened
+rows as one string and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is that
+of the Rust at `2e9acf38a`. The statement says nothing of which entries the prover of the Rust
+absorbs. -/
 theorem keySwitchKeyFirstUpperEncAttempt_game (Satisfies : Stmt → Wit → Prop) (x : Stmt) (w : Wit)
     {Aux γ : Type} (pre : Blake2sComp Aux)
     (post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ) :
@@ -447,9 +450,10 @@ hypothesis and is proved for no byte prover.
 This is the statement of `keySwitchKeyFirstUpperAttempt_agrees` for any entries `enc` that the first
 opening adds to the transcript: a function of the opening without its salts.
 `keySwitchKeyFirstUpperAttempt_agrees` is the case `plainOpeningEntries`, one string for each field
-element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one
-string and then the siblings as one. The statement says nothing of which entries the prover of the
-Rust absorbs. -/
+element and each sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the opened
+rows as one string and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is that
+of the Rust at `2e9acf38a`. The statement says nothing of which entries the prover of the Rust
+absorbs. -/
 theorem keySwitchKeyFirstUpperEncAttempt_agrees (Satisfies : Stmt → Wit → Prop) (x : Stmt)
     (w : Wit) {Aux γ : Type} (pre : Blake2sComp Aux) (grp : Grouping)
     (prover : (keySwitchKeyFirstUpperEncAttempt enc slackBits R₀ fq2 Why coord basis dual rho g data
@@ -524,8 +528,9 @@ This is the statement of `keySwitchKey_firstUpper_publication_finite_security` f
 that the first opening adds to the transcript: a function of the opening without its salts whose
 strings are short (`henc`). `keySwitchKey_firstUpper_publication_finite_security` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -745,9 +750,10 @@ This is the statement of `keySwitchKey_firstUpper_publication_finite_security_of
 entries `enc` that the first opening adds to the transcript: a function of the opening without its
 salts whose strings are short (`henc`).
 `keySwitchKey_firstUpper_publication_finite_security_of_facts` is the case `plainOpeningEntries`,
-one string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust,
-the opened rows as one string and then the siblings as one. The statement says nothing of which
-entries the prover of the Rust absorbs. -/
+one string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust
+before #1511, the opened rows as one string and then the siblings as one; `rustRowsOpeningEntries`,
+the rows alone, is that of the Rust at `2e9acf38a`. The statement says nothing of which entries the
+prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_finite_security_of_facts
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (facts : KeySwitchKeyCircuitFacts Satisfies coord basis dual rho data slots limbs gate
@@ -878,8 +884,9 @@ that the first opening adds to the transcript: a function of the opening without
 strings are short (`henc`).
 `keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_facts` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_facts
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (facts : KeySwitchKeyCircuitFacts Satisfies coord basis dual rho data slots limbs gate
@@ -1042,9 +1049,10 @@ This is the statement of `keySwitchKey_firstUpper_publication_finite_security_of
 entries `enc` that the first opening adds to the transcript: a function of the opening without its
 salts whose strings are short (`henc`).
 `keySwitchKey_firstUpper_publication_finite_security_of_relation` is the case `plainOpeningEntries`,
-one string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust,
-the opened rows as one string and then the siblings as one. The statement says nothing of which
-entries the prover of the Rust absorbs. -/
+one string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust
+before #1511, the opened rows as one string and then the siblings as one; `rustRowsOpeningEntries`,
+the rows alone, is that of the Rust at `2e9acf38a`. The statement says nothing of which entries the
+prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_finite_security_of_relation
     {Satisfies : Stmt → Wit → Prop} {s : Spec.Sections} {e : Spec.Expansion}
     {R : Spec.Relation} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
@@ -1173,8 +1181,9 @@ This is the statement of
 whose strings are short (`henc`).
 `keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_relation` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_relation
     {Satisfies : Stmt → Wit → Prop} {s : Spec.Sections} {e : Spec.Expansion}
     {R : Spec.Relation} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
@@ -1325,9 +1334,10 @@ challenge of 16 bytes are removed in these games. Six stay, and five of them at
   accepted ones, the model takes three samples without a test;
 * the context sample: the Rust takes a fresh sample of 32 bytes after trace packing for the
   context of the opening, the model reuses a block of trace packing;
-* the framing of the first opening, unless `enc` is `rustOpeningEntries`: the Rust absorbs the
-  opened rows as one string and the siblings as another, which is `rustOpeningEntries`, and
-  `plainOpeningEntries` has one string for each element;
+* the framing of the first opening, unless `enc` is `rustOpeningEntries`: the Rust before #1511
+  absorbed the opened rows as one string and the siblings as another, which is
+  `rustOpeningEntries`, and `plainOpeningEntries` has one string for each element. At
+  `2e9acf38a` the Rust absorbs the rows alone, `rustRowsOpeningEntries`;
 * the digest of the reduction transcript: the Rust absorbs it at the head of the transcript of
   the ring switch. In the model that place is the header after the root of the chain, the
   parameter `hdr` (here `capHdr hdr`), a function of the chain, the messages and the blocks;
@@ -1387,8 +1397,9 @@ entries `enc` that the first opening adds to the transcript: a function of the o
 salts whose strings are short (`henc`).
 `keySwitchKey_firstUpper_publication_finite_security_of_satisfies` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -1629,9 +1640,10 @@ challenge of 16 bytes are removed in these games. Six stay, and five of them at
   accepted ones, the model takes three samples without a test;
 * the context sample: the Rust takes a fresh sample of 32 bytes after trace packing for the
   context of the opening, the model reuses a block of trace packing;
-* the framing of the first opening, unless `enc` is `rustOpeningEntries`: the Rust absorbs the
-  opened rows as one string and the siblings as another, which is `rustOpeningEntries`, and
-  `plainOpeningEntries` has one string for each element;
+* the framing of the first opening, unless `enc` is `rustOpeningEntries`: the Rust before #1511
+  absorbed the opened rows as one string and the siblings as another, which is
+  `rustOpeningEntries`, and `plainOpeningEntries` has one string for each element. At
+  `2e9acf38a` the Rust absorbs the rows alone, `rustRowsOpeningEntries`;
 * the digest of the reduction transcript: the Rust absorbs it at the head of the transcript of
   the ring switch. In the model that place is the header after the root of the chain, the
   parameter `hdr` (here `capHdr hdr`), a function of the chain, the messages and the blocks;
@@ -1691,8 +1703,9 @@ This is the statement of
 whose strings are short (`henc`).
 `keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_satisfies` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies
     (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
     (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
@@ -1902,8 +1915,10 @@ theorem keySwitchKey_firstUpper_publication_exact_lanePads_finite_security_of_sa
 /-- **One publication at key switch authorization with the first opening framed as the Rust frames
 it**, at the pruned check: `keySwitchKey_firstUpperEnc_publication_finite_security_of_satisfies` at
 the entries `rustOpeningEntries`, the opened rows as one string and then the siblings as one
-(`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`). The games, the hypotheses and the bound
-are those of that statement at these entries, and its hypothesis `henc` is
+(`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`, before upstream #1511; at `2e9acf38a` the
+siblings are not absorbed, and the statements at the rows alone are
+`keySwitchKey_rustRowsContext_publication_…`). The games, the hypotheses and the bound are those of
+that statement at these entries, and its hypothesis `henc` is
 `WorkChainLayout.short_rustOpeningEntries`. The docstring of that statement has the hypotheses and
 what the layout measurement supports.
 
@@ -2001,8 +2016,10 @@ theorem keySwitchKey_rustOpening_publication_finite_security_of_satisfies
 it**, at the exact check:
 `keySwitchKey_firstUpperEnc_publication_exact_lanePads_finite_security_of_satisfies` at the entries
 `rustOpeningEntries`, the opened rows as one string and then the siblings as one
-(`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`). The games, the hypotheses and the bound
-are those of that statement at these entries, and its hypothesis `henc` is
+(`pcs/beep/mod.rs:1001` and `:1607` at common `2b8f971e4`, before upstream #1511; at `2e9acf38a` the
+siblings are not absorbed, and the statements at the rows alone are
+`keySwitchKey_rustRowsContext_publication_…`). The games, the hypotheses and the bound are those of
+that statement at these entries, and its hypothesis `henc` is
 `WorkChainLayout.short_rustOpeningEntries`. The docstring of that statement has the hypotheses and
 what the layout measurement supports.
 

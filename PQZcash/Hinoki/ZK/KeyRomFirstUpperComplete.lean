@@ -318,9 +318,10 @@ zero-knowledge statement and is not shown to be needed.
 This is the statement of `key_rom_exhaustionAt_chk_prob_le` for any entries `enc` that the first
 opening adds to the transcript: a function of the opening without its salts.
 `key_rom_exhaustionAt_chk_prob_le` is the case `plainOpeningEntries`, one string for each field
-element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one
-string and then the siblings as one. The statement says nothing of which entries the prover of the
-Rust absorbs. -/
+element and each sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the opened
+rows as one string and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is that
+of the Rust at `2e9acf38a`. The statement says nothing of which entries the prover of the Rust
+absorbs. -/
 theorem key_enc_rom_exhaustionAt_chk_prob_le
     (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
@@ -433,9 +434,10 @@ designed prover with the caps of the model, not hiding.
 This is the statement of `key_firstUpper_rom_exhaustion_chk_prob_le` for any entries `enc` that the
 first opening adds to the transcript: a function of the opening without its salts.
 `key_firstUpper_rom_exhaustion_chk_prob_le` is the case `plainOpeningEntries`, one string for each
-field element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as
-one string and then the siblings as one. The statement says nothing of which entries the prover of
-the Rust absorbs. -/
+field element and each sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the
+opened rows as one string and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is
+that of the Rust at `2e9acf38a`. The statement says nothing of which entries the prover of the Rust
+absorbs. -/
 theorem key_firstUpperEnc_rom_exhaustion_chk_prob_le
     (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
@@ -652,8 +654,9 @@ This is the statement of `keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk` fo
 that the first opening adds to the transcript: a function of the opening without its salts whose
 strings are short (`henc`). `keySwitch_firstUpper_rom_exhaustion_prob_le_of_chk` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitch_firstUpperEnc_rom_exhaustion_prob_le_of_chk
     (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p P.witnessWords ≤ 3712)
@@ -812,8 +815,9 @@ This is the statement of `keySwitch_firstUpper_rom_exhaustion_degree_prob_le` fo
 that the first opening adds to the transcript: a function of the opening without its salts whose
 strings are short (`henc`). `keySwitch_firstUpper_rom_exhaustion_degree_prob_le` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitch_firstUpperEnc_rom_exhaustion_degree_prob_le
     (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p P.witnessWords ≤ 3712)
@@ -1006,8 +1010,9 @@ This is the statement of `keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob
 `enc` that the first opening adds to the transcript: a function of the opening without its salts
 whose strings are short (`henc`). `keySwitch_firstUpper_pallas_rom_exhaustion_degree_prob_le` is the
 case `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries`
-is the framing of the Rust, the opened rows as one string and then the siblings as one. The
-statement says nothing of which entries the prover of the Rust absorbs. -/
+is the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitch_firstUpperEnc_pallas_rom_exhaustion_degree_prob_le
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (hwords : dataWords p words ≤ 3712)
@@ -1254,8 +1259,9 @@ This is the statement of `keySwitchKey_firstUpper_profile_exhaustion_prob_le` fo
 that the first opening adds to the transcript: a function of the opening without its salts whose
 strings are short (`henc`). `keySwitchKey_firstUpper_profile_exhaustion_prob_le` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_profile_exhaustion_prob_le
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

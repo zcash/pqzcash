@@ -146,8 +146,9 @@ which the prover sends. Conditional on `Lr` (the room of the placement) and `hh�
 This is the statement of `key_plainLeafLawAt_chk` for any entries `enc` that the first opening adds
 to the transcript: a function of the opening without its salts. `key_plainLeafLawAt_chk` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem key_plainEncLeafLawAt_chk (Lr : LeafRoom G S) (hh₁ : h₁ ≤ 128)
     (Cm : Committed p P.witnessWords Fp Fq2 Stmt Wit)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit (Hd × (Fin G.pins → F128))
@@ -233,9 +234,10 @@ laws `hD₁`, `hD₂`, `hD₃` of the due rounds, and on `Lr`, `hh₁`, `hkw` an
 This is the statement of `key_plainColumnGuessAt_holds_chk` for any entries `enc` that the first
 opening adds to the transcript: a function of the opening without its salts.
 `key_plainColumnGuessAt_holds_chk` is the case `plainOpeningEntries`, one string for each field
-element and each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one
-string and then the siblings as one. The statement says nothing of which entries the prover of the
-Rust absorbs. -/
+element and each sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the opened
+rows as one string and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is that
+of the Rust at `2e9acf38a`. The statement says nothing of which entries the prover of the Rust
+absorbs. -/
 theorem key_plainEncColumnGuessAt_holds_chk (hD₁ : DueLaws L.st₁.steps due₁)
     (hD₂ : DueLaws L.st₂.steps due₂) (hD₃ : DueLaws L.st₃.steps due₃) (Lr : LeafRoom G S)
     (hh₁ : h₁ ≤ 128) (k₀ : Fin G.lanes₀) (hk₀ : (k₀ : ℕ) = 0)

@@ -133,8 +133,9 @@ This is the statement of `keySwitchKey_firstUpper_release_chk_finite_security` f
 that the first opening adds to the transcript: a function of the opening without its salts whose
 strings are short (`henc`). `keySwitchKey_firstUpper_release_chk_finite_security` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_release_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -344,8 +345,9 @@ This is the statement of `keySwitchKey_firstUpper_release_finite_security` for a
 that the first opening adds to the transcript: a function of the opening without its salts whose
 strings are short (`henc`). `keySwitchKey_firstUpper_release_finite_security` is the case
 `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries` is
-the framing of the Rust, the opened rows as one string and then the siblings as one. The statement
-says nothing of which entries the prover of the Rust absorbs. -/
+the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_release_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -531,8 +533,9 @@ This is the statement of `keySwitchKey_firstUpper_release_rare_chk_finite_securi
 `enc` that the first opening adds to the transcript: a function of the opening without its salts
 whose strings are short (`henc`). `keySwitchKey_firstUpper_release_rare_chk_finite_security` is the
 case `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries`
-is the framing of the Rust, the opened rows as one string and then the siblings as one. The
-statement says nothing of which entries the prover of the Rust absorbs. -/
+is the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_release_rare_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -723,9 +726,10 @@ This is the statement of `keySwitchKey_firstUpper_release_exact_lanePads_finite_
 entries `enc` that the first opening adds to the transcript: a function of the opening without its
 salts whose strings are short (`henc`).
 `keySwitchKey_firstUpper_release_exact_lanePads_finite_security` is the case `plainOpeningEntries`,
-one string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust,
-the opened rows as one string and then the siblings as one. The statement says nothing of which
-entries the prover of the Rust absorbs. -/
+one string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust
+before #1511, the opened rows as one string and then the siblings as one; `rustRowsOpeningEntries`,
+the rows alone, is that of the Rust at `2e9acf38a`. The statement says nothing of which entries the
+prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_release_exact_lanePads_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)
@@ -936,8 +940,9 @@ This is the statement of `keySwitchKey_firstUpper_release_finite_security_of_fac
 `enc` that the first opening adds to the transcript: a function of the opening without its salts
 whose strings are short (`henc`). `keySwitchKey_firstUpper_release_finite_security_of_facts` is the
 case `plainOpeningEntries`, one string for each field element and each sibling; `rustOpeningEntries`
-is the framing of the Rust, the opened rows as one string and then the siblings as one. The
-statement says nothing of which entries the prover of the Rust absorbs. -/
+is the framing of the Rust before #1511, the opened rows as one string and then the siblings as one;
+`rustRowsOpeningEntries`, the rows alone, is that of the Rust at `2e9acf38a`. The statement says
+nothing of which entries the prover of the Rust absorbs. -/
 theorem keySwitchKey_firstUpperEnc_release_finite_security_of_facts
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (facts : KeySwitchKeyCircuitFacts Satisfies coord basis dual rho data slots limbs gate

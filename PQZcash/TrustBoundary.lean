@@ -2723,6 +2723,11 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperSpareProfile
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointFirstUpperSpareProfileSimGameChk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpperSpare_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security
+-- The same at the entries `rustRowsOpeningEntries` of the first opening (the Rust after #1511)
+-- and at one attempt: of the statements of the library, the games closest to the key switch
+-- authorization of the Rust at `2e9acf38a`. Same bound. Compared with captures only by the
+-- layout replay at the instance `first-upper-point-rows`.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps
@@ -8778,15 +8783,16 @@ assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_firstUp
 of the first opening (`Hinoki/ZK/WorkChainsPlain.lean` up to
 `Hinoki/TraceRefinement/Internal/ComposedFirstUpper.lean`) -/
 
--- The Rust absorbs the rows of the first opening as one string and the siblings as one
--- (`pcs/beep/mod.rs:1001`, `:1607` at `2b8f971e4`); `plainOpeningEntries`, the entries of
+-- Before upstream #1511 the Rust absorbed the rows of the first opening as one string and the
+-- siblings as one (`pcs/beep/mod.rs:1001`, `:1607` at `2b8f971e4`; at `2e9acf38a` it absorbs
+-- the rows alone, `rustRowsOpeningEntries` below); `plainOpeningEntries`, the entries of
 -- every statement above, has one string for each field element and each sibling. The
 -- statements below are those of the key switch authorization in the order of the Rust, and the
 -- generic statements under them, FOR ANY ENTRIES `enc` OF THE FIRST OPENING WITH SHORT STRINGS
 -- (`WorkChainLayout.plainRulesEnc`): the games, the zero-knowledge statement, the bound on the
 -- retries, the release and the publication statements. Each statement above with the name
 -- without `Enc` is the case `plainOpeningEntries` and is now proved from the general one; its
--- statement did not change. `rustOpeningEntries` is the framing of the Rust, with
+-- statement did not change. `rustOpeningEntries` is the framing of the Rust before #1511, with
 -- `short_rustOpeningEntries` for the hypothesis.
 -- The two publication statements are also stated AT `rustOpeningEntries`, by name:
 -- `keySwitchKey_rustOpening_publication_finite_security_of_satisfies` and the form at the exact
@@ -8804,6 +8810,21 @@ assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.plainRulesEnc_plainOpeningEntrie
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.short_rustOpeningEntries
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plainEnc
 assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.openShape_plainEnc_weaveAt
+-- AFTER UPSTREAM #1511 (common `9d1ae7649`, an ancestor of `2e9acf38a`) the Rust no longer
+-- absorbs the siblings (nor the salts) of the first opening: it absorbs the opened rows as one
+-- string (`Transcript::fields`, `pcs/beep/mod.rs:1143`, called at `:1849` at `2e9acf38a`).
+-- `rustRowsOpeningEntries` is that string, with `short_rustRowsOpeningEntries` for the
+-- hypothesis; `rustOpeningEntries` above is the Rust before #1511 and is kept. The statements at
+-- `rustRowsOpeningEntries` are one-line instances of the general ones, with the same bounds:
+-- `keySwitchKey_rustRowsContext_publication_…_of_satisfies` (`ComposedRustContext.lean`, at the
+-- profile without the flag) and `keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_…`
+-- (`PointKeysRomSpare.lean`, at the flag, one attempt). WHAT THESE DO NOT SAY: that the prover
+-- of the Rust absorbs this string; the other differences remain (prime sampling, the digest
+-- handed to the ring switch, Fp64 sampling, the strings that are no message), and every search
+-- cap at the key switch is the model's alone.
+assert_computable PQZcash.Hinoki.ZK.rustRowsOpeningEntries +choice
+assert_axioms PQZcash.Hinoki.ZK.rustRowsOpeningEntries_valid
+assert_axioms PQZcash.Hinoki.ZK.WorkChainLayout.short_rustRowsOpeningEntries
 assert_axioms PQZcash.Hinoki.ZK.Recovery.recovery_coded_plainEnc_rom_close_of_columnGuessAt_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainEncLeafLawAt_chk
 assert_axioms PQZcash.Hinoki.ZK.Recovery.key_plainEncColumnGuessAt_holds_chk
@@ -8948,7 +8969,7 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.js2Pinned_layout
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.shape +choice
 -- The instance `rust-opening` (`rustOpeningShape`; it was `rust` and `rustShape` until the
 -- strings had lengths, below): `first-upper` with the first opening in the framing of the Rust
--- (`rustOpeningEntries`), written with a line for one string of several elements
+-- before #1511 (`rustOpeningEntries`), written with a line for one string of several elements
 -- (`stringLine`, the mode `*` of the checker). `lastItems_eq_head_tail` and
 -- `chains_eq_firstChains` are about the lists of items: the items of `first-upper` are those
 -- of `firstChains`, `lastHead`, the entries of the opening and `lastTail`. That `renderRust`
@@ -9251,3 +9272,8 @@ assert_axioms PQZcash.Hinoki.ZK.LayoutReplay.ksRustContext_layout
 assert_computable PQZcash.Hinoki.ZK.LayoutReplay.rustContextShape +choice
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustContext_publication_finite_security_of_satisfies
 assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustContext_publication_exact_lanePads_finite_security_of_satisfies
+-- The two statements above at the entries `rustRowsOpeningEntries` (the first opening of the
+-- Rust after #1511), same bounds. The profile is without the flag, so these games are the
+-- protocol before #1474 with the first opening after #1511: no pin of the Rust has both.
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustRowsContext_publication_finite_security_of_satisfies
+assert_axioms PQZcash.Hinoki.TraceRefinement.Internal.Fixed.keySwitchKey_rustRowsContext_publication_exact_lanePads_finite_security_of_satisfies

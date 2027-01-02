@@ -316,6 +316,107 @@ theorem keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security
     f₂ f₃ hf₁ hf₂ hf₃ D hslot hpos hwidth hlen hlimb hshape hread hcirc hrel hall₀ hser hserO hT
     hn' hstmt hhead hhdr hhdrO₁ hhdrO₂ hw hc hpre hpost hQ₁ hQ₃
 
+variable [chk : PublicCheck keySwitchS] in
+/-- **Zero knowledge at the profile of the key switch authorization with the layers checked at
+one point, in the order of the Rust with the context sample of the ring switch and the first
+opening absorbing its rows alone: within `1 / 2 ^ 152`, for one attempt.** It is
+`keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security` at the entries
+`rustRowsOpeningEntries`, one string of the opened rows and no siblings, as the Rust frames the
+first opening after upstream #1511 (`pcs/beep/mod.rs:1143`, `:1849`, `:1876-1882` at common
+`2e9acf38a`), and at one attempt (`c = 1`, where that statement allows `c ≤ 2 ^ 10`). The bound
+and the other hypotheses are those of that statement.
+
+Of the statements of the library, these games are the closest to the key switch authorization
+of the Rust at `2e9acf38a`: the product trees checked at one point (#1474), the context sample
+and the first opening of #1511. The differences that are left, by reading both sources and not
+by a theorem: prime sampling, the digest of the reduction transcript handed to the ring switch,
+Fp64 sampling, and the absorbs that are not messages (the headers, the framers and the
+serialisations are parameters); the search caps are of the model alone (the key switch
+authorization has no compact exchanges in the Rust, so no search of the Rust stops); the
+published and hashed evaluations of the product trees are the pair of the Rust divided by the
+weight of the last node.
+
+Not claimed: what `keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security` does
+not claim. It is success-only zero knowledge at a `PublicCheck`: no release or publication
+statement is stated at the profile with the flag. That the Rust absorbs this string at this
+place is compared on captures by the layout replay at the instance `first-upper-point-rows` of
+`scripts/hinoki_layout_shape.lean` and is no theorem. -/
+theorem keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security
+    {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
+    (D : DualBasis 128 coord basis dual rho)
+    (hslot : ∀ cx, ∀ l ∈ limbs cx, l.slot < slots)
+    (hpos : ∀ cx, ∀ l ∈ limbs cx, l.pos + 13 ≤ 25)
+    (hwidth : ∀ cx, ∀ l ∈ limbs cx, l.width ≤ 20)
+    (hlen : ∀ cx, (limbs cx).length * (2 ^ 20 - 1) ^ 2 < 2 ^ 55)
+    (hlimb : ∀ cx, ∀ l ∈ limbs cx, l.address + l.width ≤ 16 * 2 ^ 14)
+    (hshape : ∀ cx, (circuit cx).WellFormed 17)
+    (hread : ∀ cx, (circuit cx).Below 357248)
+    (hcirc : ∀ x w, Satisfies x w →
+      ∀ cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128), cx.stmt = x →
+        (circuit cx).Holds (2 ^ 20) (bitsOf (data x w)))
+    (hrel : ∀ (cx : Ctx Stmt (Hd × (Fin Geometry.keySwitch.pins → F128))
+        (Fin Geometry.keySwitch.pins → F128)) (w : Wit), Satisfies cx.stmt w →
+      ∀ e : Fin 11 → PallasBaseField,
+        gateSum [2] 11
+            ((gate cx e).table slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField)) =
+          -(gate cx e).constant -
+            (gate cx e).linear slots fun s =>
+              (slotVal 20 (data cx.stmt w) (limbs cx) s : PallasBaseField))
+    (hall₀ : ∀ x hd, ∃ f : Fin R₀.nh → Block, header x (R₀.decH f) = hd)
+    (hser : ∀ msg, (ser msg).length < 2 ^ 64) (hserO : ∀ msg, (serO msg).length < 2 ^ 64)
+    (hn : R₀.nh + 548 ≤ 2 ^ 16)
+    (hstmt : ∀ a ∈ stmt, a.length < 2 ^ 64) (hhead : ∀ a ∈ head, a.length < 2 ^ 64)
+    (hhdr : ∀ k ms bs, ∀ a ∈ hdr k ms bs, a.length < 2 ^ 64)
+    (hhdrO₁ : ∀ ms bs, ∀ a ∈ hdrO₁ ms bs, a.length < 2 ^ 64)
+    (hhdrO₂ : ∀ ms bs, ∀ a ∈ hdrO₂ ms bs, a.length < 2 ^ 64)
+    {x : Stmt} {w : Wit} (hw : Satisfies x w)
+    {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option Blake2sPlainProof₃ → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64) :
+    EventClose
+      (keySwitchKeyPointFirstUpperSpareProfileRealGameChk (spareAt [546])
+        keySwitchKeyPointContextSites rustRowsOpeningEntries slackBits R₀ fq2 Why coord basis dual
+        rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head
+        hdr hdrO₁ hdrO₂ f₁ f₂ f₃ Satisfies x w 1 pre post)
+      (keySwitchKeyPointFirstUpperSpareProfileSimGameChk (Wit := Wit) (spareAt [546])
+        keySwitchKeyPointContextSites rustRowsOpeningEntries slackBits R₀ fq2 Why coord basis dual
+        rho g data slots limbs gate circuit gateWeight bindWeight paths₁ paths₂ ser serO stmt head
+        hdr hdrO₁ hdrO₂ f₁ f₂ f₃ x 1 pre post)
+      (1 / 2 ^ 152) := by
+  apply keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security
+    rustRowsOpeningEntries WorkChainLayout.short_rustRowsOpeningEntries
+  case hf₁ => exact hf₁
+  case hf₂ => exact hf₂
+  case hf₃ => exact hf₃
+  case D => exact D
+  case hslot => exact hslot
+  case hpos => exact hpos
+  case hwidth => exact hwidth
+  case hlen => exact hlen
+  case hlimb => exact hlimb
+  case hshape => exact hshape
+  case hread => exact hread
+  case hcirc => exact hcirc
+  case hrel => exact hrel
+  case hall₀ => exact hall₀
+  case hser => exact hser
+  case hserO => exact hserO
+  case hn => exact hn
+  case hstmt => exact hstmt
+  case hhead => exact hhead
+  case hhdr => exact hhdr
+  case hhdrO₁ => exact hhdrO₁
+  case hhdrO₂ => exact hhdrO₂
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hc => norm_num
+
 end KeySwitchKeyPoint
 
 end Recovery

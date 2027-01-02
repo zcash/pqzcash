@@ -227,6 +227,11 @@ theorem short_plainOpeningEntries (o : PlainOpening) : Short (plainOpeningEntrie
 theorem short_rustOpeningEntries (o : PlainOpening) : Short (rustOpeningEntries o) :=
   rustOpeningEntries_valid o
 
+/-- The one string of the first opening in the framing of the Rust after upstream #1511 is
+short: the hypothesis `henc` of the statements for any entries, at `rustRowsOpeningEntries`. -/
+theorem short_rustRowsOpeningEntries (o : PlainOpening) : Short (rustRowsOpeningEntries o) :=
+  rustRowsOpeningEntries_valid o
+
 include henc in
 /-- **A prover in the rules for any entries of the first opening has the shape `OpenShape`**,
 on the hypotheses of `openShape`: `openShape` with `plainRulesEnc enc` for `rules`.
@@ -234,8 +239,9 @@ on the hypotheses of `openShape`: `openShape` with `plainRulesEnc enc` for `rule
 This is the statement of `openShape_plain` for any entries `enc` that the first opening adds to the
 transcript: a function of the opening without its salts whose strings are short (`henc`).
 `openShape_plain` is the case `plainOpeningEntries`, one string for each field element and each
-sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one string and then the
-siblings as one. The statement says nothing of which entries the prover of the Rust absorbs. -/
+sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the opened rows as one string
+and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is that of the Rust at
+`2e9acf38a`. The statement says nothing of which entries the prover of the Rust absorbs. -/
 theorem openShape_plainEnc (hL : L.Valid) (S : OpenRules Ω Block)
     (hmsg₁ : ∀ ω bs, (msg₁ ω bs).length < 2 ^ 64)
     (hmsg₂ : ∀ ω b₁ bs, (msg₂ ω b₁ bs).length < 2 ^ 64)
@@ -324,9 +330,9 @@ include henc in
 This is the statement of `openShape_plain_weaveAt` for any entries `enc` that the first opening adds
 to the transcript: a function of the opening without its salts whose strings are short (`henc`).
 `openShape_plain_weaveAt` is the case `plainOpeningEntries`, one string for each field element and
-each sibling; `rustOpeningEntries` is the framing of the Rust, the opened rows as one string and
-then the siblings as one. The statement says nothing of which entries the prover of the Rust
-absorbs. -/
+each sibling; `rustOpeningEntries` is the framing of the Rust before #1511, the opened rows as one
+string and then the siblings as one; `rustRowsOpeningEntries`, the rows alone, is that of the Rust
+at `2e9acf38a`. The statement says nothing of which entries the prover of the Rust absorbs. -/
 theorem openShape_plainEnc_weaveAt (due₁ due₂ due₃ : List Block → Bool) (hL : L.Valid)
     (S : OpenRules Ω Block) (K₁ K₂ K₃ : ℕ)
     (hN₁ : S.N₁ + K₁ ≤ UInt64.size) (hN₂ : S.N₂ + K₂ ≤ UInt64.size)

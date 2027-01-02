@@ -344,9 +344,10 @@ that an attempt passes.
 This is the statement of `key_plain_rom_close_of_columnGuessAt_chk` for any entries `enc` that the
 first opening adds to the transcript: a function of the opening without its salts whose strings are
 short (`henc`). `key_plain_rom_close_of_columnGuessAt_chk` is the case `plainOpeningEntries`, one
-string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust, the
-opened rows as one string and then the siblings as one. The statement says nothing of which entries
-the prover of the Rust absorbs. -/
+string for each field element and each sibling; `rustOpeningEntries` is the framing of the Rust
+before #1511, the opened rows as one string and then the siblings as one; `rustRowsOpeningEntries`,
+the rows alone, is that of the Rust at `2e9acf38a`. The statement says nothing of which entries the
+prover of the Rust absorbs. -/
 theorem key_plainEnc_rom_close_of_columnGuessAt_chk (hL : L.Valid)
     (hD₁ : DueLaws L.st₁.steps due₁) (hD₂ : DueLaws L.st₂.steps due₂)
     (hD₃ : DueLaws L.st₃.steps due₃)

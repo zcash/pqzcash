@@ -280,6 +280,191 @@ theorem keySwitchKey_rustContext_publication_exact_lanePads_finite_security_of_s
   case hQ₃ => exact hQ₃
   case hmatch => exact hmatch
 
+/-- **One publication at key switch authorization at the strings of the Rust by their lengths, with
+the context sample of the ring switch and the first opening absorbing its rows alone**, at the
+pruned check: `keySwitchKey_firstUpperSpare_publication_finite_security_of_satisfies` at the
+record `keySwitchContext`, the entries `rustRowsOpeningEntries` and the framers
+`LayoutReplay.ksContextCuts₁`, `ksCuts₂`, `ksCuts₃`. It is
+`keySwitchKey_rustContext_publication_finite_security_of_satisfies` with the first opening
+framed as the Rust frames it after upstream #1511: one string of the opened rows and no
+siblings (`pcs/beep/mod.rs:1143`, `:1849`, `:1876-1882` at common `2e9acf38a`). The bound is the
+same: the entries enter the proof through `short_rustRowsOpeningEntries` alone.
+
+The profile is that without the flag, so the games are the protocol before #1474 with the
+first opening of the protocol after #1511; no pin of the Rust has both. The other differences
+from the transcript of the Rust are those of `keySwitchKey_rustContext_publication_…`: prime
+sampling, the digest handed to the ring switch, Fp64 sampling and the absorbs that are not
+messages (narrowed to lengths read from captures of the Rust before #1474 and #1511). The caps
+of the searches are of the model alone. `Matches` is proved for no byte prover. The first term
+`2601 / 10 ^ 4` is the model's bound on an attempt of the reference game at the pruned check
+that publishes nothing; the statement at the exact check has `2 / 10 ^ 30` in its place. This is
+a statement about the model; it says nothing about the Rust prover. Nothing on soundness. -/
+theorem keySwitchKey_rustRowsContext_publication_finite_security_of_satisfies
+    (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
+    (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List F128 → ℕ → F128)
+    (bindWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List (Event (Profile.keySwitchKey slackBits) PallasBaseField Fp64.Fq2) → ℕ → F128)
+    (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ 13 + 2 ^ 13)) → List Digest)
+    (ser serO : RoundMsg (Fin Geometry.keySwitch.pins → F128)
+      (Chunk (sorts PallasBaseField Fp64.Fq2)) F128 → List UInt8)
+    (stmt head : List (List UInt8))
+    (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
+    (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
+    {s : Spec.Sections} {e : Spec.Expansion} {R : Spec.Relation}
+    (hR : Spec.checkRelation .ks s e = .ok R)
+    (hplain : R.plain = true)
+    {x : Stmt} {w : Wit} (hw : ksSatisfies s e inst inputs grid values x w)
+    {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option ByteArray → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64)
+    (grp : Grouping)
+    (prover : (keySwitchKeyFirstUpperSpareAttempt keySwitchContext rustRowsOpeningEntries
+      (chk := PublicCheck.pruned keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) ksContextCuts₁ ksCuts₂ ksCuts₃
+      (ksSatisfies s e inst inputs grid values) x w).Ω →
+      Digest → Blake2sComp (Option ByteArray))
+    (hmatch : (keySwitchKeyFirstUpperSpareAttempt keySwitchContext rustRowsOpeningEntries
+      (chk := PublicCheck.pruned keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) ksContextCuts₁ ksCuts₂ ksCuts₃
+      (ksSatisfies s e inst inputs grid values) x w).Matches prover grp) :
+    EventClose
+      ((keySwitchKeyFirstUpperSpareAttempt keySwitchContext rustRowsOpeningEntries
+        (chk := PublicCheck.pruned keySwitchS) slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) ksContextCuts₁ ksCuts₂ ksCuts₃
+        (ksSatisfies s e inst inputs grid values) x w).bytesLaw pre prover post)
+      (keySwitchKeyFirstUpperSpareProfileSimGameChk (spareAt [602])
+          keySwitchKeyContextSites rustRowsOpeningEntries
+        (chk := PublicCheck.pruned keySwitchS)
+          slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂)
+        ksContextCuts₁ ksCuts₂ ksCuts₃ x 1 pre (encodedPost grp post))
+      (2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
+  apply keySwitchKey_firstUpperSpare_publication_finite_security_of_satisfies
+    keySwitchContext rustRowsOpeningEntries WorkChainLayout.short_rustRowsOpeningEntries
+  case hf₁ => exact Framer.cuts_short _
+  case hf₂ => exact Framer.cuts_short _
+  case hf₃ => exact Framer.cuts_short _
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
+
+/-- **One publication at key switch authorization at the strings of the Rust by their lengths, with
+the context sample of the ring switch and the first opening absorbing its rows alone**, at the
+exact check: `keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_satisfies`
+at the record `keySwitchContext`, the entries `rustRowsOpeningEntries` and the framers
+`LayoutReplay.ksContextCuts₁`, `ksCuts₂`, `ksCuts₃`. It is
+`keySwitchKey_rustContext_publication_exact_lanePads_finite_security_of_satisfies` with the
+first opening framed as the Rust frames it after upstream #1511: one string of the opened rows
+and no siblings (`pcs/beep/mod.rs:1143`, `:1849`, `:1876-1882` at common `2e9acf38a`). The bound
+is the same.
+
+The profile is that without the flag, so the games are the protocol before #1474 with the
+first opening of the protocol after #1511; no pin of the Rust has both. The other differences
+from the transcript of the Rust are those of `keySwitchKey_rustContext_publication_…`: prime
+sampling, the digest handed to the ring switch, Fp64 sampling and the absorbs that are not
+messages (narrowed to lengths read from captures of the Rust before #1474 and #1511). The caps
+of the searches are of the model alone. `Matches` is proved for no byte prover. The first term
+`2 / 10 ^ 30` is the model's bound on an attempt that publishes nothing at the exact check. This
+is a statement about the model; it says nothing about the Rust prover. Nothing on soundness. -/
+theorem keySwitchKey_rustRowsContext_publication_exact_lanePads_finite_security_of_satisfies
+    (inst : Stmt → ByteArray) (inputs grid values : Wit → ByteArray)
+    (gateWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List F128 → ℕ → F128)
+    (bindWeight : Ctx Stmt (Unit × (Fin Geometry.keySwitch.pins → F128))
+      (Fin Geometry.keySwitch.pins → F128) →
+      List (Event (Profile.keySwitchKey slackBits) PallasBaseField Fp64.Fq2) → ℕ → F128)
+    (paths₁ paths₂ : List (List Digest) → Finset (Fin (2 ^ 13 + 2 ^ 13)) → List Digest)
+    (ser serO : RoundMsg (Fin Geometry.keySwitch.pins → F128)
+      (Chunk (sorts PallasBaseField Fp64.Fq2)) F128 → List UInt8)
+    (stmt head : List (List UInt8))
+    (hdr : Context → List (List UInt8) → List Block → List (List UInt8))
+    (hdrO₁ hdrO₂ : List (List UInt8) → List Block → List (List UInt8))
+    {s : Spec.Sections} {e : Spec.Expansion} {R : Spec.Relation}
+    (hR : Spec.checkRelation .ks s e = .ok R)
+    (hplain : R.plain = true)
+    {x : Stmt} {w : Wit} (hw : ksSatisfies s e inst inputs grid values x w)
+    {Aux γ : Type} {q₁ q₃ : Blake2sOracle → ℕ} {pre : Blake2sComp Aux}
+    {post : Option ByteArray → Aux → Blake2sComp γ}
+    (hpre : pre.QueryBound q₁) (hpost : ∀ o aux, (post o aux).QueryBound q₃)
+    (hQ₁ : ∀ j, q₁ j ≤ 2 ^ 64) (hQ₃ : ∀ j, q₃ j ≤ 2 ^ 64)
+    (grp : Grouping)
+    (prover : (keySwitchKeyFirstUpperSpareAttempt keySwitchContext rustRowsOpeningEntries
+      (chk := PublicCheck.exact keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) ksContextCuts₁ ksCuts₂ ksCuts₃
+      (ksSatisfies s e inst inputs grid values) x w).Ω →
+      Digest → Blake2sComp (Option ByteArray))
+    (hmatch : (keySwitchKeyFirstUpperSpareAttempt keySwitchContext rustRowsOpeningEntries
+      (chk := PublicCheck.exact keySwitchS) slackBits
+      (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis RustBasis.dual
+      RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+      (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+      gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+      (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) ksContextCuts₁ ksCuts₂ ksCuts₃
+      (ksSatisfies s e inst inputs grid values) x w).Matches prover grp) :
+    EventClose
+      ((keySwitchKeyFirstUpperSpareAttempt keySwitchContext rustRowsOpeningEntries
+        (chk := PublicCheck.exact keySwitchS) slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂) ksContextCuts₁ ksCuts₂ ksCuts₃
+        (ksSatisfies s e inst inputs grid values) x w).bytesLaw pre prover post)
+      (keySwitchKeyFirstUpperSpareProfileSimGameChk (spareAt [602])
+          keySwitchKeyContextSites rustRowsOpeningEntries
+        (chk := PublicCheck.exact keySwitchS)
+          slackBits
+        (unitReading Stmt Geometry.keySwitch) fq2 Unit RustBasis.coord RustBasis.basis
+        RustBasis.dual RustBasis.rho g (gridData grid) R.slots.size (fun _ => limbs R)
+        (fun cx e => RelationModel.gate R (ksPublic R inst cx.stmt) e) (fun _ => circuit F128 R)
+        gateWeight bindWeight paths₁ paths₂ (capSer ser) (capSer serO) (capAll stmt) (capAll head)
+        (capHdr hdr) (capHdrO hdrO₁) (capHdrO hdrO₂)
+        ksContextCuts₁ ksCuts₂ ksCuts₃ x 1 pre (encodedPost grp post))
+      (2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152) := by
+  apply keySwitchKey_firstUpperSpare_publication_exact_lanePads_finite_security_of_satisfies
+    keySwitchContext rustRowsOpeningEntries WorkChainLayout.short_rustRowsOpeningEntries
+  case hf₁ => exact Framer.cuts_short _
+  case hf₂ => exact Framer.cuts_short _
+  case hf₃ => exact Framer.cuts_short _
+  case hR => exact hR
+  case hplain => exact hplain
+  case hw => exact hw
+  case hpre => exact hpre
+  case hpost => exact hpost
+  case hQ₁ => exact hQ₁
+  case hQ₃ => exact hQ₃
+  case hmatch => exact hmatch
+
 end RustContext
 
 end PQZcash.Hinoki.TraceRefinement.Internal.Fixed

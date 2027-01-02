@@ -52,14 +52,16 @@ the Rust (`hinoki-check layout`, `TraceRefinement/Check/Layout.lean`). The
   with `plain := false` has `openingEntries` of one with a salt, as in `WorkChainLayout.rules`;
   `ks` and `js2` do not use it. Each of its entries has the mode `many`: the model has one for
   every element of the opening.
-* **A fifth instance, `rust-opening`, has the first opening in the framing of the Rust**
-  (`rustOpeningShape`): it is `first-upper` with `rustOpeningEntries` in place of
-  `plainOpeningEntries`, one string for the opened rows and one for the siblings, each written as a
-  line for a string of a multiple of the length of one element (`stringLine`). Outside these lines
-  its shape is that of `first-upper`: `chains_eq_firstChains` and `lastItems_eq_head_tail` say that
-  the items of `first-upper` are those of `firstChains`, `lastHead`, the entries of the opening and
-  `lastTail`, and that `renderRust` writes these as `render` does is by reading the two folds; no
-  lemma says it. For the key switch it is the shape of the statements at `rustOpeningEntries`
+* **A fifth instance, `rust-opening`, has the first opening in the framing of the Rust before
+  upstream #1511** (`rustOpeningShape`; at `2e9acf38a` the Rust absorbs the rows alone, the
+  instance `first-upper-point-rows` of `scripts/hinoki_layout_shape.lean`): it is `first-upper` with
+  `rustOpeningEntries` in place of `plainOpeningEntries`, one string for the opened rows and one for
+  the siblings, each written as a line for a string of a multiple of the length of one element
+  (`stringLine`). Outside these lines its shape is that of `first-upper`: `chains_eq_firstChains`
+  and `lastItems_eq_head_tail` say that the items of `first-upper` are those of `firstChains`,
+  `lastHead`, the entries of the opening and `lastTail`, and that `renderRust` writes these as
+  `render` does is by reading the two folds; no lemma says it. For the key switch it is the shape of
+  the statements at `rustOpeningEntries`
   (`Fixed.keySwitchKey_rustOpening_publication_finite_security_of_satisfies`), by reading: no lemma
   ties a shape to a game. IronwoodJoinSplit has no such statement. It is not an `Instance`: the
   entries of an `Instance` are fixed by its flag `plain`.
@@ -661,7 +663,8 @@ def render (circuit name : String) : String :=
 def itemLines (acc : String) (its : List Item) : String :=
   its.foldl (fun a it => a ++ it.line ++ "\n") acc
 
-/-- **The text of the shape file with the first opening in the framing of the Rust.** The
+/-- **The text of the shape file with the first opening in the framing of the Rust before
+upstream #1511.** The
 first four chains and the last chain up to the first opening are those of `render`
 (`firstChains`, `lastHead`); then one line `stringLine` for each entry of
 `rustOpeningEntries` of an opening of one column with one field element and one sibling: a
@@ -1030,8 +1033,9 @@ theorem ksRust_layout :
 /-- **The shape file of a circuit at the instance `rust`**: the layout in the order of the
 Rust with the short round challenge, at the headers and the framers of the strings of the
 circuit (`Instance.cutLayout` at `ksStrings` or `js2Strings`), with the first opening in the
-framing of the Rust (`rustOpeningEntries`), `Instance.renderCuts`. The circuit is `ks` or
-`js2`. No line of this shape is a place: every string that the model absorbs has a length.
+framing of the Rust before upstream #1511 (`rustOpeningEntries`), `Instance.renderCuts`. The
+circuit is `ks` or `js2`. No line of this shape is a place: every string that the model absorbs has
+a length.
 
 For the key switch authorization the framers are `ksCuts₁`, `ksCuts₂`, `ksCuts₃`, and the
 shape is that of the statements at `rustOpeningEntries` and these framers
