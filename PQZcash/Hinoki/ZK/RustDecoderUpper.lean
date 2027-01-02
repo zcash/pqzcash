@@ -483,17 +483,19 @@ omit [Fintype Fp] [Fintype Fq2] in
 theorem upperDecoder_pallasZero : pallasZero (𝒰).laws.coin = pallasZero (ℰ).laws.coin := rfl
 
 omit [Fintype Fp] [Fintype Fq2] in
-/-- A challenge of `F128` of a sacrifice is zero with the probability of `rustDecoder`. -/
+/-- The largest probability of one value of a challenge of `F128` is that of `rustDecoder`. -/
 theorem upperDecoder_f128Zero : f128Zero (𝒰).laws.coin = f128Zero (ℰ).laws.coin := rfl
 
 /-- **With the round challenge of the gate read from 16 bytes, the step list of one simulated
 attempt stops with probability at most the union bound of `stepStopProb_le` at the laws of
 `rustDecoder`**: the number of Pallas sacrifices times the probability that a Pallas challenge
-of 64 bytes is zero, plus the number of sacrifices of `F128` times the probability that a
-challenge of `F128` is zero. For every profile. A round of the gate has no stop rule, so the
-law of its challenge does not enter. `upperDecoder_stepStop_card_prob_le`
-(`RecoveryRomUpper.lean`) has the closed form `stepStopBound p`. This is completeness of the
-retry policy of the designed prover. -/
+of 64 bytes is zero, plus the number of values of a challenge of `F128` on which a step stops
+(`f128StopCount`: one for each sacrifice, and with the layers checked at one point one for
+each node of the point) times the largest probability of one value of that challenge
+(`f128Zero`). For every profile. A round of the gate has no stop rule, so the law of its
+challenge does not enter. `upperDecoder_stepStop_card_prob_le` (`RecoveryRomUpper.lean`) has
+the closed form `stepStopBound p`. This is completeness of the retry policy of the designed
+prover. -/
 theorem upperDecoder_stepStop_prob_le (x : Stmt) :
     stepStopProb (replay (Why := Why) P header) (𝒰).laws D (𝒰).frame piv
         (uniform (Fin G.groups → Fin k → Block)) ((𝒰).good (Why := Why) D) x ≤

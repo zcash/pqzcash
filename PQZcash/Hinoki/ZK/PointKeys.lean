@@ -36,13 +36,20 @@ profiles.
   clear prover with tables, conditional on `TableFacts`. They are
   `keySwitch_successOnly_checked_hvzk_capstone` and
   `saplingRecovery_successOnly_checked_hvzk_capstone`, which are stated for every profile, at
-  the step facts that `TableFacts.stepFacts` proves for every profile.
+  the step facts that `TableFacts.stepFacts` proves for every profile. So they are for the
+  table model only, where those theorems take `StepFacts` for any prover model.
 
 ## What is not proved
 
 * That the step list, the layout of the mask words or the three forms at the point are those
   of the Rust of the pull request. They are a reading of it at `3d36b750e`, and no trace of
   that Rust is compared.
+* That what the capstones publish at the two evaluations is the pair of the Rust. The record
+  of `gkrEvals` is the pair `(u, v)` divided by the weight `l_M(ρ)` of the last node at the
+  point `ρ` (`GkrProducts.evals`, `Interpolated.announce_eq_smul_normal`), and the published
+  view holds that record; the Rust sends `(u, v)`. The map between them needs `ρ`, and is
+  invertible past the point (`Interpolated.weight_last_ne_zero_of_pointRule`), but no
+  statement applies it to the published view.
 * `TableFacts` without hypotheses. `pallas_tableFacts_of_data` proves it for every profile from
   `KeyNumbers` and facts on the circuit. `keySwitchKey_atPoint_keyNumbers` and
   `saplingRecovery_atPoint_keyNumbers` give `KeyNumbers` at the pad addresses of today's keys;
@@ -97,7 +104,9 @@ theorem saplingRecovery_atPoint_scheduleWith (slackBits : ℕ) :
 
 /-- **With the flag the key switch authorization commits `3665` words** for the `2941` witness
 words of today's key: 594 mask words, 27 fewer than the 621 with a sacrifice for each layer,
-and 130 words of trace packing. The count of the pull request was not measured. -/
+and 130 words of trace packing. A probe of the pull request at `3d36b750e` printed the same
+`3665` committed words and `2941` witness words on one honest proof of this key
+(`notes/what-if.md`); no theorem relates the two. -/
 theorem keySwitchKey_atPoint_dataWords (slackBits : ℕ) :
     dataWords (Profile.keySwitchKey slackBits).atPoint 2941 = 3665 := by
   have h0 : (Profile.keySwitchKey 0).atPoint.maskWords = 594 := by decide +kernel
@@ -171,15 +180,18 @@ theorem KeyNumbers.atPoint {Ad : PadAddresses} {p : Profile} {active limbBits di
 
 /-- **The integers of the key switch authorization with the flag**, at the pad addresses of
 today's key. With them `pallas_tableFacts_of_data` proves `TableFacts` for the prover built at
-these addresses from the facts on the circuit that it asks without the flag. That the pull
-request leaves the witness bits and the 31 Pallas pad words of this key as they are is a
-reading; they were not measured with the change applied. -/
+these addresses from the facts on the circuit that it asks without the flag. A probe of the
+pull request at `3d36b750e` printed, on one honest proof of this key, the same witness words,
+pad addresses and `31` Pallas pad words as at its base (`notes/what-if.md`); that the bits of
+the witness are those of today's key is a reading, and no theorem relates the probe to this
+statement. -/
 theorem keySwitchKey_atPoint_keyNumbers (slackBits : ℕ) :
     KeyNumbers keySwitchKeyAddresses (Profile.keySwitchKey slackBits).atPoint 16 20 13 :=
   (keySwitchKey_keyNumbers slackBits).atPoint
 
 /-- **The integers of SaplingRecovery with the flag**, at the pad addresses of today's key.
-The caveat of `keySwitchKey_atPoint_keyNumbers` applies. -/
+That the pull request leaves the witness bits and the Pallas pad words of this key as they
+are is a reading; nothing was measured at this key with the change applied. -/
 theorem saplingRecovery_atPoint_keyNumbers (slackBits : ℕ) :
     KeyNumbers saplingRecoveryAddresses (Profile.saplingRecovery slackBits).atPoint 98 20 13 :=
   (saplingRecovery_keyNumbers slackBits).atPoint
@@ -198,13 +210,17 @@ point.** For the profile of the key with the flag, whose step list is the whole 
 satisfying witness, what the retrying prover publishes has the law of `retrySimulator`, which
 takes no witness.
 
-Named assumptions, the same as without the flag: `hwords`, at most `3712` committed words;
-`TF`, the facts on the steps of the clear prover with tables, which is the hypothesis of the
-hashed statements of the keys; `hall`, every header is possible. No fact on the new steps is
+Named assumptions: `hwords`, at most `3712` committed words; `TF`, the facts on the circuit
+tables (`TableFacts`), which the hashed statements of the keys also rest on and which are open
+for every circuit of Hinoki; `hall`, every header is possible. The theorem is narrower than
+`keySwitch_successOnly_checked_hvzk_capstone`, which takes `StepFacts` for any prover model:
+it fixes the table model and is that theorem at `TF.stepFacts`. No fact on the new steps is
 assumed: `TableFacts` does not mention them, and `TableFacts.stepFacts` proves theirs.
 
 It does not cover the hash layer, the probability that an attempt fails, a view that contains
-a failed attempt, or that the list is the order of the Rust. -/
+a failed attempt, that the list is the order of the Rust, or that the published record of the
+two evaluations is the pair of the Rust: it is that pair divided by the weight of the last
+node at the point (module docstring). -/
 theorem keySwitch_atPoint_successOnly_checked_hvzk_capstone {slackBits : ℕ}
     {P : Compiled (Profile.keySwitchKey slackBits).atPoint Fp Fq2 Stmt Hd
       (Fin Geometry.keySwitch.pins → F128)}
@@ -243,10 +259,11 @@ the profile of the key with the flag, whose step list is the whole variant
 satisfying witness, what the retrying prover publishes has the law of `retrySimulator`, which
 takes no witness.
 
-Named assumptions, the same as without the flag: `hblocks`, the committed words fill 406
-blocks; `TF`, the facts on the steps of the clear prover with tables; `hall`, every header is
-possible. What it does not cover is listed at
-`keySwitch_atPoint_successOnly_checked_hvzk_capstone`. -/
+Named assumptions: `hblocks`, the committed words fill 406 blocks; `TF`, the facts on the
+circuit tables (`TableFacts`), open for every circuit of Hinoki; `hall`, every header is
+possible. As at the key switch authorization, the theorem fixes the table model, where
+`saplingRecovery_successOnly_checked_hvzk_capstone` takes `StepFacts` for any prover model.
+What it does not cover is listed at `keySwitch_atPoint_successOnly_checked_hvzk_capstone`. -/
 theorem saplingRecovery_atPoint_successOnly_checked_hvzk_capstone {slackBits : ℕ}
     {P : Compiled (Profile.saplingRecovery slackBits).atPoint Fp Fq2 Stmt Hd
       (Fin Geometry.saplingRecovery.pins → F128)}

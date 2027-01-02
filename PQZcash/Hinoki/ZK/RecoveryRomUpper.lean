@@ -537,12 +537,13 @@ local notation "𝒰" => upperDecoder (Fp := Fp) R fq2 β k h₁ h₂ K₀ K₁ 
 /-- **With the round challenge of the gate read from 16 bytes, the step list of one attempt of
 the designed prover stops with probability at most `stepStopBound p`, for every profile.** It is
 `rustDecoder_stepStop_prob_le` at `upperDecoder`, with the same bound: the number of sacrifices
-with a Pallas challenge times `1 / 2 ^ 128 + 1 / 2 ^ 258`, plus the number of sacrifices with a
-challenge of `F128` times `1 / 2 ^ 128`. The Pallas term is for a challenge of 64 bytes, which
-the sacrifices keep; a round of the gate has no stop rule. Conditions: `Fp` has characteristic
-`q` and `q` elements, with `2 ^ 128 ≤ q ≤ 2 ^ 256`. This is completeness of the retry policy of
-the designed prover. The bound on the whole attempt at this decoder is
-`upperDecoder_key_attempt_fail_prob_le` (`KeyRomFirstUpperComplete.lean`). -/
+with a Pallas challenge times `1 / 2 ^ 128 + 1 / 2 ^ 258`, plus the number of values of a
+challenge of `F128` on which a step stops (`f128StopCount`: the sacrifices, and the nodes of
+the point when the layers are checked at one point) times `1 / 2 ^ 128`. The Pallas term is for
+a challenge of 64 bytes, which the sacrifices keep; a round of the gate has no stop rule.
+Conditions: `Fp` has characteristic `q` and `q` elements, with `2 ^ 128 ≤ q ≤ 2 ^ 256`. This is
+completeness of the retry policy of the designed prover. The bound on the whole attempt at this
+decoder is `upperDecoder_key_attempt_fail_prob_le` (`KeyRomFirstUpperComplete.lean`). -/
 theorem upperDecoder_stepStop_card_prob_le (q : ℕ) [NeZero q] [CharP Fp q]
     (hK : Fintype.card Fp = q) (hlo : 2 ^ 128 ≤ q) (hhi : q ≤ 2 ^ 256) (x : Stmt) :
     stepStopProb (replay (Why := Why) P header) (𝒰).laws D (𝒰).frame piv

@@ -32,7 +32,8 @@ five inputs (`Prune.goodCheckPruned_h0_fail_pins_prob_le`).
 ## For every geometry, placement, layout and profile
 
 * `stepStopBound`, `rustDecoder_stepStop_prob_le`: the step list of a profile stops with
-  probability at most its number of sacrifices times the probability of a zero challenge.
+  probability at most its number of stopping values of a challenge (sacrifices, and nodes of
+  the point when the layers are checked at one point) times the probability of one value.
 * `key_attempt_fail_prob_le`: one attempt fails with probability at most the sum of the terms
   of the pin solve, the headers in `HeaderBad`, the pruned check (a hypothesis `hpins`), the
   zero-coin rule, the caps of the loops of the positions and the stops.
@@ -124,8 +125,10 @@ open scoped ENNReal
 
 /-- **The bound on the stops of the step list of a profile**: the number of its sacrifices
 with a challenge of the Pallas base field times `1 / 2 ^ 128 + 1 / 2 ^ 258`, plus the number
-of its sacrifices with a challenge of `F128` times `1 / 2 ^ 128`. At the profile of Recovery
-the two numbers are `1` and `18` (`recovery_stopCounts`). -/
+of values of a challenge of `F128` on which a step stops times `1 / 2 ^ 128` (`f128StopCount`:
+its sacrifices with such a challenge, and the nodes of the point when the layers are checked
+at one point). At the profile of Recovery the two numbers are `1` and `18`
+(`recovery_stopCounts`). -/
 noncomputable def stepStopBound (p : Profile) : ℝ≥0∞ :=
   (pallasStopCount p : ℝ≥0∞) * (1 / 2 ^ 128 + 1 / 2 ^ 258) +
     (f128StopCount p : ℝ≥0∞) * (1 / 2 ^ 128)

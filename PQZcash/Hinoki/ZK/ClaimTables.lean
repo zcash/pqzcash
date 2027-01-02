@@ -746,7 +746,8 @@ tables over the committed bits `bitTable P (C.words …)`: see the module docstr
 checked at one point, the masked children are the children of the tables, and each of the two
 evaluations is `Interpolated.normal` of the factors drawn so far at the point of the log: the
 evaluation of the factor polynomial without its last factor, divided by the weight of the last
-node. A step that only draws coins has no clear value. The steps before the product trees are those of `M₀`. -/
+node. A step that only draws coins has no clear value. The steps before the product trees are
+those of `M₀`. -/
 def tableClear (P : Compiled p Fp Fq2 Stmt Hd Pins)
     (C : Committed p P.witnessWords Fp Fq2 Stmt Wit) (S : Source p Fp Fq2 Stmt Hd Pins)
     (M₀ : ProverModel (sorts Fp Fq2) (kind p) Stmt Wit Hd Pins (Data p P.witnessWords)) :
@@ -1174,7 +1175,8 @@ theorem tables_leafProjection {header : Stmt → HC → Hd}
   obtain ⟨hlen, hc⟩ : (tfold S q.reg q.events).tree.length = p.columnsLog + 3 + p.rowsLog ∧
       (clearFold P q.reg q.events t.pads).claim = mle (tfold S q.reg q.events).tree
         (level p.treeLog (leafTable (tfold S q.reg q.events).leaf
-          (bitTable P (C.words q.reg.stmt t.wit t.pads))) (tfold S q.reg q.events).tree.length) := by
+          (bitTable P (C.words q.reg.stmt t.wit t.pads)))
+        (tfold S q.reg q.events).tree.length) := by
     rcases hl with rfl | rfl
     · obtain rfl : a = .gkrJoin p.rowsLog := hfol
       exact haft

@@ -55,12 +55,15 @@ not in the pull request.
 * Everything that `KeyRomFirstUpper.lean` lists. The prover is the designed one; the framers,
   the serializers and the headers are parameters; the facts on the compiled circuit are
   assumed.
-* **The record of the two evaluations is not the pair of the Rust.** The model records the
-  pair divided by the weight of the last node at the point, and the Rust sends and absorbs the
-  pair. The statement holds for every short framer, and a framer reads the blocks of the
-  stage so far, which hold the point. So a framer that multiplies the record by the weight
-  absorbs the bytes of the Rust. No such framer is defined here and no statement says that a
-  framer is the table of the Rust.
+* **The published and hashed evaluations are not the pair of the Rust.** The record of the two
+  evaluations is the pair `(u, v)` divided by the weight `l_M(ρ)` of the last node at the
+  point `ρ`, and the model publishes and hashes that record: the published messages are `ser`
+  of the round messages (`blake2sStageView`), and `ser` does not see `ρ`. The Rust sends and
+  absorbs `(u, v)`. A framer decides only what the transcript absorbs, so a framer could make
+  the hashed bytes those of the Rust, but not the published ones. The map from the published
+  proof to the bytes of the Rust needs `ρ`, an output of the hash that `Blake2sPlainProof₃`
+  does not hold. No lemma states that map, and no account counts the queries that
+  recomputing `ρ` would cost.
 * That the sites are the order of the Rust with the flag, as a theorem: `LayoutReplay.lean`
   has no capture with the change.
 * Completeness, the release and the publication statements: none is stated with the flag.
@@ -217,9 +220,11 @@ A reader may conclude only success-only zero knowledge of the designed prover, w
 of a `PublicCheck`, at the cap of `2 ^ 16` on a search of the compact proof.
 
 Not claimed: what `keySwitchKey_firstUpper_profile_rom_chk_finite_security` does not claim;
-that the record of the two evaluations is the pair that the Rust absorbs (module docstring);
-that the sites are the order of the Rust with the change; completeness, the release and the
-publication statements, none of which is stated with the flag. -/
+that the proof is the bytes of the Rust: the model publishes and hashes the two evaluations
+divided by the weight of the last node, and the map to the pair of the Rust, which needs the
+point, is not stated (module docstring); that the sites are the order of the Rust with the
+change; completeness, the release and the publication statements, none of which is stated
+with the flag. -/
 theorem keySwitchKey_atPoint_firstUpper_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

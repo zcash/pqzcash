@@ -15,11 +15,12 @@ no hiding statement.
 
 ## Which steps stop
 
-The verifier's rules are `Recovery.rule` (`Replay.lean`). A rule of a step with coins, with
-additive pads or with XOR pads never stops: work nonces are not modelled. Trace packing does
-not stop in the simulator. The only stops are those of a product with a sacrifice, whose
-challenge is one coin, and which stops exactly when that challenge is zero
-(`Triple.reply`). They are:
+The verifier's rules are `Recovery.rule` (`Replay.lean`). A rule of a step with additive pads
+or with XOR pads never stops, and neither does a rule of a step with coins but the point
+below: work nonces are not modelled. Trace packing does not stop in the simulator. Without
+the layers checked at one point (`Profile.pointTrees`) the only stops are those of a product
+with a sacrifice, whose challenge is one coin, and which stops exactly when that challenge is
+zero (`Triple.reply`). They are:
 
 * `batchTerminal`, and `productOperands` when the products are not batched: a challenge of
   the Pallas base field. The Rust returns `None` there
@@ -34,17 +35,24 @@ These zero challenges are not the zero coins of the opening: a zero fold challen
 batching scalar of the opening is rejected inside the public check (`zeroBad`) and counted in
 `checkFailProb`.
 
+With the layers checked at one point the layers have no sacrifice, and the point `gkrPoint`,
+a challenge of `F128`, stops when it is one of the `2 * (rowsLog + 1) + 1` nodes
+(`Interpolated.pointRule`). So `f128Stops` counts values of a challenge on which a step
+stops, not sacrifices, and `f128Zero` is the largest probability of one value.
+
 ## Results
 
 * `Schedule.simLaw_not_tapeContinues_le`: a union bound over the steps of a list.
 * `Recovery.stepStopProb_le`: for the replay of Hinoki and any laws of the coins, the step
   list stops with probability at most the number of Pallas sacrifices times the probability
-  of a zero Pallas challenge, plus the number of `F128` sacrifices times that of a zero
-  `F128` challenge.
+  of a zero Pallas challenge, plus the number of values of an `F128` challenge on which a step
+  stops (one for each sacrifice, one for each node of the point when the layers are checked
+  at one point) times the largest probability of one value of an `F128` challenge.
 * `Recovery.recovery_stopCounts`: Recovery has `1` Pallas sacrifice and `18` of `F128`.
-* `RustDecoder.rustDecoder_f128Zero`, `rustDecoder_pallasZero`: for the decoder of the Rust a
-  challenge of `F128` is zero with probability `1 / 2 ^ 128` exactly, and a Pallas challenge
-  with the probability that an integer below `2 ^ 512` reduces to zero.
+* `RustDecoder.rustDecoder_f128Zero`, `rustDecoder_pallasZero`: for the decoder of the Rust
+  every value of a challenge of `F128` has probability `1 / 2 ^ 128` exactly, so `f128Zero` is
+  that number, and a Pallas challenge is zero with the probability that an integer below
+  `2 ^ 512` reduces to zero.
 * `RustDecoder.recovery_stepStop_prob_le`: at Recovery the step list stops with probability
   at most `18 / 2 ^ 128` plus that probability, and
   `RustDecoder.recovery_stepStop_card_prob_le` bounds it by `19 / 2 ^ 128 + 1 / 2 ^ 258` for
@@ -322,15 +330,17 @@ theorem rule_stop_le (p : Profile) (l : Label) :
   | gkrFinishPoint => exact Kind.stop_le_zero ν _ fun _ _ => rfl
 
 omit [Fintype Fp] [Fintype Fq2] in
-/-- The bound of a step is its numbers of sacrifices times the probabilities of a zero
-challenge. -/
+/-- The bound of a step is its number of Pallas sacrifices times the probability of a zero
+Pallas challenge, plus its number of stopping values of an `F128` challenge (`f128Stops`:
+sacrifices and nodes of the point) times the largest probability of one value. -/
 theorem stopBound_eq (p : Profile) (l : Label) :
     stopBound ν p l = pallasStops p l * pallasZero ν + f128Stops p l * f128Zero ν := by
   cases l <;> simp [stopBound, pallasStops, f128Stops]
 
 omit [Fintype Fp] [Fintype Fq2] in
-/-- The bounds of a list of steps add to its numbers of sacrifices times the probabilities of
-a zero challenge. -/
+/-- The bounds of a list of steps add to its number of Pallas sacrifices times the probability
+of a zero Pallas challenge, plus its number of stopping values of an `F128` challenge times
+the largest probability of one value. -/
 theorem sum_stopBound (p : Profile) :
     ∀ steps : List Label, (steps.map (stopBound ν p)).sum =
       ((steps.map (pallasStops p)).sum : ℕ) * pallasZero ν +
@@ -401,10 +411,13 @@ variable {Fp Fq2 : Type} [Field Fp] [Fintype Fp] [DecidableEq Fp] [Field Fq2] [F
   (good : Hd → (Fin G.pins → F128) → FinalPub p Fp Fq2 Stmt Hd G OC → Bool)
 
 /-- **The step list of one simulated attempt of the Recovery proof stops with probability at
-most the number of its sacrifices times the probability of a zero challenge**: the Pallas
-sacrifices times `pallasZero`, plus the `F128` sacrifices times `f128Zero`. For the replay of
-Hinoki, any laws of the coins, any layout, frame, pivots and check. It is a union bound. This
-is completeness of the retry policy of the designed prover. -/
+most `pallasStopCount p * pallasZero + f128StopCount p * f128Zero`**: the Pallas sacrifices
+times the probability of a zero Pallas challenge, plus the stopping values of an `F128`
+challenge times the largest probability of one value. `f128StopCount` counts one value for
+each sacrifice with an `F128` challenge and one for each node of the point when the layers are
+checked at one point. For the replay of Hinoki, any laws of the coins, any layout, frame,
+pivots and check. It is a union bound. This is completeness of the retry policy of the
+designed prover. -/
 theorem stepStopProb_le (x : Stmt) :
     stepStopProb (replay (Why := Why) P header) ν D F piv ν' good x ≤
       pallasStopCount p * pallasZero ν.coin + f128StopCount p * f128Zero ν.coin := by
@@ -465,8 +478,10 @@ theorem map_uniform_fin_one (X : Type) [Fintype X] [Nonempty X] :
   map_uniform_equiv (Equiv.funUnique (Fin 1) X)
 
 omit [Fintype Fp] [Fintype Fq2] in
-/-- **A challenge of `F128` of the decoder of the Rust is zero with probability `1 / 2 ^ 128`.**
-It is exact: 16 bytes of a sample are a uniform element of `F128`. -/
+/-- **Every value of a challenge of `F128` of the decoder of the Rust has probability
+`1 / 2 ^ 128`**, so `f128Zero`, the largest of them, is that number; in particular the
+challenge is zero with that probability. It is exact: 16 bytes of a sample are a uniform
+element of `F128`. -/
 theorem rustDecoder_f128Zero : f128Zero (ℰ).laws.coin = 1 / 2 ^ 128 := by
   rw [f128Zero, rustDecoder_laws_f128]
   have hone : ∀ x : F128,

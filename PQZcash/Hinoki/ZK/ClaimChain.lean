@@ -935,12 +935,13 @@ def StepOk (s : VState (Event p Fp Fq2)) (pads : List (PadEv (sorts Fp Fq2) (kin
 theorem Inv.frame {σ' : Count}
     {pe : PadEv (sorts Fp Fq2) (kind p)} {s' : VState (Event p Fp Fq2)} {c' : CState}
     (h : Inv p σ pads s c) (hσ : σ' = σ) (hr : roundWords pe = []) (ht : gkrTripleWords pe = [])
-    (hk : kidPairs pe = []) (hg : tailWords pe = []) (h1 : s'.claim = s.claim) (h2 : s'.linear = s.linear)
-    (h3 : s'.kids = s.kids) (h4 : s'.checks = s.checks) (h5 : s'.arith = s.arith)
-    (h6 : s'.binary = s.binary) (h7 : s'.nextWord = s.nextWord) (h8 : s'.target = s.target)
-    (h9 : s'.weights = s.weights) (h10 : s'.openPoint = s.openPoint) (k1 : c'.claim = c.claim)
-    (k2 : c'.linear = c.linear) (k3 : c'.kids = c.kids) (k4 : c'.arith = c.arith)
-    (k5 : c'.binary = c.binary) (k6 : c'.target = c.target) : Inv p σ' (pads ++ [pe]) s' c' := by
+    (hk : kidPairs pe = []) (hg : tailWords pe = []) (h1 : s'.claim = s.claim)
+    (h2 : s'.linear = s.linear) (h3 : s'.kids = s.kids) (h4 : s'.checks = s.checks)
+    (h5 : s'.arith = s.arith) (h6 : s'.binary = s.binary) (h7 : s'.nextWord = s.nextWord)
+    (h8 : s'.target = s.target) (h9 : s'.weights = s.weights) (h10 : s'.openPoint = s.openPoint)
+    (k1 : c'.claim = c.claim) (k2 : c'.linear = c.linear) (k3 : c'.kids = c.kids)
+    (k4 : c'.arith = c.arith) (k5 : c'.binary = c.binary) (k6 : c'.target = c.target) :
+    Inv p σ' (pads ++ [pe]) s' c' := by
   subst hσ
   refine ⟨h.words.step (by rw [hr]; rfl) (by rw [ht]; rfl) (by rw [hk]; rfl)
       (fun a => by rw [h7]; exact h.words.next_gkr a)

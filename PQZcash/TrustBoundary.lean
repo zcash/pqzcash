@@ -2486,11 +2486,15 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.low
 -- For that, TWO PINNED DEFINITIONS OF `Schedule.lean` CHANGED in the case of `coins`:
 -- `Schedule.Kind.Rule` returns an optional reason (`Option (Option Why)`) and
 -- `Schedule.Kind.Stopped` holds one. `none` still means that the step continues, so every
--- rule written `fun _ _ => none` is unchanged, and no other definition, statement or proof of
--- the library was edited for it. A product already stopped without a reason. The forms vanish on the words of
--- an honest prover (`eval_productCheck`, `eval_evalChecks`), so batching them keeps the claim
--- (`eval_finishAffine_evalChecks`). NOT SHOWN HERE: a replay that records these forms, a
--- prover model whose committed words are the factors and the product values, soundness.
+-- rule written `fun _ _ => none` is unchanged. FIVE STATEMENTS OF THE VARIANT CHANGED with it,
+-- none an endpoint: `Interpolated.pointRule` dropped its argument `why`, and with it
+-- `pointRule_eq_none_iff`, `weight_last_ne_zero_of_pointRule`, `Interpolated.sent_point` and
+-- `Interpolated.Alone.claim_of_lists`; the replay and the proofs of `InterpolatedAlone.lean`
+-- call the rule without the reason. A product already stopped without a reason. The forms
+-- vanish on the words of an honest prover (`eval_productCheck`, `eval_evalChecks`), so
+-- batching them keeps the claim (`eval_finishAffine_evalChecks`). NOT SHOWN HERE: a replay
+-- that records these forms, a prover model whose committed words are the factors and the
+-- product values, soundness.
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.productChecks_head
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_productCheck
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.eval_productValue
@@ -2538,7 +2542,7 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
 -- `Recovery.schedule` READS THE FLAG IN THE PRODUCT TREES ONLY (`Profile.pointTrees`: the flag,
 -- at least two layers, distinct nodes): the layers send masked children with no sacrifice
 -- (`gkrKids`), and the trees close with the point, the two evaluations and the weights
--- (`treeClose`). Without the flag it is the list it was, and every theorem pinned before this
+-- (`treeClose`). Without the flag it is the list it was, and every endpoint pinned before this
 -- block has its statement unchanged; the statements that changed are listed below and none
 -- is an endpoint of the census. THE LIST WITH THE FLAG IS A HYBRID AT A KEY WITH SEVERAL
 -- PRODUCTS OF TERMINAL FACTORS (JoinSplit2, JoinSplit5, Orchard recovery, both Orchard key
@@ -2566,10 +2570,13 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
 -- (`4 * (rowsLog + 1) + 3` words for the products of the layers in place of six a layer);
 -- `Recovery.vstep`, `Recovery.rule`, `Recovery.replay`; `Recovery.maskWordsOf`;
 -- `Recovery.tableModel` (through `tableClear`); `Recovery.afterFingerprints`;
--- `Recovery.labelSites`; `Recovery.clearOf` (zeros for the three Pallas steps, which no list
--- with a prover has); `Interpolated.weight`, now the product over the other nodes and
--- computable, with `weight_eq_eval` for the Lagrange basis polynomial. THE STOP COUNT: `Recovery.f128Stops` takes the profile and counts the
--- point as one stop for each node, `Recovery.stopBound` bounds the point by that number times
+-- `Recovery.labelSites`; `LayoutReplay.labelName` (names of the seven new labels);
+-- `Recovery.clearOf` (zeros for the three Pallas steps, which no list with a prover has).
+-- PINNED HERE FOR THE FIRST TIME, WITH A NEW BODY: `Interpolated.weight`, now the product over
+-- the other nodes and computable, with `weight_eq_eval` for the Lagrange basis polynomial.
+-- THE STOP COUNT: `Recovery.f128Stops` takes the profile and counts the point as one stop for
+-- each node, `Recovery.f128StopCount` sums it over the list with that profile,
+-- `Recovery.stopBound` bounds the point by that number times
 -- `Recovery.f128Zero`, and `Recovery.f128Zero` IS NOW THE LARGEST PROBABILITY OF ONE VALUE of
 -- a challenge, which bounds both a zero challenge and a given node. For the decoder of the
 -- Rust it is `1 / 2 ^ 128` as before (`rustDecoder_f128Zero`, statement unchanged), so no
@@ -2582,7 +2589,8 @@ assert_computable PQZcash.Hinoki.ZK.Interpolated.schedule
 -- THEOREMS WHOSE STATEMENT CHANGED, none an endpoint: `sched_layers`, `schedule_eq_tail`,
 -- `Profile.gkrWords_eq`, `Profile.affineWords_eq`, `Words.step`, `Inv.frame`,
 -- `inv_gkrChildren`, `inv_gateChildren`, `inv_step` (the argument of `StepOk`),
--- `stopBound_eq`, `sum_stopBound`; and FOUR GAINED THE HYPOTHESIS `p.pointTrees = false`:
+-- `stopBound_eq`, `sum_stopBound`; the five of the rule without a reason in the block of
+-- `InterpolatedChecks.lean` above; and FOUR GAINED THE HYPOTHESIS `p.pointTrees = false`:
 -- `exists_simCoin_of_ones`, `romFailProb_lt_one_of_ones`, `rule_continues_prob_ge`,
 -- `recovery_tapeContinues_prob_ge`. These four bound the probability that no step stops by
 -- the challenges that are not zero; with the point a run also stops on a node, and the
@@ -2616,13 +2624,21 @@ assert_computable PQZcash.Hinoki.ZK.Recovery.treeClose
 -- switch authorization and SaplingRecovery. Their list with the flag is the whole variant
 -- (`*_atPoint_scheduleWith`). The two capstones are the theorems of `KeyOpeningHiding.lean`,
 -- which are stated for every profile, at the table model, with `TableFacts.stepFacts` for the
--- step facts. ASSUMED, as without the flag: the bound on the committed words (`hwords`,
--- `hblocks`), `TableFacts`, `hall`. `KeyNumbers` holds with the flag at the pad addresses of
--- today's keys (`KeyNumbers.atPoint`), so `pallas_tableFacts_of_data` gives `TableFacts` from
--- the facts on the circuit that it asks without the flag. NOT SHOWN: any measured numeral of
--- the pull request (the data words and the pad addresses are those of today's keys); any
--- game in the random-oracle model; the five keys with several products, whose list with the
--- flag is a hybrid.
+-- step facts, so they are for the table model only, where the theorems without the flag take
+-- `StepFacts` for any prover model. ASSUMED: the bound on the committed words (`hwords`,
+-- `hblocks`), `TableFacts` (the facts on the circuit tables, open for every circuit of
+-- Hinoki), `hall`. `KeyNumbers` holds with the flag at the pad addresses of today's keys
+-- (`KeyNumbers.atPoint`), so `pallas_tableFacts_of_data` gives `TableFacts` from the facts on
+-- the circuit that it asks without the flag. The numerals are evaluated for the witness words
+-- and the pad addresses of today's keys. At the key switch authorization a probe of the pull
+-- request at `3d36b750e` printed the same committed words (`3665`), witness words, pad
+-- addresses and Pallas pad words on one honest proof (`notes/what-if.md`); at SaplingRecovery
+-- nothing was measured. NOT SHOWN: a theorem that relates the probe to these numerals; that
+-- the published record of the two evaluations is the pair of the Rust (it is the pair
+-- divided by the weight of the last node at the point, and no statement applies the map
+-- back); any game in the random-oracle model in this file (`PointKeysRom.lean` has the key
+-- switch authorization); the five keys with several products, whose list with the flag is a
+-- hybrid.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_pointTrees
 assert_axioms PQZcash.Hinoki.ZK.Recovery.saplingRecovery_atPoint_pointTrees
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_scheduleWith
@@ -2662,13 +2678,17 @@ assert_computable PQZcash.Hinoki.ZK.Recovery.TablesMiniPoint.source +choice
 -- in a scratch copy of the pull request at `3d36b750e` on one honest proof, compared by a
 -- script (`notes/what-if.md`); `547` is evaluated. ASSUMED: what
 -- `keySwitchKey_firstUpper_profile_rom_chk_finite_security` assumes, with `hn` at `547`.
--- NOT SHOWN: that the record of the two evaluations is what the Rust absorbs (the model
--- records the pair divided by the weight of the last node; a framer reads the blocks so far
--- and can multiply it back, and the statement is for every short framer; none is defined);
--- that the sites are the order of the Rust with the change, as a theorem; completeness, the
--- release and the publication statements with the flag; any other key.
+-- NOT SHOWN: that the proof is the bytes of the Rust. The model PUBLISHES AND HASHES the two
+-- evaluations divided by the weight `l_M(ρ)` of the last node: the published messages are
+-- `ser` of the round messages, which does not see `ρ`. A framer decides only what the
+-- transcript absorbs, so it could change the hashed bytes, not the published ones. The map
+-- from the published proof to the bytes of the Rust needs `ρ`, which the proof does not hold;
+-- no lemma states it and no account counts the queries that recomputing `ρ` costs. Also not
+-- shown: that the sites are the order of the Rust with the change, as a theorem;
+-- completeness, the release and the publication statements with the flag; any other key.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_nRounds
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_upper_nRounds
+assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointCompactBits
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointCompactBits_length
 assert_computable PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointUpperSites
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKeyPointUpperSites_sized
