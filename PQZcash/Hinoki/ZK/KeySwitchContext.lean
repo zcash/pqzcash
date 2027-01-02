@@ -37,8 +37,9 @@ That the spare block is the block of the new site is by the order of the two lis
 read the blocks of the first stage in order, the decoder reads the first block of each round,
 and the one block that the decoder skips is the last, as the new site is the last. No lemma
 says it. `LayoutReplayContext.lean` evaluates the layout at these sites, and the
-[note](notes/layout-replay.md) compares it with captured runs: kinds and lengths in order, and
-the bytes of the context.
+[note](notes/layout-replay.md) compares it with captured runs by kinds and lengths in order, and
+checks that the run's last ring-switch sample is the context in the run's opening header; no
+byte of the model's sample is compared.
 
 ## What is not claimed
 

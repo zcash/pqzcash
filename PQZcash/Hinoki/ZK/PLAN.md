@@ -635,13 +635,14 @@ exhaustion bounds in the table above are at these geometries.
   the exact check,
   [ComposedRustContext](../TraceRefinement/Internal/ComposedRustContext.lean)),
   `2601 / 10 ^ 4 + 1 / 2 ^ 152 + 1 / 2 ^ 152` and `2 / 10 ^ 30 + 1 / 2 ^ 152 + 1 / 2 ^ 152`.
-  On four captures the instance `rust-context` of the layout measurement matches the sample,
-  and the events of the run alone are those of prime sampling. What this does not give: that
+  On four captures the instance `rust-context` of the layout measurement matches the sample;
+  on one of them (KS, tape 1) the events of the run alone were checked to be those of prime
+  sampling. What this does not give: that
   the spare block is the block of the new site is by the order of two lists and by no lemma;
-  the statements with `Enc` are kept and are not proved from those with `Spare`; three
-  differences stand (prime sampling, the digest handed to the ring switch, Fp64 sampling),
-  with the absorbs that are not messages narrowed as above, and the search caps are the
-  model's, so `Matches` stays false there for a byte prover that follows the Rust.
+  the statements with `Enc` are kept and are not proved from those with `Spare`; four of
+  the listed differences remain (prime sampling, the digest handed to the ring switch, Fp64
+  sampling, and the absorbs that are not messages, narrowed to lengths as above), and the
+  search caps are the model's, so `Matches` stays false there for a byte prover that follows the Rust.
   **Open: IronwoodJoinSplit with two inputs in that order.** Its pinned publication statements
   with the circuit side from the specification (`Fixed.joinSplit2_rust_publication_…`,
   [ComposedSatisfiesJs2](../TraceRefinement/Internal/ComposedSatisfiesJs2.lean)) are at the
