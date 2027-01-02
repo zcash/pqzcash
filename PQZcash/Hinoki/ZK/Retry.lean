@@ -41,7 +41,8 @@ attempt's view, applied by both worlds. This is the interactive game.
 In the random-oracle game a failed attempt leaves its queries in the oracle cache, and the next
 attempt uses the same cache, so the attempts are not independent. This file says nothing about
 that case. `FiatShamirTry.lean` and `FiatShamirForget.lean` treat it, for a protocol with one
-commitment.
+commitment. `ReleaseRetries.lean` applies this file to closed copies of a random-oracle game, each
+with its own oracle, which is sound for that reading only.
 -/
 
 namespace PQZcash.Hinoki.ZK

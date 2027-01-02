@@ -30,11 +30,11 @@ attempts on one oracle is not covered. The hybrid would have to put simulated at
 observer of the one-attempt statement, and a simulated attempt programs the oracle, which the
 observer's `Blake2sComp` cannot do.
 
-At the key switch authorization with the flag, the library has the case of one cache and an
-observer that sees only the first proof, or none: the in-model loop of up to `2 ^ 10` attempts of
-`Recovery.keySwitchKey_atPoint_firstUpperContext_profile_rom_chk_finite_security`, within
-`1 / 2 ^ 152`, with `2 ^ 64` queries for the one observer across all attempts. An observer that
-also sees the errors on one cache has no statement.
+An observer that sees the errors of attempts on one cache has no statement. The in-model loop
+of up to `2 ^ 10` attempts on one cache (the statements with a bound `c ≤ 2 ^ 10` on the attempts)
+is not a wallet's retry: it retries on the model's own failure events (its public check, search
+caps and stop rules), which the Rust prover does not have, and it is a frozen proof device, due
+for removal.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -48,7 +48,8 @@ variable {γ A V P : Type}
 
 /-- **Independent attempts of a caller that retries.** If one attempt is `β`-close to its
 simulator, the runs of `k` independent attempts, read by `split` and shown by `pub`, are
-`k * β`-close. -/
+`k * β`-close. Each attempt is a fresh run of the whole game, with its own random oracle, coins
+and observer; this is not the real-world case where the attempts share BLAKE2s. -/
 theorem retries {actual sim : PMF (Option γ)} {β : ℝ≥0∞} (one : EventClose actual sim β)
     (split : Option γ → Result A V) (pub : Retry.Run A V → P) (k : ℕ) :
     EventClose ((Retry.law k (actual.map split)).map pub)
@@ -56,7 +57,9 @@ theorem retries {actual sim : PMF (Option γ)} {β : ℝ≥0∞} (one : EventClo
   (Retry.law_eventClose (one.map split) k).map pub
 
 /-- `retries` after `simulation`: with the premises of one attempt, rejection probability `δ` and
-privacy error `ε`, the runs of `k` independent attempts are `k * (δ + ε)`-close. -/
+privacy error `ε`, the runs of `k` independent attempts are `k * (δ + ε)`-close. Each attempt is
+a fresh run of the whole game, with its own random oracle, coins and observer; this is not the
+real-world case where the attempts share BLAKE2s. -/
 theorem simulation_retries {run : PMF (Option (Bool × γ))} {sim : PMF (Option γ)}
     {δ ε : ℝ≥0∞}
     (privacy : EventClose (run.map (Option.map Prod.snd)) sim ε)

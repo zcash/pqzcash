@@ -217,7 +217,7 @@ prover that follows the Rust transcript.
 
 If the caller retries after an error, [ReleaseRetries](../ZK/ReleaseRetries.lean)
 answers with one corollary, `Release.retries`: `k` independent attempts of any
-one-attempt statement, the observer seeing every error and the first proof, cost
+one-attempt statement, the caller's view holding every error and the first proof, cost
 `k` times its bound (`k / 2 ^ 152` at the flag-on KS statement above); each attempt
 has its own oracle and observer, and attempts on one oracle with an observer that
 sees the errors have no statement.
