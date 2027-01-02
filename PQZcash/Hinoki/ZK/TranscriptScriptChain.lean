@@ -36,6 +36,11 @@ step of the chain (`inC`), inside its gate, with the steps `H` so far:
   steps of the chain after the three blocks, and the schedule is at the next step.
 * `sample_of_coin_two`: a step `coin 2` and a step `coin 0` that reads block `1` of the same
   stream, for a sample of 33 to 64 bytes: the same with four blocks.
+* `digest_of_coin`: a digest round, a step `coin 0` at which the field `dig` of the stage
+  holds (`WStage.digRound`). If one more block was read, it is `Transcript.digest` of the
+  transcript with the steps `H` and the messages of the framer at round `r`. The chain after
+  the round has one more entry than that transcript, `.sampled` of the block
+  (`cstepH_coin_one`): the digest of the Rust leaves the transcript as it is.
 * `circuitGrind_of_work`: a step `work 2 ok cap` of the circuit format, whose test is that
   of the circuit proof. If the search read its seed and `j` answers that fail and one that
   passes, with `j` below the cap, `Transcript.circuitGrind` with the cap of the step returns
@@ -98,8 +103,8 @@ def queryS (s : WState Block) (H : List Transcript.Entry) (pre : List Block) :
   match W.seedAt circ s with
   | some (p, k) => seedQuery ((pre[p]?.map blockSeed).getD []) k
   | none =>
-    mainQuery ctx (isDigest s && !circ s.todo.length) (H0 ++ (H ++ absorbs (fr s.len)))
-      (if isDigest s then 32 else W.len s.todo.length)
+    mainQuery ctx (isDigest s && !circ s.todo.length || W.digRound s)
+      (H0 ++ (H ++ absorbs (fr s.len))) (if isDigest s then 32 else W.len s.todo.length)
 
 variable {W circ gate ctx H0 fr inC O}
 
@@ -159,7 +164,7 @@ theorem queryS_coin_first {lead : ℕ} (hl : lead ≠ 0) :
       (⟨ctx, H0 ++ (H ++ absorbs (fr r))⟩ : Transcript).sampleQuery
         (W.len (rest.length + 1)) := by
   simp only [queryS, seedAt, contDue, hl, decide_false, Bool.and_false, Bool.false_eq_true,
-    ↓reduceIte, isDigest, Bool.false_and, mainQuery, List.length_cons]
+    ↓reduceIte, isDigest, digRound, Bool.false_and, Bool.or_false, mainQuery, List.length_cons]
 
 /-- The first round of a `coin` step with lead blocks inside the gate adds the messages of
 the framer. -/
@@ -215,6 +220,23 @@ theorem cstepH_cont (hb : W.blk (rest.length + 1) = 1) (hr : 2 ≤ r)
       (⟨rest, none, false, r + 1⟩, extendLast H b (W.len (rest.length + 1))) := by
   simp [cstepH, contDue, WState.step, WState.stopped, hb, hr, hg]
 
+/-- A digest round asks the digest of the chain, after the messages of the framer: the round
+of a step `coin 0` that is no later block of a stream and at which `W.dig` holds. -/
+theorem queryS_digest (hb : W.blk (rest.length + 1) = 0) (hd : W.dig (rest.length + 1) = true) :
+    W.queryS circ ctx H0 fr ⟨.coin 0 :: rest, none, false, r⟩ H pre =
+      (⟨ctx, H0 ++ (H ++ absorbs (fr r))⟩ : Transcript).digestQuery := by
+  simp [queryS, seedAt, contDue, isDigest, digRound, mainQuery, hb, hd]
+
+/-- The round of a step `coin 0` that is no later block of a stream, inside the gate, adds the
+messages of the framer and the first bytes of its block as a sample. A digest round is such a
+round: the field `dig` changes its query and not what it adds. -/
+theorem cstepH_coin_one (hb : W.blk (rest.length + 1) = 0) (hg : gate (rest.length + 1) = true) :
+    cstepH W.len W.blk circ gate fr (⟨.coin 0 :: rest, none, false, r⟩, H) b =
+      (⟨rest, none, false, r + 1⟩,
+        H ++ absorbs (fr r) ++ [.sampled (b.toList.take (W.len (rest.length + 1)))]) := by
+  simp [cstepH, contDue, WState.step, WState.stopped, chainAdd, workAdd, seedAdd, seedDue, hb,
+    hg]
+
 variable {ok : Block → Bool} {cap : ℕ}
 
 /-- The first round of a search of the circuit format with lead blocks asks the digest of a
@@ -222,7 +244,7 @@ sample of 32 bytes, after the messages of the framer. -/
 theorem queryS_work_first (hc : circ (rest.length + 1) = true) :
     W.queryS circ ctx H0 fr ⟨.work 2 ok cap :: rest, none, false, r⟩ H pre =
       (⟨ctx, H0 ++ (H ++ absorbs (fr r))⟩ : Transcript).sampleQuery 32 := by
-  simp [queryS, seedAt, contDue, isDigest, mainQuery, hc]
+  simp [queryS, seedAt, contDue, isDigest, digRound, mainQuery, hc]
 
 /-- The first round of a search inside the gate adds the messages of the framer. -/
 theorem cstepH_work_first (hcap : cap ≠ 0) (hg : gate (rest.length + 1) = true) :
@@ -339,6 +361,32 @@ theorem sample_of_coin (ha : W.Answered circ gate ctx H0 fr inC O bs)
   rw [queryS_coin_block, seed_take (Nat.lt_succ_self (r + 1)) (by omega)] at hc
   refine ⟨?_, h3⟩
   rw [Transcript.runTables_sample_one O _ hn0 hn hd hρ hc, List.append_assoc H0]
+
+/-- **A digest round is `Transcript.digest`.** For answered blocks, if the chain after `r`
+blocks is at a step `coin 0` inside its gate that is no later block of a stream and at which
+`W.dig` holds, with the steps `H`, and one more block was read: the digest of the transcript
+with the steps `H` and the messages of the framer at round `r` is that block, and the schedule
+is at the next step.
+
+The chain after the block is NOT that transcript: it has one more entry, `.sampled` of the
+first `W.len` bytes of the block, which `Transcript.digest` does not add (the Rust's `digest`
+leaves the state as it is, `transcript/mod.rs:88` at common `2e9acf38a`). So this case composes
+with a later step of the same chain only through that entry; at the sites of the Rust the
+digest round is the last round of its chain. -/
+theorem digest_of_coin (ha : W.Answered circ gate ctx H0 fr inC O bs)
+    (hσ : crunH W.len W.blk circ gate W.steps fr (bs.take r) =
+      (⟨.coin 0 :: rest, none, false, r⟩, H))
+    (hr : r + 1 ≤ bs.length) (hg : gate (rest.length + 1) = true) (hin : inC (rest.length + 1))
+    (hb : W.blk (rest.length + 1) = 0) (hd : W.dig (rest.length + 1) = true) :
+    (Transcript.digest ⟨ctx, H0 ++ (H ++ absorbs (fr r))⟩).runTables O = bs[r]'(by omega) ∧
+      crunH W.len W.blk circ gate W.steps fr (bs.take (r + 1)) =
+        (⟨rest, none, false, r + 1⟩,
+          H ++ absorbs (fr r) ++
+            [.sampled ((bs[r]'(by omega)).toList.take (W.len (rest.length + 1)))]) := by
+  obtain ⟨hq, h1⟩ := ha.round (i := r) (by omega) hσ hin
+  rw [cstepH_coin_one hb hg] at h1
+  rw [queryS_digest hb hd] at hq
+  exact ⟨by rw [Transcript.runTables_digest, hq], h1⟩
 
 /-- **A `coin 2` step and a step that reads block `1` of its stream are one sample of 33 to
 64 bytes.** The two steps have the same number of bytes `n`; after four blocks the sample is

@@ -53,7 +53,10 @@ of steps of the schedule that are left names a round, since the number of blocks
 * `WStage.queryC`: the query of a round. The first round of a step is a main round. It asks,
   after the messages of the framer at that round: the digest of the chain before a search of
   the format of `grind`, the digest of a sample of 32 bytes before a search of the circuit
-  format, and the digest of a sample of `len` bytes at a `coin` step. Every other round is
+  format, and the digest of a sample of `len` bytes at a `coin` step. At a digest round
+  (`WStage.digRound`: a `coin` step without lead blocks at which the field `dig` of the stage
+  holds) it asks the digest of the chain, with no marker of a sample: the digest that the Rust
+  hands from one transcript to another. Every other round is
   seeded (`WStage.seedAt`): it asks
   `seedQuery` on the 32 bytes of an earlier block. After the digest of a sample it asks the
   root of the stream on the digest, and then block `0` on the root. A later block of a stream
@@ -74,6 +77,21 @@ of steps of the schedule that are left names a round, since the number of blocks
 * `gateCut_append`: the number of blocks before the gate opened does not change after it opened.
 * `WStage.queryC_root`, `queryC_work`, `seedC_take_ne`, `mainQuery_take_ne`: what `OpenShape`
   asks of the rounds of one chain.
+* `WStage.digC_of_dig`, `WStage.queryC_digest`: a stage without a digest round has the queries
+  that it had before the field `dig`, and a digest round asks `Transcript.digestQuery`.
+
+## The digest round and the chain
+
+A digest round changes the query and nothing else. For the chain it is a `coin` step without
+lead blocks as any other: it absorbs the messages of the framer and adds the entry `.sampled`
+of the first `len` bytes of its block (`chainAdd`, unchanged). The Rust adds no such entry: its
+`digest` does not change the transcript. The entry is what keeps `chashed_take_lt` true for
+every schedule. Without it a round of the same chain after the digest round that absorbs
+nothing would hash the same state, and a search of the format of `grind` there would ask the
+same query, in the Rust too (`digest` and the first line of `grind` finalize the same state).
+So the chain after a digest round is not a transcript of the Rust; in a layout whose digest
+rounds end their chains no query hashes it. That a layout is such is not a law of
+`WorkChainLayout.Valid`.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -738,10 +756,20 @@ def seedAt (s : WState Block) : Option (ℕ × SeedKind) :=
 /-- The kind of the round after the blocks `bs`: `seedAt` of the state of the schedule. -/
 def seedC (bs : List Block) : Option (ℕ × SeedKind) := W.seedAt circ (wrun W.steps bs)
 
+/-- The state is at a digest round: a `coin` step without lead blocks at which `W.dig` holds.
+Its main round asks the digest of the chain (`digC`), as the Rust does when it hands the digest
+of a transcript to another one (`Transcript.digest`, `transcript/mod.rs:88` and
+`pcs/mod.rs:406` at common `2e9acf38a`). -/
+def digRound (s : WState Block) : Bool :=
+  match s.todo with
+  | .coin lead :: _ => decide (lead = 0) && W.dig s.todo.length
+  | _ => false
+
 /-- The main round after the blocks `bs` asks for a digest: a search of the format of `grind`
-is next. -/
+is next, or the round is a digest round (`digRound`). -/
 def digC (bs : List Block) : Bool :=
-  isDigest (wrun W.steps bs) && !circ (wrun W.steps bs).todo.length
+  isDigest (wrun W.steps bs) && !circ (wrun W.steps bs).todo.length ||
+    W.digRound (wrun W.steps bs)
 
 /-- The number of bytes that the main round after the blocks `bs` samples: 32 before a search
 of the circuit format, and `len` at a `coin` step. -/
@@ -763,6 +791,25 @@ def queryC (ctx : Context) (H0 : List Transcript.Entry) (ms : List (List UInt8))
       (W.sampleLen bs)
 
 variable {W frame circ gate}
+
+/-- No state of a stage without a digest round is at one. -/
+theorem digRound_of_dig (h : ∀ t, W.dig t = false) (s : WState Block) : W.digRound s = false := by
+  unfold digRound
+  split
+  · rw [h, Bool.and_false]
+  · rfl
+
+/-- **`digC` of a stage without a digest round is the function that it was before the field
+`dig`**: a digest is asked before a search of the format of `grind` only. With `queryC`, whose
+body reads the field through `digC` alone, every query of such a stage is the one that it was. -/
+theorem digC_of_dig (h : ∀ t, W.dig t = false) (bs : List Block) :
+    W.digC circ bs = (isDigest (wrun W.steps bs) && !circ (wrun W.steps bs).todo.length) := by
+  rw [digC, digRound_of_dig h, Bool.or_false]
+
+/-- A digest round asks for a digest, in any format of the searches of its chain. -/
+theorem digC_of_digRound {bs : List Block} (h : W.digRound (wrun W.steps bs) = true) :
+    W.digC circ bs = true := by
+  rw [digC, h, Bool.or_true]
 
 /-- A main round is not inside a search. -/
 theorem search_of_seedC_none {bs : List Block} (h : W.seedC circ bs = none) :
@@ -806,6 +853,18 @@ theorem queryC_main (ctx : Context) (H0 : List Transcript.Entry) (ms : List (Lis
         (H0 ++ chashed W.len W.blk circ gate W.steps (frameAt frame W.steps ms bs) bs)
         (W.sampleLen bs) := by
   simp only [queryC, h]
+
+/-- **A digest round asks `Transcript.digestQuery` of its chain**: the transcript with the
+context of the chain, the steps `H0` before the stage, the steps of the chain so far and the
+messages of the framer at this round. No marker and no number of bytes is hashed, where a
+sample hashes both (`Transcript.sampleQuery`). -/
+theorem queryC_digest (ctx : Context) (H0 : List Transcript.Entry) (ms : List (List UInt8))
+    {bs : List Block} (h : W.seedC circ bs = none) (hd : W.digRound (wrun W.steps bs) = true) :
+    W.queryC frame circ gate ctx H0 ms bs =
+      (⟨ctx, H0 ++ chashed W.len W.blk circ gate W.steps (frameAt frame W.steps ms bs) bs⟩ :
+        Transcript).digestQuery := by
+  rw [queryC_main ctx H0 ms h, digC_of_digRound hd]
+  rfl
 
 /-- A main round asks in the context of its chain. -/
 theorem queryC_fst (ctx : Context) (H0 : List Transcript.Entry) (ms : List (List UInt8))

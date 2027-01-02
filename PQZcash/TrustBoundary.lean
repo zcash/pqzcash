@@ -1319,6 +1319,10 @@ assert_axioms PQZcash.Hinoki.ZK.RelationModel.clearOf_readGates_of_plain
 -- blocks, inside its gate; the blocks of the step were read and, for a search, an answer
 -- passed below the cap (these follow from `wrun_coin_blocks` and `wrun_work_blocks` when
 -- the schedule got past the step).
+-- `WStage.digest_of_coin` is the case of a digest round (`WStage.digRound`): the block of the
+-- round is `Transcript.digest` of the transcript after the messages of the framer. THE CHAIN
+-- AFTER THE ROUND IS NOT THAT TRANSCRIPT: it has one more entry, `.sampled` of the block
+-- (`cstepH_coin_one`), so this case composes with no later step of the same chain.
 -- NOT CLAIMED: nothing for a search of the format of `grind`, a sample of more than 64
 -- bytes, a step outside its gate, or the headers of a chain; nothing for a search that
 -- reached its cap (the schedule is dead, `Transcript.circuitGrind` returns `none`, and no
@@ -1389,6 +1393,9 @@ assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_reject
 assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_work_accept
 assert_axioms PQZcash.Hinoki.ZK.WStage.seed_take
 assert_axioms PQZcash.Hinoki.ZK.WStage.extendLast_snoc_sampled
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_digest
+assert_axioms PQZcash.Hinoki.ZK.WStage.cstepH_coin_one
+assert_axioms PQZcash.Hinoki.ZK.WStage.digest_of_coin
 assert_axioms PQZcash.Hinoki.ZK.WStage.sample_of_coin
 assert_axioms PQZcash.Hinoki.ZK.WStage.sample_of_coin_two
 assert_axioms PQZcash.Hinoki.ZK.WStage.search_rounds
@@ -5580,7 +5587,48 @@ assert_computable PQZcash.Hinoki.ZK.searchKind
 assert_axioms PQZcash.Hinoki.ZK.searchKind_nonce
 assert_axioms PQZcash.Hinoki.ZK.workKVal₂_searchKind
 assert_axioms PQZcash.Hinoki.ZK.workQuery₂_fst
+-- THE DIGEST ROUND (`ZK/OpenWorkLayout.lean`, `ZK/WorkChains.lean`): a round that asks the
+-- digest of its chain, `Transcript.digestQuery`, with no marker of a sample, as the Rust does
+-- when it hands the digest of the reduction transcript to the ring switch (`pcs/mod.rs:406`,
+-- `transcript/mod.rs:88` at common `2e9acf38a`).
+-- PINNED DEFINITIONS WHOSE BODY CHANGED FOR IT, AND HOW:
+-- * the structure `WStage` has a fifth field, `dig : ℕ → Bool`, with the default
+--   `fun _ => false`. It says, by the number of steps left, that the round of a `coin` step
+--   without lead blocks asks the digest of the chain.
+-- * `WStage.digC` is `isDigest s && !circ _ || W.digRound s`, where it was the first disjunct.
+--   `WStage.digRound s` holds at a `coin` step without lead blocks at which `dig` holds.
+--   `WStage.queryC` reads the field through `digC` alone and its body is unchanged.
+-- * `WStage.queryS` (`ZK/TranscriptScriptChain.lean`), the query by the state, has the same
+--   second disjunct.
+-- * `rustWorkChains`, `Recovery.stageOf` and `RecoveryRomMini.miniWorkChains` build their
+--   stages with named fields where they had the anonymous constructor; the field `dig` is the
+--   default, so the values are the same.
+-- UNCHANGED: `chainAdd`, `workAdd`, `cstepH`, `crunH`, `chashed`, `WStage.sampleLen`,
+-- `WStage.seedAt`, `WStage.Valid`, `WorkChainLayout.Valid`, and every statement text.
+-- THE OLD FUNCTION: `WStage.digC_of_dig`, for a stage whose field `dig` is false everywhere
+-- `digC` is the function that it was; `queryC` is then the query that it was.
+-- WHAT A DIGEST ROUND IS: `WStage.queryC_digest`, its query is `Transcript.digestQuery` of the
+-- transcript with the header, the steps of the chain so far and the messages of the framer at
+-- the round. FOR THE CHAIN IT IS A `coin` STEP AS ANY OTHER: it adds the messages of the framer
+-- and THE ENTRY `.sampled` OF ITS BLOCK, which the Rust's `digest` does not add. That entry
+-- keeps `chainAdd_main` and `chashed_take_lt` true as stated: without it a later round of the
+-- same chain that absorbs nothing would ask the same query (in the Rust too, `digest` and the
+-- first line of `grind` finalize the same state). So THE CHAIN AFTER A DIGEST ROUND IS NOT A
+-- TRANSCRIPT OF THE RUST, and a layout whose digest rounds do not end their chains hashes
+-- something that the Rust does not; no law of `WorkChainLayout.Valid` excludes such a layout.
+-- PINNED STATEMENTS THAT NOW COVER MORE (they quantify over every stage or every valid
+-- layout, and a stage may now have digest rounds): `WStage.queryC_main`, `queryC_fst`,
+-- `queryC_root`, `queryC_work`, `queryC_take`, `mainQuery_take_ne`, `queryC_eq_queryR`,
+-- `queryR_of_state`, `Answered.round`, `WorkChainLayout.rootOf_queryC`,
+-- `WorkChainLayout.openShape`, `openShape_weave`, `openShape_plain`, and the statements of
+-- `ZK/WorkChainsFirst.lean` and `ZK/RecoveryRomFirstWork.lean` for any valid layout. No layout
+-- of a key sets the field at this commit.
 assert_computable PQZcash.Hinoki.ZK.WStage.seedC
+assert_computable PQZcash.Hinoki.ZK.WStage.digRound
+assert_axioms PQZcash.Hinoki.ZK.WStage.digRound_of_dig
+assert_axioms PQZcash.Hinoki.ZK.WStage.digC_of_dig
+assert_axioms PQZcash.Hinoki.ZK.WStage.digC_of_digRound
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryC_digest
 assert_computable PQZcash.Hinoki.ZK.WStage.digC
 assert_computable PQZcash.Hinoki.ZK.WStage.sampleLen
 assert_computable PQZcash.Hinoki.ZK.WStage.queryC

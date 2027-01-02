@@ -101,10 +101,10 @@ def miniWorkChains (n₁ n₂ n₃ : ℕ) : WorkChainLayout :=
     (.work 0 (blake2sWorkOk 2) (2 ^ 2 * 8) :: List.replicate n₁ (.coin 2)) [] []
     (fun _ _ _ => []) (fun _ _ => []) (fun _ _ => []) (fun a => [a]) (fun _ => 32) (fun _ => 2)
     (fun _ => 0)
-    ⟨.work 0 (blake2sWorkOk 2) (2 ^ 2 * 8) :: List.replicate n₂ (.coin 2), fun _ => 32,
-      fun _ => 2, fun _ => 0⟩
-    ⟨.work 0 (blake2sWorkOk 2) (2 ^ 2 * 8) :: List.replicate n₃ (.coin 2), fun _ => 32,
-      fun _ => 2, fun _ => 0⟩
+    { steps := .work 0 (blake2sWorkOk 2) (2 ^ 2 * 8) :: List.replicate n₂ (.coin 2),
+      len := fun _ => 32, bits := fun _ => 2, blk := fun _ => 0 }
+    { steps := .work 0 (blake2sWorkOk 2) (2 ^ 2 * 8) :: List.replicate n₃ (.coin 2),
+      len := fun _ => 32, bits := fun _ => 2, blk := fun _ => 0 }
 
 /-- The layout of the miniature with searches is valid. -/
 theorem miniWorkChains_valid (n₁ n₂ n₃ : ℕ) : (miniWorkChains n₁ n₂ n₃).Valid :=

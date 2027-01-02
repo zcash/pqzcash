@@ -780,7 +780,7 @@ def rustWorkChains (sW sC sR sS sO : List (WStep Block)) (stmt head : List (List
   frame₂ := Framer.atCoin st₂.steps frame
   frame₃ := Framer.atCoin st₃.steps frame
   circ k := decide (k = .circuitProof)
-  st₁ := ⟨sW ++ sC ++ sR ++ sS ++ sO, len₁, bits₁, blk₁⟩
+  st₁ := { steps := sW ++ sC ++ sR ++ sS ++ sO, len := len₁, bits := bits₁, blk := blk₁ }
   st₂ := st₂
   st₃ := st₃
 

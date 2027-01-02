@@ -494,9 +494,9 @@ end Messages
 /-! ## A stage with searches -/
 
 /-- A stage of a transcript with searches: its schedule, the number of bytes of a sample, the
-number of bits of a search, and the number of a block in its stream. `len`, `bits` and `blk`
-read the number of steps of the schedule that are left, so each round and each search has its
-own. -/
+number of bits of a search, the number of a block in its stream, and the rounds that ask the
+digest of their chain. `len`, `bits`, `blk` and `dig` read the number of steps of the schedule
+that are left, so each round and each search has its own. -/
 structure WStage where
   /-- The schedule. -/
   steps : List (WStep Block)
@@ -509,6 +509,11 @@ structure WStage where
   /-- For a `coin` step without lead blocks: `0` if it is a sample in one call, and `j` if its
   block is block `j` of the stream of the squeeze before it. -/
   blk : ℕ → ℕ
+  /-- For a `coin` step without lead blocks that is not a later block of a stream: the round
+  asks the digest of its chain (`Transcript.digestQuery`) where a sample in one call asks the
+  digest of a sample (`WStage.digC` in `WorkChains.lean`). No other round reads it. The default
+  is that no round does, which is every stage without a digest round. -/
+  dig : ℕ → Bool := fun _ => false
 
 /-- A sample has at least one byte and fewer than `2 ^ 64`, the bits of a search fit 4 bytes,
 and so does the number of a block of a stream. -/

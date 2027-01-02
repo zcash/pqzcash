@@ -302,7 +302,8 @@ def blkAt (sites : List Site) (t : ℕ) : ℕ := ((sites[sites.length - t]?).map
 /-- The stage of a list of sites: its steps, the bytes of its samples, the bits of its searches
 and the numbers of the blocks of its streams. -/
 def stageOf (sites : List Site) : WStage :=
-  ⟨sites.map (Site.step m bb), lenAt sites, bitsAt bb sites, blkAt sites⟩
+  { steps := sites.map (Site.step m bb), len := lenAt sites, bits := bitsAt bb sites,
+    blk := blkAt sites }
 
 variable {bb}
 
