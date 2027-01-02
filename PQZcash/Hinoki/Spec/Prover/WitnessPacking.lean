@@ -1,6 +1,6 @@
 module
 public import PQZcash.Hinoki.Spec.Keygen.Preprocess
-public import PQZcash.Hinoki.Spec.Keygen.PallasRelation
+public import PQZcash.Hinoki.Spec.Keygen.PallasTables
 
 @[expose] public section
 
@@ -53,30 +53,74 @@ def fieldWords (count : Nat) (f : Nat → Nat) : ByteArray := Id.run do
     for j in [:16] do b := b.push (x >>> (8*j)).toUInt8
   return b
 
+def HonestRows.inverse (x : Nat) : Nat := Id.run do
+  let mut y := x
+  for _ in [:126] do y := gfMul (gfMul y y) x
+  return gfMul y y
+
+/-- Lagrange basis on the encoded field elements 0 through n−1. -/
+def lagrangeBasis (sub mul : Nat → Nat → Nat) (inv : Nat → Nat) (n x : Nat) : Array Nat :=
+  Array.ofFn (n := n) fun j => Id.run do
+    let mut numerator := 1
+    let mut denominator := 1
+    for k in [:n] do
+      if k != j.val then
+        numerator := mul numerator (sub x k)
+        denominator := mul denominator (sub j.val k)
+    return mul numerator (inv denominator)
+
+def pallasBasis := lagrangeBasis PallasRun.minus PallasRun.mul
+  (fun x => Nat.powMod x (PallasRun.q-2) PallasRun.q)
+def binaryBasis := lagrangeBasis Nat.xor gfMul HonestRows.inverse
+
+def padEvaluation (add mul : Nat → Nat → Nat) (pad : Nat → Nat)
+    (start : Nat) (basis : Array Nat) : Nat := Id.run do
+  let mut value := 0
+  for i in [:basis.size] do value := add value (mul (pad (start+i)) basis[i]!)
+  return value
+
+/-- The input pads determine every evaluation of C = A·B, including the extra
+nodes beyond the interpolation domain of A and B. -/
+def productPad (m j : Nat) (pad : Nat → Nat) (start : Nat)
+    (mul : Nat → Nat → Nat) (basis : Nat → Nat → Array Nat)
+    (evaluate : (Nat → Nat) → Nat → Array Nat → Nat) : Nat :=
+  let b := start + m + 1
+  if j ≤ m then mul (pad (start+j)) (pad (b+j))
+  else
+    let weights := basis (m+1) j
+    mul (evaluate pad start weights) (evaluate pad b weights)
+
+def pallasEvaluation := padEvaluation (fun a b => (a+b) % PallasRun.q) PallasRun.mul
+def binaryEvaluation := padEvaluation Nat.xor gfMul
+
 def arithmeticPads (p : Profile) (seed : ByteArray) : ByteArray := Id.run do
   let raw := masks seed (64*p.arith)
+  let pad := fun i => readLE raw (64*i) 64 % PallasRun.q
+  let m := p.products
+  let c := p.messages + 2*(m+1)
   let mut out := ByteArray.empty
-  let mut x := 0
-  let mut y := 0
   for i in [:p.arith] do
-    let isProduct := (i ≥ p.messages && i < p.messages + (if p.products < 4 then 6 else 3)*p.products &&
-      (i-p.messages)%3 == 2) || (p.products ≥ 4 && i+6 ≥ p.arith && (p.arith-i)%3 == 1)
-    let z := (if isProduct then x*y else readLE raw (64*i) 64) % FieldRelation.modulus
-    out := out ++ le z 32
-    x := y
-    y := z
+    let value := if m ≥ 2 && c ≤ i then
+        productPad m (i-c) pad p.messages PallasRun.mul pallasBasis pallasEvaluation
+      else if m < 2 && p.messages ≤ i && (i-p.messages)%3 == 2 then
+        PallasRun.mul (pad (i-2)) (pad (i-1))
+      else pad i
+    out := out ++ le value 32
   return out
 
 def binaryPads (p : Profile) (l : Layout) (seed : ByteArray) :=
   let count := l.active - l.witness - 1
   let raw := masks seed (16*count)
-  let stop := l.gkrRounds + 6*(p.rowLog+1)
+  let m := p.rowLog+1
+  let c := l.gkrRounds + 2*(m+1)
+  let stop := l.gkrRounds + tripleWords m
   let circuit := stop + 1 + 2*p.productLog
   let atWord := word128 raw
   fieldWords (count+1) fun i =>
     if i == count then gfMul (atWord (i-1)) (atWord (i-1))
-    else if (i ≥ l.gkrRounds && i < stop && (i-l.gkrRounds)%3 == 2) ||
-            (i ≥ circuit && i < circuit+6 && (i-circuit)%3 == 2) then
+    else if c ≤ i && i < stop then
+      productPad m (i-c) atWord l.gkrRounds gfMul binaryBasis binaryEvaluation
+    else if circuit ≤ i && i < circuit+6 && (i-circuit)%3 == 2 then
       gfMul (atWord (i-2)) (atWord (i-1))
     else atWord i
 

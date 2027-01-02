@@ -7,10 +7,10 @@ own provenance and synthetic inputs.
 
 ## Identities and geometry
 
-The recorder is pinned to [Common `2aba31a01`](https://github.com/zakura-core/common/commit/2aba31a0152b9aeb9e721b1a022e8d96809de8d1).
-Across both keys and six synthetic proofs, all 302 payload files matched the
-original signed adapter from [Common #1483](https://github.com/zakura-core/common/pull/1483) byte for byte.
-The signed adapter ends at `808eeca874878f5a15bbb1251e87ca630f46d8e0`.
+The recorder is pinned to [Common `2e9acf38a`](https://github.com/zakura-core/common/commit/2e9acf38ad5385820af123b284ded865e596f3e2).
+For synthetic case 1 and tape 1 the serial recorder produces a 58,164-byte
+JS2 proof and a 54,502-byte KS authorization proof. Each matches the same
+production recipe run with recording disabled.
 The earlier verifier reader at `7dc1a629` uses different hashing. The new
 [section derivation](../Spec/Keygen/Preprocess.lean) reconstructs the personalized
 64 KiB chunks, section order, placement, instance shape, relation digest,
@@ -24,9 +24,9 @@ key digest and independent Orchard pin. It checks the six-byte frame separately.
 | Pallas factor groups | 2, 3, 4, 5, 3 | 2 |
 | Column bits, folds, fold bits | 58, 74, 80 | 55, 32, 78 |
 | Binary gate log, product log, temporary layers | 21, 21, 0 | 18, 17, 0 |
-| Witness words, binary masks including trace packing | 30,047 + 869 | 2,941 + 751 |
-| Active, commitment size, occupied | 30,916 / 65,536 / 34,048 | 3,692 / 8,192 / 6,784 |
-| Occupied blocks of 128, payload start | 266 / 3,132 | 53 / 3,092 |
+| Witness words, binary masks including trace packing | 30,049 + 838 | 2,941 + 724 |
+| Active, commitment size, occupied | 30,887 / 65,536 / 34,048 | 3,665 / 8,192 / 6,784 |
+| Occupied blocks of 128, payload start | 266 / 3,161 | 53 / 3,119 |
 | Live draws, copy groups | 2,082 / 690 | 1,624 / 232 |
 | Frame in decimal | 240 18 4 118 3 56 | 237 13 4 84 3 55 |
 | Positions, queries, binding samples at level 0 | 262,144 / 32 / 2 | 8,192 / 54 / 2 |

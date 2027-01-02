@@ -6,13 +6,13 @@ also proves acceptance in the reverse direction for canonical records satisfying
 these same equations.
 
 For JS2, [preprocessing](../Spec/Keygen/Measure.lean) reads the supplied relation,
-checks its expansion and dimensions, and derives the pinned key with 30,916 active
+checks its expansion and dimensions, and derives the pinned key with 30,887 active
 words. The [assignment](../Spec/Prover/WitnessProgram.lean) starts at selected advice,
 binary inputs, the public instance and the supplied slot program. Lean checks
 [every constraint](../Spec/Prover/Execution.lean) and uses the same packed grid
 for [the successful run](../Spec/Prover/HonestRun.lean). It reconstructs the
 commitments, reduction tables, work, transcript and [published bytes](../Spec/Prover/Public.lean).
-For KS authorization the checker derives 3,692 active words and 53 occupied
+For KS authorization the checker derives 3,665 active words and 53 occupied
 blocks from the supplied key inputs.
 
 The theorem starts at decoded records. File I/O, recorder fidelity, native Lean
@@ -32,13 +32,17 @@ The reductions explain how to check both kinds of equations with one opening.
 [commits to the masked message](../Spec/Prover/BeepCommitment.lean).
 Both pinned circuits use
 [fixed placement](../Spec/Keygen/FixedMask.lean) with an eight-lane second fold,
-as implemented in [Rust](https://github.com/zakura-core/common/blob/2aba31a0152b9aeb9e721b1a022e8d96809de8d1/crates/hinoki/src/pcs/beep/fixed_mask.rs).
+as implemented in [Rust](https://github.com/zakura-core/common/blob/2e9acf38ad5385820af123b284ded865e596f3e2/crates/hinoki/src/pcs/beep/fixed_mask.rs).
 
 **Steps 2–4** start with the [Pallas sumcheck](../Spec/Prover/PallasSumcheck.lean).
 Its output is linear in slots. The [limb bridge](../Spec/Prover/LimbBridge.lean)
 rewrites it in terms of the bits in those slots. [BitZ](../Spec/Prover/BitZ.lean)
 expresses the integer folds as products so [GKR](../Spec/Prover/ProductGKR.lean)
-can reduce them over the same binary field used by the commitment.
+can reduce them over the same binary field used by the commitment. Both GKR
+profiles and the JS2 Pallas reduction batch their multiplication triples with
+BBCGI19. Lean reconstructs the product pads, the two evaluations at the
+sampled point, and their contributions to the opening claim. The single-product
+KS Pallas reduction and both binary gate reductions use a sacrifice triple.
 
 **Step 5** reduces the [binary gates](../Spec/Prover/BinarySumcheck.lean) and
 [projects their operands](../Spec/Prover/BinaryProjection.lean) onto the grid.
@@ -53,6 +57,8 @@ committed in Step 1. [Transcript replay](../Spec/Prover/TranscriptReplay.lean)
 reconstructs the challenges across all seven steps. The v3 key digest binds the bridge,
 the upper-limb Pallas challenge format and the [DKT26 policy](../Spec/Keygen/BeepPolicy.lean).
 The ring switch starts from the digest of the completed BitZ reduction.
+The first-level Merkle siblings appear only in the proof bytes. Lean derives
+their count from the sampled positions and checks the path against the first root.
 After the last query, the recorder supplies full rows, siblings and salts for
 Merkle verification. Those three records are outside the transcript. The wire
 omits one recoverable lane from each terminal row.

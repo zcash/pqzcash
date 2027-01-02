@@ -159,7 +159,7 @@ def publish(parts):
             + U32.pack(len(reduction)) + reduction + U32.pack(len(opening)) + opening)
 
 
-def omitted_lane(capture, binding, body, frames):
+def opening_mutations(capture, binding, body, frames):
     # An empty resume marker follows the replay of the initial binding.
     nested = next(frame for frame in frames if frame.tag == DOMAIN and frame.data(body) == BINDING_DOMAIN)
     nested_end = nested.offset + len(binding)
@@ -194,8 +194,7 @@ def omitted_lane(capture, binding, body, frames):
     need(rows.size == final_queries * row_bytes and salts.size == final_queries * DIGEST_BYTES,
          "fixture final opening dimensions")
     start = lane * FIELD_BYTES
-    suffix = bytearray(b"".join(f.data(body) for f in opening[:row_start] if f.tag == ABSORB))
-    insertion = len(suffix) + start
+    suffix = bytearray()
     omitted = body[rows.payload + start:rows.payload + start + FIELD_BYTES]
     for offset in range(rows.payload, rows.end, row_bytes):
         suffix.extend(body[offset:offset + start])
@@ -205,16 +204,25 @@ def omitted_lane(capture, binding, body, frames):
     parts = wire_parts((capture / "run/wire").read_bytes())
     need(parts[-1].endswith(suffix), "fixture recorded opening suffix")
     need(publish(parts) == (capture / "run/result").read_bytes(), "fixture published wire bytes")
-    offset = len(parts[-1]) - len(suffix) + insertion
     opening_part = parts[-1]
-    parts[-1] = opening_part[:offset] + omitted + opening_part[offset:]
-    raw = b"".join(U64.pack(len(part)) + part for part in parts)
-    return Mutation(
-        f"restore omitted lane {lane} of final row 0 at opening byte {offset}",
-        "bundle",
-        "ring switch or BEEP messages",
-        {"run/wire": raw, "run/result": publish(parts)},
-    )
+    offset = len(opening_part) - len(suffix) + start
+
+    def wire_mutation(name, opening_bytes, expected):
+        mutated = [*parts[:-1], opening_bytes]
+        raw = b"".join(U64.pack(len(part)) + part for part in mutated)
+        return Mutation(name, "bundle", expected, {"run/wire": raw, "run/result": publish(mutated)})
+
+    yield wire_mutation(f"restore omitted lane {lane} of final row 0 at opening byte {offset}",
+                        opening_part[:offset] + omitted + opening_part[offset:], "ring switch or BEEP messages")
+
+    first_queries = U64.unpack_from(policy, 7 * U64.size)[0]
+    first_width = 1 << key_frame[2]
+    first_rows, = (f for f in opening if f.tag == ABSORB and f.size == first_queries * first_width * FIELD_BYTES)
+    prefix = b"".join(f.data(body) for f in opening if f.tag == ABSORB and f.offset <= first_rows.offset)
+    need(opening_part.count(prefix) == 1, "fixture first opening rows")
+    path_start = opening_part.index(prefix) + len(prefix)
+    yield wire_mutation("first Merkle sibling on the wire", flip(opening_part, path_start),
+                        "BEEP first Merkle root mismatch")
 
 
 def run_mutations(capture):
@@ -251,7 +259,7 @@ def run_mutations(capture):
     yield mirrored("nonempty opening resume",
                    body[:resume.offset] + EVENT.pack(RESUME, 1) + b"\0" + body[resume.end:],
                    "expected BEEP opening resume")
-    yield omitted_lane(capture, binding, body, frames)
+    yield from opening_mutations(capture, binding, body, frames)
 
     rows, siblings, salts = frames[-3:]
     need(all(f.tag == CAPTURE for f in (rows, siblings, salts)), "fixture final capture-only frames")

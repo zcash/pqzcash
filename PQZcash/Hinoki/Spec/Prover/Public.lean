@@ -62,18 +62,15 @@ def sized (n : Nat) (b : ByteArray) : Except String (Vector UInt8 n) :=
 /-- Split the proof opening against the replayed frames and recover both queried row sets. -/
 def normalize (events : ByteArray) (w : Proof) : Except String View := do
   let (frames,wire) ← checkedOpening events
-  let beep ← beepWire events
-  let ring := w.opening.extract 0 (w.opening.size-beep.size)
-  unless w.opening == ring ++ beep do throw "public opening split"
+  let (ring,firstPath) ← splitOpeningWire events w.opening frames wire
   let body := fun (f : Frame) => events.extract f.payload f.stop
   let part := fun a b => ((frames.extract a b).filter (·.tag == absorbTag)).toList.map
     fun f => (body f).data.toList
   let row := fun (q : QueryOpening) (i : Nat) =>
     (List.range q.rowWidth).mapM fun j =>
       sized 16 (elementBytes events frames[q.rowsIndex]! fieldBytes (i * q.rowWidth + j))
-  let siblings := fun (q : QueryOpening) =>
-    let hashes := frames[q.rowsIndex + 1]!
-    (List.range (hashes.size / 32)).mapM fun i => sized 32 (elementBytes events hashes 32 i)
+  let siblings := fun (path : ByteArray) =>
+    (List.range (path.size / 32)).mapM fun i => sized 32 (path.extract (32*i) (32*(i+1)))
   let a := wire.firstQuery
   let b := wire.finalQuery
   let plain ← (List.range a.positions.size).mapM fun i => do
@@ -83,8 +80,8 @@ def normalize (events : ByteArray) (w : Proof) : Except String View := do
   let pre := [w.binding,w.nonce,w.pallas,w.bits,w.reduction,ring].map (·.data.toList)
   return ⟨← sized 32 w.root, pre ++ part 0 wire.rootIndex,
     ← sized 32 (body frames[wire.rootIndex]!), part (wire.rootIndex+1) a.rowsIndex,
-    plain, ← siblings a, [wire.omittedLane.toUInt8] :: part a.stop b.rowsIndex,
-    salted, ← siblings b⟩
+    plain, ← siblings firstPath, [wire.omittedLane.toUInt8] :: part a.stop b.rowsIndex,
+    salted, ← siblings (body frames[b.rowsIndex+1]!)⟩
 
 end Public
 end PQZcash.Hinoki.Spec

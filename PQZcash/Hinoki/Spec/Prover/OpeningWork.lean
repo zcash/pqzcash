@@ -130,10 +130,10 @@ def Schedule.consume (s : Schedule) (tag : UInt8) (size count : Nat) :
 def Schedule.message (s : Schedule) : Except String Schedule :=
   s.consume absorbTag fieldBytes 1
 
-def Schedule.challenge (s : Schedule) (coordinates : Nat) : Except String Schedule := do
+def Schedule.challenge (s : Schedule) (coordinates : Nat) (degree : Nat := coordinates) : Except String Schedule := do
   let nonce ← s.consume absorbTag lengthBytes 1
   let next ← nonce.consume sampleTag fieldBytes coordinates
-  let site := ⟨s.frames[s.next]!.offset, KeyPolicy.ceilLog (3 * coordinates)⟩
+  let site := ⟨s.frames[s.next]!.offset, KeyPolicy.ceilLog (3 * degree)⟩
   return { next with sites := s.sites.push site }
 
 def Schedule.rounds (s : Schedule) (rounds : Nat) : Except String Schedule := do
@@ -151,6 +151,19 @@ def Schedule.product (s : Schedule) (input : @& ByteArray) : Except String Sched
     throw s!"zero product sacrifice challenge at byte {tau.offset}"
   let differences ← sacrifice.consume absorbTag fieldBytes 2
   differences.challenge 1
+
+def Schedule.batchedChildren (s : Schedule) : Except String Schedule := do
+  let children ← s.consume absorbTag fieldBytes 2
+  children.challenge 1
+
+/-- One point with work scaled to the product degree, followed by A(ρ) and B(ρ). -/
+def Schedule.batchEvaluations (s : Schedule) (input : ByteArray) (m : Nat) :
+    Except String Schedule := do
+  let sampled ← s.challenge 1 (2*m)
+  let rho := s.frames[s.next+1]!
+  if readLE input rho.payload fieldBytes ≤ 2*m then
+    throw "GKR batch challenge in interpolation domain"
+  sampled.consume absorbTag fieldBytes 2
 
 def Schedule.label (s : Schedule) (input : @& ByteArray) (name : String) :
     Except String Schedule := do
@@ -170,7 +183,7 @@ def reductionHeader (frames : Array Frame) (input : @& ByteArray) (compact : Boo
   if compact then
     state ← state.label input "compact opening work v1"
   state ← state.label input "masked binary reduction v1"
-  state.label input "masked GKR products v1"
+  state.label input "masked GKR products v2"
 
 def columnsLog : Nat := 6
 def foldLog : Nat := 2
@@ -194,8 +207,10 @@ def bitzSites (input : @& ByteArray) (frames : Array Frame) (p : Profile) (compa
   state ← state.challenge laneLog
   for depth in [:p.rowLog + 1] do
     state ← state.rounds (laneLog + depth)
-    state ← state.product input
-  state ← state.challenge (productChecks * (p.rowLog + 1))
+    state ← state.batchedChildren
+  let layers := p.rowLog + 1
+  state ← state.batchEvaluations input layers
+  state ← state.challenge (layers + 3)
   if let some extra := frames[state.next]? then
     throw s!"surplus BitZ work transcript frame at byte {extra.offset}"
   return state.sites
@@ -253,8 +268,8 @@ def checkWork (events : ByteArray) : Except String Unit := do
   let (start, active, _) ← readBinding events
   let (circuit, packedLog) ←
     match active with
-    | 30916 => pure (Circuit.js2, 16)
-    | 3692 => pure (Circuit.ks, 13)
+    | 30887 => pure (Circuit.js2, 16)
+    | 3665 => pure (Circuit.ks, 13)
     | _ => throw "unsupported transcript work profile"
   let p := profile circuit
   let compact := p.rowLog == 16

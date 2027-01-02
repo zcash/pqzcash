@@ -19,8 +19,8 @@ def keyPolicy (c : Circuit) (s : Sections) : List Nat :=
   policy l.active l.packed p.rate p.rate' p.slack 10 p.work
 
 def fixedPolicy : Circuit → List Nat
-  | .js2 => policy 30916 16 6 8 14 10 18
-  | .ks => policy 3692 13 4 7 12 10 13
+  | .js2 => policy 30887 16 6 8 14 10 18
+  | .ks => policy 3665 13 4 7 12 10 13
 
 set_option maxRecDepth 4096 in
 /-- Identifies the derived policy once the field-bit count matches the profile. -/
@@ -28,9 +28,9 @@ theorem fixed_policy (c : Circuit) (s : Sections)
     (h : readLE s.fields 0 8 = (profile c).fieldBits) : keyPolicy c s = fixedPolicy c := by
   simp only [keyPolicy, layoutFor, h]
   cases c
-  · exact congrArg (fun b => policy 30916 b 6 8 14 10 18)
+  · exact congrArg (fun b => policy 30887 b 6 8 14 10 18)
       (show (layout (profile .js2) 3792238).packed = 16 by decide +kernel)
-  · exact congrArg (fun b => policy 3692 b 4 7 12 10 13)
+  · exact congrArg (fun b => policy 3665 b 4 7 12 10 13)
       (show (layout (profile .ks) 357139).packed = 13 by decide +kernel)
 
 /-- Policy::new reserves 16 undisclosed words for a closed first-tree

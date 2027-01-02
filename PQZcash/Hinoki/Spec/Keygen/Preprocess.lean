@@ -54,12 +54,12 @@ def profile : Circuit → Profile
   | .js2 => ⟨3792238,2168353,16,37,5,[2,3,4,5,3],15,21,6,8,14,18,
     "zcash/ironwood-bitz-signed-recovery/native-pallas/v1",
     [[(1,96),(1,96),(1,64),(0,0),(0,0),(0,0),(0,0)],[(1,128),(1,128)],[(2,64)]],
-    bytes [11,85,29,125,131,221,164,17,24,125,246,230,151,163,77,146,
-      181,123,230,81,23,91,73,173,252,77,0,75,220,122,84,202]⟩
+    bytes [42,240,43,210,5,78,81,78,214,102,2,97,168,81,254,58,
+      39,199,151,139,157,99,125,83,250,32,211,145,238,96,81,112]⟩
   | .ks => ⟨357139,189084,14,16,2,[2],11,17,4,7,12,13,"zcash/ironwood-key-binding/native-pallas/v1",
     [List.replicate 8 (1,64),[(1,128),(1,128)]],
-    bytes [78,253,170,116,65,237,230,142,173,126,169,192,211,92,32,54,
-      48,149,185,21,132,243,40,30,177,12,55,14,45,247,143,220]⟩
+    bytes [197,2,120,207,13,229,92,209,3,10,250,2,113,7,58,187,
+      12,48,113,160,215,27,211,45,137,22,189,212,106,47,202,51]⟩
 
 def Profile.shapeBytes (p : Profile) : ByteArray :=
   p.shape.foldl (fun b col => b ++ le col.length ++ bytes (col.flatMap fun (t,n) => [t,n]))
@@ -91,8 +91,16 @@ def relationDigest (p : Profile) (s : Sections) :=
 def ceilLg (n : Nat) := if n ≤ 1 then 0 else (n-1).log2 + 1
 def Profile.products (p : Profile) := p.groups.sum - p.groups.length
 def Profile.messages (p : Profile) := 1 + p.degree*p.rounds + p.groups.sum
-def Profile.arith (p : Profile) :=
-  p.messages + if p.products < 4 then 6*p.products else 3*p.products + 2*ceilLg p.products + 6
+/-- Multi-product batches store the evaluations of A, B and A·B on consecutive nodes. -/
+def tripleWords (products : Nat) :=
+  if products < 2 then 6*products else 4*products + 3
+
+def Profile.arith (p : Profile) := p.messages + tripleWords p.products
+
+/-- Locations of the A, B and product pads for one multiplication. -/
+def tripleIndices (start products i : Nat) : Nat × Nat × Nat :=
+  if products < 2 then (start+6*i, start+6*i+1, start+6*i+2)
+  else (start+i, start+products+1+i, start+2*(products+1)+i)
 
 /-- Word offsets in the logical witness and the dimensions of the bit grid and packed message. -/
 structure Layout where
@@ -113,7 +121,7 @@ def layout (p : Profile) (bits : Nat) : Layout :=
   let log := max initial (ceilLg (128 * endAt initial))
   let witness := endAt log
   let rounds := (p.rowLog+1)*(2*(log-p.rowLog+2)+p.rowLog)
-  let active := witness + rounds + 6*(p.rowLog+1) + (1+2*p.productLog+6) + 2*log + 130
+  let active := witness + rounds + tripleWords (p.rowLog+1) + (1+2*p.productLog+6) + 2*log + 130
   ⟨log,first,start+2*log,witness,rounds,active,max (log-7) (ceilLg (active+3072))⟩
 
 /-- Encode the six-byte BEEP schedule bound into the key and the transcript. -/
@@ -121,7 +129,7 @@ def frame (p : Profile) (l : Layout) :=
   bytes [224+l.packed,p.work,4,p.rate+16*(p.slack-7),3,p.rate'+48]
 
 def transcriptTag := "Halo2 BitZ masked BEEP bridge v2".toUTF8
-def pallasReductionTag := "masked Pallas circuit reduction v2-upper-limb".toUTF8
+def pallasReductionTag := "masked Pallas circuit reduction v3-upper-limb-bbcgi19".toUTF8
 
 /-- Bind the relation digest to the circuit domain, grid dimensions and opening parameters. -/
 def keyDigest (p : Profile) (l : Layout) (digest : ByteArray) :=
