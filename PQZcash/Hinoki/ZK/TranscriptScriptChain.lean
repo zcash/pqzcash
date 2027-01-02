@@ -108,6 +108,18 @@ def queryS (s : WState Block) (H : List Transcript.Entry) (pre : List Block) :
 
 variable {W circ gate ctx H0 fr inC O}
 
+/-- **`queryS` of a stage without a digest round is the function that it was before the field
+`dig`**: the second disjunct of its digest flag is then false. -/
+theorem queryS_of_dig (h : ∀ t, W.dig t = false) (s : WState Block)
+    (H : List Transcript.Entry) (pre : List Block) :
+    W.queryS circ ctx H0 fr s H pre =
+      match W.seedAt circ s with
+      | some (p, k) => seedQuery ((pre[p]?.map blockSeed).getD []) k
+      | none =>
+        mainQuery ctx (isDigest s && !circ s.todo.length)
+          (H0 ++ (H ++ absorbs (fr s.len))) (if isDigest s then 32 else W.len s.todo.length) := by
+  rw [queryS, WStage.digRound_of_dig h, Bool.or_false]
+
 /-- `queryR` after some blocks is `queryS` at the state of the chain after them. -/
 theorem queryR_of_state {pre : List Block} {s : WState Block} {H : List Transcript.Entry}
     (hσ : crunH W.len W.blk circ gate W.steps fr pre = (s, H)) :

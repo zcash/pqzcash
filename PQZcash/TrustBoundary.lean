@@ -2664,8 +2664,9 @@ assert_computable PQZcash.Hinoki.ZK.Recovery.treeClose
 -- addresses and Pallas pad words on one honest proof (`notes/what-if.md`); at SaplingRecovery
 -- nothing was measured. NOT SHOWN: a theorem that relates the probe to these numerals; that
 -- the published record of the two evaluations is the pair of the Rust (it is the pair
--- divided by the weight of the last node at the point, and no statement applies the map
--- back); any game in the random-oracle model in this file (`PointKeysRom.lean` has the key
+-- divided by the weight of the last node at the point, and no statement of this file applies
+-- the map back; the random-oracle statements at the flag do, see `Recovery.Decoder.sendMap`);
+-- any game in the random-oracle model in this file (`PointKeysRom.lean` has the key
 -- switch authorization); the five keys with several products, whose list with the flag is a
 -- hybrid.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_pointTrees
@@ -2762,8 +2763,10 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_re
 -- round asks `Transcript.digestQuery` of the reduction chain (`WStage.queryC_digest`); the
 -- header `hdr .ringSwitch`, a parameter, reads its block, the last before the ring-switch chain.
 -- `keySwitchKeyPointDigest_last`: the digest round is in the reduction chain and no later step
--- of the first stage is, so the entry that the model adds to that chain after the block (the
--- Rust adds none and drops the transcript) is in no query. NOT SHOWN: that a header of the
+-- of the first stage is; with the later stages being of the opening chain and each query
+-- hashing the history of its own chain only (both by definition), the entry that the model
+-- adds to that chain after the block (the Rust adds none and drops the transcript) is in no
+-- query. NOT SHOWN: that a header of the
 -- Rust is `hdr` at that block (`hdr` is a parameter); that the spare block after round `354`
 -- is the block of the new site, which is by the order of the two lists
 -- (`keySwitchKeyPointDigest_before` counts); anything on the other differences (prime
@@ -3794,7 +3797,8 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.simMsg_of_not_pointTrees
 -- (the statements of the games hold all the same). NOT SHOWN: that the weight times the
 -- record is the pair of the Rust, as a theorem about bytes: for a run of the prover of the
 -- model it is the value at the point of the interpolation through all the factors
--- (`Interpolated.weight_mul_normal_add`), which is what `finish` sends by reading it; no
+-- (`Interpolated.weight_mul_normal_add`, past the point rule, where the weight is not zero:
+-- `weight_last_ne_zero_of_pointRule`), which is what `finish` sends by reading it; no
 -- capture of the Rust has the flag's record compared (the layout replay compares lengths).
 assert_axioms PQZcash.Hinoki.ZK.Schedule.log_of_labels
 assert_axioms PQZcash.Hinoki.ZK.Recovery.not_mem_terminalSteps
@@ -5734,8 +5738,9 @@ assert_axioms PQZcash.Hinoki.ZK.workQuery₂_fst
 --   default, so the values are the same.
 -- UNCHANGED: `chainAdd`, `workAdd`, `cstepH`, `crunH`, `chashed`, `WStage.sampleLen`,
 -- `WStage.seedAt`, `WStage.Valid`, `WorkChainLayout.Valid`, and every statement text.
--- THE OLD FUNCTION: `WStage.digC_of_dig`, for a stage whose field `dig` is false everywhere
--- `digC` is the function that it was; `queryC` is then the query that it was.
+-- THE OLD FUNCTION: `WStage.digC_of_dig` and `WStage.queryS_of_dig`, for a stage whose field
+-- `dig` is false everywhere `digC` and `queryS` are the functions that they were; `queryC` is
+-- then the query that it was.
 -- WHAT A DIGEST ROUND IS: `WStage.queryC_digest`, its query is `Transcript.digestQuery` of the
 -- transcript with the header, the steps of the chain so far and the messages of the framer at
 -- the round. FOR THE CHAIN IT IS A `coin` STEP AS ANY OTHER: it adds the messages of the framer
@@ -5750,12 +5755,14 @@ assert_axioms PQZcash.Hinoki.ZK.workQuery₂_fst
 -- `queryC_root`, `queryC_work`, `queryC_take`, `mainQuery_take_ne`, `queryC_eq_queryR`,
 -- `queryR_of_state`, `Answered.round`, `WorkChainLayout.rootOf_queryC`,
 -- `WorkChainLayout.openShape`, `openShape_weave`, `openShape_plain`, and the statements of
--- `ZK/WorkChainsFirst.lean` and `ZK/RecoveryRomFirstWork.lean` for any valid layout. No layout
--- of a key sets the field at this commit.
+-- `ZK/WorkChainsFirst.lean` and `ZK/RecoveryRomFirstWork.lean` for any valid layout. The layouts
+-- of keys set the field through `Recovery.Site.digest` (see the next block); the only site table
+-- with that site is `keySwitchKeyPointDigestSites`.
 assert_computable PQZcash.Hinoki.ZK.WStage.seedC
 assert_computable PQZcash.Hinoki.ZK.WStage.digRound
 assert_axioms PQZcash.Hinoki.ZK.WStage.digRound_of_dig
 assert_axioms PQZcash.Hinoki.ZK.WStage.digC_of_dig
+assert_axioms PQZcash.Hinoki.ZK.WStage.queryS_of_dig
 assert_axioms PQZcash.Hinoki.ZK.WStage.digC_of_digRound
 assert_axioms PQZcash.Hinoki.ZK.WStage.queryC_digest
 assert_computable PQZcash.Hinoki.ZK.WStage.digC

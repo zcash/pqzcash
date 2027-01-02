@@ -33,7 +33,8 @@ at the point of the tape. This file says which values these are.
 * That the weight times the record is the pair of evaluations that the Rust sends. For a run
   of the prover of the model the record is `Interpolated.normal` plus the pad
   (`ClaimChain.StepOk`), and the weight times it is the value at the point of the
-  interpolation through all the factors (`Interpolated.weight_mul_normal_add`), which is what
+  interpolation through all the factors (`Interpolated.weight_mul_normal_add`, past the point
+  rule, where the weight is not zero: `weight_last_ne_zero_of_pointRule`), which is what
   `finish` of `pcs/gkr/transcript_masks.rs` sends, by reading it. No trace of the Rust with
   the flag is compared.
 * Anything for a decoder that reads the point from no challenge (`E.cnt (.f128 1) = 0`):

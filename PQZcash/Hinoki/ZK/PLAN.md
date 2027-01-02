@@ -35,7 +35,8 @@ first opening absorbing its rows alone as the Rust does after #1511
 (`rustRowsOpeningEntries`), and
 `Recovery.keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
 ([PointKeysRomDigest](PointKeysRomDigest.lean)), which is that statement with one more round,
-for the digest that the Rust hands to the ring switch. No release, publication or composed statement is at the flag. At
+for the digest that the Rust hands to the ring switch. No release, publication or composed
+statement is at the flag. At
 JS2 and the other keys with twelve Pallas products the Rust batches those products at one
 point, which no model has.
 

@@ -409,7 +409,8 @@ What changed in pinned definitions: `WStage` (the new field), `WStage.digC`, `WS
 `Recovery.Site` and its functions, `Recovery.stageOf`, `Recovery.keyWorkChains`,
 `Recovery.recoveryWorkChains`; `WStep`, `WState.step`, `chainAdd` and `WStage.queryC` did
 not. For each there is a lemma that it is the old function on sites without a digest round
-(`WStage.digC_of_dig`, `Recovery.stageOf_of_dig`, `Recovery.keyWorkChains_of_dig`,
+(`WStage.digC_of_dig`, `WStage.queryS_of_dig`, `Recovery.stageOf_of_dig`,
+`Recovery.keyWorkChains_of_dig`,
 `Recovery.recoveryWorkChains_eq_rust`). Not shown: that a header of the Rust is `hdr` at the
 digest block, which is (E); that the spare block is the block of the new site, which is by
 the order of the two lists, as for the context sample. No capture shows the round: the
@@ -431,7 +432,9 @@ that reads of the coins only what the challenges before the round decide.
 What the byte prover can rely on: the published messages are `ser` of the round messages and
 the transcript absorbs what the framers read of them, so at that round both see the weight
 times the record, which for a run of the prover of the model is the pair `(u, v)`
-(`Interpolated.weight_mul_normal_add`). `Recovery.Decoder.shown_evals`
+(`Interpolated.weight_mul_normal_add`, past the point rule, where the weight is not zero:
+`weight_last_ne_zero_of_pointRule`; the Rust rejects the same points).
+`Recovery.Decoder.shown_evals`
 ([PointEvalsRounds](../PointEvalsRounds.lean)) says which values the map changes: for a log
 with the labels of the step list, the two values of the record of `gkrEvals`, each times the
 weight at the point that the replay of the log uses. It asks that the decoder reads the point

@@ -271,7 +271,8 @@ The record of the step `gkrEvals` is the pair of evaluations divided by that wei
 (`Interpolated.normal` plus the pad, `ClaimChain.StepOk`), and the verifier of the model
 multiplies by the weight (`Replay.evalsStep`). The Rust sends the pair of evaluations
 (`pcs/gkr/transcript_masks.rs`, `finish`), which is the weight times the record
-(`Interpolated.weight_mul_normal_add`). That the two values of that round are the record of
+(`Interpolated.weight_mul_normal_add`, past the point rule, where the weight is not zero:
+`weight_last_ne_zero_of_pointRule`). That the two values of that round are the record of
 `gkrEvals`, and the point that of the log, is `Decoder.shown_evals` (`PointEvalsRounds.lean`),
 for a decoder that reads the point from at least one challenge. The map is a public function
 of the round and of the verifier's coins, applied to the messages of the prover and to those
