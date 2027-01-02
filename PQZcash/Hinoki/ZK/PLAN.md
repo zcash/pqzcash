@@ -683,11 +683,16 @@ exhaustion bounds in the table above are at these geometries.
   games are the protocol before #1474 with the first opening after #1511. At the flag,
   `Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security` has the
   success-only hashed bound `1 / 2 ^ 152` at the context sample and these entries, for one
-  attempt. **The differences at KS that remain, at `main`:** four of the transcript (prime
-  sampling, Fp64 sampling by rejection, the digest handed to the ring switch, and the strings
-  that are no message, narrowed to lengths at the framers of the context record and parameters
-  at the flag) and the search caps. The context sample is modelled, and the first opening's
-  entries are the Rust's at these statements. **Every search cap at KS is the model's alone**:
+  attempt. **The differences at KS that remain, at `main`**, where four are those of the
+  transcript (prime sampling, Fp64 sampling by rejection, the digest handed to the ring switch,
+  and the strings that are no message, narrowed to lengths at the framers of the context record
+  and parameters at the flag): at the flag-on statement, these four, the record of the two
+  evaluations of the product trees (the model publishes and hashes `(u, v) / l_M(ρ)` where the
+  Rust has `(u, v)`) and the search caps; at the flag-off pair, these four, the product checks
+  of #1474 (its games check them with sacrifices and commit 3,692 words where the key has
+  3,665) and the search caps. The context sample is modelled, and the first opening's entries
+  are the Rust's at these statements, by reading and below the cut at `2 ^ 64 - 1` bytes.
+  **Every search cap at KS is the model's alone**:
   the Rust caps a search only at a key with compact opening work, a key with selections
   (`circuit/relation/mod.rs:1566`, `pcs/mod.rs:680-689` at `2e9acf38a`), which KS is not
   (its nonces are 8 bytes on the wire); JS2 is such a key. The instance `first-upper-point-rows`

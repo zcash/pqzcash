@@ -174,11 +174,15 @@ first opening as the rows and the siblings, the framing of the Rust before upstr
 Five differences stay ([message before search](message-before-search.md)). At `2e9acf38a`
 the Rust absorbs the rows alone at the first opening (`pcs/beep/mod.rs:1143`, `:1849`), which
 is `rustRowsOpeningEntries`, and the context sample is in the games at the record
-`Recovery.keySwitchContext`; at that record and these entries
-(`keySwitchKey_rustRowsContext_publication_…`, and at the flag
-`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`) four differences of
-the table stay, prime sampling, Fp64 sampling, the digest handed to the ring switch and the
-absorbs that are not messages, and the caps. For (G) to be true of the script of
+`Recovery.keySwitchContext`; at that record and these entries four differences of the table
+stay, prime sampling, Fp64 sampling, the digest handed to the ring switch and the absorbs that
+are not messages, and the caps. Besides these, at the flag
+(`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`) the model publishes
+and hashes the two evaluations of the product trees as `(u, v) / l_M(ρ)` where the Rust has
+`(u, v)`; without the flag (`keySwitchKey_rustRowsContext_publication_…`) the games check the
+products as before #1474 (3,692 words where the key has 3,665), so they are the protocol
+before #1474 with the first opening after #1511, a combination that no pin of the Rust has.
+For (G) to be true of the script of
 the Rust, each must be a thing the layout can express. The signatures below are what the
 byte prover needs; the lines of the Rust are those of the revision of the recorder,
 `2aba31a01`.

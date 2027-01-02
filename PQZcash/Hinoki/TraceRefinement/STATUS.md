@@ -204,11 +204,15 @@ lengths on four captures. The same file states both bounds at the entries
 `keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`
 ([PointKeysRomSpare](../ZK/PointKeysRomSpare.lean)) has the success-only
 hashed bound `1 / 2 ^ 152` at the flag, the context sample and these entries,
-for one attempt. At those, the differences at KS are four of the transcript
-(prime sampling, Fp64 sampling, the digest handed to the ring switch, and the
-absorbs that are not messages, matched by length only at the framers of
-`ComposedRustContext` and parameters at the flag) and the search caps, which at
-KS are the model's alone. `Matches` is still a premise and still false for a
+for one attempt. Four differences of the transcript remain at both (prime
+sampling, Fp64 sampling, the digest handed to the ring switch, and the absorbs
+that are not messages, matched by length only at the framers of
+`ComposedRustContext` and parameters at the flag), and the search caps, which at
+KS are the model's alone. Besides, at the flag-on statement the model publishes
+and hashes the two evaluations of the product trees divided by `l_M(ρ)` where
+the Rust has `(u, v)`; the flag-off pair checks the products of #1474 with
+sacrifices (3,692 words for the key's 3,665), a combination that no pin of the
+Rust has. `Matches` is still a premise and still false for a
 prover that follows the Rust transcript.
 
 `capture_bytes` proves one byte equality given acceptance, model steps and
@@ -314,8 +318,8 @@ first opening):
   the model's compact proof at the cap `2 ^ 16` and the second for the caps of
   the model on the others; at KS all of these caps are the model's. For the two
   loops nothing is bounded by a theorem, and the games have no such loop yet;
-  the redraw step planned for the games will give the terms (below `2 ^ (-57)` for each Fp64 draw, a density of at least
-  `1 / 49` for the primes).
+  the redraw step planned for the games will give the terms (below `2 ^ (-57)`
+  for each Fp64 draw, a density of at least `1 / 49` for the primes).
 
 ## Exact limits
 

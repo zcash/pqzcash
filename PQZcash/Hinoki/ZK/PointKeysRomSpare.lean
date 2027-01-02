@@ -32,8 +32,10 @@ with spare blocks (`KeyRomFirstUpperSpare.lean`), whose first opening absorbs an
 Everything that `PointKeysRom.lean` and `KeySwitchContext.lean` do not claim. In particular: the
 model publishes and hashes the two evaluations divided by the weight of the last node, not the
 pair of the Rust; that the Rust has the sites `keySwitchKeyPointContextSites` in this order is
-compared on no capture with the flag (the layout replay of `LayoutReplay.lean` is the model
-without the flag); the entries `enc` are a parameter. Nothing on completeness or soundness.
+compared on no capture: the instances `first-upper-point` and `first-upper-point-rows` of
+`scripts/hinoki_layout_shape.lean` compare the profile with the flag with captures of
+`2e9acf38a`, but without the context sample; the entries `enc` are a parameter. Nothing on
+completeness or soundness.
 -/
 
 namespace PQZcash.Hinoki.ZK
@@ -341,8 +343,9 @@ not claim. It is success-only zero knowledge at a `PublicCheck`: no release or p
 statement is stated at the profile with the flag. That the Rust absorbs this string at this
 place is no theorem; the layout replay at the instance `first-upper-point-rows` of
 `scripts/hinoki_layout_shape.lean`, the games at the flag and these entries without the
-context sample, matches it by kind and by a multiple of 16 bytes on two captures of
-`2e9acf38a`. -/
+context sample, matches it by kind and by a multiple of 16 bytes on the KS and on the JS2
+capture of `2e9acf38a` (the JS2 one at a hybrid profile, with 8 tokens of the model alone in
+its Pallas stage), and on the KS capture the opening chain has no difference. -/
 theorem keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security
     {Satisfies : Stmt → Wit → Prop} (hf₁ : f₁.Short) (hf₂ : f₂.Short) (hf₃ : f₃.Short)
     (D : DualBasis 128 coord basis dual rho)

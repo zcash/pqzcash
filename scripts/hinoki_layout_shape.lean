@@ -9,9 +9,10 @@ instance, for `hinoki-check layout`. Run it after
 
 The circuit is `ks` or `js2`. The instance is `pinned`, `first`, `upper` or `first-upper`
 (`PQZcash.Hinoki.ZK.LayoutReplay.shape`), or `rust`: the order of the Rust with the strings of the
-Rust by their lengths and the first opening in its framing
+Rust by their lengths and the first opening in its framing before #1511
 (`PQZcash.Hinoki.ZK.LayoutReplay.rustShape`), or `rust-opening`: `first-upper` with the first
-opening in the framing of the Rust and places elsewhere (`rustOpeningShape`), or `rust-context`:
+opening in the framing of the Rust before #1511 and places elsewhere (`rustOpeningShape`), or
+`rust-context`:
 `rust` with the context sample of the ring switch
 (`PQZcash.Hinoki.ZK.LayoutReplay.rustContextShape`), or `first-upper-point`: `first-upper` at the
 profile with the layers of the product trees checked at one point (`Recovery.Profile.atPoint`),

@@ -212,7 +212,13 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   rows-only first opening of the Rust after #1511 (`rustRowsOpeningEntries`), four
   differences of the transcript remain (prime sampling, Fp64 sampling, the digest
   handed to the ring switch, the strings that are no message, narrowed to lengths)
-  and the search caps, which at KS are the model's alone. This was read from both sources
+  and the search caps, which at KS are the model's alone. Besides these: the
+  flag-on statement
+  (`keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`) publishes and hashes the two evaluations of the product trees as `(u, v) / l_M(ρ)`
+  where the Rust has `(u, v)`; the flag-off publication pair
+  (`keySwitchKey_rustRowsContext_publication_…`) checks the products as before #1474
+  (3,692 words where the key has 3,665), so its games, the protocol before #1474 with
+  the first opening after #1511, are a combination that no pin of the Rust has. This was read from both sources
   and is not a theorem. The model transcript has to change before `Matches` can be
   proved. Universal table facts, agreement at arbitrary challenges, joint oracle and
   randomness laws, and the games’ good events and caps remain open.

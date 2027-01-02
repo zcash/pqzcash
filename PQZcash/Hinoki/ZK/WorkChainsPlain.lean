@@ -83,8 +83,9 @@ def plainRules : Rules₃ where
 /-- **The rules of a layout with several chains, for any entries of the first opening.** The
 first two stages are those of `rules`. A round of the third stage is after the entries `enc` of
 the first opening without its salts, whatever `enc` is. `plainRules` is the case
-`plainOpeningEntries` (`plainRulesEnc_plainOpeningEntries`), and `rustOpeningEntries` gives the
-framing of the Rust. The definition claims nothing. -/
+`plainOpeningEntries` (`plainRulesEnc_plainOpeningEntries`), `rustOpeningEntries` gives the
+framing of the Rust before #1511, and `rustRowsOpeningEntries` that of the Rust at `2e9acf38a`.
+The definition claims nothing. -/
 def plainRulesEnc (enc : PlainOpening → List Transcript.Entry) : Rules₃ where
   q₁ := L.q₁
   q₂ := L.q₂
@@ -222,8 +223,8 @@ variable {h₁ h₂ : ℕ} {Ω : Type}
 theorem short_plainOpeningEntries (o : PlainOpening) : Short (plainOpeningEntries o) :=
   plainOpeningEntries_valid o
 
-/-- The two strings of the first opening in the framing of the Rust are short: the hypothesis
-`henc` of the statements for any entries, at `rustOpeningEntries`. -/
+/-- The two strings of the first opening in the framing of the Rust before #1511 are short: the
+hypothesis `henc` of the statements for any entries, at `rustOpeningEntries`. -/
 theorem short_rustOpeningEntries (o : PlainOpening) : Short (rustOpeningEntries o) :=
   rustOpeningEntries_valid o
 
