@@ -75,6 +75,10 @@ def check(root, checker, fresh, jobs):
         key = root / f"{c}-key"
         common = transport(key, c, "keygen", 1, 1, False)
         subprocess.run([checker, "key", "--key", key], check=True)
+        # The relation as data: `Spec.checkRelation` on the same key bundle. Trusted reader.
+        # The key does not depend on the alternate case, so the pinned step is enough.
+        if fresh == 2:
+            subprocess.run([checker, "relation", "--key", key], check=True)
         runs = []
         for label, command, case, tape in (
             ("a", "bundle", 1, 1), ("b", "prove", fresh, 1), ("c", "prove", 1, fresh),
@@ -91,6 +95,18 @@ def check(root, checker, fresh, jobs):
         require(a["run/seeds"] == b["run/seeds"] != other["run/seeds"], f"{c} entropy variation")
         require(len({r["run/result"]["blake2s"] for r in runs}) == 3, f"{c} proof variation")
         print(f"{c} transport and independent variations checked", flush=True)
+        # The record on the pinned run, next to the satisfaction check of the specification:
+        # `Relation.evalBinary` (proved equivalent to `RelationModel.BinaryHolds`) for both
+        # circuits, `Relation.evalField` for a record without bit products and selections,
+        # which is KS, and `Relation.evalFieldExtra` for JS2. So `RelationModel.Holds` is
+        # evaluated at KS only; the JS2 equations are evaluated by an evaluator that decides
+        # `RelationModel.PallasHoldsExtra`. The two JS2 `_of_satisfies` bounds
+        # (`ComposedSatisfiesJs2.lean`) derive it from `Spec.Satisfies` and use it for `hrel`
+        # of the JS2 record at the gate `RelationModel.gateExtra`; this run evaluates it on
+        # one capture and is not part of those proofs. The mode first checks that the bundle
+        # is the pinned key and that the run names its digest. Skipped with `--fresh`.
+        if fresh == 2:
+            subprocess.run([checker, "holds", "--key", key, "--run", root / f"{c}-a"], check=True)
 
     def replay(task):
         key, run = task

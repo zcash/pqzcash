@@ -19,7 +19,8 @@ The theorem starts at decoded records. File I/O, recorder fidelity, native Lean
 execution and the reported production verifier outcome remain trusted. Lean
 implements the underlying hashes and arithmetic. Acceptance gives no compiler
 equivalence, failure or distributional guarantee. See [coverage and limits](STATUS.md) for the
-measured key geometry and the checks performed at each stage.
+measured key geometry and the checks performed at each stage. For the separate
+zero-knowledge results, start with the [model guide](../ZK/PLAN.md).
 
 ## Following the seven steps in Lean
 
@@ -93,6 +94,83 @@ An accepted partial capture reports 34,048 occupied words and 2,082 live pads.
 Keep the synthetic secrets private. For both keys, pinned variations and mutations,
 run `python3 scripts/check_hinoki_traces.py "$COMMON/target/release/examples/hinoki-trace"`
 with Python 3.11 or newer. Add `--fresh` to randomize the alternate case and tape.
+`.lake/build/bin/hinoki-check relation --key "$d/js2"` reads the relation of a key into the
+record of [Relation.lean](../Spec/Keygen/Relation.lean) and tests its bounds and dimensions
+(`Spec.checkRelation`). It then lists the groups of rows of the gate of the model
+([RelationGateRows](../Spec/Keygen/RelationGateRows.lean)) and rejects if their degrees,
+numbers of rows and rounds are not those of the record and of the profile, or if there are
+bit products and no first group of degree 2 (`bitRowsOk`). That rejection is a consistency
+check of the compiled code against proved statements: once `checkRelation` accepts at the
+JS2 or the KS profile it cannot fire (`gateShape_eq`, `bitRowsOk_of_groups`). It also prints
+three tests of the slots of the optional section (`extraBits`, `subsetsOk`, `unitOk`) and
+does not reject on them; no bound uses them. The script runs it on the key bundle of each
+circuit, in its pinned
+run and not again with `--fresh`, and fails if it rejects. It is a separate check by a trusted
+reader: `hinoki-check bundle` does not call it, so acceptance of a bundle by the checker does
+not depend on it, and no theorem ties its result to `Preprocesses` or to the key digest.
+`.lake/build/bin/hinoki-check holds --key "$d/js2" --run "$d/js2"` evaluates that record on
+the grid and the instance of a run ([RelationEval](../Spec/Keygen/RelationEval.lean)), next to
+the satisfaction check of the specification on the same run, and accepts when both accept.
+The evaluator is proved to decide `RelationModel.Holds`, which leaves out the bit products
+and the selection of JS2. For JS2 the equations are evaluated with those terms by
+`Relation.evalFieldExtra`, which is proved to decide `RelationModel.PallasHoldsExtra` and to
+accept what the field check of the specification accepts; the gate `gateExtra` of the model
+has the rows of those terms and its gate sum follows from `PallasHoldsExtra`
+([RelationGateExtra](../ZK/RelationGateExtra.lean)); the JS2 bounds of
+[ComposedSatisfiesJs2](Internal/ComposedSatisfiesJs2.lean) are stated with that gate.
+The script calls the mode on the pinned run of each
+circuit, and not again with `--fresh`.
+`.lake/build/bin/hinoki-check tables --key "$d/js2" --run "$d/js2"` compares, on the grid and
+the instance of a run, every entry of the tables of the field sumcheck that the prover of the
+specification builds (`PallasRun.readGates`, `PallasRun.readExtra`) with the factors of the
+rows of the gate of the model ([RelationGateEval](../Spec/Keygen/RelationGateEval.lean)),
+at two choices of weights that the checker fixes, and accepts when the field check of the
+specification accepts the run and nothing differs. The factors it computes are proved to be
+the entries of `Gate.table` of the gate
+([RelationGateTables](../ZK/RelationGateTables.lean)); the loop is not verified. It
+evaluates the conclusion of the proposition `ExtraTablesFromSpec` on one run and is not
+a proof of it (the proposition is proved for a record with no bit product and no selection,
+[RelationTablesPlain](../ZK/RelationTablesPlain.lean), and open for the others). The
+weights are not those of the transcript of the run. The script does not call this mode.
+`.lake/build/bin/hinoki-check tie --key "$d/js2"` evaluates on one key bundle, separately,
+the digest part of the key check, the header test `Admissible`, `measure` against the
+expected dimensions and `checkRelation`. It returns 1 when the header test and the
+dimensions hold and `checkRelation` rejects. That would be a counterexample to a statement
+stronger than the open proposition `Spec.RelationOfKey`
+([RelationKey](../Spec/Keygen/RelationKey.lean)), which says that sections passing the key
+check are read into a record: the mode does not ask for the pinned digest, which an altered
+bundle does not have. It is a test of that stronger statement on one bundle, pinned or
+altered, and proves nothing. The script does not call it.
+The modes `relation`, `holds` and `tables` first check that the
+bundle is the pinned key (`checkKey`), and `holds` and `tables` that the run names its
+digest; `--unpinned` skips both, for runs on altered sections, and then the last line of the output
+says that the result is not about the pinned key. That a run accepted by the specification
+is accepted by the evaluator is proved ([RelationSatisfies](../ZK/RelationSatisfies.lean),
+[RelationSatisfiesExtra](../ZK/RelationSatisfiesExtra.lean)): for the equations of every
+record, with its bit products and selections if it has them, and for the gates and the
+bindings of every record. The theorem is about the record that `Spec.parse` returns for any
+sections; the run is what evaluates it on the sections of a key.
+`.lake/build/bin/hinoki-check layout --key "$d/ks" --run "$d/ks" --shape FILE` aligns the
+events of a run with a transcript shape of the zero-knowledge model, written by
+`lake env lean --run scripts/hinoki_layout_shape.lean ks first-upper`, and prints where the
+kinds and lengths agree and differ ([Check/Layout](Check/Layout.lean)). It compares
+bytes only for the first root and for the context that a chain absorbs. The script writes
+nine shapes. `pinned` is the layout of the pinned key endpoints of the model and `first-upper`
+is the layout of the endpoint of its circuit in the order of the Rust (`ksFirstUpper_layout`,
+`js2FirstUpper_layout`); `first` and `upper` are layouts that no endpoint at a profile names.
+`rust-opening` is `first-upper` with the first opening as the Rust framed it before #1511, one
+string for the rows and one for the siblings. `rust` has in addition every header string and
+every string before a step by its length, read from captures of the Rust before #1474 and
+#1511, and no place; `rust-context` is `rust` with the context sample of the ring switch.
+`first-upper-point` is `first-upper` at the profile with the layers of the product trees
+checked at one point (#1474; at JS2 a hybrid, whose Pallas products keep their product
+sumcheck), and `first-upper-point-rows` is that with the first opening as one string of rows,
+as the Rust frames it at `2e9acf38a` (#1511). The mode is a report: it
+exits with `0` on any difference of kinds and lengths, and with `1` if it cannot read a file,
+if the shape is for another circuit, if the run does not have the eleven transcripts of a
+shape of five chains, or if a domain label of one of them is not the label of the model. No
+other mode calls it, and the script does not run it. The
+[note on the layout replay](../ZK/notes/layout-replay.md) has the results.
 To inspect the general theorem independently of any
 generator, use this Lean buffer.
 
