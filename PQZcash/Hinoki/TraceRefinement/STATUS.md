@@ -49,7 +49,7 @@ comparison. The parameter for unused committed random bits remains free.
 live source index, with no public seed. KS uses the same 53-block opening throughout.
 [Accepted KS room](Internal/ZK.lean) connects the recorded policy to the model
 geometry, all 18 work widths and the grouped room proof at the recorded tree
-sizes. The right-aligned payload starts at 3,092, with 20 filler words after
+sizes. The right-aligned payload starts at 3,119, with 47 filler words after
 the reserve. [Measured](Internal/Measured.lean) uses that same family for
 [packed words](Internal/Packed.lean), where XOR implements F128 addition.
 

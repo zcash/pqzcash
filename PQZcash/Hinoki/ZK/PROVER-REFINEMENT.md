@@ -24,7 +24,7 @@ for a concrete capture and the Lean commands for inspecting the general theorem.
 
 ## Pinned implementation and model geometry
 
-The recorder is pinned to common `2aba31a0152b9aeb9e721b1a022e8d96809de8d1`, which includes
+The recorder is pinned to common `2e9acf38ad5385820af123b284ded865e596f3e2`, which includes
 the recorder of [common #1483](https://github.com/zakura-core/common/pull/1483) and
 [common #1431](https://github.com/zakura-core/common/pull/1431). The pin is the constant
 `COMMON_REV` of `scripts/check_hinoki_traces.py`.
@@ -33,8 +33,13 @@ transcript labels, wire format, key identity and measured geometry again.
 
 | Profile | Active words | Occupied blocks of 128 words | Queries by level |
 | --- | ---: | ---: | ---: |
-| JS2 at the recorder pin | 30,916 | 266 | 32 / 25 |
-| Key switch at the recorder pin | 3,692 | 53 | 54 / 32 |
+| JS2 at the recorder pin | 30,887 | 266 | 32 / 25 |
+| Key switch at the recorder pin | 3,665 | 53 | 54 / 32 |
+
+The model profiles still commit 30,916 and 3,692 words, the counts at the previous pin
+`2aba31a01`: their mask and Pallas pad words are those of the sacrifices that
+[common #1474](https://github.com/zakura-core/common/pull/1474) replaced. The occupied
+blocks, queries and disclosures are the same at both pins.
 
 OrchardRecovery, SaplingRecovery, JS5, the Orchard key switch and key switch
 validity have no capture. Their model profiles use the DKT26 geometry that key
