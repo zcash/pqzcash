@@ -313,13 +313,15 @@ the end of the reduction chain, which asks the digest of that chain
 blocks of streams are `549` where that statement has `548`, so `hn` asks
 `R₀.nh + 549 ≤ 2 ^ 16`. The bound and the other hypotheses are those of that statement.
 
-The differences from the key switch authorization of the Rust at `2e9acf38a` that are left, by
-reading both sources and not by a theorem: prime sampling, Fp64 sampling, and the absorbs that
-are not messages (the headers, the framers and the serialisations are parameters); the search
-caps are of the model alone; the published and hashed evaluations of the product trees are the
-pair of the Rust divided by the weight of the last node. The digest is no longer one of them
-for the queries: the games ask it where the Rust does. After it the reduction chain of the
-model holds an entry that the Rust does not add (the module docstring), which no query hashes.
+**The digest handed to the ring switch is not a difference of the queries at this statement**:
+the games ask it where the Rust does. The differences from the key switch authorization of
+the Rust at `2e9acf38a` that are left, by reading both sources and not by a theorem, are five:
+Fp64 sampling; prime sampling; the absorbs that are not messages (the headers, the framers and
+the serialisations are parameters); the record of the two evaluations of the product trees
+(the model publishes and hashes the pair of the Rust divided by the weight of the last node);
+and the search caps, which are of the model alone. After the digest round the reduction chain
+of the model holds one `.sampled` entry that the transcript of the Rust lacks (the module
+docstring), which no later query reads (`keySwitchKeyPointDigest_last`).
 
 Not claimed: what `keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security` does
 not claim. That a header of the Rust is `hdr` at the digest is no theorem: `hdr` is a

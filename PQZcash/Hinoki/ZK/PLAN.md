@@ -32,7 +32,10 @@ protocol of `main`; they are success-only hashed statements
 ([PointKeysRom](PointKeysRom.lean), [PointKeysRomSpare](PointKeysRomSpare.lean)), the closest
 being `Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security`, with the
 first opening absorbing its rows alone as the Rust does after #1511
-(`rustRowsOpeningEntries`). No release, publication or composed statement is at the flag. At
+(`rustRowsOpeningEntries`), and
+`Recovery.keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
+([PointKeysRomDigest](PointKeysRomDigest.lean)), which is that statement with one more round,
+for the digest that the Rust hands to the ring switch. No release, publication or composed statement is at the flag. At
 JS2 and the other keys with twelve Pallas products the Rust batches those products at one
 point, which no model has.
 
@@ -692,6 +695,19 @@ exhaustion bounds in the table above are at these geometries.
   of #1474 (its games check them with sacrifices and commit 3,692 words where the key has
   3,665) and the search caps. The context sample is modelled, and the first opening's entries
   are the Rust's at these statements, by reading and below the cut at `2 ^ 64 - 1` bytes.
+  **The digest handed to the ring switch is in the games of one flag-on statement.**
+  `Recovery.keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
+  ([PointKeysRomDigest](PointKeysRomDigest.lean)) is the flag-on statement above with a digest
+  round at the end of the reduction chain (`Site.digest`: a round whose query is
+  `Transcript.digestQuery` of the chain, `WStage.queryC_digest`) and a second spare block for
+  it, within the same `1 / 2 ^ 152`, for one attempt. At that statement the digest is not a
+  difference of the queries, and the ones that remain are prime sampling, Fp64 sampling by
+  rejection, the strings that are no message (parameters there), the record of the two
+  evaluations of the product trees, and the search caps. What it does not give: after the
+  round the chain of the model holds one `.sampled` entry that the transcript of the Rust
+  lacks, which no later query reads (`keySwitchKeyPointDigest_last`; the Rust drops that
+  transcript after the digest); the header that absorbs the digest is the parameter `hdr`;
+  and no capture shows the round, since the recorder writes no event for a digest.
   **Every search cap at KS is the model's alone**:
   the Rust caps a search only at a key with compact opening work, a key with selections
   (`circuit/relation/mod.rs:1566`, `pcs/mod.rs:680-689` at `2e9acf38a`), which KS is not

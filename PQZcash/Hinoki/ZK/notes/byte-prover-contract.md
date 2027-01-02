@@ -200,6 +200,12 @@ and hashes the two evaluations of the product trees as `(u, v) / l_M(ρ)` where 
 `(u, v)`; without the flag (`keySwitchKey_rustRowsContext_publication_…`) the games check the
 products as before #1474 (3,692 words where the key has 3,665), so they are the protocol
 before #1474 with the first opening after #1511, a combination that no pin of the Rust has.
+One statement at the flag has a round for the digest handed to the ring switch,
+`keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
+([PointKeysRomDigest](../PointKeysRomDigest.lean), section "The digest handed to the ring
+switch" below). At that statement the digest is no longer a difference of the queries, and
+what stays is prime sampling, Fp64 sampling, the absorbs that are not messages, the record of
+the two evaluations of the product trees, and the caps.
 For (G) to be true of the script of
 the Rust, each must be a thing the layout can express. The signatures below are what the
 byte prover needs; the lines of the Rust are those of the revision of the recorder,
@@ -209,7 +215,7 @@ byte prover needs; the lines of the Rust are those of the revision of the record
 | --- | --- | --- |
 | prime sampling | `prime_fingerprints::sample` (`pcs/bitz/prime_fingerprints.rs:14-28`): for each of three primes, sample 8 bytes, set the top and the low bit, and if the number is not one of the primes so far and passes the test, absorb it in 8 bytes and go on to the next prime; otherwise sample again | three steps in a row of a kind to come, `draw (lead : ℕ) (acc : List Block → Block → Bool) (cap : ℕ)`: each round of it is a whole sample and adds the sampled bytes to the chain; the step ends at the first sample that `acc` accepts, and the stage is dead after `cap` refused ones. The test of a later step reads the blocks before it, for "not one of the primes so far". The absorb of the accepted prime is the framer's: the framer at the first round of the next step gives the prime in 8 bytes |
 | Fp64 sampling | `Fq2::sample` (`fp64_field.rs:136-143`): sample 16 bytes; if either half is not below the modulus, sample 16 bytes again | one `draw` step, whose test is "both halves below the modulus" (`fq2Ok`, to come). The games keep the total decoder `fq2 : Block → Fp64.Fq2`; the byte prover has the partial decoder of the Rust on the 16 bytes, and one lemma of (E) says that it is `fq2` where the test holds. A statement restricted to tables with no rejection is not the end state: it would say nothing on a set of tables of positive measure on which the Rust prover runs. If a checkpoint uses the restriction, every document says so |
-| the digest handed to the ring switch | `pcs/mod.rs:406`, `:422`: the digest of the reduction transcript, after every message and nonce of that chain, absorbed by the ring-switch transcript as one string of 32 bytes after its header strings | a step `coin 0` with a tag to come: one round whose query is `Transcript.digestQuery` of its chain after every entry so far, and which adds no entry of its own. Its block is a block of the game that no coin reads, and the header `hdr .ringSwitch` reads it as the last block before its chain; `hdr : Context → List (List UInt8) → List Block → List (List UInt8)` keeps its type |
+| the digest handed to the ring switch | `pcs/mod.rs:406`, `:422`: the digest of the reduction transcript, after every message and nonce of that chain, absorbed by the ring-switch transcript as one string of 32 bytes after its header strings | a step `coin 0` with a tag (built: `Recovery.Site.digest`, the field `WStage.dig`): one round whose query is `Transcript.digestQuery` of its chain after the framer's messages of the round. An earlier version of this row asked that the round add no entry of its own; as built, the chain of the model has after the round one entry `.sampled` of the 32 bytes of the block, which the transcript of the Rust lacks and which no later query reads (section "The digest handed to the ring switch" below). Its block is a block of the game that no coin reads, and the header `hdr .ringSwitch` reads it as the last block before its chain; `hdr : Context → List (List UInt8) → List Block → List (List UInt8)` keeps its type |
 | the context sample | `pcs/mod.rs:719`: a sample of 32 bytes as the last operation on the ring-switch transcript, absorbed by the opening transcript in its header | a `coin 2` step of 32 bytes as the last step of the ring-switch chain, whose block no coin reads; `linkContext` reads the last block before the opening chain, which is then this sample. No new kind of step, and `WStage.sample_of_coin` is its case of (G) |
 | absorbs that are not messages | labels, lengths, and values that the verifier computes | framers as they are for the Pallas stage, where every absorbed string is a message or a nonce. For a later stage in which an absorbed value depends on a message of an earlier round, a framer that reads the messages so far: `ℕ → List (List UInt8) → List Block → List (List UInt8)`. Whether one is needed is not known before the stage is read |
 
@@ -357,20 +363,57 @@ Its case of (G) is the case of a `coin` step at 32 bytes. That the spare block o
 is the block of this step is by the order of the sites and of the widths; no lemma says it
 today, and (G) for the ring-switch chain is where it has to be said.
 
-### The digest handed to the ring switch: planned, next
+### The digest handed to the ring switch: built, at the flag
 
-A site `digest` at the end of the reduction sites. Its round asks
-`Transcript.digestQuery` of its chain after every entry so far and adds no sample to the
-chain. It is the first round of its step, so, as every first round, it first adds the
-strings that the framer gives for that round: the strings that the Rust absorbs after the
-last sample of the reduction chain are the framer's at this round. Its block is a second
-spare block of the game, after the last round of the reduction, and the header
-`hdr .ringSwitch` reads it as the last block before its chain, so `hdr` keeps its type. This
-is the step of the table. It changes the body of pinned definitions of the chain machine
-(`Site`, `chainAdd`, `WStage.queryC`), with a lemma for each that it is the old function on
-step lists without the new site.
+A site `Recovery.Site.digest` at the end of the reduction sites
+(`Recovery.keySwitchKeyPointDigestSites`, [PointKeysRomDigest](../PointKeysRomDigest.lean)).
+It is a `coin 0` step: one round, the first of its step, so, as every first round, it first
+adds the strings that the framer gives for that round. The strings that the Rust absorbs
+after the last sample of the reduction chain are the framer's at this round. The round then
+asks `Transcript.digestQuery` of the chain after those strings, where every other main round
+asks a sample query (`WStage.queryC_digest`; by state, `WStage.queryS_digest`). Its block is
+a second spare block of the game, after round `354` of the step list, the last of the
+reduction (`spareAt [354, 546]`, `549` blocks of streams), and the header `hdr .ringSwitch`
+reads it as the last block before its chain, so `hdr` keeps its type. The statement is
+`Recovery.keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`: the flag, the
+rows of the first opening as one string, one attempt, within `1 / 2 ^ 152`.
 
-### The draws: planned, after the digest
+**After the round the chain of the model has one entry that the transcript of the Rust
+lacks.** For the chain the round is a `coin` step as any other: it adds `.sampled` of the 32
+bytes of its block (`chainAdd` is unchanged). The Rust adds nothing at a digest
+(`transcript/mod.rs:88`) and drops the reduction transcript after it (`pcs/mod.rs:406-407`
+at `2e9acf38a`). A round that adds nothing would make pinned statements of the chain layer
+false as they are worded (`chainAdd_main`, `length_chashed_lt`, `chashed_take_lt`,
+`chashed_take_lt_run`, `mainQuery_take_ne`, `openShape`), so the entry was kept and shown to
+be read by nothing:
+
+* `WStage.digest_of_coin` is the case of (G) for the round: the block is
+  `Transcript.digest` of the transcript after the framer's messages, and the chain after the
+  round is that transcript with one more entry, `.sampled` of the block.
+* `Recovery.keySwitchKeyPointDigest_last` (with `Recovery.keySwitchKeyPointDigest_digAt` and
+  `rustWorkChains_chainOf_ne_reduction`): in the layout of the games at these sites the digest
+  round is a step of the reduction chain and no later step of the first stage is in that
+  chain. The rounds of the later stages are in the opening chain. So no later query hashes
+  the entry.
+
+**So (E) for the reduction chain has to relate the chains up to that trailing entry**: the
+queries of the model on the chain are those of the script of the Rust, the last being the
+digest, and the history of the model after the last round is the history of the Rust at the
+digest followed by one `.sampled` entry. A statement of (E) that asks for equal final
+histories of the reduction chain would be false, and none is needed: nothing reads the
+history after the digest, in the Rust or in the model.
+
+What changed in pinned definitions: `WStage` (the new field), `WStage.digC`, `WStage.queryS`,
+`Recovery.Site` and its functions, `Recovery.stageOf`, `Recovery.keyWorkChains`,
+`Recovery.recoveryWorkChains`; `WStep`, `WState.step`, `chainAdd` and `WStage.queryC` did
+not. For each there is a lemma that it is the old function on sites without a digest round
+(`WStage.digC_of_dig`, `Recovery.stageOf_of_dig`, `Recovery.keyWorkChains_of_dig`,
+`Recovery.recoveryWorkChains_eq_rust`). Not shown: that a header of the Rust is `hdr` at the
+digest block, which is (E); that the spare block is the block of the new site, which is by
+the order of the two lists, as for the context sample. No capture shows the round: the
+recorder writes no event for a digest ([layout replay](layout-replay.md)).
+
+### The draws: planned
 
 One kind of step for prime sampling and for Fp64 sampling:
 `draw (lead n : ℕ) (acc : List Block → Block → Bool) (cap : ℕ)`. Every candidate is a whole

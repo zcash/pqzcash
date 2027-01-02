@@ -212,8 +212,17 @@ KS are the model's alone. Besides, at the flag-on statement the model publishes
 and hashes the two evaluations of the product trees divided by `l_M(ρ)` where
 the Rust has `(u, v)`; the flag-off pair checks the products of #1474 with
 sacrifices (3,692 words for the key's 3,665), a combination that no pin of the
-Rust has. `Matches` is still a premise and still false for a
-prover that follows the Rust transcript.
+Rust has. One more flag-on statement,
+`keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`
+([PointKeysRomDigest](../ZK/PointKeysRomDigest.lean)), has a round that asks
+the digest of the reduction transcript, which the ring switch absorbs, with
+the same bound for one attempt. At that statement the digest is not a
+difference of the queries; prime sampling, Fp64 sampling, the absorbs that are
+not messages, the record of the two evaluations and the search caps remain.
+After that round the chain of the model holds one sampled entry that the Rust
+transcript lacks and that no later query reads
+(`keySwitchKeyPointDigest_last`). `Matches` is still a premise and still false
+for a prover that follows the Rust transcript.
 
 If the caller retries after an error, [ReleaseRetries](../ZK/ReleaseRetries.lean)
 answers with one corollary, `Release.retries`: `k` independent attempts of any

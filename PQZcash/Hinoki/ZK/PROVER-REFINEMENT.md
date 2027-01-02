@@ -218,7 +218,14 @@ basis inside the circuit record, where `RustBasis.dualBasis` can supply it.
   where the Rust has `(u, v)`; the flag-off publication pair
   (`keySwitchKey_rustRowsContext_publication_…`) checks the products as before #1474
   (3,692 words where the key has 3,665), so its games, the protocol before #1474 with
-  the first opening after #1511, are a combination that no pin of the Rust has. This was read from both sources
+  the first opening after #1511, are a combination that no pin of the Rust has. One
+  more flag-on statement
+  (`keySwitchKey_atPoint_rustRowsDigest_profile_rom_chk_finite_security`) has a round
+  that asks the digest handed to the ring switch. At that statement the digest is not
+  a difference of the queries, and prime sampling, Fp64 sampling, the strings that are
+  no message, the record of the two evaluations and the search caps remain; after that
+  round the chain of the model holds one sampled entry that the Rust transcript lacks
+  and that no later query reads (`keySwitchKeyPointDigest_last`). This was read from both sources
   and is not a theorem. The model transcript has to change before `Matches` can be
   proved. Universal table facts, agreement at arbitrary challenges, joint oracle and
   randomness laws, and the games’ good events and caps remain open.
