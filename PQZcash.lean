@@ -283,6 +283,7 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpperSpare
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.ReleaseFirstUpperSpare
+public import PQZcash.Hinoki.ZK.ReleaseRetries
 public import PQZcash.Hinoki.ZK.KeySwitchContext
 public import PQZcash.Hinoki.ZK.LayoutReplayContext
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed

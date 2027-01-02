@@ -262,6 +262,7 @@ public import PQZcash.Hinoki.ZK.KeyRomFirstUpperSpare
 public import PQZcash.Hinoki.ZK.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.Check.KeyRomFirstUpperCompleteSpare
 public import PQZcash.Hinoki.ZK.ReleaseFirstUpperSpare
+public import PQZcash.Hinoki.ZK.ReleaseRetries
 public import PQZcash.Hinoki.ZK.KeySwitchContext
 public import PQZcash.Hinoki.ZK.LayoutReplayContext
 public import PQZcash.Hinoki.ZK.FiatShamirPlainSeed
@@ -408,6 +409,11 @@ assert_axioms PQZcash.Hinoki.ZK.Release.agrees_of_tables
 assert_axioms PQZcash.Hinoki.ZK.Release.simulation
 assert_axioms PQZcash.Hinoki.ZK.Release.joinSplit2_release_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Release.keySwitchKey_release_finite_security
+-- A caller that retries (`ReleaseRetries.lean`): `k` independent attempts of a one-attempt
+-- statement, each with its own oracle and observer, cost `k` times its bound. NOT SHOWN: attempts
+-- on one oracle with an observer across them.
+assert_axioms PQZcash.Hinoki.ZK.Release.retries
+assert_axioms PQZcash.Hinoki.ZK.Release.simulation_retries
 
 -- Reference games that run another public check. `PublicCheck` (`RecoveryRom.lean`) is a test of
 -- the coins and the weights that implies exact coverage `Covers`. `PublicCheck.pruned` is the
@@ -2732,6 +2738,9 @@ assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_firstUpperContext_
 -- authorization of the Rust at `2e9acf38a`. Same bound. Compared with captures only by the
 -- layout replay at the instance `first-upper-point-rows`, which has no context sample.
 assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_profile_rom_chk_finite_security
+-- The same at `k` independent attempts of a caller that retries (`ReleaseRetries.lean`):
+-- `k / 2 ^ 152`, each attempt with its own oracle and observer.
+assert_axioms PQZcash.Hinoki.ZK.Recovery.keySwitchKey_atPoint_rustRowsContext_retries_finite_security
 assert_axioms PQZcash.Hinoki.ZK.Recovery.scheduleWith_of_not_pointwise
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.kind_toRecovery
 assert_axioms PQZcash.Hinoki.ZK.Interpolated.map_terminalSteps

@@ -215,6 +215,13 @@ sacrifices (3,692 words for the key's 3,665), a combination that no pin of the
 Rust has. `Matches` is still a premise and still false for a
 prover that follows the Rust transcript.
 
+If the caller retries after an error, [ReleaseRetries](../ZK/ReleaseRetries.lean)
+answers with one corollary, `Release.retries`: `k` independent attempts of any
+one-attempt statement, the observer seeing every error and the first proof, cost
+`k` times its bound (`k / 2 ^ 152` at the flag-on KS statement above); each attempt
+has its own oracle and observer, and attempts on one oracle with an observer that
+sees the errors have no statement.
+
 `capture_bytes` proves one byte equality given acceptance, model steps and
 alignment. It imposes no concrete BLAKE2s condition on arbitrary oracle
 tables. The universal byte equality and the correspondence between Rust
